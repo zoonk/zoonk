@@ -1455,12 +1455,6 @@ msgctxt "IEAYDq"
 msgid "A button"
 msgstr "Schaltfläche"
 
-#. What a step of a lesson draws: words that come up.
-#: src/page-lesson/place-field.tsx
-msgctxt "a014eD"
-msgid "Words"
-msgstr "Wörter"
-
 #. What a step of a lesson draws: a switch.
 #: src/page-lesson/place-field.tsx
 msgctxt "sVBMTg"
@@ -1502,12 +1496,6 @@ msgstr "Rechnungen > Neu"
 msgctxt "Ag7O5B"
 msgid "What to draw"
 msgstr "Was zeichnen?"
-
-#. Puts a real picture where a step of a lesson has a drawing.
-#: src/page-lesson/place-field.tsx
-msgctxt "WXbhHB"
-msgid "Use a picture"
-msgstr "Bild verwenden"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -2423,6 +2411,12 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Entfernt"
 
+#. Puts a real picture where a step of a lesson has a drawing or only words.
+#: src/page-lesson/use-picture.tsx
+msgctxt "WXbhHB"
+msgid "Use a picture"
+msgstr "Bild verwenden"
+
 #. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZwuEL8"
@@ -2578,6 +2572,11 @@ msgstr "Entferne eine Rateaufgabe. Eine Lektion hat höchstens {count} Rateaufga
 msgctxt "EJt_Q7"
 msgid "Take some out: a lesson has {count} screens at most."
 msgstr "Nimm ein paar heraus: Eine Lektion darf höchstens {count} Seiten haben."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "do0llK"
+msgid "Show something on one of these. At most {count} screens are words alone."
+msgstr ""
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"

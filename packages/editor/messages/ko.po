@@ -1455,12 +1455,6 @@ msgctxt "IEAYDq"
 msgid "A button"
 msgstr "버튼"
 
-#. What a step of a lesson draws: words that come up.
-#: src/page-lesson/place-field.tsx
-msgctxt "a014eD"
-msgid "Words"
-msgstr "어휘"
-
 #. What a step of a lesson draws: a switch.
 #: src/page-lesson/place-field.tsx
 msgctxt "sVBMTg"
@@ -1502,12 +1496,6 @@ msgstr "청구서 > 새로 만들기"
 msgctxt "Ag7O5B"
 msgid "What to draw"
 msgstr "그릴 항목"
-
-#. Puts a real picture where a step of a lesson has a drawing.
-#: src/page-lesson/place-field.tsx
-msgctxt "WXbhHB"
-msgid "Use a picture"
-msgstr "이미지 사용"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -2423,6 +2411,12 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "레슨에서 뺐어요"
 
+#. Puts a real picture where a step of a lesson has a drawing or only words.
+#: src/page-lesson/use-picture.tsx
+msgctxt "WXbhHB"
+msgid "Use a picture"
+msgstr "이미지 사용"
+
 #. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZwuEL8"
@@ -2578,6 +2572,11 @@ msgstr "하나를 빼 주세요. 레슨에는 예상 문제가 최대 {count}개
 msgctxt "EJt_Q7"
 msgid "Take some out: a lesson has {count} screens at most."
 msgstr "일부를 삭제하세요. 레슨 화면은 최대 {count}개까지예요."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "do0llK"
+msgid "Show something on one of these. At most {count} screens are words alone."
+msgstr ""
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"

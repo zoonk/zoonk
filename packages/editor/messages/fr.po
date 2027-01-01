@@ -1455,12 +1455,6 @@ msgctxt "IEAYDq"
 msgid "A button"
 msgstr "Un bouton"
 
-#. What a step of a lesson draws: words that come up.
-#: src/page-lesson/place-field.tsx
-msgctxt "a014eD"
-msgid "Words"
-msgstr "Vocabulaire"
-
 #. What a step of a lesson draws: a switch.
 #: src/page-lesson/place-field.tsx
 msgctxt "sVBMTg"
@@ -1503,12 +1497,6 @@ msgctxt "Ag7O5B"
 msgid "What to draw"
 msgstr "Que dessiner"
 
-#. Puts a real picture where a step of a lesson has a drawing.
-#: src/page-lesson/place-field.tsx
-msgctxt "WXbhHB"
-msgid "Use a picture"
-msgstr "Utiliser une image"
-
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "NqjkXK"
@@ -1543,7 +1531,7 @@ msgstr "Que faut-il faire pour chaque facture en retard ?"
 #: src/page-lesson/screen-editor.tsx
 msgctxt "fPZ8qb"
 msgid "What do they decide?"
-msgstr "Que décident-ils ?"
+msgstr "Que décident-ils ?"
 
 #. Example of a surprising question that opens a lesson on why an invoicing product is worth it.
 #: src/page-lesson/screen-editor.tsx
@@ -2423,6 +2411,12 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Retiré"
 
+#. Puts a real picture where a step of a lesson has a drawing or only words.
+#: src/page-lesson/use-picture.tsx
+msgctxt "WXbhHB"
+msgid "Use a picture"
+msgstr "Utiliser une image"
+
 #. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZwuEL8"
@@ -2552,7 +2546,7 @@ msgstr "Utilise la même unité dans chaque barre."
 #: src/page-lesson/use-screen-words.ts
 msgctxt "LHiLBU"
 msgid "Start with the result: a picture, or what it prints. Move this one later."
-msgstr "Commence par le résultat : une image ou ce qui s’affiche. Déplace cet écran plus tard."
+msgstr "Commence par le résultat : une image ou ce qui s’affiche. Déplace cet écran plus tard."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "mcI1gY"
@@ -2578,6 +2572,11 @@ msgstr "Retire-en un. Une leçon comporte au maximum {count} questions, ou un tr
 msgctxt "EJt_Q7"
 msgid "Take some out: a lesson has {count} screens at most."
 msgstr "Retire-en quelques-uns : une leçon peut compter au maximum {count} écrans."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "do0llK"
+msgid "Show something on one of these. At most {count} screens are words alone."
+msgstr ""
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"

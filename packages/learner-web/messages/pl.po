@@ -373,7 +373,7 @@ msgstr "Wcześniej"
 #: src/brands/review-words.ts
 msgctxt "HVJIRk"
 msgid "Dark mode colors"
-msgstr "Kolory w trybie ciemnym"
+msgstr "Kolory w trybie ciemnym"
 
 #. [typeface] Letters that are all as wide, like a typewriter's.
 #: src/brands/review-words.ts
@@ -415,7 +415,7 @@ msgstr "Strona {page}, tekst {text}, przycisk {button}. Tytuły krojem {titleFac
 #: src/brands/review-words.ts
 msgctxt "9_ZxYr"
 msgid "Your colors and typeface"
-msgstr "Twoje kolory i krój pisma"
+msgstr "Twoje kolory i krój pisma"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
