@@ -17,6 +17,8 @@ internal data class ClassRow(
 internal data class ClassGroup(
     val name: String?,
     val rows: List<ClassRow>,
+    /** Somebody's own classes, not a grade of the school's. */
+    val isMine: Boolean = false,
 )
 
 private const val MOST_TEACHERS = 3
@@ -43,7 +45,7 @@ internal fun ListClassesOutput.toGroups(
                 val rows = inGrade.map { ClassRow(it.id, it.name, nameSome(it.teachers).ifEmpty { nobody }) }
                 ClassGroup(names.factsLine().ifEmpty { null }, rows)
             }
-    return listOfNotNull(ClassGroup(yours.takeIf { byGrade.isNotEmpty() }, mine).takeIf { mine.isNotEmpty() }) + byGrade
+    return listOfNotNull(ClassGroup(yours.takeIf { byGrade.isNotEmpty() }, mine, isMine = true).takeIf { mine.isNotEmpty() }) + byGrade
 }
 
 private fun nameSome(names: List<String>): String {

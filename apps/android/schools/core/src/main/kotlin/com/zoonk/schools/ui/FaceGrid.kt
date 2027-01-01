@@ -112,14 +112,16 @@ fun FaceStack(
     size: Dp = 72.dp,
 ) {
     val faces = people.take(3)
-    val edge = size / (1f + (faces.size - 1).coerceAtLeast(0) * 0.65f)
+    val edge = size / (1f + (faces.size - 1).coerceAtLeast(0) * (1f - OVERLAP))
     val outline = MaterialTheme.colorScheme.surface
-    Row(horizontalArrangement = Arrangement.spacedBy(edge * -0.35f)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(edge * -OVERLAP)) {
         for (person in faces) {
             PersonFace(person.id, initialsOf(person.name), Modifier.border(2.dp, outline, CircleShape), edge)
         }
     }
 }
+
+private const val OVERLAP = 0.28f
 
 @Composable
 fun FaceGrid(

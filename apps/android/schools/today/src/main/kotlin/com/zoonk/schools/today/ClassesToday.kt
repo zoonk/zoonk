@@ -36,6 +36,7 @@ import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolPerson
 import com.zoonk.schools.ui.StudentFaces
 import com.zoonk.schools.ui.Taken
+import com.zoonk.schools.ui.circleAt
 import com.zoonk.schools.ui.rememberNow
 import kotlinx.datetime.toJavaLocalDate
 import kotlin.time.toJavaInstant
@@ -124,17 +125,10 @@ internal fun ClassesToday(
                     nothing = stringResource(R.string.school_today_nobody_found),
                 ),
         ) { one ->
-            val state =
-                when {
-                    !isToday -> CircleState.Plain
-                    one in late -> CircleState.Untaken
-                    one.came != null && one.unexplained == 0L -> CircleState.Accounted
-                    else -> CircleState.Plain
-                }
             ClassCircle(
                 one.name,
                 Modifier.clickable(role = Role.Button) { picked = one.id },
-                state = state,
+                state = if (isToday) one.circleAt(now) else CircleState.Plain,
                 needed = if (isToday) one.unexplained.toInt() else 0,
                 size = if (read.classes.size > 24) 48.dp else 60.dp,
             )

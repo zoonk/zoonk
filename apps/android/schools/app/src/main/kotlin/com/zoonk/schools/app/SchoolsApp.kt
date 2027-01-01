@@ -2,6 +2,7 @@ package com.zoonk.schools.app
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -208,6 +210,10 @@ private fun PersonApp(
                         // They know whose school it is, so their own face starts the bar and the hand has its other end.
                         title = {
                             AccountMenu(signedIn.person, leaving::sendThenLeave, startsBar = true) { close ->
+                                StudentMenuItems(
+                                    close,
+                                    onPickBuddy = { isPickingBuddy = true }.takeIf { hasBuddy },
+                                )
                                 if (isYoung && signedIn.here.hasLessons) {
                                     val destination = if (navigator.place == Place.Today) Place.Subjects else Place.Today
                                     DropdownMenuItem(
@@ -216,12 +222,9 @@ private fun PersonApp(
                                             close()
                                             navigator.open(PlaceRoot(destination))
                                         },
+                                        leadingIcon = { Icon(painterResource(destination.icon), contentDescription = null) },
                                     )
                                 }
-                                StudentMenuItems(
-                                    close,
-                                    onPickBuddy = { isPickingBuddy = true }.takeIf { hasBuddy },
-                                )
                             }
                         },
                         actions = { TalkButton(navigator) },

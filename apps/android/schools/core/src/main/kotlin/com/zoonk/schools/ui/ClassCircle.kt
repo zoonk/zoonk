@@ -44,9 +44,20 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.LetterMark
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.SeeSchoolDayOutputClassesInner
+import java.time.Instant
+import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
 
 enum class CircleState { Plain, Now, Done, Untaken, Accounted, Picked, Chosen }
+
+/** What its circle says to whoever runs the school: late to be taken, or taken with nobody unexplained. */
+fun SeeSchoolDayOutputClassesInner.circleAt(now: Instant): CircleState =
+    when {
+        untaken.any { it.lateAt.toJavaInstant() <= now } -> CircleState.Untaken
+        came != null && unexplained == 0L -> CircleState.Accounted
+        else -> CircleState.Plain
+    }
 
 @Composable
 fun ClassCircle(

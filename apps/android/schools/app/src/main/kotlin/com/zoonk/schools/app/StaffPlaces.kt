@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -126,6 +127,9 @@ internal fun StaffActions(
     if (finding) FindAtSchool(app, school, navigator) { finding = false }
 }
 
+/** One width for a place, a class and a face, so their names stand in one line. */
+private val FOUND_MARK = 40.dp
+
 @Composable
 private fun FindAtSchool(
     app: SchoolsContainer,
@@ -152,15 +156,30 @@ private fun FindAtSchool(
             typed,
             Modifier.fillMaxWidth(),
             placeholder = { Text(stringResource(R.string.school_place_find)) },
+            leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_search) },
             maxLength = MOST_SEARCH_LETTERS,
         )
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             val matches = classes.filter { it.name.contains(text, ignoreCase = true) }
             val options = places.filter { stringResource(it.label).contains(text, ignoreCase = true) }
+            for (place in options) {
+                ListRow(
+                    headline = { Text(stringResource(place.label)) },
+                    leading = {
+                        Box(Modifier.size(FOUND_MARK), Alignment.Center) {
+                            Icon(painterResource(place.icon), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    },
+                    onClick = {
+                        close()
+                        navigator.show(place)
+                    },
+                )
+            }
             for (one in matches) {
                 ListRow(
                     headline = { Text(one.name) },
-                    leading = { ClassCircle(one.name, isNamed = true) },
+                    leading = { ClassCircle(one.name, size = FOUND_MARK, isNamed = true) },
                     onClick = {
                         close()
                         navigator.open(ClassPage(one.id, one.name))
@@ -207,12 +226,6 @@ private fun FindAtSchool(
                         },
                     )
                 }
-            }
-            for (place in options) {
-                ListRow(headline = { Text(stringResource(place.label)) }, onClick = {
-                    close()
-                    navigator.show(place)
-                })
             }
         }
     }
@@ -353,7 +366,6 @@ internal fun LibraryIndex(app: SchoolsContainer) {
             .toSet()
     val typed = rememberTextFieldState()
     val query = typed.text.toString().trim()
-    val search = { web("library?find=${Uri.encode(query)}") }
     StaffIndex {
         ThingHead(stringResource(R.string.school_place_library))
         OutlinedTextField(
@@ -362,9 +374,8 @@ internal fun LibraryIndex(app: SchoolsContainer) {
             placeholder = { Text(stringResource(R.string.school_place_teaching)) },
             leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_search) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            onKeyboardAction = { search() },
+            onKeyboardAction = { if (query.isNotEmpty()) web("library?find=${Uri.encode(query)}") },
         )
-        if (query.isNotEmpty()) CoverButton(stringResource(R.string.school_place_search), onClick = search)
         Doors {
             val subjects = list?.subjects.orEmpty().filter { it.key in wanted }
             if (list != null) {
