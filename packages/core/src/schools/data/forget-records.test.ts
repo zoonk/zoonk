@@ -487,6 +487,30 @@ describe("records whose time is over", () => {
     });
   });
 
+  it("keep an old message whole while its family's answer isn't old", async () => {
+    const { personId, schoolId } = world.home;
+
+    await workInSchool(schoolId, async ({ db: database }) => {
+      const old = { aboutId: personId, createdAt: DAY, language: "en" };
+
+      const answered = {
+        answer: { choice: "yes", words: null },
+        answeredAt: new Date("2030-12-01"),
+        personId,
+      };
+
+      await send(database, { ...old, copies: [answered], words: "ANSWEREDLATE" });
+      await send(database, { ...old, copies: [{ personId }], words: "NEVERANSWERED" });
+    });
+
+    await forgetOldRecords({ now: YEARS_LATER, schoolId });
+
+    const left = await readEverything(schoolId);
+
+    expect(left).toContain("ANSWEREDLATE");
+    expect(left).not.toContain("NEVERANSWERED");
+  });
+
   it("leave what a student knew to go on from, when they answer the same skill again", async () => {
     const { personId, schoolId } = world.home;
     const { id: skillId } = await skillFixture();

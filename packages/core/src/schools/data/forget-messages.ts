@@ -40,14 +40,16 @@ export async function listMessageFiles({
   ];
 }
 
-/** Whole talks, once their last word is old. One a held person wrote, got or is about stays whole. */
+/** Whole talks, once their last word or answer is old. One a held person wrote, got or is about stays whole. */
 async function findOldTalks({ before, db, heldIds, schoolId }: Held & Old) {
   const rows = (
     await db.execute<{ id: string }>(sql`
     SELECT COALESCE(message.thread_id, message.id) AS id FROM school_messages AS message
     WHERE message.school_id = ${schoolId}::uuid
     GROUP BY COALESCE(message.thread_id, message.id)
-    HAVING max(message.created_at) < ${before}::timestamp
+    HAVING max(GREATEST(message.created_at, (
+        SELECT max(delivery.answered_at) FROM message_deliveries AS delivery WHERE delivery.message_id = message.id
+      ))) < ${before}::timestamp
       AND NOT bool_or(
         COALESCE(message.about_id = ANY(${sql.param([...heldIds])}::uuid[]), false)
         OR COALESCE(message.sender_id = ANY(${sql.param([...heldIds])}::uuid[]), false)
