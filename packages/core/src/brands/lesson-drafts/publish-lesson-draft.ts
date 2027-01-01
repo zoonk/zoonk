@@ -1,5 +1,5 @@
 import "server-only";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
@@ -68,7 +68,11 @@ function overLive({ draft, live }: SavedDraft, lesson: PageLesson): LessonDraft 
   return merged.isContested ? null : merged.draft;
 }
 
-async function moveOnto({ draft, id, live }: SavedDraft, lesson: PageLesson): Promise<void> {
+/** What a colleague wrote in it since stays, and the next press reads it. */
+async function moveOnto(
+  { draft, id, live, updatedAt }: SavedDraft,
+  lesson: PageLesson,
+): Promise<void> {
   const now = lesson.draft;
 
   if (now && live) {
@@ -77,7 +81,7 @@ async function moveOnto({ draft, id, live }: SavedDraft, lesson: PageLesson): Pr
     await db
       .update(tables.brandLessonDrafts)
       .set({ draft: joined, live: now })
-      .where(eq(tables.brandLessonDrafts.id, id));
+      .where(matching.brandLessonDrafts({ id, updatedAt: { eq: updatedAt } }));
   }
 }
 
