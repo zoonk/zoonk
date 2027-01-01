@@ -12,33 +12,15 @@ function filesWith(pattern: string, isWrong: (source: string) => boolean) {
 
 // XCTest waits 30 seconds for what a test left behind, and then loses the app of the test that runs by then.
 describe("a UI test leaves nothing for XCTest to wait for", () => {
-  it("captures screenshots, since a video can take longer than that to stop", () => {
+  it("takes no pictures and no videos of its own, which a slow machine is still at by then", () => {
     const recording = filesWith(
       "Zoonk.xcodeproj/xcshareddata/xcschemes/*.xcscheme",
       (source) =>
         source.includes("UITests.xctest") &&
-        !source.includes('preferredScreenCaptureFormat = "screenshots"'),
+        !source.includes('systemAttachmentLifetime = "keepNever"'),
     );
 
-    expect(
-      recording,
-      'Set preferredScreenCaptureFormat = "screenshots" on its TestAction',
-    ).toStrictEqual([]);
-  });
-
-  it("takes no pictures beside a test's own, which a slow machine is still at by then", () => {
-    const own = new Set(
-      filesWith("*UITests/**/*.swift", (source) => source.includes("Attachment.record(")).map(
-        (file) => file.split("UITests")[0],
-      ),
-    );
-
-    const doubled = filesWith(
-      "Zoonk.xcodeproj/xcshareddata/xcschemes/*.xcscheme",
-      (source) => !source.includes('systemAttachmentLifetime = "keepNever"'),
-    ).filter((file) => own.has(path.basename(file, ".xcscheme")));
-
-    expect(doubled, 'Set systemAttachmentLifetime = "keepNever" on its TestAction').toStrictEqual(
+    expect(recording, 'Set systemAttachmentLifetime = "keepNever" on its TestAction').toStrictEqual(
       [],
     );
   });
