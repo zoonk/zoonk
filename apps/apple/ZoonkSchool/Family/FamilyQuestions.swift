@@ -112,7 +112,7 @@ private struct Question: View {
     QuestionPanel(
       asker: .init(
         words: asker, face: from.map { FacePerson(id: $0.id, initials: $0.initials) },
-        crest: school.map { SchoolCrest($0) }, open: from == nil ? nil : open),
+        crest: school.map { SchoolCrest($0) }, open: from == nil ? nil : { open() }),
       ground: question.kind == "absence" ? .needed : .asks, question: asked.question,
       more: asked.more, language: question.language, writtenIn: question.language,
       heard: isAnsweredHere ? question.choices.map(\.label) : []
