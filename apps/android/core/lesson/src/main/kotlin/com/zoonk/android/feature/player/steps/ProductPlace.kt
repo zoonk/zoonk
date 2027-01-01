@@ -3,10 +3,12 @@ package com.zoonk.android.feature.player.steps
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +39,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
@@ -46,7 +51,6 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.code.CopyCode
 import com.zoonk.android.ui.components.LargeKeycap
 import com.zoonk.android.ui.components.glyphScale
-import com.zoonk.android.ui.components.windowHeight
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -78,63 +82,43 @@ internal fun toOpened(label: String): Opened =
         else -> Opened.Page
     }
 
-private val PANEL_WIDTH = 352.dp
+private val WEB_ADDRESS = Regex("^https?://\\S+$", RegexOption.IGNORE_CASE)
+
+private val PANEL_WIDTH = 320.dp
 private val MARK = 20.dp
 private val COPY_ROOM = 48.dp
 
 /**
  * Main's `ProductPlace`: the one thing people look for on a screen of the product nobody has a picture of, where it is, then the
- * button, the setting, the field or the words themselves. A drawing, so nothing on it is pressed but the copy button. It's tall
- * enough to sit at eye level, within the [room] its screen has.
+ * button, the setting or the field. A drawing, except that an address opens and what people need somewhere else can be copied.
  */
 @Composable
 fun ProductPlace(
     place: PlayableLibraryStepExplanationContentPlace,
     modifier: Modifier = Modifier,
-    isWide: Boolean = false,
-    room: Dp = Dp.Infinity,
 ) {
-    val window = windowHeight()
-    val minHeight = if (isWide) maxOf(256.dp, window * 0.42f) else maxOf(208.dp, window * 0.34f)
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
-    val ground =
+    Column(
         modifier
-            .fillMaxWidth()
-            .heightIn(min = minHeight.coerceAtMost(room))
-            .clip(shape)
-            .background(colors.surfaceContainerHigh.copy(alpha = 0.4f))
+            .widthIn(min = PANEL_WIDTH)
+            .width(IntrinsicSize.Max)
+            .background(colors.surfaceContainerHigh.copy(alpha = 0.5f), shape)
             .border(1.dp, colors.outlineVariant, shape)
             .semantics(mergeDescendants = true) {}
-
-    // A screen with a kind this build doesn't know asks for the update before it gets here.
-    if (place.kind == Kind.SEE || place.kind == Kind.UNKNOWN_DEFAULT_OPEN_API) {
-        Box(
-            ground.padding(start = 20.dp, end = 20.dp, top = 28.dp),
-            propagateMinConstraints = true,
-        ) { PlaceWindow(place.label, place.path) }
-        return
-    }
-    Box(ground.padding(horizontal = 20.dp, vertical = 36.dp), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.widthIn(max = PANEL_WIDTH),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            if (place.path.isNotEmpty()) PlacePath(place.path)
-            CompositionLocalProvider(LocalContentColor provides colors.onSurface) { PlaceDrawing(place) }
-        }
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (place.path.isNotEmpty()) PlacePath(place.path)
+        CompositionLocalProvider(LocalContentColor provides colors.onSurface) { PlaceDrawing(place) }
     }
 }
 
 @Composable
-internal fun PlacePath(
-    path: List<String>,
-    alignment: Alignment.Horizontal = Alignment.CenterHorizontally,
-) {
+private fun PlacePath(path: List<String>) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(4.dp, alignment),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
@@ -154,7 +138,7 @@ private fun PlaceDrawing(place: PlayableLibraryStepExplanationContentPlace) {
     val progress = MaterialTheme.colorScheme.tertiary
     when (place.kind) {
         Kind.PRESS -> {
-            Box {
+            Box(Modifier.padding(end = 12.dp, bottom = 16.dp)) {
                 PlaceBox(Modifier.widthIn(min = 96.dp), isFull = false) { Label(label, Modifier.padding(horizontal = 12.dp)) }
                 Hand(Modifier.align(Alignment.BottomEnd).offset(x = 12.dp * glyphScale(), y = 20.dp * glyphScale()))
             }
@@ -162,7 +146,7 @@ private fun PlaceDrawing(place: PlayableLibraryStepExplanationContentPlace) {
 
         Kind.KEYS -> {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) { readKeys(label).forEach { LargeKeycap(it) } }
         }
@@ -177,11 +161,18 @@ private fun PlaceDrawing(place: PlayableLibraryStepExplanationContentPlace) {
                 }
 
                 Opened.Address -> {
-                    OpensByName(label, R.drawable.ic_language, CircleShape)
+                    if (WEB_ADDRESS.matches(
+                            label,
+                        )
+                    ) {
+                        Link(label)
+                    } else {
+                        Copied(label) { OpensByName(label, R.drawable.ic_language, ADDRESS_SHAPE, it) }
+                    }
                 }
 
                 Opened.File -> {
-                    OpensByName(label, R.drawable.ic_draft, BOX_SHAPE)
+                    Copied(label) { OpensByName(label, R.drawable.ic_draft, BOX_SHAPE, it) }
                 }
             }
         }
@@ -209,15 +200,23 @@ private fun PlaceDrawing(place: PlayableLibraryStepExplanationContentPlace) {
         Kind.TYPE -> {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                Box {
-                    PlaceBox(endRoom = if (value.isEmpty()) 0.dp else COPY_ROOM - BOX_PADDING) { Typed(value) }
-                    if (value.isNotEmpty()) CopyCode(value, Modifier.align(Alignment.TopEnd))
-                }
+                Copied(value) { PlaceBox(endRoom = it) { Typed(value) } }
             }
         }
 
-        Kind.SEE, Kind.UNKNOWN_DEFAULT_OPEN_API -> {}
+        // A screen with a kind this build doesn't know asks for the update before it gets here.
+        Kind.UNKNOWN_DEFAULT_OPEN_API -> {}
     }
+}
+
+/** What someone needs somewhere else, under the button that copies it, which takes the room it's given at the end. */
+@Composable
+private fun Copied(
+    needed: String,
+    content: @Composable (endRoom: Dp) -> Unit,
+) = Box {
+    content(if (needed.isEmpty()) 0.dp else COPY_ROOM - BOX_PADDING)
+    if (needed.isNotEmpty()) CopyCode(needed, Modifier.align(Alignment.TopEnd))
 }
 
 /** What's in a field, with the caret where typing stopped. */
@@ -241,6 +240,9 @@ private fun Typed(value: String) {
 private val CARET_ROOM = 2.dp
 
 private val BOX_SHAPE = RoundedCornerShape(ZoonkRadius.lg)
+
+/** Round around one line. Rounder, its ends would cut into an address of several. */
+private val ADDRESS_SHAPE = RoundedCornerShape(24.dp)
 private val BOX_PADDING = 16.dp
 
 @Composable
@@ -275,11 +277,26 @@ private fun OpensByName(
     name: String,
     @DrawableRes icon: Int,
     shape: Shape,
+    endRoom: Dp = 0.dp,
+    modifier: Modifier = Modifier,
+    after: @Composable () -> Unit = {},
 ) = ProvideLayoutDirection(LayoutDirection.Ltr) {
-    PlaceBox(shape = shape) {
+    PlaceBox(modifier, shape = shape, endRoom = endRoom) {
         PlaceIcon(icon, 18.dp, MaterialTheme.colorScheme.onSurfaceVariant)
         Text(name, Modifier.weight(1f), style = MaterialTheme.zoonkType.code)
+        after()
     }
+}
+
+@Composable
+private fun Link(address: String) {
+    val links = LocalUriHandler.current
+    OpensByName(
+        address,
+        R.drawable.ic_language,
+        ADDRESS_SHAPE,
+        modifier = Modifier.clip(ADDRESS_SHAPE).clickable(role = Role.Button) { links.openUri(address) },
+    ) { PlaceIcon(R.drawable.ic_north_east, 16.dp, MaterialTheme.colorScheme.onSurface) }
 }
 
 /** Filled with the page's own ground, so what it points at doesn't show through it. */

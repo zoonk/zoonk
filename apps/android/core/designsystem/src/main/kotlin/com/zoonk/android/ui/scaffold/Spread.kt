@@ -55,13 +55,17 @@ fun ResultScreen(content: @Composable () -> Unit) {
 @Composable
 fun spreadShows(): Boolean = LocalSpread.current?.shows == true
 
+/** Whether an unfolded book's fold crosses this window, which makes each of its pages about a phone wide. */
+@Composable
+fun isUnfoldedBook(): Boolean = windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isNotEmpty()
+
 /**
  * Whether this sits on a book's page: anywhere in a window an unfolded book's fold crosses, or on a
  * [SpreadScreen]'s page while it shows two. A book's page is about a phone wide, so what follows
  * main's breakpoints there lays out as on a phone.
  */
 @Composable
-fun isOnBookPage(): Boolean = windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isNotEmpty() || spreadShows()
+fun isOnBookPage(): Boolean = isUnfoldedBook() || spreadShows()
 
 /**
  * Where a page [width] wide splits, for what keeps off the split (a bar, a snackbar, a sheet): inside
@@ -99,9 +103,8 @@ private fun isShortWindow(): Boolean =
 fun passageFitsBeside(): Boolean {
     val window = LocalWindowInfo.current.containerSize
     return with(LocalDensity.current) {
-        isShortWindow() && window.width.toDp() >= maxOf(560.dp, MINIMUM_PANE * 2 * fontScale) &&
-            windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty()
-    }
+        isShortWindow() && window.width.toDp() >= maxOf(560.dp, MINIMUM_PANE * 2 * fontScale)
+    } && !isUnfoldedBook()
 }
 
 /** Whether a question outside a [SpreadScreen], such as the setup's tests, splits without a fold, where a [SpreadScreen] would. */
@@ -111,7 +114,7 @@ fun readingBeside(
     fillsPage: Boolean,
 ): Boolean {
     val spread = spread(acrossWindow = fillsPage || isShortWindow(), result = false, hasPassage = hasPassage)
-    return windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty() && spread.shows
+    return !isUnfoldedBook() && spread.shows
 }
 
 private const val HALF_WINDOW = 0.5f
