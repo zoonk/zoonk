@@ -22,6 +22,8 @@ import {
 } from "./company-removals";
 import { courseCategories } from "./course-categories";
 import { courseEditions, unlinkEdition } from "./course-editions";
+import { courseOutline } from "./course-outline";
+import { coursePublish, courseUnpublish } from "./course-publish";
 import { courseRelease } from "./course-release";
 import { blueprintSet, cutoffSet, weightsSet } from "./exam-facts";
 import { examWordsSet } from "./exam-words";
@@ -166,6 +168,9 @@ export const FIX_HANDLERS = [
   academyCourseSet,
   academyCourseHide,
   academyCourseShow,
+  coursePublish,
+  courseUnpublish,
+  courseOutline,
   brandTopicCreate,
   brandTopicSet,
   brandTopicRemoval.remove,

@@ -1,18 +1,18 @@
 "use client";
 
-import { GOOD_LENGTH, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type LessonDraft, getGoodLength } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTabValue } from "./use-tab-value";
 
 /** Says once that a lesson is getting long. It never stops anyone. */
-export function LengthNote({ kind, screens }: { kind: LessonKind; screens: number }) {
+export function LengthNote({ draft }: { draft: LessonDraft }) {
   const t = useExtracted();
   const [said, setSaid] = useTabValue("page-lesson-length-said");
-  const most = GOOD_LENGTH[kind];
+  const most = getGoodLength(draft);
 
-  if (said || screens <= most) {
+  if (said || draft.screens.length <= most) {
     return null;
   }
 

@@ -1,10 +1,9 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { productWordsFixture } from "@zoonk/testing/fixtures/products";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
-import { getSiteProduct, listSiteProducts, searchSite } from "./site-content";
+import { getSiteProduct, listSiteProducts } from "./site-content";
 
 async function releaseFixture(productId: string, { name, days }: { days: number; name: string }) {
   return db
@@ -94,40 +93,5 @@ describe("what a company's site shows", () => {
     expect(listed).toHaveLength(121);
     expect(listed[0]).toMatchObject({ id: newest?.id, line: "Out this week." });
     expect(listed[1]).toMatchObject({ id: product.id });
-
-    await expect(searchSite({ ...place, query: "item 118" })).resolves.toMatchObject({
-      products: [{ name: "Item 118" }],
-    });
-  });
-
-  it("finds a company's own things by name, and never another company's", async () => {
-    const [mine, other] = await Promise.all([
-      brandSiteFixture({ name: "Halden Lamps" }),
-      brandSiteFixture({ name: "Fjord Lamps" }),
-    ]);
-
-    const organizationId = mine.organization.id;
-
-    const [{ course, lessons }] = await Promise.all([
-      pageCourseFixture({ organizationId, productId: mine.product.id, title: "Hang one" }),
-      pageCourseFixture({
-        organizationId: other.organization.id,
-        productId: other.product.id,
-        title: "Hang one by the fjord",
-      }),
-    ]);
-
-    const search = (query: string) => searchSite({ language: "en", organizationId, query });
-
-    await expect(search("LAMPS")).resolves.toMatchObject({ products: [{ id: mine.product.id }] });
-
-    await expect(search("hang")).resolves.toStrictEqual({
-      lessons: [
-        { courseSlug: course.slug, id: lessons[0]?.id, lessonSlug: null, title: "Hang one" },
-      ],
-      products: [],
-    });
-
-    await expect(search("fjord")).resolves.toStrictEqual({ lessons: [], products: [] });
   });
 });

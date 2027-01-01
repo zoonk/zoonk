@@ -18,13 +18,22 @@ const AROUND = new Set([
   "template",
 ]);
 
+/** Docs tools put a warning or a tip in an `<aside>` of its own, among the words it's about. */
+const NOTE = /\b(?:admonition|callout|caution|danger|important|info|note|tip|warning)\b/iu;
+
+const isNote = (element: Element) =>
+  element.tagName === "aside" &&
+  NOTE.test(
+    ["aria-label", "class", "role"].map((name) => readAttribute(element, name) ?? "").join(" "),
+  );
+
 function isElement(node: DefaultTreeAdapterMap["childNode"]): node is Element {
   return "tagName" in node;
 }
 
 function isAround({ child, isBody }: { child: Element; isBody: boolean }): boolean {
   return (
-    AROUND.has(child.tagName) ||
+    (AROUND.has(child.tagName) && !isNote(child)) ||
     readAttribute(child, "aria-hidden") === "true" ||
     (isBody && child.tagName === "header")
   );

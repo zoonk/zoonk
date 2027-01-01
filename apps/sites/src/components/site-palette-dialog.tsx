@@ -1,17 +1,13 @@
 "use client";
 
-import { searchSiteAction } from "@/lib/page-actions";
 import { useHasPlan } from "@/lib/use-has-plan";
-import { type SiteSearchResults } from "@zoonk/core/brands/sites/site-content";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import {
   useAskCompany,
   useSendToCompanyLabel,
   useSentToCompanyLabel,
 } from "@zoonk/learner-web/company/ask-company";
-import { getLessonHref } from "@zoonk/learner-web/company/lesson-href";
 import { useCompanyPages } from "@zoonk/learner-web/frame/company-links";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
@@ -31,13 +27,14 @@ import {
 } from "@zoonk/ui/components/command";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
+import { useCommandPalette } from "@zoonk/ui/hooks/use-command-palette";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";
 import { normalizeString } from "@zoonk/utils/string";
-import { BookOpenIcon, type LucideIcon, PackageIcon } from "lucide-react";
+import { type LucideIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
+import { type FoundOnSite, useSiteSearch } from "./use-site-search";
 
 /** `takesQuestions` once its page is live, for someone to be there to read them. */
 export type AskedCompany = { name: string; slug: string; takesQuestions: boolean };
@@ -52,8 +49,6 @@ type Item = { icon: LucideIcon | typeof SendIcon; id: string; label: string } & 
 type AskItem = Extract<Item, { ask: Ask }>;
 
 type Group = { items: Item[]; label: string };
-
-const NO_RESULTS: SiteSearchResults = { lessons: [], products: [] };
 
 /** A learner's own pages here, which a phone reaches only from search. */
 function useOwnPages(): Item[] {
@@ -87,12 +82,12 @@ function useOwnPages(): Item[] {
 
 function useGroups({
   askLabel,
+  found,
   query,
-  results,
 }: {
   askLabel: string | null;
+  found: FoundOnSite;
   query: string;
-  results: SiteSearchResults;
 }): Group[] {
   const t = useExtracted();
   const own = useOwnPages();
@@ -110,24 +105,9 @@ function useGroups({
 
   const groups: Group[] = [
     { items: pages, label: t("Pages") },
-    {
-      items: results.products.map((product) => ({
-        href: `/products/${product.slug}`,
-        icon: PackageIcon,
-        id: product.id,
-        label: product.name,
-      })),
-      label: t("Products"),
-    },
-    {
-      items: results.lessons.map((lesson) => ({
-        href: getLessonHref({ ...lesson, home: "" }),
-        icon: BookOpenIcon,
-        id: lesson.id,
-        label: lesson.title,
-      })),
-      label: t("Lessons"),
-    },
+    { items: found.products, label: t("Products") },
+    { items: found.courses, label: t("Courses") },
+    { items: found.lessons, label: t("Lessons") },
     {
       items: words && askLabel ? [{ ask: { words }, icon: SendIcon, id: "ask", label: words }] : [],
       label: askLabel ?? "",
@@ -222,18 +202,14 @@ function PaletteResults({
 
 export function SitePaletteDialog({ company }: { company: AskedCompany }) {
   const t = useExtracted();
-  const language = useAppLocale();
-
-  const search = useCallback(
-    async (query: string) => (await searchSiteAction({ language, query })) ?? NO_RESULTS,
-    [language],
-  );
-
-  const { closePalette, isOpen, open, query, results, returnFocusRef, setQuery } =
-    useCommandPaletteSearch<SiteSearchResults>({ emptyResults: NO_RESULTS, onSearch: search });
-
+  const { closePalette, isOpen, open, query, returnFocusRef, setQuery } = useCommandPalette();
   const askLabel = useSendToCompanyLabel(company.name);
-  const groups = useGroups({ askLabel: company.takesQuestions ? askLabel : null, query, results });
+
+  const groups = useGroups({
+    askLabel: company.takesQuestions ? askLabel : null,
+    found: useSiteSearch({ query, slug: company.slug }),
+    query,
+  });
 
   useEffect(
     () =>

@@ -1,6 +1,7 @@
 import "server-only";
 import { type BrandDocumentProblem } from "@zoonk/db/enums";
 import { safeAsync } from "@zoonk/utils/error";
+import { readPathUnder } from "../../../library/products/site-addresses";
 import { decodePage } from "../../../library/sources/decode-page";
 import {
   type FetchedDocument,
@@ -10,14 +11,16 @@ import {
 import { hashDocument, parseDocument } from "../../../library/sources/parse-document";
 import { PDF_CONTENT_TYPE } from "../../../library/sources/source-limits";
 import { decodeRouteParam } from "../../../navigation/decode-route-param";
-import { toArticleHtml } from "./article-html";
-import { isPageOf } from "./site-addresses";
+import { toPageMarkdown } from "./page-to-markdown";
+import { isLinkedPageOf, isPageOf } from "./site-addresses";
 
 const PAGE_DEADLINE_MS = 15_000;
 const PAGE_BYTES = 5_000_000;
 /** Less than this is a page only its scripts draw, or a list of links. */
 const MIN_CHARACTERS = 120;
 const MAX_TITLE_LENGTH = 300;
+/** Far past any course's lessons. */
+const MAX_LINKS = 200;
 
 const HTML = "text/html";
 const READABLE_TYPES = new Set([HTML, PDF_CONTENT_TYPE, "text/markdown", "text/plain"]);
@@ -26,9 +29,18 @@ const FENCE = "---";
 const MAX_FIELD_LINES = 200;
 const QUOTES = new Set(['"', "'"]);
 
+/** Moves on when a page is turned into words another way, which changes its text and not what it says. */
+export const PAGE_READ_VERSION = 4;
+
+const MARKDOWN = "text/markdown";
+const MARKDOWN_TYPES: ReadonlySet<string> = new Set([MARKDOWN, "text/plain"]);
+const HAS_HTML = /^\s*<(?:!doctype|html)\b/iu;
+
 /** A page as its document keeps it. */
 export type DocumentPage = {
   contentHash: string;
+  /** The pages under it, in the order it lists them, its menus included. */
+  links?: string[];
   mimeType: string;
   text: string;
   title: string;
@@ -144,25 +156,73 @@ function nameFromUrl(url: string): string {
   return last ? decodeRouteParam(last).replaceAll(/[-_]+/gu, " ") : hostname;
 }
 
-async function readHtml(document: FetchedDocument): Promise<PageRead> {
+const toOwnMarkdown = (url: string) => {
+  const address = new URL(url);
+  address.pathname = `${address.pathname.replace(/\/$/u, "").replace(/\.html?$/iu, "")}.md`;
+  return address.toString();
+};
+
+async function fetchMarkdown(url: string): Promise<string | null> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A page without Markdown of its own is read from its HTML.
+  const { data } = await safeAsync(() =>
+    fetchDocument(url, { deadlineMs: PAGE_DEADLINE_MS, maxBytes: PAGE_BYTES }),
+  );
+
+  if (!data || !MARKDOWN_TYPES.has(data.contentType)) {
+    return null;
+  }
+
+  const text = decodePage({ bytes: data.bytes, charset: data.charset, isHtml: false });
+  return HAS_HTML.test(text) ? null : text;
+}
+
+/** Whether a site answers with a page's Markdown when its address ends in `.md`, as many docs do. */
+export async function hasOwnMarkdown(url: string): Promise<boolean> {
+  return new URL(url).pathname !== "/" && (await fetchMarkdown(toOwnMarkdown(url))) !== null;
+}
+
+/** The page's own Markdown is what its writer typed, so it's better than any reading of its HTML. */
+async function readWords({
+  html,
+  isMarkdownSite,
+  markdownUrl,
+  url,
+}: {
+  html: string;
+  isMarkdownSite: boolean;
+  markdownUrl: string | null;
+  url: string;
+}): Promise<string> {
+  const address = markdownUrl ?? (isMarkdownSite ? toOwnMarkdown(url) : null);
+  const own = address && isPageOf({ base: new URL(url).origin, url: address });
+  const markdown = own ? await fetchMarkdown(address) : null;
+  const words = markdown ? splitFields(markdown).words : "";
+
+  return words.length >= MIN_CHARACTERS ? words : toPageMarkdown({ html, url });
+}
+
+function listPagesUnder(url: string, links: readonly string[]): string[] {
+  return links
+    .filter(
+      (link) => readPathUnder({ base: url, url: link }) && isLinkedPageOf({ base: url, url: link }),
+    )
+    .slice(0, MAX_LINKS);
+}
+
+async function readHtml(document: FetchedDocument, isMarkdownSite: boolean): Promise<PageRead> {
   const { readPageTags } = await import("../../../library/products/page-tags");
+  const { url } = document;
   const html = decodePage({ bytes: document.bytes, charset: document.charset, isHtml: true });
-  const { heading, links } = readPageTags({ html, url: document.url });
-
-  const { text } = await parseDocument({
-    bytes: encode(toArticleHtml(html)),
-    charset: "utf8",
-    contentType: HTML,
-  });
-
-  const name = toTitle(heading.topHeading || heading.title) || nameFromUrl(document.url);
-  const page = toTextPage({ mimeType: HTML, name, text: text ?? "", url: document.url });
+  const { heading, links, markdownUrl } = readPageTags({ html, url });
+  const text = await readWords({ html, isMarkdownSite, markdownUrl, url });
+  const name = toTitle(heading.topHeading || heading.title) || nameFromUrl(url);
+  const page = toTextPage({ mimeType: HTML, name, text, url });
 
   return page
     ? {
         heading: [heading.title, heading.description].filter(Boolean).join("\n"),
         links,
-        page: { ...page, title: name },
+        page: { ...page, links: listPagesUnder(url, links), title: name },
         status: "read",
       }
     : { links, status: "empty" };
@@ -188,9 +248,13 @@ async function readFile(document: FetchedDocument): Promise<PageRead> {
 /** One page of the site or section at `base`, and where its links lead. */
 export async function readDocumentPage({
   base,
+  isMarkdownSite = false,
   url,
 }: {
-  base: string;
+  /** Null for a page someone gave by itself, which can have moved anywhere. */
+  base: string | null;
+  /** Its pages have Markdown at their address with `.md` after it. */
+  isMarkdownSite?: boolean;
   url: string;
 }): Promise<PageRead> {
   const { data: document, error } = await safeAsync(() =>
@@ -202,7 +266,7 @@ export async function readDocumentPage({
   }
 
   // A page that moved off the site is somebody else's words.
-  if (!isPageOf({ base, url: document.url })) {
+  if (base && !isPageOf({ base, url: document.url })) {
     return { links: [], status: "notFound" };
   }
 
@@ -211,7 +275,7 @@ export async function readDocumentPage({
   }
 
   const { data: read, error: unreadable } = await safeAsync(() =>
-    document.contentType === HTML ? readHtml(document) : readFile(document),
+    document.contentType === HTML ? readHtml(document, isMarkdownSite) : readFile(document),
   );
 
   return unreadable ? { links: [], status: "empty" } : read;

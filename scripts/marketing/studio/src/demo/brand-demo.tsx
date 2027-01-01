@@ -1,5 +1,6 @@
 import { type ComponentType } from "react";
 import { AskYourAI } from "./brand-ask-ai";
+import { CourseNext, CoursePage } from "./brand-course";
 import { FilmPage, QuestionsPage } from "./brand-dashboard";
 import {
   FreshBagLesson,
@@ -23,6 +24,8 @@ export const BRAND_SCREENS: Readonly<Record<string, ComponentType>> = {
   "brand-ask-ai": AskYourAI,
   "brand-bikes": BikesPage,
   "brand-booking": BookingPage,
+  "brand-course": CoursePage,
+  "brand-course-next": CourseNext,
   "brand-draft": DraftScreenPage,
   "brand-film": FilmPage,
   "brand-fresh-bag": FreshBagLesson,

@@ -166,7 +166,7 @@ export const brandLessonDrafts = pgTable(
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
-    /** The lesson it changes. Null for one that isn't on the page yet. */
+    /** The lesson it changes, or the one of a course it writes. Null for a new one by itself. */
     lessonId: uuid("lesson_id"),
     /** What the lesson said as this was started, to tell what changed there since. */
     live: jsonb(),
@@ -220,8 +220,12 @@ export const brandDraftAsks = pgTable(
     /** The one draft a company without a plan gets. A failed one doesn't count. */
     isFree: boolean("is_free").default(false).notNull(),
     kind: draftAskKind().notNull(),
+    /** The lesson of a course it writes. Null for any other. */
+    lessonId: uuid("lesson_id"),
     organizationId: uuid("organization_id").notNull(),
     problem: draftAskProblem(),
+    /** Core's `draftReportSchema`: what was left out of the material and why, or what's wrong. */
+    report: jsonb(),
     state: draftAskState().default("reading").notNull(),
     /** What the model found, until the draft holds it. It can say anything a recording showed. */
     steps: jsonb(),
@@ -240,6 +244,13 @@ export const brandDraftAsks = pgTable(
       .onUpdate("cascade")
       .onDelete("set null"),
     foreignKey({
+      columns: [t.lessonId],
+      foreignColumns: [lessons.id],
+      name: "brand_draft_asks_lesson_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
       columns: [t.organizationId],
       foreignColumns: [organizations.id],
       name: "brand_draft_asks_organization_id_fkey",
@@ -247,6 +258,11 @@ export const brandDraftAsks = pgTable(
       .onUpdate("cascade")
       .onDelete("cascade"),
     index("brand_draft_asks_asked_by_id_idx").on(t.askedById),
+    index("brand_draft_asks_lesson_id_idx").on(t.lessonId),
+    // Two people who press at once have one lesson written once.
+    uniqueIndex("brand_draft_asks_lesson_id_reading_key")
+      .on(t.lessonId)
+      .where(sql`(state = 'reading'::"DraftAskState")`),
     index("brand_draft_asks_organization_id_created_at_idx").on(t.organizationId, t.createdAt),
     index("brand_draft_asks_state_updated_at_idx").on(t.state, t.updatedAt),
   ],

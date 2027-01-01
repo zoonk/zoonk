@@ -75,7 +75,13 @@ export function usePageOrder({
     const moved = ids.flatMap((id) => list.find((lesson) => lesson.id === id) ?? []);
 
     saveOrder({
-      next: changeLists(order, (lessons) => (lessons[0]?.id === list[0]?.id ? moved : lessons)),
+      next: changeLists(order, (lessons) => {
+        const queue = [...moved];
+
+        return lessons.map((lesson) =>
+          list.includes(lesson) ? (queue.shift() ?? lesson) : lesson,
+        );
+      }),
       op: "setCourses",
       saved: toPlaces(list),
       wanted: toPlaces(moved),

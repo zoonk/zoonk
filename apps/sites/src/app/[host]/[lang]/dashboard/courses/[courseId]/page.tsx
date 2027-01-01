@@ -22,13 +22,13 @@ async function Course({ params }: Props) {
 
   const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
 
-  // A lesson on the page is its own page, and nobody meets the course it's in.
-  if (course.onPage && lessons[0] && lessons.length === 1) {
+  // A lesson by itself is its own page, and nobody meets the course it's in.
+  if (course.onPage?.isLive && lessons[0] && lessons.length === 1) {
     return redirect({ href: `/dashboard/lessons/${lessons[0].id}`, locale: await getAppLocale() });
   }
 
   return (
-    <CourseScreen canEdit={subscribed} color={company.color} saved={course}>
+    <CourseScreen address={company.address} canEdit={subscribed} saved={course}>
       {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} reason="edit" />}
     </CourseScreen>
   );
@@ -39,7 +39,7 @@ async function CourseSkeleton() {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/lessons", label: t("Lessons") }}
+      back={{ href: "/dashboard/courses", label: t("Courses") }}
       className="gap-10"
       measure="column"
       title={<PendingTitle />}

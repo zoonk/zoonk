@@ -9,9 +9,19 @@ import { takeFiles } from "./picked-files";
 import { PUBLISHED_PARAM } from "./published-param";
 import { useMakerActions } from "./use-maker-actions";
 
-export function LessonMaker({ lesson }: { lesson: EditedPageLesson & { draft: LessonDraft } }) {
+export function LessonMaker({
+  courseHref,
+  lesson,
+  opensAtMissing,
+}: {
+  /** The course someone came from, or the one it's in. */
+  courseHref: string | null;
+  lesson: EditedPageLesson & { draft: LessonDraft };
+  opensAtMissing: boolean;
+}) {
   const router = useRouter();
-  const { id } = lesson;
+  const { course, id } = lesson;
+  const goesWithCourse = course !== null && !course.isLive && courseHref !== null;
   const actions = useMakerActions();
   const { setIsChanged } = useChangedLesson();
 
@@ -20,12 +30,14 @@ export function LessonMaker({ lesson }: { lesson: EditedPageLesson & { draft: Le
       actions={actions}
       lesson={lesson}
       onChanged={setIsChanged}
+      onDone={goesWithCourse ? () => router.push(courseHref) : undefined}
       onPublished={({ isNew, lessonId }) => {
         if (isNew) {
           router.replace(`/dashboard/lessons/${lessonId}?${PUBLISHED_PARAM}=1`);
         }
       }}
       onTry={() => router.push(`/dashboard/lessons/${id}/try`)}
+      opensAtMissing={opensAtMissing}
       takeFiles={() => takeFiles(id)}
     />
   );

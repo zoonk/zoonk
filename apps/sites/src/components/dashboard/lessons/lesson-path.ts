@@ -1,5 +1,10 @@
 import { type EditedPageLesson } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
 
-export function toLessonPath({ course, place }: Pick<EditedPageLesson, "course" | "place">) {
-  return course && `/lessons/${course.slug}${place > 1 ? `/${String(place)}` : ""}`;
+/** Where visitors open it. Null until they can. */
+export function toLessonPath({ course, slug }: Pick<EditedPageLesson, "course" | "slug">) {
+  if (!course?.isLive || (course.isSeries && slug === null)) {
+    return null;
+  }
+
+  return slug === null ? `/lessons/${course.slug}` : `/lessons/${course.slug}/${slug}`;
 }

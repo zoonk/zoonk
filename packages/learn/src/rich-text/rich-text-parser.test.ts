@@ -5,6 +5,7 @@ import {
   parseRichBlocks,
   parseRichInline,
   parseRichLine,
+  splitAtFigures,
 } from "./rich-text-parser";
 
 function words(value: string): RichInlineSegment[] {
@@ -83,5 +84,28 @@ describe(parseRichLine, () => {
       { kind: "text", text: " " },
       { kind: "text", text: "to count." },
     ]);
+  });
+});
+
+describe(splitAtFigures, () => {
+  const code = '```ts title="a.ts"\nconst a = 1;\n\nsend(a);\n```';
+  const table = "| It says | Do this |\n| - | - |\n| `401` | Log in |";
+
+  it("sets the words before and after one run of code and tables apart from it", () => {
+    expect(splitAtFigures(`Send it.\n\n${code}\n\n${table}\n\nOnce is enough.`)).toStrictEqual({
+      after: "Once is enough.",
+      figures: `${code}\n\n${table}`,
+      words: "Send it.",
+    });
+
+    expect(splitAtFigures(`Send it.\n\n${code}`)).toMatchObject({ after: "", figures: code });
+  });
+
+  it.each([
+    ["words alone", "Send it."],
+    ["code alone", code],
+    ["words and code in turn", `Send it.\n\n${code}\n\nThen run it.\n\n${code}`],
+  ])("leaves %s whole", (_name, text) => {
+    expect(splitAtFigures(text)).toBeNull();
   });
 });

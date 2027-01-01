@@ -14,7 +14,3 @@ export function ProgramOutput({ className, text }: { className?: string; text: s
     </pre>
   );
 }
-
-export function isProgramOutputFence(language: string | null): boolean {
-  return language === "text" || language === "plaintext" || language === "txt";
-}

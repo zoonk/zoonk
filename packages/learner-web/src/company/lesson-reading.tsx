@@ -4,10 +4,13 @@ import {
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import { writePlace } from "@zoonk/player/lesson/_utils/product-place";
 import { cn } from "@zoonk/ui/lib/utils";
 import "./lesson-reading.css";
+import { readSort } from "./lesson-words";
 
 type Step = PlayableLibraryLesson["steps"][number];
 type StepOf<Kind extends Step["kind"]> = Extract<Step, { kind: Kind }>;
@@ -38,7 +41,7 @@ function Picture({
 }
 
 function Explanation({ step: { content, image } }: { step: StepOf<"explanation"> }) {
-  const { action, compare, frame, ring, text, title, visual } = content;
+  const { action, compare, frame, place, ring, text, title, visual } = content;
   const heading = title ?? ((visual ?? compare) ? text : null);
 
   return (
@@ -50,11 +53,8 @@ function Explanation({ step: { content, image } }: { step: StepOf<"explanation">
       )}
       <Picture frame={frame} image={image} ring={ring} />
       <LessonVisual isPlain visual={visual} />
-      {heading !== text && (
-        <p>
-          <LessonRichText text={text} />
-        </p>
-      )}
+      {heading !== text && <RichTextBlocks isPlain text={text} />}
+      {place && <p translate="no">{writePlace(place)}</p>}
       {compare && (
         <dl className="flex flex-col gap-3">
           {[...compare.others, compare.ours].map(({ goodFor, name, stopsAt }) => (
@@ -80,9 +80,7 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
     return (
       <>
         <Picture image={image} />
-        <p>
-          <LessonRichText text={content.text} />
-        </p>
+        <RichTextBlocks isPlain text={content.text} />
       </>
     );
   }
@@ -102,9 +100,36 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
           </li>
         ))}
       </ul>
-      <p>
-        <LessonRichText text={content.reveal} />
-      </p>
+      <RichTextBlocks isPlain text={content.reveal} />
+    </>
+  );
+}
+
+function Sort({ step: { content } }: { step: StepOf<"activity"> }) {
+  const sort = readSort(content);
+
+  return (
+    <>
+      <h2 className="text-section">
+        <LessonRichText text={content.prompt} />
+      </h2>
+      <dl className="flex flex-col gap-3">
+        {sort?.groups.map(({ cases, id, label }) => (
+          <div key={id}>
+            <dt className="font-medium">{label}</dt>
+            {cases.map((item) => (
+              <dd key={item.id}>
+                <LessonRichText text={item.text} />
+                <br />
+                <span className="text-muted-foreground">
+                  <LessonRichText text={item.why} />
+                </span>
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+      {sort && <RichTextBlocks isPlain text={sort.reveal} />}
     </>
   );
 }
@@ -131,6 +156,7 @@ export function LessonReading({
           <li className="flex flex-col gap-3" key={step.id}>
             {step.kind === "explanation" && <Explanation step={step} />}
             {step.kind === "hook" && <Hook step={step} />}
+            {step.kind === "activity" && <Sort step={step} />}
           </li>
         ))}
       </ol>

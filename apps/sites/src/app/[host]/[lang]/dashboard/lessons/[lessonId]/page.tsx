@@ -1,5 +1,8 @@
+import { COURSE_PARAM, MISSING_PARAM } from "@/components/dashboard/courses/lesson-href";
 import { DashboardBack } from "@/components/dashboard/dashboard-back";
+import { AlsoIn } from "@/components/dashboard/lessons/also-in";
 import { ChangedLesson } from "@/components/dashboard/lessons/changed-lesson";
+import { LeftOut } from "@/components/dashboard/lessons/drafted/left-out";
 import { LessonMaker } from "@/components/dashboard/lessons/lesson-maker";
 import { LessonMenu } from "@/components/dashboard/lessons/lesson-menu";
 import { toLessonPath } from "@/components/dashboard/lessons/lesson-path";
@@ -38,7 +41,10 @@ async function Lesson({ params, searchParams }: Props) {
     getBrandDashboard().then(readyOrMissing),
   ]);
 
-  const { canEdit, course, draft } = lesson;
+  const { canEdit, course, courses, draft } = lesson;
+  const asked = courses.find(({ id }) => id === query[COURSE_PARAM]);
+  const from = asked ?? (course?.isSeries ? course : null);
+  const courseHref = from && (`/dashboard/courses/${from.id}` as const);
 
   // Made of something this editor has no place for, so the one that has opens it.
   if (!draft) {
@@ -58,11 +64,27 @@ async function Lesson({ params, searchParams }: Props) {
             </Suspense>
           )
         }
-        back={<DashboardBack href="/dashboard/lessons" label={t("Lessons")} />}
+        back={
+          <DashboardBack
+            href={courseHref ?? "/dashboard/courses"}
+            label={from?.title ?? t("Courses")}
+          />
+        }
       />
       <Page>
+        <AlsoIn
+          courses={courses.filter(({ id }) => id !== from?.id)}
+          isAlone={from !== null && course !== null && !course.isSeries}
+        />
         {!canEdit && <SubscribeInvite isOwner={person.role === "owner"} reason="edit" />}
-        <LessonMaker lesson={{ ...lesson, draft }} />
+        <LessonMaker
+          courseHref={courseHref}
+          lesson={{ ...lesson, draft }}
+          opensAtMissing={query[MISSING_PARAM] !== undefined}
+        />
+        <Suspense>
+          <LeftOut draftId={lesson.id} />
+        </Suspense>
       </Page>
       {path && query[PUBLISHED_PARAM] && (
         <PublishedDrawer address={company.address} embed={lesson.embed} path={path} />
@@ -76,7 +98,7 @@ async function LessonSkeleton() {
 
   return (
     <>
-      <PageTopBar back={<DashboardBack href="/dashboard/lessons" label={t("Lessons")} />} />
+      <PageTopBar back={<DashboardBack href="/dashboard/courses" label={t("Courses")} />} />
       <Page>
         <RowsSkeleton />
       </Page>

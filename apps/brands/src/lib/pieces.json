@@ -366,6 +366,34 @@
         }
       }
     },
+    "course": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/en-dark-9c33547f.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/en-light-9c33547f.webp",
+          "width": 1080
+        }
+      }
+    },
+    "courseNext": {
+      "en": {
+        "dark": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/en-dark-8971e21d.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/en-light-8971e21d.webp",
+          "width": 1080
+        }
+      }
+    },
     "draft": {
       "de": {
         "dark": {

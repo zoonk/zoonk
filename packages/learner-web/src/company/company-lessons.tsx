@@ -5,12 +5,7 @@ import {
   type BrandProductSummary,
   type BrandTopic,
 } from "@zoonk/core/brands/directory/contract";
-import {
-  type CompanyCourse,
-  type CourseLesson,
-  isCourse,
-  listCourseLessons,
-} from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -19,7 +14,14 @@ import { useParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { AskCompany, SendToCompany } from "./ask-company";
 import { CourseTopics } from "./course-topics";
-import { COURSES_WITH_TOPICS, findCourses, indexCourses, listCourseTopics } from "./find-courses";
+import {
+  COURSES_WITH_TOPICS,
+  LESSONS_WITH_FINDER,
+  findCourses,
+  indexCourses,
+  listCourseTopics,
+} from "./find-courses";
+import { type FinderEntry, toFinderEntries } from "./finder-entries";
 import { FinderField } from "./finder-field";
 import { LessonList } from "./lesson-list";
 import { CourseRow, LessonRow } from "./lesson-row";
@@ -42,65 +44,6 @@ type Page = {
   /** Its own website, such as `acme.com`, where someone goes when it teaches nothing yet. */
   website: string | null;
 };
-
-type Entry = {
-  about: string[];
-  id: string;
-  said: string;
-  title: string;
-  topicId: string | null;
-} & (
-  | { course: BrandCourse; kind: "zoonk" }
-  /** `lesson` is one inside the course. Without it, it's the course, or a lesson by itself. */
-  | { course: CompanyCourse; kind: "company"; lesson: CourseLesson | null }
-);
-
-/** What someone looks through: each course, each lesson in one, and each lesson by itself. */
-function toEntries({
-  courses,
-  lessons,
-  words,
-}: Pick<Page, "courses" | "lessons"> & { words: ReadonlyMap<string, string> }): Entry[] {
-  return [
-    ...lessons.flatMap((course): Entry[] => {
-      const { id, line, product, title, topicId } = course;
-      const inside = listCourseLessons(course);
-      const shared = { course, kind: "company" as const, topicId };
-
-      const whole: Entry = {
-        ...shared,
-        about: [product.name, line ?? ""],
-        id,
-        lesson: null,
-        said: isCourse(course) ? "" : (words.get(inside[0]?.id ?? "") ?? ""),
-        title,
-      };
-
-      return isCourse(course)
-        ? [
-            whole,
-            ...inside.map((lesson) => ({
-              ...shared,
-              about: [product.name, title],
-              id: lesson.id,
-              lesson,
-              said: words.get(lesson.id) ?? "",
-              title: lesson.title,
-            })),
-          ]
-        : [whole];
-    }),
-    ...courses.map((course) => ({
-      about: [course.product.name, course.line],
-      course,
-      id: course.id,
-      kind: "zoonk" as const,
-      said: "",
-      title: course.title,
-      topicId: course.topicId,
-    })),
-  ];
-}
 
 function useOpenTopic(topics: readonly { id: string; slug: string }[]): string | null {
   const { topic } = useParams<{ topic?: string }>();
@@ -142,7 +85,7 @@ function Found({
   color,
   entries,
   home,
-}: Pick<Page, "color" | "home"> & { entries: readonly Entry[] }) {
+}: Pick<Page, "color" | "home"> & { entries: readonly FinderEntry[] }) {
   const productCount = new Set(entries.map(({ course }) => course.product.id)).size;
 
   const hasPhotos = entries.some(
@@ -196,18 +139,20 @@ export function CompanyLessons(page: Page) {
   const [typed, setTyped] = useState("");
   const words = useDeferredValue(typed).trim();
   const [isSearching, setIsSearching] = useState(false);
+
   const said = useLessonWords({ brandSlug: company?.slug ?? null, isWanted: isSearching });
 
   const entries = useMemo(
-    () => toEntries({ courses, lessons, words: said }),
-    [courses, lessons, said],
+    () => toFinderEntries({ courses, lessons, words: said.words }),
+    [courses, lessons, said.words],
   );
 
   const index = useMemo(() => indexCourses({ courses: entries, topics }), [entries, topics]);
   const listed = entries.filter((entry) => entry.kind === "zoonk" || entry.lesson === null);
   const named = listCourseTopics({ courses: listed, topics });
   const topicId = useOpenTopic(named);
-  const isLong = entries.length >= COURSES_WITH_TOPICS;
+  // Lessons inside a course aren't on the page to be read through, so it takes more of them.
+  const isLong = listed.length >= COURSES_WITH_TOPICS || entries.length >= LESSONS_WITH_FINDER;
 
   const found = words
     ? findCourses({ index, language, words })
@@ -231,7 +176,7 @@ export function CompanyLessons(page: Page) {
           </div>
         )}
         {found.length > 0 && <Found {...page} entries={found} />}
-        {words && found.length === 0 && (
+        {words && found.length === 0 && said.isRead && (
           <NothingFound company={company} isUnclaimed={isUnclaimed} words={words} />
         )}
         {found.length === 0 && (

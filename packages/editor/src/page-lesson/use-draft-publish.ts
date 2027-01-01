@@ -29,12 +29,20 @@ export function useDraftPublish({
   const [isAsked, setIsAsked] = useState(false);
   const problems = findDraftProblems(draft);
 
-  function press({ isNew }: { isNew: boolean }) {
+  /** Goes to the first thing it lacks and says what. False when it lacks nothing. */
+  function askMissing(): boolean {
     const [first] = problems;
 
     if (first) {
       setIsAsked(true);
       onMissing(first);
+    }
+
+    return first !== undefined;
+  }
+
+  function press({ isNew }: { isNew: boolean }) {
+    if (askMissing()) {
       return;
     }
 
@@ -68,5 +76,5 @@ export function useDraftPublish({
     });
   }
 
-  return { isAsked, press, problems, publishing };
+  return { askMissing, isAsked, press, problems, publishing };
 }

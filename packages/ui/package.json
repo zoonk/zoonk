@@ -10,6 +10,7 @@
     "./hooks/use-browser-value": "./src/hooks/use-browser-value.ts",
     "./hooks/use-celebration": "./src/hooks/use-celebration.tsx",
     "./hooks/use-clipboard": "./src/hooks/use-clipboard.ts",
+    "./hooks/use-command-palette": "./src/hooks/use-command-palette.ts",
     "./hooks/use-command-palette-search": "./src/hooks/use-command-palette-search.ts",
     "./hooks/use-first-value": "./src/hooks/use-first-value.ts",
     "./hooks/use-focus-follows-pick": "./src/hooks/use-focus-follows-pick.ts",

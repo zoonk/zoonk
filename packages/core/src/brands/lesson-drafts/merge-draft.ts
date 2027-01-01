@@ -1,7 +1,12 @@
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { isSameContent, mergeContent } from "../courses/merge-content";
 import { mergeOrder } from "../courses/merge-order";
-import { type DraftScreen, type LessonDraft, lessonDraftSchema } from "./draft-contract";
+import {
+  type CodeBlock,
+  type DraftScreen,
+  type LessonDraft,
+  lessonDraftSchema,
+} from "./draft-contract";
 
 export type TheirWords = {
   /** Starts with the screen's id, or with the name of what the lesson itself has. */
@@ -19,24 +24,58 @@ const toMap = (screens: readonly DraftScreen[]) =>
 
 type PictureScreen = Extract<DraftScreen, { type: "picture" }>;
 type Area = "frame" | "ring";
+type FileBlock = Extract<CodeBlock, { type: "file" }>;
 
 const isPicture = (screen: DraftScreen): screen is PictureScreen => screen.type === "picture";
 
 const packArea = (screen: PictureScreen, area: Area) =>
   JSON.stringify([screen.pictureId, screen[area]]);
 
+const packMarks = ({ code, marked }: FileBlock) => JSON.stringify([code, marked]);
+
 /**
  * An area is one thing: a corner of mine and a corner of theirs would frame what neither did. It's
- * also of one picture, so the same corners on another one are another area.
+ * also of one picture, so the same corners on another one are another area, and marked lines are of
+ * one code.
  */
 function toJoined(screen: DraftScreen): JsonObject {
+  if (screen.type === "code") {
+    return {
+      ...screen,
+      blocks: screen.blocks.map((block) =>
+        block.type === "file" ? { ...block, marked: packMarks(block) } : block,
+      ),
+    };
+  }
+
   return isPicture(screen)
     ? { ...screen, frame: packArea(screen, "frame"), ring: packArea(screen, "ring") }
     : screen;
 }
 
+/** The code that stays keeps its own marks, never lines someone marked in the code that's gone. */
+function readMarks(block: JsonObject, files: readonly FileBlock[]): FileBlock["marked"] {
+  const shown = files.filter(({ code, id }) => id === block.id && code === block.code);
+  return (shown.find((file) => packMarks(file) === block.marked) ?? shown[0])?.marked ?? [];
+}
+
 /** The picture that stays keeps its own areas, never one drawn on the picture that's gone. */
 function fromJoined(content: JsonObject, sides: readonly DraftScreen[]): DraftScreen {
+  if (Array.isArray(content.blocks)) {
+    const files = sides.flatMap((side) =>
+      side.type === "code" ? side.blocks.filter((block) => block.type === "file") : [],
+    );
+
+    return screenSchema.parse({
+      ...content,
+      blocks: content.blocks.map((block) =>
+        isJsonObject(block) && block.type === "file"
+          ? { ...block, marked: readMarks(block, files) }
+          : block,
+      ),
+    });
+  }
+
   const shown = sides
     .filter((side) => isPicture(side))
     .filter(({ pictureId }) => pictureId === content.pictureId);

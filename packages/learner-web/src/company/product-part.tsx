@@ -21,16 +21,18 @@ export function ProductPart({
   return (
     <section className="flex flex-col gap-5 lg:gap-6">
       {name && <h2 className={PART_TITLE_CLASS}>{name}</h2>}
-      {courses.length > 0 && (
-        <CourseRows items={courses}>
-          {(course) => <CompanyCourseRow course={course} home={home} />}
-        </CourseRows>
-      )}
-      {alone.length > 0 && (
-        <TitleRows hasPhotos={hasPhotos} items={alone}>
-          {(course) => <LessonRow course={course} hasPhotos={hasPhotos} home={home} />}
-        </TitleRows>
-      )}
+      <div className="flex flex-col gap-8 lg:gap-12">
+        {courses.length > 0 && (
+          <CourseRows items={courses}>
+            {(course) => <CompanyCourseRow course={course} home={home} />}
+          </CourseRows>
+        )}
+        {alone.length > 0 && (
+          <TitleRows hasPhotos={hasPhotos} items={alone}>
+            {(course) => <LessonRow course={course} hasPhotos={hasPhotos} home={home} />}
+          </TitleRows>
+        )}
+      </div>
     </section>
   );
 }

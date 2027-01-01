@@ -29,6 +29,7 @@ export async function getVisitedLessonMetadata(params: LessonParams): Promise<Me
 
   return getPublicPageMetadata({
     description: getLessonDescription(lesson),
+    hasText: true,
     path: getLessonHref({ ...address, home: HOME }),
     paths: Object.fromEntries(
       Object.entries(addresses).map(([language, there]) => [

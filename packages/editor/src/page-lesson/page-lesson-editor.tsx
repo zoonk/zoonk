@@ -14,6 +14,7 @@ import { FirstPictures } from "./first-pictures";
 import { LengthNote } from "./length-note";
 import { LessonEnd } from "./lesson-end";
 import { END, LessonStrip } from "./lesson-strip";
+import { LinkButton, LinkDrawer } from "./link-drawer";
 import { MakerBar } from "./maker-bar";
 import { type PageLessonActions, PageLessonActionsContext } from "./page-lesson-actions";
 import { ScreenEditor } from "./screen-editor";
@@ -44,7 +45,6 @@ function Strip({ maker, numbers }: Pick<EditedPageLesson, "numbers"> & { maker: 
     <LessonStrip
       add={
         <AddMenu
-          kind={draft.kind}
           onAdd={add}
           onFiles={(more) => files.take(more, { after })}
           screens={draft.screens}
@@ -73,36 +73,53 @@ function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: () => v
   } = maker;
 
   const { draft, editScreen } = written;
+  const [isLinking, setIsLinking] = useState(false);
+  const link = screen && "link" in screen ? screen.link : null;
   const tell = useTell({ asked: isAsked, problems, screenId: screen?.id ?? null });
   const isLater = index < draft.screens.length - 1;
 
   return (
     screen && (
-      <ScreenEditor
-        onCropClip={(crop) => files.cropClip(screen.id, crop)}
-        onEnter={onEnter}
-        onFiles={(more) => files.take(more, { place: screen.id })}
-        onOptionFiles={(optionId, more) => files.take(more, { place: optionId })}
-        pictures={pictures}
-        screen={screen}
-        tell={tell}
-        tools={
-          <ScreenMenu
-            hasPicture={
-              screen.type === "picture" && pictures.at(screen.id, screen.pictureId).picture !== null
+      <>
+        <ScreenEditor
+          onCropClip={(crop) => files.cropClip(screen.id, crop)}
+          onEnter={onEnter}
+          onFiles={(more) => files.take(more, { place: screen.id })}
+          onOptionFiles={(optionId, more) => files.take(more, { place: optionId })}
+          pictures={pictures}
+          screen={screen}
+          tell={tell}
+          tools={
+            <ScreenMenu
+              hasPicture={
+                screen.type === "picture" &&
+                pictures.at(screen.id, screen.pictureId).picture !== null
+              }
+              onAlt={(alt) =>
+                editScreen(screen.id, (now) => (now.type === "picture" ? { ...now, alt } : now))
+              }
+              onEarlier={index > 0 ? () => moves.move(screen.id, -1) : undefined}
+              onLater={isLater ? () => moves.move(screen.id, 1) : undefined}
+              // The last screen opens what the lesson leads to.
+              onLink={"link" in screen && (isLater || link) ? () => setIsLinking(true) : undefined}
+              onRemove={() => moves.remove(screen.id)}
+              onReplace={(more) => files.take(more, { place: screen.id })}
+              screen={screen}
+            />
+          }
+          written={written}
+        />
+        {link && <LinkButton link={link} onOpen={() => setIsLinking(true)} tell={tell} />}
+        {isLinking && (
+          <LinkDrawer
+            link={link}
+            onClose={() => setIsLinking(false)}
+            onSave={(next) =>
+              editScreen(screen.id, (now) => ("link" in now ? { ...now, link: next } : now))
             }
-            onAlt={(alt) =>
-              editScreen(screen.id, (now) => (now.type === "picture" ? { ...now, alt } : now))
-            }
-            onEarlier={index > 0 ? () => moves.move(screen.id, -1) : undefined}
-            onLater={isLater ? () => moves.move(screen.id, 1) : undefined}
-            onRemove={() => moves.remove(screen.id)}
-            onReplace={(more) => files.take(more, { place: screen.id })}
-            screen={screen}
           />
-        }
-        written={written}
-      />
+        )}
+      </>
     )
   );
 }
@@ -111,10 +128,11 @@ function Bar({
   lesson: { course, id, isEdited },
   maker,
   onChanged,
+  onDone,
   onNext,
   onTry,
   started,
-}: Pick<MakerProps, "lesson" | "onChanged" | "onTry"> & {
+}: Pick<MakerProps, "lesson" | "onChanged" | "onDone" | "onTry"> & {
   maker: MakerState;
   onNext?: () => void;
   started: KeptDraft;
@@ -136,16 +154,21 @@ function Bar({
     tellChanged(isChanged);
   }, [isChanged]);
 
-  async function tryIt() {
+  async function leave(go: () => void) {
     setIsLeaving(true);
     const isSaved = await flush();
     setIsLeaving(false);
 
     if (isSaved) {
-      setTried("1");
-      onTry();
+      go();
     }
   }
+
+  const tryIt = () =>
+    leave(() => {
+      setTried("1");
+      onTry();
+    });
 
   return (
     <MakerBar
@@ -153,6 +176,7 @@ function Bar({
       canTry={!pictures.isSending}
       isLeaving={isLeaving}
       isOffline={problem === "offline"}
+      onDone={onDone && (() => void leave(onDone))}
       onNext={onNext}
       onPublish={() => publish.press({ isNew })}
       onTry={() => void tryIt()}
@@ -233,7 +257,9 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
   const { files, place, publish, screen, takeHere, written } = maker;
   const { draft } = written;
   const { screens } = draft;
-  const { canEdit } = props.lesson;
+  const { canEdit, course, isTranslation } = props.lesson;
+  // A course has one cover, which its own screen picks.
+  const hasCover = screens.length > 0 && !isTranslation && !course?.isSeries;
   const { isAsked, problems, publishing } = publish;
   const tell = useTell({ asked: isAsked, problems, screenId: null });
   const goOn = () => place.go(screens[place.index + 1]?.id ?? END);
@@ -241,16 +267,18 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
   return (
     <>
       <div className="flex flex-col gap-4 sm:gap-5" ref={box}>
-        <Heading
-          disabled={!canEdit}
-          hasCover={screens.length > 0 && !props.lesson.isTranslation}
-          maker={maker}
-        />
+        <Heading disabled={!canEdit} hasCover={hasCover} maker={maker} />
         <fieldset className="contents" disabled={!canEdit || publishing}>
           {screens.length > 0 && <Strip maker={maker} numbers={props.lesson.numbers} />}
           {tell("screens") && <FieldError>{tell("screens")}</FieldError>}
-          <LengthNote kind={draft.kind} screens={screens.length} />
-          {screens.length === 0 && <FirstPictures kind={draft.kind} onFiles={takeHere} />}
+          <LengthNote draft={draft} />
+          {screens.length === 0 && (
+            <FirstPictures
+              kind={draft.kind}
+              onCode={() => maker.add("terminal")}
+              onFiles={takeHere}
+            />
+          )}
           <CurrentScreen
             maker={maker}
             onEnter={() => {
@@ -269,6 +297,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
           lesson={props.lesson}
           maker={maker}
           onChanged={props.onChanged}
+          onDone={props.onDone}
           onNext={screen ? goOn : undefined}
           onTry={onTry}
           started={started}

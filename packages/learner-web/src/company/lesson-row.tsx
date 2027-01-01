@@ -162,7 +162,7 @@ export function CompanyCourseRow({ course, home }: { course: CompanyCourse; home
 
   return (
     <Link
-      className={cn(PROFILE_CARD_LINK_CLASS, "hit-area relative items-start gap-3.5 lg:gap-4")}
+      className={cn(PROFILE_CARD_LINK_CLASS, "hit-area relative items-start gap-3.5")}
       href={getCourseHref({ course, home })}
     >
       <span className="flex h-7 items-center lg:h-8">

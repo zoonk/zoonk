@@ -12,22 +12,42 @@ const MAX_REQUEST_KEY = 60;
 const text = z.string();
 const lessonSchema = z.strictObject({ description: text, title: text });
 
+/** What a page's course is made of has names alone: nobody reads what a part of it covers. */
 const partSchema = z.discriminatedUnion("kind", [
   z.strictObject({
-    audience: z.enum(["public", "team"]),
     description: text,
-    kind: z.literal("course"),
+    kind: z.literal("teamCourse"),
     language: z.enum(SUPPORTED_LOCALES),
     lesson: text,
     title: text,
   }),
   z.strictObject({
     courseId: uuidSchema(),
-    kind: z.literal("chapter"),
+    kind: z.literal("teamChapter"),
     lesson: lessonSchema,
     title: text,
   }),
-  lessonSchema.extend({ chapterId: uuidSchema(), kind: z.literal("lesson") }),
+  lessonSchema.extend({ chapterId: uuidSchema(), kind: z.literal("teamLesson") }),
+  z.strictObject({
+    kind: z.literal("course"),
+    language: z.enum(SUPPORTED_LOCALES),
+    productId: uuidSchema(),
+    title: text,
+  }),
+  z.strictObject({
+    courseId: uuidSchema(),
+    /** What the only chapter is called from now on, since people read its name once there are two. */
+    first: z.strictObject({ id: uuidSchema(), title: text }).optional(),
+    kind: z.literal("chapter"),
+    originalId: uuidSchema().optional(),
+    title: text,
+  }),
+  z.strictObject({
+    chapterId: uuidSchema(),
+    kind: z.literal("lesson"),
+    originalId: uuidSchema().optional(),
+    title: text,
+  }),
 ]);
 
 const inputSchema = z.strictObject({
@@ -38,29 +58,52 @@ const inputSchema = z.strictObject({
 
 export type NewCoursePart = z.infer<typeof partSchema>;
 
-/** A chapter and a course start with one lesson, and are about what it's about until they grow. */
+/**
+ * A team's chapter or course starts with one lesson, and is about what it's about until it grows. A
+ * page's starts empty, since nobody finds it until it's published.
+ */
 function toChange(part: NewCoursePart): object {
-  if (part.kind === "lesson") {
-    const { kind: _kind, ...create } = part;
-    return { create, model: "Lesson" };
+  switch (part.kind) {
+    case "teamCourse": {
+      const { description, language, lesson, title } = part;
+      const lessons = [{ description, title: lesson }];
+
+      return {
+        create: {
+          audience: "team",
+          chapters: [{ description, lessons, title }],
+          description,
+          language,
+          title,
+        },
+        model: "Course",
+      };
+    }
+    case "teamChapter": {
+      const { courseId, lesson, title } = part;
+
+      return {
+        create: { courseId, description: lesson.description, lessons: [lesson], title },
+        model: "Chapter",
+      };
+    }
+    case "course": {
+      const { kind: _kind, ...course } = part;
+      const chapters = [{ lessons: [], title: course.title }];
+      return { create: { ...course, chapters, kind: "howTo" }, model: "Course" };
+    }
+    case "chapter": {
+      const { first: _first, kind: _kind, ...create } = part;
+      return { create, model: "Chapter" };
+    }
+    case "lesson":
+    case "teamLesson": {
+      const { kind: _kind, ...create } = part;
+      return { create, model: "Lesson" };
+    }
+    default:
+      return part satisfies never;
   }
-
-  if (part.kind === "chapter") {
-    const { courseId, lesson, title } = part;
-
-    return {
-      create: { courseId, description: lesson.description, lessons: [lesson], title },
-      model: "Chapter",
-    };
-  }
-
-  const { audience, description, language, lesson, title } = part;
-  const lessons = [{ description, title: lesson }];
-
-  return {
-    create: { audience, chapters: [{ description, lessons, title }], description, language, title },
-    model: "Course",
-  };
 }
 
 type Added = { courseId?: string; lessonId?: string };
@@ -80,9 +123,9 @@ function readAdded(change: StoredChange | undefined): Added {
 }
 
 /**
- * Adds a lesson, a chapter or a course someone on the team named, with a first lesson nobody wrote
- * yet: they write it by hand, or our AI does once the first person reaches it. Answers which lesson
- * to open.
+ * Adds a lesson, a chapter or a course someone on the team named. Nobody wrote its lessons yet: a
+ * team's are written by hand, or by our AI once the first person reaches them, and a page's wait for
+ * the team. Answers which lesson to open.
  */
 export async function addCoursePart({
   input,
@@ -101,7 +144,21 @@ export async function addCoursePart({
 
   const answer = toPublishAnswer(
     await publishBrandChanges({
-      input: { fixes: [{ changes: [toChange(part)] }], requestKey },
+      input: {
+        fixes: [
+          { changes: [toChange(part)] },
+          ...(part.kind === "chapter" && part.first
+            ? [
+                {
+                  changes: [
+                    { id: part.first.id, model: "Chapter", set: { title: part.first.title } },
+                  ],
+                },
+              ]
+            : []),
+        ],
+        requestKey,
+      },
       organizationId,
     }),
   );
@@ -111,7 +168,11 @@ export async function addCoursePart({
     return answer;
   }
 
-  const fix = await db.query.contentFixes.findFirst({ where: { batchId: answer.batchId } });
+  const fix = await db.query.contentFixes.findFirst({
+    orderBy: { id: "asc" },
+    where: { batchId: answer.batchId },
+  });
+
   const [change] = fix ? contentFixChangesSchema.parse(fix.changes) : [];
 
   return { ...answer, ...readAdded(change) };

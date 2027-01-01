@@ -16,7 +16,6 @@ import {
   EyeOffIcon,
   HistoryIcon,
   LanguagesIcon,
-  ListIcon,
   QrCodeIcon,
   SquareArrowOutUpRightIcon,
   Trash2Icon,
@@ -50,7 +49,7 @@ function useDropDraft({ course, id }: EditedPageLesson) {
       return;
     }
 
-    router.push("/dashboard/lessons");
+    router.push("/dashboard/courses");
     const { draft } = data;
 
     const undo = {
@@ -137,15 +136,6 @@ export function LessonMenu({
     <>
       <ChangeMenu label={t("Change “{title}”", { title: draft?.title ?? "" })}>
         {path && <OnPageItems onLink={() => setShowsLink(true)} path={path} />}
-        {course?.isSeries && (
-          <DropdownMenuItem onClick={() => router.push(`/dashboard/courses/${course.id}`)}>
-            <ListIcon aria-hidden="true" />
-            {t({
-              description: "Opens the few lessons that go in order with this one.",
-              message: "All of the series",
-            })}
-          </DropdownMenuItem>
-        )}
         {languages.length > 0 && (
           <DropdownMenuItem aria-haspopup="dialog" onClick={() => setOffered(languages)}>
             <LanguagesIcon aria-hidden="true" />
@@ -158,7 +148,7 @@ export function LessonMenu({
             {t("Past changes")}
           </DropdownMenuItem>
         )}
-        {placeId && course && (
+        {placeId && course && !course.isSeries && (
           <ShowItem
             isHidden={course.isHidden}
             onPress={() => setShown({ id: placeId, shown: course.isHidden })}

@@ -1,0 +1,73 @@
+import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
+import {
+  type CompanyCourse,
+  type CourseLesson,
+  isCourse,
+  listCourseLessons,
+} from "@zoonk/core/brands/lessons/company-course";
+
+export type FinderEntry = {
+  about: string[];
+  id: string;
+  said: readonly string[];
+  title: string;
+  topicId: string | null;
+} & (
+  | { course: BrandCourse; kind: "zoonk" }
+  /** `lesson` is one inside the course. Without it, it's the course, or a lesson by itself. */
+  | { course: CompanyCourse; kind: "company"; lesson: CourseLesson | null }
+);
+
+const NOTHING_SAID: readonly string[] = [];
+
+/** What someone looks through: each course, each lesson in one, and each lesson by itself. */
+export function toFinderEntries({
+  courses,
+  lessons,
+  words,
+}: {
+  courses: readonly BrandCourse[];
+  lessons: readonly CompanyCourse[];
+  /** What each lesson's screens say, by its id. */
+  words: ReadonlyMap<string, readonly string[]>;
+}): FinderEntry[] {
+  return [
+    ...lessons.flatMap((course): FinderEntry[] => {
+      const { id, line, product, title, topicId } = course;
+      const inside = listCourseLessons(course);
+      const shared = { course, kind: "company" as const, topicId };
+
+      const whole: FinderEntry = {
+        ...shared,
+        about: [product.name, line ?? ""],
+        id,
+        lesson: null,
+        said: (isCourse(course) ? null : words.get(inside[0]?.id ?? "")) ?? NOTHING_SAID,
+        title,
+      };
+
+      return isCourse(course)
+        ? [
+            whole,
+            ...inside.map((lesson) => ({
+              ...shared,
+              about: [product.name, title],
+              id: lesson.id,
+              lesson,
+              said: words.get(lesson.id) ?? NOTHING_SAID,
+              title: lesson.title,
+            })),
+          ]
+        : [whole];
+    }),
+    ...courses.map((course) => ({
+      about: [course.product.name, course.line],
+      course,
+      id: course.id,
+      kind: "zoonk" as const,
+      said: NOTHING_SAID,
+      title: course.title,
+      topicId: course.topicId,
+    })),
+  ];
+}

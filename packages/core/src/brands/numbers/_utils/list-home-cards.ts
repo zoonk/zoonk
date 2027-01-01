@@ -21,7 +21,10 @@ async function listDone(organizationId: string): Promise<Set<HomeCard>> {
         revoked: { isNull: true },
       }),
     ),
-    db.$count(tables.academyCourses, matching.academyCourses({ course: { organizationId } })),
+    db.$count(
+      tables.academyCourses,
+      matching.academyCourses({ course: { organizationId }, position: { isNotNull: true } }),
+    ),
     db.$count(tables.members, eq(tables.members.organizationId, organizationId)),
     db.$count(tables.invitations, matching.invitations({ organizationId, status: "pending" })),
     db.$count(

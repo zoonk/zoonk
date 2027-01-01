@@ -3,7 +3,7 @@
 Two lesson editors for any Next.js app whose people write lessons; `apps/sites` mounts both for companies.
 
 - **`lesson`:** a lesson as learners read it, whole on one page, with every part open to change. A company's team-only and job lessons use it.
-- **`page-lesson`:** a lesson of a company's page, made of real pictures of its product, one screen at a time ([below](#a-lesson-made-of-pictures)).
+- **`page-lesson`:** a lesson of a company's page, made of real pictures of its product or its own code, one screen at a time ([below](#a-lesson-made-of-pictures)).
 
 `@zoonk/core` owns every rule and reads whose lesson it is from the request. The package never imports an app, reads a host or an environment variable, or asks which app it's in (`scripts/verify/package-imports.test.mts`). What only one product has, such as its list of courses, its frame or its billing, stays in that product's app.
 
@@ -42,6 +42,8 @@ An app mounts it with `<PageLessonEditor actions lesson onPublished onTry takeFi
 - `actions`: `PageLessonActions`, thin calls to core's functions of the same jobs (`brands/lesson-drafts`).
 - `onTry`: goes to the app's page for the player. Everything written is saved by then.
 - `takeFiles`: the pictures someone picked before the lesson had an address.
+
+**A screen of code is typed where readers will see it** (`code-screen`). Code pasted in fences, as docs write it, or copied from a terminal comes as its files and commands (`readPastedCode`), and a marked line keeps its mark as lines come and go over it (`moveMarks`).
 
 **The server keeps the draft**, saved as someone writes, so they go on from their phone to their laptop and two people can write at once. `useSavedDraft` sends what this device wrote over what it last had, and core joins it with a colleague's (`mergeDraft`). Until the server answers, the device has it too.
 

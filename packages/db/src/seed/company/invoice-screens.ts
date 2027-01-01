@@ -6,6 +6,7 @@ const GREEN = "#1f6f5c";
 const INK = "#16211d";
 const MUTED = "#6b7a74";
 const LINE = "#e3e9e6";
+const LATE = "#b4532a";
 
 /** A phone's screen of the company's invented app, drawn so the seed needs no picture files. */
 function screen(parts: readonly string[]): { height: number; url: string; width: number } {
@@ -175,3 +176,109 @@ export const reminder =
           ]
         : []),
     ]);
+
+const DUE = t("Due", "Vence");
+const DUE_DAY = t("May 15", "15 de maio");
+
+/** When an invoice is due, with 14 days picked. */
+export const dueChoices: Screen = (language) =>
+  screen([
+    title(DUE.in(language)),
+    ...[
+      t("As soon as they get it", "Assim que receber"),
+      t("In 7 days", "Em 7 dias"),
+      t("In 14 days", "Em 14 dias"),
+      t("In 30 days", "Em 30 dias"),
+    ].map((choice, index) =>
+      row({
+        detail: index === 2 ? DUE_DAY.in(language) : "",
+        end: index === 2 ? "✓" : "",
+        endFill: GREEN,
+        name: choice.in(language),
+        y: 110 + index * 88,
+      }),
+    ),
+  ]);
+
+/** A new invoice that asks for part of the money before the work. */
+export const depositInvoice =
+  (isOn: boolean): Screen =>
+  (language) =>
+    screen([
+      title(t("New invoice", "Nova fatura").in(language)),
+      row({ detail: "mara@lindt.example", end: "€480", name: "Mara Lindt", y: 110 }),
+      words(t("Deposit", "Sinal").in(language), { bold: true, size: 18, x: 24, y: 230 }),
+      words(t("Part of it before you start", "Uma parte antes de começar").in(language), {
+        fill: MUTED,
+        size: 15,
+        x: 24,
+        y: 254,
+      }),
+      toggle(218, isOn),
+      `<path d="M24 276H366" stroke="${LINE}"/>`,
+      ...(isOn
+        ? [
+            row({
+              detail: t("30%, today", "30%, hoje").in(language),
+              end: "€144",
+              endFill: GREEN,
+              name: t("Now", "Agora").in(language),
+              y: 286,
+            }),
+            row({
+              detail: DUE_DAY.in(language),
+              end: "€336",
+              name: t("When it’s done", "Quando terminar").in(language),
+              y: 374,
+            }),
+          ]
+        : []),
+      button(t("Send", "Enviar").in(language), isOn ? 490 : 330),
+    ]);
+
+/** The invoices nobody paid yet, the late one first. */
+export const openInvoices: Screen = (language) =>
+  screen([
+    title(t("Waiting", "Em aberto").in(language)),
+    row({
+      detail: t("4 days late", "4 dias de atraso").in(language),
+      end: "€1250",
+      endFill: LATE,
+      name: "Oak &amp; Pine",
+      y: 110,
+    }),
+    row({
+      detail: t("Due Friday", "Vence na sexta").in(language),
+      end: "€480",
+      name: "Mara Lindt",
+      y: 198,
+    }),
+    row({
+      detail: t("Due May 22", "Vence em 22 de maio").in(language),
+      end: "€220",
+      name: "Ada Brook",
+      y: 286,
+    }),
+  ]);
+
+/** One late invoice, with what already went out and a button to call. */
+export const lateInvoice: Screen = (language) =>
+  screen([
+    title("Oak &amp; Pine"),
+    words("€1250", { bold: true, fill: LATE, size: 44, x: 24, y: 142 }),
+    row({
+      detail: t("3 days before", "3 dias antes").in(language),
+      end: "✓",
+      endFill: GREEN,
+      name: t("Reminder", "Lembrete").in(language),
+      y: 170,
+    }),
+    row({
+      detail: t("On the day", "No dia").in(language),
+      end: "✓",
+      endFill: GREEN,
+      name: t("Reminder", "Lembrete").in(language),
+      y: 258,
+    }),
+    button(t("Call them", "Ligar").in(language), 370),
+  ]);

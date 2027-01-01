@@ -17,7 +17,12 @@ import {
   stepImageRequestSchema,
 } from "./content-schemas";
 import { grammarTipSchema } from "./grammar-tip-schema";
-import { compareSchema, pictureAreaSchema, productActionSchema } from "./product-screen-schemas";
+import {
+  compareSchema,
+  pictureAreaSchema,
+  productActionSchema,
+  productPlaceSchema,
+} from "./product-screen-schemas";
 
 const MATH_TARGET = 300;
 
@@ -89,6 +94,7 @@ export const explanationContentSchema = z
       .optional()
       .meta({ description: "The part of its picture the screen shows. Left out, all of it" }),
     image: stepImageRequestSchema.optional(),
+    place: productPlaceSchema.optional(),
     ring: pictureAreaSchema
       .optional()
       .meta({ description: "What someone presses on the picture to go on" }),

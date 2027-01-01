@@ -126,6 +126,7 @@ export function LessonPlayerProvider({
   const { actions, reopen, replayPlaces, restoreUngraded, submitRetry } = useLessonPlayerActions({
     adapters,
     dispatch,
+    isPageLesson,
     lesson: played,
     state,
     track,

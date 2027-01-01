@@ -19,12 +19,22 @@ export type CodeFence = {
   language: string | null;
   /** The lines that matter, written `{4,7-9}` after the language. */
   marked?: LineRange[];
-  /** The file the code is in, written `title="src/app.ts"` after the language. */
+  /** The file the code is in, written `title="src/app.ts"` or `filename="src/app.ts"` after the language. */
   title?: string;
 };
 
+const OUTPUTS: ReadonlySet<string> = new Set(["plaintext", "text", "txt"]);
+
+/** What a program prints. Under a name it's a file someone keeps, such as a `robots.txt`. */
+export function isProgramOutput({
+  language,
+  title,
+}: Pick<CodeFence, "language" | "title">): boolean {
+  return !title && OUTPUTS.has(language ?? "");
+}
+
 const LANGUAGE = /^[^\s{=]+(?=[\s{]|$)/u;
-const TITLE = /\btitle=(?:"(?<double>[^"]*)"|'(?<single>[^']*)')/u;
+const TITLE = /\b(?:filename|title)=(?:"(?<double>[^"]*)"|'(?<single>[^']*)')/u;
 const MARKED_LINES = /\{(?<lines>[\d\s,-]+)\}/u;
 const LINE_RANGE = /^(?<from>\d{1,5})(?:-(?<to>\d{1,5}))?$/u;
 
@@ -38,7 +48,7 @@ function readMarkedLines(info: string): LineRange[] {
 }
 
 /** What docs write after a fence's marks: its language, then its file and the lines that matter. */
-function readInfo(info: string): Pick<CodeFence, "language" | "marked" | "title"> {
+export function readFenceInfo(info: string): Pick<CodeFence, "language" | "marked" | "title"> {
   const written = info.trim();
   const { double, single } = TITLE.exec(written)?.groups ?? {};
   const title = (double ?? single)?.trim();
@@ -79,7 +89,7 @@ export function readCodeFence(lines: readonly string[], index: number): CodeFenc
       .map((line) => unindent({ indent: indent.length, line }))
       .join("\n"),
     end: close === -1 ? lines.length : close + 1,
-    ...readInfo(info),
+    ...readFenceInfo(info),
   };
 }
 

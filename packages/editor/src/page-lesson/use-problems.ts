@@ -23,6 +23,6 @@ export function useTell({
 
   return (field) => {
     const found = problems.find((one) => one.screenId === screenId && one.field === field);
-    return found && (asked || found.code === "tooLong") ? toWords(found) : undefined;
+    return found && (asked || found.code === "tooLong") ? toWords(found.code) : undefined;
   };
 }

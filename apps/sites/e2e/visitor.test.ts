@@ -167,7 +167,8 @@ test("a search finds a lesson inside a course by what its screens say", async ({
   const company = await visitedCompany({ name: "Alder Lamps" });
 
   const { course, lessons } = await pageCourseFixture({
-    lessons: 8,
+    chapters: 2,
+    lessons: 10,
     organizationId: company.organizationId,
     productId: company.product.id,
     title: "Hang a lamp",
@@ -185,6 +186,13 @@ test("a search finds a lesson inside a course by what its screens say", async ({
   await expectHydrated(field);
   await field.fill("fuse");
   await page.getByRole("link", { name: /Hang a lamp, part 5/u }).click();
+  await page.waitForURL(`**/lessons/${course.slug}/${found.slug}`);
+
+  await page.goto(`${company.url}/products`);
+  await expectHydrated(page.getByRole("link", { name: "Courses" }));
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox", { name: "Search or ask" }).fill("fuse");
+  await page.getByRole("option", { name: /Hang a lamp, part 5/u }).click();
   await page.waitForURL(`**/lessons/${course.slug}/${found.slug}`);
 });
 
@@ -206,6 +214,38 @@ test("every screen of a lesson is in its page's HTML and on paper", async ({ pag
 
   await expect(page.getByText("The lamp is on.")).toBeVisible();
   await expect(page.getByRole("img", { name: "A lamp beside its switch" })).toBeVisible();
+});
+
+test("an AI agent reads a course and its lessons as text", async ({ request }) => {
+  const company = await visitedCompany({ name: "Hazel Lamps" });
+
+  const { course, lessons } = await pageCourseFixture({
+    chapters: 2,
+    lessons: 4,
+    organizationId: company.organizationId,
+    productId: company.product.id,
+    title: "Wire a lamp",
+  });
+
+  const second = foundRow(lessons[1]);
+  const code = '```ts title="lamp.ts" {2}\nconst lamp = open();\nawait lamp.on();\n```';
+
+  await db
+    .update(tables.steps)
+    .set({ content: { text: `Turn it on.\n\n${code}` } })
+    .where(matching.steps({ lessonId: second.id, position: 1 }));
+
+  const path = `/lessons/${course.slug}/${second.slug}`;
+  const index = await request.get(`${company.url}/llms.txt`);
+
+  expect(index.headers()["content-type"]).toContain("text/markdown");
+  await expect(index.text()).resolves.toContain(`${path}.md`);
+
+  const asked = await request.get(`${company.url}${path}`, {
+    headers: { accept: "text/markdown" },
+  });
+
+  await expect(asked.text()).resolves.toContain(code);
 });
 
 test("a team plays its page's lessons before the page is live, and nobody else can", async ({

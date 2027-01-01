@@ -1,10 +1,11 @@
 import "server-only";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { findAsk, listDraftedLanguages, listOpenAsks, toDraftAsk } from "./_utils/draft-ask-row";
 import { findOpenLanguages } from "./_utils/open-languages";
-import { type DraftAsk } from "./contract";
+import { type DraftAsk, type LessonNote } from "./contract";
 
 export async function getDraftAsk({
   id,
@@ -21,6 +22,30 @@ export async function getDraftAsk({
 
   const ask = isUuid(id) ? await findAsk({ id, organizationId: reader.organizationId }) : null;
   return ask ? { ask: toDraftAsk(ask), status: "ready" } : { status: "notFound" };
+}
+
+/** What the lesson a draft became left out of its material. `id` is the draft's, or its lesson's. */
+export async function getLeftOut({
+  id,
+  organizationId: asked,
+}: {
+  id: string;
+  organizationId?: string;
+}): Promise<LessonNote[]> {
+  const reader = await getBrandReader(asked);
+
+  if (reader.status !== "ready" || !isUuid(id)) {
+    return [];
+  }
+
+  const draft = await db.query.brandLessonDrafts.findFirst({
+    columns: { id: true },
+    where: { OR: [{ id }, { lessonId: id }], organizationId: reader.organizationId },
+  });
+
+  // A draft goes by the id of the ask that made it.
+  const ask = draft && (await findAsk({ id: draft.id, organizationId: reader.organizationId }));
+  return ask?.report?.leftOut ?? [];
 }
 
 export async function listOpenDraftAsks(

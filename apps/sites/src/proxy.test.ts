@@ -17,6 +17,13 @@ function request(path: string, host = "cedar.zoonk.app") {
   });
 }
 
+async function lead(path: string, accept = "text/html") {
+  const asked = request(path);
+  asked.headers.set("accept", accept);
+  const response = await proxy(asked);
+  return new URL(response.headers.get("x-middleware-rewrite") ?? asked.url).pathname;
+}
+
 describe("tenant routing", () => {
   it.each(["/other.example/en", "/other.example/en/learn", "/other%2Eexample/en"])(
     "always routes %s through the requesting site",
@@ -66,6 +73,16 @@ describe("tenant routing", () => {
 
     expect(response.headers.get("x-middleware-rewrite")).toMatch(/\/api\/robots$/u);
     expect(response.headers.get("x-middleware-request-x-zoonk-site")).toBe("cedar.zoonk.app");
+  });
+
+  it("answers an AI agent with a page as text, and everyone else with the page", async () => {
+    await expect(lead("/llms.txt")).resolves.toBe("/api/text/main");
+    await expect(lead("/pt/llms.txt")).resolves.toBe("/api/text/pt");
+    await expect(lead("/courses/lamps.md")).resolves.toBe("/api/text/en/courses/lamps");
+    await expect(lead("/pt/lessons/a/b.md")).resolves.toBe("/api/text/pt/lessons/a/b");
+    await expect(lead("/lessons/a/b", "text/markdown")).resolves.toBe("/api/text/en/lessons/a/b");
+    await expect(lead("/lessons/a/b")).resolves.toBe("/site/en/lessons/a/b");
+    await expect(lead("/dashboard", "text/markdown")).resolves.toBe("/site/en/dashboard");
   });
 
   it("sends the reserved sign-in address to the membership chooser", async () => {
@@ -177,6 +194,7 @@ function siteRoute(path: string) {
     path.startsWith("library/lessons/") ||
     [
       "brands/[brandSlug]/asks",
+      "brands/[brandSlug]/company-lesson-words",
       "brands/[brandSlug]/lessons/[lessonId]/visits",
       "me/brands/[brandId]/follow",
       "me/products/[productId]/follow",

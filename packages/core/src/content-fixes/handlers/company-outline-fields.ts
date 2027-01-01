@@ -45,25 +45,37 @@ export const chapterFields = z.strictObject({
   title: outlineTitle,
 });
 
-/** `written` is every screen of a lesson the company sent whole; without it our AI writes them later. */
+/** Lessons the page has already, which a chapter takes in at a place among its new ones. */
+const pickedRow = z.array(z.strictObject({ id: idSchema, position: z.int().min(0) }));
+
+/**
+ * `written` is every screen of a lesson the company sent whole. Without it our AI writes a team's
+ * later, and a page's waits for the company.
+ */
 export const lessonRow = z.strictObject({
   ...outlineFields,
   id: idSchema,
+  originalId: idSchema.optional(),
   skillId: idSchema,
   written: storedScreensSchema.optional(),
 });
 
 export const chapterRow = chapterFields.extend({
   id: idSchema,
-  lessons: z.array(lessonRow).min(1),
+  lessons: z.array(lessonRow),
+  originalId: idSchema.optional(),
+  picked: pickedRow.optional(),
 });
 
 const writtenListSchema = z.object(writtenScreensFields);
 
-type LessonFields = z.infer<typeof lessonFields>;
 export type LessonRow = z.infer<typeof lessonRow>;
-type ChapterFields = z.infer<typeof chapterFields>;
 export type ChapterRow = z.infer<typeof chapterRow>;
+export type LessonFields = z.infer<typeof lessonFields> & Pick<LessonRow, "originalId">;
+
+type ChapterFields = Pick<ChapterRow, "description" | "originalId" | "picked" | "title"> & {
+  lessons: LessonFields[];
+};
 
 export function toLessonFields({
   id: _id,
@@ -146,12 +158,11 @@ export async function writeLesson(
   const row = { ...outline, ...ids };
 
   if (!screens) {
-    const problems = [
-      ideas && "ideas come with screens. Send both, or neither.",
-      language.page && "send its screens. Nobody writes a lesson on your page but you.",
-    ].filter((problem) => typeof problem === "string");
+    const problems = ideas
+      ? [`"${row.title}": ideas come with screens. Send both, or neither.`]
+      : [];
 
-    return { media: [], problems: problems.map((problem) => `"${row.title}": ${problem}`), row };
+    return { media: [], problems, row };
   }
 
   const lesson = toNewScreenLesson({ ...language, skillIds: [row.skillId], title: row.title });
