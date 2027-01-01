@@ -126,7 +126,7 @@ struct SearchScreen: View {
           Button {
             perform(item.action)
           } label: {
-            ListRow(Text(item.title)) {
+            ListRow(Text(item.title), description: item.detail.map { Text(verbatim: $0) }) {
               if item.id == "buddy" {
                 BuddyCharacter(
                   look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face
@@ -181,35 +181,29 @@ struct SearchScreen: View {
           SearchGroupLabel(title: Text(AppTab.brands.title))
         }
       }
-      if !results.courses.isEmpty || !results.chapters.isEmpty {
-        Section {
-          ForEach(results.courses) { course in
-            RowLink(
-              value: CourseDestination.course(CourseReference(id: course.id, title: course.title))
-            ) {
-              Label(course.title, systemImage: "book.closed")
-            }
-          }
-
-          ForEach(results.chapters) { chapter in
-            RowLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
-              Label {
-                VStack(alignment: .leading, spacing: 4) {
-                  Text(withSigns: chapter.title)
-                  Text(chapter.courseTitle)
+    }
+    if let matches = found?.catalog, !matches.isEmpty {
+      Section {
+        ForEach(matches) { match in
+          RowLink(value: match.destination) {
+            Label {
+              VStack(alignment: .leading, spacing: 4) {
+                Text(withSigns: match.title)
+                if let course = match.course {
+                  Text(course)
                     .typeStyle(.note)
                     .foregroundStyle(.mutedForeground)
                 }
-              } icon: {
-                Image(systemName: "rectangle.stack")
               }
+            } icon: {
+              Image(systemName: match.systemImage)
             }
           }
-        } header: {
-          SearchGroupLabel(
-            title: Text(
-              "In the catalog", tableName: "Search", comment: "Search results from the catalog"))
         }
+      } header: {
+        SearchGroupLabel(
+          title: Text(
+            "In the catalog", tableName: "Search", comment: "Search results from the catalog"))
       }
     }
   }
@@ -221,7 +215,8 @@ struct SearchScreen: View {
   private var groups: [SearchGroup] {
     searchGroups(
       summary: learner.summary.value, isSignedIn: !session.state.isSignedOut,
-      syllabus: syllabus?.value, mocks: exam?.value?.mocks ?? [], searching: text != nil
+      found: found, isLanguage: syllabus?.value?.goal.kind == "language",
+      mocks: exam?.value?.mocks ?? [], searching: text != nil
     )
     .compactMap { group in
       guard let text else {
@@ -233,6 +228,10 @@ struct SearchScreen: View {
       let items = group.id == "mocks" ? Array(matching.prefix(6)) : matching
       return items.isEmpty ? nil : SearchGroup(id: group.id, title: group.title, items: items)
     }
+  }
+
+  private var found: SearchFound? {
+    text.map { SearchFound(text: $0, syllabus: syllabus?.value, catalog: catalogResults) }
   }
 
   private var syllabus: Resource<GoalSyllabus>? {

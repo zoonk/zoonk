@@ -17,6 +17,8 @@ struct SearchItem: Equatable, Identifiable {
   let id: String
   let title: String
   let systemImage: String
+  /// Quiet words under the title, such as a chapter's subject.
+  var detail: String?
   /// Quiet words at the row's end, such as how long it takes.
   var meta: String?
   var keywords: String?
@@ -36,8 +38,8 @@ struct SearchGroup: Equatable, Identifiable {
 
 /// Mirrors main's palette groups and their order.
 func searchGroups(
-  summary: LearnerSummary?, isSignedIn: Bool, syllabus: GoalSyllabus? = nil,
-  mocks: [ExamMockSummary] = [], searching: Bool
+  summary: LearnerSummary?, isSignedIn: Bool, found: SearchFound? = nil,
+  isLanguage: Bool = false, mocks: [ExamMockSummary] = [], searching: Bool
 ) -> [SearchGroup] {
   guard isSignedIn else {
     return [
@@ -51,7 +53,7 @@ func searchGroups(
     places(summary),
     otherGoals(summary),
     explanations(summary),
-    plan(syllabus),
+    plan(found, isLanguage: isLanguage),
     finishedMocks(mocks),
     settingsGroup(isGuest: summary.identity.isAnonymous),
     helpGroup(showsAccount: searching, searching: searching),
@@ -267,28 +269,19 @@ private func finishedMocks(_ mocks: [ExamMockSummary]) -> SearchGroup {
     isShownWithoutQuery: false)
 }
 
-private func plan(_ syllabus: GoalSyllabus?) -> SearchGroup {
-  guard let syllabus else {
-    return SearchGroup(id: "plan", title: "", items: [])
+private func plan(_ found: SearchFound?, isLanguage: Bool) -> SearchGroup {
+  let subjects = (found?.subjects ?? []).map { subject in
+    SearchItem(
+      id: "subject-\(subject.key)", title: subject.name, systemImage: "square.grid.2x2",
+      keywords: subject.shortName, action: .open(.subject(subjectKey: subject.key)))
   }
 
-  let isLanguage = syllabus.goal.kind == "language"
-
-  let subjects =
-    syllabus.hasSubjectPages
-    ? syllabus.subjects.map { subject in
-      SearchItem(
-        id: "subject-\(subject.key)", title: subject.name, systemImage: "square.grid.2x2",
-        action: .open(.subject(subjectKey: subject.key)))
-    } : []
-
-  let chapters = syllabus.subjects.flatMap(\.chapters).compactMap { chapter -> SearchItem? in
-    chapter.chapterId.map { chapterId in
-      SearchItem(
-        id: "chapter-\(chapterId)", title: chapter.title, systemImage: "rectangle.stack",
-        action: .open(
-          isLanguage ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)))
-    }
+  let chapters = (found?.chapters ?? []).map { chapter in
+    SearchItem(
+      id: "chapter-\(chapter.id)", title: chapter.title, systemImage: "rectangle.stack",
+      detail: chapter.subject,
+      action: .open(
+        isLanguage ? .languageUnit(chapterId: chapter.id) : .chapter(chapterId: chapter.id)))
   }
 
   return SearchGroup(
