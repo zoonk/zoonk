@@ -94,6 +94,8 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
+  /** Ends the header of a company's lesson, which has no menu. */
+  headerEnd?: ReactNode;
   onProductOpen?: () => void;
   /** Starts the lesson again from its last screen, where the host has nothing after it. */
   onReplay?: () => void;
