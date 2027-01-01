@@ -197,7 +197,7 @@ export function Meetings({
           ))}
         </NativeSelect>
       </div>
-      {how !== "phone" && picked.length > 0 && (
+      {how !== "phone" && (
         <div className="max-w-sm">
           <TextField
             inputMode={how === "video" ? "url" : "text"}
