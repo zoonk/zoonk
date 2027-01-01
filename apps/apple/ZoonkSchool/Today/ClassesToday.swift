@@ -2,69 +2,7 @@ import SwiftUI
 import ZoonkSchoolsAPI
 
 typealias SchoolToday = ZoonkSchoolsAPI.Components.Schemas.SeeSchoolDayOutput
-private typealias ClassDay = SchoolToday.ClassesPayloadPayload
-
-/// A school's day by class, as the web's: who's away and who hasn't said. On a day without classes
-/// it's the last one there was, so whoever leads a school never opens a blank page.
-struct ClassesToday: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-
-  let read: Resource<SchoolToday>
-  /// Whether they may also take a class's attendance, or put it right.
-  let mayTake: Bool
-  /// Whoever teaches has their own day to look at, and may never have the school's.
-  let showsWait: Bool
-
-  var body: some View {
-    switch read.state {
-    case .loaded(let school):
-      if let day = school.day, !school.classes.isEmpty { classes(of: school, on: day) }
-    // Only some of its classes are theirs.
-    case .failed(.notFound), .empty: EmptyView()
-    case .failed: Section { PartNotRead(read: read).listBlock() }
-    case .idle, .loading:
-      if showsWait {
-        Section { ProgressView().frame(maxWidth: .infinity, minHeight: 120).listBlock() }
-      }
-    }
-  }
-
-  private func classes(of school: SchoolToday, on day: String) -> some View {
-    let now = dependencies.clock.now
-
-    return Section {
-      DayList(
-        items: school.classes, id: \.id,
-        words: DayListWords(
-          title: Self.name, all: Self.name, find: Text("Class or student", tableName: "Today"),
-          needs: Text(verbatim: SchoolNeed.attendance.words),
-          nothing: Text("Nobody by that name", tableName: "Today")),
-        name: { ([$0.name] + $0.missing.map(\.name)).joined(separator: " ") },
-        hasNeed: { !$0.late(at: now).isEmpty }
-      ) {
-        ClassRow(one: $0, day: day, late: $0.late(at: now), mayTake: mayTake)
-      }
-    } header: {
-      title(of: school, on: day)
-    }
-  }
-
-  private static let name = Text(
-    "Classes", tableName: "Today", comment: "The groups of students a school teaches.")
-
-  @ViewBuilder private func title(of school: SchoolToday, on day: String) -> some View {
-    let date = Text(
-      verbatim: PlanDate.format(day, .sentence, today: school.today, weekday: true)
-        .labelCased(.appLanguage))
-
-    // Before every class says, how many came is of a part nobody can see from the number.
-    if let came = school.came, school.classes.allSatisfy({ $0.came != nil }) {
-      HereToday(came: .init(here: came.here, of: came.of), counted: date)
-    } else {
-      SectionTitle(date)
-    }
-  }
-}
+typealias ClassDay = SchoolToday.ClassesPayloadPayload
 
 extension Resource<SchoolToday> {
   /// True until the school says there's no day to draw.
@@ -78,88 +16,177 @@ extension Resource<SchoolToday> {
 }
 
 extension ClassDay {
-  /// Its times nobody took and that are late already.
-  fileprivate func late(at now: Date) -> [UntakenPayloadPayload] {
-    untaken.filter { $0.lateAt <= now }
+  /// What its circle says, for whoever runs the school: late to be taken, or taken with nobody
+  /// unexplained.
+  func circle(at now: Date) -> ClassCircle.State {
+    if untaken.contains(where: { $0.lateAt <= now }) { return .untaken }
+    return came != nil && unexplained == 0 ? .accounted : .plain
   }
 }
 
-private struct ClassRow: View {
+/// A school's day for whoever runs it, answers its phone or looks after its students: the children
+/// nobody explained, or that nobody is, then every class as its circle.
+struct LeaderDay: View {
+  @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
 
-  let one: ClassDay
-  let day: String
-  let late: [ClassDay.UntakenPayloadPayload]
+  let read: Resource<SchoolToday>
+  let school: SchoolHere
+  /// What waits for them of their own.
+  let own: TeacherToday
+  let questions: FinishQuestions
+
+  @Environment(\.openURL) private var openURL
+
+  var body: some View {
+    switch read.state {
+    case .loaded(let day):
+      let things = OwnDay(own, isOffline: read.lastReadFailed, dependencies)
+      Section {
+        SchoolShelf(
+          things: things.things(.init(things, router, questions, openURL)),
+          openAll: { router.open(WaitingPage()) }
+        ) {
+          LeaderCover(day: day, school: school)
+        }
+        .listBlock()
+      }
+      ClassCircles(day: day, mayTake: school.areas["attendance"] == .change)
+    case .failed(.notFound), .empty: EmptyView()
+    case .failed: Section { PartNotRead(read: read).listBlock() }
+    case .idle, .loading:
+      Section { ProgressView().frame(maxWidth: .infinity, minHeight: 120).listBlock() }
+    }
+  }
+}
+
+/// The children nobody explained first. With none, a good day says so and asks for nothing.
+private struct LeaderCover: View {
+  let day: SchoolToday
+  let school: SchoolHere
+
+  private var isToday: Bool { day.day == day.today }
+
+  var body: some View {
+    let away = isToday ? day.classes.filter { $0.unexplained > 0 } : []
+    let count = away.reduce(0) { $0 + $1.unexplained }
+
+    if count > 0 {
+      SchoolCover(
+        art(away, count: count),
+        title: String(
+          localized: "\(count) away, and nobody knows why", table: "Today",
+          comment: "Children who aren't at school, whom nobody explained yet."),
+        line: away.map(\.name).formatted(.list(type: .and).locale(.appLanguage)), ground: .needed
+      ) {
+        WebPageButton(
+          words: Text(
+            "See who", tableName: "Today", comment: "[button] Opens who isn't at school."),
+          page: WebAddress.school("absences", query: ["school": school.id])
+        )
+        .buttonStyle(.mainAction)
+      }
+    } else {
+      SchoolCover(.kind(.nothing), title: calm, line: hereAndAway, ground: .calm)
+    }
+  }
+
+  /// Their faces, where everybody away in those classes is one of them.
+  private func art(_ classes: [ClassDay], count: Int) -> Art {
+    let missing = classes.flatMap(\.missing)
+    return missing.count == count
+      ? .faces(missing.prefix(3).map { FacePerson(id: $0.id, name: $0.name) }) : .kind(.call)
+  }
+
+  private var calm: String {
+    if !isToday { return String(localized: "No classes today", table: "Today") }
+    if day.came == nil { return String(localized: "Nothing waiting for you", table: "Today") }
+
+    return day.classes.allSatisfy { $0.came != nil }
+      ? String(
+        localized: "Everybody’s accounted for", table: "Today",
+        comment: "Over the day of a school when every child who's away was explained.")
+      : String(
+        localized: "Everybody’s accounted for so far", table: "Today",
+        comment:
+          "Over the day of a school when every child who's away was explained, while some class has taken no attendance."
+      )
+  }
+
+  private var hereAndAway: String? {
+    guard isToday, let came = day.came else { return nil }
+    return String(
+      localized: "\(came.here) here, \(came.of - came.here) away", table: "Today",
+      comment: "How many students are at school today and how many aren't.")
+  }
+}
+
+/// Every class of the school as its circle: who's accounted for, who isn't, and who took no attendance
+/// yet.
+struct ClassCircles: View {
+  /// Past so many, they're smaller, so a school of sixty is still one look.
+  private static let many = 24
+
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+
+  let day: SchoolToday
+  /// Whether they may also take a class's attendance.
   let mayTake: Bool
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      Button(action: open) {
-        ListRow(one.name, footnote: need) {
-        } trailing: {
-          if let came = one.came { CameToday(came: .init(here: came.here, of: came.of)) }
+    if let date = day.day, !day.classes.isEmpty {
+      let now = dependencies.clock.now
+      let isToday = date == day.today
+      let size: CGFloat = day.classes.count > Self.many ? 48 : 60
+
+      Section {
+        LazyVGrid(
+          columns: [GridItem(.adaptive(minimum: size + 8), spacing: 8)], spacing: 16
+        ) {
+          ForEach(day.classes, id: \.id) { one in
+            let state = isToday ? one.circle(at: now) : .plain
+
+            Button {
+              open(one, on: date, isUntaken: state == .untaken)
+            } label: {
+              ClassCircle(
+                name: one.name, state: state, needed: isToday ? one.unexplained : 0, size: size)
+            }
+            .buttonStyle(.press)
+          }
         }
-        .disclosureChevron()
+        .listBlock()
+      } header: {
+        HStack {
+          SectionTitle(
+            Text(
+              "Classes", tableName: "Today", comment: "The groups of students a school teaches."))
+          detail(on: date, isToday: isToday)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+        }
       }
-
-      if !one.missing.isEmpty { Missing(students: one.missing) }
     }
-    // The row holds a button for each name too, and takes no tap for all of them.
-    .buttonStyle(.plain)
   }
 
-  private var need: Text? {
-    guard !late.isEmpty else { return nil }
-    let teachers = late.compactMap(\.teacher).reduce(into: [String]()) { all, teacher in
-      if !all.contains(teacher) { all.append(teacher) }
+  @ViewBuilder private func detail(on date: String, isToday: Bool) -> some View {
+    if !isToday {
+      Text(
+        verbatim: PlanDate.format(date, .row, today: day.today, weekday: true)
+          .labelCased(.appLanguage))
+    } else if let came = day.came {
+      Text("\(came.here) of \(came.of) here", tableName: "Look")
     }
-    return needLine(([SchoolNeed.attendance.words] + teachers).joinedFacts())
   }
 
-  private func open() {
-    if mayTake {
+  private func open(_ one: ClassDay, on date: String, isUntaken: Bool) {
+    if isUntaken, mayTake {
       router.open(
         AttendancePage(
-          place: RollPlace(
-            classID: one.id, day: day, slot: (late.first ?? one.untaken.first)?.slot)))
+          place: RollPlace(classID: one.id, day: date, slot: one.untaken.first?.slot)))
     } else {
       router.open(ClassPage(classID: one.id, name: one.name))
     }
-  }
-}
-
-/// Who's away, by name, each a way to their own page.
-private struct Missing: View {
-  /// What a name's tap has over and under its line, over the row's own space.
-  private static let reach: CGFloat = 8
-
-  @Environment(SchoolRouter.self) private var router
-
-  let students: [ClassDay.MissingPayloadPayload]
-
-  var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 8) {
-      Image(systemName: "person.slash")
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
-
-      FlowLayout(spacing: 16, rowSpacing: 0) {
-        ForEach(students, id: \.id) { student in
-          Button {
-            router.open(StudentPage(personID: student.id, name: student.name))
-          } label: {
-            Text(verbatim: student.name)
-              .multilineTextAlignment(.leading)
-              .padding(.vertical, Self.reach)
-              .contentShape(.rect)
-          }
-        }
-      }
-    }
-    .typeStyle(.body)
-    .padding(.bottom, -Self.reach)
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(
-      Text("Not here", tableName: "Today", comment: "Students who aren't at school today."))
   }
 }

@@ -9,6 +9,7 @@ struct TodayScreen: View {
   let person: SchoolPerson
 
   @State private var visit = ChildVisit()
+  @State private var questions = FinishQuestions()
 
   private var worksHere: Bool { person.schools.contains { !$0.roles.isEmpty } }
 
@@ -45,18 +46,25 @@ struct TodayScreen: View {
       let others: [any CachedResource] =
         (person.hasTown ? [store.town] : []) + (classes.map { [$0] } ?? [])
         + (person.hasFamily ? [store.family] : [])
-      DayPage(store.teacher, beside: others, action: weekLink) { day in
-        TeacherDay(
-          read: day, isOffline: store.teacher.lastReadFailed,
-          hasMore: (person.hasTown && store.mayHaveTown) || classes?.mayHaveClasses == true)
-        if person.hasTown { TownDay(read: store.town) }
-        if let classes {
-          ClassesToday(
-            read: classes, mayTake: school?.areas["attendance"] == .change,
-            showsWait: !day.hasClasses)
+      DayPage(store.teacher, beside: others) { day in
+        let hasTown = person.hasTown && store.mayHaveTown
+
+        if let classes, let school, !day.hasClasses, classes.mayHaveClasses {
+          // Whoever runs the school and has no class of their own there.
+          LeaderDay(read: classes, school: school, own: day, questions: questions)
+        } else {
+          TeacherDay(
+            read: day, isOffline: store.teacher.lastReadFailed,
+            hasMore: hasTown || classes?.mayHaveClasses == true, questions: questions)
+          if let day = classes?.value {
+            ClassCircles(day: day, mayTake: school?.areas["attendance"] == .change)
+          }
         }
+        if person.hasTown { TownDay(read: store.town) }
         if person.hasFamily { FamilyUnderDay(schools: person.schools) }
       }
+      .toolbar { week(store.teacher) }
+      .onVisitEnd { questions.leave() }
     // A kind of person newer than this build has no day here to show either.
     case .adult, .unknown:
       NoSchool()
@@ -64,13 +72,17 @@ struct TodayScreen: View {
   }
 
   /// The week is the web's own page, and only someone with classes has one to look at.
-  @ViewBuilder private func weekLink(_ day: TeacherToday) -> some View {
-    if day.hasClasses, !dependencies.today.teacher.lastReadFailed {
-      WebPageButton(
-        words: Text("Week", tableName: "Today", comment: "A teacher's classes of one week."),
-        page: WebAddress.school("week")
-      )
-      .buttonStyle(.outline)
+  @ToolbarContentBuilder private func week(_ read: Resource<TeacherToday>) -> some ToolbarContent {
+    if read.value?.hasClasses == true, !read.lastReadFailed {
+      ToolbarItem(placement: .topBarTrailing) {
+        Link(destination: WebAddress.school("week")) {
+          Label {
+            Text("Week", tableName: "Today", comment: "A teacher's classes of one week.")
+          } icon: {
+            Image(systemName: "calendar")
+          }
+        }
+      }
     }
   }
 }

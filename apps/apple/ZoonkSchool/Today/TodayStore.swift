@@ -122,11 +122,11 @@ final class TodayStore {
   }
 
   /// Writes a class in the diary, and its day asks no more about it.
-  func said(_ how: HowItWent, of meeting: TeacherMeeting) {
+  func said(_ how: Finish, of meeting: TeacherMeeting) {
     teacher.update { today in
       var today = today
       for index in today.meetings.indices where today.meetings[index] == meeting {
-        today.meetings[index].state = how == .skipped ? .skipped : .taught
+        today.meetings[index].state = how == .noClass ? .skipped : .taught
       }
       return today
     }

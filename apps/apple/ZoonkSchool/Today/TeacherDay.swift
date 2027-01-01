@@ -1,434 +1,325 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-extension UntakenRoll {
-  fileprivate init(_ meeting: TeacherMeeting) {
-    self.init(
-      classId: meeting.classId, className: meeting.className, day: meeting.day,
-      schoolId: meeting.schoolId, slot: meeting.roll?.slot ?? 0)
-  }
-}
-
-extension TeacherMeeting {
-  var times: ClassTimes {
-    ClassTimes(
-      start: startsAt, end: endsAt, rollKey: "\(classId) \(roll?.slot ?? -1)",
-      isUntaken: roll != nil && roll?.taken == nil)
-  }
-}
-
-/// A teacher's day in every school they work at: the class on now, the rest, and what waits for them.
+/// A teacher's day in every school they work at: their classes, the one that's on and what waits for
+/// them.
 struct TeacherDay: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
-  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.openURL) private var openURL
 
   let read: TeacherToday
   /// The day is the one this device had.
   let isOffline: Bool
   /// Something else on the page is to do, so an empty day says nothing.
   var hasMore = false
-
-  /// With what this device took since it was read, sent or not.
-  private var today: TeacherToday {
-    let own = dependencies.teacher.attendance.onDevice.map(\.content)
-    var today = dependencies.teacher.keptDay.drawn(read)
-
-    for index in today.meetings.indices {
-      let meeting = today.meetings[index]
-      let mine = own.first {
-        $0.input.classID == meeting.classId && $0.input.day == meeting.day
-          && $0.input.slot == meeting.roll?.slot
-      }
-
-      if let mine {
-        today.meetings[index].roll?.taken = .init(here: mine.here, of: mine.students.count)
-      }
-    }
-
-    today.untaken.removeAll { roll in
-      own.contains {
-        $0.input.classID == roll.classId && $0.input.day == roll.day && $0.input.slot == roll.slot
-      }
-    }
-
-    return today
-  }
+  let questions: FinishQuestions
 
   var body: some View {
-    let today = today
-    let now = dependencies.clock.now
-    let day = DayNow(today.meetings, at: now, times: \.times)
-    // One that's over and still owes its attendance is what's next, once nothing else is.
-    let current = day.current.isEmpty ? Array(day.untaken.prefix(1)) : day.current
-    let untaken =
-      day.untaken.dropFirst(day.current.isEmpty ? 1 : 0)
-      .map { UntakenRoll($0) } + (isOffline ? [] : today.untaken)
-    // A test an office gave them comes first, unless a class is on. Choosing how is the web's own page.
-    let roundTests = isOffline ? [] : today.roundTests
-    let isOn = current.contains { $0.times.hasBegun(at: now) }
-    let firstTest = isOn ? nil : roundTests.first
-    let waitingTests = Array(roundTests.dropFirst(firstTest == nil ? 0 : 1))
-    let toCheck =
-      untaken.count + today.newcomers.count + today.fixedTests.count + today.toCheck.count
-      + waitingTests.count
+    let day = OwnDay(read, isOffline: isOffline, dependencies)
+    let things = day.things(.init(day, router, questions, openURL))
+    // With no signal nobody knows what came in, so the page only says there's no internet.
+    let isCalm = day.cover == nil && things.isEmpty && !hasMore && !isOffline
+    let road = day.road(open: { open($0, of: day) }, openClass: openClass)
 
-    if dependencies.teacher.attendance.onDevice.contains(where: \.wasTried) {
+    if road.count > 1 {
+      Section { DayRoad(stops: road).listBlock() }
+    }
+
+    if day.cover != nil || isCalm || !things.isEmpty {
+      Section {
+        SchoolShelf(things: things, openAll: { router.open(WaitingPage()) }) {
+          if day.cover != nil || isCalm {
+            DayCover(day: day, questions: questions)
+          }
+        }
+        .listBlock()
+      }
+    }
+
+    // Last, so nothing moves when it's sent.
+    if day.hasUnsentElsewhere {
       Section { SavedOnDevice().listBlock() }
     } else if isOffline {
       Section { NoInternet().listBlock() }
     }
+  }
 
-    if let firstTest {
-      RoundTestCard(test: firstTest, school: school(firstTest.schoolId))
+  private func open(_ meeting: TeacherMeeting, of day: OwnDay) {
+    if isOffline, meeting.roll != nil {
+      router.open(AttendancePage(place: meeting.rollPlace))
+    } else if day.onlyClass != nil, let plan = meeting.plans.first {
+      openURL(WebAddress.school("plans/\(plan.id)"))
+    } else {
+      openClass(meeting.classId, meeting.className)
     }
+  }
 
-    ForEach(current.indices, id: \.self) { index in
-      let meeting = current[index]
-      let step = meeting.times.step(
-        at: now, isPlanned: meeting.classSubjectId != nil && meeting.state == .planned)
-      ClassCard(
-        subject: meeting.subjectKey, subjectName: name(of: meeting),
-        time: time(of: meeting, isOver: meeting.endsAt.map { $0 <= now } ?? false),
-        school: school(meeting.schoolId), className: meeting.className,
-        topics: meeting.plans.compactMap(\.title), note: meeting.note, taken: meeting.roll?.taken,
-        // The plan is the web's own page, where a school has ours.
-        plan: isOffline || !hasLessons(meeting) ? nil : meeting.plans.first?.id,
-        isPlanned: meeting.state == .planned,
-        // What was taken goes by itself when there's a signal. The diary doesn't.
-        step: isOffline && step == .howItWent ? nil : step,
-        takeAttendance: { takeAttendance(meeting) },
-        // With no signal, attendance is all there is to open.
-        open: isOffline ? nil : { open(meeting) },
-        sayHowItWent: {
-          router.show(
-            sheet: HowItWentPage(
-              meeting: meeting,
-              takesPhotos: today.schools.contains {
-                $0.id == meeting.schoolId && $0.letsStudentsIn
-              }))
-        })
-    }
+  private func openClass(_ id: String, _ name: String) {
+    router.open(ClassPage(classID: id, name: name))
+  }
+}
 
-    if current.isEmpty, let next = today.next {
-      ClassCard(
-        subject: next.subjectKey,
-        subjectName: next.subjectName.map {
-          SchoolSubject.name($0.additionalProperties, in: next.languages)
-        }, time: time(of: next, now: now), school: school(next.schoolId),
-        className: next.className, topics: next.plans.compactMap(\.title),
-        plan: isOffline ? nil : next.plans.first?.id, open: isOffline ? nil : { open(next) })
-    }
-
-    if current.isEmpty, today.next == nil, day.later.isEmpty, toCheck == 0,
-      firstTest == nil, !hasMore
-    {
-      Section {
-        if today.hasClasses || isOffline {
-          Text("No classes coming up", tableName: "Today")
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-            .listBlock()
+extension OwnDay.Opening {
+  @MainActor
+  init(
+    _ day: OwnDay, _ router: SchoolRouter, _ questions: FinishQuestions, _ openURL: OpenURLAction
+  ) {
+    self.init(
+      roll: { router.open(AttendancePage(place: $0)) },
+      classPage: { router.open(ClassPage(classID: $0, name: $1)) },
+      finish: {
+        router.show(
+          sheet: FinishPage(
+            question: questions.of($0, takesPhotos: day.takesPhotos(at: $0.schoolId))))
+      },
+      work: { id, classID, className in
+        if let id {
+          openURL(WebAddress.school("given/\(id)"))
         } else {
-          // With no class of theirs and no day to draw, what waits for them is on the web's Today.
-          WebPageRow(
-            words: Text("The whole school", tableName: "Today"), symbol: "building.columns",
-            page: WebAddress.school("today"))
+          router.open(ClassWorkPage(classID: classID, className: className))
         }
-      }
+      },
+      web: { openURL($0) })
+  }
+}
+
+extension OwnDay {
+  /// Attendance only this device has, of a class with no cover here.
+  var hasUnsentElsewhere: Bool {
+    guard case .meeting(let meeting, _) = cover, unsent.contains(meeting.rollPlace) else {
+      return !unsent.isEmpty
     }
-
-    if !day.later.isEmpty {
-      Section {
-        ForEach(day.later.indices, id: \.self) { index in
-          let meeting = day.later[index]
-
-          Button {
-            if isOffline, meeting.roll != nil { takeAttendance(meeting) } else { open(meeting) }
-          } label: {
-            row(meeting, now: now).disclosureChevron().paddedAsDividedRow()
-          }
-          .tint(.primary)
-          .padsItselfAsDividedRow()
-        }
-      } header: {
-        SectionTitle(Text("Later today", tableName: "Today"))
-      }
-    }
-
-    if toCheck > 0 {
-      ToCheck(
-        today: today, untaken: untaken, roundTests: waitingTests, isAlone: firstTest == nil,
-        now: now)
-    }
+    return unsent.count > 1
   }
+}
 
-  private func takeAttendance(_ meeting: TeacherMeeting) {
-    router.open(
-      AttendancePage(
-        place: RollPlace(classID: meeting.classId, day: meeting.day, slot: meeting.roll?.slot)))
-  }
+private struct DayCover: View {
+  let day: OwnDay
+  let questions: FinishQuestions
 
-  private func open(_ meeting: TeacherMeeting) {
-    router.open(ClassPage(classID: meeting.classId, name: meeting.className))
-  }
-
-  private func open(_ next: TeacherToday.NextPayload) {
-    router.open(ClassPage(classID: next.classId, name: next.className))
-  }
-
-  private func hasLessons(_ meeting: TeacherMeeting) -> Bool {
-    today.schools.contains { $0.id == meeting.schoolId && $0.hasLessons }
-  }
-
-  /// What tells one of the day's classes from another: its class where there are several, and its
-  /// subject where there are several. As the web's `nameLessons`.
-  private func title(of meeting: TeacherMeeting) -> String {
-    let isOneClass = Set(today.meetings.map(\.classId)).count < 2
-    let isOneSubject = Set(today.meetings.compactMap(\.subjectKey)).count < 2
-    let subject = isOneSubject ? nil : name(of: meeting)
-    return [isOneClass && subject != nil ? nil : meeting.className, subject].compactMap(\.self)
-      .joinedFacts()
-  }
-
-  /// Which class it is, and what it's about under it.
-  private func row(_ meeting: TeacherMeeting, now: Date) -> some View {
-    let topic = meeting.plans.compactMap(\.title).joined(separator: ", ")
-
-    return ListRow(
-      title(of: meeting), description: topic.isEmpty ? nil : Text(withSigns: topic),
-      descriptionLineLimit: 2, stackedLeadingSpacing: 4, valuePart: .declared
-    ) {
-      HStack(spacing: 12) {
-        DayDetail(words: meeting.starts.map(SchoolDay.time) ?? "")
-          .frame(minWidth: 72, alignment: .leading)
-        SubjectGlyph(subject: SchoolSubject.color(of: meeting.subjectKey))
-      }
-    } trailing: {
-      AccessibilityStack(alignment: .center, spacing: 8, stackedSpacing: 4) {
-        if today.meetings.contains(where: { $0 != meeting && $0.times.overlaps(meeting.times) }) {
-          Image(systemName: "exclamationmark.circle")
-            .accessibilityLabel(Text("Same time as another class", tableName: "Today"))
-        }
-        if meeting.roll?.taken != nil {
-          Image(systemName: "checkmark").foregroundStyle(Color(.success))
-        }
-        if let zone = zoneNames(at: now)[meeting.schoolId] { DayDetail(words: zone) }
-        if let school = school(meeting.schoolId) {
-          SchoolCrest(
-            name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
-        }
-      }
-    }
-    .lineLimit(isStacked ? nil : 2)
-  }
-
-  private func name(of meeting: TeacherMeeting) -> String? {
-    meeting.subjectName.map {
-      SchoolSubject.name($0.additionalProperties, in: meeting.languages)
+  var body: some View {
+    switch day.cover {
+    case .meeting(let meeting, let isOwed):
+      MeetingCover(
+        day: day, meeting: meeting, isOwed: isOwed,
+        question: questions.of(meeting, takesPhotos: day.takesPhotos(at: meeting.schoolId)))
+    case .next(let next): NextCover(day: day, next: next)
+    case .test(let test): TestCover(day: day, test: test)
+    case nil:
+      SchoolCover(
+        .kind(.nothing),
+        title: day.today.hasClasses
+          ? String(localized: "No classes coming up", table: "Today")
+          : String(localized: "Nothing waiting for you", table: "Today"))
     }
   }
+}
 
-  /// Which school, when there's more than one.
-  private func school(_ id: String) -> ClassCard.School? {
-    guard today.schools.count > 1, let school = today.schools.first(where: { $0.id == id }) else {
-      return nil
-    }
+/// On which day and at what time, for a class that isn't on.
+private func when(_ name: String, day: String? = nil, starts: String?) -> String {
+  let time = starts.map(SchoolDay.time)
 
-    return ClassCard.School(
-      name: school.name, color: school.color, crest: school.crestUrl.flatMap(URL.init))
-  }
-
-  private func day(at school: String, now: Date) -> String {
-    let zone = today.schools.first { $0.id == school }?.timeZone ?? "UTC"
-    return PlanDate.today(now, in: TimeZone(identifier: zone) ?? .gmt)
-  }
-
-  private func time(of next: TeacherToday.NextPayload, now: Date) -> String {
-    let day = SchoolDay.inLine(next.day, today: day(at: next.schoolId, now: now))
-    return when(day, next.starts, next.ends) ?? day
-  }
-
-  /// One that's over, whose attendance still waits, says which day it was.
-  private func time(of meeting: TeacherMeeting, isOver: Bool) -> String? {
-    when(
-      isOver ? SchoolDay.inLine(meeting.day, today: meeting.day) : nil, meeting.starts, meeting.ends
+  if let day, let time {
+    return String(
+      localized: "\(name), \(day) at \(time)", table: "Today",
+      comment:
+        "[date-and-time] A class with the day and the time it's next, such as “7B, Monday at 9:00”. The day is written for the middle of a line."
     )
   }
 
-  /// "Tomorrow, 19:00 – 20:20".
-  private func when(_ day: String?, _ starts: String?, _ ends: String?) -> String? {
-    let hours = [starts, ends].compactMap { $0.map(SchoolDay.time) }.joined(separator: " – ")
-    let words = [day, hours.isEmpty ? nil : hours].compactMap(\.self).joined(separator: ", ")
-    return words.isEmpty ? nil : words.labelCased(.appLanguage)
+  return [name, day ?? time].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
+}
+
+/// The class that's on, next today or over with its attendance owed.
+private struct MeetingCover: View {
+  @Environment(SchoolRouter.self) private var router
+
+  let day: OwnDay
+  let meeting: TeacherMeeting
+  let isOwed: Bool
+  let question: FinishQuestion
+
+  private var topic: String? {
+    let titles = meeting.plans.compactMap(\.title).joined(separator: ", ")
+    return titles.isEmpty ? nil : titles
   }
 
-  /// "GMT-4" by school, and only when the day's schools don't keep the same time.
-  private func zoneNames(at now: Date) -> [String: String] {
-    let names = Dictionary(
-      today.schools.compactMap { school in
-        PlanDate.zoneOffset(school.timeZone, at: now).map { (school.id, $0) }
-      }, uniquingKeysWith: { first, _ in first })
-    return Set(names.values).count > 1 ? names : [:]
+  private var name: String {
+    day.name(className: meeting.className, subject: day.subject(of: meeting))
+  }
+
+  var body: some View {
+    let step = meeting.times.step(at: day.now)
+    let crest = day.crest(at: meeting.schoolId)
+
+    if step == .finish, !day.isOffline {
+      FinishCover(question: question, art: day.picture(of: meeting), name: name, crest: crest)
+    } else {
+      SchoolCover(
+        day.picture(of: meeting), title: topic ?? name,
+        line: line(isOn: step != .ready && !isOwed), crest: crest
+      ) {
+        action(step)
+      } chip: {
+        if let taken = meeting.roll?.taken {
+          HereChip(taken: .init(here: taken.here, of: taken.of), open: takeAttendance)
+        }
+      } note: {
+        if day.unsent.contains(meeting.rollPlace) { SavedOnDevice() }
+      }
+    }
+  }
+
+  /// Under what the class is about: which one it is, and when or what its last one left written.
+  private func line(isOn: Bool) -> String {
+    let subject = day.subject(of: meeting)
+    // With nothing said of what it's about, the class is the title and its subject the line.
+    let under = topic != nil || name == subject ? name : subject ?? ""
+    guard isOn else { return when(under, starts: meeting.starts) }
+    let note = meeting.note.flatMap { $0.isEmpty ? nil : "“\($0)”" }
+    return [under, note].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
+  }
+
+  @ViewBuilder private func action(_ step: DayStep) -> some View {
+    if step == .attendance || (day.isOffline && meeting.roll?.taken == nil) {
+      Button(action: takeAttendance) { Text("Take attendance", tableName: "Today") }
+        .buttonStyle(.mainAction)
+    } else if day.isOffline {
+      EmptyView()
+    } else if let plan = meeting.plans.first, day.hasLessons(at: meeting.schoolId) {
+      if step == .ready || meeting.state != .planned {
+        SeePlanButton(planID: plan.id)
+      } else {
+        StartClassButton(planID: plan.id)
+      }
+    } else {
+      OpenClassButton(classID: meeting.classId, name: meeting.className)
+    }
+  }
+
+  private func takeAttendance() {
+    router.open(AttendancePage(place: meeting.rollPlace))
   }
 }
 
-private struct ClassCard: View {
-  struct School {
-    let name: String
-    let color: String?
-    let crest: URL?
-  }
-
-  let subject: String?
-  let subjectName: String?
-  let time: String?
-  let school: School?
-  let className: String
-  let topics: [String]
-  /// What a teacher wrote at the end of the last class, for whoever gives this one.
-  var note: String?
-  var taken: TeacherMeeting.RollPayload.TakenPayload?
-  var plan: String?
-  /// Its plan is still to be given.
-  var isPlanned = false
-  var step: DayStep?
-  var takeAttendance: () -> Void = {}
-  var open: (() -> Void)?
-  var sayHowItWent: () -> Void = {}
+/// With no class left today: the first one to come, to get ready.
+private struct NextCover: View {
+  let day: OwnDay
+  let next: TeacherToday.NextPayload
 
   var body: some View {
-    TopCard {
-      if subjectName != nil || time != nil || school != nil {
-        facts
+    let topic = next.plans.compactMap(\.title).joined(separator: ", ")
+    let subject = next.subjectName.map {
+      SchoolSubject.name($0.additionalProperties, in: next.languages)
+    }
+    let name = day.name(className: next.className, subject: subject)
+
+    SchoolCover(
+      .topic(
+        next.plans.lazy.compactMap(\.picture).first, subject: next.subjectKey,
+        languages: next.languages),
+      title: topic.isEmpty ? name : topic,
+      line: when(
+        topic.isEmpty && name != subject ? subject ?? "" : name,
+        day: SchoolDay.inLine(next.day, today: day.date(at: next.schoolId)), starts: next.starts),
+      crest: day.crest(at: next.schoolId)
+    ) {
+      if let plan = next.plans.first, day.hasLessons(at: next.schoolId) {
+        SeePlanButton(planID: plan.id)
+      } else {
+        OpenClassButton(classID: next.classId, name: next.className)
       }
+    }
+  }
+}
 
-      Text(verbatim: className)
-        .typeStyle(.heroTitle)
+/// A test an office gave, when nothing else is to do.
+private struct TestCover: View {
+  let day: OwnDay
+  let test: RoundTest
 
-      ForEach(topics, id: \.self) { Text(withSigns: $0).typeStyle(.rowTitle) }
-
-      if let note, !note.isEmpty {
-        let last = Text(
-          "From last class:", tableName: "Today",
+  var body: some View {
+    SchoolCover(
+      .kind(.test), title: test.title, line: test.days, crest: day.crest(at: test.schoolId),
+      ground: .needed
+    ) {
+      WebPageButton(
+        words: Text(
+          "Choose how", tableName: "Today",
           comment:
-            "Before what a teacher wrote at the end of the last class, for whoever gives this one."
-        )
-        .foregroundStyle(.mutedForeground)
-        Text("\(last) \(Text(verbatim: note))").typeStyle(.body)
-      }
-
-      if let taken {
-        let count = String(
-          localized: "\(taken.here) of \(taken.of)", table: "Today",
-          comment: "How many students are at school today, of the whole class.")
-
-        Button(action: takeAttendance) {
-          HStack(spacing: 8) {
-            DoneMark()
-            Text(verbatim: count).typeStyle(.rowTitle)
-          }
-          .frame(minHeight: minimumRowHeight)
-          .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(
-          Text(verbatim: "\(String(localized: "Attendance", table: "Today")), \(count)"))
-      }
-
-      action
-        .controlSize(.large)
-        .buttonSizing(.flexible)
+            "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."
+        ), page: WebAddress.school("tests/\(test.assignmentId)")
+      )
+      .buttonStyle(.mainAction)
     }
   }
+}
 
-  @ViewBuilder private var action: some View {
-    switch step {
-    case .attendance:
-      VStack(spacing: 8) {
-        Button(action: takeAttendance) { Text("Take attendance", tableName: "Today") }
-          .buttonStyle(.mainAction)
-        if let plan { openPlan(plan).buttonStyle(.outline) }
-      }
-    case .howItWent:
-      Button(action: sayHowItWent) { Text("How did it go?", tableName: "Today") }
-        .buttonStyle(.mainAction)
-    case nil:
-      if let plan, isPlanned {
-        WebPageButton(
-          words: Text(
-            "Start the class", tableName: "Today",
-            comment: "[button] A teacher starts giving a class."),
-          page: WebAddress.school("plans/\(plan)/teach")
-        )
-        .buttonStyle(.mainAction)
-      } else if let plan {
-        openPlan(plan).buttonStyle(.mainAction)
-      } else if let open {
-        Button(action: open) {
-          Text("Open the class", tableName: "Today", comment: "Opens the class's own page.")
-        }
-        .buttonStyle(.outline)
+/// While the class packs up.
+struct FinishCover: View {
+  let question: FinishQuestion
+  let art: Art
+  let name: String
+  var crest: SchoolCrest?
+
+  var body: some View {
+    let topic = question.meeting.plans.compactMap(\.title).joined(separator: ", ")
+
+    SchoolCover(
+      art, title: question.title,
+      line: [name, topic].filter { !$0.isEmpty }.joined(separator: ", "), crest: crest,
+      failure: question.problem
+    ) {
+      FinishAnswers(question: question)
+    } note: {
+      FlowLayout(spacing: 4, rowAlignment: .center) {
+        if question.isPlanned { NoClassButton(question: question) }
+        FinishMoreButton(question: question)
       }
     }
   }
+}
 
-  private func openPlan(_ id: String) -> some View {
+struct StartClassButton: View {
+  let planID: String
+
+  var body: some View {
     WebPageButton(
       words: Text(
-        "Open the plan", tableName: "Today", comment: "[button] Opens the plan of a class."),
-      page: WebAddress.school("plans/\(id)"))
-  }
-
-  private var facts: some View {
-    FlowLayout(spacing: 10) {
-      if let subjectName {
-        SubjectLabel(
-          subject: SchoolSubject.color(of: subject), words: Text(verbatim: subjectName))
-      }
-      if let time { DayDetail(words: time) }
-      if let school {
-        SchoolCrest(
-          name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
-      }
-    }
+        "Start class", tableName: "Today", comment: "[button] A teacher starts giving a class."),
+      page: WebAddress.school("plans/\(planID)/teach")
+    )
+    .buttonStyle(.mainAction)
   }
 }
 
-extension RoundTest {
-  /// The days a class can still take it on.
-  fileprivate var days: String {
-    SchoolDay.test(
-      SchoolDay.near(lastDay, today: today), on: lastDay, opensOn: firstDay, today: today)
-  }
-}
-
-/// A test many classes take, waiting for this teacher to say how.
-private struct RoundTestCard: View {
-  let test: RoundTest
-  let school: ClassCard.School?
-
-  private var about: String {
-    let subject = test.subjectName.map {
-      SchoolSubject.name($0.additionalProperties, in: test.languages)
-    }
-    return [test.className, subject].compactMap(\.self).joinedFacts()
-  }
+struct SeePlanButton: View {
+  let planID: String
 
   var body: some View {
-    TestCard(
-      days: test.days, title: test.title, about: Text(verbatim: about),
-      action: Text(
-        "Choose how", tableName: "Today",
-        comment:
-          "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."
-      ), page: WebAddress.school("tests/\(test.assignmentId)")
-    ) {
-      if let school {
-        SchoolCrest(
-          name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
-      }
+    WebPageButton(
+      words: Text(
+        "See the plan", tableName: "Today", comment: "[button] Opens the plan of a class."),
+      page: WebAddress.school("plans/\(planID)")
+    )
+    .buttonStyle(.mainAction)
+  }
+}
+
+private struct OpenClassButton: View {
+  @Environment(SchoolRouter.self) private var router
+
+  let classID: String
+  let name: String
+
+  var body: some View {
+    Button {
+      router.open(ClassPage(classID: classID, name: name))
+    } label: {
+      Text("Open the class", tableName: "Today", comment: "[button] Opens the class's own page.")
     }
+    .buttonStyle(.mainAction)
   }
 }
 
@@ -443,78 +334,53 @@ private struct NoInternet: View {
   }
 }
 
-/// Attendance is taken here. The rest is read on the web's own pages.
-private struct ToCheck: View {
-  @Environment(SchoolRouter.self) private var router
+/// All that waits, on a page of its own. What Today puts first is here too: nothing is left out.
+struct WaitingPage: SchoolPage {
+  var failureScreen: FailureScreen { .today }
+  var screen: some View { WaitingScreen() }
+}
 
-  let today: TeacherToday
-  let untaken: [UntakenRoll]
-  let roundTests: [RoundTest]
-  /// Nothing more urgent is above it.
-  let isAlone: Bool
-  let now: Date
+private struct WaitingScreen: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @Environment(\.openURL) private var openURL
+  @State private var questions = FinishQuestions()
 
   var body: some View {
-    Section {
-      ForEach(roundTests, id: \.assignmentId) { test in
-        WebPageRow(
-          words: Text(withSigns: test.title), symbol: "list.clipboard",
-          detail: [test.className, test.days].joinedFacts(),
-          page: WebAddress.school("tests/\(test.assignmentId)"))
-      }
-      ForEach(untaken, id: \.self) { roll in
-        SheetRow(
-          title: Text(
-            "Attendance for \(day(of: roll))", tableName: "Today",
-            comment:
-              "Attendance nobody took yet. The variable is written for the middle of a line, such as “today” or “Friday 25”."
-          )
-        ) {
-          router.open(
-            AttendancePage(
-              place: RollPlace(classID: roll.classId, day: roll.day, slot: roll.slot)))
-        } leading: {
-          RowSymbol("list.clipboard")
-        } trailing: {
-          DayDetail(words: roll.className, style: .meta)
-        }
-      }
-      ForEach(today.toCheck.indices, id: \.self) { index in
-        let work = today.toCheck[index]
-        WebPageRow(
-          words: Text("Students’ work to read", tableName: "Today"), symbol: "tray",
-          detail: [work.className, work.count.formatted()].joinedFacts(),
-          page: WebAddress.school(
-            work.assignmentId.map { "given/\($0)" } ?? "classes/\(work.classId)/work"))
-      }
-      ForEach(today.fixedTests, id: \.assignmentId) { test in
-        WebPageRow(
-          words: test.isWaiting
-            ? Text(
-              "A question in “\(test.title)” has a wrong answer key, \(test.className)",
-              tableName: "Today")
-            : Text(
-              "We corrected a question in “\(test.title)”, \(test.className)", tableName: "Today"),
-          symbol: "key", page: WebAddress.school("tests/\(test.assignmentId)"))
-      }
-      ForEach(today.newcomers, id: \.enrollmentId) { child in
-        WebPageRow(
-          words: Text("\(child.name) joins \(child.className)", tableName: "Today"),
-          symbol: "person.badge.plus",
-          detail: PlanDate.text(child.startsOn, today: child.startsOn),
-          page: WebAddress.school("joining/\(child.enrollmentId)"))
-      }
-    } header: {
-      SectionTitle(
-        isAlone
-          ? Text("Waiting for you", tableName: "Today") : Text("Also waiting", tableName: "Today"))
-    }
-  }
+    let title = String(localized: "Waiting for you", table: "Today")
+    let read = dependencies.today.teacher
 
-  private func day(of roll: UntakenRoll) -> String {
-    let zone = today.schools.first { $0.id == roll.schoolId }?.timeZone ?? "UTC"
-    let current = PlanDate.today(now, in: TimeZone(identifier: zone) ?? .gmt)
-    return roll.day == current
-      ? SchoolDay.inLine(roll.day, today: current) : SchoolDay.past(roll.day, today: current)
+    Group {
+      if let value = read.value {
+        let day = OwnDay(value, isOffline: read.lastReadFailed, dependencies)
+        let things = day.things(.init(day, router, questions, openURL))
+
+        ZoonkList {
+          Section { PageHeader(title) }
+          Section {
+            if things.isEmpty {
+              SchoolShelf {
+                SchoolCover(
+                  .kind(.nothing),
+                  title: String(localized: "Nothing waiting for you", table: "Today"))
+              }
+              .listBlock()
+            } else {
+              Doors {
+                ForEach(things) { thing in
+                  Door(thing.title, art: thing.art, line: thing.line, open: thing.open)
+                }
+              }
+              .listBlock()
+            }
+          }
+        }
+      } else {
+        PageLoading()
+      }
+    }
+    .barTitleAfterHero(title)
+    .loads(read)
+    .onVisitEnd { questions.leave() }
   }
 }

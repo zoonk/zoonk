@@ -6,32 +6,234 @@ typealias TownTest = ZoonkSchoolsAPI.Components.Schemas.TownTest
 typealias StudentsHere = ZoonkSchoolsAPI.Components.Schemas.StudentsHere
 private typealias KeyToCheck = ZoonkSchoolsAPI.Components.Schemas.KeyToCheck
 
-/// A town office's day, as the web's: the tests its schools take and the keys to look at, then every
-/// school by name, with who came today and what it needs its office for.
+/// A town office's day: the one school to call and why, the tests it gives and what else waits, then
+/// every school.
 struct TownDay: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @Environment(\.openURL) private var openURL
+
   let read: Resource<TownToday>
 
   var body: some View {
     if let day = read.value {
-      if !day.tests.isEmpty || !day.keysToCheck.isEmpty {
-        Section {
-          ForEach(day.tests, id: \.roundId) { TownTestRow(test: $0) }
-          ForEach(day.keysToCheck, id: \.roundTestId) { key in
-            WebPageRow(
-              words: Text(
-                "Answer key to check", tableName: "Today",
-                comment:
-                  "To whoever made a test: a teacher says the answer key of one of its questions is wrong."
-              ), symbol: "key", detail: key.about, detailStyle: .meta,
-              page: WebAddress.school("results/rounds/\(key.roundId)/\(key.roundTestId)"))
+      let needy = day.needy(at: dependencies.clock.now)
+
+      Section {
+        SchoolShelf(
+          things: things(of: day, needy.dropFirst()),
+          openAll: { router.open(TownSchoolsPage()) }
+        ) {
+          if let first = needy.first {
+            SchoolToCall(school: first.school, need: first.need)
+          } else {
+            SchoolCover(
+              .kind(.nothing),
+              title: day.schools.contains { $0.here != nil }
+                ? String(
+                  localized: "Every school is fine", table: "Today",
+                  comment: "A town's office: every school took attendance and none needs a call.")
+                : String(localized: "No classes today", table: "Today"), ground: .calm)
           }
         }
+        .listBlock()
       }
 
-      if !day.schools.isEmpty { TownSchools(schools: day.schools) }
+      if !day.schools.isEmpty { TownSchoolCards(schools: day.schools) }
     } else if read.lastReadFailed {
       Section { PartNotRead(read: read).listBlock() }
     }
+  }
+
+  private func things(
+    of day: TownToday, _ others: some Collection<(school: TownSchool, need: SchoolNeed)>
+  ) -> [WaitingThing] {
+    let keys = day.keysToCheck.map { key in
+      WaitingThing(
+        id: key.roundTestId, art: .kind(.loginCode),
+        title: String(
+          localized: "Answer key to check", table: "Today",
+          comment:
+            "To whoever made a test: a teacher says the answer key of one of its questions is wrong."
+        ), line: key.about
+      ) {
+        openURL(WebAddress.school("results/rounds/\(key.roundId)/\(key.roundTestId)"))
+      }
+    }
+    let tests = day.tests.map { test in
+      WaitingThing(
+        id: test.roundId, art: .kind(.test), title: test.title, line: test.classesDone
+      ) { openURL(WebAddress.school("results/rounds/\(test.roundId)")) }
+    }
+    return keys + tests
+      + others.map { school, need in
+        WaitingThing(
+          id: school.id, art: .crest(school), title: school.name, line: need.words
+        ) { router.open(TownSchoolPage(schoolID: school.id, name: school.name)) }
+      }
+  }
+}
+
+extension Art {
+  /// A school's mark where a picture goes.
+  fileprivate static func crest(_ school: TownSchool) -> Art {
+    .drawing { side in
+      AnyView(
+        SchoolCrest(
+          name: school.name, color: school.color, url: school.crestUrl.flatMap(URL.init),
+          size: side * 0.86))
+    }
+  }
+}
+
+extension TownToday {
+  /// A school that's open and hasn't said who's there comes before one that hasn't begun.
+  fileprivate func needy(at now: Date) -> [(school: TownSchool, need: SchoolNeed)] {
+    let all = schools.compactMap { school in school.need(at: now).map { (school: school, need: $0) }
+    }
+    return all.filter { $0.school.start == .ready } + all.filter { $0.school.start != .ready }
+  }
+}
+
+/// The school that needs a call before the others, with who runs it where the town has their number.
+private struct SchoolToCall: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @Environment(\.openURL) private var openURL
+
+  let school: TownSchool
+  let need: SchoolNeed
+
+  var body: some View {
+    let read = dependencies.today.townSchools[school.id]
+    let leader = read.value?.leaders?.first { $0.phone != nil }
+
+    SchoolCover(
+      .crest(school), title: school.name,
+      line: [need.words, leader?.phoneShown].compactMap(\.self).joinedFacts(), ground: .needed
+    ) {
+      Button {
+        if let phone = leader?.phone,
+          let url = URL(string: "tel:\(phone.filter { !$0.isWhitespace })")
+        {
+          openURL(url)
+        } else {
+          router.open(TownSchoolPage(schoolID: school.id, name: school.name))
+        }
+      } label: {
+        if let leader {
+          Text(
+            "Call \(leader.name)", tableName: "Today",
+            comment: "[phone] Opens the phone's own dialer on a principal's number.")
+        } else {
+          Text(
+            "See the school", tableName: "Today",
+            comment: "[button] Opens one school of a town, for the town's office.")
+        }
+      }
+      .buttonStyle(.mainAction)
+    }
+    .loads(read, refreshable: false)
+  }
+}
+
+/// A town's schools under its day, each with how many are here as a line that fills.
+private struct TownSchoolCards: View {
+  /// A town of more has the rest one press away, on the page that finds one by name.
+  private static let most = 12
+
+  @Environment(SchoolRouter.self) private var router
+
+  let schools: [TownSchool]
+
+  var body: some View {
+    let said = schools.compactMap(\.here?.value1)
+
+    Section {
+      Doors {
+        ForEach(schools.prefix(Self.most), id: \.id) { school in
+          let here = school.here?.value1
+
+          Button {
+            router.open(TownSchoolPage(schoolID: school.id, name: school.name))
+          } label: {
+            PictureCard(name: school.name, isSmall: true) { side in
+              SchoolCrest(
+                name: school.name, color: school.color, url: school.crestUrl.flatMap(URL.init),
+                size: side * 0.8)
+            } corner: {
+              EmptyView()
+            } foot: {
+              Meter(value: Double(here?.here ?? 0), total: Double(max(here?.of ?? 1, 1)))
+                .frame(width: 64)
+                .accessibilityHidden(true)
+            }
+          }
+          .buttonStyle(.press)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Text(verbatim: school.name))
+          .accessibilityValue(
+            here.map { Text(verbatim: $0.hereWords) }
+              ?? Text(
+                "No attendance yet", tableName: "Today",
+                comment: "Classes whose attendance nobody took yet.")
+          )
+          .accessibilityAddTraits(.isButton)
+        }
+      }
+      .listBlock()
+    } header: {
+      HStack {
+        Button {
+          router.open(TownSchoolsPage())
+        } label: {
+          HStack(spacing: 4) {
+            SectionTitle(Text("Schools", tableName: "Today"))
+            DisclosureChevron()
+          }
+          .fixedSize()
+        }
+        Spacer(minLength: 8)
+        if !said.isEmpty {
+          Text(
+            verbatim: StudentsHere(
+              here: said.reduce(0) { $0 + $1.here }, of: said.reduce(0) { $0 + $1.of }
+            ).hereWords
+          )
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+        }
+      }
+    }
+  }
+}
+
+/// Every school of a town, to find one by name or those that need its office.
+private struct TownSchoolsPage: SchoolPage {
+  var failureScreen: FailureScreen { .today }
+  var screen: some View { TownSchoolsScreen() }
+}
+
+private struct TownSchoolsScreen: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+
+  var body: some View {
+    let read = dependencies.today.town
+    let title = String(localized: "Schools", table: "Today")
+
+    Group {
+      switch read.state {
+      case .loaded(let day):
+        ZoonkList {
+          Section { PageHeader(title) }
+          TownSchools(schools: day.schools)
+        }
+      case .failed, .empty: PageNotRead(read)
+      case .idle, .loading: PageLoading()
+      }
+    }
+    .barTitleAfterHero(title)
+    .loads(read)
   }
 }
 
@@ -67,8 +269,6 @@ private struct TownSchools: View {
     let now = dependencies.clock.now
 
     Section {
-      everyoneHere.listBlock()
-
       DayList(
         items: schools, id: \.id,
         words: DayListWords(
@@ -89,22 +289,6 @@ private struct TownSchools: View {
           TownSchoolRow(school: school, need: school.need(at: now))
         }
       }
-    }
-  }
-
-  /// Everyone who's at school today, in the schools that said so far.
-  @ViewBuilder private var everyoneHere: some View {
-    let said = schools.compactMap(\.here?.value1)
-
-    if said.isEmpty {
-      SectionTitle(Text("Schools", tableName: "Today"))
-    } else {
-      HereToday(
-        came: .init(here: said.reduce(0) { $0 + $1.here }, of: said.reduce(0) { $0 + $1.of }),
-        counted: Text(
-          "here, in the \(said.count) schools counted so far", tableName: "Today",
-          comment:
-            "Under how many of a town's students are at school. Not every school has said yet."))
     }
   }
 }
@@ -226,6 +410,13 @@ extension TownSchool {
 }
 
 extension StudentsHere {
+  /// "61 of 64 here".
+  fileprivate var hereWords: String {
+    String(
+      localized: "\(here) of \(of) here", table: "Look",
+      comment: "[button] How many students are here, of how many in the class. Opens attendance.")
+  }
+
   /// "61 of 64".
   var words: String {
     String(
@@ -235,6 +426,12 @@ extension StudentsHere {
 }
 
 extension TownTest {
+  fileprivate var classesDone: String {
+    String(
+      localized: "\(done) of \(of) classes", table: "Today",
+      comment: "How many classes finished a test, of all that have it.")
+  }
+
   fileprivate var days: String {
     SchoolDay.test(
       SchoolDay.near(lastDay, today: today), on: lastDay, opensOn: firstDay, today: today)

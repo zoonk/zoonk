@@ -3,6 +3,7 @@ import SwiftUI
 /// A place's own page: its name as the title, then what's there.
 struct PlacePage<Action: View, Lead: View, Content: View>: View {
   @Environment(\.pageGap) private var gap
+  @Environment(\.horizontalSizeClass) private var sizeClass
 
   let place: SchoolPlace
   /// What starts something new there, at the end of its title.
@@ -22,14 +23,19 @@ struct PlacePage<Action: View, Lead: View, Content: View>: View {
     self.content = content()
   }
 
+  /// On a phone the bar at the bottom says it's Today, and the day starts at the top.
+  private var showsTitle: Bool { place != .today || sizeClass == .regular }
+
   var body: some View {
     ZoonkList {
-      Section {
-        VStack(alignment: .leading, spacing: gap) {
-          PageHeader(place.title) { action.besideTitle() }
-          lead
+      if showsTitle || Lead.self != EmptyView.self {
+        Section {
+          VStack(alignment: .leading, spacing: gap) {
+            if showsTitle { PageHeader(place.title) { action.besideTitle() } }
+            lead
+          }
+          .listBlock()
         }
-        .listBlock()
       }
 
       content

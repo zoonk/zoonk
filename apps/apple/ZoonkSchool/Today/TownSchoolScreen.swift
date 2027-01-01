@@ -131,7 +131,7 @@ private struct LeaderRow: View {
       description: Text("Principal", tableName: "Today", comment: "A job at a school."),
       footnote: leader.isIn ? nil : needLine(notIn)
     ) {
-      Face(initials: Face.initials(of: leader.name))
+      PersonFace(person: FacePerson(id: leader.id, name: leader.name), size: 40)
     } trailing: {
       HStack(spacing: 8) {
         if let phone = leader.phone {
