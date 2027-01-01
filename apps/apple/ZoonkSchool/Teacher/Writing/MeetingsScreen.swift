@@ -156,7 +156,7 @@ private struct MeetingWeek: View {
         GridRow {
           Color.clear.frame(width: 56, height: 1)
           ForEach(week.days, id: \.self) { day in
-            Text(verbatim: dayWords(day))
+            Text(verbatim: heading(day))
               .typeStyle(.meta.weight(.medium))
               .dynamicTypeSize(...DynamicTypeSize.large)
               .multilineTextAlignment(.center)
@@ -182,6 +182,11 @@ private struct MeetingWeek: View {
         }
       }
     }
+  }
+
+  /// The date on a line of its own.
+  private func heading(_ day: String) -> String {
+    dayWords(day).replacing(", ", with: ",\n")
   }
 
   private func dayWords(_ day: String) -> String {
