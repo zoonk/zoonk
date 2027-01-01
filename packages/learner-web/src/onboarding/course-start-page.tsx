@@ -1,3 +1,4 @@
+import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import {
   COURSE_LIST_CACHE_TAG,
   getAllowanceCacheTag,
@@ -145,7 +146,7 @@ async function loadCourseStart(courseId: string, language: string) {
     );
   }
 
-  const [course, editions, existing, limit] = await Promise.all([
+  const [course, editions, existing, limit, site] = await Promise.all([
     loadStartableCourse(courseId).then(
       (found) =>
         found && {
@@ -157,10 +158,15 @@ async function loadCourseStart(courseId: string, language: string) {
     listPublishedCourseEditions({ courseId }),
     findCoursePathStart(courseId),
     findGoalStartLimit(),
+    getRequestSite(),
   ]);
 
+  // A company's page starts the course it shows, as the company wrote it.
   const start = course
-    ? resolveCourseStartLanguage({ course: { ...course, editions }, language })
+    ? resolveCourseStartLanguage({
+        course: { ...course, editions },
+        language: site ? undefined : language,
+      })
     : null;
 
   return { course, existing, hasSession: Boolean(session), limit, start };

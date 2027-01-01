@@ -44,12 +44,10 @@ async function writeInstrumentEdition({
 async function resolveStart({
   courseId,
   language,
-  organizationId,
   userId,
 }: {
   courseId: string;
   language?: string;
-  organizationId: string | null;
   userId: string;
 }) {
   const source = isUuid(courseId) ? await findStartableCourse({ courseId, userId }) : null;
@@ -59,11 +57,7 @@ async function resolveStart({
   }
 
   const editions = source.familyId ? await findPublishedCourseEditions(source.familyId) : [];
-  const resolved = resolveCourseStartLanguage({ course: { ...source, editions }, language });
-
-  // A company's page teaches the course as the company wrote it, never another we'd research.
-  const decision =
-    organizationId && resolved.kind === "learnerLanguage" ? ({ kind: "same" } as const) : resolved;
+  const decision = resolveCourseStartLanguage({ course: { ...source, editions }, language });
 
   if (decision.kind === "learnerLanguage" && source.instrument) {
     const edition = await writeInstrumentEdition({
@@ -164,7 +158,10 @@ async function startCourse(asked: {
   const userId = session.user.id;
   const organizationId = session.site?.organizationId ?? null;
   const { courseId, input } = await toListedStart({ ...asked, organizationId, userId });
-  const start = await resolveStart({ courseId, language: input.language, organizationId, userId });
+
+  // A company's page starts the course it shows, as the company wrote it.
+  const language = organizationId ? undefined : input.language;
+  const start = await resolveStart({ courseId, language, userId });
 
   if (!start) {
     return { status: "notFound" };
