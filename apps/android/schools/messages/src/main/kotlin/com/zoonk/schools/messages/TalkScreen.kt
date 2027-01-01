@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -38,11 +40,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.InlineFailure
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
@@ -53,6 +58,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.DeliveryState
+import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.SeeThreadOutput
 import com.zoonk.schools.api.models.SeeThreadOutputMessagesInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
@@ -72,6 +78,7 @@ import com.zoonk.android.R as ZoonkR
 
 private const val MAX_WORDS = 2000
 private const val MOST_LINES = 6
+private const val RECENT_MESSAGES = 6
 
 /** A question of the school's in a talk, drawn by whoever knows how a family answers one. [hasOwnField] is one that takes words itself. */
 class AskedInTalk(
@@ -87,7 +94,8 @@ fun TalkScreen(
     deliveryId: UUID,
     schools: List<WhoAmIOutputSchoolsInner>,
     onBack: () -> Unit,
-    asked: AskedInTalk? = null,
+    onOpen: (String) -> Unit,
+    asked: AskedInTalk,
 ) {
     val store = app.talks
     val resource = store.talk(deliveryId)
@@ -95,9 +103,8 @@ fun TalkScreen(
     val scope = rememberCoroutineScope()
 
     ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { talk ->
-        val unread = talk.messages.filter { !it.isMine && !it.isOpened }.map { UUID.fromString(it.deliveryId) }
-        LaunchedEffect(unread) { if (unread.isNotEmpty()) store.read(UUID.fromString(talk.id), unread) }
-        Talk(app, deliveryId, talk, schools.firstOrNull { it.id == talk.schoolId }?.name.orEmpty(), onBack, asked)
+        LaunchedEffect(talk.messages) { store.read(talk) }
+        Talk(app, deliveryId, talk, schools.firstOrNull { it.id == talk.schoolId }?.name.orEmpty(), onBack, onOpen, asked)
     }
 }
 
@@ -108,11 +115,25 @@ private fun Talk(
     talk: SeeThreadOutput,
     schoolName: String,
     onBack: () -> Unit,
-    asked: AskedInTalk?,
+    onOpen: (String) -> Unit,
+    asked: AskedInTalk,
 ) {
     val model = viewModel(key = deliveryId.toString()) { TalkViewModel(app.talks, deliveryId, createSavedStateHandle()) }
-    val question = asked?.let { kind -> talk.messages.firstOrNull { !it.isMine && kind.asks(it) } }
+    val question = talk.messages.firstOrNull { it.deliveryId == deliveryId.toString() && !it.isMine && asked.asks(it) }
     val said = talk.messages.filter { it.id != question?.id }
+    val waiting =
+        if (talk.isFamily && said.any { !it.isMine && asked.asks(it) }) {
+            val day by app.today.family.collectShown()
+            day.value
+                ?.questions
+                .orEmpty()
+                .associateBy { it.deliveryId }
+        } else {
+            emptyMap()
+        }
+    val initial = firstShown(said, waiting.keys)
+    var first by rememberSaveable(deliveryId) { mutableIntStateOf(initial) }
+    LaunchedEffect(initial) { first = minOf(first, initial) }
     // A question has its own place to write, under its answers.
     val canWrite = talk.canWrite && (question == null || !asked.hasOwnField(question))
     val name = talk.other?.name ?: schoolName
@@ -143,7 +164,16 @@ private fun Talk(
                 )
             }
             if (question != null) item(key = question.id, contentType = "question") { asked.content(question) }
-            items(said, key = { it.id }, contentType = { "said" }) { Said(app, it, talk.timeZone) }
+            if (first > 0) {
+                item(contentType = "earlier") {
+                    TextButton(onClick = { first = 0 }, edge = ButtonEdge.Start) {
+                        Text(pluralStringResource(R.plurals.school_messages_earlier, first, first))
+                    }
+                }
+            }
+            items(said.drop(first), key = { it.id }, contentType = { "said" }) {
+                Said(app, it, talk.timeZone, waiting[it.deliveryId], onOpen)
+            }
             item(contentType = "kept") {
                 Text(
                     stringResource(R.string.school_messages_kept),
@@ -155,11 +185,23 @@ private fun Talk(
     }
 }
 
+internal fun firstShown(
+    messages: List<SeeThreadOutputMessagesInner>,
+    waiting: Set<String>,
+): Int {
+    val left = messages.indexOfFirst { (!it.isMine && !it.isOpened) || it.deliveryId in waiting }
+    val last = messages.size - RECENT_MESSAGES
+    val first = if (left < 0) last else minOf(left, last)
+    return if (first > 1) first else 0
+}
+
 @Composable
 private fun Said(
     app: SchoolsContainer,
     said: SeeThreadOutputMessagesInner,
     timeZone: String,
+    waiting: ListQuestionsOutputInner?,
+    onOpen: (String) -> Unit,
 ) {
     var isOriginal by rememberSaveable(said.id) { mutableStateOf(false) }
     val original = said.original
@@ -185,6 +227,11 @@ private fun Said(
                 }
                 Detail(showSchoolMoment(said.at.toJavaInstant(), timeZone))
                 if (said.isMine) Reached(said)
+            }
+        }
+        if (waiting != null) {
+            OutlinedButton(onClick = { onOpen(waiting.deliveryId) }) {
+                Text(waiting.answer, style = MaterialTheme.typography.labelLarge.writtenIn(waiting.language))
             }
         }
         // What came back is on the other side of what was asked.

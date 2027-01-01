@@ -27,6 +27,13 @@ fun EntryProviderScope<NavKey>.messagesEntries(
                 ?.who
                 ?.schools
                 .orEmpty()
-        TalkScreen(app, UUID.fromString(page.deliveryId), schools, onBack = { navigator.back() }, asked)
+        TalkScreen(
+            app,
+            UUID.fromString(page.deliveryId),
+            schools,
+            onBack = { navigator.back() },
+            onOpen = { navigator.open(TalkPage(it)) },
+            asked = asked,
+        )
     }
 }
