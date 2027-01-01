@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { CLASS_FIELDS, listClassFields } from "../../requirements/certificate-fields";
+import { isTaughtHere } from "../../requirements/course-hours";
 import { ACTIVITIES, NEEDS, isActivity } from "../../requirements/requirement-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
@@ -31,6 +32,7 @@ import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-
 import { listCardChanges } from "./law-changes";
 import { type ReadLaw, findLaw, toPlace } from "./law-reader";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
+import { ourCourseSchema, readOurCourse } from "./read-our-course";
 import { notForHereSchema, readNotForHere } from "./see-law";
 
 const daySchema = z.iso.date();
@@ -119,6 +121,14 @@ function readOfLaw(
   };
 }
 
+/** Given as we wrote it, and not the company's own copy. */
+function isOurCourse(
+  { card, reader }: ReadLaw,
+  { assignments, editions }: { assignments: readonly unknown[]; editions: readonly unknown[] },
+): boolean {
+  return assignments.length > 0 && editions.length === 0 && isTaughtHere(card, reader);
+}
+
 const partSchema = companyPartSchema.omit({ inOthers: true, ticks: true }).extend({
   answerer: namedSchema.nullable(),
   otherAnswerer: namedSchema.nullable(),
@@ -135,7 +145,11 @@ const partSchema = companyPartSchema.omit({ inOthers: true, ticks: true }).exten
 });
 
 export const readRequired = defineTeamsRead({
-  input: z.strictObject({ trainingId: uuidSchema() }),
+  input: z.strictObject({
+    /** The reader's, for the names of our lessons. */
+    language: z.string().optional(),
+    trainingId: uuidSchema(),
+  }),
   name: "readRequired",
   needs: "leads",
   output: z.object({
@@ -167,6 +181,8 @@ export const readRequired = defineTeamsRead({
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
     notForHere: notForHereSchema,
+    /** Our course on its law, once the company gave it: how far it is, and what nobody has before it's whole. */
+    ours: ourCourseSchema.nullable(),
     part: partSchema,
     picture: lessonIconSchema.nullable(),
     /** How many people have a record of it. */
@@ -185,8 +201,8 @@ export const readRequired = defineTeamsRead({
     words: wordsGapSchema.nullable(),
   }),
   reach: "people",
-  run: async ({ actor, db, now }, { trainingId }) => {
-    const [company, training, ours] = await Promise.all([
+  run: async ({ actor, db, now }, { language, trainingId }) => {
+    const [company, training, ourTrainings] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findFirst({
         where: { id: trainingId, state: { ne: "retired" } },
@@ -211,6 +227,12 @@ export const readRequired = defineTeamsRead({
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
     const main = company.languages[0] ?? DEFAULT_LOCALE;
+
+    // Before who has it: one that just became whole is given right after, so the count is never the older of the two.
+    const ours =
+      law && isOurCourse(law, training)
+        ? await readOurCourse({ cardId: law.card.id, locale: language ?? main })
+        : null;
 
     const [coverage, named, left, notForHere, there, loose, saidGroups, words, inPerson] =
       await Promise.all([
@@ -263,7 +285,7 @@ export const readRequired = defineTeamsRead({
     const open = new Set(points.map(({ key }) => key));
 
     return {
-      ...readOfLaw(law, { open, ours, today, training }),
+      ...readOfLaw(law, { open, ours: ourTrainings, today, training }),
       all,
       canPickOther: there > 1,
       covered: counted.map(({ doneOn, until, ...person }) => ({
@@ -290,6 +312,7 @@ export const readRequired = defineTeamsRead({
         look: lookOf(person.id),
       })),
       notForHere,
+      ours,
       part: {
         ...part,
         answerer: nameOf(training.answererId),

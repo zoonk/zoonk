@@ -86,6 +86,8 @@ test("a law's course is written once a company gives it, lesson by lesson, and t
 
   await carla.goto(`/c/${address}`);
   await carla.getByRole("link", { name: "Start" }).click();
+  // Once, before anybody's first course there: who sees what.
+  await carla.getByRole("button", { name: "Got it" }).click();
 
   await expect(carla.getByRole("button", { name: "Continue" })).toBeVisible();
 });

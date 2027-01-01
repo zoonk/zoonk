@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { eq, db as everyDb, foundRow, matching, tables } from "@zoonk/db";
+import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { addLaw } from "../../required/add-law";
 import { changeLawCourse } from "../../required/change-law-course";
@@ -23,6 +24,13 @@ export async function takeUpLaw(world: TeamsWorld, cardId = YORK): Promise<strin
 export async function fillLaw(world: TeamsWorld): Promise<string> {
   const { db, groupId, people } = world;
   const trainingId = await takeUpLaw(world);
+  const { id: iconId } = foundRow(await lessonIconFixture());
+
+  // As our run leaves each lesson.
+  await everyDb
+    .update(tables.lessons)
+    .set({ iconId })
+    .where(matching.lessons({ identityKey: { like: `teams-law:${YORK}:%` } }));
 
   await get(world, {
     capability: saveLawPart,

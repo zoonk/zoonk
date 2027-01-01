@@ -173,7 +173,7 @@ function describeReaders({ card }: InLanguage): string {
   return [
     `any employer in ${nameAll(card.places)}`,
     `The lesson is about ${about}. It's for everybody who works there, so it names no company and never says or hints that a company meets the law`,
-    "Each company's own rules, and whom to tell there, are on a page of their own after the lessons, so the lesson sends people to them and never makes one up",
+    "What each company decided of its own, such as whom to tell there, isn't known here and may not be written anywhere: where it matters the lesson says to ask at their company, and it never makes one up or sends anybody to a page for it",
   ].join(". ");
 }
 

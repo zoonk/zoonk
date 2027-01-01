@@ -17,7 +17,6 @@ import { getRequirement } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
 import { getProofPath } from "@/lib/shown-proof";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -48,16 +47,10 @@ async function Requirement({ params, searchParams }: Props) {
   }
 
   const { address, color, role } = mine;
-  const required = await getRequirement(address, training);
+  const required = await getRequirement(address, training, locale);
   const runs = runsCompany({ role });
   const { cardId, id, isGiven, isOwnCourse, isReady, lawSchedule, title, today, words } = required;
   const cost = words ? await getWritingCost({ company: address }) : null;
-
-  const ours =
-    cardId && isGiven && !isOwnCourse && isTaughtHere(required)
-      ? await readOurCourse({ cardId, locale })
-      : null;
-
   const schedules = (cardId && findLawCard(cardId)?.schedules) || [];
 
   return (
@@ -109,7 +102,6 @@ async function Requirement({ params, searchParams }: Props) {
         color={color}
         company={address}
         cost={cost?.status === "ready" ? cost.data : null}
-        ours={ours}
         required={required}
         runs={runs}
         shown={readShownPeople(query)}

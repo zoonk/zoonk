@@ -1,7 +1,9 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
-import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
@@ -10,25 +12,28 @@ import { isGoing, readBrief } from "../trainings/brief";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 
-export type OurLesson = {
-  /** Null until the whole course is there: nobody opens half of one. */
-  id: string | null;
-  isWritten: boolean;
-  minutes: number;
-  picture: LessonIcon | null;
-  title: string;
+const lessonSchema = z.object({
   /** Somebody asked for it, nobody works on it, and it isn't there. */
-  hasFailed: boolean;
-};
+  hasFailed: z.boolean(),
+  /** Null until the whole course is there: nobody opens half of one. */
+  id: uuidSchema().nullable(),
+  isWritten: z.boolean(),
+  minutes: z.int(),
+  picture: lessonIconSchema.nullable(),
+  title: z.string(),
+});
 
-export type OurCourse = {
+export const ourCourseSchema = z.object({
   /** `waiting`: no company gave it yet, or what was asked for failed. */
-  course: "waiting" | "writing" | "written";
-  hasFailed: boolean;
+  course: z.enum(["waiting", "writing", "written"]),
+  hasFailed: z.boolean(),
   /** Our run is at work: writing one of its languages, or giving a whole one to whoever waits. */
-  isGoing: boolean;
-  lessons: OurLesson[];
-};
+  isGoing: z.boolean(),
+  lessons: z.array(lessonSchema),
+});
+
+export type OurLesson = z.output<typeof lessonSchema>;
+export type OurCourse = z.output<typeof ourCourseSchema>;
 
 async function findOurs(tx: TransactionClient, cardId: string) {
   const organizationId = await findOurCompany(tx);

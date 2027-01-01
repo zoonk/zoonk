@@ -8,7 +8,6 @@ import { getRequirementPath } from "@/lib/required-paths";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { type OurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -209,21 +208,18 @@ function MainAction({
 export function RequirementView({
   color,
   cost,
-  ours,
   shown,
   ...given
 }: Shown & {
   color: string | null;
   /** What writing costs, only while something isn't in a language some of them read. */
   cost: WritingCost | null;
-  /** Our course on its law, once it's given. */
-  ours: OurCourse | null;
   /** Which of its people, where they're too many for one page. */
   shown: ShownPeople;
 }) {
   const { company, required, runs } = given;
   const t = useExtracted();
-  const { rules } = required;
+  const { ours, rules } = required;
   const locale = useAppLocale();
   const found = required.cardId ? findLawCard(required.cardId) : null;
   const card = found && rules ? readCardIn(found, rules.place) : found;
