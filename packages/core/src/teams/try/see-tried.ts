@@ -11,9 +11,10 @@ import { type Tried } from "./tried";
 
 type TriedLesson = Pick<OurLesson, "id" | "title"> & { picture: LessonIcon | null };
 
-type SeenPage = Pick<ReadySituation["page"], "goals" | "opening" | "person" | "title" | "wants"> & {
-  story: string | null;
-};
+type SeenPage = Pick<
+  ReadySituation["page"],
+  "goals" | "opening" | "person" | "starts" | "title" | "wants"
+> & { story: string | null };
 
 /** It reads and never writes, so opening `/start` again costs nothing. */
 export type SeenTry =
@@ -44,11 +45,20 @@ export async function seeTried({
       }
 
       // Their secret, their limit and what makes it worse stay here: the page is read by whoever practices.
-      const { goals, opening, person, story, title, wants } = getReadyPage(ready, locale).page;
+      const { page } = getReadyPage(ready, locale);
+      const { goals, opening, person, starts, story, title, wants } = page;
 
       return {
         kind: "practice",
-        page: { goals, opening, person, story: ready.openingTells ? null : story, title, wants },
+        page: {
+          goals,
+          opening,
+          person,
+          starts,
+          story: ready.openingTells ? null : story,
+          title,
+          wants,
+        },
         readyId: ready.id,
       };
     }

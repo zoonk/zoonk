@@ -659,12 +659,12 @@ msgctxt "PwaN2o"
 msgid "Welcome"
 msgstr "Hoş geldin"
 
-#. Leads to somebody's own company.
+#. Leads to the first page of somebody's own company, Home.
 #: src/app/[lang]/(app)/error.tsx
 #: src/components/app/nothing-here.tsx
-msgctxt "4IVFWL"
-msgid "Go to Today"
-msgstr "Bugün sayfasına git"
+msgctxt "kfoc7z"
+msgid "Back to Home"
+msgstr ""
 
 #. Title for somebody who opens an invitation while logged in with another email. {email} is the one it was sent to.
 #: src/app/[lang]/(app)/i/[token]/page.tsx
@@ -2373,7 +2373,7 @@ msgstr "Kontrol et"
 #. A button under a few of a company's teams. {count} is how many there are, such as 125.
 #: src/components/courses/draft/settle-next.tsx
 #: src/components/courses/going/remind.tsx
-#: src/components/courses/going/who-has-it.tsx
+#: src/components/look/team-bars.tsx
 msgctxt "p-qIho"
 msgid "See all {count, number}"
 msgstr "Tümünü gör ({count, number})"
@@ -2708,21 +2708,6 @@ msgstr "Onlara bugün yazdın."
 msgctxt "mMzDbs"
 msgid "They get this"
 msgstr "Onlara gidecek mesaj"
-
-#. Beside a bar, like a team's name: whoever at the company is in no team.
-#. In a list of a company's teams, last: the people who are in none of them.
-#: src/components/courses/going/who-has-it.tsx
-#: src/components/required/team-bars.tsx
-#: src/components/required/training-people.tsx
-msgctxt "LdmDkY"
-msgid "In no team"
-msgstr "Ekibi olmayanlar"
-
-#. Beside a team's bar: how many of its people finished a course.
-#: src/components/courses/going/who-has-it.tsx
-msgctxt "S7_5f1"
-msgid "{done, number} of {people, number}"
-msgstr "{done, number} / {people, number}"
 
 #. Beside a course's other language: it left out some rules the first one teaches.
 #: src/components/courses/language-row.tsx
@@ -5986,6 +5971,20 @@ msgctxt "xzyLv5"
 msgid "“{words}”"
 msgstr "“{words}”"
 
+#. Beside a bar, like a team's name: whoever at the company is in no team.
+#. In a list of a company's teams, last: the people who are in none of them.
+#: src/components/look/team-bars.tsx
+#: src/components/required/training-people.tsx
+msgctxt "LdmDkY"
+msgid "In no team"
+msgstr "Ekibi olmayanlar"
+
+#. Beside a team's bar: how many of its people finished a course.
+#: src/components/look/team-bars.tsx
+msgctxt "S7_5f1"
+msgid "{done, number} of {people, number}"
+msgstr "{done, number} / {people, number}"
+
 #. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a day such as “Monday” or “January 7”.
 #: src/components/look/thing-head.tsx
 msgctxt "boNMn9"
@@ -9048,9 +9047,9 @@ msgid "Nobody leads your team here yet"
 msgstr "Burada henüz ekibine liderlik eden kimse yok"
 
 #: src/components/practice/show-screen.tsx
-msgctxt "Y8E4t2"
-msgid "Only {name} reads it, for 30 days. You can take it back"
-msgstr "Bunu 30 gün boyunca yalnızca {name} okuyabilir. Paylaşımı geri alabilirsin"
+msgctxt "6B1G8C"
+msgid "Only {name} reads it, for 30 days. You can take it back."
+msgstr ""
 
 #. A practice a colleague showed the reader. {name} is the colleague.
 #: src/components/practice/shown-rows.tsx
@@ -10861,12 +10860,6 @@ msgctxt "Smq-Ze"
 msgid "Mark “{title}” as done"
 msgstr "“{title}” için yapıldı olarak işaretle"
 
-#. How many people of a team have done something, beside its bar.
-#: src/components/required/team-bars.tsx
-msgctxt "srRUeS"
-msgid "{done, number} of {all, number}"
-msgstr "{done, number} / {all, number}"
-
 #. Somebody pressed a button that another person pressed a moment ago.
 #: src/components/required/tell-change.tsx
 msgctxt "BiuaeU"
@@ -11790,12 +11783,6 @@ msgstr "Ekibin için yazdıklarından, belgelerinden ya da resmî kaynaklardan h
 msgctxt "euPwGd"
 msgid "Each person starts at their own level, with calls to practice speaking"
 msgstr "Herkes kendi seviyesinden başlar, sohbetlerle konuşma pratiği yapar"
-
-#. Over an invented person's first message, which somebody answers to practice. {name} is a first name.
-#: src/components/try/tried-practice.tsx
-msgctxt "2PMDBL"
-msgid "{name} just wrote to you"
-msgstr "{name} az önce sana yazdı"
 
 #: src/components/try/tried-practice.tsx
 msgctxt "blSylV"

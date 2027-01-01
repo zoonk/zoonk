@@ -23,7 +23,10 @@ export function NothingHere({ inFrame = false, title }: { inFrame?: boolean; tit
           href={MY_COMPANY_PATH}
           prefetch={false}
         >
-          {t({ description: "Leads to somebody's own company.", message: "Go to Today" })}
+          {t({
+            description: "Leads to the first page of somebody's own company, Home.",
+            message: "Back to Home",
+          })}
         </LearnLink>
       </EmptyContent>
     </Empty>
