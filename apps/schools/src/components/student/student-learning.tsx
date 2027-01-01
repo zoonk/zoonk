@@ -13,6 +13,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { cn } from "@zoonk/ui/lib/utils";
 import { SkillCodes } from "../library/skill-codes";
 import { FirstRows } from "../look/first-ones";
 import { SubjectPicture } from "../look/picture";
@@ -65,7 +66,10 @@ export async function StudentLearning({
 
   return subjects.map(({ key, mayOpen, name, skills }) => (
     <PageSection key={key}>
-      <PageSectionTitle className="flex items-center gap-3">
+      {/* With one alone, the skills themselves say which. */}
+      <PageSectionTitle
+        className={cn("flex items-center gap-3", subjects.length === 1 && "sr-only")}
+      >
         <SubjectPicture className="size-9 shrink-0" languages={languages} subjectKey={key} />
         {readName({ language, languages, name })}
       </PageSectionTitle>

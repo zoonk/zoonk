@@ -247,6 +247,14 @@ export function PathsScreen({
     values: { count: students },
   });
 
+  // Beside what's still to be made, it says it's only for the ones that have everything.
+  const giveReadyWords = t({
+    description:
+      "[button] Gives the learning paths that have all of their activities, and leaves the others for later.",
+    message: "{count, plural, one {Give the one that’s ready} other {Give the # that are ready}}",
+    values: { count: ready.length },
+  });
+
   const giveReady = () => give(ready, { isAll: ready.length === rows.length });
 
   return (
@@ -283,7 +291,7 @@ export function PathsScreen({
                   type="button"
                   variant="outline"
                 >
-                  {giveWords}
+                  {giveReadyWords}
                 </Button>
               )
             }

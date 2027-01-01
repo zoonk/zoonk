@@ -23,6 +23,8 @@ import { SchoolCover } from "../look/school-cover";
 import { ClassNeedsCover } from "./class-needs-cover";
 import { useStudentNames } from "./student-names";
 
+/** Past this nobody gets to the end of them, and the largest come first. */
+const MOST_SHOWN = 3;
 const MOST_NAMED = 4;
 const MOST_FACES = 3;
 
@@ -125,8 +127,12 @@ export function StuckCover({
   const [index, setIndex] = useState(0);
 
   // A path is what helps somebody who only needs a hand, so a group is what they all got wrong the same way.
-  const shown = seen.may.giveWork ? groups.filter(({ choice }) => choice !== null) : groups;
   const hasNeeds = needs.length > 0;
+
+  const shown = groups
+    .filter(({ choice }) => choice !== null || !seen.may.giveWork)
+    .slice(0, MOST_SHOWN - Number(hasNeeds));
+
   const of = shown.length + Number(hasNeeds);
 
   if (of === 0) {

@@ -21,7 +21,7 @@ import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
-import { PlusIcon, XIcon } from "lucide-react";
+import { MinusIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { getKindPicture } from "../look/kind-stickers";
@@ -45,7 +45,7 @@ export function StopButton({
   title: string;
 }) {
   const t = useExtracted();
-  const Icon = does === "add" ? PlusIcon : XIcon;
+  const Icon = does === "add" ? PlusIcon : MinusIcon;
 
   return (
     <Button
@@ -67,7 +67,7 @@ export function StopButton({
       onClick={onClick}
       size="icon-lg"
       type="button"
-      variant={does === "add" ? "outline" : "ghost"}
+      variant="outline"
     >
       <Icon aria-hidden="true" />
     </Button>
@@ -272,7 +272,7 @@ export function EditPath({
             }}
             size="lg"
             type="button"
-            variant="ghost"
+            variant="outline"
           >
             {t({
               description:
