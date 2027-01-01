@@ -109,6 +109,8 @@ export const seeClassKeys = defineSchoolRead({
   input: z.strictObject({ classId: uuidSchema() }),
   name: "seeClassKeys",
   output: z.object({
+    /** Whether they may write a student's own email, which is done on that student's page. */
+    addsEmails: z.boolean(),
     className: z.string(),
     code: z.string().nullable(),
     /** Null when nothing is missing for students to sign in. */
@@ -138,6 +140,7 @@ export const seeClassKeys = defineSchoolRead({
     const seesContacts = may("see", "contacts");
 
     return {
+      addsEmails: may("change", "contacts") && may("change", "people"),
       className: schoolClass.name,
       code: code ? deriveCode(code) : null,
       missing: await findMissing({
