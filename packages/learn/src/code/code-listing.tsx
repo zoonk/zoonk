@@ -2,6 +2,7 @@ import { findLanguage } from "@zoonk/core/library/activities/programs/program-la
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LineRange } from "@zoonk/utils/code-fence";
+import { Fragment } from "react";
 import { codeIndent, deepestIndent, indentStep, indentWidth, wrapIndent } from "./code-indent";
 import { CodeTokens } from "./code-tokens";
 import { type CodeToken, codeLineText, highlightCode } from "./highlight-code";
@@ -231,6 +232,8 @@ export function CodeFrame({
 type CodeListingProps = {
   className?: string;
   code: string;
+  /** What stands in place of some lines. */
+  folds?: readonly { from: number; row: React.ReactNode; to: number }[];
   label: string;
   language: string | null;
   /** The lines that matter, which stand out. */
@@ -252,6 +255,7 @@ export function CodeListing(props: CodeListingProps) {
   const {
     className,
     code,
+    folds = [],
     label,
     language,
     marked = [],
@@ -281,6 +285,11 @@ export function CodeListing(props: CodeListingProps) {
         const tone = toneOf?.(number) ?? "plain";
         const text = texts[index] ?? "";
         const key = `${index}:${text}`;
+        const fold = folds.find(({ from, to }) => number >= from && number <= to);
+
+        if (fold) {
+          return number === fold.from && <Fragment key={key}>{fold.row}</Fragment>;
+        }
 
         return (
           <CodeLine

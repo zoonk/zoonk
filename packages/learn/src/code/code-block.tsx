@@ -3,6 +3,7 @@ import { type CodeFence, isProgramOutput } from "@zoonk/utils/code-fence";
 import { useExtracted } from "next-intl";
 import { CODE_TEXT, CodeListing, SnippetLine } from "./code-listing";
 import { CopyCode } from "./copy-code";
+import { FoldedListing } from "./folded-listing";
 import { highlightCode } from "./highlight-code";
 import { ProgramOutput } from "./program-output";
 import { type CommandLine, readCommands } from "./read-commands";
@@ -106,6 +107,8 @@ export function CodeBlock({
   const hasGap = !commands && GAP.test(code);
   // Half a file would run as if it were all of it.
   const isCopyable = canCopy && !hasGap;
+  // What can be copied is there to be used, so what it's about comes first. Paper has all of it.
+  const Listing = canCopy ? FoldedListing : CodeListing;
 
   return (
     <div
@@ -137,11 +140,11 @@ export function CodeBlock({
         {commands ? (
           <Terminal commands={commands} label={label} output={output} />
         ) : (
-          <CodeListing
+          <Listing
             code={code}
             label={label}
             language={language}
-            marked={marked}
+            marked={marked ?? []}
             // A part of a file has other numbers there.
             numbered={!hasGap && !(title && STARTS_INSIDE.test(code))}
             variant="panel"
