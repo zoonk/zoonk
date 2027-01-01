@@ -10,7 +10,7 @@ import { startCourse } from "../trainings/start-course";
 
 /** What a person's own page has words for, said to an AI. */
 const REFUSALS: Record<string, string> = {
-  documentGone: "documentIds: one of those isn't there anymore. get_work_documents has them.",
+  documentGone: "documentIds: one of those isn't there anymore. list_work_documents has them.",
   freeUsed:
     "This company has no plan and its free course is used. An owner starts a plan in Zoonk.",
   namedEnough:
@@ -27,7 +27,7 @@ export const nameCourse = defineCapability({
   effect: "propose",
   input: z.strictObject({
     documentIds: documentIds.meta({
-      description: "The documents it's written from, by the ids get_work_documents answers",
+      description: "The documents it's written from, by the ids list_work_documents answers",
     }),
     language,
     requestId: uuidSchema().meta({

@@ -6280,7 +6280,7 @@
                 "properties": {
                   "documentIds": {
                     "default": [],
-                    "description": "The documents it's written from, by the ids get_work_documents answers",
+                    "description": "The documents it's written from, by the ids list_work_documents answers",
                     "maxItems": 10,
                     "type": "array",
                     "items": {
