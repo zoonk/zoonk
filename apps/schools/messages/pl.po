@@ -10455,7 +10455,7 @@ msgstr "Nie dawaj tej"
 #: src/components/paths/path-list-row.tsx
 msgctxt "e74LEA"
 msgid "Change {goal} for {names}"
-msgstr ""
+msgstr "Zmień: {goal} ({names})"
 
 #: src/components/paths/paths-screen.tsx
 #: src/components/work/use-give-work.ts
@@ -10491,7 +10491,7 @@ msgstr "{count, plural, one {Daj # uczniowi} few {Daj # uczniom} many {Daj # ucz
 #: src/components/paths/paths-screen.tsx
 msgctxt "Q153-e"
 msgid "{count, plural, one {Give what’s ready to # student} other {Give what’s ready to # students}}"
-msgstr ""
+msgstr "{count, plural, one {Daj gotowe # uczniowi} few {Daj gotowe # uczniom} many {Daj gotowe # uczniom} other {Daj gotowe # uczniom}}"
 
 #. Activities nobody wrote wait until the school picks a plan.
 #: src/components/paths/paths-screen.tsx

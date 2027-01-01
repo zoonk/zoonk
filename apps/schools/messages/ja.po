@@ -10455,7 +10455,7 @@ msgstr "これは出さない"
 #: src/components/paths/path-list-row.tsx
 msgctxt "e74LEA"
 msgid "Change {goal} for {names}"
-msgstr ""
+msgstr "{names}の「{goal}」を変更する"
 
 #: src/components/paths/paths-screen.tsx
 #: src/components/work/use-give-work.ts
@@ -10491,7 +10491,7 @@ msgstr "{count, plural, other {生徒#人に出す}}"
 #: src/components/paths/paths-screen.tsx
 msgctxt "Q153-e"
 msgid "{count, plural, one {Give what’s ready to # student} other {Give what’s ready to # students}}"
-msgstr ""
+msgstr "{count, plural, other {準備できたものを生徒#人に出す}}"
 
 #. Activities nobody wrote wait until the school picks a plan.
 #: src/components/paths/paths-screen.tsx

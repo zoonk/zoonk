@@ -10455,7 +10455,7 @@ msgstr "Ne pas donner celui-ci"
 #: src/components/paths/path-list-row.tsx
 msgctxt "e74LEA"
 msgid "Change {goal} for {names}"
-msgstr ""
+msgstr "Modifier {goal} pour {names}"
 
 #: src/components/paths/paths-screen.tsx
 #: src/components/work/use-give-work.ts
@@ -10491,7 +10491,7 @@ msgstr "{count, plural, one {Donner à # élève} other {Donner à # élèves}}"
 #: src/components/paths/paths-screen.tsx
 msgctxt "Q153-e"
 msgid "{count, plural, one {Give what’s ready to # student} other {Give what’s ready to # students}}"
-msgstr ""
+msgstr "{count, plural, one {Donner ce qui est prêt à # élève} other {Donner ce qui est prêt à # élèves}}"
 
 #. Activities nobody wrote wait until the school picks a plan.
 #: src/components/paths/paths-screen.tsx
