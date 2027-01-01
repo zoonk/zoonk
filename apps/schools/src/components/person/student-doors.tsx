@@ -24,8 +24,8 @@ export function StudentDoors({
   className,
   daysAway,
   doors,
+  marks,
   personId,
-  seesGrades,
   seesPapers,
 }: {
   classId: string | undefined;
@@ -34,8 +34,9 @@ export function StudentDoors({
   daysAway: number;
   /** In the order they're drawn. */
   doors: readonly StudentDoor[];
+  /** What the place calls them, such as "Grades". Null for whoever doesn't see them. */
+  marks: string | null;
   personId: string;
-  seesGrades: boolean;
   /** Every subject's grades at once, which a teacher of one subject doesn't have. */
   seesPapers: boolean;
 }) {
@@ -60,8 +61,8 @@ export function StudentDoors({
           {lines[part]}
         </Door>
       ))}
-      {seesGrades && classId && (
-        <Door kind="grades" open={{ href: getGradesPath({ classId }) }} title={t("Grades")} />
+      {marks && classId && (
+        <Door kind="grades" open={{ href: getGradesPath({ classId }) }} title={marks} />
       )}
       {seesPapers && classId && (
         <Door

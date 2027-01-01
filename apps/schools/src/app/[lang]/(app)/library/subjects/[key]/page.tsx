@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A subject's year for a grade: its topics by unit. */
 async function Subject({
   grade,
-  school: { id: schoolId, place },
+  school: { id: schoolId, isForGrownUps, place },
   subjectKey,
 }: {
   grade: string | undefined;
@@ -36,7 +36,7 @@ async function Subject({
   const [t, language, answer] = await Promise.all([
     getExtracted(),
     getAppLocale(),
-    getSubjectShelf({ grade, place, schoolId, subject: subjectKey }),
+    getSubjectShelf({ grade, isForGrownUps, place, schoolId, subject: subjectKey }),
   ]);
 
   const { gradeKey, grades, subject, units } = readyOrMissing(answer);

@@ -35,8 +35,15 @@ function Found({ students }: { students: readonly FoundStudent[] }) {
   );
 }
 
-/** A family asked for its child's records: whose, and then the download on that student's own page. */
-export function OneStudentRow({ schoolId }: { schoolId: string }) {
+/** Somebody asked for a student's records: whose, and then the download on that student's own page. */
+export function OneStudentRow({
+  hasFamilies,
+  schoolId,
+}: {
+  /** False at a university, whose students ask for their own. */
+  hasFamilies: boolean;
+  schoolId: string;
+}) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -51,7 +58,9 @@ export function OneStudentRow({ schoolId }: { schoolId: string }) {
         </ListRowIcon>
         <ListRowContent>
           <ListRowTitle>{title}</ListRowTitle>
-          <ListRowDescription>{t("When the family asks.")}</ListRowDescription>
+          <ListRowDescription>
+            {hasFamilies ? t("When the family asks.") : t("When the student asks.")}
+          </ListRowDescription>
         </ListRowContent>
       </ListRowButton>
       <Drawer onOpenChange={setIsOpen} open={isOpen}>

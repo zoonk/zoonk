@@ -349,6 +349,7 @@ export const UNITED_STATES: PlaceFile = {
   ],
   words: {
     en: {
+      enterMarks: "Enter grades",
       finalMark: "Final grade",
       grade: "Grade level",
       mark: "Grade",
