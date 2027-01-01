@@ -48,11 +48,25 @@ export function SkillAnswers({ answers, today }: { answers: readonly Said[]; tod
   const t = useExtracted();
   const { answerText } = useTrueFalseLabels("trueFalse");
   const sayAskedBy = useAskedBy(today);
+
+  const went = {
+    right: t({
+      description: "[answer-status] A question answered right.",
+      id: "ownTestRight",
+      message: "Right",
+    }),
+    wrong: t({
+      description: "[answer-status] A question answered wrong.",
+      id: "ownTestWrong",
+      message: "Wrong",
+    }),
+  };
+
   const right = answers.filter(({ isRight }) => isRight).length;
 
   return (
     <>
-      <div className="flex flex-col items-center gap-3 py-2">
+      <div className="flex flex-col items-center gap-3 py-2 lg:items-start">
         <div aria-hidden="true" className="flex gap-2">
           {answers.map(({ id, isRight }) => (
             <AnswerDot className="size-7 border-3" isRight={isRight} key={id} />
@@ -72,7 +86,7 @@ export function SkillAnswers({ answers, today }: { answers: readonly Said[]; tod
             <AnswerDot className="mt-1.5" isRight={answer.isRight} />
             <div className="flex min-w-0 flex-col gap-1">
               <p className="leading-6 wrap-anywhere">
-                <span className="sr-only">{`${answer.isRight ? t("Right") : t("Wrong")}: `}</span>
+                <span className="sr-only">{`${answer.isRight ? went.right : went.wrong}: `}</span>
                 <ItemLine text={answer.text} />
               </p>
               <p className="text-muted-foreground text-sm wrap-anywhere">

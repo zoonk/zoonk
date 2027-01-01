@@ -7,11 +7,13 @@ import { useExtracted } from "next-intl";
 import { OpenLineLink } from "../look/open-line";
 import { ChangePath } from "./change-path";
 import { StopChain } from "./stop-chain";
+import { useStopKinds } from "./stop-picture";
 
 /** What it was made from: the work where they missed the most of it, with its questions when they have numbers. */
 function useWhyWords(today: string) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const kinds = useStopKinds();
 
   function sayWhy(why: SeenPath["why"]): string | null {
     const [most] = [...Map.groupBy(why, ({ assignmentId }) => assignmentId).values()].toSorted(
@@ -27,6 +29,13 @@ function useWhyWords(today: string) {
     const { answeredOn, kind, title } = first;
     const numbers = most.flatMap(({ number }) => number ?? []).toSorted((a, b) => a - b);
 
+    const day = showPastDay({ day: answeredOn, locale, today });
+
+    // A practice goes by the skill's own name, which the card already has.
+    if (kind === "lesson" || kind === "practice") {
+      return `${kinds[kind]}, ${day}`;
+    }
+
     return kind === "test" && numbers.length > 0
       ? t({
           description:
@@ -39,7 +48,7 @@ function useWhyWords(today: string) {
             title,
           },
         })
-      : `${title}, ${showPastDay({ day: answeredOn, locale, today })}`;
+      : `${title}, ${day}`;
   }
 
   return sayWhy;
