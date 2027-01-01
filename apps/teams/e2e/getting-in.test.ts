@@ -4,7 +4,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { centerOf, expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, eq, foundRow, matching, tables } from "../../../packages/db/src/index";
-import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
+import { writeCourse } from "./_test-utils/shop";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
 
@@ -137,35 +137,18 @@ test("somebody types their people one by one, and they're in with nothing else t
   await expect(page.getByRole("link", { name: /Dan Cho/u })).toBeVisible();
 });
 
-/** One of the company's own, with a lesson to take. */
-async function writeCourse(address: string): Promise<{ id: string; organizationId: string }> {
-  const { organizationId } = foundRow(
-    await db.query.teamsCompanies.findFirst({ where: { address } }),
-  );
-
-  const { id: courseId } = await courseFixture({ organizationId, visibility: "private" });
-
-  const { id } = foundRow(
-    await db
-      .insert(tables.teamsTrainings)
-      .values({ organizationId, state: "ready", title: "Safe lifting" })
-      .returning(),
-  );
-
-  await db
-    .insert(tables.teamsEditions)
-    .values({ courseId, language: "en", organizationId, readyAt: new Date(), trainingId: id });
-
-  return { id, organizationId };
-}
-
 test("a course typed to somebody who shares a name with whoever gives it goes to them alone", async ({
   baseURL,
   context,
   page,
 }) => {
   const { address } = await openPayingCompany({ baseURL, context, page });
-  const { id: trainingId, organizationId } = await writeCourse(address);
+
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address } }),
+  );
+
+  const { trainingId } = await writeCourse(organizationId);
   const email = "maya.k.torres@finch.example";
 
   await page.goto(`/c/${address}/courses/${trainingId}`);
@@ -182,6 +165,7 @@ test("a course typed to somebody who shares a name with whoever gives it goes to
 
   // Nobody gets it, and nobody new is in, before that has an answer.
   await expect(db.query.teamsWorks.findMany(given)).resolves.toStrictEqual([]);
+
   await expect(db.query.teamsPeople.findMany({ where: { organizationId } })).resolves.toHaveLength(
     1,
   );

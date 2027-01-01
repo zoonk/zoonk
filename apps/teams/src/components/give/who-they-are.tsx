@@ -56,7 +56,10 @@ export function WhoTheyAre({
     return <DrawerContent className="pt-2 pb-6">{question}</DrawerContent>;
   }
 
-  const getting = [...there, ...coming.map(({ email, name }) => ({ id: email, name }))];
+  const getting: { email?: string; id: string; name: string }[] = [
+    ...there,
+    ...coming.map(({ email, name }) => ({ email, id: email, name })),
+  ];
 
   const bring = () =>
     change(() => bringAnsweredAction({ company, input }), {
@@ -81,7 +84,9 @@ export function WhoTheyAre({
               art={<PersonFace person={person} size="100cqw" />}
               key={person.id}
               title={person.name}
-            />
+            >
+              {person.email}
+            </PictureRow>
           ))}
         </ListGroup>
       </DrawerContent>
