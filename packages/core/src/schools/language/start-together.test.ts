@@ -27,7 +27,9 @@ import {
 
 const students = Array.from({ length: 30 }, (_, index) => ["Ari", `Student ${index}`] as const);
 
-async function languageClass(pair = { language: "en", targetLanguage: "es" }) {
+const SPANISH = { language: "en", targetLanguage: "es" };
+
+async function languageClass(pair = SPANISH) {
   const [school, { course, first, second }, organization] = await Promise.all([
     makeOneSchool({
       classes: [{ grade: "6", name: "6A", students, subjects: ["math"] }],
@@ -180,7 +182,7 @@ describe("a class starting a language together", () => {
     ).resolves.toStrictEqual({ question: null });
 
     const saved = await school.within((client) =>
-      client.query.studentCourses.findFirst({ where: { personId, courseId } }),
+      client.query.studentCourses.findFirst({ where: { courseId, personId } }),
     );
 
     expect(saved).toMatchObject({
