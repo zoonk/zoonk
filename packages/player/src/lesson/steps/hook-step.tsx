@@ -35,7 +35,7 @@ function HookGuess({
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
   const hasPicture = useHasStepPicture(step);
   const showsPicture = useShowsAskedPicture(step);
-  const { isPageLesson } = useLessonPlayerConfig();
+  const { companyScreens } = useLessonPlayerConfig();
 
   if (step.content.variant !== "guess") {
     return null;
@@ -54,7 +54,7 @@ function HookGuess({
     selectedId,
   };
 
-  const chip = !isPageLesson && (
+  const chip = !companyScreens && (
     <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
       {t({
         description:
@@ -74,6 +74,7 @@ function HookGuess({
           question && (
             <PlayerChoiceScenePrompt>
               {!hasSupport && chip}
+              {companyScreens && <companyScreens.Opening stepId={step.id} />}
               <LessonQuestion>{question}</LessonQuestion>
             </PlayerChoiceScenePrompt>
           )
@@ -85,7 +86,11 @@ function HookGuess({
               {chip}
               <ScreenSupport>
                 <LessonStepPicture asks priority step={step} />
-                <LessonVisual compact isPlain={isPageLesson} visual={step.content.visual} />
+                <LessonVisual
+                  compact
+                  isPlain={companyScreens !== null}
+                  visual={step.content.visual}
+                />
                 <LessonContext>{data ?? undefined}</LessonContext>
               </ScreenSupport>
             </PlayerChoiceScenePrompt>

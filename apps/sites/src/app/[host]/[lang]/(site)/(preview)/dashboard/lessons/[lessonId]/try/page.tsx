@@ -1,3 +1,4 @@
+import { CompanyLook } from "@/components/company-look";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getLessonDraft } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
 import { DraftPlayer } from "@zoonk/editor/preview/draft-player";
@@ -30,8 +31,10 @@ async function Draft({ params }: Props) {
 
 export default function TryLessonPage(props: Props) {
   return (
-    <Suspense fallback={<CompanyLessonSkeleton />}>
-      <Draft {...props} />
-    </Suspense>
+    <CompanyLook>
+      <Suspense fallback={<CompanyLessonSkeleton />}>
+        <Draft {...props} />
+      </Suspense>
+    </CompanyLook>
   );
 }

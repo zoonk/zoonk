@@ -3,7 +3,7 @@ import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { settleEach } from "../../_shared/workflow-report";
 import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
-import { saveBrandLogoStep } from "../steps/logo-steps";
+import { saveBrandLogoStep, saveWebsiteLookStep } from "../steps/logo-steps";
 import { findProductPicturesStep } from "../steps/website-steps";
 import {
   assessPageStep,
@@ -68,12 +68,20 @@ async function readWebsite({ holdId, ...run }: Run): Promise<boolean> {
 
   const reading = { ...run, ...assessment, holdId, site };
 
+  // It's there by the time someone checks the page, which never waits for it.
+  const look = settleEach({ look: deliverCourseContent(saveWebsiteLookStep(run.organizationId)) });
+
   const [company, found] = await Promise.all([
     describeCompanyStep(reading),
     findProducts(reading, !start.site),
   ]);
 
-  return deliverCourseContent(saveFoundCompanyStep({ ...found, company, kind: assessment.kind }));
+  const isSaved = await deliverCourseContent(
+    saveFoundCompanyStep({ ...found, company, kind: assessment.kind }),
+  );
+
+  await look;
+  return isSaved;
 }
 
 /** A page that's up already gets one more language. */

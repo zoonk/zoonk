@@ -16,7 +16,7 @@ import { moveBill } from "../billing/move-bill";
 import { endConnections } from "../connections/_utils/end-connections";
 import { followsOf } from "../following/_utils/follows-of";
 import { lockTeam } from "../team/lock-team";
-import { bringSetupBack, deleteSetup, putSetupAway } from "../team/setup-content";
+import { bringSetupBack, deleteSetup, putSetupAway, putUnseenAway } from "../team/setup-content";
 import { deleteTeamContent, moveTeamContent } from "../team/team-content";
 import { dropTeamWebsites } from "../websites/drop-proofs";
 import { openClaimedPage } from "./open-page";
@@ -87,8 +87,8 @@ async function hideTeam(
  * Meant to stay with the page, for whoever runs it next: its products, the public courses this team
  * never changed, documents
  * for customers with their files but no website on another domain, job openings, what people asked for with how many asked, and
- * everyone's plans. A page that never went live has shown nobody any of it, so what the team gave it
- * leaves with them (`putSetupAway`).
+ * everyone's plans. What nobody was ever shown leaves with the team: courses it hadn't published
+ * (`putUnseenAway`), and all it gave a page that never went live (`putSetupAway`).
  */
 async function endTeam(tx: TransactionClient, handover: Handover): Promise<FormerTeam> {
   const { organizationId } = handover;
@@ -114,7 +114,7 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   const { state } = foundRow(await tx.query.brandSites.findFirst({ where: { organizationId } }));
 
   // Once its websites count as nobody's, so no proof leaves with them.
-  const setupTags = state === "ready" ? [] : await putSetupAway(tx, move);
+  const setupTags = await (state === "ready" ? putUnseenAway(tx, move) : putSetupAway(tx, move));
 
   const domain = await oweDomain(tx, { organizationId });
   const planEnded = await moveBill(tx, move);

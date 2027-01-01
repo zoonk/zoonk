@@ -1811,6 +1811,11 @@ msgctxt "UAppyx"
 msgid "{count, plural, =0 {atoms} one {atom} other {atoms}}"
 msgstr "{count, plural, =0 {atoms} one {atom} other {atoms}}"
 
+#: src/_utils/use-load-failed.ts
+msgctxt "hjea_j"
+msgid "That didn’t load. Try again."
+msgstr "That didn’t load. Try again."
+
 #: src/_utils/use-score-range.ts
 msgctxt "4Z0cf0"
 msgid "{score}%"
@@ -2380,13 +2385,17 @@ msgctxt "6Vl5-v"
 msgid "{buddy} grew up!"
 msgstr "{buddy} grew up!"
 
+#. The button on a block of program code, right after it copied the code.
 #: src/certificates/certificate-copy-button.tsx
+#: src/code/copy-code.tsx
 #: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "Copied"
 
+#. The button on a block of program code, which copies the code.
 #: src/certificates/certificate-copy-button.tsx
+#: src/code/copy-code.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copy"
@@ -3085,10 +3094,34 @@ msgid "You won the rematch"
 msgstr "You won the rematch"
 
 #. Name of a block of program code in a lesson or a question, read by screen readers.
-#: src/code/code-listing.tsx
+#: src/code/code-block.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Code"
+
+#. Opens the lines of a file that a step isn't about, where they are. {count} is how many.
+#: src/code/code-fold.tsx
+msgctxt "AFTxeG"
+msgid "{count, plural, one {# line} other {# lines}}"
+msgstr "{count, plural, one {# line} other {# lines}}"
+
+#. The button on the marked lines of a file of program code, which copies only those.
+#: src/code/copy-code.tsx
+msgctxt "-TGF36"
+msgid "Copy these lines"
+msgstr "Copy these lines"
+
+#. The button over a file of program code, which copies all of it, its folded lines included.
+#: src/code/copy-code.tsx
+msgctxt "pFkv_g"
+msgid "Copy file"
+msgstr "Copy file"
+
+#. The button over program code that is in no file. Some of its lines are marked, and it copies all of them.
+#: src/code/copy-code.tsx
+msgctxt "47miYn"
+msgid "Copy all"
+msgstr "Copy all"
 
 #. How far a line of a program is indented, read by screen readers, such as “Line 2, indented 1 tab: …”.
 #: src/code/spoken-code.ts

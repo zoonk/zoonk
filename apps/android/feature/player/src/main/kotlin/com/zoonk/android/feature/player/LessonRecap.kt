@@ -29,7 +29,7 @@ import com.zoonk.android.feature.player.steps.GrammarTipSteps
 import com.zoonk.android.feature.player.steps.LessonStepVisual
 import com.zoonk.android.feature.player.steps.TipScale
 import com.zoonk.android.ui.code.CodeBlock
-import com.zoonk.android.ui.code.isProgramOutputLanguage
+import com.zoonk.android.ui.code.isProgramOutput
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.MarkIcon
@@ -137,7 +137,7 @@ private fun WorkedExampleRecap(
 ) {
     val style = MaterialTheme.typography.bodyMedium
     val stepsLabel = stringResource(R.string.player_worked_example_steps)
-    val output = remember(worked.result) { readWholeCodeFence(worked.result)?.takeIf { isProgramOutputLanguage(it.language) } }
+    val output = remember(worked.result) { readWholeCodeFence(worked.result)?.takeIf { isProgramOutput(it.language, it.title) } }
 
     RichText(text = worked.problem, mark = mark, style = style)
 

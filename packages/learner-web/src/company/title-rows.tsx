@@ -33,3 +33,22 @@ export function TitleRows<Item extends { id: string }>({
     </div>
   );
 }
+
+/** Courses stand further apart than lessons, since each says more. */
+export function CourseRows<Item extends { id: string }>({
+  children,
+  items,
+}: {
+  children: (item: Item) => React.ReactNode;
+  items: readonly Item[];
+}) {
+  return (
+    <div className="@container">
+      <ul className={cn(COLUMNS_CLASS, "gap-y-9")}>
+        {items.map((item) => (
+          <li key={item.id}>{children(item)}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -6,6 +6,52 @@ import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Cast, Piece } from "./pieces";
 
+export function DocsIdea() {
+  const t = useExtracted();
+
+  return (
+    <IdeaField
+      flip
+      headline={t.rich({
+        description:
+          "On the companies' site: a company makes a course out of the help pages it already has. <em> marks the part on its own line.",
+        message: "Start from <em>what you have.</em>",
+        values: { em },
+      })}
+      lead={t({
+        description: "Under “Start from what you have.”",
+        message:
+          "Paste a link to your help pages, your docs or an old course. AI turns it into lessons, and you check each one before anyone sees it.",
+      })}
+      scene={
+        <Scene height={760} phone={600}>
+          <Piece
+            alt={t({
+              description: "Describes a picture for people who can't see it.",
+              message:
+                "A booking app’s course, made from its help pages: three chapters, three lessons ready and one being written.",
+            })}
+            at={[6, 30, 310, -4]}
+            name="docsCourse"
+            phone={[14, 16, 226, -4]}
+          />
+          <Piece
+            alt={t({
+              description: "Describes a picture for people who can't see it.",
+              message: "A step of one of its lessons: the switch to turn on, and where it is.",
+            })}
+            at={[304, 190, 300, 5]}
+            layer={3}
+            name="docsStep"
+            phone={[170, 190, 206, 5]}
+          />
+        </Scene>
+      }
+      tone="violet"
+    />
+  );
+}
+
 export function PicturesIdea() {
   const t = useExtracted();
 

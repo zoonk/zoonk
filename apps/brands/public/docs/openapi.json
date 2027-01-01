@@ -89,7 +89,7 @@
     },
     "/companies/{company}": {
       "get": {
-        "description": "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+        "description": "The company this connection works for: its page's address, whether everyone can open it, languages, colors, typefaces, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
         "operationId": "get_company",
         "security": [
           {
@@ -123,9 +123,10 @@
                       "type": "string",
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                      "description": "The BrandSite id, to change color or languages"
+                      "description": "The BrandSite id, to change look, color or languages"
                     },
                     "color": {
+                      "description": "Behind its initials, while it has no logo. The page's are in look",
                       "type": [
                         "string",
                         "null"
@@ -136,6 +137,54 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "fonts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "What look takes as fontId, in text and in title"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "weights": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "to": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "One for each file. A file that varies goes from one weight to another"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "weights"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The company's own typefaces, for look. attach_font keeps another"
                     },
                     "id": {
                       "type": "string",
@@ -184,6 +233,11 @@
                           ],
                           "description": "Where an owner shows the page to everyone. Null once it's live"
                         },
+                        "look": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "Where a person changes the page's colors and typefaces"
+                        },
                         "people": {
                           "type": "string",
                           "format": "uri",
@@ -205,11 +259,22 @@
                         "changes",
                         "domain",
                         "live",
+                        "look",
                         "people",
                         "team",
                         "tools"
                       ],
                       "additionalProperties": false
+                    },
+                    "look": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/CompanyLook"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "name": {
                       "type": "string"
@@ -272,10 +337,12 @@
                     "brandSiteId",
                     "color",
                     "description",
+                    "fonts",
                     "id",
                     "isLive",
                     "languages",
                     "links",
+                    "look",
                     "name",
                     "paysForApplicants",
                     "seesTeamOnly",
@@ -451,7 +518,7 @@
     },
     "/companies/{company}/academy": {
       "get": {
-        "description": "The lessons on the company's page, in its order: product by product, why it's worth it and then how to use it, with the page's topics and the lessons the company hid. Read it before you change their order, topic or name, or hide one.",
+        "description": "The lessons and courses on the company's page, in its order, product by product, with the page's topics and what the company hid. Read it before you change their order, topic or name, or hide one.",
         "operationId": "get_page_lessons",
         "security": [
           {
@@ -505,6 +572,20 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                             "description": "The AcademyCourse id to change its title, and what get_course takes"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "why",
+                              "howTo"
+                            ],
+                            "description": "why the product is worth it, or howTo do something with it"
+                          },
+                          "lessons": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "How many it has: more than one is a course, which get_course opens"
+                          },
                           "placeId": {
                             "type": "string",
                             "format": "uuid",
@@ -536,6 +617,8 @@
                         "required": [
                           "cover",
                           "id",
+                          "kind",
+                          "lessons",
                           "placeId",
                           "title",
                           "topicId",
@@ -565,69 +648,12 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "howTo": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "cover": {
-                                  "type": "string",
-                                  "description": "What stands beside its title: the name of a thin icon, or picture for its own first picture"
-                                },
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The AcademyCourse id to change its title, and what get_course takes"
-                                },
-                                "placeId": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The id hide, show, setCourses and a change of topicId or cover take: the lesson in the page's main language, whose place every language follows"
-                                },
-                                "title": {
-                                  "type": "string"
-                                },
-                                "topicId": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string",
-                                      "format": "uuid",
-                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "description": "The one of `topics` it's on"
-                                },
-                                "url": {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "description": "Its address, which never changes"
-                                }
-                              },
-                              "required": [
-                                "cover",
-                                "id",
-                                "placeId",
-                                "title",
-                                "topicId",
-                                "url"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
-                          "name": {
-                            "type": "string"
-                          },
-                          "why": {
+                          "lessons": {
                             "type": "array",
                             "items": {
                               "type": "object",
@@ -641,6 +667,20 @@
                                   "format": "uuid",
                                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                                   "description": "The AcademyCourse id to change its title, and what get_course takes"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "why",
+                                    "howTo"
+                                  ],
+                                  "description": "why the product is worth it, or howTo do something with it"
+                                },
+                                "lessons": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "How many it has: more than one is a course, which get_course opens"
                                 },
                                 "placeId": {
                                   "type": "string",
@@ -673,6 +713,8 @@
                               "required": [
                                 "cover",
                                 "id",
+                                "kind",
+                                "lessons",
                                 "placeId",
                                 "title",
                                 "topicId",
@@ -680,13 +722,15 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "name": {
+                            "type": "string"
                           }
                         },
                         "required": [
-                          "howTo",
                           "id",
-                          "name",
-                          "why"
+                          "lessons",
+                          "name"
                         ],
                         "additionalProperties": false
                       }
@@ -1369,7 +1413,7 @@
     },
     "/companies/{company}/courses": {
       "get": {
-        "description": "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
+        "description": "The company's lessons and courses on its page or being made for it, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
         "operationId": "list_courses",
         "security": [
           {
@@ -1464,6 +1508,37 @@
                           "language": {
                             "type": "string"
                           },
+                          "line": {
+                            "description": "On the page: what someone has by the end of it, or null for none",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "needs": {
+                            "description": "On the page: what people need before it, or null for nothing",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "onPage": {
+                            "type": "boolean",
+                            "description": "Published on the page, hidden or not. false for a team's, and for one that waits for AcademyCourse.publish, which nobody finds"
+                          },
+                          "originalId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The course this one says in another language"
+                          },
                           "productId": {
                             "anyOf": [
                               {
@@ -1505,6 +1580,10 @@
                           "id",
                           "kind",
                           "language",
+                          "line",
+                          "needs",
+                          "onPage",
+                          "originalId",
                           "productId",
                           "title",
                           "chapters",
@@ -1661,6 +1740,37 @@
                     "language": {
                       "type": "string"
                     },
+                    "line": {
+                      "description": "On the page: what someone has by the end of it, or null for none",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "needs": {
+                      "description": "On the page: what people need before it, or null for nothing",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "onPage": {
+                      "type": "boolean",
+                      "description": "Published on the page, hidden or not. false for a team's, and for one that waits for AcademyCourse.publish, which nobody finds"
+                    },
+                    "originalId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The course this one says in another language"
+                    },
                     "productId": {
                       "anyOf": [
                         {
@@ -1708,23 +1818,49 @@
                                   "format": "uuid",
                                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                                 },
+                                "originalId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "In another language's course: the lesson this one says again"
+                                },
                                 "title": {
                                   "type": "string"
                                 },
                                 "written": {
                                   "type": "boolean",
-                                  "description": "false: send its screens with Lesson.setScreens, or Zoonk's AI writes them when the first person opens it"
+                                  "description": "false: send its screens with Lesson.setScreens. Nobody sees one of the page until then; in a team's course, Zoonk's AI writes them when the first person opens it"
                                 }
                               },
                               "required": [
                                 "canDo",
                                 "description",
                                 "id",
+                                "originalId",
                                 "title",
                                 "written"
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "originalId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "title": {
                             "type": "string"
@@ -1734,6 +1870,7 @@
                           "description",
                           "id",
                           "lessons",
+                          "originalId",
                           "title"
                         ],
                         "additionalProperties": false
@@ -1747,6 +1884,10 @@
                     "id",
                     "kind",
                     "language",
+                    "line",
+                    "needs",
+                    "onPage",
+                    "originalId",
                     "productId",
                     "title",
                     "chapters"
@@ -1849,6 +1990,32 @@
                     },
                     "description": {
                       "type": "string"
+                    },
+                    "embed": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "html": {
+                              "type": "string",
+                              "description": "An iframe to paste into any page's HTML, as it is"
+                            },
+                            "src": {
+                              "type": "string",
+                              "description": "Its address alone, for a site builder that takes only an address"
+                            }
+                          },
+                          "required": [
+                            "html",
+                            "src"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Plays the lesson inside the company's own website, such as its help. The person who plays it isn't known there, so the team's own plays count in get_numbers. null while the lesson isn't public"
                     },
                     "id": {
                       "type": "string",
@@ -2267,6 +2434,7 @@
                   "required": [
                     "canDo",
                     "description",
+                    "embed",
                     "id",
                     "ideas",
                     "language",
@@ -3765,7 +3933,7 @@
     },
     "/companies/{company}/numbers": {
       "get": {
-        "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers.",
+        "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers, except where the lesson plays inside another page: nobody is known there, so the team's own plays count too.",
         "operationId": "get_numbers",
         "security": [
           {
@@ -3817,6 +3985,33 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "embedded": {
+                            "type": "object",
+                            "properties": {
+                              "finished": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "opened": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "wentOn": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "finished",
+                              "opened",
+                              "wentOn"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Of finished, opened and wentOn, how many were inside another page, where get_lesson's embed was pasted"
+                          },
                           "finished": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -3854,6 +4049,7 @@
                         },
                         "required": [
                           "courseId",
+                          "embedded",
                           "finished",
                           "id",
                           "opened",
@@ -4170,7 +4366,7 @@
     },
     "/companies/{company}/change-options": {
       "get": {
-        "description": "How to make a lesson, and everything that can be changed. Before making a lesson for the company's page, ask for guide: howTo (one task, for people who have the product) or why (why it's worth it, for people deciding): it says how to take the pictures and what each screen says, with a whole example. guide: lesson is for a course only the team opens. For anything else, name the models you need: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item.",
+        "description": "How to make a lesson, and everything that can be changed. Before making a lesson for the company's page, ask for guide: howTo (one task, for people who have the product), code (the same, when the product is code) or why (why it's worth it, for people deciding): it says what each screen shows and says, with a whole example. guide: lesson is for a course only the team opens. For anything else, name the models you need: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item.",
         "operationId": "describe_changes",
         "security": [
           {
@@ -4195,15 +4391,16 @@
             "in": "query",
             "name": "guide",
             "schema": {
-              "description": "How to make one: howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out",
+              "description": "How to make one: code, howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out",
               "type": "string",
               "enum": [
+                "code",
                 "howTo",
                 "lesson",
                 "why"
               ]
             },
-            "description": "How to make one: howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out"
+            "description": "How to make one: code, howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out"
           },
           {
             "in": "query",
@@ -5741,6 +5938,165 @@
         }
       }
     },
+    "/companies/{company}/fonts": {
+      "post": {
+        "description": "Keeps a typeface of the company's for its page, by the id it answers. Send every file of one typeface together, such as its regular and its bold one: a file sent later is another typeface. Only send one the company may use on a website. Nobody outside its team sees it until a look that names it is approved: BrandSite's look, in propose_changes. get_company lists the ones it already has.",
+        "operationId": "attach_font",
+        "security": [
+          {
+            "oauth": [
+              "brand:propose"
+            ]
+          }
+        ],
+        "summary": "Attach a typeface",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's name in its zoonk.app address, or its id"
+            },
+            "required": true,
+            "description": "The company's name in its zoonk.app address, or its id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "description": "What the company calls it, such as Newsreader"
+                  },
+                  "urls": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The https address of each file: woff2, woff, ttf or otf, 400 KB at most"
+                  }
+                },
+                "required": [
+                  "name",
+                  "urls"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Attach a typeface",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "description": "What look takes as fontId, in text and in title"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "weights": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "to": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "to"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "One for each file. A file that varies goes from one weight to another"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "weights"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "50 suggestions already wait to be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/companies/{company}/monthly-limit": {
       "post": {
         "description": "Prepares a new limit for the company's whole monthly bill, the subscription included. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
@@ -6641,6 +6997,171 @@
           "error"
         ],
         "additionalProperties": false
+      },
+      "CompanyLook": {
+        "type": "object",
+        "properties": {
+          "colors": {
+            "type": "object",
+            "properties": {
+              "button": {
+                "type": "string",
+                "pattern": "^#[\\da-f]{6}$",
+                "description": "What a main button is filled with. We pick its words' color"
+              },
+              "page": {
+                "type": "string",
+                "pattern": "^#[\\da-f]{6}$",
+                "description": "What the page is painted"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "^#[\\da-f]{6}$",
+                "description": "Its words. A faint one is drawn darker, until people can read it"
+              }
+            },
+            "required": [
+              "button",
+              "page",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "corner": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16
+              },
+              {
+                "type": "string",
+                "const": "pill"
+              }
+            ],
+            "description": "The corner of a button, in px, or pill for one that's round at its ends"
+          },
+          "dark": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "button": {
+                    "type": "string",
+                    "pattern": "^#[\\da-f]{6}$",
+                    "description": "What a main button is filled with. We pick its words' color"
+                  },
+                  "page": {
+                    "type": "string",
+                    "pattern": "^#[\\da-f]{6}$",
+                    "description": "What the page is painted"
+                  },
+                  "text": {
+                    "type": "string",
+                    "pattern": "^#[\\da-f]{6}$",
+                    "description": "Its words. A faint one is drawn darker, until people can read it"
+                  }
+                },
+                "required": [
+                  "button",
+                  "page",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For whoever's device asks for dark. null shows colors to everyone"
+          },
+          "text": {
+            "type": "object",
+            "properties": {
+              "fontId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "One of get_company's fonts. null for a face every device has"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "mono",
+                  "sans",
+                  "serif"
+                ],
+                "description": "What the device shows until the typeface is there, or instead of one"
+              }
+            },
+            "required": [
+              "fontId",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "object",
+            "properties": {
+              "fontId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "One of get_company's fonts. null for a face every device has"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "mono",
+                  "sans",
+                  "serif"
+                ],
+                "description": "What the device shows until the typeface is there, or instead of one"
+              },
+              "tracking": {
+                "type": "integer",
+                "minimum": -60,
+                "maximum": 60,
+                "description": "Space between its letters, in thousandths of an em"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 300,
+                "maximum": 900
+              }
+            },
+            "required": [
+              "fontId",
+              "kind",
+              "tracking",
+              "weight"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "colors",
+          "corner",
+          "dark",
+          "text",
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "The page's colors, corners and typefaces"
       },
       "__schema0": {
         "anyOf": [

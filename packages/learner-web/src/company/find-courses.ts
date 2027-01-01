@@ -1,15 +1,20 @@
 import { type BrandTopic } from "@zoonk/core/brands/directory/contract";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
+import { toSearchWords } from "@zoonk/utils/search-words";
+import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { FILLER_WORDS } from "./filler-words";
 
 /** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
 export const COURSES_WITH_TOPICS = 8;
 
+/** From here someone looks for one lesson instead of reading what each course has. */
+export const LESSONS_WITH_FINDER = 20;
+
 type Findable = {
   about: readonly string[];
   id: string;
-  said?: string;
+  /** What its screens say and what only their code has, each word once, as `toSearchWords` writes them. */
+  said?: { code: readonly string[]; lines: readonly string[]; words: readonly string[] };
   title: string;
   topicId: string | null;
 };
@@ -53,24 +58,9 @@ const HANGUL = /^\p{Script=Hangul}/u;
  */
 const SAID_SHARE = 0.6;
 
-const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
-
-/** "C++" and "C#" are one word each, and neither is "C". */
-function joinSymbols(text: string): string {
-  return text.replaceAll(/(?<=[\p{L}\p{N}])[#+]+(?![\p{L}\p{N}])/gu, (symbols) =>
-    symbols.replaceAll("+", "plus").replaceAll("#", "sharp"),
-  );
-}
-
-function toWords(text: string): string[] {
-  return [...wordSegmenter.segment(joinSymbols(normalizeString(text)))]
-    .filter(({ isWordLike }) => isWordLike)
-    .map(({ segment }) => segment);
-}
-
 /** The words of a sentence that say what it's about, or all of them when none does. */
 function toTellingWords(text: string, fillers: ReadonlySet<string>): string[] {
-  const words = toWords(text);
+  const words = toSearchWords(text);
   const telling = words.filter((word) => !fillers.has(word));
   return telling.length > 0 ? telling : words;
 }
@@ -122,7 +112,16 @@ function isSameWord({
   );
 }
 
-type Indexed<Course> = { course: Course; said: string[]; title: string[]; words: string[] };
+type Indexed<Course> = {
+  /** Everything it says of itself, for what someone typed word for word. */
+  all: string;
+  code: readonly string[];
+  course: Course;
+  lines: readonly string[];
+  said: readonly string[];
+  title: string[];
+  words: string[];
+};
 
 /** Every word a course can be found by: what it's called, says, is about and teaches. */
 export function indexCourses<Course extends Findable>({
@@ -134,19 +133,22 @@ export function indexCourses<Course extends Findable>({
 }): Indexed<Course>[] {
   return courses.map((course) => {
     const topic = topics.find(({ id }) => id === course.topicId)?.name ?? "";
-    const about = [course.title, topic, ...course.about];
+    const about = toSearchWords([course.title, topic, ...course.about].join("\n"));
 
     return {
+      all: ` ${about.join(" ")} `,
+      code: course.said?.code ?? [],
       course,
-      said: [...new Set(toWords(course.said ?? ""))],
-      title: toWords(course.title),
-      words: [...new Set(toWords(about.join("\n")))],
+      lines: course.said?.lines ?? [],
+      said: course.said?.words ?? [],
+      title: toSearchWords(course.title),
+      words: [...new Set(about)],
     };
   });
 }
 
-/** What a course is called says more of what it's about than anything else it holds. */
-const TITLE_WEIGHT = 2;
+/** What a course is called says more of what it's about than anything else it holds, and its code the least. */
+const WEIGHTS = { asTyped: 2, code: 0.25, said: 1, saidAsTyped: 1, title: 2 };
 
 /**
  * The courses about what someone typed, the closest first. Each word counts by how few courses have
@@ -161,9 +163,14 @@ export function findCourses<Course>({
   /** The one the page is read in. */
   language: SupportedLocale;
   words: string;
-}): Course[] {
+}): {
+  course: Course;
+  /** What it says about that, when its name doesn't. */ line: string | null;
+}[] {
   const fillers = FILLER_WORDS[language];
   const typed = [...new Set(toTellingWords(words, fillers))];
+  const asTyped = toSearchWords(words);
+  const phrase = asTyped.length > 1 ? words.trim().toLocaleLowerCase(language) : null;
 
   const has = (
     written: readonly string[],
@@ -179,33 +186,78 @@ export function findCourses<Course>({
       }),
     );
 
-  const hasAnywhere = (entry: Indexed<Course>, asked: { place: number; word: string }) =>
+  const isSaidIn = (entry: Indexed<Course>, asked: { place: number; word: string }) =>
     has(entry.words, asked) || has(entry.said, { ...asked, isSaid: true });
 
+  const isInCode = (entry: Indexed<Course>, asked: { place: number; word: string }) =>
+    has(entry.code, { ...asked, isSaid: true });
+
   const weights = typed.map((word, place) => {
-    const count = index.filter((entry) => hasAnywhere(entry, { place, word })).length;
+    const asked = { place, word };
+    const count = index.filter((entry) => isSaidIn(entry, asked) || isInCode(entry, asked)).length;
     return Math.log(1 + index.length / Math.max(count, 1));
   });
 
+  const toShare = (entry: Indexed<Course>, asked: { place: number; word: string }): number => {
+    if (has(entry.title, asked)) {
+      return WEIGHTS.title;
+    }
+
+    if (isSaidIn(entry, asked)) {
+      return WEIGHTS.said;
+    }
+
+    return isInCode(entry, asked) ? WEIGHTS.code : 0;
+  };
+
+  const whole = weights.reduce((sum, weight) => sum + weight, 0);
+
+  /** For what it says word for word, of itself or on a screen. */
+  const toPhraseShare = ({ all, lines }: Indexed<Course>): number => {
+    if (phrase === null) {
+      return 0;
+    }
+
+    if (all.includes(` ${asTyped.join(" ")} `)) {
+      return WEIGHTS.asTyped;
+    }
+
+    return lines.some((line) => line.toLocaleLowerCase(language).includes(phrase))
+      ? WEIGHTS.saidAsTyped
+      : 0;
+  };
+
   const scored = index
-    .map((entry) => ({
-      course: entry.course,
-      score: typed.reduce((total, word, place) => {
-        const weight = weights[place] ?? 0;
+    .map((entry) => {
+      const said = typed.reduce(
+        (total, word, place) => total + (weights[place] ?? 0) * toShare(entry, { place, word }),
+        0,
+      );
 
-        if (has(entry.title, { place, word })) {
-          return total + weight * TITLE_WEIGHT;
-        }
-
-        return hasAnywhere(entry, { place, word }) ? total + weight : total;
-      }, 0),
-    }))
+      return { entry, score: said === 0 ? 0 : said + whole * toPhraseShare(entry) };
+    })
     .filter(({ score }) => score > 0);
 
   const best = Math.max(0, ...scored.map(({ score }) => score));
 
+  /** The screen that says all of it, or else the first that says any. */
+  const findLine = ({ lines, title }: Indexed<Course>): string | null => {
+    const unnamed = typed.filter((word, place) => !has(title, { place, word }));
+
+    const says = (line: string) => {
+      const said = toSearchWords(line);
+      return (word: string) => has(said, { isSaid: true, place: typed.indexOf(word), word });
+    };
+
+    return (
+      (unnamed.length > 1 && lines.find((line) => unnamed.every(says(line)))) ||
+      (unnamed.length > 0 && lines.find((line) => unnamed.some(says(line)))) ||
+      null
+    );
+  };
+
   return scored
     .filter(({ score }) => score >= best / 2)
     .toSorted((one, other) => other.score - one.score)
-    .map(({ course }) => course);
+    .map(({ entry }) => ({ course: entry.course, line: findLine(entry) }));
 }

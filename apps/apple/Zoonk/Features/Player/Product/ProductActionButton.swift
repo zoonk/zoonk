@@ -4,6 +4,32 @@ struct ProductActionButton: View {
   @Environment(AppRouter.self) private var router
 
   let action: ProductAction
+  /// Return opens it.
+  var isMain = true
+  /// When it came up where Continue was.
+  var arrivedAt: ContinuousClock.Instant?
+  var pressed: () -> Void = {}
+
+  var body: some View {
+    Button {
+      guard !SecondTap.cameUnseen(at: arrivedAt) else { return }
+      pressed()
+      router.open(action)
+    } label: {
+      if isMain {
+        TaskActionLabel(Text(verbatim: action.label))
+      } else {
+        Text(verbatim: action.label)
+      }
+    }
+  }
+}
+
+/// Main's inline `ProductAction`: a screen can open the place it's about. Its bar keeps the way on.
+struct ProductPlaceLink: View {
+  @Environment(AppRouter.self) private var router
+
+  let action: ProductAction
   var pressed: () -> Void = {}
 
   var body: some View {
@@ -11,8 +37,15 @@ struct ProductActionButton: View {
       pressed()
       router.open(action)
     } label: {
-      TaskActionLabel(Text(verbatim: action.label))
+      Label {
+        Text(verbatim: action.label)
+      } icon: {
+        Image(systemName: "arrow.up.right")
+      }
     }
+    .labelStyle(.trailingIcon)
+    .buttonStyle(.outline)
+    .controlSize(.large)
   }
 }
 

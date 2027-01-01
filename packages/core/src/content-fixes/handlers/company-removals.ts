@@ -8,7 +8,7 @@ import { type FixUnit, PRIVATE_CONTENT, type Resolution, refuse } from "../_util
 import { QUESTION_READERS, questionPartProblem } from "./bank-item";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
 import { RUNNING_MAP } from "./mind-map";
-import { removalProposal } from "./removal-proposal";
+import { pressProposal } from "./press-proposal";
 import { ON_SCREEN, screenPartProblem } from "./screen-part";
 
 const rowSchema = z.record(z.string(), z.json());
@@ -165,7 +165,7 @@ function removalHandlers<
       audience: "company",
       model: spec.model,
       op: "remove",
-      proposal: removalProposal(spec),
+      proposal: pressProposal({ ...spec, op: "remove" }),
       resolve: (db, { id }, scope) => remove(db, id, scope),
       revert: (db, stored, _context, scope) => putBack(db, stored, scope),
       stored: removal,

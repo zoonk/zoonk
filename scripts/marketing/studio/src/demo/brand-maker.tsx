@@ -18,12 +18,8 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useExtracted } from "next-intl";
 import { BrandScreen, DashboardFrame } from "./brand-frame";
-import {
-  type CompanyLessonStory,
-  type LessonScreen,
-  useIcedCoffeeLesson,
-  useRemindersLesson,
-} from "./company-lessons";
+import { type CompanyLessonStory, type LessonScreen } from "./company-lesson-story";
+import { useIcedCoffeeLesson, useRemindersLesson } from "./company-lessons";
 import { type StandIn } from "./stand-ins";
 
 const DRAFT_ID = "00000000-0000-4000-8000-0000000000c0";
@@ -51,17 +47,17 @@ function toDraftScreen(screen: LessonScreen, index: number): DraftScreen {
     alt: screen.alt,
     frame: screen.frame ?? null,
     id: toId("screen", index),
+    link: null,
     pictureId: toId("picture", index),
     ring: screen.ring ?? null,
     text: screen.text,
     type: "picture",
+    video: null,
   };
 }
 
 function toDraftPicture(screen: LessonScreen, index: number): DraftPicture[] {
-  return screen.kind === "compare"
-    ? []
-    : [{ ...screen.picture, clip: null, id: toId("picture", index) }];
+  return "picture" in screen ? [{ ...screen.picture, clip: null, id: toId("picture", index) }] : [];
 }
 
 function toDraft(
@@ -111,14 +107,16 @@ function Maker({ at, cover = OWN_PICTURE, reached, story }: MakerProps) {
       lesson={{
         canEdit: true,
         course: null,
+        courses: [],
         draft: toDraft(story, { cover, language }),
+        embed: null,
         history: [],
         id: DRAFT_ID,
         isEdited: false,
         isTranslation: false,
         numbers: reached ? toNumbers(reached) : null,
         pictures: story.screens.flatMap((screen, index) => toDraftPicture(screen, index)),
-        place: 1,
+        slug: null,
       }}
       onChanged={() => null}
       onPublished={() => null}
@@ -132,10 +130,10 @@ function MakerPage({ company, ...props }: MakerProps & { company: StandIn }) {
   const isMounted = useIsMounted();
 
   return (
-    <DashboardFrame company={company} current="lessons" isTask>
+    <DashboardFrame company={company} current="courses" isTask>
       <div className="flex flex-col items-start">
-        <BackLink aria-label={t("Lessons")} href="#">
-          {t("Lessons")}
+        <BackLink aria-label={t("Courses")} href="#">
+          {t("Courses")}
         </BackLink>
       </div>
       <div className="-mt-4 flex min-h-0 flex-1 flex-col justify-between">

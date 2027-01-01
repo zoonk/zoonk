@@ -40,22 +40,26 @@ export const pageCourseOrder = orderHandler({
       .update(tables.academyCourses)
       .set({ position })
       .where(eq(tables.academyCourses.courseId, id)),
-  problem:
-    "Name each lesson once, all from one list: one product's why lessons, or its howTo lessons.",
+  problem: "Name each lesson and course once, all of one product.",
   read: async (db, { organizationId }) => {
     const courses = await db.query.academyCourses.findMany({
-      columns: { courseId: true, kind: true, position: true, productId: true },
+      columns: { courseId: true, position: true, productId: true },
       orderBy: (row) => [asc(row.position), asc(row.courseId)],
-      where: { course: { organizationId }, originalId: { isNull: true } },
+      // A course still being made has no place, and giving it one would put it on the page.
+      where: {
+        course: { organizationId },
+        originalId: { isNull: true },
+        position: { isNotNull: true },
+      },
     });
 
-    return courses.map(({ courseId, kind, position, productId }) => ({
+    return courses.map(({ courseId, position, productId }) => ({
       id: courseId,
-      list: `${kind}:${productId}`,
+      list: String(productId),
       position,
     }));
   },
-  rules: `placeIds from get_page_lessons, in their new order: one product's why lessons, or its howTo lessons. ${TRADE} The first lesson of the first product leads the page. ${EVERY_LANGUAGE}`,
+  rules: `placeIds from get_page_lessons, in their new order: the lessons and courses of one product. ${TRADE} The first lesson of the first product leads the page. ${EVERY_LANGUAGE}`,
 });
 
 export const pageTopicOrder = orderHandler({

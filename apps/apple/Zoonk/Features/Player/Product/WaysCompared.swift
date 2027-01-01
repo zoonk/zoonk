@@ -22,7 +22,7 @@ struct WaysCompared: View {
         .typeStyle(.reading.weight(isOurs ? .semibold : .medium))
         .accessibilityAddTraits(.isHeader)
       fact(
-        way.goodFor, symbol: "checkmark", tone: .success,
+        way.goodFor, symbol: "checkmark", tone: Color(.foreground),
         name: Text(
           "Good for:", tableName: "Player",
           comment: "Read by screen readers before what one way of doing something does well."))

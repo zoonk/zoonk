@@ -9,12 +9,10 @@ export function CompanyFront({
 }: React.ComponentProps<typeof CompanyLessons> & { links: readonly string[]; title: string }) {
   return (
     <>
-      <CompanyPageTitle end={<CompanyLinks className="shrink-0 max-lg:hidden" links={links} />}>
-        {title}
-      </CompanyPageTitle>
+      <CompanyPageTitle>{title}</CompanyPageTitle>
       <CompanyLessons {...page} />
-      {/* A phone's first screen belongs to the product, so where else the company is comes last. */}
-      <CompanyLinks className="pt-10 lg:hidden" links={links} />
+      {/* The first screen is for what the company teaches, so where else it is comes last. */}
+      <CompanyLinks className="pt-10 lg:pt-14" links={links} />
     </>
   );
 }

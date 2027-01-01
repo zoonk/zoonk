@@ -50,6 +50,8 @@ internal sealed interface ItemBlock {
     data class Code(
         val code: String,
         val language: String?,
+        val marked: List<IntRange> = emptyList(),
+        val title: String? = null,
     ) : ItemBlock
 }
 
@@ -100,7 +102,7 @@ fun ItemText(
                 }
 
                 is ItemBlock.Code -> {
-                    CodeBlock(block.code, block.language)
+                    CodeBlock(block.code, block.language, marked = block.marked, title = block.title)
                 }
             }
         }
@@ -174,7 +176,7 @@ internal fun parseItemText(text: String): List<ItemBlock> {
 
         val fence = readCodeFence(lines, index)
         if (fence != null) {
-            blocks += ItemBlock.Code(fence.code, fence.language)
+            blocks += ItemBlock.Code(fence.code, fence.language, fence.marked, fence.title)
             index = fence.end
             continue
         }

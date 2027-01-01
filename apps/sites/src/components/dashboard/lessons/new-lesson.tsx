@@ -1,8 +1,13 @@
 "use client";
 
 import { startLessonDraftAction } from "@/lib/dashboard/lesson-actions";
-import { type LessonDraft, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import {
+  type DraftScreen,
+  type LessonDraft,
+  type LessonKind,
+} from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
+import { newScreen } from "@zoonk/editor/page-lesson/new-screen";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -23,7 +28,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { DashboardChildPage } from "../dashboard-page";
 import { FilmIt } from "./drafted/film-it";
-import { HelpPage } from "./drafted/help-page";
+import { FromMaterial } from "./drafted/from-material";
 import { KindPicture } from "./kind-picture";
 import { leaveFiles } from "./picked-files";
 import { PicturesStep } from "./pictures-step";
@@ -34,7 +39,7 @@ type Product = { id: string; imageUrl: string | null; name: string };
 const STEP_PARAM = "step";
 
 const STEPS = ["kind", "title", "product", "pictures"] as const;
-const DRAFTED_STEPS = ["film", "page"] as const;
+const DRAFTED_STEPS = ["film", "material"] as const;
 type Step = (typeof DRAFTED_STEPS | typeof STEPS)[number];
 
 /** Each question is a step of its own in the browser's history, so Back goes to the one before. */
@@ -56,12 +61,14 @@ function useStep(steps: readonly Step[]) {
 }
 
 const PRESS_CLASS =
-  "press focus-visible:ring-ring/50 hover:bg-muted/50 flex w-full flex-col gap-4 rounded-xl border p-3 pb-4 text-start outline-none [--press-scale:0.99] focus-visible:ring-3";
+  "press focus-visible:ring-ring/50 hover:bg-muted/50 flex w-full items-center gap-4 rounded-xl border p-3 text-start outline-none [--press-scale:0.99] focus-visible:ring-3 sm:flex-col sm:items-stretch sm:pb-4";
 
-function KindStep({ onPick }: { onPick: (kind: LessonKind) => void }) {
+type PickedKind = LessonKind | "course";
+
+function KindStep({ onPick }: { onPick: (kind: PickedKind) => void }) {
   const t = useExtracted();
 
-  const kinds: { detail: string; kind: LessonKind; name: string }[] = [
+  const kinds: { detail: string; kind: PickedKind; name: string }[] = [
     {
       detail: t("A problem they have, and your product solving it"),
       kind: "why",
@@ -78,14 +85,26 @@ function KindStep({ onPick }: { onPick: (kind: LessonKind) => void }) {
         message: "Do something with it",
       }),
     },
+    {
+      detail: t({
+        description: "Under “Get good at it”: what a course is.",
+        message: "A course: lessons that build one thing",
+      }),
+      kind: "course",
+      name: t({
+        description:
+          "Beside “See why it’s worth it” and “Do something with it”: a course on a company's product, which leaves people good at using it.",
+        message: "Get good at it",
+      }),
+    },
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-3">
       {kinds.map(({ detail, kind, name }) => (
         <button className={PRESS_CLASS} key={kind} onClick={() => onPick(kind)} type="button">
-          <KindPicture kind={kind} />
-          <span className="flex flex-col gap-1 px-1">
+          <KindPicture isSmall kind={kind} />
+          <span className="flex min-w-0 flex-1 flex-col gap-1 sm:px-1">
             <span className="text-base font-semibold">{name}</span>
             <span className="text-muted-foreground text-sm">{detail}</span>
           </span>
@@ -202,7 +221,7 @@ export function NewLesson({
   // Opened again at a later question, there are no answers to the ones before it.
   const step = kind ? asks : "kind";
 
-  async function start(files: File[]) {
+  async function start(files: File[], screens: DraftScreen[] = []) {
     if (!kind) {
       return;
     }
@@ -217,7 +236,7 @@ export function NewLesson({
       language,
       problemId: asked?.id ?? null,
       productId: productId ?? null,
-      screens: [],
+      screens,
       title: title.trim(),
     };
 
@@ -248,7 +267,7 @@ export function NewLesson({
   const questions: Record<Step, string> = {
     film: t("Film it once"),
     kind: t("What should people get from it?"),
-    page: t("Which help page?"),
+    material: t("What do we write it from?"),
     pictures: kind === "why" ? t("Show your product doing it") : t("Show it being done"),
     product: t("Which product?"),
     title: kind === "why" ? t("What will be better for them?") : t("What will they be able to do?"),
@@ -256,13 +275,18 @@ export function NewLesson({
 
   return (
     <DashboardChildPage
-      back={step === "kind" ? { href: "/dashboard/lessons", label: t("Lessons") } : <StepBack />}
+      back={step === "kind" ? { href: "/dashboard/courses", label: t("Courses") } : <StepBack />}
       measure="column"
       title={questions[step]}
     >
       {step === "kind" && (
         <KindStep
           onPick={(picked) => {
+            if (picked === "course") {
+              router.push("/dashboard/courses/new");
+              return;
+            }
+
             setKind(picked);
             goOn();
           }}
@@ -285,12 +309,13 @@ export function NewLesson({
           busy={isStarting}
           isFree={isFree}
           kind={kind}
+          onCode={() => void start([], [newScreen("terminal")])}
           onDrafted={goTo}
           onFiles={(files) => void start(files)}
         />
       )}
       {step === "film" && <FilmIt isFree={isFree} place={place} />}
-      {step === "page" && <HelpPage isFree={isFree} onFilm={() => goTo("film")} place={place} />}
+      {step === "material" && <FromMaterial isFree={isFree} place={place} />}
     </DashboardChildPage>
   );
 }

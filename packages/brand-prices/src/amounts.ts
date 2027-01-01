@@ -1,7 +1,7 @@
 /** What a company pays for its page, in US cents. */
 export const BRAND_PRICES = {
-  /** An estimate of the AI that drafts a lesson from a help page. */
-  draftFromPageAi: 10,
+  /** An estimate of the AI that writes a lesson from links, files and pictures. */
+  draftFromMaterialAi: 10,
   draftFromRecordingAi: 20,
   draftInLanguageAi: 1,
   finishedLesson: 10,
@@ -13,6 +13,8 @@ export const BRAND_PRICES = {
   newPictureAi: 2,
   /** The same for one recording or icon. */
   newRecordingAi: 1,
+  /** The same for the lessons of a course, suggested before any is written. */
+  suggestLessonsAi: 1,
 } as const;
 
 /** What a decision about money shows, so a passkey signs the prices it named. */

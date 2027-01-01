@@ -1,9 +1,7 @@
 "use client";
 
-import {
-  type DraftProblem,
-  findDraftProblems,
-} from "@zoonk/core/brands/lesson-drafts/draft-problems";
+import { type DraftProblem } from "@zoonk/core/brands/lesson-drafts/draft-problem";
+import { findDraftProblems } from "@zoonk/core/brands/lesson-drafts/draft-problems";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { usePublish } from "../changes/use-publish";
@@ -13,11 +11,14 @@ import { type WrittenDraft } from "./use-saved-draft";
 export type Published = { isNew: boolean; lessonId: string };
 
 export function useDraftPublish({
+  hasCover,
   id,
   onMissing,
   onPublished,
   written: { draft, flush },
 }: {
+  /** It stands on the page by itself, under a cover of its own. */
+  hasCover: boolean;
   id: string;
   onMissing: (problem: DraftProblem) => void;
   onPublished: (published: Published) => void;
@@ -27,14 +28,22 @@ export function useDraftPublish({
   const actions = usePageLessonActions();
   const { publish, publishing } = usePublish(actions);
   const [isAsked, setIsAsked] = useState(false);
-  const problems = findDraftProblems(draft);
+  const problems = findDraftProblems(draft, { hasCover });
 
-  function press({ isNew }: { isNew: boolean }) {
+  /** Goes to the first thing it lacks and says what. False when it lacks nothing. */
+  function askMissing(): boolean {
     const [first] = problems;
 
     if (first) {
       setIsAsked(true);
       onMissing(first);
+    }
+
+    return first !== undefined;
+  }
+
+  function press({ isNew }: { isNew: boolean }) {
+    if (askMissing()) {
       return;
     }
 
@@ -68,5 +77,5 @@ export function useDraftPublish({
     });
   }
 
-  return { isAsked, press, problems, publishing };
+  return { askMissing, isAsked, press, problems, publishing };
 }

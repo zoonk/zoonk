@@ -148,10 +148,7 @@ enum BrandWords {
     "What do you want to do?", tableName: "Brands",
     comment: "Names a field for someone's own words on a brand's page.")
 
-  static func lessons(of brand: Brand) -> Text {
-    brand.kind == .company
-      ? Text("Lessons", tableName: "Brands") : Text("Courses", tableName: "Brands")
-  }
+  @MainActor static let courses = Text("Courses", tableName: "Brands")
 }
 
 extension View {

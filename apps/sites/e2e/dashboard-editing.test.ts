@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { type Page, type Route } from "@playwright/test";
 import { type Filter, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -7,6 +9,11 @@ import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { siteAccount } from "./site-account";
 import { expect, test } from "./test";
 import { subscribeCompany } from "./visited-company";
+
+const TYPEFACE = join(
+  import.meta.dirname,
+  "../../../packages/core/src/library/drawings/page/fonts/geist-mono-latin.woff2",
+);
 
 async function ownCompany() {
   const [account, company] = await Promise.all([siteAccount(), brandSiteFixture()]);
@@ -115,6 +122,85 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
     .toMatchObject({ line: "Which bill is late?" });
 });
 
+/** What the company's page is painted and titled with, as anyone sees it. */
+function readPageLook(page: Page) {
+  return page
+    .getByRole("heading", { level: 1 })
+    .evaluate((title) => ({
+      face: getComputedStyle(title).fontFamily,
+      page: getComputedStyle(document.documentElement).getPropertyValue("--background"),
+    }));
+}
+
+test("gives the page its company's color and typeface, seen before they're live, and takes them back", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookie, host, organization } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+  const publicPage = `${origin}/start`;
+
+  await page.goto(publicPage);
+  const before = await readPageLook(page);
+  await page.goto(`${origin}/dashboard/settings/page`);
+
+  const look = page.getByRole("region", { name: "Your colors and typeface" });
+  const preview = page.locator("[data-look-scope]").filter({ visible: true }).first();
+
+  await look.getByRole("switch").click();
+  await look.getByLabel("Page color").fill("#fbf7ef");
+
+  await expect(preview).toHaveCSS("background-color", "rgb(251, 247, 239)");
+
+  await look.getByRole("button", { name: /^Titles/u }).click();
+  const list = page.getByRole("dialog", { name: "Titles" });
+  const files = list.getByLabel("Add your own");
+
+  await files.setInputFiles({
+    buffer: Buffer.from("Read me first"),
+    mimeType: "text/plain",
+    name: "License.txt",
+  });
+
+  await expect(list.getByRole("alert")).toContainText("License.txt");
+
+  await files.setInputFiles({
+    buffer: await readFile(TYPEFACE),
+    mimeType: "font/woff2",
+    name: "Halden-Regular.woff2",
+  });
+
+  await expect(list).toBeHidden();
+  await expect(look.getByRole("button", { name: "Titles Halden" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Publish" }).click();
+
+  await expect(page.locator("[data-slot=toast-title]")).toHaveText("Your page is updated");
+
+  const typeface = await db.query.brandFonts
+    .findFirst({ where: { organizationId: organization.id } })
+    .then(foundRow);
+
+  const visitor = await page.context().newPage();
+  const file = visitor.waitForResponse(`**/look/${typeface.id}/0`);
+  await visitor.goto(publicPage);
+
+  expect((await file).status()).toBe(200);
+
+  await expect(readPageLook(visitor)).resolves.toMatchObject({
+    face: expect.stringContaining(typeface.id),
+    page: "#fbf7ef",
+  });
+
+  await page.locator("[data-slot=toast]").getByRole("button", { name: "Undo" }).click();
+
+  await expect(look.getByRole("switch")).not.toBeChecked();
+
+  await visitor.reload();
+
+  await expect(readPageLook(visitor)).resolves.toStrictEqual(before);
+});
+
 test("keeps what someone typed in a sheet that closes under them, until it's published", async ({
   page,
   visitSite,
@@ -122,7 +208,7 @@ test("keeps what someone typed in a sheet that closes under them, until it's pub
   const { cookie, host, organization } = await ownCompany();
   await brandTopicFixture({ organizationId: organization.id, words: { en: "Getting paid" } });
   const origin = await visitSite({ cookie, host });
-  await page.goto(`${origin}/dashboard/lessons/arrange`);
+  await page.goto(`${origin}/dashboard/courses/arrange`);
 
   const add = page.getByRole("button", { exact: true, name: "Add a topic" });
   const sheet = page.getByRole("dialog", { name: "New topic" });
@@ -246,9 +332,9 @@ test("moves a lesson to the top of the page and hides another, with the keyboard
   );
 
   const origin = await visitSite({ cookie, host });
-  await page.goto(`${origin}/dashboard/lessons/arrange`);
+  await page.goto(`${origin}/dashboard/courses/arrange`);
 
-  const rows = page.getByRole("list", { name: "Why it’s worth it" }).getByRole("listitem");
+  const rows = page.getByRole("list", { name: product.name }).getByRole("listitem");
 
   await expect(rows).toHaveCount(titles.length);
 

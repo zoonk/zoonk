@@ -17,7 +17,12 @@ import {
   stepImageRequestSchema,
 } from "./content-schemas";
 import { grammarTipSchema } from "./grammar-tip-schema";
-import { compareSchema, pictureAreaSchema, productActionSchema } from "./product-screen-schemas";
+import {
+  compareSchema,
+  pictureAreaSchema,
+  productActionSchema,
+  productVideoSchema,
+} from "./product-screen-schemas";
 
 const MATH_TARGET = 300;
 
@@ -95,11 +100,12 @@ export const explanationContentSchema = z
     text: richTextSchema,
     tip: grammarTipSchema.optional(),
     title: promptSchema.optional(),
+    video: productVideoSchema.optional(),
     visual: visualSchema,
   })
   .strict()
-  .refine(({ frame, image, ring }) => image !== undefined || !(frame ?? ring), {
-    error: "Needs a picture to frame or ring a part of",
+  .refine(({ frame, image, ring, video }) => image !== undefined || !(frame ?? ring ?? video), {
+    error: "Needs a picture to frame, to ring a part of or to play from",
     path: ["image"],
   });
 

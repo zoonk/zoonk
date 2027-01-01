@@ -97,7 +97,7 @@ export function getCompanyLessonStaticParams() {
     {
       brandSlug: UNLISTED_ROUTE.brandSlug,
       courseSlug: UNLISTED_ROUTE.courseSlug,
-      place: UNLISTED_ROUTE.place,
+      lessonSlug: UNLISTED_ROUTE.lessonSlug,
     },
   ];
 }

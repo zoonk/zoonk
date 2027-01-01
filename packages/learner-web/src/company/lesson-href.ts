@@ -1,27 +1,31 @@
+import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
+
 /** `home` is where the app keeps the company's pages: `/b/acme`, or nothing on its own site. */
 export function getLessonHref({
   courseSlug,
   home,
-  place,
+  lessonSlug,
 }: {
   courseSlug: string;
   home: string;
-  place: number;
+  /** Null for a lesson by itself. */
+  lessonSlug: string | null;
 }): string {
-  const first = `${home}/lessons/${courseSlug}`;
-  return place > 1 ? `${first}/${place}` : first;
+  const path = `${home}/lessons/${courseSlug}`;
+  return lessonSlug === null ? path : `${path}/${lessonSlug}`;
 }
 
 export function getCourseHref({
-  course: { lessons, slug },
+  course,
   home,
 }: {
-  course: { lessons: readonly unknown[]; slug: string };
+  course: Pick<CompanyCourse, "chapters" | "slug">;
   home: string;
 }): string {
-  return lessons.length > 1
-    ? `${home}/courses/${slug}`
-    : getLessonHref({ courseSlug: slug, home, place: 1 });
+  return isCourse(course)
+    ? `${home}/courses/${course.slug}`
+    : getLessonHref({ courseSlug: course.slug, home, lessonSlug: null });
 }
 
 export function getZoonkCourseHref({ home, slug }: { home: string; slug: string }): string {

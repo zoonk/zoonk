@@ -30,18 +30,19 @@ function toCourse(lesson: Lesson, kind: CompanyCourse["kind"], language: string)
   const { title } = lesson;
 
   return {
+    chapters: [{ id: title, lessons: [{ id: title, slug: title, title }], title }],
     cover: toCover(lesson),
     id: title,
     kind,
     language,
-    lessons: [{ id: title, title }],
-    minutes: 1,
-
+    line: null,
+    minutes: 2,
+    needs: null,
+    opening: null,
     product: PRODUCT,
     slug: title,
     title,
     topicId: null,
-    words: "",
   };
 }
 

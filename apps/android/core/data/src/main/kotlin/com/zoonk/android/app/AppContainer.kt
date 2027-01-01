@@ -64,6 +64,7 @@ import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.brands.BrandsStore
 import com.zoonk.android.feature.brands.FinishedLessons
 import com.zoonk.android.feature.brands.JobPlansStore
+import com.zoonk.android.feature.brands.LeftLessons
 import com.zoonk.android.feature.brands.LiveBrandsApi
 import com.zoonk.android.feature.brands.LiveJobPlansApi
 import com.zoonk.android.feature.buddy.BuddyStore
@@ -435,6 +436,7 @@ class AppContainer private constructor(
 
     val brands = BrandsStore(LiveBrandsApi(api), cache)
     val finishedLessons = FinishedLessons(context.getSharedPreferences(FinishedLessons.FILE, Context.MODE_PRIVATE))
+    val leftLessons = LeftLessons(context.getSharedPreferences(LeftLessons.FILE, Context.MODE_PRIVATE))
     val people = PeopleStore(LivePersonApi(api), cache, sessions)
     val ownPage = OwnPageStore(LiveOwnPageApi(api), cache)
     val jobPlans = JobPlansStore(LiveJobPlansApi(api), cache)

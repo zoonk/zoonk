@@ -5,7 +5,7 @@ import { type PictureArea } from "@zoonk/core/library/steps/contract/product-scr
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { CheckIcon, CropIcon, SquareDashedMousePointerIcon, XIcon } from "lucide-react";
+import { CheckIcon, CropIcon, SquareDashedMousePointerIcon, TypeIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { WHOLE, areaAround, isTooSmall, ringWithin, toFrame } from "./areas";
@@ -14,6 +14,7 @@ import { PictureCanvas } from "./picture-canvas";
 import { PictureProblemNote } from "./picture-problem";
 import { type ClipCrop } from "./use-lesson-files";
 import { type LessonPictures } from "./use-pictures";
+import { type Tell } from "./use-problems";
 
 const MIDDLE_RING = { height: 0.08, width: 0.3 };
 
@@ -111,34 +112,49 @@ export function PictureScreen({
   onChange,
   onCropClip,
   onFiles,
+  onWords,
   pictures,
-  problem,
   rings,
   screen,
   teaches,
+  tell,
 }: {
   onChange: (change: Change) => void;
   onCropClip: (crop: ClipCrop) => Promise<boolean>;
   onFiles: (files: File[]) => void;
+  /** Leaves the step to its words alone. */
+  onWords: () => void;
   pictures: LessonPictures;
-  problem?: string;
   rings: boolean;
   screen: ScreenOf<"picture">;
   teaches: boolean;
+  tell: Tell;
 }) {
   const t = useExtracted();
   const [framing, setFraming] = useState<PictureArea | null>(null);
   const { isSending, picture, problem: refused } = pictures.at(screen.id, screen.pictureId);
+  const problem = tell("picture");
 
   if (!picture) {
     return (
       <div className="flex flex-col gap-3">
-        {isSending ? (
+        {isSending && (
           <div className="bg-muted/40 flex min-h-52 items-center justify-center rounded-xl border">
             <Spinner aria-hidden="true" />
           </div>
-        ) : (
-          <PicturePlace onFiles={onFiles} title={t("Add a photo, screenshot or clip")} />
+        )}
+        {!isSending && (
+          <>
+            <PicturePlace onFiles={onFiles} title={t("Add a photo, screenshot or clip")} />
+            <Button className="self-center" onClick={onWords} variant="ghost">
+              <TypeIcon aria-hidden="true" data-icon="inline-start" />
+              {t({
+                description:
+                  "Under the place for a screenshot in a lesson. Keeps the step with its words alone.",
+                message: "No picture? Say it in words",
+              })}
+            </Button>
+          </>
         )}
         {refused && (
           <PictureProblemNote onAgain={() => pictures.sendAgain(screen.id)} problem={refused} />

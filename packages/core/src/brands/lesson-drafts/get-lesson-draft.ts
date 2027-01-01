@@ -6,6 +6,7 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { type LessonChange, readApplied, readHistory } from "../courses/_utils/lesson-history";
 import { findTranslated } from "../draft-asks/_utils/find-translated";
+import { type LessonEmbed, findLessonEmbed } from "../lessons/embed/find-lesson-embed";
 import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { readDraftPictures } from "./_utils/draft-pictures";
 import { hasDraftRoom } from "./_utils/draft-room";
@@ -29,14 +30,20 @@ export type EditedPageLesson = {
   course: {
     id: string;
     isHidden: boolean;
+    /** Its team published it. Until then a course's lessons go live with it, never by themselves. */
+    isLive: boolean;
     isSeries: boolean;
     /** What hiding and showing it name. */
     placeId: string;
     slug: string;
     title: string;
   } | null;
+  /** Every course that has it, which a change here reaches. A lesson by itself has none. */
+  courses: { id: string; title: string }[];
   /** Null for a lesson on the page that holds something this editor has no place for. */
   draft: LessonDraft | null;
+  /** Null while nobody else can open the lesson. */
+  embed: LessonEmbed | null;
   history: LessonChange[];
   /** What names it: the lesson's, or the draft's until it's live. */
   id: string;
@@ -45,8 +52,8 @@ export type EditedPageLesson = {
   isTranslation: boolean;
   numbers: DraftNumbers | null;
   pictures: DraftPicture[];
-  /** From 1, in its course. */
-  place: number;
+  /** Its address within its course. Null for a lesson by itself, or one that isn't there yet. */
+  slug: string | null;
 };
 
 async function findEdited(place: { id: string; organizationId: string }) {
@@ -135,8 +142,9 @@ export async function getLessonDraft({
 
   const { draft, id: ownId, isEdited, isTranslation, live } = found;
 
-  const [canEdit, history, numbers, pictures] = await Promise.all([
+  const [canEdit, embed, history, numbers, pictures] = await Promise.all([
     hasDraftRoom({ organizationId }),
+    live ? findLessonEmbed({ lessonId: live.id, organizationId }) : null,
     live ? readLiveHistory({ live, organizationId }) : [],
     live ? readNumbers({ live, organizationId }) : null,
     draft ? readDraftPictures({ ids: listPictureIds(draft), organizationId }) : [],
@@ -146,14 +154,16 @@ export async function getLessonDraft({
     lesson: {
       canEdit,
       course: live?.course ?? null,
+      courses: live?.courses ?? [],
       draft,
+      embed,
       history,
       id: ownId,
       isEdited,
       isTranslation,
       numbers,
       pictures,
-      place: live?.place ?? 1,
+      slug: live?.slug ?? null,
     },
     status: "ready",
   };

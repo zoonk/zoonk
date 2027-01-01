@@ -55,6 +55,7 @@ const NOT_HERE = {
   goBack: idle,
   knowThis: idle,
   missDrawnTry: idle,
+  pickScreen: idle,
   restoreSkipped: idle,
   retryCompletion: idle,
   retryStart: idle,
@@ -283,8 +284,8 @@ export function LessonPracticeStep(props: Props) {
       value={{
         adapters: { ...NO_ADAPTERS, runCode, spokenTakes },
         canRecordSpokenAnswer: Boolean(onRecord),
+        companyScreens: null,
         exampleLines: NO_EXAMPLE_LINES,
-        isPageLesson: false,
         lesson: {
           id: lesson.lessonId,
           language: lesson.language,

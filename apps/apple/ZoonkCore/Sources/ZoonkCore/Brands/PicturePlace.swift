@@ -23,6 +23,16 @@ extension PictureArea {
 
   private static let smallestRing = 36.0
 
+  /// How much of a picture on a phone its play button takes at a corner, with the ring around what's
+  /// under it.
+  private static let corner = CGSize(width: 0.24, height: 0.34)
+
+  /// A button in this part's bottom right corner would cover what someone has to press.
+  public func isUnderCorner(_ ring: PictureArea) -> Bool {
+    ring.x + ring.width > x + width * (1 - Self.corner.width)
+      && ring.y + ring.height > y + height * (1 - Self.corner.height)
+  }
+
   public func aspectRatio(of size: CGSize) -> Double {
     (width * size.width) / (height * size.height)
   }

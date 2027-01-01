@@ -236,7 +236,10 @@ msgstr "予約が入ったとき"
 #. A switch in a made-up booking app: clients pay part of the price when they book.
 #: src/demo/booking-screens.tsx
 #: src/demo/brand-dashboard.tsx
+#: src/demo/brand-from-docs.tsx
+#: src/demo/brand-own-site.tsx
 #: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.Z7RaU5"
 msgid "Ask for a deposit"
 msgstr "予約金を請求する"
@@ -279,12 +282,75 @@ msgctxt "brandDemo.WCaf5C"
 msgid "Approve"
 msgstr "承認する"
 
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.WR2eFV"
+msgid "Café coffee at home"
+msgstr "自宅で楽しむカフェのコーヒー"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.rWretE"
+msgid "Grind right before you brew"
+msgstr "淹れる直前に豆を挽く"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.hrlUzu"
+msgid "Weigh it, don’t guess"
+msgstr "勘に頼らず、重さを量る"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.xhsUzq"
+msgid "Fix a cup that tastes sour"
+msgstr "酸っぱいコーヒーをおいしくする"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.f6HSH4"
+msgid "Get the cup right"
+msgstr "おいしい一杯に仕上げる"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.79oY8S"
+msgid "Steam it until it’s silky"
+msgstr "なめらかになるまでミルクをスチームする"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.9_1kxN"
+msgid "Pour your first heart"
+msgstr "ハートを描くのはこれが初めて"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.2ucthN"
+msgid "Master the milk"
+msgstr "ミルクを使いこなす"
+
+#: src/demo/brand-course.tsx
+#: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.pYpuL8"
+msgid "Make a bag taste good to the end"
+msgstr "最後の一杯までおいしく"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.SAKOMh"
+msgid "Clean the machine in a minute"
+msgstr "1分でマシンを掃除する"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.0thnSj"
+msgid "Keep it good"
+msgstr "おいしさを保つ"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.g0aViS"
+msgid "From a fresh bag to a cup you’d pay for."
+msgstr "開けたての豆から、お金を払いたくなる一杯まで。"
+
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cKNjZP"
 msgid "Stop people booking at the last minute"
 msgstr "直前の予約を防ぐ"
 
 #: src/demo/brand-dashboard.tsx
+#: src/demo/brand-from-docs.tsx
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.H2G47F"
@@ -375,9 +441,9 @@ msgstr "ホーム"
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-maker.tsx
 #: src/demo/brand-profile.tsx
-msgctxt "brandDemo.iqLF8D"
-msgid "Lessons"
-msgstr "レッスン"
+msgctxt "brandDemo.R85gsW"
+msgid "Courses"
+msgstr "コース"
 
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-profile.tsx
@@ -395,6 +461,52 @@ msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "検索"
 
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.GnFaB2"
+msgid "Say when you’re free"
+msgstr "空いている日時を伝える"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.fKTEUv"
+msgid "Block a day off"
+msgstr "休みの日を決める"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.whqtdx"
+msgid "Set your hours"
+msgstr "営業時間を決める"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.2w9O-R"
+msgid "Stop the no-shows"
+msgstr "無断キャンセルを防ぐ"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.6NuGRj"
+msgid "Put it on your website"
+msgstr "ウェブサイトに載せる"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.2h5Hyo"
+msgid "Share one link everywhere"
+msgstr "リンクをひとつ、あちこちで共有する"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.WPNUkS"
+msgid "Fill your week"
+msgstr "1週間の予約を埋める"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.ksIGpw"
+msgid "Run a full calendar"
+msgstr "予約でいっぱいのカレンダーを作る"
+
+#. The address of a made-up company's help pages.
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.DdFMU-"
+msgid "yourapp.com/help"
+msgstr "yourapp.com/help"
+
 #: src/demo/brand-maker.tsx
 msgctxt "brandDemo.gOpVNW"
 msgid "It’s on your page"
@@ -405,17 +517,46 @@ msgctxt "brandDemo.DoAgAN"
 msgid "Scan to open the lesson"
 msgstr "スキャンしてレッスンを開く"
 
+#. A made-up web address of a company's site. Keep it as it is.
+#: src/demo/brand-own-site.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.4CBhGW"
+msgid "yourbookingapp.com"
+msgstr "yourbookingapp.com"
+
+#: src/demo/brand-own-site.tsx
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.Ww0nna"
+msgid "Clients who don’t show up"
+msgstr "予約しても来ないお客さん"
+
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.cxQcTl"
+msgid "Most of them just forgot. Remind them the day before."
+msgstr "ほとんどの人は、ただ忘れていただけです。前日にリマインドしましょう。"
+
+#. A made-up web address of a company's site. Keep it as it is.
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.h-4Pq5"
+msgid "yourroastery.com"
+msgstr "yourroastery.com"
+
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.lYeFDx"
+msgid "This week’s beans"
+msgstr "今週のコーヒー豆"
+
+#. A button on a made-up coffee roaster's own shop.
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.ADKef8"
+msgid "Add to cart"
+msgstr "カートに追加"
+
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.IwG5N0"
 msgid "Iced coffee that isn’t watery"
 msgstr "薄まらないアイスコーヒー"
-
-#: src/demo/brand-pages.tsx
-#: src/demo/company-lessons.ts
-msgctxt "brandDemo.pYpuL8"
-msgid "Make a bag taste good to the end"
-msgstr "最後の一杯までおいしく"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.A9RIHF"
@@ -459,11 +600,6 @@ msgstr "ほかの街のお客さんから予約をもらう"
 msgctxt "brandDemo.KqtelU"
 msgid "A booking page for people who work by the hour."
 msgstr "時間単位で働く人のための予約ページ。"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.Ww0nna"
-msgid "Clients who don’t show up"
-msgstr "予約しても来ないお客さん"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.zYf_L1"
@@ -555,12 +691,6 @@ msgctxt "brandDemo.9AcATF"
 msgid "Jobs"
 msgstr "求人"
 
-#. A made-up web address of a company's site. Keep it as it is.
-#: src/demo/brand-profile.tsx
-msgctxt "brandDemo.4CBhGW"
-msgid "yourbookingapp.com"
-msgstr "yourbookingapp.com"
-
 #. What a booking app's booking page is for, on the company's page.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.RlVfnn"
@@ -651,6 +781,27 @@ msgstr "リマインダーをオンにする"
 msgctxt "brandDemo.yWAe-m"
 msgid "Can’t make it? They pick another time themselves."
 msgstr "都合が悪いですか？別の時間を自分で選べます。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.JA-F3E"
+msgid "What you’ll have: people who book and **show up**."
+msgstr "得られるもの：予約して、ちゃんと来てくれる人。"
+
+#. A step of a made-up booking app's lesson. The names in bold are a page of its settings and the setting “Take a deposit”.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.5xdH4h"
+msgid "In **Payments**, turn on **Take a deposit**. People who pay a little show up."
+msgstr "「**支払い**」で「**予約金を受け取る**」をオンにします。少しでも支払った人は来てくれます。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.rvpuN_"
+msgid "Start with **20%**. You can change it for one person."
+msgstr "まずは**20％**に設定します。予約する人ごとに変更できます。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.hz_jT2"
+msgid "Send your link again. New bookings ask for it."
+msgstr "リンクをもう一度送ります。新しい予約では、そのリンクを使います。"
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts

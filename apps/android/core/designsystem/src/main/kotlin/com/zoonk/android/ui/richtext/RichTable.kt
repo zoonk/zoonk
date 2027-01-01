@@ -41,10 +41,13 @@ import kotlin.math.roundToInt
 private val CELL_PADDING = 8.dp
 private val EDGE_PADDING = 16.dp
 
+/** Two columns leave any phone room for both names on one line this long, as main's do, their padding included. */
+private val WHOLE_NAME = 136.dp
+
 /**
  * A table of data in learner text with its header row (main's `RichTable`). Columns are as wide as
- * their content when that fits and share the frame's width like an HTML table; when even the
- * longest words or a header's whole line don't fit (a phone, a large font), the table scrolls sideways
+ * their content when that fits and share the frame's width like an HTML table, headers wrapping as
+ * their cells do; when even the longest words don't fit (a large font), the table scrolls sideways
  * inside its frame instead of squeezing them. Numbers in right or centered columns line up on their digits.
  * TalkBack reads it as a table, each cell with its row and column.
  */
@@ -177,13 +180,10 @@ private fun TableGrid(
         modifier = Modifier.semantics { collectionInfo = CollectionInfo(rowCount = rowCount + 1, columnCount = columns) },
     ) { (backgrounds, lines, cellMeasurables), _ ->
         val grid: List<List<Measurable>> = cellMeasurables.chunked(columns)
+        val whole = if (columns == 2) WHOLE_NAME.roundToPx() else 0
+        val names = grid.first().map { it.maxIntrinsicWidth(Constraints.Infinity).coerceAtMost(whole) }
         val minimums =
-            List(columns) { column ->
-                maxOf(
-                    grid.first()[column].maxIntrinsicWidth(Constraints.Infinity),
-                    grid.maxOf { it[column].minIntrinsicWidth(Constraints.Infinity) },
-                )
-            }
+            List(columns) { column -> maxOf(names[column], grid.maxOf { it[column].minIntrinsicWidth(Constraints.Infinity) }) }
         val maximums = List(columns) { column -> grid.maxOf { it[column].maxIntrinsicWidth(Constraints.Infinity) } }
         val widths = columnWidths(minimums, maximums, available)
         val width = widths.sum()

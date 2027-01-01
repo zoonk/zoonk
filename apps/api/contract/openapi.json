@@ -31885,9 +31885,178 @@
         }
       }
     },
-    "/brands/{brandSlug}/company-courses/{courseSlug}/lessons/{place}": {
+    "/brands/{brandSlug}/company-courses/{courseSlug}": {
       "get": {
-        "description": "A lesson of `companyCourses`, ready to play. Anyone can: it needs no account or guest, starts no plan and saves no answers. Its address works in any language it's written in, and opens it in the language asked for when it has it. A `ring` on a screen's picture is what to press to go on, and the last screen's `action` opens the company's product.",
+        "description": "One of `companyCourses` by its address, which works in any language it's written in, and opens it in the language asked for when it has it. A lesson by itself comes back too, as a course of one.",
+        "operationId": "getCompanyCourse",
+        "security": [],
+        "summary": "Get a company's course",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "courseSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The course's `slug`, in any language it's written in"
+            },
+            "required": true,
+            "description": "The course's `slug`, in any language it's written in"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The course",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyCoursePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/company-lesson-words": {
+      "get": {
+        "description": "What every lesson of `companyCourses` says, to search them by. A long page's is far more than its titles, so ask once someone starts to search.",
+        "operationId": "listCompanyLessonWords",
+        "security": [],
+        "summary": "List what a company's lessons say",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Each lesson's words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyLessonWordsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/company-lessons/{courseSlug}": {
+      "get": {
+        "description": "A lesson of `companyCourses`, ready to play. Anyone can: it needs no account or guest, starts no plan and saves no answers. Its address works in any language it's written in, and opens it in the language asked for when it has it. A `ring` on a screen's picture is what to press to go on, and a screen's `action` opens the place it's about. On the last screen of a lesson by itself, that's how the lesson ends.",
         "operationId": "getCompanyLesson",
         "security": [],
         "summary": "Get a company's lesson",
@@ -31918,19 +32087,6 @@
             "description": "The course's `slug`, in any language it's written in"
           },
           {
-            "in": "path",
-            "name": "place",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9007199254740991,
-              "description": "The lesson's place in its course, from 1"
-            },
-            "style": "simple",
-            "required": true,
-            "description": "The lesson's place in its course, from 1"
-          },
-          {
             "in": "query",
             "name": "language",
             "schema": {
@@ -31942,6 +32098,16 @@
             },
             "required": true,
             "description": "The person's app language"
+          },
+          {
+            "in": "query",
+            "name": "lesson",
+            "schema": {
+              "description": "Which lesson of a course: its `slug` there, in any language it's written in. Left out for a lesson by itself",
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Which lesson of a course: its `slug` there, in any language it's written in. Left out for a lesson by itself"
           }
         ],
         "responses": {
@@ -45302,6 +45468,10 @@
       "LessonVisitInput": {
         "type": "object",
         "properties": {
+          "embedded": {
+            "description": "It plays inside another page, such as the company's help. It counts, and nobody is looked up",
+            "type": "boolean"
+          },
           "finished": {
             "description": "They got to its last screen",
             "type": "boolean"
@@ -45312,7 +45482,7 @@
           },
           "reached": {
             "description": "The screens they got to since the last call, by id",
-            "maxItems": 10,
+            "maxItems": 12,
             "type": "array",
             "items": {
               "type": "string",
@@ -56920,7 +57090,7 @@
                         "type": "string",
                         "maxLength": 2000,
                         "format": "uri",
-                        "description": "What it opens: an `https:`, `tel:` or `mailto:` address"
+                        "description": "What it opens: an `https:`, `tel:` or `mailto:` address, or what runs on the reader's own computer, such as `http://localhost:3000`"
                       }
                     },
                     "required": [
@@ -59453,6 +59623,22 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 240 characters or fewer."
+                  },
+                  "video": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri",
+                        "description": "Its address on the host the company keeps it on. It opens at the moment this screen is about, and plays"
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ],
+                    "additionalProperties": false,
+                    "description": "A video of the company's own. On a lesson's first screen it's all of it, and on another one the part where someone does that step"
                   },
                   "visual": {
                     "anyOf": [
@@ -108848,6 +109034,419 @@
         ],
         "additionalProperties": false
       },
+      "CompanyCoursePage": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "$ref": "#/components/schemas/BrandSummary"
+          },
+          "course": {
+            "$ref": "#/components/schemas/CompanyCourse"
+          }
+        },
+        "required": [
+          "brand",
+          "course"
+        ],
+        "additionalProperties": false
+      },
+      "BrandSummary": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "domain": {
+            "nullable": true,
+            "description": "Its website's domain, such as `acme.com`. The company proved it's its own when `isClaimed`, unlike its name, which it writes itself",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isClaimed": {
+            "type": "boolean",
+            "description": "Whether the company runs its page"
+          },
+          "isVerified": {
+            "type": "boolean",
+            "description": "The company runs its page, proved its website is its own, and subscribes"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What the company offers, in the language asked for",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "description": "Null when no logo is available",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "company",
+              "zoonk"
+            ],
+            "deprecated": true,
+            "description": "`company` when `isClaimed`, otherwise `zoonk`: apps built from v2.16.0 read it."
+          }
+        },
+        "required": [
+          "color",
+          "domain",
+          "id",
+          "isClaimed",
+          "isVerified",
+          "line",
+          "logo",
+          "name",
+          "slug",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "CompanyCourse": {
+        "type": "object",
+        "properties": {
+          "chapters": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyCourseChapter"
+            },
+            "description": "In order, each with its lessons in order. A single lesson is one by itself, and then `title` is its name too. A course of one chapter shows its lessons without the chapter's title"
+          },
+          "cover": {
+            "$ref": "#/components/schemas/LessonCover"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "why",
+              "howTo"
+            ],
+            "description": "`why`: why the product is worth it, for someone deciding. `howTo`: how to do something with it, for someone who has it"
+          },
+          "language": {
+            "type": "string",
+            "description": "What it's written in: the language asked for, or another one of the page's when it isn't in that one"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What someone has by the end of a course. Null for a lesson by itself",
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "About how long all of it takes, doing each step"
+          },
+          "needs": {
+            "nullable": true,
+            "description": "What people need before they start a course, in a sentence. Null when it needs nothing, or for a lesson by itself",
+            "type": "string"
+          },
+          "opening": {
+            "nullable": true,
+            "description": "Null when its first lesson opens on words or code",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourseOpening"
+              }
+            ]
+          },
+          "product": {
+            "$ref": "#/components/schemas/BrandCourseProduct"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Its address under the brand, which never changes"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topicId": {
+            "nullable": true,
+            "description": "The one of the brand's `topics` it's in, or null for none",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "chapters",
+          "cover",
+          "id",
+          "kind",
+          "language",
+          "line",
+          "minutes",
+          "needs",
+          "opening",
+          "product",
+          "slug",
+          "title",
+          "topicId"
+        ],
+        "additionalProperties": false,
+        "description": "A lesson the company made about its product, or a course of them"
+      },
+      "CompanyCourseChapter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessons": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyCourseLesson"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lessons",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "CompanyCourseLesson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Its address within its course"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "LessonCover": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "nullable": true,
+            "description": "A thin icon, as an SVG path on a 24 by 24 grid that has only M, L, C and Z with full coordinates. It's drawn as a line 1.5 wide with round ends, in the color of the words beside it",
+            "type": "string"
+          },
+          "picture": {
+            "nullable": true,
+            "description": "Its first picture, a photo",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CoverPicture"
+              }
+            ]
+          }
+        },
+        "required": [
+          "icon",
+          "picture"
+        ],
+        "additionalProperties": false,
+        "description": "What stands beside a lesson's title: a thin icon, or its own first picture when that's a photo. Both are null while nobody picked one"
+      },
+      "CoverPicture": {
+        "type": "object",
+        "properties": {
+          "frame": {
+            "nullable": true,
+            "description": "The part of the picture its screen shows, or null for all of it",
+            "type": "object",
+            "properties": {
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 1
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 1
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "height",
+              "width",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "height": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "frame",
+          "height",
+          "url",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "CourseOpening": {
+        "type": "object",
+        "properties": {
+          "picture": {
+            "$ref": "#/components/schemas/CoverPicture"
+          },
+          "video": {
+            "nullable": true,
+            "description": "Plays over the picture, which is a moment of it",
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 2000,
+                "format": "uri",
+                "description": "Its address on the host the company keeps it on. It opens at the moment this screen is about, and plays"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "picture",
+          "video"
+        ],
+        "additionalProperties": false,
+        "description": "What its first lesson opens on, which shows what people make or who teaches it"
+      },
+      "BrandCourseProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "additionalProperties": false,
+        "description": "What the course is about"
+      },
+      "CompanyLessonWordsResponse": {
+        "type": "object",
+        "properties": {
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyLessonWords"
+            }
+          }
+        },
+        "required": [
+          "lessons"
+        ],
+        "additionalProperties": false
+      },
+      "CompanyLessonWords": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Every word only its code has, each once. It finds the lesson last"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What its screens say, in order, to show where a search found it"
+          },
+          "words": {
+            "type": "string",
+            "description": "Every word of `lines`, each once, to find it by"
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "lines",
+          "words"
+        ],
+        "additionalProperties": false
+      },
       "CompanyLesson": {
         "type": "object",
         "properties": {
@@ -109012,288 +109611,15 @@
                 "$ref": "#/components/schemas/NextCompanyLesson"
               }
             ]
-          },
-          "place": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991,
-            "description": "Its place in its course, from 1"
           }
         },
         "required": [
           "brand",
           "course",
           "lesson",
-          "next",
-          "place"
+          "next"
         ],
         "additionalProperties": false
-      },
-      "BrandSummary": {
-        "type": "object",
-        "properties": {
-          "color": {
-            "nullable": true,
-            "description": "The company's own color, as `#rrggbb`",
-            "type": "string"
-          },
-          "domain": {
-            "nullable": true,
-            "description": "Its website's domain, such as `acme.com`. The company proved it's its own when `isClaimed`, unlike its name, which it writes itself",
-            "type": "string"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "isClaimed": {
-            "type": "boolean",
-            "description": "Whether the company runs its page"
-          },
-          "isVerified": {
-            "type": "boolean",
-            "description": "The company runs its page, proved its website is its own, and subscribes"
-          },
-          "line": {
-            "nullable": true,
-            "description": "What the company offers, in the language asked for",
-            "type": "string"
-          },
-          "logo": {
-            "nullable": true,
-            "description": "Null when no logo is available",
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "company",
-              "zoonk"
-            ],
-            "deprecated": true,
-            "description": "`company` when `isClaimed`, otherwise `zoonk`: apps built from v2.16.0 read it."
-          }
-        },
-        "required": [
-          "color",
-          "domain",
-          "id",
-          "isClaimed",
-          "isVerified",
-          "line",
-          "logo",
-          "name",
-          "slug",
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "CompanyCourse": {
-        "type": "object",
-        "properties": {
-          "cover": {
-            "$ref": "#/components/schemas/LessonCover"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "why",
-              "howTo"
-            ],
-            "description": "`why`: why the product is worth it, for someone deciding. `howTo`: how to do one thing with it, for someone who has it"
-          },
-          "language": {
-            "type": "string",
-            "description": "What it's written in: the language asked for, or another one of the page's when it isn't in that one"
-          },
-          "lessons": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "title": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "title"
-              ],
-              "additionalProperties": false
-            },
-            "description": "In order. One as a rule, and then `title` is its name too: only what's learned in order has more"
-          },
-          "minutes": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991,
-            "description": "How long all of its lessons take"
-          },
-          "product": {
-            "$ref": "#/components/schemas/BrandCourseProduct"
-          },
-          "slug": {
-            "type": "string",
-            "description": "Its address under the brand, which never changes"
-          },
-          "title": {
-            "type": "string"
-          },
-          "topicId": {
-            "nullable": true,
-            "description": "The one of the brand's `topics` it's in, or null for none",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "words": {
-            "type": "string",
-            "description": "Everything its screens say, to find it by"
-          }
-        },
-        "required": [
-          "cover",
-          "id",
-          "kind",
-          "language",
-          "lessons",
-          "minutes",
-          "product",
-          "slug",
-          "title",
-          "topicId",
-          "words"
-        ],
-        "additionalProperties": false,
-        "description": "A lesson the company made about its product, or a few that go in order"
-      },
-      "LessonCover": {
-        "type": "object",
-        "properties": {
-          "icon": {
-            "nullable": true,
-            "description": "A thin icon, as an SVG path on a 24 by 24 grid that has only M, L, C and Z with full coordinates. It's drawn as a line 1.5 wide with round ends, in the color of the words beside it",
-            "type": "string"
-          },
-          "picture": {
-            "nullable": true,
-            "description": "Its first picture, a photo",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CoverPicture"
-              }
-            ]
-          }
-        },
-        "required": [
-          "icon",
-          "picture"
-        ],
-        "additionalProperties": false,
-        "description": "What stands beside a lesson's title: a thin icon, or its own first picture when that's a photo. Both are null while nobody picked one"
-      },
-      "CoverPicture": {
-        "type": "object",
-        "properties": {
-          "frame": {
-            "nullable": true,
-            "description": "The part of the picture its screen shows, or null for all of it",
-            "type": "object",
-            "properties": {
-              "height": {
-                "type": "number",
-                "minimum": 0,
-                "exclusiveMinimum": true,
-                "maximum": 1
-              },
-              "width": {
-                "type": "number",
-                "minimum": 0,
-                "exclusiveMinimum": true,
-                "maximum": 1
-              },
-              "x": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              },
-              "y": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              }
-            },
-            "required": [
-              "height",
-              "width",
-              "x",
-              "y"
-            ],
-            "additionalProperties": false
-          },
-          "height": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "url": {
-            "type": "string"
-          },
-          "width": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "frame",
-          "height",
-          "url",
-          "width"
-        ],
-        "additionalProperties": false
-      },
-      "BrandCourseProduct": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "slug"
-        ],
-        "additionalProperties": false,
-        "description": "What the course is about"
       },
       "NextCompanyLesson": {
         "type": "object",
@@ -109302,10 +109628,10 @@
             "type": "string",
             "description": "Its address under the brand, which never changes"
           },
-          "place": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991
+          "lessonSlug": {
+            "nullable": true,
+            "description": "Its address within its course, or null for a lesson by itself",
+            "type": "string"
           },
           "title": {
             "type": "string"
@@ -109313,11 +109639,11 @@
         },
         "required": [
           "courseSlug",
-          "place",
+          "lessonSlug",
           "title"
         ],
         "additionalProperties": false,
-        "description": "The lesson after this one: the next of its course, or the first of the product's next course"
+        "description": "The lesson after this one: the next of its course, or after a lesson by itself, the product's next one. A course ends with none"
       },
       "BrandList": {
         "type": "object",

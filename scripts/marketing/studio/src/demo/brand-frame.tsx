@@ -6,7 +6,11 @@ import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import { Buddy } from "@zoonk/ui/components/buddy";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CompanyPage, CompanyPageHeader } from "@zoonk/ui/patterns/company-page/company-page";
+import {
+  CompanyPage,
+  CompanyPageHeader,
+  CompanyPageName,
+} from "@zoonk/ui/patterns/company-page/company-page";
 import {
   BookOpenIcon,
   DumbbellIcon,
@@ -21,6 +25,7 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
+import { StandInLook } from "./stand-in-look";
 import { STAND_INS, type StandIn } from "./stand-ins";
 
 export function useCompanyName(company: StandIn): string {
@@ -43,7 +48,7 @@ export function CompanyMark({ className, company }: { className: string; company
   return (
     <span
       className={cn(
-        "flex items-center justify-center rounded-[22%] text-white dark:inset-ring dark:inset-ring-white/15",
+        "flex items-center justify-center rounded-[22%] text-white inset-ring inset-ring-[light-dark(transparent,rgb(255_255_255/0.15))]",
         className,
       )}
       style={{ background: color }}
@@ -53,25 +58,29 @@ export function CompanyMark({ className, company }: { className: string; company
   );
 }
 
-function CompanyName({ company }: { company: StandIn }) {
+export function CompanyName({ company }: { company: StandIn }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <CompanyMark className="size-7" company={company} />
-      <span className="text-sm font-semibold">{useCompanyName(company)}</span>
+    <span className="flex min-w-0 items-center gap-2.5 text-sm font-semibold">
+      <CompanyMark className="size-7 shrink-0" company={company} />
+      <span className="leading-tight text-balance">{useCompanyName(company)}</span>
     </span>
   );
 }
 
-/** A screen a phone tall, whose capture is all of it. */
-export function BrandScreen({ children }: { children: ReactNode }) {
+/** A screen a phone tall, whose capture is all of it. One of a company's own pages names it, and wears its look. */
+export function BrandScreen({ children, company }: { children: ReactNode; company?: StandIn }) {
+  const screen = (
+    <div
+      className="bg-background text-foreground flex h-dvh flex-col overflow-hidden"
+      data-slot="demo-content"
+    >
+      {children}
+    </div>
+  );
+
   return (
     <DemoLearnProvider>
-      <div
-        className="bg-background text-foreground flex h-dvh flex-col overflow-hidden"
-        data-slot="demo-content"
-      >
-        {children}
-      </div>
+      {company ? <StandInLook company={company}>{screen}</StandInLook> : screen}
     </DemoLearnProvider>
   );
 }
@@ -81,10 +90,12 @@ export function SiteFrame({ children, company }: { children: ReactNode; company:
   const t = useExtracted("brandDemo");
 
   return (
-    <BrandScreen>
+    <BrandScreen company={company}>
       <CompanyPage>
-        <CompanyPageHeader className="justify-between">
-          <CompanyName company={company} />
+        <CompanyPageHeader>
+          <CompanyPageName>
+            <CompanyName company={company} />
+          </CompanyPageName>
           <span className="flex shrink-0 items-center gap-1">
             <span className={buttonVariants({ size: "bar", variant: "outline" })}>
               {t("Log in")}
@@ -100,10 +111,10 @@ export function SiteFrame({ children, company }: { children: ReactNode; company:
   );
 }
 
-/** One step of starting: the company's name over one title. */
+/** One of a company's own pages, under its name alone. */
 export function StepFrame({ children, company }: { children: ReactNode; company: StandIn }) {
   return (
-    <BrandScreen>
+    <BrandScreen company={company}>
       <header className="flex h-16 shrink-0 items-center px-4">
         <CompanyName company={company} />
       </header>
@@ -207,7 +218,7 @@ export function DashboardFrame({
 }: {
   children: ReactNode;
   company?: StandIn;
-  current: "lessons" | "questions";
+  current: "courses" | "questions";
   isTask?: boolean;
 }) {
   const t = useExtracted("brandDemo");
@@ -224,7 +235,7 @@ export function DashboardFrame({
           icon: MessageCircleQuestionIcon,
           label: t("Questions"),
         },
-        { current: current === "lessons", icon: BookOpenIcon, label: t("Lessons") },
+        { current: current === "courses", icon: BookOpenIcon, label: t("Courses") },
         { icon: UsersIcon, label: t("People") },
         { icon: EllipsisIcon, label: t("More") },
       ]}

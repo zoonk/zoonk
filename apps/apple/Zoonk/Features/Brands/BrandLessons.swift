@@ -24,16 +24,34 @@ struct BrandLessonList: View {
     let parts = parts
 
     ForEach(parts) { part in
-      let hasPhotos = part.lessons.contains(where: \.hasPhoto)
+      let alone = part.lessons.filter { !$0.isCourse }
+      let hasPhotos = alone.contains(where: \.hasPhoto)
+
+      let courses = part.lessons.filter(\.isCourse)
+      let rows = ForEach(alone) {
+        CompanyLessonRow(course: $0, brandSlug: brand.slug, hasPhotos: hasPhotos)
+      }
 
       Section {
-        ForEach(part.lessons) {
-          CompanyLessonRow(course: $0, brandSlug: brand.slug, hasPhotos: hasPhotos)
-        }
+        ForEach(courses) { CompanyCourseRow(course: $0, brandSlug: brand.slug) }
+        if courses.isEmpty { rows }
       } header: {
         // The page's own name is over all of it already.
         if parts.count > 1, part.id != parts.first?.id || part.name != brand.name {
           SectionTitle(Text(verbatim: part.name), role: .section)
+        }
+      }
+
+      if !courses.isEmpty, !alone.isEmpty {
+        Section {
+          rows
+        } header: {
+          SectionTitle(
+            Text(
+              "Quick lessons", tableName: "Brands",
+              comment:
+                "On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two."
+            ), role: .section)
         }
       }
     }
@@ -56,20 +74,24 @@ struct BrandLessonList: View {
 }
 
 struct FoundLessons: View {
-  let lessons: [BrandLesson]
+  let lessons: [FoundLesson]
   let brand: Brand
 
   var body: some View {
-    let hasSeveralProducts = Set(lessons.map(\.productID)).count > 1
-    let hasPhotos = lessons.contains(where: \.hasPhoto)
+    let hasSeveralProducts = Set(lessons.map(\.lesson.productID)).count > 1
+    let hasPhotos = lessons.contains(where: \.lesson.hasPhoto)
 
     Section {
-      ForEach(lessons) { lesson in
-        switch lesson {
+      ForEach(lessons) { found in
+        switch found.lesson {
         case .company(let course):
           CompanyLessonRow(
             course: course, brandSlug: brand.slug, hasPhotos: hasPhotos,
-            group: hasSeveralProducts ? course.productName : nil)
+            group: hasSeveralProducts ? course.productName : nil, line: found.line)
+        case .lesson(let lesson, let course):
+          CompanyLessonRow(
+            course: course, brandSlug: brand.slug, hasPhotos: hasPhotos, lesson: lesson,
+            group: hasSeveralProducts ? course.productName : nil, line: found.line)
         case .zoonk(let course):
           BrandCourseRow(course: course, company: brand)
         }

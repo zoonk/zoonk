@@ -20,9 +20,9 @@ msgstr "Zoonk für Unternehmen"
 
 #. The companies' site in search results: what it is and what a company gets.
 #: src/app/[lang]/page.tsx
-msgctxt "_WHQgt"
-msgid "Turn your own pictures into short lessons that show what your product does and how to use it. People open them with no account. See your page before you pay."
-msgstr "Mach aus deinen eigenen Bildern kurze Lektionen, die zeigen, was dein Produkt kann und wie man es benutzt. Alle können sie ohne Konto öffnen. Sieh dir deine Seite an, bevor du zahlst."
+msgctxt "7Pbhro"
+msgid "Turn your pictures, help pages and docs into short lessons and courses that show what your product does and how to use it. People open them with no account. See your page before you pay."
+msgstr "Mach aus deinen Bildern, Hilfeseiten und Dokumenten kurze Lektionen und Kurse, die zeigen, was dein Produkt kann und wie man es nutzt. Alle können sie ohne Konto öffnen. Sieh dir deine Seite an, bevor du zahlst."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -30,11 +30,11 @@ msgctxt "oJOH6b"
 msgid "Zoonk for Brands: short lessons that show your product working"
 msgstr "Zoonk für Unternehmen: kurze Lektionen, die dein Produkt im Einsatz zeigen"
 
-#. Under “Show your product working.” The lessons are on the company's own page and made of its photos and screenshots.
+#. Under “Show your product working.” The lessons are on the company's own page and made of its photos, screenshots and help pages.
 #: src/app/[lang]/page.tsx
-msgctxt "Xa2nSb"
-msgid "Short lessons made of your own pictures. People see why it’s worth it and how to use it."
-msgstr "Kurze Lektionen aus deinen eigenen Bildern. So sehen alle, was dein Produkt kann und wie man es benutzt."
+msgctxt "hFeb9o"
+msgid "Short lessons made from your own pictures and help pages. People see why it’s worth it and how to use it."
+msgstr "Kurze Lektionen aus deinen Bildern und Hilfeseiten. So sehen alle, was dein Produkt kann und wie man es nutzt."
 
 #. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
 #: src/app/[lang]/page.tsx
@@ -137,11 +137,11 @@ msgctxt "tx0jN7"
 msgid "The people who work at the booking app, with their jobs."
 msgstr "Die Mitarbeitenden der Buchungs-App und ihre Stellen."
 
-#. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
+#. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop, each in its own colors and typeface. “It” is the company's page on Zoonk. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
-msgctxt "F1lAnQ"
-msgid "Robots, coffee, <em>software.</em>"
-msgstr "Roboter, Kaffee, <em>Software.</em>"
+msgctxt "QpER5B"
+msgid "It looks <em>like your website.</em>"
+msgstr "Sieht aus <em>wie deine Website.</em>"
 
 #. Names a row of example pages for screen readers.
 #: src/components/home-examples.tsx
@@ -221,6 +221,54 @@ msgctxt "-c0puo"
 msgid "The next step: the arm’s own screen, with a ring on the button to press."
 msgstr "Der nächste Schritt: der Bildschirm des Roboterarms mit einem Ring um die Taste, die gedrückt werden soll."
 
+#. On the companies' site, after how one lesson teaches one thing: a company puts its lessons together as a course. <em> marks the part on its own line.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "5j2BDv"
+msgid "Make it <em>a whole course.</em>"
+msgstr "Mach daraus <em>einen ganzen Kurs.</em>"
+
+#. Under “Make it a whole course.”
+#: src/components/home-lesson-ideas.tsx
+msgctxt "36YHR1"
+msgid "Put your lessons in order, in chapters. People leave, come back another day, and it opens where they stopped. No account needed."
+msgstr "Ordne deine Lektionen in Kapiteln. Wenn jemand geht und an einem anderen Tag zurückkommt, geht es an der Stelle weiter, an der die Person aufgehört hat. Ohne Konto."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "CrEa_1"
+msgid "A roastery’s course on café coffee at home: three chapters, four lessons done, the next one in bold and a button to continue."
+msgstr "Ein Kurs einer Rösterei über Cafékaffee für zu Hause: drei Kapitel, vier fertige Lektionen, die nächste fett markiert und eine Schaltfläche zum Weitermachen."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "OSc0kI"
+msgid "The end of a lesson: a check, how far the course has come, and a button to the next lesson."
+msgstr "Das Ende einer Lektion: eine Überprüfung, der Fortschritt im Kurs und eine Schaltfläche zur nächsten Lektion."
+
+#. On the companies' site: a lesson plays inside a page of the company's own website, such as a help article. “It” is the lesson. <em> marks the part on its own line.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "dDfjvL"
+msgid "Put it <em>on your own site.</em>"
+msgstr "Binde sie <em>in deine Website ein.</em>"
+
+#. Under “Put it on your own site.”
+#: src/components/home-lesson-ideas.tsx
+msgctxt "I0220M"
+msgid "Paste one line of code, and the lesson plays inside your help page or your shop, in your own colors and typeface."
+msgstr "Füge eine Zeile Code ein. Dann läuft die Lektion direkt in deiner Hilfeseite oder deinem Shop, in deinen Farben und deiner Schriftart."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "pNr0GP"
+msgid "A roastery’s own shop: this week’s beans, and under them a lesson that asks why your coffee tastes sour."
+msgstr "Der eigene Shop einer Rösterei: die Bohnen dieser Woche und darunter eine Lektion mit der Frage, warum dein Kaffee sauer schmeckt."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "z4Xuft"
+msgid "A help page on a booking app’s own website, with a lesson playing between its lines."
+msgstr "Eine Hilfeseite auf der eigenen Website einer Buchungs-App, in der zwischen den Zeilen eine Lektion läuft."
+
 #. On the companies' site: a company sees the screen where people leave each lesson. <em> marks the part on its own line.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "vobqb7"
@@ -250,6 +298,30 @@ msgstr "Wonach Personen gefragt haben und wie viele jeweils danach gefragt haben
 msgctxt "XfQlGS"
 msgid "People who log in and share with you show you who they are too."
 msgstr "Wer sich anmeldet und den Lernfortschritt mit dir teilt, zeigt dir auch, wer die Person ist."
+
+#. On the companies' site: a company makes a course out of the help pages it already has. <em> marks the part on its own line.
+#: src/components/home-making-ideas.tsx
+msgctxt "B0bSLM"
+msgid "Start from <em>what you have.</em>"
+msgstr "Fang mit <em>dem an, was du hast.</em>"
+
+#. Under “Start from what you have.”
+#: src/components/home-making-ideas.tsx
+msgctxt "CK4AD-"
+msgid "Paste a link to your help pages, your docs or an old course. AI turns it into lessons, and you check each one before anyone sees it."
+msgstr "Füge einen Link zu deinen Hilfeseiten, Dokumenten oder einem alten Kurs ein. Die KI macht daraus Lektionen, die du einzeln prüfst, bevor sie jemand sieht."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "HrSaIN"
+msgid "A booking app’s course, made from its help pages: three chapters, three lessons ready and one being written."
+msgstr "Ein Kurs einer Buchungs-App aus ihren Hilfeseiten: drei Kapitel, drei fertige Lektionen und eine, die gerade erstellt wird."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "JnT1By"
+msgid "A step of one of its lessons: the switch to turn on, and where it is."
+msgstr "Ein Schritt in einer ihrer Lektionen: der Schalter, den man einschalten soll, und wo er zu finden ist."
 
 #. On the companies' site: how little a company needs to make a lesson. <em> marks the part on its own line.
 #: src/components/home-making-ideas.tsx
@@ -365,11 +437,11 @@ msgctxt "NTnw9x"
 msgid "What if I have no pictures?"
 msgstr "Was, wenn ich keine Bilder habe?"
 
-#. Answers “What does AI cost?” on the companies' prices page. {video}, {page} and {lesson} are estimates that say so, such as “About $0.10”.
+#. Answers “What does AI cost?” on the companies' prices page. {video}, {material} and {lesson} are estimates that say so, such as “About $0.10”.
 #: src/components/price-questions.tsx
-msgctxt "E-Kbsz"
-msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From a help page with pictures: {page}. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
-msgstr "Es wird nichts erstellt, bis du es anforderst. Den Preis siehst du vorher. Eine Lektion aus deinem Video: {video}. Aus einer Hilfeseite mit Bildern: {page}. Eine Lektion, die wir für dein Team oder eine Stelle erstellen: {lesson}. Für Lektionen, die du selbst oder mit deiner eigenen KI erstellst, brauchst du nichts von unserer KI."
+msgctxt "_lHd4_"
+msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Making lessons yourself or with your own AI costs nothing."
+msgstr "Kosten entstehen erst, wenn du startest, und der Preis wird vorher angezeigt. Eine Lektion aus deinem Video: {video}. Aus deinen Links, Dateien und Bildern: {material}. In einem Kurs kostet jede Lektion gleich viel. Eine Lektion, die wir für dein Team oder eine Stelle erstellen: {lesson}. Lektionen selbst oder mit eigener KI zu erstellen, kostet nichts."
 
 #. A company asking what it pays for the AI that helps it make lessons.
 #: src/components/price-questions.tsx
@@ -443,17 +515,17 @@ msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "Fragen"
 
-#. On a company's prices: AI turns the company's video of a task into the draft of a lesson.
+#. On a company's prices: what it pays for each lesson Zoonk's AI writes. One it makes itself or with its own AI costs nothing. A phone has room for about 24 letters, as in “Cada aula da nossa IA”.
 #: src/components/prices.tsx
-msgctxt "6FUQV0"
-msgid "Each video AI turns into a lesson"
-msgstr "Jedes Video, aus dem die KI eine Lektion erstellt"
+msgctxt "QdDlvl"
+msgid "Each lesson our AI writes"
+msgstr "Je Lektion unserer KI"
 
-#. Under the price of having AI make a lesson from a video. Nothing is made until somebody at the company presses.
+#. Under the price of each lesson our AI writes. It says two things that price depends on: the price above is for a lesson made from the company's documents, and {price}, such as “About $0.20”, is for one made from a video. The AI starts only once somebody has seen the price and pressed.
 #: src/components/prices.tsx
-msgctxt "67ITnc"
-msgid "Only when you press for it, and you see the price first"
-msgstr "Nur wenn du es anforderst, und du siehst den Preis vorher"
+msgctxt "WT01YT"
+msgid "From your docs. {price} from a video. You see the price before it starts"
+msgstr "Aus deinen Unterlagen. {price} aus einem Video. Du siehst den Preis, bevor es losgeht"
 
 #. On the prices card, what a company's plan has: no limit on its lessons or on who opens them.
 #: src/components/prices.tsx
@@ -484,6 +556,18 @@ msgstr "Namen und E-Mail-Adressen von Personen, die ihren Lernfortschritt teilen
 msgctxt "Bz3yKq"
 msgid "Lessons and changes from your own AI"
 msgstr "Lektionen und Änderungen von deiner eigenen KI"
+
+#. On the prices card, what a company's page and lessons are drawn in: its own colors and typeface, from its website.
+#: src/components/prices.tsx
+msgctxt "rsIFJo"
+msgid "Your own colors and typeface"
+msgstr "Deine eigenen Farben und deine Schriftart"
+
+#. On the prices card, what a company can do with its lessons: play them inside pages of its own website.
+#: src/components/prices.tsx
+msgctxt "kY1FEs"
+msgid "Lessons inside your own website"
+msgstr "Lektionen auf deiner eigenen Website"
 
 #. On the prices card, what a company gets: its page in the languages it picks.
 #: src/components/prices.tsx

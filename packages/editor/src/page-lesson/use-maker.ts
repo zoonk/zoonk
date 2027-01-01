@@ -17,9 +17,13 @@ export type MakerProps = {
   lesson: EditedPageLesson & { draft: LessonDraft };
   /** Whether it says something its page doesn't, each time that changes. */
   onChanged: (isChanged: boolean) => void;
+  /** For a lesson that goes live with its course: leaves it there, saved, instead of publishing it. */
+  onDone?: () => void;
   onPublished: (published: Published) => void;
   /** Goes to where the lesson is played as a visitor does. Everything written is saved by then. */
   onTry: () => void;
+  /** Opens at the first thing it lacks, and says what, as a press to publish does. */
+  opensAtMissing?: boolean;
   /** What someone picked before the lesson had an address of its own, given once. */
   takeFiles?: () => readonly File[];
 };
@@ -28,10 +32,15 @@ export type MakerProps = {
 export function useMaker({
   lesson,
   onPublished,
+  opensAtMissing = false,
   started,
   takeFiles,
-}: Pick<MakerProps, "lesson" | "onPublished" | "takeFiles"> & { started: KeptDraft }) {
-  const { canEdit, id } = lesson;
+}: Pick<MakerProps, "lesson" | "onPublished" | "opensAtMissing" | "takeFiles"> & {
+  started: KeptDraft;
+}) {
+  const { canEdit, course, id, isTranslation } = lesson;
+  // A course has one cover, which its own screen picks, and a translation stands under its original's.
+  const hasCover = !isTranslation && !course?.isSeries;
 
   const pictures = usePictures({
     onAdded: (at, pictureId) => written.update((now) => putPicture(now, { pictureId, place: at })),
@@ -47,6 +56,7 @@ export function useMaker({
   const [isPicking, setIsPicking] = useState(false);
 
   const publish = useDraftPublish({
+    hasCover,
     id,
     onMissing: ({ field, screenId }) => {
       if (field === "cover") {
@@ -69,6 +79,15 @@ export function useMaker({
 
   const takeFirst = useEffectEvent(() => takeHere(takeFiles?.() ?? []));
   useEffect(() => takeFirst(), []);
+
+  const askFirst = useEffectEvent(() => {
+    // One nobody started has nothing to point at.
+    if (opensAtMissing && written.draft.screens.length > 0) {
+      publish.askMissing();
+    }
+  });
+
+  useEffect(() => askFirst(), []);
   useFilesOnPage(takeHere);
 
   return {
@@ -83,7 +102,7 @@ export function useMaker({
       go(added.id);
     },
     after,
-    cover: { ...usePhotoCover({ canEdit, pictures, written }), isPicking, setIsPicking },
+    cover: { ...usePhotoCover({ canEdit, pictures, written }), hasCover, isPicking, setIsPicking },
     files,
     moves: useScreenMoves({ place, written }),
     pictures,

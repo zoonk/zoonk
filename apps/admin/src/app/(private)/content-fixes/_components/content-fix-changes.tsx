@@ -215,12 +215,15 @@ function OperationChange({
     case "hide":
     case "leaveFindings":
     case "moveToRelease":
+    case "publish":
     case "putBack":
     case "remove":
     case "rewrite":
+    case "setOutline":
     case "setPicture":
     case "show":
     case "takeFindings":
+    case "unpublish":
       return null;
     default:
       return change satisfies never;

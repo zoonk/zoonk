@@ -416,16 +416,6 @@ msgctxt "xTKK7D"
 msgid "Jobs at {brand}"
 msgstr "Jobs bei {brand}"
 
-#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "Lektionen"
-
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
@@ -939,6 +929,14 @@ msgstr "Das ist enthalten"
 msgctxt "7ZqfhJ"
 msgid "{left, number} of {total, number} left"
 msgstr "{left, number} von {total, number} übrig"
+
+#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
+#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "Lektionen"
 
 #. On the Free card of the subscription page, names how many goals a learner can follow at the same time.
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx

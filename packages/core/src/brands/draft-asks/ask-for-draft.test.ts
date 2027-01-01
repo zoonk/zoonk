@@ -137,9 +137,11 @@ describe(askForDraft, () => {
           id: crypto.randomUUID(),
           input: {
             ...recordingOf(ours),
+            documentIds: [],
             frames: undefined,
-            kind: "page",
-            url: "https://127.0.0.1/",
+            kind: "material",
+            links: ["https://127.0.0.1/"],
+            pictureIds: [],
           },
         },
         organizationId: ours,

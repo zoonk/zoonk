@@ -2,6 +2,7 @@
 
 import { type PageParts } from "@zoonk/core/brands/sites/site-content";
 import { CompanyName } from "@zoonk/learner-web/company/company-home-link";
+import { LookScope } from "@zoonk/ui/patterns/company-page/look-scope";
 import { CompanyFront } from "../company-front";
 
 export type PreviewedPage = PageParts & { website: string | null };
@@ -11,9 +12,11 @@ export function PagePreview({
   line,
   links,
   logo,
+  look,
   name,
   page: { allCourses, companyCourses, products, topics, website },
-}: {
+  scheme,
+}: Pick<React.ComponentProps<typeof LookScope>, "look" | "scheme"> & {
   color: string | null;
   line: string | null;
   links: readonly string[];
@@ -22,10 +25,12 @@ export function PagePreview({
   page: PreviewedPage;
 }) {
   return (
-    <div
+    <LookScope
       aria-hidden="true"
-      className="bg-background max-h-160 overflow-hidden rounded-xl mask-b-from-85% shadow-sm select-none"
+      className="max-h-160 overflow-hidden rounded-xl shadow-sm select-none"
       inert
+      look={look}
+      scheme={scheme}
     >
       <div className="flex zoom-[0.6] flex-col gap-8 px-10 py-7">
         <CompanyName company={{ color, logo, name }} />
@@ -44,6 +49,6 @@ export function PagePreview({
           />
         </div>
       </div>
-    </div>
+    </LookScope>
   );
 }

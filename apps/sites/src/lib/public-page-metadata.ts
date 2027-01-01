@@ -2,6 +2,7 @@ import "server-only";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
+import { getMarkdownAlternate } from "@zoonk/page-markdown/site";
 import { type Metadata } from "next";
 import { getSiteLanguages } from "./site";
 
@@ -13,6 +14,7 @@ import { getSiteLanguages } from "./site";
 export async function getPublicPageMetadata({
   description,
   fullTitle = false,
+  hasText = false,
   path,
   paths,
   shared = {},
@@ -21,6 +23,8 @@ export async function getPublicPageMetadata({
 }: {
   description?: string;
   fullTitle?: boolean;
+  /** An AI agent reads it as text at the same address with `.md`. */
+  hasText?: boolean;
   path: string;
   /** Where the page is in each language that has it, for one whose address changes with the language. */
   paths?: Record<string, string>;
@@ -51,6 +55,7 @@ export async function getPublicPageMetadata({
         ...Object.fromEntries(languages.map((language) => [language, at(language)])),
         "x-default": at(main),
       },
+      ...(hasText && { types: getMarkdownAlternate(canonical) }),
     },
     description,
     openGraph: {

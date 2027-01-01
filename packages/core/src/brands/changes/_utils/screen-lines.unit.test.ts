@@ -32,6 +32,37 @@ describe(readScreen, () => {
     expect(drawing).toStrictEqual({ after: image.prompt, before: null });
   });
 
+  it("tells an approver each case to sort, where it goes and why, once", () => {
+    const { hasUnseen, lines } = readScreen({
+      after: {
+        check: { explanation: "The third is a habit.", kind: "interaction" },
+        fields: {
+          groups: [
+            { id: "p1", label: "Wait", rule: "Wait" },
+            { id: "p2", label: "Call", rule: "Call" },
+          ],
+          items: [
+            { groupId: "p2", id: "p3", text: "Late three times", why: "A note didn't work." },
+          ],
+        },
+        prompt: "What does it need?",
+        template: "categorize",
+      },
+      before: null,
+    });
+
+    expect(lines.map(({ after }) => after)).toStrictEqual([
+      "What does it need?",
+      "The third is a habit.",
+      "Wait",
+      "Call",
+      "Late three times → Call",
+      "A note didn't work.",
+    ]);
+
+    expect(hasUnseen).toBe(false);
+  });
+
   it("tells how a picture is asked for once only that changes", () => {
     const [before, after] = ["A garden", "Another garden"].map((prompt) => ({
       image: { alt: "A finished garden", prompt },

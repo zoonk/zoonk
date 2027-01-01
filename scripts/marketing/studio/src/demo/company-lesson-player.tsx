@@ -6,13 +6,18 @@ import {
   type PlayableLibraryStep,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { WholeLesson } from "@zoonk/learner-web/company/whole-lesson";
+import { COMPANY_SCREENS } from "@zoonk/player/lesson/company-screens";
+import { LessonEmbedShell } from "@zoonk/player/lesson/embed/lesson-embed-shell";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { PreviewLink } from "@zoonk/player/preview/preview-link";
 import { contentStep } from "@zoonk/player/preview/preview-steps";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { type CompanyLessonStory, type LessonScreen } from "./company-lessons";
+import { type CompanyLessonStory, type LessonScreen } from "./company-lesson-story";
+import { StandInLook } from "./stand-in-look";
+import { type StandIn } from "./stand-ins";
 
 const LESSON_ID = "00000000-0000-4000-8000-0000000000b0";
 
@@ -26,6 +31,10 @@ function toContent(screen: LessonScreen, id: string): PlayableLibraryStep {
       content: { compare: screen.compare, text: screen.text },
       id,
     });
+  }
+
+  if (screen.kind === "words") {
+    return contentStep("explanation", { content: { text: screen.text }, id });
   }
 
   const { alt, picture } = screen;
@@ -86,13 +95,20 @@ function toLesson({ screens, title }: CompanyLessonStory, language: string): Pla
   };
 }
 
-function LessonAt({ at, story }: { at: number; story: CompanyLessonStory }) {
+type Shown = {
+  at: number;
+  /** As it plays inside the company's own website. */
+  isInside?: boolean;
+  story: CompanyLessonStory;
+};
+
+function LessonAt({ at, isInside = false, story }: Shown) {
   const lesson = toLesson(story, useAppLocale());
 
   return (
     <LessonPlayerProvider
       adapters={localAdapters(lesson)}
-      isPageLesson
+      companyScreens={COMPANY_SCREENS}
       lesson={lesson}
       linkComponent={PreviewLink}
       place={{
@@ -115,21 +131,24 @@ function LessonAt({ at, story }: { at: number; story: CompanyLessonStory }) {
         seePlan: () => "#",
         signUp: "#",
       }}
+      slots={isInside ? undefined : { headerEnd: <WholeLesson lesson={lesson} /> }}
       viewer={{ learnerId: PREVIEW_LEARNER_ID }}
     >
-      <LessonPlayerShell />
+      {isInside ? <LessonEmbedShell /> : <LessonPlayerShell />}
     </LessonPlayerProvider>
   );
 }
 
-export function CompanyLessonPlayer(props: { at: number; story: CompanyLessonStory }) {
+export function CompanyLessonPlayer({ company, ...props }: Shown & { company: StandIn }) {
   const isMounted = useIsMounted();
 
   return (
     <DemoLearnProvider>
-      <div className="contents" data-slot="demo-content">
-        {isMounted && <LessonAt {...props} />}
-      </div>
+      <StandInLook company={company}>
+        <div className="contents" data-slot="demo-content">
+          {isMounted && <LessonAt {...props} />}
+        </div>
+      </StandInLook>
     </DemoLearnProvider>
   );
 }

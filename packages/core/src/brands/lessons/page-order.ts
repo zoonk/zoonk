@@ -6,11 +6,7 @@ import { type PlacedCourse, listPlacedCourses } from "./company-courses";
 
 export type { PlacedCourse } from "./company-courses";
 
-export type ProductLessons = {
-  howTo: PlacedCourse[];
-  product: PlacedCourse["product"];
-  why: PlacedCourse[];
-};
+export type ProductLessons = { lessons: PlacedCourse[]; product: PlacedCourse["product"] };
 
 export type PageOrder = { hidden: PlacedCourse[]; products: ProductLessons[]; topics: TeamTopic[] };
 
@@ -24,16 +20,7 @@ export async function readPageOrder(page: {
   ]);
 
   const products = [...Map.groupBy(listed, ({ product }) => product.id).values()].flatMap(
-    (courses) =>
-      courses[0]
-        ? [
-            {
-              howTo: courses.filter(({ kind }) => kind === "howTo"),
-              product: courses[0].product,
-              why: courses.filter(({ kind }) => kind === "why"),
-            },
-          ]
-        : [],
+    (lessons) => (lessons[0] ? [{ lessons, product: lessons[0].product }] : []),
   );
 
   return { hidden, products, topics };

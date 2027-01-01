@@ -121,7 +121,7 @@ function getProgressValue(segments: readonly string[], current: number): number 
   return segments.length === 0 ? 0 : Math.round((current / segments.length) * 100);
 }
 
-function LessonProgress() {
+export function LessonProgress() {
   const t = useExtracted();
   const { played, screen } = useLessonPlayer();
   const label = t("Lesson progress");
@@ -140,7 +140,7 @@ function LessonProgress() {
 
 /** `saves` is null where the lesson can't be saved. */
 export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
-  const { isPageLesson, lesson, slots } = useLessonPlayerConfig();
+  const { companyScreens, lesson, slots } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
   const end = useCompletionProps();
   const tune = getTuneTitle({ screen, state });
@@ -161,7 +161,7 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
     );
   }
 
-  if (isPageLesson) {
+  if (companyScreens) {
     return (
       <TaskHeader data-slot="lesson-player-header">
         <TaskHeaderBar>
@@ -171,8 +171,19 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
 
           <TaskHeaderMiddle className="w-[min(58vw,22rem)] flex-col **:data-[slot=task-header-segments]:pb-0">
             <TaskHeaderTitle spoken title={lesson.title} />
-            {state.phase !== "completed" && <LessonProgress />}
+            {state.phase !== "completed" && (
+              // The list beside the lesson says how far it is.
+              <div className="with-aside:group-data-aside/task:hidden w-full">
+                <LessonProgress />
+              </div>
+            )}
           </TaskHeaderMiddle>
+
+          <TaskHeaderSide align="end">
+            <div className="with-aside:group-data-aside/task:hidden empty:hidden">
+              {slots.headerEnd}
+            </div>
+          </TaskHeaderSide>
         </TaskHeaderBar>
       </TaskHeader>
     );

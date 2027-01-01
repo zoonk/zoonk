@@ -1,5 +1,6 @@
 "use client";
 
+import { toActionUrl } from "@zoonk/core/brands/lesson-drafts/action-address";
 import {
   type DraftScreen,
   type LessonDraft,
@@ -8,9 +9,12 @@ import {
 import { FieldError } from "@zoonk/ui/components/field";
 import { useExtracted } from "next-intl";
 import { BarsScreen } from "./bars-screen";
+import { CodeScreen } from "./code-screen";
 import { CompareScreen } from "./compare-screen";
-import { LineField } from "./line-field";
+import { type Edit, findPlace, toEdit } from "./edit-screen";
+import { LineField, type LineProps } from "./line-field";
 import { PictureScreen } from "./picture-screen";
+import { SortScreen } from "./sort-screen";
 import { TryScreen } from "./try-screen";
 import { type ClipCrop } from "./use-lesson-files";
 import { type LessonPictures } from "./use-pictures";
@@ -18,13 +22,7 @@ import { type Tell } from "./use-problems";
 import { type WrittenDraft } from "./use-saved-draft";
 import { useLineWords } from "./use-screen-words";
 import { WhichScreen } from "./which-screen";
-
-type Edit = (write: (screen: DraftScreen) => DraftScreen) => void;
-
-function toEdit<Type extends DraftScreen["type"]>(edit: Edit, type: Type) {
-  return (change: Partial<Omit<ScreenOf<Type>, "id" | "type">>) =>
-    edit((screen) => (screen.type === type ? { ...screen, ...change } : screen));
-}
+import { WordsScreen } from "./words-screen";
 
 function useQuestionWords() {
   const t = useExtracted();
@@ -49,6 +47,16 @@ function useQuestionWords() {
       label: t({
         description: "Asks for the one line over a comparison of ways to do something.",
         message: "What are you comparing?",
+      }),
+    },
+    sort: {
+      example: t({
+        description: "Example of a question whose answer is putting late invoices into groups.",
+        message: "What does each late invoice need?",
+      }),
+      label: t({
+        description: "Asks for a question people answer by putting cases into groups.",
+        message: "What do they decide?",
       }),
     },
     try: {
@@ -76,7 +84,7 @@ function useQuestionWords() {
 }
 
 function PictureEditor({
-  draft: { kind, language, screens },
+  draft,
   edit,
   line,
   onCropClip,
@@ -94,17 +102,15 @@ function PictureEditor({
   screen: ScreenOf<"picture">;
   tell: Tell;
 }) {
-  const index = screens.findIndex(({ id }) => id === screen.id);
-  const isLast = index > 0 && index === screens.length - 1;
+  const { action, kind, language, screens } = draft;
+  const place = findPlace(draft, screen.id);
+  const isUnderButton = place === "last" && toActionUrl(action.url) !== null;
   const change = toEdit(edit, "picture");
-
-  const place = index === 0 ? "first" : "middle";
-  const words = useLineWords({ kind, place: isLast ? "last" : place });
+  const words = useLineWords({ kind, place });
 
   const teaches =
     kind === "howTo" &&
     place === "middle" &&
-    !isLast &&
     !screens.some((row) => row.type === "picture" && row.ring);
 
   return (
@@ -114,12 +120,19 @@ function PictureEditor({
         onChange={change}
         onCropClip={onCropClip}
         onFiles={onFiles}
+        onWords={() =>
+          edit((now) =>
+            now.type === "picture"
+              ? { id: now.id, link: now.link, name: now.name, text: now.text, type: "words" }
+              : now,
+          )
+        }
         pictures={pictures}
-        problem={tell("picture")}
         // Under the last picture there's a button to press, so nothing on it is ringed.
-        screen={isLast ? { ...screen, ring: null } : screen}
-        rings={!isLast}
+        screen={isUnderButton ? { ...screen, ring: null } : screen}
+        rings={!isUnderButton}
         teaches={teaches}
+        tell={tell}
       />
       <LineField
         {...line}
@@ -132,8 +145,6 @@ function PictureEditor({
     </div>
   );
 }
-
-type LineProps = Pick<React.ComponentProps<typeof LineField>, "onEnter" | "theirs" | "tools">;
 
 function WordedEditor({
   draft: { language },
@@ -149,11 +160,11 @@ function WordedEditor({
   line: LineProps;
   onOptionFiles: (optionId: string, files: File[]) => void;
   pictures: LessonPictures;
-  screen: Exclude<DraftScreen, { type: "picture" }>;
+  screen: Exclude<DraftScreen, { type: "code" | "picture" | "words" }>;
   tell: Tell;
 }) {
   const words = useQuestionWords();
-  const isGuess = screen.type === "try" || screen.type === "which";
+  const isAsking = "question" in screen;
 
   const field = (
     <LineField
@@ -163,8 +174,8 @@ function WordedEditor({
       onChange={(text) =>
         edit((now) => ({ ...now, ...("question" in now ? { question: text } : { text }) }))
       }
-      problem={tell(isGuess ? "question" : "text")}
-      value={isGuess ? screen.question : screen.text}
+      problem={tell(isAsking ? "question" : "text")}
+      value={isAsking ? screen.question : screen.text}
     />
   );
 
@@ -183,6 +194,14 @@ function WordedEditor({
         <CompareScreen
           language={language}
           onChange={toEdit(edit, "compare")}
+          screen={screen}
+          tell={tell}
+        />
+      )}
+      {screen.type === "sort" && (
+        <SortScreen
+          language={language}
+          onChange={toEdit(edit, "sort")}
           screen={screen}
           tell={tell}
         />
@@ -238,7 +257,7 @@ export function ScreenEditor({
   return (
     <div className="flex flex-col gap-4">
       {problem && <FieldError>{problem}</FieldError>}
-      {screen.type === "picture" ? (
+      {screen.type === "picture" && (
         <PictureEditor
           draft={draft}
           edit={edit}
@@ -249,7 +268,30 @@ export function ScreenEditor({
           screen={screen}
           tell={tell}
         />
-      ) : (
+      )}
+      {screen.type === "code" && (
+        <CodeScreen
+          isFirst={draft.screens[0]?.id === screen.id}
+          key={screen.id}
+          language={draft.language}
+          line={line}
+          onChange={toEdit(edit, "code")}
+          screen={screen}
+          tell={tell}
+          theirsAt={(...path) => theirsAt(screen.id, ...path)}
+        />
+      )}
+      {screen.type === "words" && (
+        <WordsScreen
+          draft={draft}
+          line={line}
+          onChange={toEdit(edit, "words")}
+          onFiles={onFiles}
+          screen={screen}
+          tell={tell}
+        />
+      )}
+      {screen.type !== "picture" && screen.type !== "code" && screen.type !== "words" && (
         <WordedEditor
           draft={draft}
           edit={edit}

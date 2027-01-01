@@ -3,6 +3,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { isCoverField } from "../../../content-fixes/handlers/lesson-cover-fields";
+import { toCompanyLook } from "../../look/get-company-look";
 import { coverItem } from "./cover-item";
 import { createdItems } from "./created-items";
 import { createdPart } from "./created-parts";
@@ -25,7 +26,11 @@ function idsOf(value: unknown): string[] {
       return [entry];
     }
 
-    return isJsonObject(entry) && typeof entry.chapterId === "string" ? [entry.chapterId] : [];
+    if (!isJsonObject(entry) || typeof entry.chapterId !== "string") {
+      return [];
+    }
+
+    return [entry.chapterId, ...idsOf(entry.lessonIds)];
   });
 }
 
@@ -33,6 +38,7 @@ const LISTS = {
   setChapters: "chapters",
   setCourses: "courses",
   setLessons: "lessons",
+  setOutline: "lessons",
   setProducts: "products",
   setTopics: "topics",
 } as const;
@@ -131,6 +137,10 @@ function orderItems(
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   if (change.op === "hide" || change.op === "show") {
     return [{ change: change.op === "hide" ? "hidden" : "shown", kind: "presence" }];
+  }
+
+  if (change.op === "publish" || change.op === "unpublish") {
+    return [{ change: change.op === "publish" ? "shown" : "hidden", kind: "presence" }];
   }
 
   if (isOrder(change)) {
@@ -254,6 +264,15 @@ function losesDrawing(change: WithFields): boolean {
   return Boolean(picture?.before.imageUrl && !picture.after);
 }
 
+function lookItems(
+  { after, before }: WithFields["fields"][number],
+  { look }: ReviewNames,
+): ReviewItem[] {
+  return look
+    ? [{ ...look, after: toCompanyLook(after), before: toCompanyLook(before), kind: "look" }]
+    : [{ kind: "unseen" }];
+}
+
 function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   if (!("fields" in change)) {
     return [{ kind: "unseen" }];
@@ -288,6 +307,11 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
         typeof id === "string" ? (names.titles.get(id) ?? "") : null;
 
       return [{ into: nameOf(field.after), kind: "merge", was: nameOf(field.before) }];
+    }
+
+    // Only a company's page has one.
+    if (field.field === "look") {
+      return lookItems(field, names);
     }
 
     if (field.field === "productIds") {

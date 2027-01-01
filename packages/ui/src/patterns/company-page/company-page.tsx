@@ -40,10 +40,19 @@ const EDGES_CLASS = "mx-auto w-full max-w-6xl px-(--page-gutter) lg:px-8";
 export function CompanyPageHeader({ className, ...props }: ComponentProps<"header">) {
   return (
     <header
-      className={cn(EDGES_CLASS, "flex h-16 shrink-0 items-center gap-6", className)}
+      className={cn(
+        EDGES_CLASS,
+        "flex min-h-16 shrink-0 flex-wrap items-center gap-x-6 gap-y-2 py-2",
+        className,
+      )}
       {...props}
     />
   );
+}
+
+/** The company's mark and name. What's beside them goes under only with very large text. */
+export function CompanyPageName({ children }: { children: ReactNode }) {
+  return <div className="flex min-w-24 flex-1 lg:min-w-0 lg:flex-none">{children}</div>;
 }
 
 export function CompanyPageMain({ className, ...props }: ComponentProps<"main">) {
@@ -68,14 +77,11 @@ export function CompanyPageFoot({ className, ...props }: ComponentProps<"footer"
   );
 }
 
-export function CompanyPageTitle({ children, end }: { children: ReactNode; end?: ReactNode }) {
+export function CompanyPageTitle({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 pb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:pb-10">
-      <h1 className="max-w-3xl min-w-0 text-2xl leading-8 font-semibold tracking-tight text-balance wrap-anywhere lg:text-3xl lg:leading-9">
-        {children}
-      </h1>
-      {end}
-    </div>
+    <h1 className="company-title max-w-3xl pb-6 text-2xl leading-8 text-balance wrap-anywhere lg:pb-10 lg:text-3xl lg:leading-9">
+      {children}
+    </h1>
   );
 }
 

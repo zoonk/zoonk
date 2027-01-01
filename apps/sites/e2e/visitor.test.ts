@@ -4,6 +4,7 @@ import { type LessonVisitInput } from "@zoonk/core/brands/lessons/contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { PRODUCT_ACTION, RINGED, pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -83,9 +84,9 @@ test("a small laptop shows the whole line under a tall picture", async ({ page }
 
   await page.goto(`${company.url}/lessons/${course.slug}`);
 
-  await expect(page.getByText(`Press the ${RINGED}.`).filter({ visible: true })).toBeInViewport({
-    ratio: 1,
-  });
+  await expect(
+    page.getByRole("main").getByText(`Press the ${RINGED}.`).filter({ visible: true }),
+  ).toBeInViewport({ ratio: 1 });
 });
 
 test("a visitor who doesn't find it sends the company their words, and can try again when it fails", async ({
@@ -116,25 +117,123 @@ test("a visitor who doesn't find it sends the company their words, and can try a
   ).resolves.toMatchObject({ askCount: 1, title: words });
 });
 
-test("lessons that go in order are listed, and a single one plays from any address it had", async ({
+test("someone takes a course with no account, goes on where they stopped and ends in the product", async ({
   page,
 }) => {
   const company = await visitedCompany({ name: "Moss Lamps" });
   const place = { organizationId: company.organizationId, productId: company.product.id };
 
-  const [series, single] = await Promise.all([
-    pageCourseFixture({ ...place, lessons: 2, title: "Hang a lamp" }),
+  const [{ course, lessons }, single] = await Promise.all([
+    pageCourseFixture({ ...place, chapters: 2, title: "Hang a lamp" }),
     pageCourseFixture({ ...place, position: 1 }),
   ]);
+
+  const [first, second] = lessons;
+
+  const play = async () => {
+    await page.getByRole("button", { exact: true, name: RINGED }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+  };
 
   await page.goto(`${company.url}/courses/${single.course.slug}`);
   await page.waitForURL(`**/lessons/${single.course.slug}`);
 
-  await page.goto(`${company.url}/courses/${series.course.slug}`);
-  await page.getByRole("link", { name: "Hang a lamp, part 2" }).click();
-  await page.waitForURL(`**/lessons/${series.course.slug}/2`);
+  await page.goto(company.url);
+  await page.getByRole("link", { name: /Hang a lamp.*2 lessons/u }).click();
+  await page.waitForURL(`**/courses/${course.slug}`);
 
-  await expect(page.getByRole("button", { exact: true, name: RINGED })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hang a lamp, chapter 2" })).toBeVisible();
+
+  await page.getByRole("link", { exact: true, name: "Start" }).click();
+  await page.waitForURL(`**/lessons/${course.slug}/${first?.slug}`);
+  await play();
+
+  await expect(page.getByRole("link", { name: "Next: Hang a lamp, part 2" })).toBeVisible();
+
+  await page.goto(`${company.url}/courses/${course.slug}`);
+
+  await expect(page.getByRole("link", { name: /Finished.*Hang a lamp, part 1/u })).toBeVisible();
+
+  await page.getByRole("link", { exact: true, name: "Continue" }).click();
+  await page.waitForURL(`**/lessons/${course.slug}/${second?.slug}`);
+  await play();
+
+  await expect(page.getByRole("link", { name: PRODUCT_ACTION.label })).toHaveAttribute(
+    "href",
+    PRODUCT_ACTION.url,
+  );
+});
+
+test("a lesson left halfway opens on the screen someone had open, and ticks only what they saw", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Fern Lamps" });
+
+  const { course, lessons } = await pageCourseFixture({
+    chapters: 2,
+    organizationId: company.organizationId,
+    productId: company.product.id,
+    title: "Hang a lamp",
+  });
+
+  const first = foundRow(lessons[0]);
+
+  await Promise.all([
+    libraryStepFixture({ content: { text: "Dim it." }, lessonId: first.id, position: 2 }),
+    libraryStepFixture({ content: { text: "Dust it." }, lessonId: first.id, position: 3 }),
+  ]);
+
+  const stopped = page.getByRole("main").getByText("The lamp is on.").last();
+  const row = (name: RegExp) => page.getByRole("complementary").getByRole("button", { name });
+  await page.goto(`${company.url}/lessons/${course.slug}/${first.slug}`);
+  await row(/Dim it/u).click();
+
+  await expect(page.getByRole("main").getByText("Dim it.").last()).toBeVisible();
+  await expect(row(/The lamp is on\s*, read/u)).toHaveCount(0);
+
+  await row(/The lamp is on/u).click();
+
+  await expect(stopped).toBeVisible();
+  await expect(row(/Dim it\s*, read/u)).toBeVisible();
+
+  await page.getByRole("link", { name: "Hang a lamp" }).click();
+  await page.waitForURL(`**/courses/${course.slug}`);
+  await page.getByRole("link", { name: /Hang a lamp, part 1/u }).click();
+
+  await expect(stopped).toBeVisible();
+});
+
+test("a search finds a lesson inside a course by what its screens say", async ({ page }) => {
+  const company = await visitedCompany({ name: "Alder Lamps" });
+
+  const { course, lessons } = await pageCourseFixture({
+    chapters: 2,
+    lessons: 10,
+    organizationId: company.organizationId,
+    productId: company.product.id,
+    title: "Hang a lamp",
+  });
+
+  const found = foundRow(lessons[4]);
+
+  await db
+    .update(tables.steps)
+    .set({ content: { text: "No light? Look at the fuse box first." } })
+    .where(matching.steps({ lessonId: found.id, position: 1 }));
+
+  await page.goto(company.url);
+  const field = page.getByRole("searchbox", { name: "What do you want to do?" });
+  await expectHydrated(field);
+  await field.fill("fuse");
+  await page.getByRole("link", { name: /Hang a lamp, part 5/u }).click();
+  await page.waitForURL(`**/lessons/${course.slug}/${found.slug}`);
+
+  await page.goto(`${company.url}/products`);
+  await expectHydrated(page.getByRole("link", { name: "Courses" }));
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox", { name: "Search or ask" }).fill("fuse");
+  await page.getByRole("option", { name: /Hang a lamp, part 5/u }).click();
+  await page.waitForURL(`**/lessons/${course.slug}/${found.slug}`);
 });
 
 test("every screen of a lesson is in its page's HTML and on paper", async ({ page }) => {
@@ -155,6 +254,39 @@ test("every screen of a lesson is in its page's HTML and on paper", async ({ pag
 
   await expect(page.getByText("The lamp is on.")).toBeVisible();
   await expect(page.getByRole("img", { name: "A lamp beside its switch" })).toBeVisible();
+});
+
+test("an AI agent reads a course and its lessons as text", async ({ baseURL, request }) => {
+  const company = await visitedCompany({ name: "Hazel Lamps" });
+
+  const { course, lessons } = await pageCourseFixture({
+    chapters: 2,
+    lessons: 4,
+    organizationId: company.organizationId,
+    productId: company.product.id,
+    title: "Wire a lamp",
+  });
+
+  const second = foundRow(lessons[1]);
+  const code = '```ts title="lamp.ts" {2}\nconst lamp = open();\nawait lamp.on();\n```';
+
+  await db
+    .update(tables.steps)
+    .set({ content: { text: `Turn it on.\n\n${code}` } })
+    .where(matching.steps({ lessonId: second.id, position: 1 }));
+
+  const path = `/lessons/${course.slug}/${second.slug}`;
+  const { host } = company;
+  const index = await request.get(`${baseURL}/llms.txt`, { headers: { host } });
+
+  expect(index.headers()["content-type"]).toContain("text/markdown");
+  await expect(index.text()).resolves.toContain(`${path}.md`);
+
+  const asked = await request.get(`${baseURL}${path}`, {
+    headers: { accept: "text/markdown", host },
+  });
+
+  await expect(asked.text()).resolves.toContain(code);
 });
 
 test("a team plays its page's lessons before the page is live, and nobody else can", async ({

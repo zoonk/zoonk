@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. Next to a line of code its writer can make stand out. A screen reader also says whether it does.
+#: src/activities/_components/activity-code.tsx
+msgctxt "-py-pG"
+msgid "Mark line {number}"
+msgstr "Mettre en évidence la ligne {number}"
+
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -830,8 +836,7 @@ msgstr "Pas encore de notes"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
-#: src/lesson/controls/product-bar-action.tsx
-#: src/lesson/lesson-player-shell.tsx
+#: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continuer"
@@ -2143,6 +2148,17 @@ msgctxt "Oku1XG"
 msgid "Lesson map"
 msgstr "Schéma de la leçon"
 
+#: src/lesson/_components/screen-said.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr "Terminé"
+
+#. The play button on a picture, which opens a video of it. {title} is what the lesson or the course is called.
+#: src/lesson/_components/watch-video.tsx
+msgctxt "1la1XL"
+msgid "Watch: {title}"
+msgstr "Regarder : {title}"
+
 #. Read by screen readers before what one way of doing something does well.
 #: src/lesson/_components/ways-compared.tsx
 msgctxt "6_o_hX"
@@ -2228,6 +2244,12 @@ msgctxt "bKi-gy"
 msgid "Take a short break"
 msgstr "Fais une petite pause"
 
+#: src/lesson/company-aside.tsx
+#: src/lesson/lesson-aside.tsx
+msgctxt "pOflKA"
+msgid ", read"
+msgstr ", lu"
+
 #: src/lesson/completion/lesson-completion-moment.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
@@ -2301,6 +2323,12 @@ msgstr "Voir d’abord l’explication"
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Compris"
+
+#. A round arrow on a lesson's last screen, which starts the lesson again.
+#: src/lesson/controls/replay-action.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr "Recommencer"
 
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx
@@ -2425,11 +2453,6 @@ msgid "Outline"
 msgstr "Sommaire"
 
 #: src/lesson/lesson-aside.tsx
-msgctxt "pOflKA"
-msgid ", read"
-msgstr ", lu"
-
-#: src/lesson/lesson-aside.tsx
 msgctxt "k8sSVy"
 msgid "{count, plural, one {# quick question at the end} other {# quick questions at the end}}"
 msgstr "{count, plural, one {# question rapide à la fin} other {# questions rapides à la fin}}"
@@ -2438,6 +2461,11 @@ msgstr "{count, plural, one {# question rapide à la fin} other {# questions rap
 msgctxt "chnAWh"
 msgid "Help with this screen"
 msgstr "Aide pour cet écran"
+
+#: src/lesson/lesson-main.tsx
+msgctxt "ZHEKO0"
+msgid "Lesson content"
+msgstr "Contenu de la leçon"
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "Bvu2Yr"
@@ -2515,11 +2543,6 @@ msgstr "Certaines réponses ne sont pas encore enregistrées. On continuera d’
 msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "Progression dans la leçon"
-
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "ZHEKO0"
-msgid "Lesson content"
-msgstr "Contenu de la leçon"
 
 #: src/lesson/lesson-recap.tsx
 #: src/lesson/steps/worked-example-content.tsx

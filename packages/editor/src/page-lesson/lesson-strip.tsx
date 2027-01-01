@@ -1,6 +1,6 @@
 "use client";
 
-import { type DraftScreen } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type CodeBlock, type DraftScreen } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type DraftNumbers } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
 import { SortableList, useTileDrag } from "@zoonk/learn/_components/sortable-list";
 import { placePicture } from "@zoonk/player/lesson/_utils/picture-place";
@@ -11,12 +11,18 @@ import { cn } from "@zoonk/ui/lib/utils";
 import {
   ChartColumnBigIcon,
   CircleHelpIcon,
+  CodeXmlIcon,
   ColumnsIcon,
   ImageIcon,
+  ImagePlusIcon,
   ImagesIcon,
+  ListTreeIcon,
   type LucideIcon,
   PlayIcon,
   SquareArrowOutUpRightIcon,
+  SquareTerminalIcon,
+  Table2Icon,
+  TextIcon,
 } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useEffect, useRef } from "react";
@@ -31,14 +37,36 @@ const TILE_CLASS =
 
 const ICONS: Record<DraftScreen["type"], LucideIcon> = {
   bars: ChartColumnBigIcon,
+  code: CodeXmlIcon,
   compare: ColumnsIcon,
   picture: ImageIcon,
+  sort: ListTreeIcon,
   try: CircleHelpIcon,
   which: ImagesIcon,
+  words: TextIcon,
 };
 
+/** For a screen with one kind of thing on it. */
+const BLOCK_ICONS: Record<CodeBlock["type"], LucideIcon> = {
+  file: CodeXmlIcon,
+  table: Table2Icon,
+  terminal: SquareTerminalIcon,
+};
+
+function lacksPicture(screen: DraftScreen): boolean {
+  if (screen.type === "picture") {
+    return !screen.pictureId;
+  }
+
+  return screen.type === "which" && screen.options.some(({ pictureId }) => !pictureId);
+}
+
 function TilePicture({ pictures, screen }: { pictures: LessonPictures; screen: DraftScreen }) {
-  const Icon = ICONS[screen.type];
+  const [kind, ...others] = new Set(
+    screen.type === "code" ? screen.blocks.map(({ type }) => type) : [],
+  );
+
+  const Icon = (kind && others.length === 0 && BLOCK_ICONS[kind]) || ICONS[screen.type];
 
   if (screen.type !== "picture") {
     return <Icon aria-hidden="true" className="text-muted-foreground size-5" />;
@@ -50,7 +78,7 @@ function TilePicture({ pictures, screen }: { pictures: LessonPictures; screen: D
     return isSending ? (
       <Spinner aria-hidden="true" />
     ) : (
-      <Icon aria-hidden="true" className="text-muted-foreground size-5" />
+      <ImagePlusIcon aria-hidden="true" className="text-muted-foreground size-5" />
     );
   }
 
@@ -88,6 +116,7 @@ type Reach = { count: number; opened: number };
 function Tile({
   children,
   hasProblem,
+  isWaiting = false,
   isCurrent,
   name,
   onPick,
@@ -96,6 +125,8 @@ function Tile({
   children: React.ReactNode;
   hasProblem: boolean;
   isCurrent: boolean;
+  /** For a picture. */
+  isWaiting?: boolean;
   name: string;
   onPick: () => void;
   reach: Reach | null;
@@ -120,11 +151,26 @@ function Tile({
       })
     : name;
 
+  const waiting = isWaiting
+    ? t({
+        description: "A screen of a lesson, by its {name}, that has no picture yet.",
+        message: "{name}, needs a picture",
+        values: { name: counted },
+      })
+    : counted;
+
+  const label = hasProblem ? t("{name}, not finished", { name: counted }) : waiting;
+
   const button = (
     <button
       aria-current={isCurrent || undefined}
-      aria-label={hasProblem ? t("{name}, not finished", { name: counted }) : counted}
-      className={cn(TILE_CLASS, "press", isDragging && "shadow-md")}
+      aria-label={label}
+      className={cn(
+        TILE_CLASS,
+        "press",
+        isWaiting && "border-dashed bg-transparent",
+        isDragging && "shadow-md",
+      )}
       onClick={onPick}
       ref={tile}
       type="button"
@@ -210,6 +256,7 @@ export function LessonStrip({
                   <Tile
                     hasProblem={problems.has(id)}
                     isCurrent={id === current}
+                    isWaiting={lacksPicture(screen)}
                     name={label}
                     onPick={() => onPick(id)}
                     reach={toReach(numbers?.reached[id])}

@@ -1,4 +1,5 @@
 import { isWebUrl } from "@zoonk/utils/is-web-url";
+import { isLocalAddress } from "@zoonk/utils/local-address";
 import { MAX_ADDRESS } from "./draft-contract";
 
 const EMAIL = /^(?:mailto:)?(?<address>[^\s:/?#@]+@[^\s:/?#@]+\.[^\s:/?#@]{2,})$/iu;
@@ -8,6 +9,12 @@ const HOST = /^(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}\.?$/u;
 const MIN_DIGITS = 6;
 
 function readWeb(typed: string): string | null {
+  const local = typed.replace(/^(?!https?:)/iu, "http://");
+
+  if (isLocalAddress(local)) {
+    return URL.canParse(local) ? new URL(local).toString() : null;
+  }
+
   const address = WEB.test(typed) ? typed.replace(/^http:/iu, "https:") : `https://${typed}`;
 
   if (!isWebUrl(address)) {
@@ -40,6 +47,6 @@ export function toActionUrl(typed: string): string | null {
 /** As someone types it. Only a site's own slash goes: any other is part of where it leads. */
 export function toShownAddress(url: string): string {
   return url
-    .replace(/^(?:https:\/\/|mailto:|tel:)/u, "")
+    .replace(/^(?:https?:\/\/|mailto:|tel:)/u, "")
     .replace(/^(?<host>[^/?#]+)\/$/u, "$<host>");
 }

@@ -29,6 +29,7 @@ const MODEL_NAMES = {
   brandDocuments: "BrandDocument",
   brandDraftAsks: "BrandDraftAsk",
   brandFinishes: "BrandFinish",
+  brandFonts: "BrandFont",
   brandGuestSharedDays: "BrandGuestSharedDay",
   brandGuestSpendDays: "BrandGuestSpendDay",
   brandHandoverAgreements: "BrandHandoverAgreement",

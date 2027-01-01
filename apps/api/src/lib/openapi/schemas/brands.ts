@@ -10,6 +10,7 @@ import {
 } from "@zoonk/core/brands/directory/contract";
 import { companyCourseSchema } from "@zoonk/core/brands/lessons/company-course";
 import { nextCompanyLessonSchema } from "@zoonk/core/brands/lessons/contract";
+import { lessonWordsSchema } from "@zoonk/core/brands/lessons/lesson-words-contract";
 import { brandOpeningSummarySchema } from "@zoonk/core/brands/openings/contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -267,18 +268,18 @@ export const brandCoursePathParamsSchema = brandPathParamsSchema
   })
   .meta({ id: "BrandCoursePathParams" });
 
-export const companyLessonPathParamsSchema = brandCoursePathParamsSchema
+export const companyLessonQuerySchema = brandLanguageQuerySchema
   .extend({
-    place: z.coerce
-      .number()
-      .int()
+    lesson: z
+      .string()
       .min(1)
+      .optional()
       .meta({
-        description: "The lesson's place in its course, from 1",
-        param: { style: "simple" },
+        description:
+          "Which lesson of a course: its `slug` there, in any language it's written in. Left out for a lesson by itself",
       }),
   })
-  .meta({ id: "CompanyLessonPathParams" });
+  .meta({ id: "CompanyLessonQuery" });
 
 export const lessonVisitPathParamsSchema = brandPathParamsSchema
   .extend({ lessonId: uuidSchema().meta({ description: "A lesson on the company's page" }) })
@@ -290,6 +291,13 @@ export const companyLessonSchema = z
     course: companyCourseSchema,
     lesson: playableLessonSchema,
     next: nextCompanyLessonSchema.nullable(),
-    place: z.int().min(1).meta({ description: "Its place in its course, from 1" }),
   })
   .meta({ id: "CompanyLesson" });
+
+export const companyCoursePageSchema = z
+  .object({ brand: brandSummarySchema, course: companyCourseSchema })
+  .meta({ id: "CompanyCoursePage" });
+
+export const companyLessonWordsSchema = z
+  .object({ lessons: z.array(lessonWordsSchema) })
+  .meta({ id: "CompanyLessonWordsResponse" });

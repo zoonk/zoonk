@@ -12,7 +12,11 @@ struct ProductPicture: View {
   var ring: PictureArea?
   var ringName: String?
   var isInView = true
-  let pressRing: () -> Void
+  var video: ProductVideo?
+  /// Its video is all of one, and not one step's part of it.
+  var isOpening = false
+  /// Nil where the picture is only looked at.
+  let pressRing: (() -> Void)?
 
   var aspectRatio: Double { frame.aspectRatio(of: image.pixels) }
 
@@ -52,7 +56,17 @@ struct ProductPicture: View {
           .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
           .clipShape(shape)
       }
+
+      if let video {
+        WatchVideoButton(video: video, isLarge: isOpening)
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: videoPlace)
+      }
     }
+  }
+
+  private var videoPlace: Alignment {
+    if isOpening { return .center }
+    return ring.map(frame.isUnderCorner) == true ? .bottomLeading : .bottomTrailing
   }
 
   @ViewBuilder private var still: some View {
@@ -67,6 +81,7 @@ struct ProductPicture: View {
           picture
             .resizable()
             .accessibilityLabel(Text(verbatim: image.alt ?? ""))
+            .accessibilityHidden(image.alt?.isEmpty != false)
         case .loading:
           Color.clear
         case .failed:
@@ -99,21 +114,23 @@ extension LessonStep {
   /// A screen's real picture of a product; nil for a picture drawn for the lesson.
   @MainActor
   func productPicture(
-    always: Bool = false, isInView: Bool = true, pressRing: @escaping () -> Void
+    always: Bool = false, isInView: Bool = true, isOpening: Bool = false,
+    pressRing: (() -> Void)?
   ) -> ProductPicture? {
     guard let image else { return nil }
     guard case .explanation(let content) = content else {
       return always ? ProductPicture(image: image, isInView: isInView, pressRing: pressRing) : nil
     }
-    guard always || image.clip != nil || content.frame != nil || content.ring != nil else {
-      return nil
-    }
+    guard
+      always || image.clip != nil || content.frame != nil || content.ring != nil
+        || content.video != nil
+    else { return nil }
 
     return ProductPicture(
       image: image, frame: content.frame ?? .whole, ring: content.ring,
       ringName: content.ring == nil
         ? nil : content.text.firstMatch(of: /\*\*([^*]+)\*\*/).map { String($0.1) },
-      isInView: isInView, pressRing: pressRing)
+      isInView: isInView, video: content.video, isOpening: isOpening, pressRing: pressRing)
   }
 }
 
@@ -128,22 +145,29 @@ private struct ProductRing: View {
 
   let name: String?
   let isInView: Bool
-  let pressRing: () -> Void
+  let pressRing: (() -> Void)?
+
+  private let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+    if let pressRing { button(pressRing) } else { ring }
+  }
 
+  private var ring: some View {
+    Color.clear
+      .overlay {
+        shape.inset(by: 1.5).strokeBorder(Color(.background), lineWidth: 2.5)
+        shape.inset(by: -1.5).strokeBorder(Color(.background), lineWidth: 2)
+        shape.strokeBorder(.vizAccent, lineWidth: 3)
+      }
+  }
+
+  private func button(_ pressRing: @escaping () -> Void) -> some View {
     Button(action: pressRing) {
-      Color.clear
-        .overlay {
-          shape.inset(by: 1.5).strokeBorder(Color(.background), lineWidth: 2.5)
-          shape.inset(by: -1.5).strokeBorder(Color(.background), lineWidth: 2)
-          shape.strokeBorder(.vizAccent, lineWidth: 3)
-        }
-        .contentShape(MinimumHitArea())
+      ring.contentShape(MinimumHitArea())
     }
     .buttonStyle(.plain)
-    .background { pulse(shape) }
+    .background { pulse }
     .onChange(of: isInView, initial: true) { if isInView { arrivals += 1 } }
     .accessibilityLabel(
       name.map { Text(verbatim: $0) }
@@ -155,7 +179,7 @@ private struct ProductRing: View {
   }
 
   /// So thin that what's around the ring stays readable.
-  @ViewBuilder private func pulse(_ shape: RoundedRectangle) -> some View {
+  @ViewBuilder private var pulse: some View {
     if !reduceMotion {
       Color.clear
         .keyframeAnimator(initialValue: 0.0, trigger: arrivals) { content, progress in

@@ -226,7 +226,6 @@
     "Finished" : {
       "comment" : "Read by screen readers for the check on a lesson finished on this device."
     },
-    "Lessons" : {},
     "Looking for something else?" : {
       "comment" : "Over the field at the end of a company's page, for someone who didn't find what they came for."
     },
@@ -234,7 +233,7 @@
       "comment" : "The second button at the end of a company's last lesson, which goes back to its page. The value is its name."
     },
     "Next: %@" : {
-      "comment" : "The second button at the end of a company's lesson, which opens the one after it. The value is that lesson's title."
+      "comment" : "The button at the end of a company's lesson, which opens the one after it. The value is that lesson's title."
     },
     "No lesson on this yet." : {
       "comment" : "Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company."
@@ -251,6 +250,18 @@
     "That didn’t go through. Try again." : {},
     "Visit %@" : {
       "comment" : "The main button on the page of a company that teaches nothing yet: opens its own website. The value is like “acme.com”."
+    },
+    "Start" : {
+      "comment" : "[start-button] Opens the first lesson of a company's course."
+    },
+    "Start again" : {
+      "comment" : "The button of a course someone finished, which plays it from its first lesson."
+    },
+    "See the whole lesson" : {
+      "comment" : "A small button at the top of a company's lesson, which opens all its screens on one page."
+    },
+    "Quick lessons" : {
+      "comment" : "On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two."
     }
   },
   "version" : "1.0"

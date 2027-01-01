@@ -1,6 +1,6 @@
 "use client";
 
-import { type DraftProblem } from "@zoonk/core/brands/lesson-drafts/draft-problems";
+import { type DraftProblem } from "@zoonk/core/brands/lesson-drafts/draft-problem";
 import { useProblemWords } from "./use-screen-words";
 
 export type Tell = (field: string) => string | undefined;
@@ -23,6 +23,6 @@ export function useTell({
 
   return (field) => {
     const found = problems.find((one) => one.screenId === screenId && one.field === field);
-    return found && (asked || found.code === "tooLong") ? toWords(found) : undefined;
+    return found && (asked || found.code === "tooLong") ? toWords(found.code) : undefined;
   };
 }

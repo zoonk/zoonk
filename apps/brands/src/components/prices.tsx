@@ -21,15 +21,16 @@ function PriceCard() {
   const draft = {
     name: t({
       description:
-        "On a company's prices: AI turns the company's video of a task into the draft of a lesson.",
-      message: "Each video AI turns into a lesson",
+        "On a company's prices: what it pays for each lesson Zoonk's AI writes. One it makes itself or with its own AI costs nothing. A phone has room for about 24 letters, as in “Cada aula da nossa IA”.",
+      message: "Each lesson our AI writes",
     }),
     note: t({
       description:
-        "Under the price of having AI make a lesson from a video. Nothing is made until somebody at the company presses.",
-      message: "Only when you press for it, and you see the price first",
+        "Under the price of each lesson our AI writes. It says two things that price depends on: the price above is for a lesson made from the company's documents, and {price}, such as “About $0.20”, is for one made from a video. The AI starts only once somebody has seen the price and pressed.",
+      message: "From your docs. {price} from a video. You see the price before it starts",
+      values: { price: estimate(BRAND_PRICES.draftFromRecordingAi) },
     }),
-    price: estimate(BRAND_PRICES.draftFromRecordingAi),
+    price: estimate(BRAND_PRICES.draftFromMaterialAi),
   };
 
   const included = [
@@ -57,6 +58,16 @@ function PriceCard() {
       description:
         "On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can make lessons and change its page.",
       message: "Lessons and changes from your own AI",
+    }),
+    t({
+      description:
+        "On the prices card, what a company's page and lessons are drawn in: its own colors and typeface, from its website.",
+      message: "Your own colors and typeface",
+    }),
+    t({
+      description:
+        "On the prices card, what a company can do with its lessons: play them inside pages of its own website.",
+      message: "Lessons inside your own website",
     }),
     t({
       description: "On the prices card, what a company gets: its page in the languages it picks.",

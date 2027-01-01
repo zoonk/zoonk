@@ -11,16 +11,7 @@ import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/compo
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import {
-  EyeIcon,
-  EyeOffIcon,
-  HistoryIcon,
-  LanguagesIcon,
-  ListIcon,
-  QrCodeIcon,
-  SquareArrowOutUpRightIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { EyeIcon, EyeOffIcon, HistoryIcon, LanguagesIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ChangeMenu } from "../courses/change-menu";
@@ -29,6 +20,7 @@ import { useShowOnPage } from "../show-on-page";
 import { useChangedLesson } from "./changed-lesson";
 import { LanguageDrawer } from "./drafted/language-drawer";
 import { toLessonPath } from "./lesson-path";
+import { OnPageItems } from "./on-page-items";
 import { LessonLinkDrawer } from "./published-drawer";
 
 function useDropDraft({ course, id }: EditedPageLesson) {
@@ -50,7 +42,7 @@ function useDropDraft({ course, id }: EditedPageLesson) {
       return;
     }
 
-    router.push("/dashboard/lessons");
+    router.push("/dashboard/courses");
     const { draft } = data;
 
     const undo = {
@@ -64,26 +56,6 @@ function useDropDraft({ course, id }: EditedPageLesson) {
 
     showSuccessToast(t("Draft deleted"), draft ? undo : undefined);
   };
-}
-
-function OnPageItems({ onLink, path }: { onLink: () => void; path: string }) {
-  const t = useExtracted();
-
-  return (
-    <>
-      <DropdownMenuItem render={<a href={path} rel="noreferrer" target="_blank" />}>
-        <SquareArrowOutUpRightIcon aria-hidden="true" />
-        {t("See it on your page")}
-      </DropdownMenuItem>
-      <DropdownMenuItem aria-haspopup="dialog" onClick={onLink}>
-        <QrCodeIcon aria-hidden="true" />
-        {t({
-          description: "Opens a lesson's link to copy and its QR code, to hand to people.",
-          message: "Link and QR code",
-        })}
-      </DropdownMenuItem>
-    </>
-  );
 }
 
 function ShowItem({ isHidden, onPress }: { isHidden: boolean; onPress: () => void }) {
@@ -137,15 +109,6 @@ export function LessonMenu({
     <>
       <ChangeMenu label={t("Change “{title}”", { title: draft?.title ?? "" })}>
         {path && <OnPageItems onLink={() => setShowsLink(true)} path={path} />}
-        {course?.isSeries && (
-          <DropdownMenuItem onClick={() => router.push(`/dashboard/courses/${course.id}`)}>
-            <ListIcon aria-hidden="true" />
-            {t({
-              description: "Opens the few lessons that go in order with this one.",
-              message: "All of the series",
-            })}
-          </DropdownMenuItem>
-        )}
         {languages.length > 0 && (
           <DropdownMenuItem aria-haspopup="dialog" onClick={() => setOffered(languages)}>
             <LanguagesIcon aria-hidden="true" />
@@ -158,7 +121,7 @@ export function LessonMenu({
             {t("Past changes")}
           </DropdownMenuItem>
         )}
-        {placeId && course && (
+        {placeId && course && !course.isSeries && (
           <ShowItem
             isHidden={course.isHidden}
             onPress={() => setShown({ id: placeId, shown: course.isHidden })}
@@ -167,7 +130,12 @@ export function LessonMenu({
         {(isEdited || !course) && <DropItem isNew={!course} onPress={() => void drop()} />}
       </ChangeMenu>
       {showsLink && path && (
-        <LessonLinkDrawer address={address} onClose={() => setShowsLink(false)} path={path} />
+        <LessonLinkDrawer
+          address={address}
+          embed={lesson.embed}
+          onClose={() => setShowsLink(false)}
+          path={path}
+        />
       )}
       {offered && (
         <LanguageDrawer

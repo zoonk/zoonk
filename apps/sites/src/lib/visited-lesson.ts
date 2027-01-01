@@ -16,8 +16,10 @@ export async function readVisitedCourse(params: Promise<{ courseSlug: string }>)
   return { found, isHere: found?.course.slug === courseSlug, site };
 }
 
-export async function readVisitedLesson(params: Promise<{ courseSlug: string; place?: string }>) {
-  const [{ courseSlug, place = "1" }, site, language] = await Promise.all([
+export async function readVisitedLesson(
+  params: Promise<{ courseSlug: string; lessonSlug?: string }>,
+) {
+  const [{ courseSlug, lessonSlug = null }, site, language] = await Promise.all([
     params,
     getCompanySite(),
     getAppLocale(),
@@ -26,9 +28,9 @@ export async function readVisitedLesson(params: Promise<{ courseSlug: string; pl
   const page = await getCompanyLesson({
     courseSlug,
     language,
+    lessonSlug,
     organizationId: site.organizationId,
-    place: Number(place),
   });
 
-  return { isHere: page?.course.slug === courseSlug, page, site };
+  return { courseSlug, page, site };
 }

@@ -242,7 +242,7 @@ async function resolveStepContent(
   }
 
   const content = contentOf(resolved.stored.fields);
-  const broken = page && (await pageScreenProblem(db, { content, page, step }));
+  const broken = page && (await pageScreenProblem(db, { content, id, lessonId: step.lessonId }));
 
   if (broken) {
     return refuse(broken);

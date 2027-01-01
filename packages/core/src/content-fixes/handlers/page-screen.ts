@@ -15,26 +15,23 @@ export async function findLessonPage(
 
 export async function pageScreenProblem(
   db: TransactionClient,
-  {
-    content,
-    page,
-    step: { kind, lessonId, position },
-  }: {
-    content: unknown;
-    page: AcademyCourseKind;
-    step: Pick<Step, "kind" | "lessonId" | "position">;
-  },
+  { content, id, lessonId }: Pick<Step, "content" | "id" | "lessonId">,
 ): Promise<string | null> {
-  const last = await db.query.steps.findFirst({
-    columns: { position: true },
-    orderBy: { position: "desc" },
-    where: { lessonId, ...CURRENT_STEPS },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { language: true },
+    where: { id: lessonId },
+    with: {
+      steps: {
+        orderBy: { position: "asc" },
+        where: CURRENT_STEPS,
+        with: { optionPictures: { columns: { mediaAssetId: true, optionId: true } } },
+      },
+    },
   });
 
-  const problems = pageScreenProblems(
-    { content, kind },
-    { index: position, isLast: position === last?.position, page, path: "content" },
-  );
+  const steps = (lesson?.steps ?? []).map((row) => (row.id === id ? { ...row, content } : row));
+
+  const problems = pageScreenProblems({ language: lesson?.language ?? "en", stepId: id, steps });
 
   return problems.length > 0 ? problems.join("\n") : null;
 }

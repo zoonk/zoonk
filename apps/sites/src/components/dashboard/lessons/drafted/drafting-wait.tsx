@@ -10,12 +10,13 @@ const WHOLE = 100;
 const NO_STILLS: readonly string[] = [];
 
 export function DraftingWait({
-  address,
+  names: ownNames,
   state,
   stills = NO_STILLS,
   video,
 }: {
-  address?: string;
+  /** For a wait that isn't for a lesson's steps. `detail` is how far it is. */
+  names?: { detail?: string; reading: string };
   state: Exclude<Drafting, { phase: "failed" | "idle" }>;
   stills?: readonly string[];
   video?: string;
@@ -30,9 +31,11 @@ export function DraftingWait({
       message: "Going through your video",
     }),
     reading: t({
-      description: "While our AI looks for the steps in a recording or a help page.",
+      description:
+        "While our AI looks for the steps in a recording, or in a company's links, files and pictures.",
       message: "Finding the steps",
     }),
+    ...ownNames,
   };
 
   return (
@@ -62,8 +65,13 @@ export function DraftingWait({
         <span className="flex items-center gap-2 text-sm font-medium">
           {state.phase === "reading" && <Spinner aria-hidden="true" className="size-4" />}
           {names[state.phase]}
+          {ownNames?.detail && (
+            // It changes every second or two, too often to hear each one.
+            <span aria-hidden="true" className="text-muted-foreground font-normal tabular-nums">
+              {ownNames.detail}
+            </span>
+          )}
         </span>
-        {address && <span className="text-muted-foreground text-sm break-all">{address}</span>}
         {state.phase !== "reading" && (
           <ProgressRoot
             aria-label={names[state.phase]}

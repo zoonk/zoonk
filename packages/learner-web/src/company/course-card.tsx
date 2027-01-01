@@ -1,10 +1,8 @@
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
+import "./course-picture.css";
 
-/**
- * Its box is there before the picture is, lit like one on the company's own color, so a card looks
- * finished and nothing moves when the picture comes.
- */
+/** Its box is there before the picture is, so nothing moves when it comes. */
 export function CoursePicture({
   className,
   color,
@@ -26,12 +24,7 @@ export function CoursePicture({
 
   return (
     <span
-      className={cn(
-        "relative block shrink-0 overflow-hidden rounded-xl",
-        "bg-[color-mix(in_oklab,var(--course-color)_14%,var(--background))] dark:bg-[color-mix(in_oklab,var(--course-color)_38%,var(--background))]",
-        "bg-linear-to-br from-white/40 to-black/6 dark:from-white/8 dark:to-black/20",
-        className,
-      )}
+      className={cn("course-picture relative block shrink-0 overflow-hidden rounded-xl", className)}
       style={style}
     >
       {imageUrl && (

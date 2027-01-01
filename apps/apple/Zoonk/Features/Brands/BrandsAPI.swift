@@ -59,11 +59,40 @@ struct BrandsAPI: BrandsAPIClient {
   func lesson(at place: CompanyLessonPlace, language: String) async throws -> CompanyLesson {
     try await clients.perform(token: nil) { client in
       switch try await client.getCompanyLesson(
-        path: .init(
-          brandSlug: place.brandSlug, courseSlug: place.courseSlug, place: place.place),
-        query: .init(language: language))
+        path: .init(brandSlug: place.brandSlug, courseSlug: place.courseSlug),
+        query: .init(language: language, lesson: place.lessonSlug))
       {
       case .ok(let response): return CompanyLesson(try response.body.json)
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func course(slug: String, brandSlug: String, language: String) async throws -> CompanyCourse {
+    try await clients.perform(token: nil) { client in
+      switch try await client.getCompanyCourse(
+        path: .init(brandSlug: brandSlug, courseSlug: slug), query: .init(language: language))
+      {
+      case .ok(let response): return CompanyCourse(try response.body.json.course)
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func lessonWords(slug: String, language: String) async throws -> CompanyLessonWords {
+    try await clients.perform(token: nil) { client in
+      switch try await client.listCompanyLessonWords(
+        path: .init(brandSlug: slug), query: .init(language: language))
+      {
+      case .ok(let response):
+        return CompanyLessonWords(
+          Dictionary(
+            try response.body.json.lessons.map {
+              ($0.id, .init(lines: $0.lines, words: $0.words, code: $0.code))
+            },
+            uniquingKeysWith: { first, _ in first }))
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
       }
@@ -386,11 +415,24 @@ extension BrandCourse {
 extension CompanyCourse {
   fileprivate init(_ course: Components.Schemas.CompanyCourse) {
     self.init(
-      id: course.id, slug: course.slug, title: course.title, cover: Cover(course.cover),
+      id: course.id, slug: course.slug, title: course.title, line: course.line,
+      needs: course.needs, minutes: course.minutes,
+      opening: course.opening.flatMap { Opening($0.value1) }, cover: Cover(course.cover),
       language: course.language,
-      lessons: course.lessons.map { Lesson(id: $0.id, title: $0.title) },
-      productID: course.product.id, productName: course.product.name, topicID: course.topicId,
-      words: course.words)
+      chapters: course.chapters.map { chapter in
+        Chapter(
+          id: chapter.id, title: chapter.title,
+          lessons: chapter.lessons.map { Lesson(id: $0.id, slug: $0.slug, title: $0.title) })
+      }, productID: course.product.id, productName: course.product.name, topicID: course.topicId)
+  }
+}
+
+extension CompanyCourse.Opening {
+  fileprivate init?(_ opening: Components.Schemas.CourseOpening) {
+    guard let picture = CompanyCourse.Picture(opening.picture) else { return nil }
+    self.init(
+      picture: picture,
+      video: opening.video.flatMap { URL(string: $0.url) }.map(ProductVideo.init(url:)))
   }
 }
 
@@ -398,32 +440,40 @@ extension CompanyCourse.Cover {
   fileprivate init?(_ cover: Components.Schemas.LessonCover) {
     if let line = cover.icon {
       self = .icon(line)
-    } else if let picture = cover.picture?.value1, let url = URL(string: picture.url) {
-      let size = picture.width.flatMap { width in
-        picture.height.map { CGSize(width: width, height: $0) }
-      }
-      self = .picture(
-        .init(
-          url: url, size: size,
-          frame: picture.frame.map {
-            PictureArea(x: $0.x, y: $0.y, width: $0.width, height: $0.height)
-          } ?? .whole))
+    } else if let picture = cover.picture.flatMap({ CompanyCourse.Picture($0.value1) }) {
+      self = .picture(picture)
     } else {
       return nil
     }
   }
 }
 
+extension CompanyCourse.Picture {
+  fileprivate init?(_ picture: Components.Schemas.CoverPicture) {
+    guard let url = URL(string: picture.url) else { return nil }
+    self.init(
+      url: url,
+      size: picture.width.flatMap { width in
+        picture.height.map { CGSize(width: width, height: $0) }
+      },
+      frame: picture.frame.map {
+        PictureArea(x: $0.x, y: $0.y, width: $0.width, height: $0.height)
+      } ?? .whole)
+  }
+}
+
 extension CompanyLesson {
   fileprivate init(_ page: Components.Schemas.CompanyLesson) {
+    let course = CompanyCourse(page.course)
+
     self.init(
-      id: page.lesson.id, title: page.lesson.title, steps: page.lesson.steps,
-      brand: Brand(page.brand), course: CompanyCourse(page.course),
+      id: page.lesson.id, title: course.isCourse ? page.lesson.title : course.title,
+      steps: page.lesson.steps, brand: Brand(page.brand), course: course,
       next: page.next.map { next in
         let next = next.value1
         return Next(
           at: CompanyLessonPlace(
-            brandSlug: page.brand.slug, courseSlug: next.courseSlug, place: next.place),
+            brandSlug: page.brand.slug, courseSlug: next.courseSlug, lessonSlug: next.lessonSlug),
           title: next.title)
       })
   }

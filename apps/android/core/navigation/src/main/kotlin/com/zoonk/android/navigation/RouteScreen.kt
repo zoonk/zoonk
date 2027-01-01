@@ -68,7 +68,7 @@ val AppRoute.screen: String
             is AppRoute.Catalog -> "courses"
 
             is AppRoute.CatalogCourse, is AppRoute.CatalogChapter, is AppRoute.CatalogLesson, is AppRoute.Brand,
-            is AppRoute.Product, is AppRoute.BrandSeries, is AppRoute.CompanyLesson, is AppRoute.Job,
+            is AppRoute.Product, is AppRoute.CompanyCourse, is AppRoute.CompanyLesson, is AppRoute.Job,
             -> "b"
 
             is AppRoute.StartGoal, is AppRoute.GoalSetup, is AppRoute.CourseStart -> "start"

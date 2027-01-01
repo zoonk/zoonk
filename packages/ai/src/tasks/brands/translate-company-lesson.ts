@@ -29,12 +29,13 @@ export type LessonLine = {
     | "name"
     | "question"
     | "reveal"
+    | "step"
     | "stopsAt"
     | "title";
   text: string;
 };
 
-const HEADINGS = new Set<LessonLine["kind"]>(["alt", "button", "title"]);
+const HEADINGS = new Set<LessonLine["kind"]>(["alt", "button", "step", "title"]);
 
 const schema = z.object({ lines: z.array(z.object({ number: z.int(), text: z.string() })) });
 

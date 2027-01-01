@@ -406,7 +406,7 @@ struct ExplanationStepView: View {
   }
 
   @ViewBuilder private var picture: some View {
-    if let product = step.productPicture(pressRing: goOn) {
+    if let product = step.productPicture(isOpening: step.position == 0, pressRing: goOn) {
       product
         .pictureFrame(aspectRatio: product.aspectRatio, maxHeight: pageHeight * 0.68)
     } else {
@@ -417,7 +417,7 @@ struct ExplanationStepView: View {
   /// A company's team course shows its product here too, and its lesson still ends with Continue.
   @ViewBuilder private var product: some View {
     if let compare = content.compare { WaysCompared(compare: compare) }
-    if let action = content.action { ProductActionButton(action: action).buttonStyle(.outline) }
+    if let action = content.action { ProductPlaceLink(action: action) }
   }
 }
 

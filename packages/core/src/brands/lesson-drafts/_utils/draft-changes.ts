@@ -2,8 +2,9 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { toOriginId } from "../../../content-fixes/_utils/origin-id";
+import { toLine } from "../code-text";
 import { type LessonDraft } from "../draft-contract";
-import { type WrittenScreen, toLine, toWrittenScreens } from "../to-screens";
+import { type WrittenScreen, toWrittenScreens } from "../to-screens";
 import { type PageLesson } from "./find-page-lesson";
 
 type LiveStep = PageLesson["steps"][number];
@@ -55,6 +56,10 @@ function toEntry(
   live?: LiveStep,
 ): object {
   const name = live ? { id: live.id } : { key: id, kind };
+
+  if (kind === "activity") {
+    return { ...name, content };
+  }
 
   if (kind === "hook") {
     return {
@@ -131,10 +136,10 @@ export function toLessonEdits({
   // One lesson and its course go by one name, and the course's change renames both.
   const renames = isRenamed && !course.isSeries && title !== course.title;
 
-  // Every language shows the cover of the one in the page's main language.
+  // Every language shows the cover of the one in the page's main language, and a course has its own.
   const placed = [
     ...(renames ? [{ id: course.id, set: { title } }] : []),
-    ...(draft.cover && draft.cover !== live?.cover
+    ...(draft.cover && draft.cover !== live?.cover && !course.isSeries
       ? [{ id: course.placeId, set: { cover: draft.cover } }]
       : []),
   ];

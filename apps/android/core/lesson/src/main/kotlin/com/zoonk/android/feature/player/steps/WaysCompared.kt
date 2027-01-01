@@ -59,7 +59,7 @@ private fun Way(
         way.goodFor,
         R.drawable.ic_check,
         name = stringResource(R.string.player_way_good_for),
-        tint = MaterialTheme.colorScheme.tertiary,
+        tint = MaterialTheme.colorScheme.onSurface,
         color = MaterialTheme.colorScheme.onSurface,
     )
     WayFact(

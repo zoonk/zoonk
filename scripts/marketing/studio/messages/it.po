@@ -236,7 +236,10 @@ msgstr "Quando qualcuno prenota"
 #. A switch in a made-up booking app: clients pay part of the price when they book.
 #: src/demo/booking-screens.tsx
 #: src/demo/brand-dashboard.tsx
+#: src/demo/brand-from-docs.tsx
+#: src/demo/brand-own-site.tsx
 #: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.Z7RaU5"
 msgid "Ask for a deposit"
 msgstr "Richiedi un acconto"
@@ -279,12 +282,75 @@ msgctxt "brandDemo.WCaf5C"
 msgid "Approve"
 msgstr "Approva"
 
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.WR2eFV"
+msgid "Café coffee at home"
+msgstr "Caffè come al bar, a casa"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.rWretE"
+msgid "Grind right before you brew"
+msgstr "Macina il caffè poco prima di prepararlo"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.hrlUzu"
+msgid "Weigh it, don’t guess"
+msgstr "Pesalo, non andare a occhio"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.xhsUzq"
+msgid "Fix a cup that tastes sour"
+msgstr "Correggi il caffè se è troppo acido"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.f6HSH4"
+msgid "Get the cup right"
+msgstr "Prepara un caffè perfetto"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.79oY8S"
+msgid "Steam it until it’s silky"
+msgstr "Monta il latte finché è vellutato"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.9_1kxN"
+msgid "Pour your first heart"
+msgstr "Disegna il tuo primo cuore"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.2ucthN"
+msgid "Master the milk"
+msgstr "Impara a montare il latte"
+
+#: src/demo/brand-course.tsx
+#: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.pYpuL8"
+msgid "Make a bag taste good to the end"
+msgstr "Un caffè buono fino all’ultimo chicco"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.SAKOMh"
+msgid "Clean the machine in a minute"
+msgstr "Pulisci la macchina in un minuto"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.0thnSj"
+msgid "Keep it good"
+msgstr "Mantienilo buono"
+
+#: src/demo/brand-course.tsx
+msgctxt "brandDemo.g0aViS"
+msgid "From a fresh bag to a cup you’d pay for."
+msgstr "Da un sacchetto di caffè appena aperto a una tazza che pagheresti volentieri."
+
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cKNjZP"
 msgid "Stop people booking at the last minute"
 msgstr "Evitare prenotazioni all’ultimo minuto"
 
 #: src/demo/brand-dashboard.tsx
+#: src/demo/brand-from-docs.tsx
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.H2G47F"
@@ -375,9 +441,9 @@ msgstr "Home"
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-maker.tsx
 #: src/demo/brand-profile.tsx
-msgctxt "brandDemo.iqLF8D"
-msgid "Lessons"
-msgstr "Lezioni"
+msgctxt "brandDemo.R85gsW"
+msgid "Courses"
+msgstr "Corsi"
 
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-profile.tsx
@@ -395,6 +461,52 @@ msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "Cerca"
 
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.GnFaB2"
+msgid "Say when you’re free"
+msgstr "Indica quando sei disponibile"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.fKTEUv"
+msgid "Block a day off"
+msgstr "Riserva un giorno libero"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.whqtdx"
+msgid "Set your hours"
+msgstr "Imposta i tuoi orari"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.2w9O-R"
+msgid "Stop the no-shows"
+msgstr "Riduci le assenze"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.6NuGRj"
+msgid "Put it on your website"
+msgstr "Inseriscilo nel tuo sito web"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.2h5Hyo"
+msgid "Share one link everywhere"
+msgstr "Condividi un link ovunque"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.WPNUkS"
+msgid "Fill your week"
+msgstr "Riempi la tua settimana"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.ksIGpw"
+msgid "Run a full calendar"
+msgstr "Gestisci un calendario completo"
+
+#. The address of a made-up company's help pages.
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.DdFMU-"
+msgid "yourapp.com/help"
+msgstr "yourapp.com/help"
+
 #: src/demo/brand-maker.tsx
 msgctxt "brandDemo.gOpVNW"
 msgid "It’s on your page"
@@ -405,17 +517,46 @@ msgctxt "brandDemo.DoAgAN"
 msgid "Scan to open the lesson"
 msgstr "Scansiona per aprire la lezione"
 
+#. A made-up web address of a company's site. Keep it as it is.
+#: src/demo/brand-own-site.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.4CBhGW"
+msgid "yourbookingapp.com"
+msgstr "yourbookingapp.com"
+
+#: src/demo/brand-own-site.tsx
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.Ww0nna"
+msgid "Clients who don’t show up"
+msgstr "Clienti che non si presentano"
+
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.cxQcTl"
+msgid "Most of them just forgot. Remind them the day before."
+msgstr "Molti si sono semplicemente dimenticati. Ricordaglielo il giorno prima."
+
+#. A made-up web address of a company's site. Keep it as it is.
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.h-4Pq5"
+msgid "yourroastery.com"
+msgstr "yourroastery.com"
+
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.lYeFDx"
+msgid "This week’s beans"
+msgstr "I chicchi della settimana"
+
+#. A button on a made-up coffee roaster's own shop.
+#: src/demo/brand-own-site.tsx
+msgctxt "brandDemo.ADKef8"
+msgid "Add to cart"
+msgstr "Aggiungi al carrello"
+
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.IwG5N0"
 msgid "Iced coffee that isn’t watery"
 msgstr "Caffè freddo che non sa d’acqua"
-
-#: src/demo/brand-pages.tsx
-#: src/demo/company-lessons.ts
-msgctxt "brandDemo.pYpuL8"
-msgid "Make a bag taste good to the end"
-msgstr "Un caffè buono fino all’ultimo chicco"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.A9RIHF"
@@ -459,11 +600,6 @@ msgstr "Farsi prenotare da clienti di altre città"
 msgctxt "brandDemo.KqtelU"
 msgid "A booking page for people who work by the hour."
 msgstr "Una pagina di prenotazione per chi lavora a ore."
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.Ww0nna"
-msgid "Clients who don’t show up"
-msgstr "Clienti che non si presentano"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.zYf_L1"
@@ -555,12 +691,6 @@ msgctxt "brandDemo.9AcATF"
 msgid "Jobs"
 msgstr "Offerte di lavoro"
 
-#. A made-up web address of a company's site. Keep it as it is.
-#: src/demo/brand-profile.tsx
-msgctxt "brandDemo.4CBhGW"
-msgid "yourbookingapp.com"
-msgstr "yourbookingapp.com"
-
 #. What a booking app's booking page is for, on the company's page.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.RlVfnn"
@@ -651,6 +781,27 @@ msgstr "Attiva i miei promemoria"
 msgctxt "brandDemo.yWAe-m"
 msgid "Can’t make it? They pick another time themselves."
 msgstr "Non puoi venire? Scelgono da soli un altro orario."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.JA-F3E"
+msgid "What you’ll have: people who book and **show up**."
+msgstr "Cosa otterrai: persone che prenotano e **si presentano**."
+
+#. A step of a made-up booking app's lesson. The names in bold are a page of its settings and the setting “Take a deposit”.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.5xdH4h"
+msgid "In **Payments**, turn on **Take a deposit**. People who pay a little show up."
+msgstr "In **Pagamenti**, attiva **Richiedi una caparra**. Chi versa una piccola caparra si presenta."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.rvpuN_"
+msgid "Start with **20%**. You can change it for one person."
+msgstr "Inizia con il **20%**. Puoi modificarlo per una persona."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.hz_jT2"
+msgid "Send your link again. New bookings ask for it."
+msgstr "Invia di nuovo il tuo link. Per le nuove prenotazioni serve."
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts

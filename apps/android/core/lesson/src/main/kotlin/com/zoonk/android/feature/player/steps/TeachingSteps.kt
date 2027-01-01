@@ -508,7 +508,6 @@ internal fun ExplanationView(
         }
         if (part.showsTurn && drawing == null) {
             LessonStepVisual(explanation.visual)
-            explanation.compare?.let { WaysCompared(it) }
             content.explore?.let {
                 ExploredActivityCanvas(
                     it,

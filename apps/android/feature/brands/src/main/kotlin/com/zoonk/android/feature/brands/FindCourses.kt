@@ -4,6 +4,7 @@ import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.BrandTopic
 import com.zoonk.api.models.CompanyCourse
+import com.zoonk.api.models.CompanyCourseLesson
 import java.text.BreakIterator
 import java.text.Normalizer
 import java.util.Locale
@@ -24,17 +25,19 @@ internal sealed interface PageEntry {
 
     val about: List<String>
 
-    val said: String
+    val said: SaidInLesson
 
-    data class Lesson(
-        val lesson: CompanyCourse,
+    /** The company's own: a course, a lesson by itself or, with a [lesson], one inside the course. */
+    data class Company(
+        val course: CompanyCourse,
+        val lesson: CompanyCourseLesson? = null,
+        override val said: SaidInLesson = SaidInLesson.Nothing,
     ) : PageEntry {
-        override val id get() = lesson.id
-        override val title get() = lesson.title
-        override val topicId get() = lesson.topicId
-        override val product get() = lesson.product
-        override val about get() = lesson.lessons.map { it.title }
-        override val said get() = lesson.words
+        override val id get() = lesson?.id ?: course.id
+        override val title get() = lesson?.title ?: course.title
+        override val topicId get() = course.topicId
+        override val product get() = course.product
+        override val about get() = if (lesson == null) course.saidOfItself else listOf(course.title)
     }
 
     data class Course(
@@ -45,9 +48,32 @@ internal sealed interface PageEntry {
         override val topicId get() = course.topicId
         override val product get() = course.product
         override val about get() = listOf(course.line)
-        override val said get() = ""
+        override val said get() = SaidInLesson.Nothing
     }
 }
+
+private val CompanyCourse.saidOfItself get() = listOfNotNull(line, needs)
+
+/** What someone looks through: each course, each lesson in one, and each lesson by itself, with what its screens say. */
+internal fun companyEntries(
+    courses: List<CompanyCourse>,
+    said: Map<UUID, SaidInLesson>,
+): List<PageEntry.Company> =
+    courses.flatMap { course ->
+        val lessons = course.lessons
+        if (course.isCourse) {
+            val whole = PageEntry.Company(course, said = SaidInLesson(emptySet(), course.saidOfItself, emptySet()))
+            listOf(whole) + lessons.map { PageEntry.Company(course, it, said[it.id] ?: SaidInLesson.Nothing) }
+        } else {
+            listOf(PageEntry.Company(course, said = said[lessons.first().id] ?: SaidInLesson.Nothing))
+        }
+    }
+
+/** An entry a search found, with what it says about that when its name doesn't. */
+internal data class FoundEntry(
+    val entry: PageEntry,
+    val line: String? = null,
+)
 
 internal data class CourseTopic(
     val id: UUID,
@@ -56,13 +82,16 @@ internal data class CourseTopic(
 )
 
 /** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
-internal const val ENTRIES_WITH_FINDER = 8
+internal const val COURSES_WITH_TOPICS = 8
+
+/** Lessons inside a course aren't on the page to be read through, so it takes more of them before someone looks for one. */
+internal const val LESSONS_WITH_FINDER = 20
 
 internal fun courseTopics(
     entries: List<PageEntry>,
     topics: List<BrandTopic>,
 ): List<CourseTopic> {
-    if (entries.size < ENTRIES_WITH_FINDER) return emptyList()
+    if (entries.size < COURSES_WITH_TOPICS) return emptyList()
     val taken = mutableSetOf<String>()
     return topics.filter { topic -> entries.any { it.topicId == topic.id } }.map { topic ->
         val base = slugOf(topic.name).ifEmpty { topic.id.toString() }
@@ -76,11 +105,26 @@ internal class CourseIndex(
     topics: List<BrandTopic>,
     private val locale: Locale,
 ) {
+    private inner class Line(
+        val text: String,
+    ) {
+        val lowercase by lazy(LazyThreadSafetyMode.NONE) { text.lowercase(locale) }
+        val words by lazy(LazyThreadSafetyMode.NONE) { words(text) }
+    }
+
     private class Indexed(
         val entry: PageEntry,
+        /** Everything it says of itself, for what someone typed word for word. */
+        val all: String,
         val title: List<String>,
         val words: Set<String>,
-        val said: Set<String>,
+        val said: SaidInLesson,
+        val lines: List<Line>,
+    )
+
+    private class Asked(
+        val word: String,
+        val isFinished: Boolean,
     )
 
     private val fillers = FILLER_WORDS[locale.language].orEmpty()
@@ -88,40 +132,76 @@ internal class CourseIndex(
     private val entries =
         entries.map { entry ->
             val topic = topics.find { it.id == entry.topicId }?.name.orEmpty()
-            val about = listOf(entry.title, topic, entry.product.name) + entry.about
-            Indexed(entry, words(entry.title), words(about.joinToString("\n")).toSet(), words(entry.said).toSet())
+            val about = words((listOf(entry.title, topic, entry.product.name) + entry.about).joinToString("\n"))
+            Indexed(entry, toPhrase(about), words(entry.title), about.toSet(), entry.said, entry.said.lines.map(::Line))
         }
 
     /**
      * What's about the words someone typed, the closest first. Each word counts by how few entries have it, so what all of a
      * page is about still finds it, under one that answers the rest too.
      */
-    fun find(typed: String): List<PageEntry> {
-        val asked = tellingWords(typed).distinct()
+    fun find(typed: String): List<FoundEntry> {
+        val telling = tellingWords(typed).distinct()
+        val asked = telling.mapIndexed { place, word -> Asked(word, isFinished = place < telling.lastIndex) }
         val scores = DoubleArray(entries.size)
-        asked.forEachIndexed { place, word ->
-            val isFinished = place < asked.lastIndex
-            val isFound =
-                entries.map { entry ->
-                    entry.words.any { isSameWord(word, it, isFinished) } ||
-                        entry.said.any { isSameWord(word, it, isFinished, isSaid = true) }
-                }
-            val weight = ln(1 + entries.size / max(isFound.count { it }, 1).toDouble())
+        var whole = 0.0
+        asked.forEach { word ->
+            val shares = entries.map { it.shareOf(word) }
+            val weight = ln(1 + entries.size / max(shares.count { it > 0 }, 1).toDouble())
+            whole += weight
+            shares.forEachIndexed { index, share -> scores[index] += weight * share }
+        }
+
+        val asTyped = words(typed)
+        if (asTyped.size > 1) {
+            val spoken = typed.trim().lowercase(locale)
             entries.forEachIndexed { index, entry ->
-                scores[index] +=
-                    when {
-                        entry.title.any { isSameWord(word, it, isFinished) } -> weight * TITLE_WEIGHT
-                        isFound[index] -> weight
-                        else -> 0.0
-                    }
+                if (scores[index] > 0) scores[index] += whole * entry.phraseShare(toPhrase(asTyped), spoken)
             }
         }
+
         val best = scores.maxOrNull()?.takeIf { it > 0 } ?: return emptyList()
         return entries.indices
             .filter { scores[it] >= best / 2 }
             .sortedByDescending { scores[it] }
-            .map { entries[it].entry }
+            .map { FoundEntry(entries[it].entry, entries[it].lineAbout(asked)) }
     }
+
+    private fun Indexed.shareOf(asked: Asked): Double =
+        when {
+            title.has(asked) -> Share.TITLE
+            words.has(asked) || said.words.has(asked, isSaid = true) -> Share.SAID
+            said.code.has(asked, isSaid = true) -> Share.CODE
+            else -> 0.0
+        }
+
+    /** For what it says word for word, of itself or on a screen. */
+    private fun Indexed.phraseShare(
+        phrase: String,
+        spoken: String,
+    ): Double =
+        when {
+            phrase in all -> Share.AS_TYPED
+            lines.any { spoken in it.lowercase } -> Share.SAID_AS_TYPED
+            else -> 0.0
+        }
+
+    /** The screen that says all of it, or else the first that says any. */
+    private fun Indexed.lineAbout(asked: List<Asked>): String? {
+        val unnamed = asked.filterNot { title.has(it) }
+        if (unnamed.isEmpty()) return null
+        val line =
+            lines.find { line -> unnamed.all { line.words.has(it, isSaid = true) } }
+                ?: lines.find { line -> unnamed.any { line.words.has(it, isSaid = true) } }
+        return line?.text
+    }
+
+    private fun toPhrase(words: List<String>) = words.joinToString(" ", prefix = " ", postfix = " ")
+
+    private fun Iterable<String>.has(
+        asked: Asked,
+        isSaid: Boolean = false,
+    ) = any { isSameWord(asked.word, it, asked.isFinished, isSaid) }
 
     /** The words of a sentence that say what it's about, or all of them when none does. */
     private fun tellingWords(text: String): List<String> {
@@ -138,9 +218,10 @@ internal class CourseIndex(
         typed: String,
         written: String,
         isFinished: Boolean,
-        isSaid: Boolean = false,
+        isSaid: Boolean,
     ): Boolean {
-        if (written == typed || written in fillers) return written == typed
+        if (written == typed) return true
+        if (written.first() != typed.first() || written in fillers) return false
         if (!isFinished && written.startsWith(typed)) return true
         val stem = if (Character.UnicodeScript.of(typed.codePointAt(0)) == Character.UnicodeScript.HANGUL) HANGUL_STEM else LETTERS_STEM
         val shared = typed.commonPrefixWith(written).length
@@ -178,8 +259,14 @@ private val HANGUL_STEM = Stem(shortest = 2, share = 0.5)
  */
 private const val SAID_SHARE = 0.6
 
-/** What a lesson is called says more of what it's about than anything else it holds. */
-private const val TITLE_WEIGHT = 2
+/** What a lesson is called says more of what it's about than anything else it holds, and its code the least. */
+private object Share {
+    const val AS_TYPED = 2.0
+    const val TITLE = 2.0
+    const val SAID = 1.0
+    const val SAID_AS_TYPED = 1.0
+    const val CODE = 0.25
+}
 
 /** "C++" and "C#" are one word each, and neither is "C". */
 private fun joinSymbols(text: String): String = text.replace(SYMBOLS) { it.value.replace("+", "plus").replace("#", "sharp") }

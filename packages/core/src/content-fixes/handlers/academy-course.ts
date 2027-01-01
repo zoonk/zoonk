@@ -1,17 +1,19 @@
 import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
+import { toCourseLine } from "../../brands/lessons/_utils/course-line";
 import { OWN_PICTURE, coverChoiceSchema } from "../../brands/lessons/cover-icons";
 import { NOT_BY_COMPANY } from "../../library/courses/whole-course";
 import { type Resolution, refuse } from "../_utils/resolved-change";
-import { outlineTitle } from "./company-outline-fields";
+import { outlineText, outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
 import { renameOnlyLesson, toIcon } from "./page-course";
+import { pressProposal } from "./press-proposal";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyCourse";
 
-const NOT_ON_PAGE =
+export const NOT_ON_PAGE =
   "This course was never on the page. A lesson there is made for it: describe_changes says how, with guide howTo or why.";
 
 const cardFields = {
@@ -19,6 +21,18 @@ const cardFields = {
     description:
       "What stands beside its title: picture, when its first one is a photo, or a thin icon's name",
   }),
+  line: outlineText
+    .nullable()
+    .meta({
+      description:
+        "What someone has by the end of a course, never its title again, or null for none",
+    }),
+  needs: outlineText
+    .nullable()
+    .meta({
+      description:
+        "What people need before a course, in a sentence: You need Node.js and a free account. Or null for nothing",
+    }),
   title: outlineTitle,
   topicId: idSchema
     .nullable()
@@ -74,6 +88,8 @@ export const academyCourseSet = sharedRowHandler({
         problem: course.academyCourse ? undefined : NOT_ON_PAGE,
         row: {
           cover: place?.icon ?? OWN_PICTURE,
+          line: toCourseLine(course),
+          needs: course.academyCourse?.needs ?? null,
           title: course.title,
           topicId: course.brandTopicId,
         },
@@ -84,28 +100,32 @@ export const academyCourseSet = sharedRowHandler({
   model: MODEL,
   named: ({ topicId }) => topicId,
   rules:
-    "A lesson on the company's page, by its course id: its title, in its own language, and the topic it's on and its cover, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its screens change with Lesson.",
+    "A lesson on the company's page, by its course id: its title, and a course's line and what people need before it, in its own language, and the topic it's on and its cover, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its screens change with Lesson.",
   table: "courses",
   validate: (row, next, { db, id }) => placeProblem(db, { id, rows: { next, row } }),
   write: async (tx, id, values) => {
-    const { cover, title, topicId } = cardSchema.parse(values);
+    const { cover, line, needs, title, topicId } = cardSchema.parse(values);
 
-    if (cover) {
+    if (cover || needs !== undefined) {
       foundRow(
         await tx
           .update(tables.academyCourses)
-          .set({ icon: toIcon(cover) })
+          .set({ ...(cover && { icon: toIcon(cover) }), needs })
           .where(eq(tables.academyCourses.courseId, id))
           .returning({ courseId: tables.academyCourses.courseId }),
       );
     }
 
-    if (title || topicId !== undefined) {
+    if (title || line !== undefined || topicId !== undefined) {
+      const course = foundRow(await tx.query.courses.findFirst({ where: { id } }));
+
       foundRow(
         await tx
           .update(tables.courses)
           .set({
             ...(title && { normalizedTitle: normalizeString(title), title }),
+            // Its old title, which stands for no line, would read as one under a new title.
+            description: line === undefined ? toCourseLine(course) : line,
             ...(topicId !== undefined && { brandTopicId: topicId }),
           })
           .where(eq(tables.courses.id, id))
@@ -152,6 +172,10 @@ async function resolveShown<Operation extends Op>(
     return refuse(`This is a translation. Name the course it comes from: ${place.originalId}.`);
   }
 
+  if (place.position === null) {
+    return refuse("It isn't on the page yet. AcademyCourse.publish puts it there.");
+  }
+
   if ((place.hiddenAt !== null) === (op === "hide")) {
     return refuse(op === "hide" ? "It's hidden already." : "It's on the page already.");
   }
@@ -173,12 +197,7 @@ function shownHandler<Operation extends Op>(op: Operation, rules: string) {
     audience: "company",
     model: MODEL,
     op,
-    proposal: {
-      rules: `{ model: "${MODEL}", id, ${op}: true }. ${rules}`,
-      schema: z
-        .strictObject({ id: idSchema, model: z.literal(MODEL), [op]: z.literal(true) })
-        .transform(({ id }) => ({ id: idSchema.parse(id) })),
-    },
+    proposal: pressProposal({ model: MODEL, op, rules }),
     resolve: (db, { id }) => resolveShown(db, { id, op }),
     revert: (db, { id }) => resolveShown(db, { id, op: op === "hide" ? "show" : "hide" }),
     stored: z.object({ id: idSchema, model: z.literal(MODEL), op: z.literal(op) }),

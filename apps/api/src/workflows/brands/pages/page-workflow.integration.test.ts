@@ -5,6 +5,7 @@ import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { describeBrand } from "@zoonk/ai/tasks/brands/describe-brand";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { searchBrandSite } from "@zoonk/ai/tasks/brands/search-brand-site";
+import { saveWebsiteLook } from "@zoonk/core/brands/look/save-website-look";
 import { getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
 import { db, eq, foundRow, tables } from "@zoonk/db";
@@ -33,6 +34,9 @@ vi.mock("@zoonk/ai/tasks/brands/search-brand-site", async (original) => ({
   ...(await original<object>()),
   searchBrandSite: vi.fn(),
 }));
+
+/** It draws the website in a browser, which these tests have none of. */
+vi.mock("@zoonk/core/brands/look/save-website-look", () => ({ saveWebsiteLook: vi.fn() }));
 
 /** A file's first run also loads the workflow bundle, which is slow on a busy machine. */
 const START_TIMEOUT_MS = 25_000;
@@ -167,6 +171,7 @@ describe("Reading a company's website", () => {
 
     vi.mocked(describeBrand).mockReset().mockResolvedValue(taskResult(COMPANY));
     vi.mocked(findOnBrandSite).mockReset().mockResolvedValue(taskResult(FOUND));
+    vi.mocked(saveWebsiteLook).mockReset().mockResolvedValue();
   });
 
   it("stops once it knows the company, for whoever typed its website to check", async () => {
@@ -195,6 +200,18 @@ describe("Reading a company's website", () => {
       description: COMPANY.line,
       products: [{ name: "Ember" }],
     });
+  });
+
+  it("looks at the website while it reads it, and goes on without a look when that fails", async () => {
+    const domain = `kiln${randomUUID()}.com`;
+    vi.mocked(saveWebsiteLook).mockRejectedValue(new Error("No browser"));
+    await ask(domain);
+
+    const { failure, organizationId, state } = await finished(domain);
+
+    expect(failure).toBeNull();
+    expect(state).toBe("found");
+    expect(saveWebsiteLook).toHaveBeenCalledWith(organizationId);
   });
 
   it("names the company as its website does when the name isn't on it", async () => {

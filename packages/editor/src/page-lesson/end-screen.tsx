@@ -15,7 +15,7 @@ import { type Tell } from "./use-problems";
 
 type Action = LessonDraft["action"];
 
-function AddressField({
+export function AddressField({
   onChange,
   problem,
   theirs,
@@ -23,7 +23,7 @@ function AddressField({
 }: {
   onChange: (url: string) => void;
   problem?: string;
-  theirs: Theirs;
+  theirs?: Theirs;
   value: string;
 }) {
   const t = useExtracted();

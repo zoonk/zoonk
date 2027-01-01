@@ -1,8 +1,11 @@
 import { companyAskInputSchema, lessonVisitInputSchema } from "@zoonk/core/brands/lessons/contract";
 import {
+  brandCoursePathParamsSchema,
   brandLanguageQuerySchema,
-  companyLessonPathParamsSchema,
+  companyCoursePageSchema,
+  companyLessonQuerySchema,
   companyLessonSchema,
+  companyLessonWordsSchema,
   lessonVisitPathParamsSchema,
 } from "../schemas/brands";
 import { brandPathParamsSchema } from "../schemas/paths";
@@ -33,12 +36,42 @@ export const companyLessonPaths = {
       summary: "Ask a company",
     },
   },
-  "/brands/{brandSlug}/company-courses/{courseSlug}/lessons/{place}": {
+  "/brands/{brandSlug}/company-courses/{courseSlug}": {
     get: {
       description:
-        "A lesson of `companyCourses`, ready to play. Anyone can: it needs no account or guest, starts no plan and saves no answers. Its address works in any language it's written in, and opens it in the language asked for when it has it. A `ring` on a screen's picture is what to press to go on, and the last screen's `action` opens the company's product.",
+        "One of `companyCourses` by its address, which works in any language it's written in, and opens it in the language asked for when it has it. A lesson by itself comes back too, as a course of one.",
+      operationId: "getCompanyCourse",
+      requestParams: { path: brandCoursePathParamsSchema, query: brandLanguageQuerySchema },
+      responses: {
+        "200": jsonResponse(companyCoursePageSchema, "The course"),
+        "400": validationErrorResponse,
+        "404": notFoundResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "Get a company's course",
+    },
+  },
+  "/brands/{brandSlug}/company-lesson-words": {
+    get: {
+      description:
+        "What every lesson of `companyCourses` says, to search them by. A long page's is far more than its titles, so ask once someone starts to search.",
+      operationId: "listCompanyLessonWords",
+      requestParams: { path: brandPathParamsSchema, query: brandLanguageQuerySchema },
+      responses: {
+        "200": jsonResponse(companyLessonWordsSchema, "Each lesson's words"),
+        "400": validationErrorResponse,
+        "404": notFoundResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "List what a company's lessons say",
+    },
+  },
+  "/brands/{brandSlug}/company-lessons/{courseSlug}": {
+    get: {
+      description:
+        "A lesson of `companyCourses`, ready to play. Anyone can: it needs no account or guest, starts no plan and saves no answers. Its address works in any language it's written in, and opens it in the language asked for when it has it. A `ring` on a screen's picture is what to press to go on, and a screen's `action` opens the place it's about. On the last screen of a lesson by itself, that's how the lesson ends.",
       operationId: "getCompanyLesson",
-      requestParams: { path: companyLessonPathParamsSchema, query: brandLanguageQuerySchema },
+      requestParams: { path: brandCoursePathParamsSchema, query: companyLessonQuerySchema },
       responses: {
         "200": jsonResponse(companyLessonSchema, "The lesson"),
         "400": validationErrorResponse,

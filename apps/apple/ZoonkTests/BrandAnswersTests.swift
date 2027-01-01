@@ -30,7 +30,8 @@ final class BrandAnswersTests: XCTestCase {
     let store = BrandsStore(
       api: BrandsAPI(clients: refusing(409, "AGREEMENT_NEEDED")), language: "en",
       cache: AppCache(session: .preview(account: .planTestAccount)),
-      finishedLessons: FinishedCompanyLessons(defaults: ownDefaults()))
+      finishedLessons: FinishedCompanyLessons(defaults: ownDefaults()),
+      leftLessons: LeftCompanyLessons(defaults: ownDefaults()))
     let visit = FollowVisit()
 
     visit.press(.product("bikes"), in: store)

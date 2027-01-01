@@ -117,6 +117,10 @@ async function publish(
 type DraftAnswer = PublishAnswer & { lessonId?: string };
 
 async function publishNew(actor: BrandActor, saved: SavedDraft): Promise<DraftAnswer> {
+  if (findDraftProblems(saved.draft).length > 0) {
+    return { status: "invalid" };
+  }
+
   const { organizationId } = actor;
   const originalId = await findTranslated({ draftId: saved.id, organizationId });
   const answer = await publish(actor, { changes: [toNewLesson(saved.draft, originalId)], saved });
@@ -132,6 +136,10 @@ async function publishEdits(
 
   if (!lesson) {
     return { status: "notFound" };
+  }
+
+  if (findDraftProblems(saved.draft, { hasCover: !lesson.course.isSeries }).length > 0) {
+    return { status: "invalid" };
   }
 
   const draft = overLive(saved, lesson);
@@ -178,10 +186,6 @@ export async function publishLessonDraft({
 
   if (!isSameDraft(saved.draft, seen.draft)) {
     return { status: "changed" };
-  }
-
-  if (findDraftProblems(saved.draft).length > 0) {
-    return { status: "invalid" };
   }
 
   return saved.lessonId === null

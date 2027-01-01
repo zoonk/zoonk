@@ -30,7 +30,8 @@ const FREE_MODELS: ReadonlySet<StoredChange["model"]> = new Set<StoredChange["mo
  * sets up its academy, so is everything else it wants read.
  */
 function isFree(change: StoredChange, inSetup: boolean): boolean {
-  if (FREE_MODELS.has(change.model)) {
+  // Publishing a course puts its lessons on the page.
+  if (FREE_MODELS.has(change.model) && change.op !== "publish") {
     return true;
   }
 

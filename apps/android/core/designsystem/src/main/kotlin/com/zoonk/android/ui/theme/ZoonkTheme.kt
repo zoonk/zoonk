@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.ui.scaffold.ReadWindowPosture
 
 /**
@@ -80,6 +81,19 @@ fun TextStartsOnLayoutStart(content: @Composable () -> Unit) {
 
     MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = aligned, shapes = MaterialTheme.shapes) {
         CompositionLocalProvider(LocalZoonkTypography provides alignedRoles, content = content)
+    }
+}
+
+/** A big screen's room for code and tables, a step larger there than in a phone's column. */
+@Composable
+fun ProvideLargerFigures(content: @Composable () -> Unit) {
+    val typography = MaterialTheme.typography
+    val roles = MaterialTheme.zoonkType
+    val table = typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 21.sp)
+    val code = roles.code.copy(fontSize = 15.sp, lineHeight = 25.sp)
+
+    MaterialTheme(MaterialTheme.colorScheme, typography = typography.copy(bodyMedium = table), shapes = MaterialTheme.shapes) {
+        CompositionLocalProvider(LocalZoonkTypography provides roles.copy(code = code), content = content)
     }
 }
 

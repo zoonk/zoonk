@@ -46,6 +46,8 @@ export type LessonScreen = {
   progress: { current: number; total: number };
   segments: TaskSegment[];
   quickCheck: { current: number; total: number } | null;
+  /** Nothing comes after it: its button leads into the product, or the lesson can only start again. */
+  isLast: boolean;
   /** The question came back after a miss: this is its second try. */
   secondTry: boolean;
   step: PlayableLibraryStep | null;
@@ -164,7 +166,7 @@ function getPrimaryAction(
 }
 
 function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | null): boolean {
-  if (!step || state.run.status === "refused" || endsInProduct(step)) {
+  if (!step || state.run.status === "refused") {
     return false;
   }
 
@@ -267,18 +269,29 @@ function getProgress(segments: TaskSegment[]): LessonScreen["progress"] {
   return { current: done.length, total: segments.length };
 }
 
-function getScreenActions(
-  state: LessonPlayerState,
-  step: PlayableLibraryStep | null,
-): Pick<LessonScreen, "canGoBack" | "canGoForward" | "primary"> {
+function getScreenActions({
+  startsAgain,
+  state,
+  step,
+}: {
+  startsAgain: boolean;
+  state: LessonPlayerState;
+  step: PlayableLibraryStep | null;
+}): Pick<LessonScreen, "canGoBack" | "canGoForward" | "isLast" | "primary"> {
   if (state.phase === "map" && state.run.status !== "refused") {
-    return { canGoBack: canGoBack(state), canGoForward: true, primary: CONTINUE };
+    return { canGoBack: canGoBack(state), canGoForward: true, isLast: false, primary: CONTINUE };
   }
+
+  const primary = step && getPrimaryAction(state, step);
+  const turnsPage = primary?.action === "continue" && primary.label === "continue";
+  const isOver = startsAgain && turnsPage && state.position === state.queue.length - 1;
+  const isLast = isOver || endsInProduct(state, step);
 
   return {
     canGoBack: step ? canGoBack(state) : false,
-    canGoForward: canTurnForward(state, step),
-    primary: step && getPrimaryAction(state, step),
+    canGoForward: !isLast && canTurnForward(state, step),
+    isLast,
+    primary,
   };
 }
 
@@ -293,14 +306,22 @@ function canExplainFirst(state: LessonPlayerState, step: PlayableLibraryStep): b
   );
 }
 
-export function getLessonScreen(state: LessonPlayerState): LessonScreen {
+export function getLessonScreen(
+  state: LessonPlayerState,
+  /** The host has nothing after the lesson, which starts again from its last screen. */
+  { startsAgain = false }: { startsAgain?: boolean } = {},
+): LessonScreen {
   const step = isAtEnd(state) ? null : getCurrentStep(state);
   const isPlaying = state.phase === "playing" && state.run.status !== "refused";
-  const segments = getSegments(state);
+  const actions = getScreenActions({ startsAgain, state, step });
+
+  const segments = getSegments(state).map((segment) =>
+    startsAgain && actions.isLast && segment === "current" ? "done" : segment,
+  );
 
   return {
     canExplainFirst: isPlaying && step !== null && canExplainFirst(state, step),
-    ...getScreenActions(state, step),
+    ...actions,
     canKnowThis:
       isPlaying &&
       !state.quickCheck &&

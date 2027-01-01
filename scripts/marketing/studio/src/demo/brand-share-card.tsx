@@ -29,7 +29,10 @@ export function BrandShareCard() {
             message: "for brands",
           })}
         </span>
-        <Headline as="p" className="absolute bottom-14 left-16 w-[500px] text-[84px]!">
+        <Headline
+          as="p"
+          className="absolute bottom-14 left-16 w-[500px] text-[calc(84px*var(--fit))]!"
+        >
           {t.rich({
             description:
               "The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.",

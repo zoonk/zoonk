@@ -26,8 +26,8 @@ enum AppRoute: Hashable, Identifiable {
   case personSkill(PeopleStore.Item)
   case ownDomain
   case brands
-  case brand(slug: String, tab: BrandTab = .lessons, topic: String? = nil)
-  case product(slug: String, brandSlug: String, tab: ProductTab = .lessons)
+  case brand(slug: String, tab: BrandTab = .courses, topic: String? = nil)
+  case product(slug: String, brandSlug: String, tab: ProductTab = .courses)
   case companyCourse(slug: String, brandSlug: String)
   case job(slug: String, brandSlug: String)
   case catalog

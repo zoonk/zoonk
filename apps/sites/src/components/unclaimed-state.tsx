@@ -1,3 +1,4 @@
+import { getSiteLook } from "@/lib/site";
 import { getFoundCompany } from "@zoonk/core/brands/pages/get-found-company";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -55,8 +56,14 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
   const mark = <CompanyHomeLink />;
 
   switch (site.state) {
-    case "found":
-      return <IsThisYou color={site.color} found={await getFoundCompany(site.organizationId)} />;
+    case "found": {
+      const [found, look] = await Promise.all([
+        getFoundCompany(site.organizationId),
+        getSiteLook(site),
+      ]);
+
+      return <IsThisYou color={site.color} found={found} look={look} />;
+    }
     // Only a claimed page is ever a draft, and one that's ready is drawn as itself.
     case "draft":
     case "reading":

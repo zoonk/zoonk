@@ -31,7 +31,6 @@ import { courseIconTask } from "./course-icon/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
 import { describeBrandTask } from "./describe-brand/task";
-import { draftLessonFromPageTask } from "./draft-lesson-from-page/task";
 import { draftLessonFromRecordingTask } from "./draft-lesson-from-recording/task";
 import { drawFigureTask } from "./draw-figure/task";
 import { drawLessonTask } from "./draw-lesson/task";
@@ -148,6 +147,7 @@ import { sourceResearchPlanTask } from "./source-research-plan/task";
 import { speakingMockScenarioTask } from "./speaking-mock-scenario/task";
 import { speakingScoreTask } from "./speaking-score/task";
 import { statuteDrillsTask } from "./statute-drills/task";
+import { suggestCompanyLessonsTask } from "./suggest-company-lessons/task";
 import { suggestProfileToolsTask } from "./suggest-profile-tools/task";
 import { teachingChaptersTask } from "./teaching-chapters/task";
 import { topicSkillNamesTask } from "./topic-skill-names/task";
@@ -163,6 +163,7 @@ import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
 import { writeBrandCultureTask } from "./write-brand-culture/task";
+import { writeCompanyLessonTask } from "./write-company-lesson/task";
 import { writeDrawnLessonTask } from "./write-drawn-lesson/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
@@ -183,8 +184,9 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       brandSiteKindTask,
       checkBrandAddressTask,
       describeBrandTask,
-      draftLessonFromPageTask,
       draftLessonFromRecordingTask,
+      suggestCompanyLessonsTask,
+      writeCompanyLessonTask,
       groupBrandTicketsTask,
       findChangedLessonsTask,
       findOnBrandSiteTask,

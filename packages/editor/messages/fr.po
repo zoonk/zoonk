@@ -65,6 +65,11 @@ msgctxt "lNx5yt"
 msgid "Social links"
 msgstr "Liens vers les réseaux sociaux"
 
+#: src/changes/use-change-kind-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr "Tes couleurs et ta police"
+
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
 msgctxt "9O0Gdr"
@@ -842,7 +847,9 @@ msgctxt "oLpiKz"
 msgid "Add a card"
 msgstr "Ajouter une carte"
 
+#. Adds a group that cases can be sorted into, in a lesson.
 #: src/lesson/use-hint-words.ts
+#: src/page-lesson/sort-screen.tsx
 msgctxt "cako1Z"
 msgid "Add a group"
 msgstr "Ajouter un groupe"
@@ -883,23 +890,59 @@ msgctxt "Xmln5S"
 msgid "Bars"
 msgstr "Barres"
 
+#. Adds a screen of program code to a lesson.
+#. A block of program code in a lesson.
+#: src/page-lesson/add-menu.tsx
+#: src/page-lesson/code-block-field.tsx
+msgctxt "h2vipu"
+msgid "Code"
+msgstr "Code"
+
 #. Adds a screen that compares ways of doing something.
 #: src/page-lesson/add-menu.tsx
 msgctxt "VfE3xN"
 msgid "Ways compared"
 msgstr "Comparer des façons de faire"
 
-#. Adds a surprising question that opens a lesson.
+#. Adds a screen to a lesson where people put cases into groups.
 #: src/page-lesson/add-menu.tsx
-msgctxt "Q4D_iH"
-msgid "A question to open with"
-msgstr "Question d’accroche"
+msgctxt "ljgKi7"
+msgid "Cases to sort"
+msgstr "Cas à trier"
+
+#. Adds a table to a lesson, for something people look up or compare.
+#. A table in a lesson.
+#: src/page-lesson/add-menu.tsx
+#: src/page-lesson/code-screen.tsx
+#: src/page-lesson/table-field.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "Tableau"
+
+#. Adds a screen to a lesson with what someone types in a command line and what it prints.
+#: src/page-lesson/add-menu.tsx
+#: src/page-lesson/code-screen.tsx
+msgctxt "GAHVEi"
+msgid "Terminal"
+msgstr "Terminal"
+
+#. Adds a question to a lesson, which people guess before the next screen shows the answer.
+#: src/page-lesson/add-menu.tsx
+msgctxt "lrhtzg"
+msgid "A guess"
+msgstr "Une devinette"
 
 #. Adds a question whose answers are two pictures, one of them right.
 #: src/page-lesson/add-menu.tsx
 msgctxt "KllSbw"
 msgid "Which is right?"
 msgstr "Laquelle est correcte ?"
+
+#. Adds a screen to a lesson that says one step in words, with no picture.
+#: src/page-lesson/add-menu.tsx
+msgctxt "v1D6Hk"
+msgid "Only words"
+msgstr "Texte seul"
 
 #. Adds a screen to a lesson.
 #: src/page-lesson/add-menu.tsx
@@ -1000,15 +1043,118 @@ msgctxt "v7dGTf"
 msgid "Use this part"
 msgstr "Utiliser cette partie"
 
+#. The name of a file of program code.
+#. Adds a file of program code to a screen.
+#: src/page-lesson/code-block-field.tsx
+#: src/page-lesson/code-screen.tsx
+msgctxt "gyrIEl"
+msgid "File"
+msgstr "Fichier"
+
+#. In an empty block of program code. They copy it from their own project.
+#: src/page-lesson/code-block-field.tsx
+msgctxt "mKzGRu"
+msgid "Paste your code"
+msgstr "Colle ton code"
+
+#. What someone types in a command line, in a lesson.
+#: src/page-lesson/code-block-field.tsx
+msgctxt "rxjOVY"
+msgid "What they type"
+msgstr "Ce qui est saisi"
+
+#. What a command line shows after a command, in a lesson.
+#: src/page-lesson/code-block-field.tsx
+msgctxt "r_rOX9"
+msgid "What it prints"
+msgstr "Ce qui s’affiche"
+
+#. In the empty place for what a command line shows after a command.
+#: src/page-lesson/code-block-field.tsx
+msgctxt "0GJkco"
+msgid "Paste what it prints"
+msgstr "Colle le résultat affiché"
+
+#: src/page-lesson/code-block-field.tsx
+#: src/page-lesson/code-screen.tsx
+#: src/page-lesson/compare-screen.tsx
+#: src/page-lesson/sort-screen.tsx
+#: src/page-lesson/table-field.tsx
+msgctxt "fYKkB5"
+msgid "Take this one out"
+msgstr "Retirer celle-ci"
+
+#. Over what people may see when a step goes wrong, such as an error. Beside it is what to do then.
+#: src/page-lesson/code-screen.tsx
+msgctxt "CUmVD8"
+msgid "You see"
+msgstr "Ce que tu vois"
+
+#. Over what to do when a command line shows something that went wrong.
+#: src/page-lesson/code-screen.tsx
+msgctxt "e2PGVo"
+msgid "Do this"
+msgstr "À faire"
+
+#. Example of what a command line shows when an invoicing product refuses a key.
+#: src/page-lesson/code-screen.tsx
+msgctxt "9Oh2P0"
+msgid "Wrong key"
+msgstr "Clé incorrecte"
+
+#. Example of what to do when an invoicing product says the key is wrong.
+#: src/page-lesson/code-screen.tsx
+msgctxt "C_cD2v"
+msgid "Copy it again, whole"
+msgstr "Recopie-la en entier"
+
+#. Adds a row under a command: what it may say when something goes wrong, and what to do then.
+#: src/page-lesson/code-screen.tsx
+msgctxt "RG51tj"
+msgid "If it goes wrong"
+msgstr "En cas de problème"
+
+#. Example of the line over what a program prints, first in a lesson on sending invoices with code.
+#: src/page-lesson/code-screen.tsx
+msgctxt "9lne7z"
+msgid "In five minutes your own code sends this."
+msgstr "Dans cinq minutes, ton code enverra ceci."
+
+#. Example of the line over a piece of code that sends an invoice.
+#: src/page-lesson/code-screen.tsx
+msgctxt "g9Cynx"
+msgid "Say who pays. The rest is filled in for you."
+msgstr "Indique qui paie. Le reste se remplit tout seul."
+
+#. Asks what the first picture of a how-to lesson shows: the finished thing people will have.
+#: src/page-lesson/code-screen.tsx
+#: src/page-lesson/use-screen-words.ts
+msgctxt "6S7tqc"
+msgid "What will they have at the end?"
+msgstr "Qu’auront-ils à la fin ?"
+
+#. Asks for the one line over a piece of program code in a lesson.
+#: src/page-lesson/code-screen.tsx
+msgctxt "KMbBZ-"
+msgid "What should they notice?"
+msgstr "Que faut-il remarquer ?"
+
+#. Example of why a piece of code that sends an invoice is the way it is.
+#: src/page-lesson/code-screen.tsx
+msgctxt "nXG92Y"
+msgid "Sent twice, it’s still one invoice."
+msgstr "Même envoyée deux fois, la facture reste unique."
+
+#. Asks for one line under a piece of program code. It can stay empty.
+#: src/page-lesson/code-screen.tsx
+msgctxt "_fgL4z"
+msgid "Why is it so?"
+msgstr "Pourquoi ?"
+
 #: src/page-lesson/compare-screen.tsx
 msgctxt "nLUOxl"
 msgid "A way to do it"
 msgstr "Une façon de faire"
-
-#: src/page-lesson/compare-screen.tsx
-msgctxt "fYKkB5"
-msgid "Take this one out"
-msgstr "Retirer celle-ci"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "jO3OWd"
@@ -1080,6 +1226,7 @@ msgstr "Première image de la leçon"
 #. Over the words of the button a lesson ends with.
 #: src/page-lesson/end-picture.tsx
 #: src/page-lesson/end-screen.tsx
+#: src/page-lesson/link-drawer.tsx
 msgctxt "lessonButton"
 msgid "Button"
 msgstr "Bouton"
@@ -1122,6 +1269,12 @@ msgctxt "J1nOLj"
 msgid "In the order you’d tell it"
 msgstr "Dans l’ordre où tu le raconterais"
 
+#. Starts a lesson about a product that is code with what it prints, instead of a picture.
+#: src/page-lesson/first-pictures.tsx
+msgctxt "Jub151"
+msgid "Start with what it prints"
+msgstr "Commencer par ce qui s’affiche"
+
 #. Over what people read once they answered a question in a lesson.
 #: src/page-lesson/guess-parts.tsx
 msgctxt "BLxzoj"
@@ -1144,6 +1297,12 @@ msgctxt "4TJgHL"
 msgid "{name} ({count} got here)"
 msgstr "{name} ({count} personnes sont arrivées jusque-là)"
 
+#. A screen of a lesson, by its {name}, that has no picture yet.
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "aj0Phm"
+msgid "{name}, needs a picture"
+msgstr "{name} : image manquante"
+
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "SzGUe4"
 msgid "{name}, not finished"
@@ -1164,6 +1323,19 @@ msgctxt "sI6Dzc"
 msgid "Where it leads"
 msgstr "Où ça mène"
 
+#. A button on a lesson's screen that opens a page elsewhere.
+#: src/page-lesson/link-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+msgctxt "JBWS0c"
+msgid "Link"
+msgstr "Lien"
+
+#. Example of a button in a lesson that opens the keys of an account.
+#: src/page-lesson/link-drawer.tsx
+msgctxt "wIe6-7"
+msgid "Open your keys"
+msgstr "Accède à tes clés"
+
 #. Opens a lesson its writer is making, as a visitor plays it.
 #. Opens a lesson its writer is editing, to take it as a learner does.
 #: src/page-lesson/maker-bar.tsx
@@ -1176,6 +1348,13 @@ msgstr "Essayer"
 msgctxt "q4TuIv"
 msgid "Not saved yet. We’ll keep trying, and this device has it meanwhile."
 msgstr "Pas encore enregistré. On continue d’essayer, et l’appareil l’a en attendant."
+
+#. [button] Keeps the part of the picture someone picked.
+#: src/page-lesson/maker-bar.tsx
+#: src/page-lesson/picture-screen.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "Terminé"
 
 #. [navigation-action] Goes to a list's next page.
 #: src/page-lesson/maker-bar.tsx
@@ -1225,12 +1404,6 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Réessayer"
 
-#. [button] Keeps the part of the picture someone picked.
-#: src/page-lesson/picture-screen.tsx
-msgctxt "JXdbo8"
-msgid "Done"
-msgstr "Terminé"
-
 #. Shows only a part of a picture.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "RNRpjD"
@@ -1241,6 +1414,25 @@ msgstr "Recadrer"
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
 msgstr "Ajouter une photo, une capture d’écran ou un extrait vidéo"
+
+#. Under the place for a screenshot in a lesson. Keeps the step with its words alone.
+#: src/page-lesson/picture-screen.tsx
+msgctxt "7dNJs2"
+msgid "No picture? Say it in words"
+msgstr "Pas d’image ? Dis-le avec des mots"
+
+#: src/page-lesson/screen-drawer.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "Enregistrer"
+
+#. Takes a screen out of a lesson.
+#: src/page-lesson/screen-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/sort-screen.tsx
+msgctxt "xw6vdR"
+msgid "Take it out"
+msgstr "Retirer"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -1265,6 +1457,18 @@ msgstr "Deux façons de se faire payer"
 msgctxt "n0NnTt"
 msgid "What are you comparing?"
 msgstr "Que compares-tu ?"
+
+#. Example of a question whose answer is putting late invoices into groups.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "w5528j"
+msgid "What does each late invoice need?"
+msgstr "Que faut-il faire pour chaque facture en retard ?"
+
+#. Asks for a question people answer by putting cases into groups.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "fPZ8qb"
+msgid "What do they decide?"
+msgstr "Que décident-ils ?"
 
 #. Example of a surprising question that opens a lesson on why an invoicing product is worth it.
 #: src/page-lesson/screen-editor.tsx
@@ -1291,24 +1495,26 @@ msgid "What do people get wrong?"
 msgstr "Qu’est-ce que les gens comprennent mal ?"
 
 #: src/page-lesson/screen-menu.tsx
+msgctxt "nnvuYo"
+msgid "More for this screen"
+msgstr "Autres options pour cet écran"
+
+#: src/page-lesson/screen-menu.tsx
 msgctxt "_v3JMp"
 msgid "For people who can’t see it"
 msgstr "Pour les personnes qui ne peuvent pas la voir"
 
+#. A video that plays over the picture of a lesson's screen.
 #: src/page-lesson/screen-menu.tsx
-msgctxt "71YBl-"
-msgid "What the picture shows"
-msgstr "Ce que montre l’image"
+#: src/page-lesson/video-drawer.tsx
+msgctxt "kBJUtE"
+msgid "Video"
+msgstr "Vidéo"
 
 #: src/page-lesson/screen-menu.tsx
-msgctxt "jvo0vs"
-msgid "Save"
-msgstr "Enregistrer"
-
-#: src/page-lesson/screen-menu.tsx
-msgctxt "nnvuYo"
-msgid "More for this screen"
-msgstr "Autres options pour cet écran"
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "Renommer"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "BnlJxu"
@@ -1320,11 +1526,124 @@ msgctxt "-NNBIC"
 msgid "Move later"
 msgstr "Déplacer après"
 
-#. Takes a screen out of a lesson.
 #: src/page-lesson/screen-menu.tsx
-msgctxt "xw6vdR"
-msgid "Take it out"
-msgstr "Retirer"
+msgctxt "71YBl-"
+msgid "What the picture shows"
+msgstr "Ce que montre l’image"
+
+#. Over the short name of one screen of a lesson, such as “Make the key”.
+#: src/page-lesson/screen-menu.tsx
+msgctxt "kfZOMo"
+msgid "Name in the list of steps"
+msgstr "Nom dans la liste des étapes"
+
+#. One of the cases people sort into groups, in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "YtpCv3"
+msgid "A case"
+msgstr "Un cas"
+
+#. Example of a case to sort, in a lesson on which invoices to follow up on.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "Frfm8C"
+msgid "Two days late, first time"
+msgstr "En retard de deux jours, première fois"
+
+#. Asks why a case belongs in its group, in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "Y2vFzg"
+msgid "Why it goes here"
+msgstr "Pourquoi le classer ici"
+
+#. Opens what can be done with one case in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "47jFnI"
+msgid "More for this case"
+msgstr "Plus d’options pour ce cas"
+
+#. Moves a case to another of the groups it can be sorted into.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "JAWV6c"
+msgid "Move to {group}"
+msgstr "Déplacer vers {group}"
+
+#. Example of a group, in a lesson on which late invoices to follow up on.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "Mmft-L"
+msgid "Wait"
+msgstr "Attendre"
+
+#. Example of a second group, in a lesson on which late invoices to follow up on.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "sclSP2"
+msgid "Remind them"
+msgstr "Leur rappeler"
+
+#. Example of a third group, in a lesson on which late invoices to follow up on.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "0qil6C"
+msgid "Call them"
+msgstr "Appelle-les"
+
+#. A group in a lesson that has no name yet, by its place.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "O4GfIX"
+msgid "group {place}"
+msgstr "groupe {place}"
+
+#. The name of a group that cases are sorted into, in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "hYSl0D"
+msgid "Where they go"
+msgstr "Destination"
+
+#. Adds a case that people sort into this group, in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "ecsNpf"
+msgid "Add a case"
+msgstr "Ajouter un cas"
+
+#. Example of what people read once they sorted late invoices by what to do about them.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "h08Uwk"
+msgid "The first late one is a slip. The third is a habit."
+msgstr "Le premier retard est un oubli. Le troisième devient une habitude."
+
+#. A column of a table in a lesson, by its {number}, while it has no name.
+#: src/page-lesson/table-field.tsx
+msgctxt "WptHSS"
+msgid "Column {number}"
+msgstr "Colonne {number}"
+
+#. Example of a column's name in a table of a product's plans.
+#: src/page-lesson/table-field.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
+#. Example of a column's name in a table of a product's plans.
+#: src/page-lesson/table-field.tsx
+msgctxt "HeWPtN"
+msgid "Invoices a month"
+msgstr "Factures par mois"
+
+#. A cell of a table in a lesson: its {column} and its {row}.
+#: src/page-lesson/table-field.tsx
+msgctxt "ldSyiN"
+msgid "{column}, row {row}"
+msgstr "{column}, ligne {row}"
+
+#. Adds a row to a table.
+#: src/page-lesson/table-field.tsx
+msgctxt "0VkWFp"
+msgid "Row"
+msgstr "Ligne"
+
+#. Adds a column to a table.
+#: src/page-lesson/table-field.tsx
+msgctxt "4I730h"
+msgid "Column"
+msgstr "Colonne"
 
 #. The name of a lesson.
 #: src/page-lesson/title-field.tsx
@@ -2047,6 +2366,12 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Retiré"
 
+#. Puts a picture where a step of a lesson has only words.
+#: src/page-lesson/use-picture.tsx
+msgctxt "WXbhHB"
+msgid "Use a picture"
+msgstr "Utiliser une image"
+
 #. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZwuEL8"
@@ -2063,12 +2388,6 @@ msgstr "Écran {place}"
 msgctxt "-SoX2M"
 msgid "In two minutes you’ll have this: an invoice your client can pay."
 msgstr "En deux minutes, tu auras ça : une facture que ton client pourra payer."
-
-#. Asks what the first picture of a how-to lesson shows: the finished thing people will have.
-#: src/page-lesson/use-screen-words.ts
-msgctxt "6S7tqc"
-msgid "What will they have at the end?"
-msgstr "Qu’auront-ils à la fin ?"
 
 #. Example of the last line of a lesson on sending an invoice, under a picture of it sent.
 #: src/page-lesson/use-screen-words.ts
@@ -2130,14 +2449,34 @@ msgid "What does it do for them?"
 msgstr "Qu’est-ce que ça leur apporte ?"
 
 #: src/page-lesson/use-screen-words.ts
-msgctxt "aFTc24"
-msgid "Add one more picture. A lesson has at least two."
-msgstr "Ajoute une autre image. Il en faut au moins deux par leçon."
+msgctxt "-MAkvh"
+msgid "Add one more screen. A lesson has at least two."
+msgstr "Ajoute un écran de plus. Une leçon en compte au moins deux."
 
 #: src/page-lesson/use-screen-words.ts
-msgctxt "NXjczd"
-msgid "End on a picture. Move this one earlier."
-msgstr "Termine par une image. Place celle-ci plus tôt."
+msgctxt "bQLpmB"
+msgid "Put the screen with the answer right after this one."
+msgstr "Place l’écran avec la réponse juste après celui-ci."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "a-wlP2"
+msgid "Use {min} to {max} cases."
+msgstr "Utilise de {min} à {max} cas."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "iJ7Z77"
+msgid "Start with only what it prints. The command comes later."
+msgstr "Commence uniquement par ce qui s’affiche. La commande vient ensuite."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "97t5U6"
+msgid "Put a case here."
+msgstr "Ajoute un cas ici."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "x88zN4"
+msgid "End on a picture or code. Move this one earlier."
+msgstr "Termine par une image ou du code. Déplace cet écran plus tôt."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "cTNYYV"
@@ -2160,14 +2499,9 @@ msgid "Use the same unit in every bar."
 msgstr "Utilise la même unité dans chaque barre."
 
 #: src/page-lesson/use-screen-words.ts
-msgctxt "AYOR_x"
-msgid "A question to open with goes first. Move it to the start."
-msgstr "Une question d’introduction doit être en premier. Déplace-la au début."
-
-#: src/page-lesson/use-screen-words.ts
-msgctxt "NwFVZk"
-msgid "Open on a picture. Move this one later."
-msgstr "Commence par une image. Place celle-ci plus tard."
+msgctxt "LHiLBU"
+msgid "Start with the result: a picture, or what it prints. Move this one later."
+msgstr "Commence par le résultat : une image ou ce qui s’affiche. Déplace cet écran plus tard."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "mcI1gY"
@@ -2185,19 +2519,54 @@ msgid "Too long to read at a glance. Cut it down."
 msgstr "Trop long à lire d’un coup d’œil. Raccourcis."
 
 #: src/page-lesson/use-screen-words.ts
+msgctxt "iPD-iD"
+msgid "Take one out. A lesson has {count} guesses at most, or one sort."
+msgstr "Retire-en un. Une leçon comporte au maximum {count} questions, ou un tri."
+
+#: src/page-lesson/use-screen-words.ts
 msgctxt "EJt_Q7"
 msgid "Take some out: a lesson has {count} screens at most."
 msgstr "Retire-en quelques-uns : une leçon peut compter au maximum {count} écrans."
 
 #: src/page-lesson/use-screen-words.ts
-msgctxt "F0KIBM"
-msgid "Show your product more: at most three screens can go without a picture."
-msgstr "Montre davantage ton produit : au maximum trois écrans peuvent ne pas avoir d’image."
+msgctxt "R1sWgJ"
+msgid "The lesson’s own button is here already. Take this link out."
+msgstr "Le bouton de la leçon est déjà là. Retire ce lien."
 
-#: src/page-lesson/use-screen-words.ts
-msgctxt "iH3ueA"
-msgid "This kind of lesson doesn’t have one of these. Take it out."
-msgstr "Ce type de leçon n’en comporte pas. Retire-le."
+#. Over the field for a video's address.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "e6Ph5-"
+msgid "Address"
+msgstr "Adresse"
+
+#: src/page-lesson/video-drawer.tsx
+msgctxt "ev0bTC"
+msgid "Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux."
+msgstr "Colle le lien d’une vidéo sur YouTube, Vimeo, Wistia, Loom ou Mux."
+
+#. The moment of a video where the part a lesson plays starts.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "9tuudg"
+msgid "Starts at"
+msgstr "Commence à"
+
+#. The moment of a video where the part a lesson plays ends.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "5Vrzee"
+msgid "Ends at"
+msgstr "Se termine à"
+
+#. In the field for where a video stops: all the way to its end.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "Ft48Nc"
+msgid "The end"
+msgstr "La fin"
+
+#. On a lesson's screen that plays a video from its start to its end.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "sdH93S"
+msgid "The whole video"
+msgstr "Toute la vidéo"
 
 #. Marks one of two pictures as the right one.
 #: src/page-lesson/which-screen.tsx

@@ -1,10 +1,11 @@
 # Run your page from your own AI
 
-The AI you already use can show people how your product works. It does a task in your product, takes a picture at each step and makes a lesson of it. Nothing goes on your page until you approve it.
+The AI you already use can show people how your product works. It does a task in your product, takes a picture at each step and makes a lesson of it, or a whole course of lessons. Nothing goes on your page until you approve it.
 
 These are examples of what you can say to it:
 
 > - Make a lesson on sending an invoice. Use the demo account.
+> - Turn our getting started guide into a course.
 > - The export button moved. Fix the lesson about exporting.
 > - What did customers ask for this week?
 
@@ -28,7 +29,9 @@ https://api.zoonk.com/mcp
 ## Once it's connected
 
 - [What you can ask](/docs/asking)
-- [Make a lesson with your AI](/docs/writing-lessons)
+- [Make lessons and courses](/docs/writing-lessons)
+- [Your colors and typeface](/docs/look)
+- [Put a lesson on your website](/docs/your-website)
 - [How approval works](/docs/approving)
 - [Everything a tool can do](/docs/tools)
 - [API](/docs/api)

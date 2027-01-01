@@ -6,6 +6,7 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { type TeamPage, openTeamPage } from "../_utils/team-page";
 import { type LessonCover } from "../lessons/company-course";
 import { listCompanyCourses } from "../lessons/company-courses";
+import { isCourse, listCourseLessons } from "../lessons/course-lessons";
 import { getIconLine } from "../lessons/cover-icon";
 import { OWN_PICTURE } from "../lessons/cover-icons";
 import {
@@ -20,15 +21,27 @@ import { isSameDraft } from "./merge-draft";
 
 export type PageLessonRow = {
   /** What visitors did over the last `NUMBERS_DAYS`. Null for one that isn't on the page yet. */
-  counts: Pick<LessonNumbers, "finished" | "opened" | "wentOn"> | null;
+  counts: Pick<LessonNumbers, "embedded" | "finished" | "opened" | "wentOn"> | null;
   cover: LessonCover;
   id: string;
   isEdited: boolean;
   language: string;
-  /** What the lessons it's one of go by on the page. Null for one on its own. */
-  series: string | null;
   title: string;
 };
+
+/** A course of the page. Its lessons are on its own screen. */
+export type PageCourseRow = {
+  cover: LessonCover;
+  id: string;
+  /** Its team published it. */
+  isLive: boolean;
+  language: string;
+  /** How many it has, the ones nobody wrote yet included. */
+  lessons: number;
+  title: string;
+};
+
+const NO_VISITS = { finished: 0, opened: 0, wentOn: 0 };
 
 function findOwnPicture({ cover, screens }: LessonDraft) {
   const first = screens.find((screen) => screen.type === "picture" && screen.pictureId);
@@ -89,6 +102,39 @@ async function readDrafts(organizationId: string) {
   });
 }
 
+/** The courses someone is still making, the newest first. */
+async function listWaitingCourses(organizationId: string): Promise<PageCourseRow[]> {
+  const rows = await db.query.academyCourses.findMany({
+    orderBy: { courseId: "desc" },
+    where: {
+      course: { archivedAt: { isNull: true }, organizationId },
+      kind: { isNotNull: true },
+      originalId: { isNull: true },
+      position: { isNull: true },
+    },
+    with: {
+      course: {
+        columns: { title: true },
+        with: {
+          courseChapters: {
+            columns: {},
+            with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
+          },
+        },
+      },
+    },
+  });
+
+  return rows.map(({ course, courseId, icon, language }) => ({
+    cover: { icon: getIconLine(icon), picture: null },
+    id: courseId,
+    isLive: false,
+    language,
+    lessons: course.courseChapters.flatMap(({ chapter }) => chapter.lessons).length,
+    title: course.title,
+  }));
+}
+
 export async function listPageLessons({
   language: asked,
   organizationId: company,
@@ -96,7 +142,10 @@ export async function listPageLessons({
   | BrandRefusal
   | {
       canAdd: boolean;
+      /** The page's, in its order, then the ones that aren't on it yet. */
+      courses: PageCourseRow[];
       drafts: PageLessonRow[];
+      /** The lessons by themselves. */
       lessons: PageLessonRow[];
       page: TeamPage;
       status: "ready";
@@ -114,8 +163,9 @@ export async function listPageLessons({
 
   const now = await getRequestInstant();
 
-  const [courses, numbers, saved, canAdd] = await Promise.all([
+  const [courses, waiting, numbers, saved, canAdd] = await Promise.all([
     listCompanyCourses({ language: page.language, organizationId }),
+    listWaitingCourses(organizationId),
     countLessonNumbers({ days: NUMBERS_DAYS, now, organizationId }),
     readDrafts(organizationId),
     hasDraftRoom({ adds: 1, organizationId }),
@@ -132,23 +182,34 @@ export async function listPageLessons({
 
   return {
     canAdd,
+    courses: [
+      ...courses
+        .filter((course) => isCourse(course))
+        .map((course) => ({
+          cover: toTeamCover(course.cover),
+          id: course.id,
+          isLive: true,
+          language: course.language,
+          lessons: listCourseLessons(course).length,
+          title: course.title,
+        })),
+      ...waiting,
+    ],
     drafts: drafts.map(({ draft, id }) => ({
       counts: null,
       cover: coverOf(draft),
       id,
       isEdited: false,
       language: draft.language,
-      series: null,
       title: draft.title,
     })),
-    lessons: courses.flatMap(({ cover, language, lessons, title: series }) =>
-      lessons.map(({ id, title }) => ({
-        counts: counts.get(id) ?? { finished: 0, opened: 0, wentOn: 0 },
-        cover: toTeamCover(cover),
+    lessons: courses.flatMap((course) =>
+      (isCourse(course) ? [] : listCourseLessons(course)).map(({ id, title }) => ({
+        counts: counts.get(id) ?? { ...NO_VISITS, embedded: NO_VISITS },
+        cover: toTeamCover(course.cover),
         id,
         isEdited: edited.has(id),
-        language,
-        series: lessons.length > 1 ? series : null,
+        language: course.language,
         title,
       })),
     ),

@@ -64,17 +64,22 @@ private val StepImage.ratio: Float
         return if (wide > 0 && tall > 0) wide.toFloat() / tall else PictureShape.Landscape.ratio
     }
 
+/** The part of it a screen shows, as its width over its height. */
+fun StepImage.shownRatio(content: ExplanationStepContent?): Float = (content?.pictureFrame ?: PictureArea.Whole).ratioIn(ratio)
+
+/** Its ring is the real button, which goes on with the lesson. With no [onPress] it only says where to look. */
 @Composable
 fun ProductPicture(
     image: StepImage,
     content: ExplanationStepContent?,
-    onPress: () -> Unit,
+    onPress: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    video: PictureVideo? = null,
 ) {
     val frame = content?.pictureFrame ?: PictureArea.Whole
     var failed by remember(image.url) { mutableStateOf(false) }
 
-    ProductPictureBox(frame.ratioIn(image.ratio), modifier) {
+    ProductPictureBox(image.shownRatio(content), modifier) {
         FramedPicture(image.url, image.alt.takeUnless { failed }, frame, Modifier.fillMaxSize()) { failed = true }
         if (failed) {
             Text(
@@ -86,9 +91,17 @@ fun ProductPicture(
             )
         }
         image.clip?.let { ProductClip(it, frame, Modifier.fillMaxSize()) }
-        content?.pictureRing?.let { ring -> Ring(ring.within(frame), ringName(content.text), onPress) }
+        val ring = content?.pictureRing?.within(frame)
+        ring?.let { Ring(it, ringName(content.text), onPress) }
+        video?.let { WatchVideo(it, isAtLeft = ring?.isInCorner == true) }
     }
 }
+
+/** Under the play button in a picture's bottom right corner, with the ring around it (main's `pickCorner`). */
+private val PictureArea.isInCorner get() = x + width > 1 - CORNER_WIDTH && y + height > 1 - CORNER_HEIGHT
+
+private const val CORNER_WIDTH = 0.24f
+private const val CORNER_HEIGHT = 0.34f
 
 /** What the screen's words call the ringed control: they set its name in bold. */
 internal fun ringName(text: String): String? = BOLD.find(text)?.groupValues?.get(1)
@@ -99,7 +112,7 @@ private val BOLD = Regex("\\*\\*([^*]+)\\*\\*")
 private fun Ring(
     place: PictureArea,
     name: String?,
-    onPress: () -> Unit,
+    onPress: (() -> Unit)?,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val label = name ?: stringResource(R.string.player_press_here)
     val haptics = LocalHapticFeedback.current
@@ -117,7 +130,8 @@ private fun Ring(
             ).size(touchWidth, touchHeight),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(width, height).ring())
+        Box(Modifier.size(width, height).ring(isStill = onPress == null))
+        if (onPress == null) return@Box
         Box(
             Modifier
                 .fillMaxSize()
@@ -135,14 +149,14 @@ private fun Ring(
  * workbench. A line so thin that what's around stays readable goes out from it three times, then leaves it alone.
  */
 @Composable
-private fun Modifier.ring(): Modifier {
+private fun Modifier.ring(isStill: Boolean): Modifier {
     val accent = MaterialTheme.zoonk.vizAccent
     val edge = MaterialTheme.colorScheme.background
-    val isStill = animationsOff()
+    val rests = isStill || animationsOff()
     val grown = remember { Animatable(0f) }
 
-    LaunchedEffect(isStill) {
-        if (isStill) return@LaunchedEffect
+    LaunchedEffect(rests) {
+        if (rests) return@LaunchedEffect
         delay(ZoonkMotion.BEAT_MILLIS.toLong())
         repeat(PULSES) {
             grown.snapTo(0f)

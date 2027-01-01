@@ -1,7 +1,6 @@
 "use client";
 
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
-import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { GrammarTipSteps } from "@zoonk/learn/language/grammar-tip/grammar-tip-steps";
 import { LESSON_BODY_CLASS } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
@@ -14,8 +13,6 @@ import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pictures";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
-import { WaysCompared } from "../_components/ways-compared";
-import { ProductBarAction } from "../controls/product-bar-action";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
 import { useLessonPlayerConfig } from "../lesson-player-context";
 import { AppliedFigures } from "./applied-figures-context";
@@ -24,7 +21,12 @@ import { FigureBody } from "./figure-body";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
 export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explanation">>) {
+  const { companyScreens } = useLessonPlayerConfig();
   const { drawn } = step.content;
+
+  if (companyScreens) {
+    return <companyScreens.Explanation step={step} />;
+  }
 
   return drawn ? (
     <DrawnExplanationView drawn={drawn} step={step} />
@@ -33,48 +35,13 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
   );
 }
 
-function ExplanationWords({ step: { content, marks } }: { step: StepOf<"explanation"> }) {
-  const { isPageLesson } = useLessonPlayerConfig();
-  const highlighter = useTermHighlighter();
-  const { compare, text, tip, title, visual } = content;
-
-  if (tip) {
-    return (
-      <>
-        {title && <LessonStepHeading>{title}</LessonStepHeading>}
-        <GrammarTipSteps tip={tip} />
-      </>
-    );
-  }
-
-  // Over bars or ways compared, a company's one line is what they say.
-  if (isPageLesson && !title && (visual ?? compare)) {
-    return <QuestionTitle text={text} />;
-  }
-
-  return (
-    <>
-      {title && <LessonStepHeading>{title}</LessonStepHeading>}
-      <MarkedText
-        className={cn(
-          LESSON_BODY_CLASS,
-          // A phone's screenshot is narrower than a computer's column, so its line stands under it.
-          isPageLesson ? "sm:text-center" : highlighter,
-        )}
-        marks={marks}
-        text={text}
-      />
-    </>
-  );
-}
-
 function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const { content, marks } = step;
   const cornerIcon = hasExampleFrame({ marks, text: content.text }) ? null : marks?.icon;
   const hasPicture = useHasStepPicture(step);
-  const { isPageLesson } = useLessonPlayerConfig();
   const ideaId = useId();
   const spoken = useSpokenText();
+  const highlighter = useTermHighlighter();
   const idea = content.title ? `${content.title}\n\n${content.text}` : content.text;
   const applied = use(AppliedFigures).find((item) => item.stepId === step.id);
   const explored = !applied && content.explore ? content.explore : null;
@@ -86,7 +53,16 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
         support={
           <div className="flow-root w-full" data-slot="lesson-text">
             {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
-            <ExplanationWords step={step} />
+            {content.title && <LessonStepHeading>{content.title}</LessonStepHeading>}
+            {content.tip ? (
+              <GrammarTipSteps tip={content.tip} />
+            ) : (
+              <MarkedText
+                className={cn(LESSON_BODY_CLASS, highlighter)}
+                marks={marks}
+                text={content.text}
+              />
+            )}
           </div>
         }
       >
@@ -107,7 +83,7 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
               priority
               step={step}
             />
-            <LessonVisual isPlain={isPageLesson} visual={content.visual} />
+            <LessonVisual visual={content.visual} />
           </>
         )}
         {explored && (
@@ -118,8 +94,6 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
             <ActivityExplore content={explored} labelId={ideaId} score={step.score} />
           </>
         )}
-        {content.compare && <WaysCompared compare={content.compare} />}
-        <ProductBarAction content={content} />
         {content.exampleLineSlot && (
           <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
         )}

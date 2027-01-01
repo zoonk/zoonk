@@ -1,16 +1,42 @@
 import "server-only";
-import { type TransactionClient, db } from "@zoonk/db";
+import { type GenerationStatus, type TransactionClient, db } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
+import { toLessonAddresses } from "../../lessons/_utils/lesson-addresses";
 import { OWN_PICTURE, coverChoiceSchema } from "../../lessons/cover-icons";
 import { toDraft } from "../from-steps";
 
-/** A lesson of one of the company's page courses, whatever language, hidden or not. */
+type TaughtCourse = {
+  academyCourse: { position: number | null } | null;
+  courseChapters: readonly {
+    chapter: {
+      lessons: readonly { lesson: { contentStatus: GenerationStatus; id: string; slug: string } }[];
+    };
+  }[];
+};
+
+const listLessons = ({ courseChapters }: TaughtCourse) =>
+  courseChapters.flatMap(({ chapter }) => chapter.lessons.map(({ lesson }) => lesson));
+
+/** One being made is a course from its first lesson, though a page calls it that from its second. */
+const isSeries = (course: TaughtCourse) =>
+  listLessons(course).length > 1 || course.academyCourse?.position === null;
+
+function findSlug(course: TaughtCourse, lessonId: string): string | null {
+  const open = listLessons(course).filter((lesson) => lesson.contentStatus === "completed");
+  return toLessonAddresses(open).get(lessonId) ?? null;
+}
+
+/**
+ * A lesson of one of the company's page courses, whatever language, hidden, live or neither. One that
+ * several courses have is read in the one it was made in.
+ */
 export async function findPageLesson(
   { lessonId, organizationId }: { lessonId: string; organizationId: string },
   client: TransactionClient = db,
 ) {
-  const course = await client.query.courses.findFirst({
+  const courses = await client.query.courses.findMany({
     columns: { id: true, slug: true, title: true },
+    orderBy: { id: "asc" },
     where: {
       academyCourse: true,
       archivedAt: { isNull: true },
@@ -24,8 +50,14 @@ export async function findPageLesson(
         orderBy: { position: "asc" },
         with: {
           chapter: {
-            columns: {},
-            with: { lessons: { columns: { lessonId: true }, orderBy: { position: "asc" } } },
+            columns: { id: true },
+            with: {
+              lessons: {
+                columns: { lessonId: true },
+                orderBy: { position: "asc" },
+                with: { lesson: { columns: { contentStatus: true, id: true, slug: true } } },
+              },
+            },
           },
         },
       },
@@ -33,9 +65,9 @@ export async function findPageLesson(
   });
 
   const lesson =
-    course &&
+    courses.length > 0 &&
     (await client.query.lessons.findFirst({
-      columns: { id: true, language: true, title: true },
+      columns: { homeChapterId: true, id: true, language: true, title: true },
       where: { id: lessonId },
       with: {
         skills: { columns: { skillId: true } },
@@ -47,25 +79,31 @@ export async function findPageLesson(
       },
     }));
 
+  const homeId = lesson ? lesson.homeChapterId : null;
+
+  const course =
+    courses.find(({ courseChapters }) =>
+      courseChapters.some(({ chapter }) => chapter.id === homeId),
+    ) ?? courses[0];
+
   const place = course?.academyCourse?.original ?? course?.academyCourse;
 
-  if (!lesson || !place?.kind) {
+  if (!lesson || !course || !place?.kind) {
     return null;
   }
-
-  const ids = course.courseChapters.flatMap(({ chapter }) =>
-    chapter.lessons.map((row) => row.lessonId),
-  );
 
   return {
     course: {
       id: course.id,
       isHidden: place.hiddenAt !== null,
-      isSeries: ids.length > 1,
+      isLive: course.academyCourse?.position !== null && place.position !== null,
+      isSeries: isSeries(course),
       placeId: place.courseId,
       slug: course.slug,
       title: course.title,
     },
+    /** The courses that show it, which a change here reaches too. */
+    courses: courses.filter((row) => isSeries(row)).map(({ id, title }) => ({ id, title })),
     draft: toDraft({
       cover: coverChoiceSchema.safeParse(place.icon ?? OWN_PICTURE).data ?? null,
       kind: place.kind,
@@ -75,8 +113,9 @@ export async function findPageLesson(
       title: lesson.title,
     }),
     id: lesson.id,
-    place: ids.indexOf(lessonId) + 1,
     skillIds: lesson.skills.map(({ skillId }) => skillId),
+    /** Its address within its course. Null for a lesson by itself, or one nobody wrote. */
+    slug: isSeries(course) ? findSlug(course, lessonId) : null,
     steps: lesson.steps,
     version: lesson.steps[0]?.version ?? 0,
   };

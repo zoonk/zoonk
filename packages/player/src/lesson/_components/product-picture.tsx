@@ -7,6 +7,7 @@ import {
   pictureBoxStyle,
 } from "@zoonk/learn/_components/picture-box";
 import { Button } from "@zoonk/ui/components/button";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { OWN_FILES_WEB_PATH, isPrivateFileUrl, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { PauseIcon, PlayIcon } from "lucide-react";
@@ -15,15 +16,27 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../activities/_utils/use-reduced-motion";
 import { StepImageFallback } from "../../components/step-image";
-import { WHOLE_PICTURE, placePicture, placeRing } from "../_utils/picture-place";
+import { WHOLE_PICTURE, pickCorner, placePicture, placeRing } from "../_utils/picture-place";
+import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type PlayableStepImage } from "../lesson-player-types";
-import "./product-picture.css";
+import "../company-lesson.css";
 
 const PHONE_WIDTH = 100;
 const COLUMN_WIDTH = 560;
 
 function getSize({ height, width }: PlayableStepImage): { height: number; width: number } {
   return height && width ? { height, width } : DRAWN_PICTURE_SIZE.scene;
+}
+
+export function getShownSize({
+  frame = WHOLE_PICTURE,
+  image,
+}: {
+  frame?: PictureArea;
+  image: PlayableStepImage;
+}): { height: number; width: number } {
+  const { height, width } = getSize(image);
+  return { height: height * frame.height, width: width * frame.width };
 }
 
 /** A part of the picture shows as large as a whole one would, so it's asked for that much larger. */
@@ -153,6 +166,7 @@ export function ProductPicture({
   priority = false,
   ring,
   ringName,
+  video,
 }: {
   frame?: PictureArea;
   image: PlayableStepImage;
@@ -161,9 +175,18 @@ export function ProductPicture({
   priority?: boolean;
   ring?: PictureArea;
   ringName: string | null;
+  /** What plays over it. `isWhole` is all of a video, and not one step's part of it. */
+  video?: { isWhole: boolean; title: string; url: string } | null;
 }) {
   const t = useExtracted();
-  const { height, width } = getSize(image);
+  const { companyScreens } = useLessonPlayerConfig();
+  const shown = getShownSize({ frame, image });
+
+  const boxStyle: CSSPropertiesWithVariables = {
+    ...pictureBoxStyle(shown),
+    "--picture-height": `${String(shown.height)}px`,
+  };
+
   const [lostUrl, setLostUrl] = useState<string | null>(null);
   const isLost = lostUrl === image.url && !image.clip;
 
@@ -175,7 +198,7 @@ export function ProductPicture({
       )}
       data-last={isLast || undefined}
       data-slot="product-picture"
-      style={pictureBoxStyle({ height: height * frame.height, width: width * frame.width })}
+      style={boxStyle}
     >
       {image.clip && <Clip clip={image.clip} image={image} style={placePicture(frame)} />}
       {!image.clip && !isLost && (
@@ -200,6 +223,14 @@ export function ProductPicture({
           onClick={onPress}
           style={placeRing({ area: ring, frame })}
           type="button"
+        />
+      )}
+      {video && companyScreens && (
+        <companyScreens.Video
+          corner={pickCorner({ frame, ring })}
+          isLarge={video.isWhole}
+          title={video.title}
+          url={video.url}
         />
       )}
     </div>

@@ -56,14 +56,14 @@ export function JobOpening() {
   );
 }
 
-type ProfileTabName = "jobs" | "lessons" | "people" | "products";
+type ProfileTabName = "courses" | "jobs" | "people" | "products";
 
 /** A company's page on zoonk.com, from its tabs down. */
 function BrandTabs({ current }: { current: ProfileTabName }) {
   const t = useExtracted("brandDemo");
 
   const tabs: { id: ProfileTabName; name: string }[] = [
-    { id: "lessons", name: t("Lessons") },
+    { id: "courses", name: t("Courses") },
     { id: "products", name: t("Products") },
     { id: "jobs", name: t("Jobs") },
     { id: "people", name: t("People") },

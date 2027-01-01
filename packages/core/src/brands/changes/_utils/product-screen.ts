@@ -16,6 +16,7 @@ const imageSchema = z.object({ alt: z.string(), prompt: z.string() });
 
 function readShown(content: unknown) {
   const { action, compare, frame, image, ring, visual } = isJsonObject(content) ? content : {};
+
   const drawn = lessonVisualSchema.safeParse(visual).data;
 
   return {

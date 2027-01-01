@@ -1,19 +1,14 @@
 "use client";
 
-import { type CoverPicture } from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse, type CoverPicture } from "@zoonk/core/brands/lessons/company-course";
 import { type NextCompanyLesson } from "@zoonk/core/brands/lessons/contract";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
+import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import {
-  TASK_WRAPPING_ACTION_CLASS,
-  TaskActionBar,
-  TaskActionLabel,
-  TaskActions,
-  TaskBody,
-} from "@zoonk/learn/_components/task-layout";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
 import { ReturnLink } from "@zoonk/learn/shell/return-link";
 import { UpcomingProductPicture } from "@zoonk/player/lesson/_components/product-picture";
+import { COMPANY_SCREENS } from "@zoonk/player/lesson/company-screens";
 import {
   type LessonPlayerSlots,
   useLessonPlayer,
@@ -22,130 +17,89 @@ import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provide
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useRouter } from "next/navigation";
-import { Activity, useEffect, useEffectEvent, useMemo } from "react";
+import { Activity, useEffect, useMemo, useRef } from "react";
 import { LearnerProvider } from "../components/learn/learner-provider";
 import { Link } from "../i18n/navigation";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
 import { keepFinishedLesson } from "./finished-lessons";
-import { getLessonHref } from "./lesson-href";
-import { createLessonVisit } from "./lesson-visit";
+import { forgetLeftLesson, keepLeftLesson, readLeftLesson } from "./left-lessons";
+import { type LessonAction, LessonEnd, LessonNext } from "./lesson-end";
+import { getCourseHref } from "./lesson-href";
+import { type LessonVisit, createLessonVisit } from "./lesson-visit";
+import { useLessonVisit } from "./use-lesson-visit";
+import { WholeLesson } from "./whole-lesson";
 
 type CompanyLessonPlayerProps = {
   company: { name: string; slug: string };
   /** The page is live, so what happens in the lesson counts for the company. */
   counts: boolean;
+  course: CompanyCourse;
   home: string;
   lesson: PlayableLibraryLesson;
   next: NextCompanyLesson | null;
   nextPicture: CoverPicture | null;
 };
 
-type Visit = ReturnType<typeof createLessonVisit>;
+/** In a course, what a lesson's last button opens waits on the screen after it, beside the next lesson. */
+function takeLastAction(lesson: PlayableLibraryLesson): {
+  action: LessonAction | null;
+  lesson: PlayableLibraryLesson;
+} {
+  const last = lesson.steps.at(-1);
 
-/** The next lesson takes this one's place in the history, so ✕ and Back lead to the page from any of them. */
-function NextLink({
-  company,
-  home,
-  next,
-}: Pick<CompanyLessonPlayerProps, "company" | "home" | "next">) {
-  const t = useExtracted();
+  if (last?.kind !== "explanation" || !last.content.action) {
+    return { action: null, lesson };
+  }
 
-  const look = {
-    className: cn(
-      buttonVariants({ size: "xl", variant: "outline" }),
-      TASK_WRAPPING_ACTION_CLASS,
-      "h-auto whitespace-normal max-lg:px-4",
-    ),
-    "data-slot": "question-second-action",
+  const { action, ...content } = last.content;
+
+  return {
+    action,
+    lesson: { ...lesson, steps: [...lesson.steps.slice(0, -1), { ...last, content }] },
   };
-
-  return next ? (
-    <Link {...look} href={getLessonHref({ ...next, home })} prefetch replace>
-      <TaskActionLabel>
-        {t({
-          description:
-            "The second button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.",
-          message: "Next: {title}",
-          values: { title: next.title },
-        })}
-      </TaskActionLabel>
-    </Link>
-  ) : (
-    <ReturnLink {...look} href={home || "/"}>
-      <TaskActionLabel>
-        {t({
-          description:
-            "The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.",
-          message: "More from {company}",
-          values: { company: company.name },
-        })}
-      </TaskActionLabel>
-    </ReturnLink>
-  );
 }
 
 function FollowVisit({
+  isResumed,
   lesson: { id, steps },
   nextPicture,
   visit,
-}: Pick<CompanyLessonPlayerProps, "lesson" | "nextPicture"> & { visit: Visit | null }) {
+}: Pick<CompanyLessonPlayerProps, "lesson" | "nextPicture"> & {
+  isResumed: boolean;
+  visit: LessonVisit | null;
+}) {
   const { screen, state } = useLessonPlayer();
-  const { engaged } = state;
-  const stepId = screen.step?.id;
-  const isLast = state.phase === "completed" || stepId === steps.at(-1)?.id;
+  const { engaged, localPlace } = state;
   const { status } = useLearnerSummary();
-  // A finish counts only for whoever was seen to open the lesson, so both wait to know who it is.
-  const isCounted = engaged && status !== "not-loaded";
+  const stepId = screen.step?.id;
+  const isDone = useRef(false);
 
+  // Before anything the visit says, so all of it goes with who they are.
   useEffect(() => {
-    if (engaged && status === "ready") {
+    if ((engaged || isResumed) && status === "ready") {
       visit?.knowPerson();
     }
-  }, [engaged, status, visit]);
+  }, [engaged, isResumed, status, visit]);
 
-  useEffect(() => {
-    if (stepId) {
-      visit?.reach(stepId);
-    }
-
-    if (isCounted) {
-      visit?.open();
-    }
-
-    if (isCounted && isLast) {
-      visit?.finish();
-    }
-  }, [isCounted, isLast, stepId, visit]);
+  const { isLast } = useLessonVisit({
+    isBack: isResumed,
+    isKnown: status !== "not-loaded",
+    steps,
+    visit,
+  });
 
   useEffect(() => {
     if (engaged && isLast) {
+      isDone.current = true;
       keepFinishedLesson(id);
+      forgetLeftLesson(id);
+    } else if (localPlace && stepId && !isDone.current) {
+      keepLeftLesson(id, { ...localPlace, stepId });
     }
-  }, [engaged, id, isLast]);
-
-  const leave = useEffectEvent(() => visit?.leave());
-
-  useEffect(() => {
-    const onHide = () => {
-      if (document.visibilityState === "hidden") {
-        leave();
-      }
-    };
-
-    document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("pagehide", leave);
-
-    return () => {
-      document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("pagehide", leave);
-      leave();
-    };
-  }, []);
+  }, [engaged, id, isLast, localPlace, stepId]);
 
   return (
     isLast &&
@@ -160,44 +114,65 @@ function FollowVisit({
   );
 }
 
-function LessonEnd({ children, title }: { children: React.ReactNode; title: string }) {
+/** The way to a lesson's course, which says what it takes, for whoever came to the lesson first. */
+function CourseLink({ course, home }: { course: CompanyCourse; home: string }) {
   return (
-    <>
-      <TaskBody>
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <DoneMark className="size-12" />
-          <p className="text-title text-balance">{title}</p>
-        </div>
-      </TaskBody>
-      <TaskActionBar>
-        <TaskActions>{children}</TaskActions>
-      </TaskActionBar>
-    </>
+    <Link
+      className="decoration-foreground/25 hover:text-foreground focus-visible:ring-ring/50 rounded-xs underline underline-offset-4 outline-none focus-visible:ring-3"
+      href={getCourseHref({ course, home })}
+      lang={course.language}
+    >
+      {course.title}
+    </Link>
   );
 }
 
-function usePageSlots({
-  company,
-  home,
-  lesson: { title },
-  next,
+function toSlots({
+  action,
+  course,
+  lesson,
   visit,
-}: Pick<CompanyLessonPlayerProps, "company" | "home" | "lesson" | "next"> & {
-  visit: Visit | null;
+  ...place
+}: Omit<React.ComponentProps<typeof LessonEnd>, "lessonId" | "title"> & {
+  lesson: PlayableLibraryLesson;
 }): LessonPlayerSlots {
-  const productNext = <NextLink company={company} home={home} next={next} />;
-
   return {
-    completion: () => <LessonEnd title={title}>{productNext}</LessonEnd>,
+    asideEnd: <WholeLesson hasName lesson={lesson} />,
+    completion: () => (
+      <LessonEnd
+        {...place}
+        action={action}
+        course={course}
+        lessonId={lesson.id}
+        title={lesson.title}
+        visit={visit}
+      />
+    ),
     completionKeepsHeader: true,
+    headerEnd: <WholeLesson lesson={lesson} />,
     onProductOpen: visit?.goOn,
-    productNext,
+    partOf: isCourse(course) && <CourseLink course={course} home={place.home} />,
+    productNext: <LessonNext {...place} />,
   };
 }
 
-function LessonVisit(props: CompanyLessonPlayerProps) {
-  const { company, counts, home, lesson, nextPicture } = props;
-  const pageHref = home || "/";
+function PlayedLesson({
+  company,
+  counts,
+  course,
+  home,
+  lesson: written,
+  next,
+  nextPicture,
+  place,
+}: CompanyLessonPlayerProps & { place: LessonPlace | null }) {
+  const inCourse = isCourse(course);
+  const pageHref = inCourse ? getCourseHref({ course, home }) : home || "/";
+
+  const { action, lesson } = useMemo(
+    () => (inCourse ? takeLastAction(written) : { action: null, lesson: written }),
+    [inCourse, written],
+  );
 
   const visit = useFirstValue(() =>
     counts ? createLessonVisit({ brandSlug: company.slug, lessonId: lesson.id }) : null,
@@ -208,9 +183,10 @@ function LessonVisit(props: CompanyLessonPlayerProps) {
   return (
     <LessonPlayerProvider
       adapters={adapters}
-      isPageLesson
+      companyScreens={COMPANY_SCREENS}
       lesson={lesson}
       linkComponent={ReturnLink}
+      place={place ?? undefined}
       routes={{
         exit: pageHref,
         exitTo: null,
@@ -219,18 +195,32 @@ function LessonVisit(props: CompanyLessonPlayerProps) {
         seePlan: () => pageHref,
         signUp: pageHref,
       }}
-      slots={usePageSlots({ ...props, visit })}
+      slots={toSlots({ action, company, course, home, lesson: written, next, visit })}
       viewer={{ learnerId: PREVIEW_LEARNER_ID }}
     >
       <LessonPlayerShell />
-      <FollowVisit lesson={lesson} nextPicture={nextPicture} visit={visit} />
+      <FollowVisit
+        isResumed={place !== null}
+        lesson={lesson}
+        nextPicture={nextPicture}
+        visit={visit}
+      />
     </LessonPlayerProvider>
   );
 }
 
+/** Where this device left it, once the page is the device's: the server's HTML opens on the first screen. */
+function LeftLesson(props: CompanyLessonPlayerProps) {
+  const lessonId = props.lesson.id;
+  const isMounted = useIsMounted();
+  const place = useMemo(() => (isMounted ? readLeftLesson(lessonId) : null), [isMounted, lessonId]);
+
+  return <PlayedLesson key={place?.stepId} {...props} place={place} />;
+}
+
 /**
  * A lesson on a company's page, for anyone: it plays on their device alone, so there's no account,
- * plan, model or saved answer. Opened again, it starts over; Back and forward keep the screen.
+ * plan, model or saved answer. Left halfway, it opens where they were; finished, it starts over.
  */
 export function CompanyLessonPlayer(props: CompanyLessonPlayerProps) {
   const { bfcacheId } = useRouter();
@@ -239,7 +229,7 @@ export function CompanyLessonPlayer(props: CompanyLessonPlayerProps) {
     <LearnerProvider>
       <UntrackedLearnProvider>
         <VisitChoicesProvider>
-          <LessonVisit key={bfcacheId} {...props} />
+          <LeftLesson key={bfcacheId} {...props} />
         </VisitChoicesProvider>
       </UntrackedLearnProvider>
     </LearnerProvider>

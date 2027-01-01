@@ -2,7 +2,11 @@ import { AcademyCourseKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_STEP_ID_LENGTH } from "../../library/steps/contract/content-schemas";
-import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
+import {
+  pictureAreaSchema,
+  productVideoSchema,
+} from "../../library/steps/contract/product-screen-schemas";
+import { MAX_COMPANY_SCREENS } from "../lessons/contract";
 import { coverChoiceSchema } from "../lessons/cover-icons";
 
 export const MAX_ADDRESS = 2000;
@@ -14,15 +18,24 @@ export const MAX_GUESSES = 4;
 export const MAX_OTHER_WAYS = 3;
 
 /** How many screens people take before they start leaving. */
-export const GOOD_LENGTH: Readonly<Record<AcademyCourseKind, number>> = { howTo: 6, why: 8 };
+const GOOD_LENGTH: Readonly<Record<AcademyCourseKind, number>> = { howTo: 6, why: 8 };
 
 /** Far past any lesson's, so typing is never refused; `findDraftProblems` says what's too long. */
 const MOST_TEXT = 2000;
+export const MOST_CODE = 40_000;
+const MOST_LINE = 5000;
 const MOST_SCREENS = 40;
-const MOST_ROWS = 20;
+export const MOST_ROWS = 20;
 
 const text = z.string().max(MOST_TEXT);
+const code = z.string().max(MOST_CODE);
 const rowId = z.string().min(1).max(MAX_STEP_ID_LENGTH);
+
+/** The place a step is about, for someone to open as they do it. */
+const linkField = z.strictObject({ label: text, url: text }).nullable().default(null);
+
+/** What a screen is called in the list of steps. Left out, it goes by the first thing it says. */
+const nameField = text.optional();
 
 const shownPicture = {
   /** What it shows, for someone who can't see it. Blank says what the screen's line does. */
@@ -35,15 +48,69 @@ const pictureScreenSchema = z.strictObject({
   ...shownPicture,
   frame: pictureAreaSchema.nullable(),
   id: uuidSchema(),
+  link: linkField,
+  name: nameField,
   ring: pictureAreaSchema.nullable(),
   text,
   type: z.literal("picture"),
+  /** Plays over the picture, which is a moment of it. */
+  video: productVideoSchema.nullable().default(null),
+});
+
+const lineNumber = z.int().min(1).max(MOST_LINE);
+
+const fileBlockSchema = z.strictObject({
+  code,
+  id: rowId,
+  /** As a fence names it: `ts`, `yaml`. */
+  language: z.string().max(MAX_NAME),
+  /** The lines that matter. */
+  marked: z.array(z.strictObject({ from: lineNumber, to: lineNumber })).max(MOST_ROWS),
+  /** Where the file is, `src/app.ts`. Blank for code that's in no file. */
+  name: text,
+  type: z.literal("file"),
+});
+
+const terminalBlockSchema = z.strictObject({
+  /** What someone types. Blank where a screen shows only what comes out. */
+  commands: code,
+  id: rowId,
+  output: code,
+  type: z.literal("terminal"),
+});
+
+const MOST_COLUMNS = 10;
+const cells = z.array(text).max(MOST_COLUMNS);
+
+/** Something to look up or compare, as the company's own material has it. */
+const tableBlockSchema = z.strictObject({
+  header: cells,
+  id: rowId,
+  rows: z.array(z.strictObject({ cells, id: rowId })).max(MOST_LINE),
+  type: z.literal("table"),
+});
+
+const codeScreenSchema = z.strictObject({
+  blocks: z
+    .array(z.discriminatedUnion("type", [fileBlockSchema, tableBlockSchema, terminalBlockSchema]))
+    .max(MOST_ROWS),
+  /** What else may come out there, and what to do then. */
+  fixes: z.array(z.strictObject({ fix: text, id: rowId, says: text })).max(MOST_ROWS),
+  id: uuidSchema(),
+  link: linkField,
+  name: nameField,
+  /** What to notice. */
+  text,
+  type: z.literal("code"),
+  /** Why it's so, under the code. */
+  why: text,
 });
 
 const barsScreenSchema = z.strictObject({
   /** `value` is as someone types it, its unit included: “35%”. */
   bars: z.array(z.strictObject({ id: rowId, name: text, value: text })).max(MOST_ROWS),
   id: uuidSchema(),
+  name: nameField,
   source: text,
   text,
   type: z.literal("bars"),
@@ -53,6 +120,7 @@ const wayFields = { goodFor: text, name: text, stopsAt: text };
 
 const compareScreenSchema = z.strictObject({
   id: uuidSchema(),
+  name: nameField,
   others: z.array(z.strictObject({ ...wayFields, id: rowId })).max(MOST_ROWS),
   ours: z.strictObject(wayFields),
   text,
@@ -75,12 +143,32 @@ const whichScreenSchema = z.strictObject({
   type: z.literal("which"),
 });
 
+/** Cases someone puts where they go, one at a time. Its groups and cases keep the order they're in here. */
+const sortScreenSchema = z.strictObject({
+  cases: z.array(z.strictObject({ groupId: rowId, id: rowId, text, why: text })).max(MOST_ROWS),
+  groups: z.array(z.strictObject({ id: rowId, name: text })).max(MOST_ROWS),
+  ...guessFields,
+  type: z.literal("sort"),
+});
+
+/** A step nobody has a picture of, or something to know, which the line says by itself. */
+const wordsScreenSchema = z.strictObject({
+  id: uuidSchema(),
+  link: linkField,
+  name: nameField,
+  text,
+  type: z.literal("words"),
+});
+
 const draftScreenSchema = z.discriminatedUnion("type", [
   pictureScreenSchema,
+  codeScreenSchema,
   barsScreenSchema,
   compareScreenSchema,
   tryScreenSchema,
   whichScreenSchema,
+  sortScreenSchema,
+  wordsScreenSchema,
 ]);
 
 export const lessonDraftSchema = z.strictObject({
@@ -99,6 +187,7 @@ export type LessonDraft = z.infer<typeof lessonDraftSchema>;
 export type LessonKind = LessonDraft["kind"];
 export type DraftScreen = z.infer<typeof draftScreenSchema>;
 export type ScreenOf<Type extends DraftScreen["type"]> = Extract<DraftScreen, { type: Type }>;
+export type CodeBlock = ScreenOf<"code">["blocks"][number];
 
 export type DraftPicture = {
   clip: { durationMs: number; url: string } | null;
@@ -116,8 +205,11 @@ export function listPictureIds({ screens }: Pick<LessonDraft, "screens">): strin
       case "which":
         return screen.options.map(({ pictureId }) => pictureId);
       case "bars":
+      case "code":
       case "compare":
+      case "sort":
       case "try":
+      case "words":
         return [];
       default:
         return screen satisfies never;
@@ -125,6 +217,11 @@ export function listPictureIds({ screens }: Pick<LessonDraft, "screens">): strin
   });
 
   return [...new Set(ids.filter((id) => id !== null))];
+}
+
+/** Someone who builds with a product stays for every file and command, as long as a lesson may be. */
+export function getGoodLength({ kind, screens }: Pick<LessonDraft, "kind" | "screens">): number {
+  return screens.some(({ type }) => type === "code") ? MAX_COMPANY_SCREENS : GOOD_LENGTH[kind];
 }
 
 export const saveLessonDraftSchema = z.strictObject({

@@ -156,7 +156,8 @@ export type LessonPlayerAction =
       type: "checkConfirmed";
     }
   | { dispute: SpokenDispute | null; stepId: string; takeId: string; type: "disputeChanged" }
-  | { direction: "next" | "prev"; type: "navigate" }
+  /** With `stepId`, to one of a company's lesson's screens picked from their list. */
+  | ({ type: "navigate" } & ({ direction: "next" | "prev" } | { stepId: string }))
   | { opening?: boolean; stepId?: string; type: "skipWriting" }
   | { opening?: boolean; stepIds: string[]; type: "skipSpeaking" }
   | { stepId: string; type: "practiceDeferred" }

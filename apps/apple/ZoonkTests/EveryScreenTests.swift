@@ -203,7 +203,9 @@ private struct Screen: CustomStringConvertible {
     Screen(route: .brands),
     Screen(route: .brand(slug: "b")),
     Screen(route: .product(slug: "p", brandSlug: "b")),
-    Screen(route: .companyLesson(.init(brandSlug: "b", courseSlug: "c"))),
+    Screen(route: .companyCourse(slug: "c", brandSlug: "b")),
+    Screen(
+      route: .companyLesson(.init(brandSlug: "b", courseSlug: "c", lessonSlug: "l"))),
     Screen(route: .job(slug: "j", brandSlug: "b")),
     Screen(route: .catalog),
     Screen(route: .course(courseId: "c", title: "Course")),

@@ -2,7 +2,7 @@
   {
     "arguments": [],
     "command": "show",
-    "description": "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+    "description": "The company this connection works for: its page's address, whether everyone can open it, languages, colors, typefaces, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -22,7 +22,7 @@
   {
     "arguments": [],
     "command": "page lessons",
-    "description": "The lessons on the company's page, in its order: product by product, why it's worth it and then how to use it, with the page's topics and the lessons the company hid. Read it before you change their order, topic or name, or hide one.",
+    "description": "The lessons and courses on the company's page, in its order, product by product, with the page's topics and what the company hid. Read it before you change their order, topic or name, or hide one.",
     "file": false,
     "method": "GET",
     "options": [
@@ -33,7 +33,7 @@
       }
     ],
     "path": "/academy",
-    "summary": "The lessons on your page, in order"
+    "summary": "The courses and lessons on your page, in order"
   },
   {
     "arguments": [],
@@ -93,7 +93,7 @@
   {
     "arguments": [],
     "command": "courses",
-    "description": "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
+    "description": "The company's lessons and courses on its page or being made for it, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
     "file": false,
     "method": "GET",
     "options": [
@@ -110,7 +110,7 @@
       }
     ],
     "path": "/courses",
-    "summary": "Your lessons and courses"
+    "summary": "Every course and lesson you have, your team's too"
   },
   {
     "arguments": [
@@ -261,7 +261,7 @@
   {
     "arguments": [],
     "command": "numbers",
-    "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers.",
+    "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers, except where the lesson plays inside another page: nobody is known there, so the team's own plays count too.",
     "file": false,
     "method": "GET",
     "options": [
@@ -288,13 +288,14 @@
   {
     "arguments": [],
     "command": "changes options",
-    "description": "How to make a lesson, and everything that can be changed. Before making a lesson for the company's page, ask for guide: howTo (one task, for people who have the product) or why (why it's worth it, for people deciding): it says how to take the pictures and what each screen says, with a whole example. guide: lesson is for a course only the team opens. For anything else, name the models you need: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item.",
+    "description": "How to make a lesson, and everything that can be changed. Before making a lesson for the company's page, ask for guide: howTo (one task, for people who have the product), code (the same, when the product is code) or why (why it's worth it, for people deciding): it says what each screen shows and says, with a whole example. guide: lesson is for a course only the team opens. For anything else, name the models you need: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item.",
     "file": false,
     "method": "GET",
     "options": [
       {
-        "about": "How to make one: howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out",
+        "about": "How to make one: code, howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out",
         "choices": [
+          "code",
           "howTo",
           "lesson",
           "why"
@@ -428,6 +429,16 @@
     "options": [],
     "path": "/pictures/asks",
     "summary": "A page where someone adds the pictures a lesson needs"
+  },
+  {
+    "arguments": [],
+    "command": "fonts attach",
+    "description": "Keeps a typeface of the company's for its page, by the id it answers. Send every file of one typeface together, such as its regular and its bold one: a file sent later is another typeface. Only send one the company may use on a website. Nobody outside its team sees it until a look that names it is approved: BrandSite's look, in propose_changes. get_company lists the ones it already has.",
+    "file": true,
+    "method": "POST",
+    "options": [],
+    "path": "/fonts",
+    "summary": "Keep a typeface for your page"
   },
   {
     "arguments": [],

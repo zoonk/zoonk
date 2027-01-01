@@ -54,11 +54,18 @@ export function putPicture(
  * live with one nobody sees in its place, and nothing is where the old one's ring and frame were.
  */
 function emptyPlace(draft: LessonDraft, place: string): LessonDraft {
-  const screens = draft.screens.map((screen) =>
-    screen.type === "picture" && screen.id === place
-      ? { ...screen, frame: null, ring: null }
-      : screen,
-  );
+  const screens = draft.screens.map((screen) => {
+    if (screen.id !== place) {
+      return screen;
+    }
+
+    if (screen.type === "words") {
+      const { id, link, name, text } = screen;
+      return { ...newPicture(), id, link, name, text };
+    }
+
+    return screen.type === "picture" ? { ...screen, frame: null, ring: null } : screen;
+  });
 
   return putPicture({ ...draft, screens }, { pictureId: null, place });
 }

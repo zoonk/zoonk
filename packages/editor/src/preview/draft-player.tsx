@@ -8,6 +8,7 @@ import { toPlayableLesson } from "@zoonk/core/brands/lesson-drafts/to-playable";
 import { TASK_WRAPPING_ACTION_CLASS, TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
 import { ReturnLink } from "@zoonk/learn/shell/return-link";
+import { COMPANY_SCREENS } from "@zoonk/player/lesson/company-screens";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
@@ -48,7 +49,7 @@ function DraftVisit({ draft, exitHref, id, pictures }: DraftPlayerProps) {
   return (
     <LessonPlayerProvider
       adapters={adapters}
-      isPageLesson
+      companyScreens={COMPANY_SCREENS}
       lesson={lesson}
       linkComponent={ReturnLink}
       routes={{

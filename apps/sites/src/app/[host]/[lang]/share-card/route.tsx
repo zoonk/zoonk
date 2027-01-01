@@ -1,5 +1,6 @@
-import { toCompany } from "@/lib/site";
+import { getSiteLook, toCompany } from "@/lib/site";
 import { findCompanyCourse } from "@zoonk/core/brands/lessons/company-courses";
+import { listCourseLessons } from "@zoonk/core/brands/lessons/course-lessons";
 import { getRequestSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
 import { satoriFonts } from "@zoonk/core/images/satori-fonts";
@@ -10,8 +11,9 @@ import {
 } from "@zoonk/learner-web/lib/open-graph/word-break";
 import { toInitials } from "@zoonk/ui/components/company-mark";
 import { getCompanyInk } from "@zoonk/ui/lib/company-ink";
+import { getLookInks } from "@zoonk/ui/lib/company-look";
 import {
-  SHARE_CARD_INK,
+  SHARE_CARD_INKS,
   SHARE_CARD_PADDING,
   SHARE_CARD_SIZE,
   ShareCard,
@@ -40,7 +42,17 @@ async function readLogo(url: string | null) {
 }
 
 /** `CompanyMark`, as `next/og` can draw it. */
-function Mark({ color, logo, name }: { color: string | null; logo: string | null; name: string }) {
+function Mark({
+  color,
+  inks: { ink, page },
+  logo,
+  name,
+}: {
+  color: string | null;
+  inks: typeof SHARE_CARD_INKS;
+  logo: string | null;
+  name: string;
+}) {
   return logo ? (
     // oxlint-disable-next-line next/no-img-element -- `next/og` draws plain images only.
     <img alt="" height={72} src={logo} style={{ ...MARK, border: EDGE }} width={72} />
@@ -49,8 +61,8 @@ function Mark({ color, logo, name }: { color: string | null; logo: string | null
       style={{
         ...MARK,
         alignItems: "center",
-        background: color ?? SHARE_CARD_INK,
-        color: color ? getCompanyInk(color) : "#ffffff",
+        background: color ?? ink,
+        color: color ? getCompanyInk(color) : page,
         display: "flex",
         fontSize: 30,
         justifyContent: "center",
@@ -76,22 +88,28 @@ export async function GET(
 
   const { organizationId } = site;
   const { searchParams } = request.nextUrl;
-  const slug = searchParams.get("lesson") ?? searchParams.get("course");
+  const slug = searchParams.get("course");
 
-  const [page, found, mark] = await Promise.all([
+  const [page, found, mark, look] = await Promise.all([
     getSitePage({ language, organizationId }),
     slug ? findCompanyCourse({ language, organizationId, slug }) : null,
     readLogo(logo),
+    getSiteLook(site),
   ]);
 
-  const lesson = found?.course.lessons[Number(searchParams.get("place") ?? "1") - 1];
-  const isPart = searchParams.has("lesson") && found && found.course.lessons.length > 1;
-  const title = (isPart ? lesson?.title : found?.course.title) ?? page?.line ?? name;
+  const inks = look ? getLookInks(look) : SHARE_CARD_INKS;
+
+  const lesson =
+    found &&
+    listCourseLessons(found.course).find((entry) => entry.slug === searchParams.get("lesson"));
+
+  const title = lesson?.title ?? found?.course.title ?? page?.line ?? name;
 
   return new ImageResponse(
     <ShareCard
       address={site.canonicalHost}
-      mark={<Mark color={color} logo={mark} name={name} />}
+      inks={inks}
+      mark={<Mark color={color} inks={inks} logo={mark} name={name} />}
       name={name}
       titleStyle={{
         fontSize: getOpenGraphTextSize({ ...TITLE, language, texts: [title] }),

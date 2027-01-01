@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { draftLessonFromPage } from "@zoonk/ai/tasks/brands/draft-lesson-from-page";
 import { draftLessonFromRecording } from "@zoonk/ai/tasks/brands/draft-lesson-from-recording";
 import { NoStepsFoundError } from "@zoonk/ai/tasks/brands/drafted-lesson";
+import { suggestCompanyLessons } from "@zoonk/ai/tasks/brands/suggest-company-lessons";
+import {
+  type CompanyLesson,
+  writeCompanyLesson,
+} from "@zoonk/ai/tasks/brands/write-company-lesson";
 import { type DraftAskInput } from "@zoonk/core/brands/draft-asks/contract";
 import { db, foundRow, tables } from "@zoonk/db";
 import { type DraftAskKind } from "@zoonk/db/enums";
@@ -62,10 +66,67 @@ vi.mock("@zoonk/ai/tasks/brands/draft-lesson-from-recording", async (importOrigi
   draftLessonFromRecording: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/brands/draft-lesson-from-page", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/brands/write-company-lesson", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  draftLessonFromPage: vi.fn(),
+  writeCompanyLesson: vi.fn(),
 }));
+
+vi.mock("@zoonk/ai/tasks/brands/suggest-company-lessons", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  suggestCompanyLessons: vi.fn(),
+}));
+
+/** Answers as the model would, and holds the answer to what whoever asked checks. */
+function answerWith(lesson: Partial<CompanyLesson>) {
+  vi.mocked(writeCompanyLesson).mockImplementation(async ({ assertUsable }) => {
+    const answer = {
+      button: "Send one",
+      leftOut: [],
+      needs: "",
+      screens: [],
+      title: "Send an invoice",
+      ...lesson,
+    };
+
+    assertUsable?.(answer);
+    return taskResult(answer);
+  });
+}
+
+const codeScreen = (shows: { code: number; lines?: string }[], line = "Run it.") => ({
+  fixes: [],
+  line,
+  link: null,
+  name: "Run it",
+  shows: shows.map(({ code, lines = "" }) => ({
+    code,
+    file: "",
+    isPart: false,
+    lines,
+    marked: "",
+  })),
+  type: "code" as const,
+  why: "",
+});
+
+const WORDS = "Marlowick sends an invoice by its address, and says when someone opened it. ".repeat(
+  2,
+);
+
+const FIRST_FILE = 'const marlowick = connect();\nmarlowick.draft("INV-1");';
+const LAST_FILE = `${FIRST_FILE}\nmarlowick.send("INV-1");`;
+
+const FIRST_PAGE = `# Draft\n${WORDS}\n\`\`\`ts title="send.ts"\n${FIRST_FILE}\n\`\`\``;
+
+const LAST_PAGE = `# Send\n${WORDS}\n\`\`\`ts title="send.ts"\n${LAST_FILE}\n\`\`\`
+
+\`\`\`bash
+npx tsx send.ts
+\`\`\`
+
+\`\`\`text
+Sent INV-1
+\`\`\``;
 
 const PLACE = { language: "en", problemId: null, productId: null, title: "" };
 
@@ -161,7 +222,7 @@ describe("a lesson our AI drafts for a company", () => {
     expect(files.has(frames)).toBeFalsy();
   });
 
-  it("makes a draft of a help page's own pictures", async () => {
+  it("makes a draft from a page's own words, pictures and code", async () => {
     const site = `https://help-${randomUUID()}.example.com`;
 
     const picture = await sharp({
@@ -171,38 +232,46 @@ describe("a lesson our AI drafts for a company", () => {
       .toBuffer();
 
     pages.set(`${site}/share`, {
-      body: '<main><h1>Share</h1><p>Open the menu.</p><img src="/gone.png"><p>Then share.</p><img src="/menu.png"></main>',
+      body: `<main><h1>Share</h1><p>${WORDS}</p><img src="/gone.png"><p>Open the menu.</p><img alt="Menu" src="/menu.png"><pre data-language="bash">npx tsx send.ts</pre></main>`,
       contentType: "text/html",
     });
 
     pages.set(`${site}/menu.png`, { body: picture, contentType: "image/png" });
 
-    const { id, organizationId } = await ask("page", () => ({
+    const { id, organizationId } = await ask("material", () => ({
       ...PLACE,
-      kind: "page",
-      url: `${site}/share`,
+      documentIds: [],
+      kind: "material",
+      links: [`${site}/share`],
+      pictureIds: [],
     }));
 
     const press = { height: 0.1, width: 0.2, x: 0.1, y: 0.1 };
 
-    vi.mocked(draftLessonFromPage).mockResolvedValue(
-      taskResult({
-        button: "Share it",
-        screens: [
-          { line: "A folder anyone can open.", picture: 0, press, shows: "A shared folder" },
-          { line: "Press **Share**.", picture: 0, press, shows: "The menu" },
-        ],
-        title: "Share a folder",
-      }),
-    );
+    const shown = {
+      link: null,
+      name: "Share it",
+      part: null,
+      picture: 1,
+      press,
+      shows: "The menu",
+      type: "picture" as const,
+    };
 
-    const { state } = await run(id);
+    answerWith({
+      screens: [
+        { ...shown, line: "A folder anyone can open." },
+        { ...shown, line: "Press **Share**." },
+        codeScreen([{ code: 1 }]),
+      ],
+      title: "Share a folder",
+    });
 
-    expect(state).toBe("ready");
+    await expect(run(id)).resolves.toMatchObject({ state: "ready" });
 
-    expect(draftLessonFromPage).toHaveBeenCalledWith(
+    expect(writeCompanyLesson).toHaveBeenCalledWith(
       expect.objectContaining({
-        page: "Share\nOpen the menu.\nThen share.\n[picture 1]",
+        material: expect.stringContaining("Open the menu.\n\n[picture 1] Menu"),
         pictures: [expect.objectContaining({ mediaType: "image/webp" })],
       }),
     );
@@ -214,11 +283,174 @@ describe("a lesson our AI drafts for a company", () => {
         screens: [
           { pictureId: attachment?.id, ring: null, text: "A folder anyone can open." },
           { pictureId: attachment?.id, ring: press, text: "Press **Share**." },
+          { blocks: [{ commands: "npx tsx send.ts", output: "" }] },
         ],
         title: "Share a folder",
       },
       lessonId: null,
       organizationId,
+    });
+  });
+
+  it("suggests a course nobody can open yet, and writes its lesson from the page's own bytes", async () => {
+    const { organization, owner, product } = await brandSiteFixture();
+    const organizationId = organization.id;
+    const site = `https://docs-${randomUUID()}.example.com`;
+
+    const { id: documentId } = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({ organizationId, origin: "site", state: "ready", title: "Docs", url: site })
+        .returning(),
+    );
+
+    const texts = Object.entries({ draft: FIRST_PAGE, send: LAST_PAGE });
+
+    const stored = await db
+      .insert(tables.sources)
+      .values(
+        texts.map(([path, extractedText]) => ({
+          contentHash: randomUUID(),
+          extractedText,
+          fetchedAt: new Date(),
+          identityKey: randomUUID(),
+          kind: "official" as const,
+          language: "en",
+          organizationId,
+          title: path,
+          url: `${site}/${path}`,
+        })),
+      )
+      .returning({ id: tables.sources.id });
+
+    await db
+      .insert(tables.brandDocumentSources)
+      .values(stored.map(({ id: sourceId }) => ({ documentId, sourceId })));
+
+    const suggestion = { from: "", to: "" };
+
+    vi.mocked(suggestCompanyLessons).mockResolvedValue(
+      taskResult({
+        chapters: [
+          {
+            lessons: [
+              { ...suggestion, page: 1, title: "Draft an invoice" },
+              { ...suggestion, page: 2, title: "Send an invoice" },
+            ],
+            title: "Send invoices",
+          },
+        ],
+        icon: "receipt",
+        leftOut: [],
+        line: "An invoice sent from your own code",
+        needs: "You need Node.js and a test key",
+        pictures: [],
+        title: "Invoices by code",
+      }),
+    );
+
+    const start = async (input: DraftAskInput, lessonId: string | null = null) => {
+      const { id } = foundRow(
+        await db
+          .insert(tables.brandDraftAsks)
+          .values({
+            askedById: owner.id,
+            id: randomUUID(),
+            input,
+            kind: input.kind,
+            lessonId,
+            organizationId,
+          })
+          .returning(),
+      );
+
+      return run(id);
+    };
+
+    const course = await start({
+      ...PLACE,
+      documentIds: [documentId],
+      kind: "course",
+      pictureIds: [],
+      productId: product.id,
+      section: null,
+    });
+
+    expect(course.state).toBe("ready");
+
+    const made = foundRow(
+      await db.query.academyCourses.findFirst({
+        where: { courseId: course.id },
+        with: {
+          course: {
+            with: {
+              courseChapters: {
+                with: {
+                  chapter: {
+                    with: { lessons: { orderBy: { position: "asc" }, with: { lesson: true } } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      }),
+    );
+
+    const lessons = made.course.courseChapters.flatMap(({ chapter }) =>
+      chapter.lessons.map(({ lesson }) => lesson),
+    );
+
+    expect(made).toMatchObject({
+      icon: "receipt",
+      needs: "You need Node.js and a test key",
+      position: null,
+    });
+
+    expect(lessons.map(({ contentStatus, title }) => [title, contentStatus])).toStrictEqual([
+      ["Draft an invoice", "pending"],
+      ["Send an invoice", "pending"],
+    ]);
+
+    const lessonId = lessons[1]?.id ?? "";
+
+    // Nothing of the company's has that key, so the lesson isn't kept.
+    answerWith({ screens: [codeScreen([{ code: 1 }], "Set `SEND_KEY` first.")] });
+
+    await expect(start({ kind: "lesson", lessonId }, lessonId)).resolves.toMatchObject({
+      problem: "madeUp",
+      report: { said: "SEND_KEY" },
+      state: "failed",
+    });
+
+    answerWith({
+      screens: [
+        codeScreen([{ code: 3 }], "An invoice, sent."),
+        codeScreen([{ code: 1 }, { code: 2 }]),
+      ],
+    });
+
+    await expect(start({ kind: "lesson", lessonId }, lessonId)).resolves.toMatchObject({
+      state: "ready",
+    });
+
+    await expect(
+      db.query.brandLessonDrafts.findFirst({ where: { lessonId } }),
+    ).resolves.toMatchObject({
+      draft: {
+        action: { label: "", url: "" },
+        productId: product.id,
+        screens: [
+          { blocks: [{ commands: "", output: "Sent INV-1" }] },
+          {
+            blocks: [
+              { code: LAST_FILE, marked: [{ from: 3, to: 3 }], name: "send.ts" },
+              { commands: "npx tsx send.ts" },
+            ],
+          },
+        ],
+        title: "Send an invoice",
+      },
     });
   });
 });

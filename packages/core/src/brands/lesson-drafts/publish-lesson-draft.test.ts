@@ -15,6 +15,7 @@ import { saveAskedDraft } from "../draft-asks/_utils/save-asked-draft";
 import { askForDraft } from "../draft-asks/ask-for-draft";
 import { listOpenLanguages } from "../draft-asks/get-draft-asks";
 import { countLessonVisit } from "../lessons/count-lesson-visit";
+import { getCompanyLesson } from "../lessons/get-company-lesson";
 import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { type LessonDraft } from "./draft-contract";
 import { dropLessonDraft } from "./drop-lesson-draft";
@@ -38,16 +39,112 @@ function toDraft(product: Pick<Product, "id">, pictureIds: readonly string[]): L
       alt: "",
       frame: index === 0 ? { height: 0.5, width: 0.5, x: 0.5, y: 0.25 } : null,
       id: crypto.randomUUID(),
+      link: null,
       pictureId,
       ring: index === 0 ? { height: 0.1, width: 0.1, x: 0.75, y: 0.5 } : null,
       text: `Press **Send**, ${String(index + 1)}.`,
       type: "picture",
+      video: null,
     })),
     title: "Send an invoice",
   };
 }
 
 type MakerOf = Pick<Awaited<ReturnType<typeof companyWorld>>, "organizationId" | "owner">;
+
+/** One of every screen a lesson can hold, as someone at the company makes them. */
+function withEveryScreen(draft: LessonDraft, pictureIds: readonly string[]): LessonDraft {
+  const [first, last] = draft.screens;
+  const [wait, call] = [crypto.randomUUID(), crypto.randomUUID()];
+
+  if (first?.type !== "picture" || last?.type !== "picture") {
+    throw new Error("Expected two pictures");
+  }
+
+  return {
+    ...draft,
+    action: { label: "", url: "" },
+    screens: [
+      {
+        ...first,
+        frame: null,
+        link: { label: "Open your keys", url: "example.com/keys" },
+        name: "Get your keys",
+        ring: null,
+        video: { url: "https://www.youtube-nocookie.com/embed/ZAZWk07AHKc?autoplay=1&rel=0" },
+      },
+      {
+        blocks: [
+          {
+            code: 'const invoice = await create({\n  to: "rosa@garden.example",\n});',
+            id: "0",
+            language: "ts",
+            marked: [{ from: 2, to: 2 }],
+            name: "src/send.ts",
+            type: "file",
+          },
+          { commands: "npx tsx src/send.ts", id: "1", output: "Sent", type: "terminal" },
+          // A command and what it prints are two blocks of the text.
+          { code: "Thank Rosa.", id: "3", language: "", marked: [], name: "", type: "file" },
+        ],
+        fixes: [{ fix: "Copy it again | whole", id: "0", says: "`Wrong key`" }],
+        id: crypto.randomUUID(),
+        link: { label: "Open the docs", url: "example.com/docs" },
+        name: "Say who pays",
+        text: "Say **who pays**.",
+        type: "code",
+        why: "The day it's due comes by itself.",
+      },
+      {
+        blocks: [
+          { code: "7", id: "0", language: "text", marked: [], name: "Remind after", type: "file" },
+        ],
+        fixes: [],
+        id: crypto.randomUUID(),
+        link: { label: "Open your app", url: "localhost:3000" },
+        text: "In **Settings**, say how many days to wait.",
+        type: "code",
+        why: "",
+      },
+      {
+        cases: [wait, wait, call, call].map((groupId, index) => ({
+          groupId,
+          id: crypto.randomUUID(),
+          text: `Late ${String(index)} times`,
+          why: "Most people only forgot.",
+        })),
+        groups: [
+          { id: wait, name: "Wait" },
+          { id: call, name: "Call" },
+        ],
+        id: crypto.randomUUID(),
+        question: "What does each late invoice need?",
+        reveal: "The third is a habit.",
+        type: "sort",
+      },
+      {
+        bars: [
+          { id: "0", name: "Same day", value: "9 days" },
+          { id: "1", name: "A month later", value: "31 days" },
+        ],
+        id: crypto.randomUUID(),
+        name: "Same day pays sooner",
+        source: "Our customers, 2026",
+        text: "Send it the same day.",
+        type: "bars",
+      },
+      {
+        id: crypto.randomUUID(),
+        name: "Two ways",
+        others: [{ goodFor: "It's free", id: "0", name: "A spreadsheet", stopsAt: "It's silent" }],
+        ours: { goodFor: "Reminds them", name: "Invoices", stopsAt: "Can't make them pay" },
+        text: "Two ways to get paid",
+        type: "compare",
+      },
+      { ...last, frame: null, pictureId: pictureIds[1] ?? null, ring: null },
+    ],
+  };
+}
 
 async function madeLesson(maker?: MakerOf) {
   const { organizationId, owner } = maker ?? (await companyWorld());
@@ -307,7 +404,7 @@ describe(publishLessonDraft, () => {
 
     expect(places).toMatchObject([
       { kind: "howTo", language: "en", originalId: null },
-      { kind: null, language: "pt", originalId: places[0]?.courseId, position: null },
+      { kind: null, language: "pt", originalId: places[0]?.courseId, position: 1 },
     ]);
 
     await expect(readDraft({ id: translated.lessonId, organizationId })).resolves.toMatchObject({
@@ -344,6 +441,44 @@ describe(publishLessonDraft, () => {
     const live = await readDraft({ id: lessonId, organizationId });
 
     expect(live.screens[1]).toStrictEqual(draft.screens[1]);
+  });
+
+  it("puts every kind of screen on the page, plays them to a visitor, and reads them back as they were", async () => {
+    const { draft, id, organizationId, pictureIds } = await madeLesson();
+    const every = withEveryScreen(draft, pictureIds);
+    await saveLessonDraft({ input: { draft: every, id, was: draft }, organizationId });
+    const { lessonId } = await published({ draft: every, id, organizationId });
+
+    await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(every);
+
+    const lesson = foundRow(
+      await db.query.lessons.findFirst({
+        where: { id: lessonId },
+        with: { homeChapter: { with: { homeCourse: true } } },
+      }),
+    );
+
+    const opened = await getCompanyLesson({
+      courseSlug: lesson.homeChapter?.homeCourse?.slug ?? "",
+      language: "en",
+      lessonSlug: null,
+      organizationId,
+    });
+
+    expect(opened?.lesson.steps.map(({ kind }) => kind)).toStrictEqual([
+      "explanation",
+      "explanation",
+      "explanation",
+      "activity",
+      "explanation",
+      "explanation",
+      "explanation",
+    ]);
+
+    // Nobody practices or reviews what a visitor sorted.
+    await expect(
+      db.query.items.findMany({ where: { skill: { lessons: { lessonId } } } }),
+    ).resolves.toStrictEqual([]);
   });
 
   it("never publishes what a colleague wrote before the person who pressed saw it, or half a lesson", async () => {

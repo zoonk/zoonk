@@ -32,6 +32,6 @@ Nothing here changes your page or your bill. A person [approves it first](/docs/
 
 ${toTable("propose")}
 
-What can change: your page's words, topics and products, lessons with their pictures, courses for your team, documents, job openings, and your company's name, color, languages and social links. \`describe_changes\` says how.
+What can change: your page's words, topics and products, lessons with their pictures and code, courses for your page and for your team, documents, job openings, and your company's name, color, languages and social links. \`describe_changes\` says how.
 `;
 }

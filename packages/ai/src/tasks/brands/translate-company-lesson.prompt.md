@@ -6,6 +6,7 @@ Write each one the way someone who grew up speaking {{LEARNER_LANGUAGE}} would s
 
 - `title`: the same promise or problem, as short, in the form {{LEARNER_LANGUAGE}} gives that kind of heading. One that tells people what to do still does, and one that states a problem still states it. No full stop.
 - `line`: what to do or see on its picture. The same thing, as short: at most 120 characters.
+- `step`: what that screen is called in a list of steps, in 2 to 5 words. What tells people to do something still does. No full stop.
 - `alt`: what a picture shows, for someone who can't see it.
 - `button`: what the last button says, 2 to 4 words. No full stop.
 - `question`, `answer`, `reveal`: a guess, its answers and what it says after. A right answer stays right, a wrong one stays wrong.

@@ -1,5 +1,6 @@
 "use client";
 
+import { isCourse, listCourseLessons } from "@zoonk/core/brands/lessons/course-lessons";
 import { type PlacedCourse } from "@zoonk/core/brands/lessons/page-order";
 import {
   ListRowContent,
@@ -77,9 +78,9 @@ function LessonMenu({
   );
 }
 
-function toHref({ id, lessons }: PlacedCourse): string {
-  const [only, another] = lessons;
-  return only && !another ? `/dashboard/lessons/${only.id}` : `/dashboard/courses/${id}`;
+function toHref(course: PlacedCourse): string {
+  const [only, another] = listCourseLessons(course);
+  return only && !another ? `/dashboard/lessons/${only.id}` : `/dashboard/courses/${course.id}`;
 }
 
 export function LessonOrderRow({
@@ -109,6 +110,13 @@ export function LessonOrderRow({
           </ListRowContent>
           {topic && (
             <ListRowTrailing className="max-w-1/3 truncate font-sans">{topic.name}</ListRowTrailing>
+          )}
+          {isCourse(course) && (
+            <ListRowTrailing>
+              {t("{count, plural, one {# lesson} other {# lessons}}", {
+                count: listCourseLessons(course).length,
+              })}
+            </ListRowTrailing>
           )}
         </ListRowLinkWithAction>
       </div>

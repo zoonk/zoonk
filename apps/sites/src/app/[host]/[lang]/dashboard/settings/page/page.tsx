@@ -14,10 +14,11 @@ type Props = PageProps<"/[host]/[lang]/dashboard/settings/page">;
 async function YourPage({ searchParams }: Pick<Props, "searchParams">) {
   const { language } = await searchParams;
 
-  const [site, { company, languages, links, page, role }] = await Promise.all([
-    getTeamSite(),
-    getBrandPage({ language: toSearchText(language) }).then(readyOrMissing),
-  ]);
+  const [site, { company, fonts, languages, links, page, role, website: lookedAt }] =
+    await Promise.all([
+      getTeamSite(),
+      getBrandPage({ language: toSearchText(language) }).then(readyOrMissing),
+    ]);
 
   if (!site || !page) {
     notFound();
@@ -30,11 +31,13 @@ async function YourPage({ searchParams }: Pick<Props, "searchParams">) {
     <PageForm
       canManage={role !== "member"}
       company={company}
+      fonts={fonts}
       key={page.language}
       languages={languages}
       links={links}
       page={page}
       preview={{ ...parts, website }}
+      website={lookedAt}
     />
   );
 }

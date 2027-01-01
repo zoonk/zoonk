@@ -53,10 +53,10 @@ function own({ organizationId, page }: CompanyWorld) {
     }
 
     const { hidden, products, topics } = answer.order;
-    const why = products.flatMap((lessons) => lessons.why);
+    const listed = products.flatMap(({ lessons }) => lessons);
 
     const titlesOn = (topic: string | null) =>
-      why.filter(({ topicId }) => topicId === topic).map(({ title }) => title);
+      listed.filter(({ topicId }) => topicId === topic).map(({ title }) => title);
 
     return {
       hidden: hidden.map(({ title }) => title),

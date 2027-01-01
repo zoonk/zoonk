@@ -70,14 +70,16 @@ extension View {
   /// A company's lesson shows no title, so its segments take the bar's middle too and leave the page
   /// to its picture. The screen still names itself with `navigationTitle`, whose place they take:
   /// `barName(_:)` would take them out with the title.
-  func taskProgressInBar(_ segments: TaskSegments?) -> some View {
-    modifier(ProgressInBar(progress: segments, barWidth: 280))
+  /// `isShown` false on a last screen with nothing left to count, which keeps the segments' place.
+  func taskProgressInBar(_ segments: TaskSegments?, isShown: Bool = true) -> some View {
+    modifier(ProgressInBar(progress: segments, barWidth: 280, isShown: isShown))
   }
 }
 
 private struct ProgressInBar<Progress: View>: ViewModifier {
   let progress: Progress?
   var barWidth: CGFloat?
+  var isShown = true
 
   @Environment(\.isToolbarVertical) private var isToolbarVertical
 
@@ -86,10 +88,14 @@ private struct ProgressInBar<Progress: View>: ViewModifier {
       content.toolbar {
         ToolbarItem(placement: .principal) {
           progress.frame(idealWidth: barWidth, maxWidth: barWidth)
+            .opacity(isShown ? 1 : 0)
+            .accessibilityHidden(!isShown)
         }
       }
     } else {
-      content.modifier(TaskProgressBar(progress: progress))
+      content.modifier(
+        TaskProgressBar(
+          progress: progress.map { $0.opacity(isShown ? 1 : 0).accessibilityHidden(!isShown) }))
     }
   }
 }

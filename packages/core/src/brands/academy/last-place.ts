@@ -1,13 +1,13 @@
-import { type AcademyCourseKind, type TransactionClient, matching, max, tables } from "@zoonk/db";
+import { type TransactionClient, matching, max, tables } from "@zoonk/db";
 
 export async function findLastPlace(
   tx: TransactionClient,
-  { kind, organizationId }: { kind: AcademyCourseKind; organizationId: string },
+  organizationId: string,
 ): Promise<number> {
   const [last] = await tx
     .select({ position: max(tables.academyCourses.position) })
     .from(tables.academyCourses)
-    .where(matching.academyCourses({ course: { organizationId }, kind }));
+    .where(matching.academyCourses({ course: { organizationId } }));
 
   return last?.position ?? -1;
 }

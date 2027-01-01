@@ -4,7 +4,6 @@ import { type ActivityTemplateId } from "@zoonk/core/library/activities/activity
 import { useHasPlacedMainAction } from "@zoonk/learn/_components/main-action-slot";
 import { useEnterKey, useHeldEnterOnce, useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { useTutorBuddy } from "../questions/tutor-buddy-context";
-import { endsInProduct } from "./_utils/lesson-steps";
 import { useLessonPrimary, useRunPrimary } from "./lesson-action-bar";
 import { useLessonPlayer } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
@@ -26,7 +25,7 @@ export function useLessonKeyboard() {
     if (
       (screen.step?.kind === "activity" && OWN_ENTER_TEMPLATES.has(screen.step.content.template)) ||
       hasOwnAction ||
-      endsInProduct(screen.step) ||
+      screen.isLast ||
       isPaused ||
       state.phase === "completed"
     ) {

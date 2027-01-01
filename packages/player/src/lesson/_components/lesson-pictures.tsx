@@ -206,18 +206,18 @@ function getProductParts(step: PlayableLibraryStep) {
     return {};
   }
 
-  const { action, frame, ring, text } = step.content;
-  return { frame, isLast: Boolean(action), ring, ringName: getRingName(text) };
+  const { action, frame, ring, text, video } = step.content;
+  return { frame, isLast: Boolean(action), ring, ringName: getRingName(text), video };
 }
 
 /** Every picture on a company's page is one of its product. A learner's own lesson has one here and there. */
 function useIsProductPicture() {
-  const { isPageLesson } = useLessonPlayerConfig();
+  const { companyScreens } = useLessonPlayerConfig();
 
   return (
     image: PlayableStepImage,
     { frame, ring }: Pick<ReturnType<typeof getProductParts>, "frame" | "ring">,
-  ): boolean => isPageLesson || Boolean(image.clip ?? frame ?? ring);
+  ): boolean => companyScreens !== null || Boolean(image.clip ?? frame ?? ring);
 }
 
 function StepImage({
@@ -231,9 +231,10 @@ function StepImage({
   priority: boolean;
   step: PlayableLibraryStep;
 }) {
-  const { actions } = useLessonPlayer();
+  const { lesson } = useLessonPlayerConfig();
+  const { actions, state } = useLessonPlayer();
   const isProduct = useIsProductPicture();
-  const { ringName = null, ...parts } = getProductParts(step);
+  const { ringName = null, video, ...parts } = getProductParts(step);
 
   return isProduct(image, parts) ? (
     <ProductPicture
@@ -242,6 +243,7 @@ function StepImage({
       onPress={actions.continue}
       priority={priority}
       ringName={ringName}
+      video={video && { isWhole: state.queue[0] === step.id, title: lesson.title, url: video.url }}
     />
   ) : (
     <LessonStepImage frame={frame} image={image} priority={priority} />

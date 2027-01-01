@@ -2,6 +2,27 @@ import { type PictureArea } from "@zoonk/core/library/steps/contract/product-scr
 
 type Place = { height: string; left: string; top: string; width: string };
 
+/** How much of a picture on a phone its play button takes at a corner, with the ring around what's under it. */
+const CORNER = { height: 0.34, width: 0.24 };
+
+export type PictureCorner = "bottom-left" | "bottom-right";
+
+/** Where a button on a picture covers nothing someone has to press. */
+export function pickCorner({
+  frame,
+  ring,
+}: {
+  frame: PictureArea;
+  ring: PictureArea | undefined;
+}): PictureCorner {
+  const isUnder =
+    ring !== undefined &&
+    ring.x + ring.width > frame.x + frame.width * (1 - CORNER.width) &&
+    ring.y + ring.height > frame.y + frame.height * (1 - CORNER.height);
+
+  return isUnder ? "bottom-left" : "bottom-right";
+}
+
 export const WHOLE_PICTURE: PictureArea = { height: 1, width: 1, x: 0, y: 0 };
 
 /** To a hundredth of a percent, finer than any screen draws. */

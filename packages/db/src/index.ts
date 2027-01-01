@@ -7,6 +7,7 @@ export type {
   BrandAttachment,
   BrandDraftAsk,
   BrandDocument,
+  BrandFont,
   BrandHold,
   BrandLookup,
   BrandOpening,

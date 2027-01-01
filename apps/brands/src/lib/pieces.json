@@ -126,120 +126,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/de-dark-035dce26.webp",
+          "src": "/marketing/stills/bikes/de-dark-72192c7c.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/de-light-98f8f941.webp",
+          "src": "/marketing/stills/bikes/de-light-72192c7c.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/en-dark-30a8a5d8.webp",
+          "src": "/marketing/stills/bikes/en-dark-a77e1f0a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/en-light-088cfe85.webp",
+          "src": "/marketing/stills/bikes/en-light-a77e1f0a.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/es-dark-53a00078.webp",
+          "src": "/marketing/stills/bikes/es-dark-2513275b.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/es-light-8f4f73eb.webp",
+          "src": "/marketing/stills/bikes/es-light-2513275b.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/fr-dark-a67263f9.webp",
+          "src": "/marketing/stills/bikes/fr-dark-a14b8dbf.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/fr-light-420004fd.webp",
+          "src": "/marketing/stills/bikes/fr-light-a14b8dbf.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/it-dark-9220e42d.webp",
+          "src": "/marketing/stills/bikes/it-dark-ac4ae9e7.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/it-light-5ff55e98.webp",
+          "src": "/marketing/stills/bikes/it-light-ac4ae9e7.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/ja-dark-bef06f5b.webp",
+          "src": "/marketing/stills/bikes/ja-dark-8e10400f.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/ja-light-4ab6410d.webp",
+          "src": "/marketing/stills/bikes/ja-light-8e10400f.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/ko-dark-8b60d5dc.webp",
+          "src": "/marketing/stills/bikes/ko-dark-66a933c8.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/ko-light-8c9ba95b.webp",
+          "src": "/marketing/stills/bikes/ko-light-66a933c8.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/pl-dark-a52e120c.webp",
+          "src": "/marketing/stills/bikes/pl-dark-ff0d9ac1.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/pl-light-6cba366c.webp",
+          "src": "/marketing/stills/bikes/pl-light-ff0d9ac1.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/pt-dark-570c859a.webp",
+          "src": "/marketing/stills/bikes/pt-dark-63a57d19.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/pt-light-55102ec7.webp",
+          "src": "/marketing/stills/bikes/pt-light-63a57d19.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/tr-dark-03aa7aac.webp",
+          "src": "/marketing/stills/bikes/tr-dark-eb3e728c.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/bikes/tr-light-1f729635.webp",
+          "src": "/marketing/stills/bikes/tr-light-eb3e728c.webp",
           "width": 1080
         }
       }
@@ -248,120 +248,608 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/de-dark-53c3338c.webp",
+          "src": "/marketing/stills/booking/de-dark-5ed65082.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/de-light-99e7b8b1.webp",
+          "src": "/marketing/stills/booking/de-light-e828e4c6.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/en-dark-ac55838c.webp",
+          "src": "/marketing/stills/booking/en-dark-c3932686.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/en-light-6dacf3be.webp",
+          "src": "/marketing/stills/booking/en-light-aab9ab94.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/es-dark-614697bc.webp",
+          "src": "/marketing/stills/booking/es-dark-5856b8db.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/es-light-8edb4a1a.webp",
+          "src": "/marketing/stills/booking/es-light-f1d3b221.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/fr-dark-9d1cb99f.webp",
+          "src": "/marketing/stills/booking/fr-dark-47ad8e25.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/fr-light-59f050bf.webp",
+          "src": "/marketing/stills/booking/fr-light-dadeccfa.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/it-dark-f84f0b0f.webp",
+          "src": "/marketing/stills/booking/it-dark-4e1396da.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/it-light-39280105.webp",
+          "src": "/marketing/stills/booking/it-light-4905fb54.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/ja-dark-890f922e.webp",
+          "src": "/marketing/stills/booking/ja-dark-a1b46b04.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/ja-light-63c75342.webp",
+          "src": "/marketing/stills/booking/ja-light-90d6c813.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/ko-dark-0e640243.webp",
+          "src": "/marketing/stills/booking/ko-dark-bcf7bdfc.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/ko-light-5863ac7e.webp",
+          "src": "/marketing/stills/booking/ko-light-fdd381ac.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/pl-dark-27b15ab4.webp",
+          "src": "/marketing/stills/booking/pl-dark-76047666.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/pl-light-2633d8e8.webp",
+          "src": "/marketing/stills/booking/pl-light-968f8186.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/pt-dark-45599cb0.webp",
+          "src": "/marketing/stills/booking/pt-dark-32f3adfc.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/pt-light-2a3296a6.webp",
+          "src": "/marketing/stills/booking/pt-light-d8cf12da.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/booking/tr-dark-1fd756cd.webp",
+          "src": "/marketing/stills/booking/tr-dark-2777049a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/booking/tr-light-667d9d09.webp",
+          "src": "/marketing/stills/booking/tr-light-4d6365b3.webp",
+          "width": 1080
+        }
+      }
+    },
+    "course": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/de-dark-76f613bd.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/de-light-76f613bd.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/en-dark-933a80d9.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/en-light-933a80d9.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/es-dark-d893c9f3.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/es-light-d893c9f3.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/fr-dark-f0b00eb6.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/fr-light-f0b00eb6.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/it-dark-3047984b.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/it-light-3047984b.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/ja-dark-43bfb339.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/ja-light-43bfb339.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/ko-dark-6324026e.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/ko-light-6324026e.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/pl-dark-589f1555.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/pl-light-589f1555.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/pt-dark-ac011533.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/pt-light-ac011533.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/course/tr-dark-8432ebd3.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/course/tr-light-8432ebd3.webp",
+          "width": 1080
+        }
+      }
+    },
+    "courseNext": {
+      "de": {
+        "dark": {
+          "height": 1332,
+          "src": "/marketing/stills/courseNext/de-dark-b912f4d5.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1332,
+          "src": "/marketing/stills/courseNext/de-light-b912f4d5.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/en-dark-7e6a91c0.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/en-light-7e6a91c0.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 1392,
+          "src": "/marketing/stills/courseNext/es-dark-6802c340.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1392,
+          "src": "/marketing/stills/courseNext/es-light-6802c340.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 1332,
+          "src": "/marketing/stills/courseNext/fr-dark-5677f8dc.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1332,
+          "src": "/marketing/stills/courseNext/fr-light-5677f8dc.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/it-dark-c6748e93.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/it-light-c6748e93.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 1332,
+          "src": "/marketing/stills/courseNext/ja-dark-5866015b.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1332,
+          "src": "/marketing/stills/courseNext/ja-light-5866015b.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/ko-dark-292c4b75.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/ko-light-292c4b75.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 1392,
+          "src": "/marketing/stills/courseNext/pl-dark-b3c7430d.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1392,
+          "src": "/marketing/stills/courseNext/pl-light-b3c7430d.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/pt-dark-1e8a1c82.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/pt-light-1e8a1c82.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/tr-dark-fac4e85c.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1293,
+          "src": "/marketing/stills/courseNext/tr-light-fac4e85c.webp",
+          "width": 1080
+        }
+      }
+    },
+    "docsCourse": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/de-dark-ccc6b222.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/de-light-be01bd3f.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/en-dark-d3730881.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/en-light-5d019db8.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/es-dark-61c4ed8c.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/es-light-753f36fe.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/fr-dark-ceb84293.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/fr-light-731c21fd.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/it-dark-747ffbed.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/it-light-549ce180.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/ja-dark-b399e740.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/ja-light-61d06623.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/ko-dark-288fa270.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/ko-light-3b40a006.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/pl-dark-b0e6f3ee.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/pl-light-1bfaa612.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/pt-dark-eb7b2645.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/pt-light-2205487e.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/tr-dark-263a8b07.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsCourse/tr-light-c79ad538.webp",
+          "width": 1080
+        }
+      }
+    },
+    "docsStep": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/de-dark-6603b7d3.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/de-light-634b5ca5.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/en-dark-a63e4739.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/en-light-86fead51.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/es-dark-e1089652.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/es-light-7607d14a.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/fr-dark-b1b27893.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/fr-light-f660d205.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/it-dark-88c976ca.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/it-light-14194f0c.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/ja-dark-4db98c08.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/ja-light-25d6f3bf.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/ko-dark-011f7da9.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/ko-light-09fc8b7f.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/pl-dark-a4d5ec5d.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/pl-light-24db0fb5.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/pt-dark-16bfc4f7.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/pt-light-da306094.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/tr-dark-1a491077.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/docsStep/tr-light-a35388ce.webp",
           "width": 1080
         }
       }
@@ -370,120 +858,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/de-dark-09d6cb43.webp",
+          "src": "/marketing/stills/draft/de-dark-3b2dad90.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/de-light-d54cc3dd.webp",
+          "src": "/marketing/stills/draft/de-light-3d3cd724.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/en-dark-5812d988.webp",
+          "src": "/marketing/stills/draft/en-dark-f2353670.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/en-light-40fada4e.webp",
+          "src": "/marketing/stills/draft/en-light-6a4a4b70.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/es-dark-145f925c.webp",
+          "src": "/marketing/stills/draft/es-dark-79ea3dd3.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/es-light-883c0dda.webp",
+          "src": "/marketing/stills/draft/es-light-7ba6ebd0.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/fr-dark-bdbccf7a.webp",
+          "src": "/marketing/stills/draft/fr-dark-f3004a54.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/fr-light-fc408f26.webp",
+          "src": "/marketing/stills/draft/fr-light-196d0b56.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/it-dark-04a9435e.webp",
+          "src": "/marketing/stills/draft/it-dark-335818fc.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/it-light-16ae6eed.webp",
+          "src": "/marketing/stills/draft/it-light-40c5b4a0.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/ja-dark-a3b0581f.webp",
+          "src": "/marketing/stills/draft/ja-dark-65e7adab.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/ja-light-6b8c7a66.webp",
+          "src": "/marketing/stills/draft/ja-light-7172d939.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/ko-dark-7663f766.webp",
+          "src": "/marketing/stills/draft/ko-dark-e7e65394.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/ko-light-7a7a1525.webp",
+          "src": "/marketing/stills/draft/ko-light-b6935889.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/pl-dark-3da84f64.webp",
+          "src": "/marketing/stills/draft/pl-dark-aa100352.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/pl-light-35d20e66.webp",
+          "src": "/marketing/stills/draft/pl-light-e01d5ab5.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/pt-dark-95ba69b0.webp",
+          "src": "/marketing/stills/draft/pt-dark-e18165ad.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/pt-light-7573b716.webp",
+          "src": "/marketing/stills/draft/pt-light-4a9a87a8.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/draft/tr-dark-7c0175c3.webp",
+          "src": "/marketing/stills/draft/tr-dark-22e7920e.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/draft/tr-light-79798c6e.webp",
+          "src": "/marketing/stills/draft/tr-light-50c7b888.webp",
           "width": 1080
         }
       }
@@ -492,120 +980,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/de-dark-12cf0d0f.webp",
+          "src": "/marketing/stills/film/de-dark-91e05f96.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/de-light-a806b61a.webp",
+          "src": "/marketing/stills/film/de-light-cd2612c6.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/en-dark-d8a164dc.webp",
+          "src": "/marketing/stills/film/en-dark-ece56ec6.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/en-light-e472770d.webp",
+          "src": "/marketing/stills/film/en-light-f11f0666.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/es-dark-a770e62b.webp",
+          "src": "/marketing/stills/film/es-dark-895bea46.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/es-light-c4d2f75d.webp",
+          "src": "/marketing/stills/film/es-light-179855e0.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/fr-dark-dc6efd12.webp",
+          "src": "/marketing/stills/film/fr-dark-15dcd3e9.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/fr-light-44da9888.webp",
+          "src": "/marketing/stills/film/fr-light-3a61d5ca.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/it-dark-0e18d0f2.webp",
+          "src": "/marketing/stills/film/it-dark-648bac8b.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/it-light-82bf94f7.webp",
+          "src": "/marketing/stills/film/it-light-79d541a7.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/ja-dark-fe15697a.webp",
+          "src": "/marketing/stills/film/ja-dark-fc608a08.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/ja-light-332e85cf.webp",
+          "src": "/marketing/stills/film/ja-light-5d68ef08.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/ko-dark-466e353a.webp",
+          "src": "/marketing/stills/film/ko-dark-b3a73a71.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/ko-light-c9b30dbe.webp",
+          "src": "/marketing/stills/film/ko-light-3d4e7997.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/pl-dark-61d63f73.webp",
+          "src": "/marketing/stills/film/pl-dark-300afdab.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/pl-light-ce09d998.webp",
+          "src": "/marketing/stills/film/pl-light-2edc764f.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/pt-dark-c23ad1d9.webp",
+          "src": "/marketing/stills/film/pt-dark-2e87ab29.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/pt-light-c212fdae.webp",
+          "src": "/marketing/stills/film/pt-light-3d65a108.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/film/tr-dark-beccb565.webp",
+          "src": "/marketing/stills/film/tr-dark-0a4a25e5.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/film/tr-light-362c9f61.webp",
+          "src": "/marketing/stills/film/tr-light-ed67fc21.webp",
           "width": 1080
         }
       }
@@ -614,120 +1102,242 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/de-dark-2190af28.webp",
+          "src": "/marketing/stills/freshBag/de-dark-18aa271b.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/de-light-68e9b66c.webp",
+          "src": "/marketing/stills/freshBag/de-light-18aa271b.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/en-dark-cc2a18f3.webp",
+          "src": "/marketing/stills/freshBag/en-dark-9bc6d034.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/en-light-d7d77ac3.webp",
+          "src": "/marketing/stills/freshBag/en-light-9bc6d034.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/es-dark-99de4596.webp",
+          "src": "/marketing/stills/freshBag/es-dark-ff9467e3.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/es-light-11374bc0.webp",
+          "src": "/marketing/stills/freshBag/es-light-ff9467e3.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/fr-dark-4b4448f9.webp",
+          "src": "/marketing/stills/freshBag/fr-dark-a628f541.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/fr-light-d656f2fe.webp",
+          "src": "/marketing/stills/freshBag/fr-light-a628f541.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/it-dark-5848de45.webp",
+          "src": "/marketing/stills/freshBag/it-dark-0e84e906.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/it-light-d2532153.webp",
+          "src": "/marketing/stills/freshBag/it-light-0e84e906.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/ja-dark-714215c1.webp",
+          "src": "/marketing/stills/freshBag/ja-dark-7eee8c92.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/ja-light-7316a528.webp",
+          "src": "/marketing/stills/freshBag/ja-light-7eee8c92.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/ko-dark-aad61790.webp",
+          "src": "/marketing/stills/freshBag/ko-dark-428f9fd4.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/ko-light-3ffd13bb.webp",
+          "src": "/marketing/stills/freshBag/ko-light-428f9fd4.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/pl-dark-9ec48e0d.webp",
+          "src": "/marketing/stills/freshBag/pl-dark-3c115682.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/pl-light-7315f0a2.webp",
+          "src": "/marketing/stills/freshBag/pl-light-3c115682.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/pt-dark-17aaa0f9.webp",
+          "src": "/marketing/stills/freshBag/pt-dark-8d8bd877.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/pt-light-9cb2fda3.webp",
+          "src": "/marketing/stills/freshBag/pt-light-8d8bd877.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/tr-dark-c4995f67.webp",
+          "src": "/marketing/stills/freshBag/tr-dark-6fc95ef5.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/freshBag/tr-light-b3eeae65.webp",
+          "src": "/marketing/stills/freshBag/tr-light-6fc95ef5.webp",
+          "width": 1080
+        }
+      }
+    },
+    "helpPage": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/de-dark-6c7f4e8a.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/de-light-8b0571f1.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/en-dark-01cd20ca.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/en-light-4b3259e9.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/es-dark-79a9f9d9.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/es-light-a9819f96.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/fr-dark-d6fc9528.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/fr-light-29096149.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/it-dark-25b76485.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/it-light-bcef24be.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/ja-dark-788ed8d1.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/ja-light-8f4764b1.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/ko-dark-747b9721.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/ko-light-704c899e.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/pl-dark-59639131.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/pl-light-82c54c99.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/pt-dark-56914b07.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/pt-light-2fd5808e.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/tr-dark-6f710345.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/helpPage/tr-light-22bf839d.webp",
           "width": 1080
         }
       }
@@ -735,121 +1345,121 @@
     "job": {
       "de": {
         "dark": {
-          "height": 2088,
-          "src": "/marketing/stills/job/de-dark-25b578c8.webp",
+          "height": 2019,
+          "src": "/marketing/stills/job/de-dark-e9559e83.webp",
           "width": 1080
         },
         "light": {
-          "height": 2088,
-          "src": "/marketing/stills/job/de-light-62d42b47.webp",
+          "height": 2019,
+          "src": "/marketing/stills/job/de-light-b1e33d60.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
-          "height": 1728,
-          "src": "/marketing/stills/job/en-dark-b219f762.webp",
+          "height": 1731,
+          "src": "/marketing/stills/job/en-dark-b30bd9a8.webp",
           "width": 1080
         },
         "light": {
-          "height": 1728,
-          "src": "/marketing/stills/job/en-light-75bf9a0c.webp",
+          "height": 1731,
+          "src": "/marketing/stills/job/en-light-152642c6.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
-          "height": 2094,
-          "src": "/marketing/stills/job/es-dark-9180b5d8.webp",
+          "height": 2097,
+          "src": "/marketing/stills/job/es-dark-64e6e9b2.webp",
           "width": 1080
         },
         "light": {
-          "height": 2094,
-          "src": "/marketing/stills/job/es-light-5a5e7762.webp",
+          "height": 2097,
+          "src": "/marketing/stills/job/es-light-f9b95db8.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
-          "height": 2166,
-          "src": "/marketing/stills/job/fr-dark-a58814b2.webp",
+          "height": 2169,
+          "src": "/marketing/stills/job/fr-dark-f1e451e4.webp",
           "width": 1080
         },
         "light": {
-          "height": 2166,
-          "src": "/marketing/stills/job/fr-light-d12ada42.webp",
+          "height": 2169,
+          "src": "/marketing/stills/job/fr-light-2e29b9b8.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
-          "height": 2094,
-          "src": "/marketing/stills/job/it-dark-a6addd3b.webp",
+          "height": 2097,
+          "src": "/marketing/stills/job/it-dark-5e6a2574.webp",
           "width": 1080
         },
         "light": {
-          "height": 2094,
-          "src": "/marketing/stills/job/it-light-bdca9b8a.webp",
+          "height": 2097,
+          "src": "/marketing/stills/job/it-light-f0bdc676.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
-          "height": 1800,
-          "src": "/marketing/stills/job/ja-dark-0ab87f0d.webp",
+          "height": 1803,
+          "src": "/marketing/stills/job/ja-dark-f0c14256.webp",
           "width": 1080
         },
         "light": {
-          "height": 1800,
-          "src": "/marketing/stills/job/ja-light-271b67dd.webp",
+          "height": 1803,
+          "src": "/marketing/stills/job/ja-light-f054b48b.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
-          "height": 1626,
-          "src": "/marketing/stills/job/ko-dark-23a9a1bb.webp",
+          "height": 1629,
+          "src": "/marketing/stills/job/ko-dark-7aa9f0e0.webp",
           "width": 1080
         },
         "light": {
-          "height": 1626,
-          "src": "/marketing/stills/job/ko-light-77a072aa.webp",
+          "height": 1629,
+          "src": "/marketing/stills/job/ko-light-65124dd2.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
-          "height": 2016,
-          "src": "/marketing/stills/job/pl-dark-99f076e1.webp",
+          "height": 2091,
+          "src": "/marketing/stills/job/pl-dark-e7ff14ab.webp",
           "width": 1080
         },
         "light": {
-          "height": 2016,
-          "src": "/marketing/stills/job/pl-light-9c919522.webp",
+          "height": 2091,
+          "src": "/marketing/stills/job/pl-light-03e4b34c.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
-          "height": 2022,
-          "src": "/marketing/stills/job/pt-dark-b17bdf48.webp",
+          "height": 2097,
+          "src": "/marketing/stills/job/pt-dark-2ff4f687.webp",
           "width": 1080
         },
         "light": {
-          "height": 2022,
-          "src": "/marketing/stills/job/pt-light-163f48d7.webp",
+          "height": 2097,
+          "src": "/marketing/stills/job/pt-light-b6bee6b9.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
-          "height": 2016,
-          "src": "/marketing/stills/job/tr-dark-54c21170.webp",
+          "height": 2019,
+          "src": "/marketing/stills/job/tr-dark-a54234e3.webp",
           "width": 1080
         },
         "light": {
-          "height": 2016,
-          "src": "/marketing/stills/job/tr-light-3ff082e7.webp",
+          "height": 2019,
+          "src": "/marketing/stills/job/tr-light-f7312946.webp",
           "width": 1080
         }
       }
@@ -858,67 +1468,67 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/de-dark-a04629dd.webp",
+          "src": "/marketing/stills/jobPlan/de-dark-491f7794.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/de-light-ee3d1a37.webp",
+          "src": "/marketing/stills/jobPlan/de-light-763facf2.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/en-dark-9449c99f.webp",
+          "src": "/marketing/stills/jobPlan/en-dark-27952c80.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/en-light-507cdd26.webp",
+          "src": "/marketing/stills/jobPlan/en-light-6b9df9d1.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/es-dark-dbf1d174.webp",
+          "src": "/marketing/stills/jobPlan/es-dark-006aa895.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/es-light-5de54c78.webp",
+          "src": "/marketing/stills/jobPlan/es-light-1668dfcf.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/fr-dark-81f7586e.webp",
+          "src": "/marketing/stills/jobPlan/fr-dark-4169fad2.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/fr-light-9b529d3d.webp",
+          "src": "/marketing/stills/jobPlan/fr-light-07533ada.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/it-dark-081e7a5f.webp",
+          "src": "/marketing/stills/jobPlan/it-dark-e622bd7c.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/it-light-af327c80.webp",
+          "src": "/marketing/stills/jobPlan/it-light-bbc2f072.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/ja-dark-7f21e90e.webp",
+          "src": "/marketing/stills/jobPlan/ja-dark-34a4f0ff.webp",
           "width": 1080
         },
         "light": {
@@ -930,7 +1540,7 @@
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/ko-dark-9d80260f.webp",
+          "src": "/marketing/stills/jobPlan/ko-dark-152358b3.webp",
           "width": 1080
         },
         "light": {
@@ -942,7 +1552,7 @@
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/pl-dark-80009178.webp",
+          "src": "/marketing/stills/jobPlan/pl-dark-c6da2076.webp",
           "width": 1080
         },
         "light": {
@@ -954,19 +1564,19 @@
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/pt-dark-bccfe334.webp",
+          "src": "/marketing/stills/jobPlan/pt-dark-fbfc6d72.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/pt-light-f0992b16.webp",
+          "src": "/marketing/stills/jobPlan/pt-light-aee65495.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/jobPlan/tr-dark-0846c2d1.webp",
+          "src": "/marketing/stills/jobPlan/tr-dark-957ae130.webp",
           "width": 1080
         },
         "light": {
@@ -980,120 +1590,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/de-dark-4f59b01e.webp",
+          "src": "/marketing/stills/maker/de-dark-3dbab30b.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/de-light-09831408.webp",
+          "src": "/marketing/stills/maker/de-light-928aa059.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/en-dark-719b593e.webp",
+          "src": "/marketing/stills/maker/en-dark-8dad4f89.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/en-light-32e37a98.webp",
+          "src": "/marketing/stills/maker/en-light-30d02896.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/es-dark-48eae6b1.webp",
+          "src": "/marketing/stills/maker/es-dark-af794dea.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/es-light-f2280408.webp",
+          "src": "/marketing/stills/maker/es-light-d0655dee.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/fr-dark-82149c81.webp",
+          "src": "/marketing/stills/maker/fr-dark-0204d55c.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/fr-light-0643211b.webp",
+          "src": "/marketing/stills/maker/fr-light-929ae69d.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/it-dark-2517423c.webp",
+          "src": "/marketing/stills/maker/it-dark-8ed3d607.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/it-light-9ced16a5.webp",
+          "src": "/marketing/stills/maker/it-light-851f7ee8.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/ja-dark-78a28f09.webp",
+          "src": "/marketing/stills/maker/ja-dark-71a9a574.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/ja-light-63357a7d.webp",
+          "src": "/marketing/stills/maker/ja-light-115f14a9.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/ko-dark-4623e0a0.webp",
+          "src": "/marketing/stills/maker/ko-dark-c2e4fad0.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/ko-light-877454b5.webp",
+          "src": "/marketing/stills/maker/ko-light-c401678a.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/pl-dark-d025806e.webp",
+          "src": "/marketing/stills/maker/pl-dark-c9188c5c.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/pl-light-8c110326.webp",
+          "src": "/marketing/stills/maker/pl-light-572e86a6.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/pt-dark-3e90f0ce.webp",
+          "src": "/marketing/stills/maker/pt-dark-20973527.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/pt-light-a7e3b3e5.webp",
+          "src": "/marketing/stills/maker/pt-light-963b3309.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/maker/tr-dark-b7a03728.webp",
+          "src": "/marketing/stills/maker/tr-dark-e6499d8a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/maker/tr-light-3df90be5.webp",
+          "src": "/marketing/stills/maker/tr-light-3934eeda.webp",
           "width": 1080
         }
       }
@@ -1102,120 +1712,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/de-dark-864faee2.webp",
+          "src": "/marketing/stills/newSpot/de-dark-f721e0fd.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/de-light-f5c052f2.webp",
+          "src": "/marketing/stills/newSpot/de-light-f721e0fd.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/en-dark-9744e956.webp",
+          "src": "/marketing/stills/newSpot/en-dark-4b3c6b5a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/en-light-89a460c8.webp",
+          "src": "/marketing/stills/newSpot/en-light-4b3c6b5a.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/es-dark-bc30f104.webp",
+          "src": "/marketing/stills/newSpot/es-dark-51293eb0.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/es-light-273ea35c.webp",
+          "src": "/marketing/stills/newSpot/es-light-51293eb0.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/fr-dark-f46aeda8.webp",
+          "src": "/marketing/stills/newSpot/fr-dark-a7c785ef.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/fr-light-9d87493d.webp",
+          "src": "/marketing/stills/newSpot/fr-light-a7c785ef.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/it-dark-5e801bf0.webp",
+          "src": "/marketing/stills/newSpot/it-dark-f70321c9.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/it-light-ad164dce.webp",
+          "src": "/marketing/stills/newSpot/it-light-f70321c9.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/ja-dark-0207ead2.webp",
+          "src": "/marketing/stills/newSpot/ja-dark-f163b258.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/ja-light-e545abc0.webp",
+          "src": "/marketing/stills/newSpot/ja-light-f163b258.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/ko-dark-834d7308.webp",
+          "src": "/marketing/stills/newSpot/ko-dark-ecba8a37.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/ko-light-c33dd8b7.webp",
+          "src": "/marketing/stills/newSpot/ko-light-ecba8a37.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/pl-dark-4741d850.webp",
+          "src": "/marketing/stills/newSpot/pl-dark-f0ce5de0.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/pl-light-b0cf7334.webp",
+          "src": "/marketing/stills/newSpot/pl-light-f0ce5de0.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/pt-dark-df94cfdf.webp",
+          "src": "/marketing/stills/newSpot/pt-dark-897926cf.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/pt-light-2ec33896.webp",
+          "src": "/marketing/stills/newSpot/pt-light-897926cf.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/tr-dark-3e366c36.webp",
+          "src": "/marketing/stills/newSpot/tr-dark-0064ffe8.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/newSpot/tr-light-6ff997b3.webp",
+          "src": "/marketing/stills/newSpot/tr-light-0064ffe8.webp",
           "width": 1080
         }
       }
@@ -1224,120 +1834,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/de-dark-c88142e9.webp",
+          "src": "/marketing/stills/numbers/de-dark-c7d34f28.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/de-light-4d7f459e.webp",
+          "src": "/marketing/stills/numbers/de-light-4c381de8.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/en-dark-beb76e17.webp",
+          "src": "/marketing/stills/numbers/en-dark-d1c1e25a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/en-light-8de51282.webp",
+          "src": "/marketing/stills/numbers/en-light-12272f85.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/es-dark-493bcd6d.webp",
+          "src": "/marketing/stills/numbers/es-dark-90a5e12f.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/es-light-fb88476f.webp",
+          "src": "/marketing/stills/numbers/es-light-f961fdaa.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/fr-dark-8d1706ee.webp",
+          "src": "/marketing/stills/numbers/fr-dark-00fd92a2.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/fr-light-d7333f8c.webp",
+          "src": "/marketing/stills/numbers/fr-light-5506eae7.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/it-dark-af5e91ca.webp",
+          "src": "/marketing/stills/numbers/it-dark-e9a34a59.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/it-light-4b57fe2c.webp",
+          "src": "/marketing/stills/numbers/it-light-a1e55ec2.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/ja-dark-67413cd5.webp",
+          "src": "/marketing/stills/numbers/ja-dark-dc4406f2.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/ja-light-8350ff23.webp",
+          "src": "/marketing/stills/numbers/ja-light-c5587655.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/ko-dark-9c02c122.webp",
+          "src": "/marketing/stills/numbers/ko-dark-6b035d20.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/ko-light-422cd435.webp",
+          "src": "/marketing/stills/numbers/ko-light-b0fcc0e4.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/pl-dark-514a4549.webp",
+          "src": "/marketing/stills/numbers/pl-dark-68970101.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/pl-light-fa506639.webp",
+          "src": "/marketing/stills/numbers/pl-light-25090013.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/pt-dark-9af1727f.webp",
+          "src": "/marketing/stills/numbers/pt-dark-bc14ffd4.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/pt-light-8bd98248.webp",
+          "src": "/marketing/stills/numbers/pt-light-d341a821.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/tr-dark-b1226589.webp",
+          "src": "/marketing/stills/numbers/tr-dark-b6f7f27a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/numbers/tr-light-1be75ade.webp",
+          "src": "/marketing/stills/numbers/tr-light-704f70b9.webp",
           "width": 1080
         }
       }
@@ -1346,120 +1956,120 @@
       "de": {
         "dark": {
           "height": 1560,
-          "src": "/marketing/stills/products/de-dark-f05703a6.webp",
+          "src": "/marketing/stills/products/de-dark-51687691.webp",
           "width": 1080
         },
         "light": {
           "height": 1560,
-          "src": "/marketing/stills/products/de-light-07b83477.webp",
+          "src": "/marketing/stills/products/de-light-c0aaf471.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 1479,
-          "src": "/marketing/stills/products/en-dark-f011393e.webp",
+          "src": "/marketing/stills/products/en-dark-102437d2.webp",
           "width": 1080
         },
         "light": {
           "height": 1479,
-          "src": "/marketing/stills/products/en-light-6a266844.webp",
+          "src": "/marketing/stills/products/en-light-29ebf913.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 1482,
-          "src": "/marketing/stills/products/es-dark-f9672c4e.webp",
+          "src": "/marketing/stills/products/es-dark-fc1c14ba.webp",
           "width": 1080
         },
         "light": {
           "height": 1482,
-          "src": "/marketing/stills/products/es-light-557fdbea.webp",
+          "src": "/marketing/stills/products/es-light-a58cefba.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 1560,
-          "src": "/marketing/stills/products/fr-dark-befef307.webp",
+          "src": "/marketing/stills/products/fr-dark-826ae0e2.webp",
           "width": 1080
         },
         "light": {
           "height": 1560,
-          "src": "/marketing/stills/products/fr-light-6f6efc33.webp",
+          "src": "/marketing/stills/products/fr-light-8c3135a9.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 1560,
-          "src": "/marketing/stills/products/it-dark-c119956b.webp",
+          "src": "/marketing/stills/products/it-dark-661c515a.webp",
           "width": 1080
         },
         "light": {
           "height": 1560,
-          "src": "/marketing/stills/products/it-light-09f0ca1b.webp",
+          "src": "/marketing/stills/products/it-light-5972b93f.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 1410,
-          "src": "/marketing/stills/products/ja-dark-bbce2210.webp",
+          "src": "/marketing/stills/products/ja-dark-acf79776.webp",
           "width": 1080
         },
         "light": {
           "height": 1410,
-          "src": "/marketing/stills/products/ja-light-8828bb3e.webp",
+          "src": "/marketing/stills/products/ja-light-fd09d6ee.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 1410,
-          "src": "/marketing/stills/products/ko-dark-e98a483a.webp",
+          "src": "/marketing/stills/products/ko-dark-c10474ce.webp",
           "width": 1080
         },
         "light": {
           "height": 1410,
-          "src": "/marketing/stills/products/ko-light-be7acf7d.webp",
+          "src": "/marketing/stills/products/ko-light-f8b5404e.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 1527,
-          "src": "/marketing/stills/products/pl-dark-3a16bedf.webp",
+          "src": "/marketing/stills/products/pl-dark-3462f4d6.webp",
           "width": 1080
         },
         "light": {
           "height": 1527,
-          "src": "/marketing/stills/products/pl-light-a394bad3.webp",
+          "src": "/marketing/stills/products/pl-light-7a8c2f8f.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 1530,
-          "src": "/marketing/stills/products/pt-dark-ceadf30b.webp",
+          "src": "/marketing/stills/products/pt-dark-2d747840.webp",
           "width": 1080
         },
         "light": {
           "height": 1530,
-          "src": "/marketing/stills/products/pt-light-193d4aa9.webp",
+          "src": "/marketing/stills/products/pt-light-db6fd07c.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 1458,
-          "src": "/marketing/stills/products/tr-dark-bae57b61.webp",
+          "src": "/marketing/stills/products/tr-dark-4641b7d4.webp",
           "width": 1080
         },
         "light": {
           "height": 1458,
-          "src": "/marketing/stills/products/tr-light-0bf92ba3.webp",
+          "src": "/marketing/stills/products/tr-light-493552cc.webp",
           "width": 1080
         }
       }
@@ -1590,120 +2200,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/de-dark-2e6aab0b.webp",
+          "src": "/marketing/stills/questions/de-dark-24b2b9ba.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/de-light-3439d462.webp",
+          "src": "/marketing/stills/questions/de-light-aebc45a8.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/en-dark-3e35d1a7.webp",
+          "src": "/marketing/stills/questions/en-dark-f4109402.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/en-light-1774734c.webp",
+          "src": "/marketing/stills/questions/en-light-18d0380e.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/es-dark-66d483fe.webp",
+          "src": "/marketing/stills/questions/es-dark-c7a3cf34.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/es-light-b0ccaeb1.webp",
+          "src": "/marketing/stills/questions/es-light-ef306123.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/fr-dark-8a7e5420.webp",
+          "src": "/marketing/stills/questions/fr-dark-56b1e000.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/fr-light-ce4329e6.webp",
+          "src": "/marketing/stills/questions/fr-light-6e6b8f98.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/it-dark-7435ebc2.webp",
+          "src": "/marketing/stills/questions/it-dark-3b14c5b1.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/it-light-ce346254.webp",
+          "src": "/marketing/stills/questions/it-light-70649ca1.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/ja-dark-eac73cf2.webp",
+          "src": "/marketing/stills/questions/ja-dark-6fc2fb36.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/ja-light-6aa63b1d.webp",
+          "src": "/marketing/stills/questions/ja-light-b6f83f8f.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/ko-dark-247fa0f8.webp",
+          "src": "/marketing/stills/questions/ko-dark-bbd3d74f.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/ko-light-08111627.webp",
+          "src": "/marketing/stills/questions/ko-light-1b6ac4cb.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/pl-dark-9a71de7d.webp",
+          "src": "/marketing/stills/questions/pl-dark-efc94517.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/pl-light-bb22eca8.webp",
+          "src": "/marketing/stills/questions/pl-light-d20c7d6b.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/pt-dark-fddf323f.webp",
+          "src": "/marketing/stills/questions/pt-dark-7a9ae4d5.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/pt-light-d406f3ec.webp",
+          "src": "/marketing/stills/questions/pt-light-045d37eb.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/questions/tr-dark-3121d38f.webp",
+          "src": "/marketing/stills/questions/tr-dark-09bf3b88.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/questions/tr-light-768af1df.webp",
+          "src": "/marketing/stills/questions/tr-light-86c6345c.webp",
           "width": 1080
         }
       }
@@ -1712,120 +2322,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/de-dark-dbb25d3e.webp",
+          "src": "/marketing/stills/reminders/de-dark-fd645d3e.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/de-light-c0f65064.webp",
+          "src": "/marketing/stills/reminders/de-light-4eb9b317.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/en-dark-7b22cb69.webp",
+          "src": "/marketing/stills/reminders/en-dark-ca1c0151.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/en-light-99ab1d4b.webp",
+          "src": "/marketing/stills/reminders/en-light-b5eb25d2.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/es-dark-9f6f2765.webp",
+          "src": "/marketing/stills/reminders/es-dark-78d24cf2.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/es-light-309f052b.webp",
+          "src": "/marketing/stills/reminders/es-light-99b5c701.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/fr-dark-37e5d796.webp",
+          "src": "/marketing/stills/reminders/fr-dark-c379d765.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/fr-light-10a047e2.webp",
+          "src": "/marketing/stills/reminders/fr-light-91baf7c6.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/it-dark-1993ba0f.webp",
+          "src": "/marketing/stills/reminders/it-dark-cc49d4e0.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/it-light-c4417795.webp",
+          "src": "/marketing/stills/reminders/it-light-0c9aa5bf.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/ja-dark-f5ba20ca.webp",
+          "src": "/marketing/stills/reminders/ja-dark-13814f19.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/ja-light-ab88ba03.webp",
+          "src": "/marketing/stills/reminders/ja-light-992ab6e3.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/ko-dark-09ddb3b6.webp",
+          "src": "/marketing/stills/reminders/ko-dark-1ea4b1e6.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/ko-light-48616f27.webp",
+          "src": "/marketing/stills/reminders/ko-light-ac3d7576.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/pl-dark-d0f11c45.webp",
+          "src": "/marketing/stills/reminders/pl-dark-8dd96704.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/pl-light-a642b536.webp",
+          "src": "/marketing/stills/reminders/pl-light-cb7b2a45.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/pt-dark-0bc72705.webp",
+          "src": "/marketing/stills/reminders/pt-dark-3954c0b2.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/pt-light-7eab4642.webp",
+          "src": "/marketing/stills/reminders/pt-light-5d6987fe.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/tr-dark-11662c23.webp",
+          "src": "/marketing/stills/reminders/tr-dark-95fb2a2a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/reminders/tr-light-76299150.webp",
+          "src": "/marketing/stills/reminders/tr-light-8d6c95b9.webp",
           "width": 1080
         }
       }
@@ -1834,120 +2444,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/de-dark-e527bcb3.webp",
+          "src": "/marketing/stills/roastery/de-dark-3b5922f9.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/de-light-99d900c1.webp",
+          "src": "/marketing/stills/roastery/de-light-3b5922f9.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/en-dark-f0862770.webp",
+          "src": "/marketing/stills/roastery/en-dark-837b3cb9.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/en-light-666fdf6a.webp",
+          "src": "/marketing/stills/roastery/en-light-837b3cb9.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/es-dark-e827c3a3.webp",
+          "src": "/marketing/stills/roastery/es-dark-f364e5b3.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/es-light-b63dd43a.webp",
+          "src": "/marketing/stills/roastery/es-light-f364e5b3.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/fr-dark-e9301c6b.webp",
+          "src": "/marketing/stills/roastery/fr-dark-84e053aa.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/fr-light-def62992.webp",
+          "src": "/marketing/stills/roastery/fr-light-84e053aa.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/it-dark-c5e2d321.webp",
+          "src": "/marketing/stills/roastery/it-dark-88a98790.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/it-light-64a14d63.webp",
+          "src": "/marketing/stills/roastery/it-light-88a98790.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/ja-dark-77067c14.webp",
+          "src": "/marketing/stills/roastery/ja-dark-d377b646.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/ja-light-aac077e5.webp",
+          "src": "/marketing/stills/roastery/ja-light-d377b646.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/ko-dark-d1f5b12c.webp",
+          "src": "/marketing/stills/roastery/ko-dark-0f45986d.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/ko-light-970a80f8.webp",
+          "src": "/marketing/stills/roastery/ko-light-0f45986d.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/pl-dark-bb44619e.webp",
+          "src": "/marketing/stills/roastery/pl-dark-57e47b8a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/pl-light-0c7efc7b.webp",
+          "src": "/marketing/stills/roastery/pl-light-57e47b8a.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/pt-dark-4c5d33fa.webp",
+          "src": "/marketing/stills/roastery/pt-dark-6b08f6d3.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/pt-light-e8cb69f0.webp",
+          "src": "/marketing/stills/roastery/pt-light-6b08f6d3.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/tr-dark-111ceab2.webp",
+          "src": "/marketing/stills/roastery/tr-dark-814c2a35.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/roastery/tr-light-664dd00d.webp",
+          "src": "/marketing/stills/roastery/tr-light-814c2a35.webp",
           "width": 1080
         }
       }
@@ -1956,120 +2566,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/de-dark-02e2d87e.webp",
+          "src": "/marketing/stills/robots/de-dark-119ca013.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/de-light-8b015a08.webp",
+          "src": "/marketing/stills/robots/de-light-119ca013.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/en-dark-02bcfcb5.webp",
+          "src": "/marketing/stills/robots/en-dark-e2ae8395.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/en-light-eb0c8e21.webp",
+          "src": "/marketing/stills/robots/en-light-e2ae8395.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/es-dark-1899b30f.webp",
+          "src": "/marketing/stills/robots/es-dark-8e851a01.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/es-light-f8b0568f.webp",
+          "src": "/marketing/stills/robots/es-light-8e851a01.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/fr-dark-f695e238.webp",
+          "src": "/marketing/stills/robots/fr-dark-b00deef4.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/fr-light-10f176f9.webp",
+          "src": "/marketing/stills/robots/fr-light-b00deef4.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/it-dark-f9168638.webp",
+          "src": "/marketing/stills/robots/it-dark-3cd1b2d0.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/it-light-91265b97.webp",
+          "src": "/marketing/stills/robots/it-light-3cd1b2d0.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/ja-dark-70ea4961.webp",
+          "src": "/marketing/stills/robots/ja-dark-5c5daee5.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/ja-light-20f05c87.webp",
+          "src": "/marketing/stills/robots/ja-light-5c5daee5.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/ko-dark-e3c41ba5.webp",
+          "src": "/marketing/stills/robots/ko-dark-4f39e97f.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/ko-light-db66e237.webp",
+          "src": "/marketing/stills/robots/ko-light-4f39e97f.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/pl-dark-ce53df5f.webp",
+          "src": "/marketing/stills/robots/pl-dark-dd778a2a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/pl-light-240366f4.webp",
+          "src": "/marketing/stills/robots/pl-light-dd778a2a.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/pt-dark-3b7cf479.webp",
+          "src": "/marketing/stills/robots/pt-dark-cdeb30a4.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/pt-light-f76cd06a.webp",
+          "src": "/marketing/stills/robots/pt-light-cdeb30a4.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/robots/tr-dark-df7a91e4.webp",
+          "src": "/marketing/stills/robots/tr-dark-1397ccf1.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/robots/tr-light-530507ff.webp",
+          "src": "/marketing/stills/robots/tr-light-1397ccf1.webp",
           "width": 1080
         }
       }
@@ -2078,120 +2688,242 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/de-dark-c1761b46.webp",
+          "src": "/marketing/stills/saveSpot/de-dark-87e86ee6.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/de-light-8dae4719.webp",
+          "src": "/marketing/stills/saveSpot/de-light-87e86ee6.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/en-dark-f6a55f35.webp",
+          "src": "/marketing/stills/saveSpot/en-dark-d261a215.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/en-light-8a30ad30.webp",
+          "src": "/marketing/stills/saveSpot/en-light-d261a215.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/es-dark-9dd94400.webp",
+          "src": "/marketing/stills/saveSpot/es-dark-3767d746.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/es-light-41d20d78.webp",
+          "src": "/marketing/stills/saveSpot/es-light-3767d746.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/fr-dark-7327aaba.webp",
+          "src": "/marketing/stills/saveSpot/fr-dark-8c1d1ac4.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/fr-light-c2e80d44.webp",
+          "src": "/marketing/stills/saveSpot/fr-light-8c1d1ac4.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/it-dark-1e3064cc.webp",
+          "src": "/marketing/stills/saveSpot/it-dark-c4632c33.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/it-light-2a6404ad.webp",
+          "src": "/marketing/stills/saveSpot/it-light-c4632c33.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/ja-dark-1b2e03bd.webp",
+          "src": "/marketing/stills/saveSpot/ja-dark-1a53d9c8.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/ja-light-6f1464b4.webp",
+          "src": "/marketing/stills/saveSpot/ja-light-1a53d9c8.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/ko-dark-38f19b78.webp",
+          "src": "/marketing/stills/saveSpot/ko-dark-d5bf7583.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/ko-light-282df37c.webp",
+          "src": "/marketing/stills/saveSpot/ko-light-d5bf7583.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/pl-dark-020a6dc6.webp",
+          "src": "/marketing/stills/saveSpot/pl-dark-55fc075d.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/pl-light-cadc3b1c.webp",
+          "src": "/marketing/stills/saveSpot/pl-light-55fc075d.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/pt-dark-144c9c85.webp",
+          "src": "/marketing/stills/saveSpot/pt-dark-97ff0989.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/pt-light-dda86fe5.webp",
+          "src": "/marketing/stills/saveSpot/pt-light-97ff0989.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/tr-dark-e2a51d35.webp",
+          "src": "/marketing/stills/saveSpot/tr-dark-4bebed8d.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/saveSpot/tr-light-6090fbb2.webp",
+          "src": "/marketing/stills/saveSpot/tr-light-4bebed8d.webp",
+          "width": 1080
+        }
+      }
+    },
+    "shopPage": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/de-dark-831a33b0.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/de-light-f766e67f.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/en-dark-7b38ffd5.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/en-light-ad7500fb.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/es-dark-be9a0483.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/es-light-c7169f64.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/fr-dark-11788a18.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/fr-light-f4ed9760.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/it-dark-8f533b26.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/it-light-f8745fe7.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/ja-dark-c637e4df.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/ja-light-9afb136c.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/ko-dark-cf6161d8.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/ko-light-db10d90b.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/pl-dark-6931793b.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/pl-light-d01f4941.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/pt-dark-1336be8e.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/pt-light-196ccce1.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/tr-dark-543b0dbd.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/shopPage/tr-light-60b76155.webp",
           "width": 1080
         }
       }
@@ -2200,120 +2932,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/de-dark-a9692f6c.webp",
+          "src": "/marketing/stills/sourCup/de-dark-29811cd2.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/de-light-86cd226b.webp",
+          "src": "/marketing/stills/sourCup/de-light-29811cd2.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/en-dark-01726e81.webp",
+          "src": "/marketing/stills/sourCup/en-dark-6f64dc68.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/en-light-82afa15e.webp",
+          "src": "/marketing/stills/sourCup/en-light-6f64dc68.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/es-dark-c7de971c.webp",
+          "src": "/marketing/stills/sourCup/es-dark-0dad0a0e.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/es-light-f25c96a2.webp",
+          "src": "/marketing/stills/sourCup/es-light-0dad0a0e.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/fr-dark-d48fb24e.webp",
+          "src": "/marketing/stills/sourCup/fr-dark-675a0604.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/fr-light-f07b680e.webp",
+          "src": "/marketing/stills/sourCup/fr-light-675a0604.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/it-dark-250b978f.webp",
+          "src": "/marketing/stills/sourCup/it-dark-b1288c86.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/it-light-424ffefa.webp",
+          "src": "/marketing/stills/sourCup/it-light-b1288c86.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/ja-dark-ebf47d95.webp",
+          "src": "/marketing/stills/sourCup/ja-dark-7a43c703.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/ja-light-0993916b.webp",
+          "src": "/marketing/stills/sourCup/ja-light-7a43c703.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/ko-dark-59869a75.webp",
+          "src": "/marketing/stills/sourCup/ko-dark-0aaefa88.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/ko-light-5577e356.webp",
+          "src": "/marketing/stills/sourCup/ko-light-0aaefa88.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/pl-dark-ad30065c.webp",
+          "src": "/marketing/stills/sourCup/pl-dark-9c7a2c6b.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/pl-light-66cd4b57.webp",
+          "src": "/marketing/stills/sourCup/pl-light-9c7a2c6b.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/pt-dark-73beca91.webp",
+          "src": "/marketing/stills/sourCup/pt-dark-9722a368.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/pt-light-498e872a.webp",
+          "src": "/marketing/stills/sourCup/pt-light-9722a368.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/tr-dark-152e91e3.webp",
+          "src": "/marketing/stills/sourCup/tr-dark-8002ef3a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/sourCup/tr-light-bdfd85a0.webp",
+          "src": "/marketing/stills/sourCup/tr-light-8002ef3a.webp",
           "width": 1080
         }
       }
@@ -2322,120 +3054,120 @@
       "de": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/de-dark-bba6a7e5.webp",
+          "src": "/marketing/stills/team/de-dark-71747224.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/de-light-05a21918.webp",
+          "src": "/marketing/stills/team/de-light-f61762f5.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/en-dark-6d8dcf9c.webp",
+          "src": "/marketing/stills/team/en-dark-1d4c9db9.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/en-light-9564e3f4.webp",
+          "src": "/marketing/stills/team/en-light-4313e8d7.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/es-dark-143fcb0e.webp",
+          "src": "/marketing/stills/team/es-dark-ac377dc2.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/es-light-a3394142.webp",
+          "src": "/marketing/stills/team/es-light-8c25427b.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/fr-dark-200de624.webp",
+          "src": "/marketing/stills/team/fr-dark-5ebe6b73.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/fr-light-ec2b1343.webp",
+          "src": "/marketing/stills/team/fr-light-cf3abb9b.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/it-dark-ac647099.webp",
+          "src": "/marketing/stills/team/it-dark-2e096db1.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/it-light-66d8a2cf.webp",
+          "src": "/marketing/stills/team/it-light-d27b3582.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/ja-dark-b7156c68.webp",
+          "src": "/marketing/stills/team/ja-dark-308ef604.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/ja-light-40443aac.webp",
+          "src": "/marketing/stills/team/ja-light-0c082a40.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/ko-dark-d3a6d27a.webp",
+          "src": "/marketing/stills/team/ko-dark-8b8ca18f.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/ko-light-3987037d.webp",
+          "src": "/marketing/stills/team/ko-light-2fe06dd5.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/pl-dark-817a8e58.webp",
+          "src": "/marketing/stills/team/pl-dark-6e17cd96.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/pl-light-0d725eaf.webp",
+          "src": "/marketing/stills/team/pl-light-6111a340.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/pt-dark-9dd6be8d.webp",
+          "src": "/marketing/stills/team/pt-dark-e9c80853.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/pt-light-73286cf2.webp",
+          "src": "/marketing/stills/team/pt-light-c7d0ea7c.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 1092,
-          "src": "/marketing/stills/team/tr-dark-098a6785.webp",
+          "src": "/marketing/stills/team/tr-dark-bf22f158.webp",
           "width": 1080
         },
         "light": {
           "height": 1092,
-          "src": "/marketing/stills/team/tr-light-f29a6244.webp",
+          "src": "/marketing/stills/team/tr-light-1cb4d4a2.webp",
           "width": 1080
         }
       }
@@ -2444,120 +3176,120 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/de-dark-10eff355.webp",
+          "src": "/marketing/stills/waysToCoffee/de-dark-56f52886.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/de-light-7c3f8f35.webp",
+          "src": "/marketing/stills/waysToCoffee/de-light-56f52886.webp",
           "width": 1080
         }
       },
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/en-dark-b0b60b3e.webp",
+          "src": "/marketing/stills/waysToCoffee/en-dark-7895e973.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/en-light-f469563b.webp",
+          "src": "/marketing/stills/waysToCoffee/en-light-7895e973.webp",
           "width": 1080
         }
       },
       "es": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/es-dark-f5f0593a.webp",
+          "src": "/marketing/stills/waysToCoffee/es-dark-cd64e9cd.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/es-light-ba05a90f.webp",
+          "src": "/marketing/stills/waysToCoffee/es-light-cd64e9cd.webp",
           "width": 1080
         }
       },
       "fr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/fr-dark-bf367538.webp",
+          "src": "/marketing/stills/waysToCoffee/fr-dark-c4868e54.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/fr-light-7e7da0be.webp",
+          "src": "/marketing/stills/waysToCoffee/fr-light-c4868e54.webp",
           "width": 1080
         }
       },
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/it-dark-b96bb082.webp",
+          "src": "/marketing/stills/waysToCoffee/it-dark-3993f36f.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/it-light-4cdbafe5.webp",
+          "src": "/marketing/stills/waysToCoffee/it-light-3993f36f.webp",
           "width": 1080
         }
       },
       "ja": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/ja-dark-46e86835.webp",
+          "src": "/marketing/stills/waysToCoffee/ja-dark-3656d359.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/ja-light-607f3c11.webp",
+          "src": "/marketing/stills/waysToCoffee/ja-light-3656d359.webp",
           "width": 1080
         }
       },
       "ko": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/ko-dark-2a522924.webp",
+          "src": "/marketing/stills/waysToCoffee/ko-dark-96278454.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/ko-light-2575adbb.webp",
+          "src": "/marketing/stills/waysToCoffee/ko-light-96278454.webp",
           "width": 1080
         }
       },
       "pl": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/pl-dark-034d6999.webp",
+          "src": "/marketing/stills/waysToCoffee/pl-dark-712f970a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/pl-light-3a989caa.webp",
+          "src": "/marketing/stills/waysToCoffee/pl-light-712f970a.webp",
           "width": 1080
         }
       },
       "pt": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/pt-dark-83032e07.webp",
+          "src": "/marketing/stills/waysToCoffee/pt-dark-b597623c.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/pt-light-f197e3ac.webp",
+          "src": "/marketing/stills/waysToCoffee/pt-light-b597623c.webp",
           "width": 1080
         }
       },
       "tr": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/tr-dark-84957c1a.webp",
+          "src": "/marketing/stills/waysToCoffee/tr-dark-d0541bfa.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/waysToCoffee/tr-light-ffe828b2.webp",
+          "src": "/marketing/stills/waysToCoffee/tr-light-d0541bfa.webp",
           "width": 1080
         }
       }

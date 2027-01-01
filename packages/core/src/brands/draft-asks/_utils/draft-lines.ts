@@ -1,6 +1,7 @@
 import { type LessonLine } from "@zoonk/ai/tasks/brands/translate-company-lesson";
 import { readBarValue, writeBarValue } from "../../lesson-drafts/bar-value";
 import {
+  type CodeBlock,
   type DraftScreen,
   type LessonDraft,
   type ScreenOf,
@@ -25,14 +26,72 @@ function writeWay(way: ScreenOf<"compare">["ours"], write: Write) {
   return { goodFor: write("goodFor", way.goodFor), name, stopsAt: write("stopsAt", way.stopsAt) };
 }
 
+/** What a terminal prints, set as code from end to end, is the same in every language. */
+const CODE_ALONE = /^`[^`]+`$/u;
+
+const writeCell = (cell: string, write: Write) =>
+  CODE_ALONE.test(cell) ? cell : write("line", cell);
+
+/** Code is the same in every language, and a table is words. */
+function writeBlock(block: CodeBlock, write: Write): CodeBlock {
+  return block.type === "table"
+    ? {
+        ...block,
+        header: block.header.map((name) => writeCell(name, write)),
+        rows: block.rows.map((row) => ({
+          ...row,
+          cells: row.cells.map((cell) => writeCell(cell, write)),
+        })),
+      }
+    : block;
+}
+
+function writeLink(link: ScreenOf<"picture">["link"], write: Write) {
+  return link && { ...link, label: write("button", link.label) };
+}
+
+function writeNamed(
+  screen: DraftScreen,
+  { language, write }: { language: string; write: Write },
+): DraftScreen {
+  const written = writeScreen(screen, { language, write });
+
+  return "question" in written || !written.name
+    ? written
+    : { ...written, name: write("step", written.name) };
+}
+
 function writeScreen(
   screen: DraftScreen,
   { language, write }: { language: string; write: Write },
 ): DraftScreen {
   switch (screen.type) {
+    case "words": {
+      const text = write("line", screen.text);
+      return { ...screen, link: writeLink(screen.link, write), text };
+    }
     case "picture": {
       const text = write("line", screen.text);
-      return { ...screen, alt: write("alt", screen.alt), text };
+
+      return {
+        ...screen,
+        alt: write("alt", screen.alt),
+        link: writeLink(screen.link, write),
+        text,
+      };
+    }
+    case "code": {
+      const text = write("line", screen.text);
+      const blocks = screen.blocks.map((block) => writeBlock(block, write));
+
+      const fixes = screen.fixes.map((row) => ({
+        ...row,
+        fix: write("line", row.fix),
+        says: writeCell(row.says, write),
+      }));
+
+      const why = write("line", screen.why);
+      return { ...screen, blocks, fixes, link: writeLink(screen.link, write), text, why };
     }
     case "bars": {
       const text = write("line", screen.text);
@@ -48,6 +107,17 @@ function writeScreen(
       const text = write("line", screen.text);
       const others = screen.others.map((way) => ({ ...way, ...writeWay(way, write) }));
       return { ...screen, others, ours: writeWay(screen.ours, write), text };
+    }
+    case "sort": {
+      const question = write("question", screen.question);
+      const groups = screen.groups.map((row) => ({ ...row, name: write("answer", row.name) }));
+
+      const cases = screen.cases.map((row) => {
+        const text = write("answer", row.text);
+        return { ...row, text, why: write("reveal", row.why) };
+      });
+
+      return { ...screen, cases, groups, question, reveal: write("reveal", screen.reveal) };
     }
     case "try": {
       const question = write("question", screen.question);
@@ -80,7 +150,7 @@ function rewriteDraft(draft: LessonDraft, write: Write): LessonDraft {
   const title = some("title", draft.title);
 
   const screens = draft.screens.map((screen) =>
-    writeScreen(screen, { language: draft.language, write: some }),
+    writeNamed(screen, { language: draft.language, write: some }),
   );
 
   return {

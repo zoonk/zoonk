@@ -24,6 +24,7 @@ import { findSameAddress } from "./_utils/same-address";
 import { DOCUMENT_USES, documentAddressSchema, documentFileSchema } from "./contract";
 import { discardUnreadFile } from "./document-file";
 import { NOTHING_UNREAD } from "./document-reading";
+import { readDocumentAgain } from "./read-document-again";
 
 type EditorRefusal = BrandRefusal | { status: "subscriptionNeeded" };
 
@@ -271,7 +272,7 @@ async function findLimit({
 
 /**
  * Adds a website, a section of one or a GitHub folder. It's in the company's history like any
- * edit.
+ * edit. One that couldn't be read is read again.
  */
 export async function addDocumentAddress({
   input,
@@ -308,6 +309,10 @@ export async function addDocumentAddress({
   });
 
   if (same) {
+    if (same.state === "failed") {
+      await readDocumentAgain({ documentId: same.id, organizationId: actor.organizationId });
+    }
+
     return { documentId: same.id, status: "alreadyAdded", title: same.title };
   }
 

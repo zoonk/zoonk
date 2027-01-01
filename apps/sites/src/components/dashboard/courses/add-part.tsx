@@ -49,8 +49,8 @@ export function AddPart({
       onAdded: sheet.onDone,
       opens,
       part: isChapter
-        ? { courseId, kind: "chapter", lesson, title: chapter.trim() }
-        : { ...lesson, chapterId: place.chapterId, kind: "lesson" },
+        ? { courseId, kind: "teamChapter", lesson, title: chapter.trim() }
+        : { ...lesson, chapterId: place.chapterId, kind: "teamLesson" },
     });
   }
 

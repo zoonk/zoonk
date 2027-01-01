@@ -22,6 +22,7 @@ async function findVisitorId(organizationId: string): Promise<string | null> {
 async function addToDay(
   tx: TransactionClient,
   {
+    embedded,
     finished,
     lessonId,
     now,
@@ -29,6 +30,7 @@ async function addToDay(
     screenIds,
     wentOn,
   }: {
+    embedded: boolean;
     finished: boolean;
     lessonId: string;
     now: Date;
@@ -45,6 +47,9 @@ async function addToDay(
       .insert(brandLessonDays)
       .values({
         day,
+        embeddedFinished: Number(embedded && finished),
+        embeddedOpened: Number(embedded && opened),
+        embeddedWentOn: Number(embedded && wentOn),
         finished: Number(finished),
         lessonId,
         opened: Number(opened),
@@ -52,6 +57,9 @@ async function addToDay(
       })
       .onConflictDoUpdate({
         set: {
+          embeddedFinished: sql`${brandLessonDays.embeddedFinished} + excluded.embedded_finished`,
+          embeddedOpened: sql`${brandLessonDays.embeddedOpened} + excluded.embedded_opened`,
+          embeddedWentOn: sql`${brandLessonDays.embeddedWentOn} + excluded.embedded_went_on`,
           finished: sql`${brandLessonDays.finished} + excluded.finished`,
           opened: sql`${brandLessonDays.opened} + excluded.opened`,
           wentOn: sql`${brandLessonDays.wentOn} + excluded.went_on`,
@@ -87,7 +95,10 @@ function mustOpenBy({ now, screens }: { now: Date; screens: number }): Date | nu
   return between > 0 ? new Date(now.getTime() - between * SCREEN_MS) : null;
 }
 
-/** What a finish is checked against, since an app only claims it. */
+/**
+ * What a finish is checked against, since an app only claims it. Someone back at a lesson they left
+ * halfway opened it the first time.
+ */
 async function noteOpened(
   tx: TransactionClient,
   {
@@ -104,6 +115,7 @@ async function noteOpened(
       and(
         matching.brandPeople({ organizationId, userId }),
         isNotNull(tables.brandPeople.consentedAt),
+        sql`${tables.brandPeople.openLessonId} is distinct from ${lessonId}`,
       ),
     );
 }
@@ -111,11 +123,12 @@ async function noteOpened(
 /**
  * Adds what just happened in a lesson on a company's page to that day's counts, which name nobody,
  * and saves the first finish of someone who shares their progress with the company. Its own team
- * isn't counted.
+ * isn't counted. Inside another page nobody agreed to be known, so a visit there is anyone's,
+ * whatever the request carries.
  */
 export async function countLessonVisit({
   brandSlug,
-  input: { finished = false, opened = false, reached = [], wentOn = false },
+  input: { embedded = false, finished = false, opened = false, reached = [], wentOn = false },
   lessonId,
 }: {
   brandSlug: string;
@@ -136,7 +149,7 @@ export async function countLessonVisit({
   }
 
   const { organizationId, steps, title } = lesson;
-  const userId = await findVisitorId(organizationId);
+  const userId = embedded ? null : await findVisitorId(organizationId);
 
   const teammate =
     userId && (await db.query.members.findFirst({ where: { organizationId, userId } }));
@@ -150,7 +163,7 @@ export async function countLessonVisit({
   await db.transaction(async (tx) => {
     const seen = steps.filter(({ id }) => reached.includes(id));
     const screenIds = [...new Set(seen.map((step) => toOriginId(step)))];
-    await addToDay(tx, { finished, lessonId, now, opened, screenIds, wentOn });
+    await addToDay(tx, { embedded, finished, lessonId, now, opened, screenIds, wentOn });
 
     if (!userId) {
       return;

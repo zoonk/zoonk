@@ -53,6 +53,7 @@ const NOT_FIXED: Record<string, string> = {
   BrandDocumentSource: COMPANY_OWN,
   BrandDraftAsk: COMPANY_OWN,
   BrandFinish: ONE_LEARNERS,
+  BrandFont: COMPANY_OWN,
   BrandGuestSharedDay: SIGN_IN,
   BrandGuestSpendDay: SIGN_IN,
   BrandHandover: SIGN_IN,

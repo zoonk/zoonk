@@ -26,7 +26,6 @@ import com.zoonk.android.ui.components.BrandCoursePicture
 import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.api.models.BrandProductSummary
-import com.zoonk.api.models.CompanyCourse
 
 internal fun LazyGridScope.companyLessons(
     finder: CourseFinder,
@@ -40,13 +39,13 @@ internal fun LazyGridScope.companyLessons(
     val found = finder.found
 
     when {
-        finder.entries.isEmpty() -> {
+        finder.listed.isEmpty() -> {
             nothingYet()
         }
 
         found.isNullOrEmpty() -> {
-            if (found != null) wide(key = "none") { NothingFound(notFound) }
-            everything(finder.entries, pageName, look)
+            if (found != null && finder.isRead) wide(key = "none") { NothingFound(notFound) }
+            everything(finder.listed, pageName, look)
         }
 
         else -> {
@@ -62,11 +61,11 @@ internal fun LazyGridScope.productLessons(
 ) = if (entries.isEmpty()) nothingYet() else everything(entries, pageName = null, look)
 
 private fun LazyGridScope.found(
-    entries: List<PageEntry>,
+    found: List<FoundEntry>,
     look: RowLook,
 ) {
     wide(key = "found") { Spacer(Modifier.padding(top = 20.dp)) }
-    entryRows("found", entries, look, namesProduct = entries.distinctBy { it.product.id }.size > 1)
+    entryRows("found", found, look, namesProduct = found.distinctBy { it.entry.product.id }.size > 1)
 }
 
 private fun LazyGridScope.everything(
@@ -76,16 +75,15 @@ private fun LazyGridScope.everything(
 ) {
     val parts =
         entries
-            .filterIsInstance<PageEntry.Lesson>()
-            .map { it.lesson }
+            .filterIsInstance<PageEntry.Company>()
             .groupBy { it.product.id }
             .values
             .toList()
     val courses = entries.filterIsInstance<PageEntry.Course>()
 
-    parts.forEachIndexed { index, lessons ->
-        val isPage = index == 0 && lessons.first().product.name == pageName
-        productPart(lessons, isNamed = parts.size > 1 && !isPage, look)
+    parts.forEachIndexed { index, taught ->
+        val isPage = index == 0 && taught.first().product.name == pageName
+        productPart(taught, isNamed = parts.size > 1 && !isPage, look)
     }
     if (courses.isEmpty()) return
     if (parts.isEmpty()) {
@@ -93,22 +91,27 @@ private fun LazyGridScope.everything(
     } else {
         heading("courses-title") { stringResource(R.string.brands_courses_by_zoonk) }
     }
-    entryRows("courses", courses, look)
+    entryRows("courses", courses.map(::FoundEntry), look)
 }
 
 private fun LazyGridScope.productPart(
-    lessons: List<CompanyCourse>,
+    taught: List<PageEntry.Company>,
     isNamed: Boolean,
     look: RowLook,
 ) {
-    val product = lessons.first().product
+    val product = taught.first().product
+    val (courses, lessons) = taught.partition { it.course.isCourse }
 
     if (isNamed) {
         heading("${product.id}/title", isProduct = true) { product.name }
     } else {
         wide(key = "${product.id}/top") { Spacer(Modifier.padding(top = TOP)) }
     }
-    entryRows(product.id.toString(), lessons.map(PageEntry::Lesson), look)
+    courseRows(product.id.toString(), courses, look)
+    if (courses.isNotEmpty() && lessons.isNotEmpty()) {
+        heading("${product.id}/lessons") { stringResource(R.string.brands_lessons_quick) }
+    }
+    entryRows(product.id.toString(), lessons.map(::FoundEntry), look)
 }
 
 private fun LazyGridScope.heading(

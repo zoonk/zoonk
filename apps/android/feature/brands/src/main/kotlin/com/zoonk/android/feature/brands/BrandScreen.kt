@@ -73,21 +73,21 @@ internal fun BrandProfileScreen(
     brand: BrandProfile,
     app: AppContainer,
     navigator: AppNavigator,
-    opensOn: BrandTab = BrandTab.Lessons,
+    opensOn: BrandTab = BrandTab.Courses,
     topic: String? = null,
 ) {
     var tab by rememberSaveable { mutableStateOf(opensOn) }
-    val finder = rememberCourseFinder(brand.companyCourses, brand.allCourses, brand.topics, topic)
+    val finder = rememberCourseFinder(brand, app, topic)
     val ask = rememberAskCompany(brand.slug, app)
     val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
     val look = RowLook(brand.color, finished) { navigator.open(it.route(brand.slug)) }
-    val site = brand.domain.takeIf { tab == BrandTab.Lessons && finder.entries.isEmpty() && brand.products.isNotEmpty() }
+    val site = brand.domain.takeIf { tab == BrandTab.Courses && finder.listed.isEmpty() && brand.products.isNotEmpty() }
     val jobs = openJobs(brand.slug, brand.hasJobs, app)
     val people = rememberPeople(PeopleList.Company(brand.slug), isShown = tab == BrandTab.People, app)
 
     ProfilePage(
         name = brand.name,
-        tabs = BrandTab.entries.map { CountTab(it.label(brand.isClaimed)) },
+        tabs = BrandTab.entries.map { CountTab(it.label()) },
         tab = tab.ordinal,
         onTab = { tab = BrandTab.entries[it] },
         onBack = { navigator.back() },
@@ -98,13 +98,14 @@ internal fun BrandProfileScreen(
             when (tab) {
                 BrandTab.Products -> productColumns(it)
                 BrandTab.People -> peopleColumns(it)
-                BrandTab.Lessons, BrandTab.Jobs -> courseColumns(it)
+                BrandTab.Courses -> titleColumns(it)
+                BrandTab.Jobs -> courseColumns(it)
             }
         },
         bottomBar = site?.let { { VisitSite(it) } },
     ) { width ->
         when (tab) {
-            BrandTab.Lessons -> {
+            BrandTab.Courses -> {
                 companyLessons(
                     finder,
                     look,
@@ -160,10 +161,10 @@ private fun VisitSite(domain: String) {
 }
 
 @Composable
-private fun BrandTab.label(isClaimed: Boolean): String =
+private fun BrandTab.label(): String =
     stringResource(
         when (this) {
-            BrandTab.Lessons -> if (isClaimed) R.string.brands_lessons else R.string.brands_courses
+            BrandTab.Courses -> R.string.brands_courses
             BrandTab.Products -> R.string.brands_products_tab
             BrandTab.Jobs -> R.string.brands_jobs
             BrandTab.People -> R.string.brands_people

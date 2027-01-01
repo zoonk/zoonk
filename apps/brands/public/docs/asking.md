@@ -16,11 +16,13 @@ Your AI sees names, emails and questions only from people who agreed that your c
 ## Change
 
 > - Make a lesson on sending an invoice. Use the demo account.
+> - Make a course of our lessons on getting paid, and write the two that are missing.
 > - Put the lesson on late deliveries first on our page.
 > - Hide the lesson about the summer sale.
 > - Group the lessons about shipping under a topic called Deliveries.
 > - Add our Instagram to our page.
 > - Our shop has its own website. Add what it sells to our page.
+> - Make our page look like our website.
 > - Rename this product everywhere on our page.
 > - The third picture of this lesson is out of date. Take it again.
 > - Close the support opening.

@@ -1,3 +1,5 @@
+import { isLocalAddress } from "@zoonk/utils/local-address";
+import { readVideoAddress, toPlayerAddress } from "@zoonk/utils/video-address";
 import { z } from "zod";
 import { labelSchema, optionTextSchema } from "./content-schemas";
 
@@ -27,7 +29,7 @@ export const pictureAreaSchema = z
 
 export type PictureArea = z.infer<typeof pictureAreaSchema>;
 
-const ACTION_PROTOCOL = /^(?:https|mailto|tel)$/u;
+const ACTION_PROTOCOL = /^(?:https?|mailto|tel)$/u;
 
 const MAX_ACTION_URL = 2000;
 
@@ -37,12 +39,47 @@ export const productActionSchema = z
     url: z
       .url({ protocol: ACTION_PROTOCOL })
       .max(MAX_ACTION_URL)
-      .meta({ description: "What it opens: an `https:`, `tel:` or `mailto:` address" }),
+      .refine(
+        (url) => (URL.canParse(url) && new URL(url).protocol !== "http:") || isLocalAddress(url),
+        { error: "Only an address on the reader's own computer can be `http:`" },
+      )
+      .meta({
+        description:
+          "What it opens: an `https:`, `tel:` or `mailto:` address, or what runs on the reader's own computer, such as `http://localhost:3000`",
+      }),
   })
   .strict()
   .meta({ description: "The way into the company's product, on a lesson's last screen" });
 
 export type ProductAction = z.infer<typeof productActionSchema>;
+
+const MAX_VIDEO_URL = 2000;
+
+/** Whatever address of it someone gives, its player's own page is what a lesson opens. */
+function toPlayer(url: string): string {
+  const video = readVideoAddress(url);
+  return video ? toPlayerAddress(video) : url;
+}
+
+export const productVideoSchema = z
+  .object({
+    url: z
+      .url({ protocol: /^https$/u })
+      .max(MAX_VIDEO_URL)
+      .refine((url) => readVideoAddress(url) !== null, {
+        error: "Not a player we know: YouTube, Vimeo, Wistia, Loom or Mux",
+      })
+      .overwrite(toPlayer)
+      .meta({
+        description:
+          "Its address on the host the company keeps it on. It opens at the moment this screen is about, and plays",
+      }),
+  })
+  .strict()
+  .meta({
+    description:
+      "A video of the company's own. On a lesson's first screen it's all of it, and on another one the part where someone does that step",
+  });
 
 const waySchema = z
   .object({

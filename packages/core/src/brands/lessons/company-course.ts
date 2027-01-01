@@ -1,7 +1,10 @@
 import { AcademyCourseKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
+import {
+  pictureAreaSchema,
+  productVideoSchema,
+} from "../../library/steps/contract/product-screen-schemas";
 
 export const brandCourseProductSchema = z
   .object({ id: uuidSchema(), name: z.string(), slug: z.string() })
@@ -39,15 +42,50 @@ const lessonCoverSchema = z
 
 export type LessonCover = z.infer<typeof lessonCoverSchema>;
 
+const courseOpeningSchema = z
+  .object({
+    picture: coverPictureSchema,
+    video: productVideoSchema
+      .nullable()
+      .meta({ description: "Plays over the picture, which is a moment of it" }),
+  })
+  .meta({
+    description: "What its first lesson opens on, which shows what people make or who teaches it",
+    id: "CourseOpening",
+  });
+
+export type CourseOpening = z.infer<typeof courseOpeningSchema>;
+
+const courseLessonSchema = z
+  .object({
+    id: uuidSchema(),
+    slug: z.string().meta({ description: "Its address within its course" }),
+    title: z.string(),
+  })
+  .meta({ id: "CompanyCourseLesson" });
+
+export type CourseLesson = z.infer<typeof courseLessonSchema>;
+
+const courseChapterSchema = z
+  .object({ id: uuidSchema(), lessons: z.array(courseLessonSchema).min(1), title: z.string() })
+  .meta({ id: "CompanyCourseChapter" });
+
 export const companyCourseSchema = z
   .object({
+    chapters: z
+      .array(courseChapterSchema)
+      .min(1)
+      .meta({
+        description:
+          "In order, each with its lessons in order. A single lesson is one by itself, and then `title` is its name too. A course of one chapter shows its lessons without the chapter's title",
+      }),
     cover: lessonCoverSchema,
     id: uuidSchema(),
     kind: z
       .enum(AcademyCourseKind)
       .meta({
         description:
-          "`why`: why the product is worth it, for someone deciding. `howTo`: how to do one thing with it, for someone who has it",
+          "`why`: why the product is worth it, for someone deciding. `howTo`: how to do something with it, for someone who has it",
       }),
     language: z
       .string()
@@ -55,23 +93,35 @@ export const companyCourseSchema = z
         description:
           "What it's written in: the language asked for, or another one of the page's when it isn't in that one",
       }),
-    lessons: z
-      .array(z.object({ id: uuidSchema(), title: z.string() }))
+    line: z
+      .string()
+      .nullable()
+      .meta({
+        description: "What someone has by the end of a course. Null for a lesson by itself",
+      }),
+    minutes: z
+      .int()
+      .positive()
+      .meta({ description: "About how long all of it takes, doing each step" }),
+    needs: z
+      .string()
+      .nullable()
       .meta({
         description:
-          "In order. One as a rule, and then `title` is its name too: only what's learned in order has more",
+          "What people need before they start a course, in a sentence. Null when it needs nothing, or for a lesson by itself",
       }),
-    minutes: z.int().min(1).meta({ description: "How long all of its lessons take" }),
+    opening: courseOpeningSchema
+      .nullable()
+      .meta({ description: "Null when its first lesson opens on words or code" }),
     product: brandCourseProductSchema,
     slug: z.string().meta({ description: "Its address under the brand, which never changes" }),
     title: z.string(),
     topicId: uuidSchema()
       .nullable()
       .meta({ description: "The one of the brand's `topics` it's in, or null for none" }),
-    words: z.string().meta({ description: "Everything its screens say, to find it by" }),
   })
   .meta({
-    description: "A lesson the company made about its product, or a few that go in order",
+    description: "A lesson the company made about its product, or a course of them",
     id: "CompanyCourse",
   });
 

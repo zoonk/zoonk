@@ -140,6 +140,30 @@ async function givePage(organizationId: string, winner: User) {
   return { disputeId: dispute.id, hiddenId };
 }
 
+/** Two typefaces of a company, the first of them on its page. */
+async function wearTypefaces(organizationId: string): Promise<string[]> {
+  const rows = await db
+    .insert(tables.brandFonts)
+    .values(
+      ["Halden", "Moss Serif"].map((name) => ({
+        files: [],
+        metrics: { ascent: 1, descent: 0.2, lineGap: 0, width: 0.5 },
+        name,
+        organizationId,
+      })),
+    )
+    .returning({ id: tables.brandFonts.id });
+
+  const ids = rows.map(({ id }) => id);
+
+  await db
+    .update(tables.brandSites)
+    .set({ look: { text: { fontId: ids[0] }, title: { fontId: null } } })
+    .where(eq(tables.brandSites.organizationId, organizationId));
+
+  return ids;
+}
+
 /** Whose a course and its first lesson are. */
 async function ownerOf({ course, lessons }: Awaited<ReturnType<typeof companyCourseFixture>>) {
   const [row, lesson] = await Promise.all([
@@ -350,6 +374,8 @@ describe("a page given to someone else", () => {
       .insert(tables.academyCourses)
       .values({ courseId: translated.id, language: "pt", originalId: last.id });
 
+    const typefaces = await wearTypefaces(organizationId);
+
     // Ones Zoonk wrote are theirs too once they reworded a lesson, or changed one question in it.
     const place = { kind: "why" as const, language: "en" };
 
@@ -416,6 +442,15 @@ describe("a page given to someone else", () => {
 
     await expect(ownerOf(course)).resolves.toStrictEqual([hiddenId, hiddenId]);
 
+    // Nobody saw these: a course it hadn't published, and a typeface the page doesn't wear.
+    const findUnseen = () =>
+      Promise.all([
+        db.query.courses.findFirst({ where: { id: translated.id } }).then(foundRow),
+        ...typefaces.map((id) => db.query.brandFonts.findFirst({ where: { id } }).then(foundRow)),
+      ]).then((rows) => rows.map((row) => row.organizationId));
+
+    await expect(findUnseen()).resolves.toStrictEqual([hiddenId, organizationId, hiddenId]);
+
     // What the last team wrote speaks for them, not for whoever runs the page now.
     await expect(
       db.query.brandPages.findFirst({ where: { organizationId } }).then(foundRow),
@@ -423,7 +458,7 @@ describe("a page given to someone else", () => {
 
     const { products, topics } = await readPageOrder({ language: "en", organizationId });
 
-    expect(products.flatMap(({ why }) => why.map(({ title }) => title))).toStrictEqual([
+    expect(products.flatMap(({ lessons }) => lessons.map(({ title }) => title))).toStrictEqual([
       "Close the month",
     ]);
 
@@ -459,6 +494,12 @@ describe("a page given to someone else", () => {
     ).resolves.not.toMatchObject({ organizationId });
 
     await expect(ownerOf(course)).resolves.toStrictEqual([organizationId, organizationId]);
+
+    await expect(findUnseen()).resolves.toStrictEqual([
+      organizationId,
+      organizationId,
+      organizationId,
+    ]);
 
     await expect(fake.client.subscriptions.retrieve(plan)).resolves.toMatchObject({
       status: "canceled",

@@ -8,7 +8,7 @@ import kotlinx.serialization.Transient
 enum class BrandTab(
     val path: String?,
 ) {
-    Lessons(null),
+    Courses(null),
     Products("products"),
     Jobs("jobs"),
     People("people"),
@@ -18,7 +18,7 @@ enum class BrandTab(
 enum class ProductTab(
     val path: String?,
 ) {
-    Lessons(null),
+    Courses(null),
     Updates("updates"),
     Jobs("jobs"),
     People("people"),
@@ -207,7 +207,7 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data class Brand(
         val slug: String,
-        val tab: BrandTab = BrandTab.Lessons,
+        val tab: BrandTab = BrandTab.Courses,
         val topic: String? = null,
     ) : AppRoute
 
@@ -215,11 +215,11 @@ sealed interface AppRoute : NavKey {
     data class Product(
         val brandSlug: String,
         val slug: String,
-        val tab: ProductTab = ProductTab.Lessons,
+        val tab: ProductTab = ProductTab.Courses,
     ) : AppRoute
 
     @Serializable
-    data class BrandSeries(
+    data class CompanyCourse(
         val brandSlug: String,
         val slug: String,
     ) : AppRoute
@@ -228,7 +228,8 @@ sealed interface AppRoute : NavKey {
     data class CompanyLesson(
         val brandSlug: String,
         val courseSlug: String,
-        val place: Int = 1,
+        /** Null for a lesson by itself. */
+        val lessonSlug: String? = null,
     ) : AppRoute
 
     @Serializable
@@ -640,7 +641,7 @@ val AppRoute.presentation: Presentation
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
             AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
-            AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandSeries, is AppRoute.Job,
+            AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.CompanyCourse, is AppRoute.Job,
             is AppRoute.Person, is AppRoute.PersonProject,
             -> Presentation.Push
 
@@ -709,7 +710,10 @@ val AppRoute.requirement: Requirement
 
 /** The page a task belongs to, which a link from outside the app opens under it, so closing the task leads there. */
 val AppRoute.pageBeneath: AppRoute?
-    get() = (this as? AppRoute.CompanyLesson)?.let { AppRoute.Brand(it.brandSlug) }
+    get() =
+        (this as? AppRoute.CompanyLesson)?.let {
+            if (it.lessonSlug == null) AppRoute.Brand(it.brandSlug) else AppRoute.CompanyCourse(it.brandSlug, it.courseSlug)
+        }
 
 val AppRoute.section: AppSection?
     get() = (presentation as? Presentation.Section)?.section

@@ -9,26 +9,28 @@ export function PicturesStep({
   busy,
   isFree,
   kind,
+  onCode,
   onDrafted,
   onFiles,
 }: {
   busy: boolean;
   isFree: boolean;
   kind: LessonKind;
-  onDrafted: (step: "film" | "page") => void;
+  onCode: () => void;
+  onDrafted: (step: "film" | "material") => void;
   onFiles: (files: File[]) => void;
 }) {
   useFilesOnPage((files) => !busy && onFiles(files));
 
   return (
     <div className="flex flex-col gap-6">
-      <FirstPictures busy={busy} kind={kind} onFiles={onFiles} />
+      <FirstPictures busy={busy} kind={kind} onCode={onCode} onFiles={onFiles} />
       <ListGroup>
         {kind === "howTo" && (
           <DraftRows
             isFree={isFree}
             onFilm={() => onDrafted("film")}
-            onPage={() => onDrafted("page")}
+            onMaterial={() => onDrafted("material")}
           />
         )}
         <OwnAIRow />
