@@ -1,13 +1,12 @@
 "use client";
 
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
-import { MyCourses } from "@/components/given/my-courses";
-import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
+import { HomeQueue } from "@/components/home/home-queue";
+import { TakeOne } from "@/components/home/take-one";
 import { LibrarySearch } from "@/components/library/library-search";
-import { CertificatesRow } from "@/components/required/certificates-row";
 import { readWords } from "@/lib/read-words";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { LAW_LESSON_MINUTES } from "@zoonk/core/requirements/course-hours";
+import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 import { AllowanceProvider } from "@zoonk/learn/_components/allowance-context";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { GoalEntry } from "@zoonk/learn/onboarding/entry/goal-entry";
@@ -17,12 +16,40 @@ import { OnboardingFrame, OnboardingPage } from "@zoonk/learn/onboarding/onboard
 import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shell/learn-shell";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
-import { ADDRESS, TODAY, toId } from "./team-day";
+import { ADDRESS, TODAY } from "./team-day";
 import { TeamChildPage, TeamPage } from "./team-frame";
 import { useBillCurrency, useMainLaw } from "./team-local";
 import { FINCH_HOME, MAYA, OMAR } from "./team-people";
 
 const ignore = () => null;
+
+const [REFUNDS, LAW, WOODS, VAN, CUSTOMERS] = [
+  "refunds",
+  "law",
+  "woods",
+  "van",
+  "customers",
+] as const;
+
+const GIVEN = {
+  atTime: null,
+  chapter: null,
+  givenBy: null,
+  isExcused: false,
+  isRequired: false,
+  isStarted: false,
+  kind: "training",
+  language: null,
+  minutes: null,
+  nextLessonId: null,
+  picture: null,
+  situationId: null,
+  trainingId: null,
+  waitsFor: "lessons",
+  waitsForPerson: null,
+  who: null,
+  words: null,
+} as const satisfies Partial<TodayItem>;
 
 export function ZoonkCourses() {
   const t = useExtracted("teamDemo");
@@ -40,62 +67,71 @@ export function ZoonkCourses() {
   );
 }
 
+/** Home, for whoever only learns there. */
 export function GivenCourses() {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
   const law = useMainLaw();
+  const today = new Date(TODAY);
+  const ground = { company: FINCH_HOME.color };
 
   const open = [
-    { isDone: true, lessons: 5, title: t("How we answer customers") },
-    { isDone: false, lessons: 6, title: t("Our woods and fabrics") },
-    { isDone: false, lessons: 3, title: t("Load a van so nothing moves") },
+    { id: WOODS, title: t("Our woods and fabrics") },
+    { id: VAN, title: t("Load a van so nothing moves") },
+  ];
+
+  const given = [
+    {
+      ...GIVEN,
+      dueOn: new Date("2027-01-08"),
+      id: REFUNDS,
+      isStarted: true,
+      lessons: { done: 1, total: 4 },
+      title: t("Refunds after 30 days"),
+    },
+    {
+      ...GIVEN,
+      dueOn: new Date("2027-01-15"),
+      id: LAW,
+      isRequired: true,
+      lessons: { done: 0, total: law.lessons.length },
+      title: readWords(law.name, locale),
+    },
   ];
 
   return (
-    <TeamPage at="courses" person={OMAR} title={t("Courses")}>
-      <MyCourses
+    <TeamPage at="home" hasTitle={false} person={OMAR} title={FINCH_HOME.name}>
+      <HomeQueue
         company={ADDRESS}
-        given={[
+        entries={given.map((item) => ({ item, kind: "given" as const }))}
+        finished={[
           {
-            dueOn: new Date("2027-01-08"),
-            givenId: toId(1),
-            isDone: false,
-            isExcused: false,
-            isRequired: false,
-            lessons: 4,
-            minutes: 22,
+            id: CUSTOMERS,
+            kind: "training",
             picture: null,
-            title: t("Refunds after 30 days"),
-            waitsFor: "practice",
-          },
-          {
-            dueOn: new Date("2027-01-15"),
-            givenId: toId(2),
-            isDone: false,
-            isExcused: false,
-            isRequired: true,
-            lessons: law.lessons.length,
-            minutes: law.lessons.length * LAW_LESSON_MINUTES,
-            picture: null,
-            title: readWords(law.name, locale),
-            waitsFor: "lessons",
+            title: t("How we answer customers"),
+            who: null,
           },
         ]}
-        open={open.map((course, index) => ({
-          ...course,
+        ground={ground}
+        today={today}
+      />
+      <TakeOne
+        company={ADDRESS}
+        ground={ground}
+        open={open.map(({ id, title }) => ({
           dueOn: null,
-          givenId: toId(index + open.length),
+          givenId: id,
+          isDone: false,
           isExcused: false,
           isRequired: false,
+          lessons: 3,
           minutes: 0,
           picture: null,
+          title,
           waitsFor: null,
         }))}
-        saved={[]}
-        today={new Date(TODAY)}
       />
-      <CertificatesRow company={ADDRESS} />
-      <OwnZoonkRow />
     </TeamPage>
   );
 }

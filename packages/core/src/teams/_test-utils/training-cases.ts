@@ -118,6 +118,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   seeOwnAi: { can: WRITE, input: () => ({}) },
   seeProposal: { can: WRITE, input: ({ draft: { proposalId } }) => ({ proposalId }) },
   seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeWhatFits: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   seeWorkplace: { can: WRITE, input: () => ({}) },
   seeWritingCost: { can: WRITE, input: () => ({}) },
   setCourseMark: { can: WRITE, input: ({ draft: { trainingId } }) => ({ mark: null, trainingId }) },

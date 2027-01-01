@@ -13,6 +13,8 @@ import { findUntil, readRecords } from "./coverage-records";
 type Excused = { isAway: boolean; until: Date | null; why: string | null };
 
 type MissingPerson = {
+  /** The teams they're in. */
+  groupIds: string[];
   dueOn: Date | null;
   excused: Excused | null;
   hasStarted: boolean;
@@ -21,11 +23,22 @@ type MissingPerson = {
   workId: string | null;
 };
 
+/** `until` is the last day it's good. Null: for good. */
+type CoveredPerson = {
+  doneOn: Date | null;
+  groupIds: string[];
+  id: string;
+  /** False: nobody asked them, so their record is on its own and never fills the count of whoever was asked. */
+  isCounted: boolean;
+  name: string;
+  until: Date | null;
+};
+
 export type Coverage = {
   /** Everybody there who's asked for it, or whose record is still good, but whoever is excused. */
   all: number;
   /** Whose record is still good, by the row they have now. */
-  coveredIds: string[];
+  covered: CoveredPerson[];
   done: number;
   /**
    * Somebody was asked for it. False too when all there is are classes somebody recorded, which asked nobody: then
@@ -37,27 +50,37 @@ export type Coverage = {
   recorded: number;
 };
 
-const NOBODY: Coverage = {
-  all: 0,
-  coveredIds: [],
-  done: 0,
-  isAsked: false,
-  missing: [],
-  recorded: 0,
-};
+const NOBODY: Coverage = { all: 0, covered: [], done: 0, isAsked: false, missing: [], recorded: 0 };
+
+function findLatest(records: readonly { doneOn: Date }[]): Date | null {
+  return records.length > 0
+    ? new Date(Math.max(...records.map(({ doneOn }) => Number(doneOn))))
+    : null;
+}
 
 /** Whoever is in two of the groups a law names has a record for each. One for nobody in particular is for any. */
 function hasEach(
   good: readonly { lawGroup: string | null }[],
   owed: readonly (string | null)[],
 ): boolean {
-  return (
-    good.length > 0 &&
-    owed.every(
-      (group) =>
-        group === null || good.some(({ lawGroup }) => lawGroup === null || lawGroup === group),
-    )
-  );
+  return good.length > 0 && owed.every((group) => good.some((record) => isForGroup(record, group)));
+}
+
+function isForGroup({ lawGroup }: { lawGroup: string | null }, group: string | null): boolean {
+  return group === null || lawGroup === null || lawGroup === group;
+}
+
+/** The last of their records for each group they owe, and the first of those to end. Null: for good. */
+function findGoodUntil(
+  good: readonly { lawGroup: string | null; until: Date | null }[],
+  owed: readonly (string | null)[],
+): Date | null {
+  const ends = (owed.length > 0 ? owed : [null]).flatMap((group) => {
+    const theirs = good.filter((record) => isForGroup(record, group)).map(({ until }) => until);
+    return theirs.includes(null) ? [] : [Math.max(...theirs.map(Number))];
+  });
+
+  return ends.length > 0 ? new Date(Math.min(...ends)) : null;
 }
 
 /** Who's there, what was given of these and to whom, what's open of it, and how many of each giving were in a class. */
@@ -123,8 +146,10 @@ export async function readCoverage(
 ): Promise<(trainingId: string) => Coverage> {
   const ids = [...trainingIds];
 
-  const [[people, inGroups, given, works, taught], { company, earliestOf, laws, records }] =
-    await Promise.all([readAsked(db, { ids, today }), readRecords(db, ids)]);
+  const [
+    [people, inGroups, given, works, taught],
+    { company, earliestOf, latestOf, laws, records },
+  ] = await Promise.all([readAsked(db, { ids, today }), readRecords(db, ids)]);
 
   const nowOf = await db.findEarlier(people);
 
@@ -147,6 +172,14 @@ export async function readCoverage(
     earliestOf.map((row) => isNow(row)),
     ({ personId }) => personId,
   );
+
+  const theirLatest = Map.groupBy(
+    latestOf.map((row) => isNow(row)),
+    ({ personId, trainingId }) => `${trainingId}:${personId}`,
+  );
+
+  const listGroupIds = (id: string): string[] =>
+    (placesOf.get(id) ?? []).map(({ groupId }) => groupId);
 
   const arriving = people.filter(({ stays }) => stays.length === 0);
 
@@ -189,6 +222,7 @@ export async function readCoverage(
   const toMissing = (person: (typeof people)[number], open: Open): MissingPerson => ({
     dueOn: open?.dueOn ?? null,
     excused: toExcused(person, open),
+    groupIds: listGroupIds(person.id),
     hasStarted: Boolean(open?.startedOn),
     id: person.id,
     name: person.name,
@@ -231,32 +265,34 @@ export async function readCoverage(
       ({ personId }) => personId,
     );
 
-    const isCovered = (id: string): boolean => {
-      const good = goodOf.get(id) ?? [];
+    const listOwed = (id: string) => [
+      ...(allOf.get(id) ?? []).map(({ lawGroup }) => lawGroup),
+      ...listGivings(id, trainingId).map(({ apart, lawGroup }) => (apart ? lawGroup : null)),
+    ];
 
-      const owed = [
-        ...(allOf.get(id) ?? []).map(({ lawGroup }) => lawGroup),
-        ...listGivings(id, trainingId).map(({ apart, lawGroup }) => (apart ? lawGroup : null)),
-      ];
-
-      return hasEach(good, owed);
-    };
-
-    const coveredIds = reached.filter(({ id }) => isCovered(id)).map(({ id }) => id);
-    const covered = new Set(coveredIds);
+    const isCovered = (id: string): boolean => hasEach(goodOf.get(id) ?? [], listOwed(id));
 
     const isAsked =
       open.some(({ taughtOn }) => taughtOn === null) ||
       (givingsOf.get(trainingId) ?? []).some((giving) => !isOnlyRecorded(giving));
 
-    // A record of somebody nobody asked is on its own, and never fills the count of whoever was.
-    const done = coveredIds.filter(
-      (id) => !isAsked || openOf.has(id) || listGivings(id, trainingId).length > 0,
-    ).length;
+    const covered: CoveredPerson[] = reached
+      .filter(({ id }) => isCovered(id))
+      .map(({ id, name }) => ({
+        doneOn: findLatest(theirLatest.get(`${trainingId}:${id}`) ?? []),
+        groupIds: listGroupIds(id),
+        id,
+        isCounted: !isAsked || openOf.has(id) || listGivings(id, trainingId).length > 0,
+        name,
+        until: findGoodUntil(goodOf.get(id) ?? [], listOwed(id)),
+      }));
+
+    const coveredIds = new Set(covered.map(({ id }) => id));
+    const done = covered.filter(({ isCounted }) => isCounted).length;
 
     const missing = reached
       // Whoever changed teams isn't asked again, so theirs only ends.
-      .filter(({ id }) => !covered.has(id) && (openOf.has(id) || isGivenTo(id, trainingId)))
+      .filter(({ id }) => !coveredIds.has(id) && (openOf.has(id) || isGivenTo(id, trainingId)))
       .map((person) => toMissing(person, openOf.get(person.id)))
       .toSorted(
         (a, b) =>
@@ -269,7 +305,7 @@ export async function readCoverage(
       proofs.flatMap(({ personId }) => (personOf.has(personId) ? [personId] : [])),
     ).size;
 
-    return { all: done + missing.length - excused, coveredIds, done, isAsked, missing, recorded };
+    return { all: done + missing.length - excused, covered, done, isAsked, missing, recorded };
   };
 
   const counted = new Map(ids.map((id) => [id, count(id)]));

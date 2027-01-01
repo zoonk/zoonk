@@ -7,8 +7,7 @@ import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
-import { IN_A_MONTH } from "./_utils/in-a-month";
-import { findWeek, isOver, readMonth, readMonths } from "./_utils/read-month";
+import { findWeek, readMonth } from "./_utils/read-month";
 import { monthItemSchema } from "./month-contract";
 
 const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
@@ -71,38 +70,6 @@ export const seeFirstMonth = defineTeamsRead({
       today,
       ...findWeek(month, today),
     };
-  },
-  tool: false,
-});
-
-export const listNewPeople = defineTeamsRead({
-  input: z.strictObject({}),
-  name: "listNewPeople",
-  needs: "leads",
-  output: z.array(namedSchema.extend({ week: z.int(), weeks: z.int() })),
-  reach: "people",
-  run: async ({ actor: { organizationId, personId: me }, db: client, now }) => {
-    const { today } = await readToday(client, now);
-
-    const people = await client.query.teamsPeople.findMany({
-      columns: { id: true, name: true },
-      orderBy: (row) => [asc(row.name), asc(row.id)],
-      where: {
-        id: { ne: me },
-        leftOn: { isNull: true },
-        works: { ...IN_A_MONTH, dueOn: { gte: today } },
-      },
-    });
-
-    const months = await readMonths(systemDb(db, organizationId), {
-      personIds: people.map(({ id }) => id),
-      today,
-    });
-
-    return people.flatMap((person) => {
-      const month = months.get(person.id);
-      return month && !isOver(month, today) ? [{ ...person, ...findWeek(month, today) }] : [];
-    });
   },
   tool: false,
 });

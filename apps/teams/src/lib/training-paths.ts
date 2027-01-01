@@ -7,6 +7,11 @@ export const OWN_AI_PATH = "/courses/new/your-ai";
 
 type OfTraining = { company: string; trainingId: string };
 
+/** One page from the first second somebody asks for it: its names, its draft, and how it goes once people have it. */
+export function getCoursePath({ company, trainingId }: OfTraining): string {
+  return getCompanyPath(company, `/courses/${trainingId}`);
+}
+
 export function getDraftPath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}/draft`);
 }
@@ -65,6 +70,14 @@ export function getTaughtPath({ company, trainingId }: OfTraining): string {
 
 export function getChangesPath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}/changes`);
+}
+
+/** As people will get it. */
+export function getLessonTryPath({
+  lessonId,
+  ...training
+}: OfTraining & { lessonId: string }): string {
+  return `${getCoursePath(training)}/try/${lessonId}`;
 }
 
 export function getLessonEditPath({

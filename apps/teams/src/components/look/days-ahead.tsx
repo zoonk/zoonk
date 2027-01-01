@@ -65,11 +65,11 @@ export function DayAhead({
 /** A large number and what it counts: "9 of 14 learned this week". */
 export function DayCount({ children, count }: { children: React.ReactNode; count: string }) {
   return (
-    <p className="flex items-end gap-2">
+    <p className="flex flex-wrap items-end gap-x-2 gap-y-1">
       <span className="text-4xl leading-none font-semibold tracking-tight tabular-nums">
         {count}
       </span>
-      <span className="text-muted-foreground max-w-24 text-xs leading-4 text-balance">
+      <span className="text-muted-foreground max-w-24 min-w-16 flex-1 text-xs leading-4 text-balance">
         {children}
       </span>
     </p>

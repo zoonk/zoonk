@@ -2,55 +2,98 @@
 
 import { WriteSheet } from "@/components/people/write-sheet";
 import { useWritten } from "@/components/results/write-to";
+import { findWhoToRemindAction } from "@/lib/actions/required-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
-import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
+import { getFirstName } from "@zoonk/utils/first-name";
+import { useExtracted, useFormatter } from "next-intl";
+import { useState, useTransition } from "react";
+
+type Person = { id: string; name: string };
+
+/** So few that the button says their names. */
+const NAMED = 2;
 
 export function Reminder({
   company,
+  count,
   dueOn,
   id,
-  isMain = false,
+  isMain,
   people,
   title,
   today,
 }: {
   company: string;
+  count: number;
   dueOn: Date | null;
   id: string;
-  isMain?: boolean;
-  people: readonly { id: string; name: string }[];
+  isMain: boolean;
+  /** Null where they're too many for the page to bring: they're read at the press. */
+  people: readonly Person[] | null;
   title: string;
   today: Date;
 }) {
   const t = useExtracted();
+  const format = useFormatter();
   const written = useWritten({ dueOn, minutes: null, title }, today);
-  const [isOpen, setIsOpen] = useState(false);
+  const [writingTo, setWritingTo] = useState<readonly Person[] | null>(null);
+  const [isReading, startReading] = useTransition();
 
-  const label = t({
-    description:
-      "A button. Opens a message, already written, to the people who still have a training.",
-    message: "{count, plural, one {Remind # person} other {Remind # people}}",
-    values: { count: people.length },
-  });
+  const label =
+    people && people.length <= NAMED
+      ? t({
+          description:
+            "A button. Opens a message, already written, to one or two people who still have a training. {names} are their first names, such as “Ivy and Marcus”.",
+          message: "Remind {names}",
+          values: { names: format.list(people.map(({ name }) => getFirstName(name))) },
+        })
+      : t({
+          description:
+            "A button. Opens a message, already written, to the people who still have a training.",
+          message: "{count, plural, one {Remind # person} other {Remind # people}}",
+          values: { count },
+        });
+
+  const press = () => {
+    if (people) {
+      setWritingTo(people);
+      return;
+    }
+
+    startReading(async () => {
+      const { data } = await safeAsync(() => findWhoToRemindAction({ company, trainingId: id }));
+
+      if (data && data.length > 0) {
+        setWritingTo(data);
+      } else {
+        showErrorToast(t("Something went wrong. Try again."));
+      }
+    });
+  };
+
+  const close = () => setWritingTo(null);
 
   return (
     <>
       {isMain ? (
-        <EnterButton onClick={() => setIsOpen(true)}>{label}</EnterButton>
+        <EnterButton busy={isReading} onClick={press}>
+          {label}
+        </EnterButton>
       ) : (
-        <Button onClick={() => setIsOpen(true)} variant="outline">
+        <Button busy={isReading} onClick={press} size="xl" variant="outline">
           {label}
         </Button>
       )}
-      {isOpen && (
+      {writingTo && (
         <WriteSheet
           about={{ id, kind: "training" }}
           company={company}
-          onClose={() => setIsOpen(false)}
-          onSent={() => setIsOpen(false)}
-          people={people}
+          onClose={close}
+          onSent={close}
+          people={writingTo}
           title={label}
           written={written}
         />

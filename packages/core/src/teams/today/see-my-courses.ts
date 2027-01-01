@@ -30,7 +30,7 @@ const courseSchema = z.object({
   waitsFor: z.enum(WORK_NEEDS).nullable(),
 });
 
-export type MyCourse = z.output<typeof courseSchema>;
+type MyCourse = z.output<typeof courseSchema>;
 
 async function listBegunIds(database: OwnDb): Promise<string[]> {
   const [parts, done] = await Promise.all([

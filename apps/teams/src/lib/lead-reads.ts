@@ -8,7 +8,6 @@ import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
 import { listProgress } from "@zoonk/core/teams/results/list-progress";
 import { seePerson } from "@zoonk/core/teams/results/see-person";
 import { seeProgress } from "@zoonk/core/teams/results/see-progress";
-import { seeResults } from "@zoonk/core/teams/results/see-results";
 
 export async function getPerson({ company, personId }: { company: string; personId: string }) {
   "use cache: private";
@@ -53,11 +52,6 @@ export async function getProgressNames({
 }) {
   "use cache: private";
   return askTeams(listProgress, { company, input });
-}
-
-export async function getResults(company: string) {
-  "use cache: private";
-  return askTeams(seeResults, { company, input: {} });
 }
 
 export async function getWorkingHours(company: string) {

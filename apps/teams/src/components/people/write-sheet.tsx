@@ -7,6 +7,7 @@ import { useChange } from "@/components/use-change";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { WhoGetsIt } from "./who-gets-it";
 
 const MAX_WORDS = 1000;
 
@@ -75,6 +76,7 @@ export function WriteSheet({
         })
       }
     >
+      <WhoGetsIt people={people} />
       <Textarea
         aria-label={t({ description: "A field with a message to people.", message: "Message" })}
         autoFocus

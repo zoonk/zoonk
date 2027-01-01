@@ -6,6 +6,7 @@ import { getNotes, getProposals, getTrainings, getWritingCost } from "@/lib/my-t
 import {
   DOCUMENTS_PATH,
   getChangesPath,
+  getCoursePath,
   getDraftPath,
   getNotePath,
   getProposalPath,
@@ -32,7 +33,7 @@ import {
   SparklesIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { CourseBox } from "./course-box";
+import { CourseField } from "./need/course-field";
 import { useToFillWords } from "./to-fill-words";
 
 type Ready<Read extends (...args: never[]) => Promise<unknown>> =
@@ -116,7 +117,7 @@ async function listToCheck(company: string, trainings: readonly Training[]): Pro
       .map(({ id, lessons, title, writing }) => ({
         description: writing ? t("Getting ready…") : null,
         end: lessons > 0 ? countLessons(lessons) : undefined,
-        href: getDraftPath({ company, trainingId: id }),
+        href: getCoursePath({ company, trainingId: id }),
         icon: BookOpenIcon,
         id,
         title,
@@ -201,7 +202,7 @@ export async function CompanyCourses({
 
   return (
     <>
-      {canStart && <CourseBox company={company} />}
+      {canStart && <CourseField company={company} />}
       {toCheck.length > 0 && (
         <PageSection>
           <PageSectionTitle>

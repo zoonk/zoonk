@@ -12,6 +12,7 @@ import { getDocuments, getPoints, getTraining, getWritingCost } from "@/lib/my-t
 import { leadsPeople, runsCompany } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getRequirementPath } from "@/lib/required-paths";
+import { getCoursePath } from "@/lib/training-paths";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -84,6 +85,14 @@ async function Draft({ params }: Pick<Props, "params">) {
         <OurCourse company={company} law={training.law} />
       </PlaceChildPage>
     );
+  }
+
+  // Its draft is the course's own page.
+  if (training.state === "draft" && training.editions.length > 0) {
+    redirect({
+      href: getCoursePath({ company, trainingId: training.id }),
+      locale: await getAppLocale(),
+    });
   }
 
   const cost = readyOrMissing(answers.cost);

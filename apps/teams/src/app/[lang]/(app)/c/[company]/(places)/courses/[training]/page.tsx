@@ -1,5 +1,6 @@
 import { ExplainBetter } from "@/components/courses/ask-for-change";
 import { canChange } from "@/components/courses/can-change";
+import { DraftPage } from "@/components/courses/draft/draft-page";
 import { SourceRows } from "@/components/courses/source-rows";
 import { Give } from "@/components/give/give";
 import { RecordRow } from "@/components/required/record-row";
@@ -16,10 +17,11 @@ import { ToTeach } from "@/components/results/to-teach";
 import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
+import { getMyCompany } from "@/lib/my-company";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { missing } from "@/lib/ready-or-missing";
-import { getWritten } from "@/lib/team-reads";
 import { getDraftPath, getTaughtPath } from "@/lib/training-paths";
+import { getWritten } from "@/lib/written-reads";
 import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
@@ -210,6 +212,11 @@ async function Training({ params }: Pick<Props, "params">) {
     await Promise.all([getExtracted(), readPage({ params }), params]);
 
   const lessonsHref = getDraftPath({ company, trainingId });
+
+  if (making?.training.state === "draft" && making.training.editions.length > 0) {
+    const mine = await getMyCompany(params);
+    return <DraftPage color={mine?.color ?? null} company={company} training={making.training} />;
+  }
 
   if (answer.status !== "ready") {
     return making ? redirect({ href: lessonsHref, locale: await getAppLocale() }) : missing();

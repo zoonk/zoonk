@@ -25,7 +25,7 @@ export function useNoCourseLabel(): (taught: Exclude<WayTaught, "here">) => stri
     return taught === "inPerson"
       ? t({
           description: "Beside a training that a person has to teach, never a screen.",
-          message: "Taught in person",
+          message: "In person",
         })
       : t({
           description:

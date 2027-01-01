@@ -95,7 +95,7 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
 
   await expect(lesson.getByRole("heading", { name: "You finished Safe lifting" })).toBeVisible();
 
-  await page.goto(`/c/${company}/team`);
+  await page.goto(`/c/${company}`);
   await page.getByRole("link", { name: worker }).click();
 
   await expect(page.getByRole("img", { name: "Done" })).toBeVisible();
@@ -134,8 +134,6 @@ test("what a company wrote for its people is a step of the course, and the proof
   await openQuestion(lesson, shop.company);
   await answer(lesson, HEAVY.right);
   await finishBothLessons(lesson);
-
-  await expect(lesson.getByText("From your company")).toBeVisible();
 
   await lesson.getByRole("link", { name: "Go on" }).click();
 

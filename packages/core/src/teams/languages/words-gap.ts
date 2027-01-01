@@ -1,5 +1,6 @@
 import { type TeamsPerson, type TeamsText, type TeamsTraining } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type Reads } from "../access/open-door";
 import {
@@ -65,6 +66,7 @@ export const wordsGapSchema = z.object({
   language: z.string(),
   readers: z.array(
     z.object({
+      ids: z.array(uuidSchema()),
       language: z.string(),
       names: z.array(z.string()),
       people: z.int(),
@@ -75,7 +77,7 @@ export const wordsGapSchema = z.object({
 
 export type WordsGap = z.output<typeof wordsGapSchema>;
 
-type Reader = Pick<TeamsPerson, "language" | "name">;
+type Reader = Pick<TeamsPerson, "id" | "language" | "name">;
 
 /** Null when everybody reads what the company wrote about the course in their own language, or it wrote nothing. */
 export function findWordsGap(
@@ -90,7 +92,15 @@ export function findWordsGap(
 
       return state === "ready"
         ? []
-        : [{ language, names: them.map(({ name }) => name), people: them.length, state }];
+        : [
+            {
+              ids: them.map(({ id }) => id),
+              language,
+              names: them.map(({ name }) => name),
+              people: them.length,
+              state,
+            },
+          ];
     },
   );
 

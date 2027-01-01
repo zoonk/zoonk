@@ -1,5 +1,5 @@
 import { LawQuotes } from "@/components/laws/law-quotes";
-import { LawRuleList } from "@/components/laws/law-rules";
+import { LawRuleList } from "@/components/laws/law-rule-list";
 import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { listLawTexts } from "@zoonk/core/requirements/requirements";

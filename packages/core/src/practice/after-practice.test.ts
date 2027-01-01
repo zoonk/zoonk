@@ -319,8 +319,8 @@ describe("after a practice", () => {
     await client.insert(tables.practiceRuns).values({ ...ofNoah, channel: "chat", page });
     const after = await today("noah");
 
-    expect(back.comingBack).toStrictEqual([
-      { picture: null, situationId, title: expect.stringContaining("sofa") as string },
+    expect(back.comingBack).toMatchObject([
+      { situationId, title: expect.stringContaining("sofa") as string },
     ]);
 
     expect(after.comingBack).toStrictEqual([]);

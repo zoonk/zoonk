@@ -1,5 +1,5 @@
 import { type Filter, asc, foundRow } from "@zoonk/db";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { earliest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
@@ -26,40 +26,21 @@ const rowSchema = roundSchema.extend({
   isGiven: z.boolean().describe("False: nobody was asked, and it only has the records there are"),
   isLaw: z.boolean().describe("A law orders it of somebody, whether or not of this company"),
   isWaiting: z.boolean(),
+  nextOn: daySchema
+    .nullable()
+    .describe("The nearest day somebody has to take it by, or it stops being good for somebody"),
   picture: lessonIconSchema.nullable(),
   recorded: z.int().nonnegative().describe("People with a record of it, good or not anymore"),
   taught: wayHereSchema,
   title: z.string(),
 });
 
-/**
- * Whoever is late comes first, since the day they were to have it by. With nobody late it's whoever has it by the next
- * day, no day at all included, and with no day ahead there's only how many.
- */
-function findNext(counts: readonly Coverage[], today: Date) {
-  const waiting = counts.flatMap(({ missing }) => missing.filter(({ excused }) => !excused));
-  const late = waiting.filter(({ dueOn }) => dueOn && dueOn < today);
-
-  if (late.length > 0) {
-    return {
-      day: toIsoDay(new Date(Math.min(...late.map(({ dueOn }) => Number(dueOn))))),
-      isLate: true,
-      people: new Set(late.map(({ id }) => id)).size,
-    };
-  }
-
-  const ahead = waiting.flatMap(({ dueOn }) => (dueOn && dueOn >= today ? [Number(dueOn)] : []));
-  const day = ahead.length > 0 ? Math.min(...ahead) : null;
-
-  const people = new Set(
-    waiting
-      .filter(({ dueOn }) => day === null || !dueOn || Number(dueOn) <= day)
-      .map(({ id }) => id),
-  ).size;
-
-  return people > 0
-    ? { day: day === null ? null : toIsoDay(new Date(day)), isLate: false, people }
-    : null;
+/** The nearest day somebody has to have it by, or with nobody left the nearest one it stops being good. */
+function findNextDay({ covered, missing }: Coverage): string | null {
+  const open = missing.filter(({ excused }) => !excused);
+  const days = open.length > 0 ? open.map(({ dueOn }) => dueOn) : covered.map(({ until }) => until);
+  const known = days.filter((day) => day !== null);
+  return known.length > 0 ? toIsoDay(earliest(...known)) : null;
 }
 
 /** What a law asks comes around as it says, also where the company gave it once. The rest is as the company gave it. */
@@ -96,9 +77,6 @@ export const listRequired = defineTeamsRead({
     given: z.object({ all: z.int().nonnegative(), done: z.int().nonnegative() }),
     /** Trainings from before Zoonk or another school, kept by their own name: none of the ones below. */
     loose: z.array(looseSchema),
-    next: z
-      .object({ day: daySchema.nullable(), isLate: z.boolean(), people: z.int().positive() })
-      .nullable(),
     today: daySchema,
     trainings: z.array(rowSchema),
   }),
@@ -130,7 +108,8 @@ export const listRequired = defineTeamsRead({
       const { assignments, cardId, id, state, title } = training;
       const law = findLaw(company, training);
       const isLaw = law?.card.basis === "law";
-      const { all, done, isAsked, recorded } = coverage(id);
+      const covers = coverage(id);
+      const { all, done, isAsked, recorded } = covers;
 
       return {
         all,
@@ -142,6 +121,7 @@ export const listRequired = defineTeamsRead({
         isGiven: isAsked,
         isLaw,
         isWaiting: law !== null && state === "draft",
+        nextOn: findNextDay(covers),
         picture: pictureOf(training),
         recorded,
         taught: law ? getWayHere(law.card, { ours, reader: law.reader }) : ("here" as const),
@@ -155,10 +135,6 @@ export const listRequired = defineTeamsRead({
         done: rows.reduce((sum, { done }) => sum + done, 0),
       },
       loose,
-      next: findNext(
-        rows.map(({ id }) => coverage(id)),
-        today,
-      ),
       today: toIsoDay(today),
       trainings: rows,
     };

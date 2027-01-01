@@ -1,13 +1,14 @@
 "use client";
 
+import { HomeMonth } from "@/components/home/home-month";
+import { HomeQueue } from "@/components/home/home-queue";
 import { FirstMonth } from "@/components/path/first-month";
-import { MyToday } from "@/components/today/my-today";
 import { readWords } from "@/lib/read-words";
-import { LAW_LESSON_MINUTES } from "@zoonk/core/requirements/course-hours";
+import { orderQueue } from "@zoonk/core/teams/today/order-queue";
+import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { addDays } from "@zoonk/utils/calendar-day";
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
@@ -17,10 +18,8 @@ import { useMainLaw } from "./team-local";
 import { FINCH_HOME, INITIALS, LEO, NINA, NOAH } from "./team-people";
 
 type Item = ComponentProps<typeof FirstMonth>["month"]["items"][number];
-type Open = ComponentProps<typeof MyToday>["open"][number];
 
 const FIRST_DAY = new Date("2027-01-04");
-const WEEK = Array.from({ length: 5 }, (_, index) => addDays(FIRST_DAY, index));
 
 const LEAD = { as: "lead", id: toId(1), look: INITIALS, name: LEO.name } as const;
 const BUDDY = { as: "buddy", id: toId(2), look: INITIALS, name: NINA.name } as const;
@@ -43,7 +42,7 @@ function toItems(planned: readonly Planned[]): Item[] {
   }));
 }
 
-function toOpen(open: Pick<Open, "id" | "title"> & Partial<Open>): Open {
+function toOpen(open: Pick<TodayItem, "id" | "title"> & Partial<TodayItem>): TodayItem {
   return {
     atTime: null,
     chapter: null,
@@ -62,6 +61,7 @@ function toOpen(open: Pick<Open, "id" | "title"> & Partial<Open>): Open {
     trainingId: null,
     waitsFor: null,
     waitsForPerson: null,
+    who: null,
     words: null,
     ...open,
   };
@@ -73,52 +73,62 @@ export function FirstDay() {
   const law = useMainLaw();
 
   const items = toItems([
-    {
-      at: "09:30",
-      doneOn: FIRST_DAY,
-      kind: "do",
-      title: t("Get your headset from {name}", { name: "Ruth" }),
-    },
+    { doneOn: FIRST_DAY, kind: "do", title: t("Get your headset from {name}", { name: "Ruth" }) },
     { at: "10:00", kind: "learn", title: t("How we answer customers") },
     { at: "11:00", kind: "meet", title: t("Coffee together"), who: BUDDY },
     { at: "14:00", kind: "do", title: t("Listen to three calls"), who: BUDDY },
   ]);
 
+  const month = {
+    isFirstDay: true,
+    items,
+    open: items
+      .filter(({ kind }) => kind === "learn")
+      .map(({ title, workId }) => toOpen({ id: workId, title })),
+  };
+
+  const mine = {
+    answers: [],
+    comingBack: [],
+    finished: [],
+    leavesOn: null,
+    month,
+    nowOwns: null,
+    open: [
+      toOpen({
+        dueOn: new Date("2027-01-15"),
+        id: toId(items.length + 1),
+        isRequired: true,
+        lessons: { done: 0, total: law.lessons.length },
+        title: readWords(law.name, locale),
+        waitsFor: "lessons",
+      }),
+    ],
+    returns: 0,
+    returnsLater: false,
+    toShow: [],
+    today: FIRST_DAY,
+  };
+
   return (
-    <TeamPage at="home" person={NOAH} title={t("Welcome, {name}", { name: "Noah" })}>
-      <MyToday
-        answers={[]}
-        comingBack={[]}
+    <TeamPage
+      at="home"
+      hasTitle={false}
+      person={NOAH}
+      title={t("Welcome, {name}", { name: "Noah" })}
+    >
+      <HomeQueue
         company={ADDRESS}
-        companyName={FINCH_HOME.name}
-        hasMore={false}
-        leavesOn={null}
-        month={{
-          isFirstDay: true,
-          isMore: true,
-          items,
-          open: items
-            .filter(({ kind }) => kind === "learn")
-            .map(({ title, workId }) => toOpen({ id: workId, title })),
-          week: WEEK,
-        }}
-        nowOwns={null}
-        open={[
-          toOpen({
-            dueOn: new Date("2027-01-15"),
-            id: toId(items.length + 1),
-            isRequired: true,
-            lessons: { done: 0, total: law.lessons.length },
-            minutes: law.lessons.length * LAW_LESSON_MINUTES,
-            title: readWords(law.name, locale),
-            waitsFor: "lessons",
-          }),
-        ]}
-        returns={0}
-        returnsLater={false}
-        toShow={[]}
+        entries={orderQueue({
+          home: { decisions: [], today: FIRST_DAY },
+          mine,
+          newPeople: [],
+          questions: [],
+        })}
+        ground={{ company: FINCH_HOME.color }}
         today={FIRST_DAY}
       />
+      <HomeMonth month={month} today={FIRST_DAY} />
     </TeamPage>
   );
 }

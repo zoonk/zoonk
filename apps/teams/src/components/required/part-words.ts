@@ -63,12 +63,13 @@ export function useWhereTheyWork({ worksAt }: Part): string {
 }
 
 export function usePartRows(
-  card: LawCard,
+  card: LawCard | null,
   { canPickOther, part }: Pick<Requirement, "canPickOther" | "part">,
 ): PartRow[] {
   const t = useExtracted();
   const locale = useAppLocale();
-  const people = card.needs.filter(({ id }) => PEOPLE_NEEDS.has(id));
+  const { before = [], needs = [], texts = [] } = card ?? {};
+  const people = needs.filter(({ id }) => PEOPLE_NEEDS.has(id));
   const needsTwo = people.some(({ id }) => id === "contacts");
 
   const row = ({ id, isOptional, ...given }: Omit<PartRow, "isMissing" | "said">): PartRow => {
@@ -104,12 +105,12 @@ export function usePartRows(
       : [];
 
   const first = new Set(
-    card.before.flatMap((clause) => (clause.kind === "says" ? (clause.need ?? []) : [])),
+    before.flatMap((clause) => (clause.kind === "says" ? (clause.need ?? []) : [])),
   );
 
   return [
     ...answerers.filter((other) => other !== null),
-    ...card.needs.flatMap(({ id, isOptional = false, mayStayOnPaper, template, without, words }) =>
+    ...needs.flatMap(({ id, isOptional = false, mayStayOnPaper, template, without, words }) =>
       id === "contacts" || id === "questionsContact"
         ? []
         : [
@@ -121,7 +122,7 @@ export function usePartRows(
               isWantedFirst: first.has(id),
               label: readWords(words, locale),
               mayStayOnPaper: mayStayOnPaper !== undefined,
-              template: card.texts.find((text) => text.id === template?.text),
+              template: texts.find((text) => text.id === template?.text),
               without: without && readWords(without.words, locale),
             }),
           ],

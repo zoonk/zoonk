@@ -49,7 +49,7 @@ export async function readMonth(
   return months.get(personId) ?? null;
 }
 
-export async function readMonths(
+async function readMonths(
   db: SystemDb,
   { personIds, today }: { personIds: readonly string[]; today: Date },
 ): Promise<Map<string, Month>> {

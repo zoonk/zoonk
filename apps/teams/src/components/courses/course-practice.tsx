@@ -34,7 +34,7 @@ export type Situations = Pick<z.output<typeof listSituations.output>, "ready" | 
 
 type Practice = Parameters<typeof setOpeningPracticeAction>[1];
 
-function PracticeSheet({
+export function PracticeSheet({
   company,
   onClose,
   situations: { ready, yours },

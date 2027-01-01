@@ -39,7 +39,7 @@ async function Inspector({ params, searchParams }: Props) {
         links={links}
         shown={shown}
         today={today}
-        trainings={trainings.map(({ id, title }) => ({ id, title }))}
+        trainings={trainings.map(({ id, picture, title }) => ({ id, picture, title }))}
       />
     </FreshVisit>
   );

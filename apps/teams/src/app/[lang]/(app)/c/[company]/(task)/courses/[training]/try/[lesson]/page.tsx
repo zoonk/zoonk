@@ -2,7 +2,7 @@ import { MarkRead } from "@/components/courses/mark-read";
 import { checkPreviewAction } from "@/lib/actions/lesson-actions";
 import { getTriedLesson } from "@/lib/my-lessons";
 import { missing } from "@/lib/ready-or-missing";
-import { getLessonEditPath } from "@/lib/training-paths";
+import { getCoursePath } from "@/lib/training-paths";
 import { LessonPreview } from "@zoonk/editor/preview/lesson-preview";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
@@ -28,7 +28,7 @@ async function Tried({ params }: Pick<Props, "params">) {
     <>
       <LessonPreview
         check={checkPreviewAction.bind(null, organizationId)}
-        exitHref={getLessonEditPath({ company, lessonId, trainingId })}
+        exitHref={getCoursePath({ company, trainingId })}
         isHelp
         preview={answer.preview}
       />

@@ -8,6 +8,7 @@ import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { oweMessage } from "../messages/owe-message";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { answerFromColleague } from "../trainings/answer-question";
 import { getCompanyDay } from "./_utils/today";
 
@@ -69,7 +70,7 @@ export const askAboutTraining = defineOwnChange({
 const questionSchema = z.object({
   answer: z.string().nullable(),
   answerBy: z.iso.date().nullable(),
-  from: z.string().nullable(),
+  from: shownPersonSchema.nullable(),
   id: uuidSchema(),
   title: z.string(),
   words: z.string(),
@@ -81,17 +82,23 @@ export const seeQuestionsToMe = defineOwnRead({
   name: "seeQuestionsToMe",
   output: z.object({ questions: z.array(questionSchema) }),
   run: async ({ actor }) => {
-    const notes = await systemDb(db, actor.organizationId).query.teamsNotes.findMany({
+    const system = systemDb(db, actor.organizationId);
+
+    const notes = await system.query.teamsNotes.findMany({
       orderBy: (row) => [desc(row.answeredAt), asc(row.createdAt), asc(row.id)],
       where: { kind: "question", toId: actor.personId, trainingId: { isNotNull: true } },
-      with: { from: { columns: { name: true } }, training: { columns: { title: true } } },
+      with: { from: { columns: { id: true, name: true } }, training: { columns: { title: true } } },
     });
+
+    const lookOf = await system.findLooks(
+      notes.flatMap(({ fromId, showsName }) => (showsName ? [fromId] : [])),
+    );
 
     return {
       questions: notes.map(({ answer, answerBy, from, id, showsName, training, words }) => ({
         answer,
         answerBy: answerBy && toIsoDay(answerBy),
-        from: showsName ? from.name : null,
+        from: showsName ? { ...from, look: lookOf(from.id) } : null,
         id,
         title: training?.title ?? "",
         words,
