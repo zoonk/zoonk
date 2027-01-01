@@ -5,6 +5,9 @@ struct AppTabView: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.verticalSizeClass) private var verticalSizeClass
+  @Environment(\.isToolbarVertical) private var isToolbarVertical
   @State private var tabBarPlacement: TabBarPlacement?
   @State private var guestID: String?
   /// The last one read, kept while signing in leaves the summary unread.
@@ -205,7 +208,13 @@ struct AppTabView: View {
   /// The Practice and Statistics places are a learner's own pages, so someone logged out gets none,
   /// as on main.
   private var showsSidebarPlaces: Bool {
-    !isVisitor && tabBarPlacement?.listsStudyPlaces == true
+    !isVisitor && (tabBarPlacement?.listsStudyPlaces ?? startsWithSidebarPlaces)
+  }
+
+  /// What the window's size says until the tabs report their place, so the iPad's top bar has all
+  /// its tabs from the first frame.
+  private var startsWithSidebarPlaces: Bool {
+    horizontalSizeClass == .regular && verticalSizeClass == .regular && !isToolbarVertical
   }
 
   private var practiceTabs: [AppTab] {
@@ -305,8 +314,12 @@ private struct TabRoot: View {
           route.destination
         }
     }
-    .onChange(of: placement, initial: true) {
-      tabBarPlacement = placement
+    .onChange(of: placement, initial: true) { _, placement in
+      // Once the tabs are in place: drawing them again while they're added, as at sign-in, leaves
+      // the iPad's top bar on a second row under them (iOS 27.3).
+      Task { @MainActor in
+        tabBarPlacement = placement
+      }
     }
   }
 }
