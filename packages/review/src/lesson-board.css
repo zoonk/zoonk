@@ -11,6 +11,11 @@
   width: 15rem;
 }
 
+/* A file broken into a few words a line can't be checked. */
+.lesson-board > li:has([data-slot="code-line"]) {
+  width: 27rem;
+}
+
 .lesson-board .review-figure {
   zoom: 0.8;
 }
@@ -22,7 +27,12 @@
     width: auto;
   }
 
-  .lesson-board > li {
+  .lesson-board > li,
+  .lesson-board > li:has([data-slot="code-line"]) {
     width: auto;
+  }
+
+  .lesson-board > li:has([data-slot="code-line"]) {
+    grid-column: span 2;
   }
 }

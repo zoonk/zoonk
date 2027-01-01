@@ -188,7 +188,7 @@ export function TableField({
                   onWrite={(words) => onChange({ header: header.with(column.at, words) })}
                 />
               ))}
-              <td />
+              <td className="border-b" />
             </tr>
           </thead>
           <tbody>

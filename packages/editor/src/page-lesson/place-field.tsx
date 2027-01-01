@@ -93,7 +93,7 @@ export function PlaceField({
               description: "Where in the product a button or a setting is.",
               message: "Where it is",
             })}
-            className={cn(FIELD_CLASS, "text-center")}
+            className={cn(FIELD_CLASS, kind !== "see" && "text-center")}
             onChange={(event) => onChange({ ...place, path: event.target.value })}
             placeholder={t({
               description: "Example of where something is in an invoicing product.",
