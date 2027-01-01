@@ -13,12 +13,20 @@ import { type LessonWords } from "./lesson-words-contract";
 
 const TABLE_RULE = /^[\s|:-]+$/u;
 
-/** A text's own lines, without its code. A row of a table is its cells. */
+/** A row of a table is its cells, told apart. */
+const toCells = (line: string) =>
+  line
+    .split(/(?<!\\)\|/u)
+    .map((cell) => cell.trim())
+    .filter(Boolean)
+    .join(" · ");
+
+/** A text's own lines, without its code, each as every device reads it. */
 const toLines = (text: string): string[] =>
   removeCodeFences(text)
     .split("\n")
     .filter((line) => !TABLE_RULE.test(line))
-    .map((line) => toPlainLine(line.replaceAll("|", " ")))
+    .map((line) => toPlainLine(toCells(line)).replaceAll(/\s+/gu, " ").trim())
     .filter(Boolean);
 
 const toWords = (texts: readonly string[]) => new Set(texts.flatMap((text) => toSearchWords(text)));
