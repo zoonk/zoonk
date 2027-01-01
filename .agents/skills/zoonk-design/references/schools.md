@@ -5,12 +5,12 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 ## Circles are who, pictures are what
 
 - **A circle is somebody.** A class is its short name in a circle ("7B", and "3ª série A" is 3ªA). A student is their initials on one of eight soft grounds that's always theirs: never a photo or a drawn face, and their buddy shows only on their own screens, since four buddies tell nobody apart in a class of 26. An adult is their photo or their initials. A school is its crest, a rounded square.
-- **A picture is something.** A lesson, a topic and what a class does have their own drawing from our library, the same on every page that shows them. Everything else has one fixed sticker for its kind, over its name, and a sticker means one thing. A picture without color isn't written yet, and nothing else lacks color.
+- **A picture is something.** A lesson, a topic and what a class does have their own drawing from our library, the same everywhere. Everything else has one fixed sticker for its kind, over its name, and a sticker means one thing. A picture without color isn't written yet, and nothing else lacks color.
 - **Marks count, they don't explain.** A blue check is done, a blue ring is how much, a black dot or number waits for you, amber is somebody who needs you or a blank only you can fill, a dashed edge on a class is attendance nobody took. Solid amber is only for a child nobody can find. One mark a fact, no word that repeats it, and never a mark for late, behind or missing work.
 
 ## A page
 
-- **The cover is what's now:** one picture, a name, one line, one black button. What can be read first opens from the line itself, which ends with a chevron ("Practice, 3 questions ›"). The button opens or starts something. It never sends anything to anybody and never answers a question: two answers weigh the same and are both plain, and what goes out says to whom ("Give it to 7B", "Send to 26 families").
+- **The cover is what's now:** one picture, a name, one line, one black button. What can be read first opens from the line itself, which ends with a chevron ("Practice, 3 questions ›"). The button opens or starts something. It never sends anything and never answers a question: two answers weigh the same and are both plain, and what goes out says to whom ("Give it to 7B", "Send to 26 families").
 - **Doors are everything else:** cards with a picture over a name, each its own page. A teacher's class has six, always in this order: Students, Give work, Their work, Ask the class, Plan, Grades. What's rare is in "…", such as its papers to print, and is a door only for whoever does it every day, as the office does.
 - **Bare faces open somebody, cards with a face are to pick.** When both looked the same, a teacher was afraid that opening a student would mark them away.
 - **An empty page is a cover:** its picture without color, what isn't there yet, and the button that makes the first one when the reader can. Never a lone sentence.
@@ -19,7 +19,7 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **A button says what it does,** never only "Open": "See who", "Make the plan". A family's is in their voice ("Say Ava is away or late"), since "Ava is away or late" read as the school telling them.
 - **A number nobody could guess has its words:** "4 of 26", "12 of 20 min", "29 of 31 here so far". A ring by itself is for one face or one picture, and what a task is at goes on top of it, never under its text, where it reads as a mark.
 - **Words that don't mix.** A teacher starts a class from its plan, and a lesson is what students do: with one word for both, a teacher sends homework to 26 children thinking she started her class. A child is here or away; "missing" is only for one nobody can find.
-- **A name, never "he" or "she".** We keep nobody's gender, and the sample schools' own notes follow it, since every picture we show reads as our words.
+- **A name, never "he" or "she".** We keep nobody's gender, and the sample schools' notes follow it, since every picture we show reads as our words.
 - **Three blocks at most, and three things waiting at most;** the fourth is "4 more". A card says its name and one short thing. No sentence sits under a title.
 - **The menu is four entries or fewer,** the same words on a computer and a phone, search never one of them. Whoever runs a school has School (its classes, students, families and staff) where a teacher has Classes, and on a computer Library after the four.
 - **A task fills the screen** (attendance, teaching, checking, everything a student does), and a table stays a table (grades, the week, a report card).
