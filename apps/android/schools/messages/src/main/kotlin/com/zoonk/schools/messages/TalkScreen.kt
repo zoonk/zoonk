@@ -44,11 +44,13 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.DrawnBox
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.sendButtonColors
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
@@ -343,11 +345,15 @@ private fun WriteBar(
                 lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = MOST_LINES),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
-            FilledIconButton(
-                onClick = model::send,
-                enabled = model.words.text.isNotBlank(),
-                busy = model.isSending,
-            ) { Icon(painterResource(ZoonkR.drawable.ic_send), contentDescription = stringResource(R.string.school_messages_send)) }
+            DrawnBox {
+                FilledIconButton(
+                    onClick = model::send,
+                    modifier = Modifier.size(44.dp),
+                    enabled = model.words.text.isNotBlank(),
+                    busy = model.isSending,
+                    colors = sendButtonColors(),
+                ) { Icon(painterResource(ZoonkR.drawable.ic_send), contentDescription = stringResource(R.string.school_messages_send)) }
+            }
         }
         KeptNotice()
     }

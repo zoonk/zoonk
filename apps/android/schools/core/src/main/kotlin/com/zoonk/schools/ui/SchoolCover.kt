@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ProgressMark
@@ -169,8 +170,8 @@ fun Pager(
     onClick: () -> Unit,
 ) {
     if (of < 2) return
-    TextButton(onClick) {
-        Text(stringResource(R.string.school_attendance_here, current, of))
+    TextButton(onClick, edge = ButtonEdge.End) {
+        Text(stringResource(R.string.school_attendance_here, current, of), color = MaterialTheme.colorScheme.onSurfaceVariant)
         ListRowChevron()
     }
 }
