@@ -1,6 +1,6 @@
 "use client";
 
-import { useDueWords } from "@/components/given/day";
+import { useDueValues } from "@/components/given/day";
 import { HeadCount, HeadLine, ThingHead } from "@/components/look/thing-head";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -18,14 +18,14 @@ export function GoingHead({
   seen: SeenProgress;
 }) {
   const t = useExtracted();
-  const toDue = useDueWords(today);
+  const toDue = useDueValues(today);
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <ThingHead ground={{ company: color }} picture={picture} title={title}>
       {people > 0 ? (
         <HeadCount
-          by={dueOn ? toDue(dueOn, "sentence") : undefined}
+          by={dueOn ? toDue(dueOn) : undefined}
           done={done}
           open={people > MOST_SEEN ? { onClick: () => setIsOpen(true) } : undefined}
           total={people}

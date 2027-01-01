@@ -1,7 +1,7 @@
 import { type WritingCost } from "@/components/courses/writing-price";
 import { Give } from "@/components/give/give";
 import { type GiveFrom, type NamedThing } from "@/components/give/giving";
-import { useDueWords } from "@/components/given/day";
+import { useDueValues } from "@/components/given/day";
 import { HeadCount, HeadLine, ThingHead } from "@/components/look/thing-head";
 import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { getRequirementPath } from "@/lib/required-paths";
@@ -82,7 +82,7 @@ function RequirementHead({
   company,
   required,
 }: Omit<Shown, "runs"> & { color: string | null }) {
-  const toDue = useDueWords(required.today);
+  const toDue = useDueValues(required.today);
   const { all, cardId, covered, done, id, missing, picture, remind, title } = required;
   const people = covered.length + missing.length;
 
@@ -90,7 +90,7 @@ function RequirementHead({
     <ThingHead ground={cardId ? "neutral" : { company: color }} picture={picture} title={title}>
       {all > 0 ? (
         <HeadCount
-          by={remind.dueOn ? toDue(new Date(remind.dueOn), "sentence") : undefined}
+          by={remind.dueOn ? toDue(new Date(remind.dueOn)) : undefined}
           done={done}
           open={
             people > MOST_FACES

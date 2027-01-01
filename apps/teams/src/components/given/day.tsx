@@ -26,42 +26,47 @@ export function usePlainDate(today: Date) {
     });
 }
 
-function useNearWords(today: Date) {
-  const t = useExtracted();
+/** A day within a week is its weekday, and any other its date. */
+function useNearDay(today: Date) {
   const locale = useAppLocale();
   const toDate = usePlainDate(today);
 
-  return (day: Date, role: DateRole): string => {
+  return (day: Date, role: "row" | "sentence"): string => {
     const away = daysBetween(today, day);
+    const width = role === "sentence" ? "long" : "short";
 
-    if (away === 0) {
-      return role === "sentence"
-        ? t({ description: "Inside a sentence, such as “by today”.", message: "today" })
-        : t("Today");
-    }
-
-    if (away > 0 && away < DAYS_BY_NAME) {
-      const width = role === "sentence" ? "long" : "short";
-      return formatWeekdayName({ locale, weekday: day.getUTCDay(), width });
-    }
-
-    return toDate(day, role);
+    return away > 0 && away < DAYS_BY_NAME
+      ? formatWeekdayName({ locale, weekday: day.getUTCDay(), width })
+      : toDate(day, role);
   };
 }
 
 /** A day on its own: “Today”, “Fri” or “Jan 5”. */
 export function useDayWords(today: Date) {
-  const words = useNearWords(today);
-  return (day: Date): string => words(day, "row");
+  const t = useExtracted();
+  const toNear = useNearDay(today);
+  return (day: Date): string => (daysBetween(today, day) === 0 ? t("Today") : toNear(day, "row"));
 }
 
-/**
- * The day something is for, on its own or after “by”: “by today”, “by Friday”, “by January 15”. One that passed is
- * for today: nothing here says somebody is late.
- */
+/** The day something is for, on its own. One that passed is for today: nothing here says somebody is late. */
 export function useDueWords(today: Date) {
-  const words = useNearWords(today);
-  return (day: Date, role: DateRole = "row"): string => words(latest(day, today), role);
+  const words = useDayWords(today);
+  return (day: Date): string => words(latest(day, today));
+}
+
+export type DueValues = { day: string; isToday: "no" | "yes" };
+
+/**
+ * The same day for a sentence, which has words of its own for today: “by today” reads as “so far” in German and
+ * Portuguese, and Spanish and French can't say it with the article a date needs.
+ */
+export function useDueValues(today: Date) {
+  const toNear = useNearDay(today);
+
+  return (day: Date): DueValues => ({
+    day: toNear(day, "sentence"),
+    isToday: day <= today ? "yes" : "no",
+  });
 }
 
 export function useDateWords(today: Date) {

@@ -3,7 +3,7 @@ import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
-import { useDueWords } from "./day";
+import { useDueValues } from "./day";
 
 const FACE_SIZE = 22;
 
@@ -14,16 +14,16 @@ export function GivenLine({
   today,
 }: Pick<TodayItem, "dueOn" | "givenBy"> & { today: Date }) {
   const t = useExtracted();
-  const toDay = useDueWords(today);
+  const toDue = useDueValues(today);
 
   if (!givenBy) {
     return (
       dueOn &&
       t({
         description:
-          "The day something is for, over its title. {day} is “today”, a weekday such as “Friday” or a date such as “January 15”.",
-        message: "By {day}",
-        values: { day: toDay(dueOn, "sentence") },
+          "The day something is for, over its title. {day} is a weekday such as “Friday” or a date such as “January 15”.",
+        message: "{isToday, select, yes {For today} other {By {day}}}",
+        values: toDue(dueOn),
       })
     );
   }
@@ -43,13 +43,9 @@ export function GivenLine({
           })
         : t({
             description:
-              "Under a course: the coworker who gave it, and the day it's for, such as “From Leo, by Wednesday” or “From Leo, by today”.",
+              "Under a course: the coworker who gave it, and the day it's for, such as “From Leo, by Wednesday”.",
             message: "{hasDay, select, yes {From {name}, by {day}} other {From {name}}}",
-            values: {
-              day: dueOn ? toDay(dueOn, "sentence") : "",
-              hasDay: dueOn ? "yes" : "no",
-              name,
-            },
+            values: { day: dueOn ? toDue(dueOn).day : "", hasDay: dueOn ? "yes" : "no", name },
           })}
     </span>
   );

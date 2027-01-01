@@ -1095,11 +1095,11 @@ msgctxt "zSyU9Z"
 msgid "{count, plural, one {# month after they start} other {# months after they start}}"
 msgstr "{count, plural, one {# mês depois de começar} other {# meses depois de começar}}"
 
-#. When a course is for. {day} is “today”, a weekday such as “Friday” or a date such as “January 15”.
+#. When a course is for. {day} is a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/approve/for-whom.tsx
-msgctxt "jQX32w"
-msgid "by {day}"
-msgstr "até {day}"
+msgctxt "RhGSRJ"
+msgid "{isToday, select, yes {for today} other {by {day}}}"
+msgstr "{isToday, select, yes {para hoje} other {até {day}}}"
 
 #. When a course is for, counted from each person's first day at work.
 #: src/components/approve/for-whom.tsx
@@ -3832,12 +3832,6 @@ msgctxt "4UEUtQ"
 msgid "An inspector can read this too."
 msgstr "Um fiscal também pode ler isto."
 
-#. Inside a sentence, such as “by today”.
-#: src/components/given/day.tsx
-msgctxt "kkpP2k"
-msgid "today"
-msgstr "hoje"
-
 #: src/components/given/day.tsx
 #: src/components/home/home-days.tsx
 msgctxt "zWgbGg"
@@ -3849,12 +3843,12 @@ msgctxt "dVwB3J"
 msgid "{done, number} of {total, number}"
 msgstr "{done, number} de {total, number}"
 
-#. The day something is for, over its title. {day} is “today”, a weekday such as “Friday” or a date such as “January 15”.
+#. The day something is for, over its title. {day} is a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/given/given-line.tsx
 #: src/components/required/training-person.tsx
-msgctxt "A7P3Er"
-msgid "By {day}"
-msgstr "Até {day}"
+msgctxt "iQUxYC"
+msgid "{isToday, select, yes {For today} other {By {day}}}"
+msgstr "{isToday, select, yes {Para hoje} other {Até {day}}}"
 
 #. Under a course somebody has to finish today. {name} is the coworker who gave it to them.
 #: src/components/given/given-line.tsx
@@ -3862,7 +3856,7 @@ msgctxt "J5l9Nq"
 msgid "From {name}, for today"
 msgstr "Enviado por {name}, para hoje"
 
-#. Under a course: the coworker who gave it, and the day it's for, such as “From Leo, by Wednesday” or “From Leo, by today”.
+#. Under a course: the coworker who gave it, and the day it's for, such as “From Leo, by Wednesday”.
 #: src/components/given/given-line.tsx
 msgctxt "S5vTey"
 msgid "{hasDay, select, yes {From {name}, by {day}} other {From {name}}}"
@@ -4318,11 +4312,11 @@ msgctxt "Tv-_2u"
 msgid "Excused"
 msgstr "Dispensado"
 
-#. On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is “today”, a weekday such as “Friday” or a date such as “January 13”.
+#. On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/home/use-given-items.tsx
-msgctxt "LSsyc9"
-msgid "Yours, by {day}"
-msgstr "Seu, até {day}"
+msgctxt "g-Q2Ld"
+msgid "{isToday, select, yes {Yours, for today} other {Yours, by {day}}}"
+msgstr "Seu, {isToday, select, yes {para hoje} other {até {day}}}"
 
 #. [their-own] On a card of somebody who runs training or leads a team: this course is theirs to take, on no given day.
 #: src/components/home/use-given-items.tsx
@@ -4399,11 +4393,11 @@ msgctxt "K9wo0L"
 msgid "{name} wants to show you a practice"
 msgstr "{name} quer te mostrar uma prática"
 
-#. Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by: “today”, a weekday such as “Friday” or a date.
+#. Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by, a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/home/use-people-items.tsx
-msgctxt "lkWJNd"
-msgid "For {name}, who starts soon. By {day}"
-msgstr "Para {name}, que começa em breve. Até {day}"
+msgctxt "WVMGtk"
+msgid "For {name}, who starts soon. {isToday, select, yes {For today} other {By {day}}}"
+msgstr "{name} começa em breve. {isToday, select, yes {Para hoje} other {Até {day}}}"
 
 #. Under something somebody does with a new person at work, such as “Coffee together”, or for them, such as “Order a headset”. {name} is the new person.
 #: src/components/home/use-people-items.tsx
@@ -4417,11 +4411,11 @@ msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, one {# pessoa entra quando seu plano começar} other {# pessoas entram quando seu plano começar}}"
 
-#. Under a training only a person can teach. {day} is the day people need it by: “today”, a weekday such as “Friday” or a date such as “January 7”.
+#. Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/home/use-required-items.tsx
-msgctxt "LEkqqx"
-msgid "Somebody teaches it, by {day}"
-msgstr "Alguém ensina, até {day}"
+msgctxt "tp0CsQ"
+msgid "Somebody teaches it, {isToday, select, yes {for today} other {by {day}}}"
+msgstr "Alguém ensina, {isToday, select, yes {para hoje} other {até {day}}}"
 
 #. On the first page of whoever runs training: people who took it and whose signature isn't there yet, on a screen or on paper.
 #: src/components/home/use-required-items.tsx
@@ -5975,11 +5969,11 @@ msgctxt "S7_5f1"
 msgid "{done, number} of {people, number}"
 msgstr "{done, number} de {people, number}"
 
-#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is “today”, a weekday such as “Monday” or a date such as “January 7”.
+#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/look/thing-head.tsx
-msgctxt "boNMn9"
-msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, by {day}"
-msgstr "<big>{done, number}</big> de {total, plural, one {# pessoa} other {# pessoas}}, até {day}"
+msgctxt "VNWlHe"
+msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {for today} other {by {day}}}"
+msgstr "<big>{done, number}</big> de {total, plural, one {# pessoa} other {# pessoas}}, {isToday, select, yes {para hoje} other {até {day}}}"
 
 #. Under a course's name: how many of its people have finished it. The first number is large.
 #: src/components/look/thing-head.tsx

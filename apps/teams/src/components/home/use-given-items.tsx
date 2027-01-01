@@ -1,4 +1,4 @@
-import { useDueWords } from "@/components/given/day";
+import { useDueValues, useDueWords } from "@/components/given/day";
 import { GivenLine } from "@/components/given/given-line";
 import { useGivenTitle } from "@/components/given/given-title";
 import { toFacePerson } from "@/components/look/to-face-person";
@@ -64,6 +64,7 @@ export function useGivenItem(onHome: OnHome) {
   const t = useExtracted();
   const titleOf = useGivenTitle();
   const toDay = useDueWords(today);
+  const toDue = useDueValues(today);
   const toStart = useStartWords();
   const toDone = useDoneWords();
 
@@ -104,9 +105,9 @@ export function useGivenItem(onHome: OnHome) {
     return dueOn
       ? t({
           description:
-            "On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is “today”, a weekday such as “Friday” or a date such as “January 13”.",
-          message: "Yours, by {day}",
-          values: { day: toDay(dueOn, "sentence") },
+            "On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is a weekday such as “Friday” or a date such as “January 15”.",
+          message: "{isToday, select, yes {Yours, for today} other {Yours, by {day}}}",
+          values: toDue(dueOn),
         })
       : t({
           description:

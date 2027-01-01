@@ -1,4 +1,4 @@
-import { useDueWords } from "@/components/given/day";
+import { useDueValues } from "@/components/given/day";
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { useJoinWords } from "@/components/people/use-join-words";
@@ -113,7 +113,7 @@ type EntryOf<Kind extends QueueEntry["kind"]> = Extract<QueueEntry, { kind: Kind
 
 export function useNewPersonItem({ company, ground, today }: OnHome) {
   const t = useExtracted();
-  const toDay = useDueWords(today);
+  const toDue = useDueValues(today);
   const toDone = useDoneWords();
 
   return ({
@@ -142,9 +142,10 @@ export function useNewPersonItem({ company, ground, today }: OnHome) {
       line: isBefore
         ? t({
             description:
-              "Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by: “today”, a weekday such as “Friday” or a date.",
-            message: "For {name}, who starts soon. By {day}",
-            values: { day: toDay(dueOn, "sentence"), name },
+              "Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by, a weekday such as “Friday” or a date such as “January 15”.",
+            message:
+              "For {name}, who starts soon. {isToday, select, yes {For today} other {By {day}}}",
+            values: { ...toDue(dueOn), name },
           })
         : t({
             description:
