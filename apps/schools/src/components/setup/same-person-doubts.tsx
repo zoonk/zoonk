@@ -1,6 +1,5 @@
 "use client";
 
-import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
 import {
   ListGroup,
@@ -9,24 +8,18 @@ import {
   ListRowDescription,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
-import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { type Asking, ListChoices, ListQuestion } from "./list-question";
 
 type Doubt = SeenImport["doubts"]["samePerson"][number];
 
-/** A long list opens a page of them at a time. */
-const SHOWN = 10;
-
-function usePersonLine() {
+function useFacts() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
 
-  return ({ birthDate, classes, isHere, name }: Doubt["people"][number]) =>
+  return ({ birthDate, classes, isHere }: Doubt["people"][number]) =>
     [
-      name,
       ...classes,
       birthDate && formatDate(birthDate, "row", { year: "always" }),
       isHere &&
@@ -41,79 +34,50 @@ function usePersonLine() {
 }
 
 /** Never joined on a name alone: only someone who knows them can say. */
-export function SamePersonDoubts({
-  doubts,
-  onAnswer,
+export function SamePersonDoubt({
+  asking,
+  doubt: { id, people },
 }: {
-  doubts: Doubt[];
-  onAnswer: (answers: Partial<ListAnswers>) => void;
+  asking: Asking;
+  doubt: Doubt;
 }) {
   const t = useExtracted();
-  const toLine = usePersonLine();
-  const [shown, setShown] = useState(SHOWN);
-
-  if (doubts.length === 0) {
-    return null;
-  }
-
-  const say = (id: string, isSame: boolean) => onAnswer({ samePerson: { [id]: isSame } });
+  const toFacts = useFacts();
 
   return (
-    <PageSection>
-      <PageSectionTitle>{t("Are these the same person?")}</PageSectionTitle>
-      <ListGroup>
-        {doubts.slice(0, shown).map(({ id, people }) => {
-          const [first, ...others] = [...new Set(people.map((person) => toLine(person)))];
-
-          return (
-            <ListRow className="items-center" key={id}>
-              <ListRowContent className="py-2.5">
-                <ListRowTitle>{first}</ListRowTitle>
-                {others.map((line) => (
-                  <ListRowDescription key={line}>{line}</ListRowDescription>
-                ))}
-                {others.length === 0 && (
-                  <ListRowDescription>
-                    {t("{count, plural, one {# line} other {# lines}} of your list", {
-                      count: people.length,
-                    })}
-                  </ListRowDescription>
-                )}
+    <ListQuestion asking={asking} title={t("Are these the same person?")}>
+      <div className="flex flex-col gap-8">
+        <ListGroup>
+          {people.map((person, index) => (
+            // oxlint-disable-next-line react/no-array-index-key -- Two lines can say the very same.
+            <ListRow key={index}>
+              <ListRowContent>
+                <ListRowTitle>{person.name}</ListRowTitle>
+                <ListRowDescription className="empty:hidden">{toFacts(person)}</ListRowDescription>
               </ListRowContent>
-              <Button
-                aria-label={t("No, {person} isn’t one person", { person: first ?? "" })}
-                onClick={() => say(id, false)}
-                variant="outline"
-              >
-                {t({
-                  description: "[pass-option] An answer to a question on the screen.",
-                  message: "No",
-                })}
-              </Button>
-              <Button
-                aria-label={t("Yes, {person} is one person", { person: first ?? "" })}
-                onClick={() => say(id, true)}
-                variant="outline"
-              >
-                {t({
-                  description: "[pass-option] An answer to a question on the screen.",
-                  message: "Yes",
-                })}
-              </Button>
             </ListRow>
-          );
-        })}
-      </ListGroup>
-      {doubts.length > shown && (
-        <Button
-          className="self-start"
-          edge="start"
-          onClick={() => setShown(shown + SHOWN)}
-          variant="ghost"
-        >
-          {t("Show more")}
-        </Button>
-      )}
-    </PageSection>
+          ))}
+        </ListGroup>
+        <ListChoices
+          asking={asking}
+          choices={[
+            {
+              answers: { samePerson: { [id]: true } },
+              label: t({
+                description: "[pass-option] An answer to a question on the screen.",
+                message: "Yes",
+              }),
+            },
+            {
+              answers: { samePerson: { [id]: false } },
+              label: t({
+                description: "[pass-option] An answer to a question on the screen.",
+                message: "No",
+              }),
+            },
+          ]}
+        />
+      </div>
+    </ListQuestion>
   );
 }

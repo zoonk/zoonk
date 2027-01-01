@@ -1,6 +1,5 @@
 "use client";
 
-import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
 import {
   ListGroup,
@@ -9,107 +8,147 @@ import {
   ListRowDescription,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { type Asking, ListQuestion } from "./list-question";
 
 type Doubt = SeenImport["doubts"]["rows"][number];
-type OnAnswer = (answers: Partial<ListAnswers>) => void;
 
-function useProblemLine() {
+function useWhere() {
   const t = useExtracted();
 
-  return ({ problem, value }: Doubt, where: string): string => {
-    if (problem === "birthDate") {
-      return t("{where}. Born {value}?", { value, where });
-    }
+  return ({ row, sheet }: Doubt) => {
+    const line = String(row);
 
-    return problem === "letter" ? t("{where}. A letter is missing.", { where }) : where;
+    return sheet
+      ? t({
+          description: "Where a person is in the file: {sheet} is a spreadsheet tab's name.",
+          message: "{sheet}, line {line}",
+          values: { line, sheet },
+        })
+      : t("Line {line}", { line });
   };
 }
 
-function RowDoubt({ doubt, onAnswer }: { doubt: Doubt; onAnswer: OnAnswer }) {
+/** A line whose name only somebody who knows them can say. */
+export function NameDoubt({ asking, doubt }: { asking: Asking; doubt: Doubt }) {
   const t = useExtracted();
-  const toProblem = useProblemLine();
-  const { id, name, problem, row, sheet, value } = doubt;
-  const isBirth = problem === "birthDate";
-  const [fixed, setFixed] = useState(isBirth ? "" : value);
+  const toWhere = useWhere();
+  const formId = useId();
+  const { id, name, problem, row, value } = doubt;
+  // "Sofia07" isn't her name, and one with a letter lost is there but for that letter.
+  const [typed, setTyped] = useState(problem === "name" ? "" : value);
 
-  const line = String(row);
-
-  const where = sheet
-    ? t({
-        description: "Where a person is in the file: {sheet} is a spreadsheet tab's name.",
-        message: "{sheet}, line {line}",
-        values: { line, sheet },
-      })
-    : t("Line {line}", { line });
-
-  const label = isBirth
-    ? t("When {name} was born", { name })
-    : t("The full name on line {line}", { line });
+  const title =
+    name && problem !== "short"
+      ? t({
+          description:
+            "Asks for a student's real name. {name} is what the list has, such as “Sofia07”.",
+          message: "What’s {name}’s name?",
+          values: { name },
+        })
+      : t("Who is on line {line}?", { line: String(row) });
 
   return (
-    <ListRow className="flex-col items-stretch gap-2 pb-3 sm:flex-row sm:items-center sm:pb-0">
-      <ListRowContent className="py-2.5">
-        <ListRowTitle>{name || where}</ListRowTitle>
-        <ListRowDescription>{toProblem(doubt, where)}</ListRowDescription>
-      </ListRowContent>
+    <ListQuestion
+      asking={asking}
+      line={toWhere(doubt)}
+      send={{ form: formId, isReady: typed.trim() !== "" }}
+      title={title}
+    >
       <form
-        className="flex items-center gap-2"
+        className="flex flex-col gap-3"
+        id={formId}
         onSubmit={(event) => {
           event.preventDefault();
-          onAnswer({ rows: { [id]: isBirth ? { birthDate: fixed } : { name: fixed.trim() } } });
+
+          if (typed.trim()) {
+            asking.onAnswer({ rows: { [id]: { name: typed.trim() } } });
+          }
         }}
       >
         <Input
-          aria-label={label}
-          className="min-w-0 flex-1 sm:w-48"
-          onChange={(event) => setFixed(event.target.value)}
-          required
-          type={isBirth ? "date" : "text"}
-          value={fixed}
+          aria-label={title}
+          autoComplete="off"
+          autoFocus
+          className="keep-touch-size h-14 rounded-xl px-4 text-lg md:text-lg"
+          enterKeyHint="next"
+          onChange={(event) => setTyped(event.target.value)}
+          spellCheck={false}
+          value={typed}
         />
-        <Button disabled={!fixed.trim()} type="submit" variant="outline">
-          {t("Save")}
-        </Button>
         <Button
-          onClick={() =>
-            onAnswer({ rows: { [id]: isBirth ? { birthDate: null } : { skip: true } } })
-          }
+          className="self-center"
+          onClick={() => asking.onAnswer({ rows: { [id]: { skip: true } } })}
+          size="lg"
           variant="ghost"
         >
-          {isBirth
-            ? t({
-                description: "Adds a person without the date we couldn't read.",
-                message: "Skip",
-              })
-            : t({
-                description: "[company-content] Leaves a line of a list out of what's brought in.",
-                message: "Leave out",
-              })}
+          {t({
+            description: "[company-content] Leaves a line of a list out of what's brought in.",
+            message: "Leave out",
+          })}
         </Button>
       </form>
-    </ListRow>
+    </ListQuestion>
   );
 }
 
-/** Lines with something only a person can read, fixed where they are. */
-export function RowDoubts({ doubts, onAnswer }: { doubts: Doubt[]; onAnswer: OnAnswer }) {
+/** Birth dates written in a way nobody can read. A whole column often is, so they're one page, and none has to be filled. */
+export function BirthDatesDoubt({ asking, doubts }: { asking: Asking; doubts: Doubt[] }) {
   const t = useExtracted();
+  const formId = useId();
+  const [typed, setTyped] = useState<Partial<Record<string, string>>>({});
+  const [only, ...others] = doubts;
 
   return (
-    doubts.length > 0 && (
-      <PageSection>
-        <PageSectionTitle>{t("We couldn’t read these")}</PageSectionTitle>
+    <ListQuestion
+      asking={asking}
+      send={{ form: formId, isReady: true }}
+      title={
+        only && others.length === 0
+          ? t("When was {name} born?", { name: only.name })
+          : t("When were they born?")
+      }
+    >
+      <form
+        id={formId}
+        onSubmit={(event) => {
+          event.preventDefault();
+
+          asking.onAnswer({
+            rows: Object.fromEntries(
+              doubts.map(({ id }) => [id, { birthDate: typed[id] || null }]),
+            ),
+          });
+        }}
+      >
         <ListGroup>
-          {doubts.map((doubt) => (
-            <RowDoubt doubt={doubt} key={doubt.id} onAnswer={onAnswer} />
+          {doubts.map(({ id, name, value }) => (
+            <ListRow className="items-center" key={id}>
+              <ListRowContent>
+                <ListRowTitle>{name}</ListRowTitle>
+                <ListRowDescription>
+                  {t({
+                    description:
+                      "Under a student's name: the birth date exactly as their list has it, which we couldn't read.",
+                    message: "Your list says {value}",
+                    values: { value },
+                  })}
+                </ListRowDescription>
+              </ListRowContent>
+              <Input
+                aria-label={t("When {name} was born", { name })}
+                className="w-40 shrink-0"
+                onChange={(event) => setTyped({ ...typed, [id]: event.target.value })}
+                type="date"
+                value={typed[id] ?? ""}
+              />
+            </ListRow>
           ))}
         </ListGroup>
-      </PageSection>
-    )
+      </form>
+    </ListQuestion>
   );
 }
