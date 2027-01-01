@@ -175,7 +175,7 @@ async function settle(
   return userId;
 }
 
-/** What `settleLaws` writes and starts, without the pages that kept what was there. For a script outside of Next. */
+/** What `settleLaws` writes and starts, without the pages that kept what was there. For a script outside of Next. @internal */
 export async function settleWritten(
   ended: string | null,
 ): Promise<{ opened: number; organizationId: string } | null> {
