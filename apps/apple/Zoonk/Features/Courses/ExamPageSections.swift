@@ -12,23 +12,66 @@ func examDayWords(_ date: String?, expected: Bool) -> String? {
     : day
 }
 
-/// Main's `ExamFacts`: when the exam is and who runs it, each only when the official notice says so.
+/// Main's `readExamPay`: what an exam's job pays, in words, as its notice says it.
+func examPayWords(_ pay: ExamPage.Pay?) -> String? {
+  guard let pay else { return nil }
+  let digits = pay.amount.rounded() == pay.amount ? 0 : 2
+  let amount = pay.amount.formatted(
+    .currency(code: pay.currency).precision(.fractionLength(digits)).locale(.appLanguage))
+
+  return switch pay.per {
+  case .hour:
+    String(
+      localized: "Starting pay: \(amount) an hour", table: "Courses",
+      comment:
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    )
+  case .month:
+    String(
+      localized: "Starting pay: \(amount) a month", table: "Courses",
+      comment:
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    )
+  case .week:
+    String(
+      localized: "Starting pay: \(amount) a week", table: "Courses",
+      comment:
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    )
+  case .year:
+    String(
+      localized: "Starting pay: \(amount) a year", table: "Courses",
+      comment:
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    )
+  }
+}
+
+/// Main's `ExamFacts`: what its job pays, when the exam is and who runs it, each only when the
+/// official notice says so.
 struct ExamFacts: View {
   let board: String?
   let day: String?
+  let pay: String?
 
   init(exam: ExamPage) {
     board = exam.board
     day = examDayWords(exam.examDate, expected: exam.examDateExpected)
+    pay = examPayWords(exam.pay)
   }
 
   /// What only this job's notice says: the page already says what every job shares.
   init(job: ExamPage.Job, of exam: ExamPage) {
     board = exam.board == nil ? job.board : nil
     day = exam.examDate == nil ? examDayWords(job.examDate, expected: job.examDateExpected) : nil
+    pay = exam.pay == nil ? examPayWords(job.pay) : nil
   }
 
   var body: some View {
+    if let pay {
+      ExamFact(symbol: "banknote", value: pay)
+    }
+
     if let day {
       ExamFact(
         symbol: "calendar",
@@ -51,7 +94,8 @@ struct ExamFacts: View {
 
 private struct ExamFact: View {
   let symbol: String
-  let label: Text
+  /// Read aloud before a value that doesn't say what it is.
+  var label: Text?
   let value: String
 
   var body: some View {
@@ -61,8 +105,37 @@ private struct ExamFact: View {
         .foregroundStyle(Color(.foreground))
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(label)
-    .accessibilityValue(Text(value))
+    .accessibilityLabel(label ?? Text(value))
+    .accessibilityValue(Text(label == nil ? "" : value))
+  }
+}
+
+/// Main's `ExamOrder`: where a plan for this exam starts, by what its own notice says each subject
+/// counts.
+struct ExamOrderSection: View {
+  let exam: ExamPage
+
+  @ScaledMetric(relativeTo: .subheadline) private var em = 14.0
+
+  var body: some View {
+    let worth = exam.shownWorth
+
+    if !worth.isEmpty {
+      Section {
+        WorthList(worth: worth)
+          .environment(\.drawingEm, em)
+          .environment(\.celebrates, false)
+          .panel()
+          .rowInsets(.top, 4)
+      } header: {
+        SectionTitle(title, role: .section)
+      }
+    }
+  }
+
+  private var title: Text {
+    let usual = Text(PlanBeat.order.usual).foregroundStyle(.mutedForeground)
+    return Text("\(usual)\n\(Text(PlanBeat.order.here))")
   }
 }
 

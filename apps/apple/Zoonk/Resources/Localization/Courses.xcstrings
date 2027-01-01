@@ -474,6 +474,18 @@
     },
     "Get ready for the %@" : {
       "comment" : "The headline of an exam's course page. The value is the exam's name, such as “SAT” or “ENEM”. Say getting ready for it, never passing it: we don't promise a result."
+    },
+    "Starting pay: %@ a month" : {
+      "comment" : "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    },
+    "Starting pay: %@ a week" : {
+      "comment" : "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    },
+    "Starting pay: %@ a year" : {
+      "comment" : "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    },
+    "Starting pay: %@ an hour" : {
+      "comment" : "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
     }
   },
   "version" : "1.0"
