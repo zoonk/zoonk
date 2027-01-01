@@ -146,12 +146,14 @@ struct RichTable: View {
   let inline: (String) -> RichInline
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
   @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 88
   @State private var visibleWidth: CGFloat?
 
   /// Main's `p-2`, and `ps-4`/`pe-4` at the table's edges.
   private let cellPadding: CGFloat = 8
   private let edgePadding: CGFloat = 16
+  private static let nameStyle = TypeStyle.body.weight(.semibold)
 
   var body: some View {
     Group {
@@ -183,7 +185,7 @@ struct RichTable: View {
       GridRow {
         ForEach(Array(header.enumerated()), id: \.offset) { index, cell in
           self.cell(
-            cell, column: index, style: .body.weight(.semibold), isWhole: isWholeName(cell)
+            cell, column: index, style: Self.nameStyle, isWhole: isWholeName(cell)
           )
           .gridColumnAlignment(alignments[index].horizontal)
           .background {
@@ -212,9 +214,14 @@ struct RichTable: View {
     }
   }
 
-  /// Two columns leave any phone room for both names on one line, as main's do.
+  /// In two columns, a name that half the table has room for stays on one line, as main's do.
   private func isWholeName(_ name: String) -> Bool {
-    header.count == 2 && name.count <= 16 && !dynamicTypeSize.isAccessibilitySize
+    guard header.count == 2, let visibleWidth else { return false }
+    let room = visibleWidth / 2 - edgePadding - cellPadding
+    let width = Self.nameStyle.width(
+      of: String(inline(name).text.characters), dynamicTypeSize: dynamicTypeSize,
+      legibility: legibilityWeight)
+    return width <= room
   }
 
   private func cell(
