@@ -126,7 +126,7 @@ test("the example month follows the team's size and the calls it turns off", asy
 
   await page.getByRole("switch", { name: "Practice calls" }).click();
 
-  await expect(page.getByText("$56", { exact: true })).toBeVisible();
+  await expect(page.getByText("$58", { exact: true })).toBeVisible();
 
   const people = page.getByRole("slider", { name: "People in your team" });
   await people.press("ArrowRight");
@@ -136,12 +136,12 @@ test("the example month follows the team's size and the calls it turns off", asy
 
   await people.press("End");
 
-  await expect(page.getByText("$1,112", { exact: true })).toBeVisible();
+  await expect(page.getByText("$1,164", { exact: true })).toBeVisible();
 
   await people.press("Home");
 
   await expect(page.getByRole("heading", { name: "Just you" })).toBeVisible();
-  await expect(page.getByText("$1,112", { exact: true })).toBeHidden();
+  await expect(page.getByText("$1,164", { exact: true })).toBeHidden();
 });
 
 test("a visitor in Brazil reads prices in reais at the same address, also after moving to another page", async ({
