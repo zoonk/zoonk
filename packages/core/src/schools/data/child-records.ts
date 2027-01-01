@@ -1,9 +1,9 @@
 import "server-only";
-import { matching, sql, tables } from "@zoonk/db";
+import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
-import { openContent } from "../imports/import-content";
+import { forgetLines } from "../imports/forget-lines";
+import { openContent, sealContent } from "../imports/import-content";
 import { forgetHeldStudents } from "../late/held-changes";
-import { toSchoolSearch } from "../official-schools/official-school";
 import { type NOT_RECORDS, type RecordTable } from "./record-tables";
 
 export type Forgotten = {
@@ -34,16 +34,13 @@ type Place =
       whenOld?: true;
     };
 
-/** A list still here names whoever it brought, and what the school already knew too. */
-async function forgetLists(
+/** A list still here names whoever it brought, and what the school already knew too. Nobody else's lines go. */
+async function forgetInLists(
   db: SchoolsDb,
   { ids }: Forgotten,
 ): Promise<{ rowCount: number | null }> {
   const people = await db.query.schoolPeople.findMany({ where: { id: { in: ids } } });
-
-  const names = people.map((one) =>
-    [one.givenName, one.familyName].map((name) => toSchoolSearch(name)),
-  );
+  const names = people.map((one) => [one.givenName, one.familyName].filter(Boolean).join(" "));
 
   // One that was only started, or undone, has nothing in it.
   const lists = await db.query.schoolImports.findMany({
@@ -51,15 +48,17 @@ async function forgetLists(
     where: { content: { ne: "" } },
   });
 
-  const theirs = lists.filter(({ content }) => {
-    const rows = openContent(content).sheets.flatMap((sheet) => sheet.rows);
-    const searched = rows.map((row) => toSchoolSearch(row.join(" ")));
-    return searched.some((row) => names.some((name) => name.every((part) => row.includes(part))));
-  });
+  for (const { content, id } of lists) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await db
+      .update(tables.schoolImports)
+      .set({ content: sealContent(forgetLines(openContent(content), { ids, names })) })
+      .where(eq(tables.schoolImports.id, id))
+      .returning({ id: tables.schoolImports.id })
+      .then(foundRow);
+  }
 
-  return db
-    .delete(tables.schoolImports)
-    .where(matching.schoolImports({ id: { in: theirs.map(({ id }) => id) } }));
+  return { rowCount: lists.length };
 }
 
 /** What they sent themselves, and what of theirs came late and waits for the office. */
@@ -171,7 +170,7 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
       db.delete(tables.schoolConsents).where(matching.schoolConsents({ personId: { in: ids } })),
   },
   school_history: "history",
-  school_imports: { forget: forgetLists },
+  school_imports: { forget: forgetInLists },
   school_join_asks: "nobodys",
   school_messages: "messages",
   school_people: {

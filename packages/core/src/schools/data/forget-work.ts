@@ -16,6 +16,9 @@ type WhoseWork = Deleting & {
 
 type Found = { files: string[]; id: string };
 
+/** What a saved answer says in words. The rest of it is how they answered, which what they know is worked out from. */
+const IN_WORDS = ["explanation", "picture"];
+
 /** Work that still has anything a student wrote, said or sent, or that was said back. */
 function findWork(
   db: SchoolsDb,
@@ -35,18 +38,20 @@ function findWork(
         OR COALESCE(works.first_read, works.place) IS NOT NULL OR cardinality(works.file_urls) > 0
         OR jsonb_path_exists(works.decision, '$.points[*] ? (@.reason != "")')
         OR EXISTS (
-          SELECT 1 FROM work_answers WHERE work_answers.work_id = works.id
-            AND (work_answers.words IS NOT NULL OR COALESCE(work_answers.answer, work_answers.question) IS NOT NULL)
+          SELECT 1 FROM work_answers AS given WHERE given.work_id = works.id
+            AND (given.question IS NOT NULL OR given.answer ?| ${sql.param(IN_WORDS)}::text[]
+              OR COALESCE(given.words, given.answer ->> 'given', given.answer ->> 'picked') IS NOT NULL)
         )
       )
     ORDER BY works.id LIMIT ${BATCH}`)
     .then(({ rows }) => rows);
 }
 
-/** Whether each answer was right and what level each point got stay, since they're how it went. */
+/** Whether each answer was right, how it was given and what level each point got stay, since they're how it went. */
 async function emptyWork(db: SchoolsDb, ids: readonly string[]): Promise<void> {
   await db.execute(sql`
-    UPDATE work_answers SET words = NULL, answer = NULL, question = NULL
+    UPDATE work_answers SET words = NULL, question = NULL,
+      answer = (answer - ${sql.param(IN_WORDS)}::text[]) || '{"given": null, "picked": null}'
     WHERE work_id = ANY(${sql.param([...ids])}::uuid[])`);
 
   await db.execute(sql`

@@ -120,7 +120,15 @@ async function writeLife(
     await database
       .insert(tables.workAnswers)
       .values({
-        answer: { text: word },
+        answer: {
+          durationMs: 9000,
+          explanation: word,
+          given: { text: word },
+          picked: word,
+          score: null,
+          teaches: true,
+          usedHelp: true,
+        },
         answeredAt: DAY,
         assignmentId: assignment.id,
         personId,
@@ -322,11 +330,22 @@ async function writeFamily(world: SchoolWorld, word: string) {
     await database.insert(tables.schoolImports).values([
       {
         content: sealContent({
-          answers: { classes: {}, rows: {}, samePerson: {} },
+          answers: { classes: {}, rows: { "0.1": { name: word } }, samePerson: {} },
           chosen: {},
-          filled: [],
+          filled: [personId, benId].map((id) => ({
+            homeAddress: id === personId ? word : "BENLINE",
+            id,
+          })),
           leftOut: [],
-          sheets: [{ name: null, rows: [["Moss, Ava", word]] }],
+          sheets: [
+            {
+              name: null,
+              rows: [
+                ["Moss, Ava", word],
+                ["Ito, Ben", "BENLINE"],
+              ],
+            },
+          ],
         }),
         fileName: "6A.csv",
       },
@@ -573,31 +592,37 @@ describe("records whose time is over", () => {
     expect(left).not.toContain("NEVERANSWERED");
   });
 
-  it("leave what a student knew to go on from, when they answer the same skill again", async () => {
+  it("leave what a student knows as it was, when it's worked out again", async () => {
     const { personId, schoolId } = world.home;
     const { id: skillId } = await skillFixture();
     keepFiles(await writeLife(world.home, "ZEBRAVOX"));
 
-    await workInSchool(schoolId, async ({ db: database }) => {
-      await database
+    await workInSchool(schoolId, ({ db: database }) =>
+      database
         .update(tables.workAnswers)
         .set({ skillId })
-        .where(eq(tables.workAnswers.personId, personId));
-    });
+        .where(eq(tables.workAnswers.personId, personId)),
+    );
+
+    const workOut = () =>
+      workInSchool(schoolId, async ({ db: database }) => {
+        const pairs = [{ personId, skillId }];
+        await rebuildMastery({ db: database, pairs, timeZone: "America/Chicago" });
+
+        return database.query.masteries.findMany({
+          columns: { difficulty: true, recallDays: true, reps: true, stability: true, state: true },
+          where: { personId, skillId },
+        });
+      });
+
+    const before = await workOut();
+
+    expect(before).toMatchObject([{ reps: 1 }]);
 
     await forgetOldRecords({ now: YEARS_LATER, schoolId });
 
-    await workInSchool(schoolId, async ({ db: database }) => {
-      const pairs = [{ personId, skillId }];
-      await rebuildMastery({ db: database, pairs, timeZone: "America/Chicago" });
-
-      await expect(
-        database.query.masteries.findMany({
-          columns: { reps: true },
-          where: { personId, skillId },
-        }),
-      ).resolves.toStrictEqual([{ reps: 1 }]);
-    });
+    await expect(readEverything(schoolId)).resolves.not.toContain("ZEBRAVOX");
+    await expect(workOut()).resolves.toStrictEqual(before);
   });
 
   it("stay while a hold names them, for that student alone", async () => {
@@ -725,6 +750,10 @@ describe("records whose time is over", () => {
     expect(due).toHaveLength(1);
 
     await expect(listTablesSaying(schoolId, theirs)).resolves.toStrictEqual([]);
+
+    await expect(listTablesSaying(schoolId, ["BENLINE"])).resolves.toStrictEqual([
+      "school_imports",
+    ]);
 
     await expect(
       workInSchool(schoolId, ({ db: database }) =>

@@ -12,7 +12,7 @@ const savedAnswerSchema = z.object({
   given: z.unknown(),
   /** When a model was asked about it, so it's asked once however often the request comes. */
   modelAskedAt: z.partialRecord(z.enum(["explanation", "verdict"]), z.iso.datetime()).optional(),
-  /** The answer as it reads. Null for the student's own words, which are sealed apart. */
+  /** The answer as it reads. Null for the student's own words, which are sealed apart, and once its time is over. */
   picked: z.string().nullable(),
   /** What they wrote on paper, cut out of their sheet: the name of one of the work's own files. */
   picture: z.string().optional(),
@@ -27,18 +27,8 @@ const savedAnswerSchema = z.object({
 
 export type SavedAnswer = z.infer<typeof savedAnswerSchema> & { given: JsonObject | null };
 
-/** One whose time was over. Whether it was right stays beside it, and nothing says how it was answered. */
-const ERASED: z.infer<typeof savedAnswerSchema> = {
-  durationMs: null,
-  given: null,
-  picked: null,
-  score: null,
-  teaches: true,
-  usedHelp: false,
-};
-
 export function readSavedAnswer(value: unknown) {
-  return value === null ? ERASED : savedAnswerSchema.parse(value);
+  return savedAnswerSchema.parse(value);
 }
 
 export function toGradedAnswer({
