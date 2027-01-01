@@ -121,7 +121,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   changeCustody: {
     ...onPerson,
-    input: ({ personId }) => ({ ...custody, adultId: randomUUID(), personId }),
+    input: ({ personId }) => ({ adultId: randomUUID(), change: { maySee: false }, personId }),
   },
   changePerson: {
     ...onPerson,

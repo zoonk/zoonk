@@ -81,12 +81,13 @@ export const seeContacts = defineSchoolRead({
   target,
 });
 
-const custodySchema = z.object({
+const rightsSchema = z.object({
   getsMessages: z.boolean(),
   mayPickUp: z.boolean(),
   maySee: z.boolean(),
-  relation: z.string(),
 });
+
+const custodySchema = rightsSchema.extend({ relation: z.string() });
 
 /** What each adult may do for this child. Few may open it, and each opening is in the history. */
 export const seeCustody = defineSchoolRead({
@@ -115,35 +116,42 @@ export const seeCustody = defineSchoolRead({
 
 /**
  * Changes what one adult may do for one child. It holds from this moment: every page they open and every
- * message on its way reads it again.
+ * message on its way reads it again. Only what somebody pressed is asked for, and it goes on what's there now: a page
+ * opened before a judge's order can't give back what the order took away.
  */
 export const changeCustody = defineSchoolChange({
   alsoChanges: ["contacts", "messages", "people"],
   area: "custody",
-  input: onChild.extend({ adultId: uuidSchema(), ...custodySchema.shape, relation }),
+  input: onChild.extend({ adultId: uuidSchema(), change: rightsSchema.partial() }),
   name: "changeCustody",
-  output: z.object({}),
-  run: async ({ db }, { adultId, personId, ...custody }) => {
+  output: rightsSchema,
+  run: async ({ db }, { adultId, change, personId }) => {
     const ids = await listPersonIds(db, personId);
-    const links = await db.query.guardians.findMany({ where: { adultId, childId: { in: ids } } });
-    const [before] = links;
 
-    if (!before) {
+    const links = await db
+      .select()
+      .from(tables.guardians)
+      .where(matching.guardians({ adultId, childId: { in: ids } }))
+      .orderBy(asc(tables.guardians.createdAt), asc(tables.guardians.id))
+      .for("update");
+
+    const [held] = links;
+
+    if (!held) {
       return refuse("notFound");
     }
 
+    const before = rightsSchema.parse(held);
+    const asked = { ...before, ...change };
+    // Nobody hears about a child they can't see.
+    const after = { ...asked, getsMessages: asked.getsMessages && asked.maySee };
+
     await db
       .update(tables.guardians)
-      .set(custody)
+      .set(after)
       .where(matching.guardians({ id: { in: links.map(({ id }) => id) } }));
 
-    const { getsMessages, mayPickUp, maySee, relation: said } = before;
-
-    return {
-      after: { adultId, ...custody },
-      before: { adultId, getsMessages, mayPickUp, maySee, relation: said },
-      output: {},
-    };
+    return { after: { adultId, ...after }, before: { adultId, ...before }, output: after };
   },
   target,
 });

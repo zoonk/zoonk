@@ -17,6 +17,7 @@ import { usePersonReasons } from "../people/use-person-reasons";
 import { UnlockButton, usePrivateRead } from "../second-step/private-read";
 
 type Custody = z.output<typeof seeCustody.output>[number];
+type Rights = Pick<Custody, "getsMessages" | "mayPickUp" | "maySee">;
 
 /**
  * Each switch saves by itself, since a judge's order can't wait for someone to find a Save button. One that
@@ -37,22 +38,12 @@ function CustodyCard({
   const [shown, show] = useOptimistic(adult);
   const { id: adultId, name } = adult;
 
-  const set = (changes: Partial<Custody>) => {
-    const next = { ...adult, ...changes };
-
-    change(
-      () =>
-        changeCustodyAction({
-          adultId,
-          getsMessages: next.getsMessages,
-          mayPickUp: next.mayPickUp,
-          maySee: next.maySee,
-          personId,
-          relation: next.relation,
-        }),
-      { onDone: () => onChanged(next), show: () => show(next) },
-    );
-  };
+  /** Only what was pressed, and the card then shows what the school has: somebody else may have this child open too. */
+  const set = (pressed: Partial<Rights>) =>
+    change(() => changeCustodyAction({ adultId, change: pressed, personId }), {
+      onDone: (saved) => onChanged({ ...adult, ...saved }),
+      show: () => show({ ...adult, ...pressed }),
+    });
 
   const takeOff = () =>
     change(() => removeGuardianAction({ adultId, personId }), { onDone: () => onChanged(null) });
@@ -87,10 +78,10 @@ function CustodyCard({
           checked={shown.maySee}
           disabled={pending}
           label={t("Can see the child’s school life")}
-          onCheckedChange={(maySee) => set({ maySee, ...(!maySee && { getsMessages: false }) })}
+          onCheckedChange={(maySee) => set({ maySee })}
         />
         <SwitchSettingRow
-          checked={shown.getsMessages}
+          checked={shown.getsMessages && shown.maySee}
           disabled={pending || !shown.maySee}
           label={t("Gets messages")}
           onCheckedChange={(getsMessages) => set({ getsMessages })}
