@@ -43,7 +43,7 @@ export function TriedCourse({ need, ...course }: Course & { need: string }) {
               key={index}
               open={id ? { href: getTryLessonPath(id, need) } : undefined}
               picture={picture}
-              state={id ? "ready" : "waiting"}
+              state={id || picture ? "ready" : "waiting"}
               title={title}
             />
           ))}

@@ -63,8 +63,11 @@ test("a law's course is written once a company gives it, lesson by lesson, and t
 
   await page.getByRole("button", { name: /^Give to \d/u }).click();
 
-  // Each lesson is there by name, on its way, and nobody has it yet.
-  const lessons = page.getByRole("main").locator("[data-slot=picture-cards] li");
+  // Each lesson is there by name, on its way, and nobody has it yet. The page before it is kept, hidden.
+  const lessons = page
+    .getByRole("main")
+    .locator("[data-slot=picture-cards] > li")
+    .filter({ visible: true });
 
   await expect(lessons).toHaveCount(LESSONS);
   await expect(lessons.getByLabel("Getting ready…")).toHaveCount(LESSONS);

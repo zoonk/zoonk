@@ -351,6 +351,11 @@ test("a company finds the laws of its place by what its people do, and says late
   await page.getByRole("button", { name: "Give it to…" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
 
+  // The giving they pressed for goes on, and it can wait.
+  await expect(page.getByRole("button", { name: /^Give to \d/u })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+
   // Until somebody says which one is theirs, the page asks it and gives no date.
   const larger = page.getByRole("button", { name: "50 or more people in shops" });
   await larger.click();
