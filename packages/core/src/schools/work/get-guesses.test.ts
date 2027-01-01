@@ -58,6 +58,7 @@ describe("what giving a class something opens on", () => {
     const { classSubjectId, personId, skillId } = await teachTopic({ daysAgo: 0 });
 
     await expect(getGuesses({ classSubjectId, personIds: [personId] })).resolves.toStrictEqual([]);
+
     await expect(getGuesses({ classSubjectId })).resolves.toStrictEqual([
       { because: "taught", kind: "practice", personIds: [], skillId },
     ]);

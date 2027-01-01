@@ -102,6 +102,7 @@ export async function planItem({
   const there = times.find(
     (time) => time.itemId === itemId && (!day || (time.day === day && time.slot === (slot ?? 1))),
   );
+
   const time = there ?? pickEmptyTime({ asked: { day, slot }, times });
 
   if (!time) {

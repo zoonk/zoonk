@@ -165,3 +165,31 @@ function findFollowed({
     (track) => track.classSubjectId === classSubjectId && track.gradeKey === gradeKey,
   );
 }
+
+export function findItemSchool({
+  classSubjectId,
+  gradeKey,
+  openedIn,
+  teaching: { tracks: all },
+}: {
+  classSubjectId?: string;
+  gradeKey?: string;
+  openedIn: string;
+  teaching: Teaching;
+}) {
+  const forSubject = all.filter((track) => track.classSubjectId === classSubjectId);
+  const exact = forSubject.find((one) => gradeKey === undefined || one.gradeKey === gradeKey);
+
+  if (classSubjectId && gradeKey !== undefined && !exact) {
+    return null;
+  }
+
+  const schoolId = exact?.schoolId ?? openedIn;
+
+  return {
+    asked: (item: LibraryItem) =>
+      gradeKey === undefined ? (forSubject.find((one) => followsItem(item, one)) ?? exact) : exact,
+    schoolId,
+    tracks: all.filter((track) => track.schoolId === schoolId),
+  };
+}

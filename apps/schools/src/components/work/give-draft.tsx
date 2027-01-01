@@ -14,10 +14,10 @@ export function GiveDraft({
   dueOn,
   forIds,
 }: React.PropsWithChildren<{ dueOn?: string | null; forIds: readonly string[] }>) {
-  const [edited, save] = useState<GiveTo | null>(null);
+  const [edited, setEdited] = useState<GiveTo | null>(null);
   const to = edited ?? { dueOn, personIds: forIds };
 
-  return <Draft value={{ edited: edited !== null, save, to }}>{children}</Draft>;
+  return <Draft value={{ edited: edited !== null, save: setEdited, to }}>{children}</Draft>;
 }
 
 export function useGiveTo(personIds: readonly string[]) {
@@ -36,6 +36,7 @@ function toThese({
   const ids = students
     .filter(({ personId }) => personIds.includes(personId))
     .map(({ enrollmentId }) => enrollmentId);
+
   return ids.length === personIds.length ? ids : [];
 }
 
@@ -68,6 +69,7 @@ export function useGiveDraft({
     const picked = students
       .filter(({ enrollmentId }) => ids?.includes(enrollmentId))
       .map(({ personId }) => personId);
+
     if (ids === null || (picked.length > 0 && picked.length === ids.length)) {
       update({ personIds: picked });
     }
@@ -77,8 +79,8 @@ export function useGiveDraft({
     audience,
     dueOn,
     edited,
-    hasDestination: requested.dueOn !== undefined || personIds.length > 0,
     giving: audience?.length === 0 ? null : nameGiving(audience),
+    hasDestination: requested.dueOn !== undefined || personIds.length > 0,
     setAudience,
     setDueOn: (day: string | null) => update({ dueOn: day }),
     these: these?.length ? these : null,

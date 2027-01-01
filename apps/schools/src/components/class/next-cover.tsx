@@ -148,6 +148,7 @@ export function NextCover({
     chosen.is === "class"
       ? { coming: findComing(chosen.meeting), isOwed: chosen.isOwed, meeting: chosen.meeting }
       : { coming: chosen.coming, isOwed: false, meeting: null };
+
   const { isOwed, meeting } = next;
 
   const topic = toTopic({ next, subject });

@@ -164,6 +164,7 @@ async function PieceOf({ params, searchParams }: Props) {
 
   const at = { ...readPlanPlace(query), subjectId: readId(query.class) };
   const planId = readId(query.plan);
+
   return (
     <SchoolOnly can={canUseLibrary} next={getPiecePath({ ...at, itemId, piece, planId })}>
       {({ school }) => (
