@@ -1,6 +1,5 @@
 import { PAGE_HEADER_CLASS } from "@zoonk/ui/components/page-header-class";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MONO_WORDS_CLASS } from "./mono-words";
 
 export { PageTitle } from "@zoonk/ui/components/page-top";
 
@@ -143,8 +142,7 @@ export function PageSectionDetail({ className, ...props }: React.ComponentProps<
   return (
     <span
       className={cn(
-        "text-muted-foreground min-w-0 text-xs tabular-nums",
-        MONO_WORDS_CLASS,
+        "text-muted-foreground mono-words min-w-0 font-mono text-xs tabular-nums",
         className,
       )}
       data-slot="page-section-detail"

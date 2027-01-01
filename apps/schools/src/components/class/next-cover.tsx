@@ -138,7 +138,7 @@ export function NextCover({
 }) {
   const now = useNow(asOf);
   const today = { meetings, schools: school ? [school] : [] };
-  const { dayAt, findComing, next: chosen, onSaid } = useOwnDay({ coming, now, today });
+  const { dayAt, findComing, next: chosen, onAdding, onSaid } = useOwnDay({ coming, now, today });
 
   if (!chosen) {
     return null;
@@ -161,6 +161,7 @@ export function NextCover({
         <FinishCover
           meeting={meeting}
           name={name}
+          onAdding={(isAdding) => onAdding(meeting, isAdding)}
           onSaid={() => onSaid(meeting)}
           picture={topic.picture}
           school={null}

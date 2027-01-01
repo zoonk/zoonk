@@ -92,13 +92,26 @@ export function FinishAnswers({ finish: { say, saying }, isPlanned }: Asked) {
   );
 }
 
+type Adding = {
+  /** Whether something of theirs is open or written and not sent yet, so nothing may take it away. */
+  onAdding?: (isAdding: boolean) => void;
+  /** Somebody who was away would see what was on the board. */
+  takesPhotos: boolean;
+};
+
 /** For whoever gives the next class, and whoever was away. It's sent with the answer. */
 function AddMore({
   finish: { board, hasMore, note, saying, setNote },
+  onAdding,
   takesPhotos,
-}: Pick<Asked, "finish"> & { takesPhotos: boolean }) {
+}: Pick<Asked, "finish"> & Adding) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
+
+  const show = (isOpen: boolean) => {
+    setOpen(isOpen);
+    onAdding?.(isOpen || hasMore);
+  };
 
   const words = t({
     description: "What a teacher writes at the end of a class for whoever gives the next one.",
@@ -106,7 +119,7 @@ function AddMore({
   });
 
   return (
-    <Drawer onOpenChange={setOpen} open={open}>
+    <Drawer onOpenChange={show} open={open}>
       <DrawerTrigger render={<Button size="sm" variant="ghost" />}>
         {hasMore && <CheckIcon aria-hidden="true" data-icon="inline-start" />}
         {takesPhotos
@@ -131,7 +144,7 @@ function AddMore({
           {takesPhotos && <PickPhotos board={board} isSending={saying !== null} />}
         </DrawerContent>
         <DrawerFooter>
-          <Button className="w-full" onClick={() => setOpen(false)} size="lg">
+          <Button className="w-full" onClick={() => show(false)} size="lg">
             {t({
               description: "[button] Ends what a person was doing and closes it.",
               message: "Done",
@@ -144,14 +157,7 @@ function AddMore({
 }
 
 /** Small, under the answers. */
-export function FinishRest({
-  finish,
-  isPlanned,
-  takesPhotos,
-}: Asked & {
-  /** Somebody who was away would see what was on the board. */
-  takesPhotos: boolean;
-}) {
+export function FinishRest({ finish, isPlanned, ...adding }: Asked & Adding) {
   const t = useExtracted();
 
   return (
@@ -170,7 +176,7 @@ export function FinishRest({
           })}
         </Button>
       )}
-      <AddMore finish={finish} takesPhotos={takesPhotos} />
+      <AddMore finish={finish} {...adding} />
     </span>
   );
 }

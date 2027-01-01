@@ -11,7 +11,6 @@ import { ColleagueToday } from "@/components/today/colleague-today";
 import { hasFirstDay } from "@/components/today/first-day";
 import { LeaderToday } from "@/components/today/leaders/leader-today";
 import { leadsSchool } from "@/components/today/leaders/leads-school";
-import { NewDay } from "@/components/today/new-day";
 import { readOwnDay } from "@/components/today/read-own-day";
 import { TeacherToday } from "@/components/today/teacher-today";
 import { AddSchoolsLink, readTown } from "@/components/town/town-day";
@@ -305,7 +304,6 @@ export default async function TodayPage() {
         </Suspense>
       }
     >
-      <NewDay />
       <div className="flex justify-end empty:hidden lg:hidden">
         <Suspense fallback={null}>
           <AddSchools />
