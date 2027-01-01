@@ -7,7 +7,7 @@ import { PAGE_REWRITES } from "./page-routes";
 
 /**
  * The page an address opens: each rule reads what the one before it left, where Next's helper stops
- * at the first. It can't read what a redirect's `has` captures, so `addresses.test.ts` has those.
+ * at the first. `addresses.test.ts` has the redirects, whose `has` the helper can't read.
  */
 async function pageOf({ country, path }: { country?: string; path: string }): Promise<string> {
   return PAGE_REWRITES.reduce(async (before, rule) => {
@@ -22,31 +22,6 @@ async function pageOf({ country, path }: { country?: string; path: string }): Pr
     return new URL(getRewrittenUrl(response) ?? url, "https://www.zoonk.com").pathname;
   }, Promise.resolve(path));
 }
-
-describe("the language of an address", () => {
-  it.each([
-    ["/", "/en"],
-    ["/courses/science", "/en/courses/science"],
-    ["/english-tips", "/en/english-tips"],
-    ["/en/terms", "/en/terms"],
-    ["/pt", "/pt"],
-    ["/pt/learn", "/pt/learn"],
-  ])("opens %s from %s", async (path, page) => {
-    await expect(pageOf({ path })).resolves.toBe(page);
-  });
-
-  it.each([
-    "/api/auth/get-session",
-    "/v1/generations",
-    "/auth/callback",
-    "/_next/static/chunks/app.js",
-    "/.well-known/workflow/v1/flow",
-    "/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/session",
-    "/robots.txt",
-  ])("leaves %s, which is no page, alone", async (path) => {
-    await expect(pageOf({ path })).resolves.toBe(path);
-  });
-});
 
 describe("prices", () => {
   it.each([

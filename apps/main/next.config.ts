@@ -7,7 +7,12 @@ import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
-import { MISSING_PAGE_REWRITE, PAGE_REDIRECTS, PAGE_REWRITES } from "./src/lib/page-routes";
+import {
+  MISSING_FILE_REWRITE,
+  MISSING_PAGE_REWRITE,
+  PAGE_REDIRECTS,
+  PAGE_REWRITES,
+} from "./src/lib/page-routes";
 import exampleMapPictures from "./src/lib/public/examples/mind-maps/pictures.json" with { type: "json" };
 import { MARKDOWN_SITE } from "./src/lib/public/markdown-site";
 
@@ -152,6 +157,7 @@ const nextConfig: NextConfig = {
 
     return {
       ...rewrites,
+      afterFiles: [MISSING_FILE_REWRITE],
       beforeFiles: [...PAGE_REWRITES, ...beforeFiles, ...getMarkdownRewrites(MARKDOWN_SITE)],
       fallback: [MISSING_PAGE_REWRITE],
     };

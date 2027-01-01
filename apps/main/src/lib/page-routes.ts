@@ -134,3 +134,13 @@ export const MISSING_PAGE_REWRITE = {
   destination: "/:lang/missing",
   source: `/:lang(${LANGUAGES})/:path*`,
 };
+
+/**
+ * A name with a dot that's no file of ours, such as `/wp-login.php`. Next.js would take it for a
+ * language and store a page for each one somebody tries.
+ * @lintignore `next.config.ts` reads it.
+ */
+export const MISSING_FILE_REWRITE = {
+  destination: `/${DEFAULT_LOCALE}/missing`,
+  source: String.raw`/:file((?!\.well-known(?:/|$))[^/]*\.[^/]*)/:rest*`,
+};
