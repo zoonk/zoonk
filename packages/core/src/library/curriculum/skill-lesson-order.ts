@@ -1,7 +1,9 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { orderSkillLessons } from "@zoonk/ai/tasks/curriculum/skill-lesson-order";
-import { type GoalKind, type PlanItem, db, matching, tables } from "@zoonk/db";
+import { type GoalKind, type PlanItem, db, jsonAt, matching, tables } from "@zoonk/db";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { hashKeyed } from "../../plans/_utils/plan-inputs-key";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
 import { getSkillCourses } from "../../plans/_utils/skill-courses";
@@ -43,13 +45,16 @@ function getLessonSetKey(lessons: readonly PlannerLesson[]): string {
 }
 
 /** The topics an exam's path comes to next, each opened with only its first lessons. */
-function listOpeningTopics({ goal, items }: Pick<OrderedPlan, "goal" | "items">): Set<string> {
+export function listOpeningTopics({
+  goal,
+  items,
+}: Pick<OrderedPlan, "goal" | "items">): Set<string> {
   const topics = goal.kind === "exam" ? items.flatMap(({ skillId }) => skillId ?? []) : [];
   return new Set([...new Set(topics)].slice(0, TOPICS_AHEAD));
 }
 
 /** The plan's shared topics whose lessons it takes only some of, in no order it can use yet. */
-async function listUnorderedSkills({
+export async function listUnorderedSkills({
   only,
   plan,
 }: {
@@ -154,6 +159,23 @@ async function claimLessonSet({
   return Boolean(rowCount);
 }
 
+/** An exam's page shows the lessons its plans open on, which this order decides. */
+async function expireExamPages(skillId: string): Promise<void> {
+  const graphs = await db.query.examSkillGraphs.findMany({
+    columns: { examBlueprintId: true },
+    where: {
+      OR: [
+        { RAW: (row) => jsonAt(row.graph, ["skills"]).contains([{ skillId }]) },
+        { RAW: (row) => jsonAt(row.graph, ["optionSkills"]).contains([{ skillId }]) },
+      ],
+    },
+  });
+
+  if (graphs.length > 0) {
+    revalidateCourseContent(graphs.map((row) => getExamBlueprintCacheTag(row.examBlueprintId)));
+  }
+}
+
 /** Internal workflow bridge: `skillId` comes from `listSkillsToOrder`. */
 export async function saveSkillLessonOrder({
   analytics,
@@ -215,4 +237,6 @@ export async function saveSkillLessonOrder({
     .update(tables.skills)
     .set({ lessonOrder: [...new Set([...skill.lessonOrder, ...data])] })
     .where(matching.skills({ id: skillId, lessonOrderRunId: workflowRunId }));
+
+  await expireExamPages(skillId);
 }

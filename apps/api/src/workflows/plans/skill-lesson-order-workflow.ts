@@ -1,6 +1,7 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { deliverCourseContent } from "../_shared/course-content-notification";
 import { orderSkillLessonsStep } from "./steps/topic-lessons-steps";
 
 export function getSkillLessonOrderToken(skillId: string): string {
@@ -16,5 +17,5 @@ export async function skillLessonOrderWorkflow(input: {
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
-  await orderSkillLessonsStep({ ...input, workflowRunId });
+  await deliverCourseContent(orderSkillLessonsStep({ ...input, workflowRunId }));
 }

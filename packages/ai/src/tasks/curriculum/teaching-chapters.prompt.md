@@ -22,6 +22,8 @@ Answer every skill of `SKILLS` under its `key`:
 {{#exam}}
 These skills come from an exam's notice, and each gathers what a part of a notice subject asks, so one is often bigger than any chapter and the band may teach it across several chapters. For such a skill the band doesn't teach yet, `chapter` is the first chapter, in the band's order, that is about a part of what it describes, with most of its lessons teaching that part: as the plan needs more lessons of the skill, it takes the band's other chapters on it, and the course writes new chapters only for what none teaches. A chapter about another topic doesn't count because a lesson or two of it touch the skill, and neither does one on a neighbouring topic that only shares words with it.
 
+When the skill names the law or internal rules of one state, city, court or other body (a state's civil-servant statute, a court's rules of procedure), a chapter on another one's doesn't teach it, even when both cover the same subjects, such as leave, pay or discipline: use null, unless a chapter teaches the law the skill names. A skill on the country's own law, such as its constitution or a national code, has the band's chapters on that law as usual.
+
 {{/exam}}
 {{#continued}}
 For a skill taught in chapters already, `chapter` is another chapter whose lessons teach more of what it describes: its next situations, harder tasks or new material, such as a chapter that goes on with the same situation after one of its own. Never give one of its own chapters. A chapter on a neighbouring situation, or one that only touches the skill in a lesson among other things, doesn't count. Use null when no other chapter teaches more of it, with its last chapter as `after`: the course then writes its next chapter.

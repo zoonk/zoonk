@@ -1,4 +1,5 @@
 import "server-only";
+import { type Wording } from "../../library/exams/words/learner-exam";
 import { type PathContext } from "../_utils/plan-context";
 import { hashKeyed } from "../_utils/plan-inputs-key";
 import { LEARN_KINDS } from "../path/plan-item-rules";
@@ -110,6 +111,7 @@ export async function computePath({
   preview,
   relearnSkillIds,
   state: asked = context.state,
+  wording,
 }: {
   context: PathContext;
   moving?: readonly ChapterMove[];
@@ -118,6 +120,8 @@ export async function computePath({
   preview?: boolean;
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanState;
+  /** `read` for a path nothing is saved from, which may show an exam's official words. */
+  wording?: Wording;
 }) {
   // One added back waits for the chapter underway, so a lesson open in it isn't interrupted.
   const interrupts = moving?.some((move) => !move.afterCurrent);
@@ -133,6 +137,7 @@ export async function computePath({
     quickLessonStandIns: preview,
     relearnSkillIds,
     state,
+    wording,
   });
 
   const built = buildPath(loaded.input);
