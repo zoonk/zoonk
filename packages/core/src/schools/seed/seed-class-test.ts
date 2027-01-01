@@ -1,10 +1,14 @@
 import "server-only";
 import { tables } from "@zoonk/db";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getSchoolDay } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
+import { toInstant } from "../day/school-time";
 import { toHomeworkKey } from "../marks/mark-columns";
 import { findCurrentTerm } from "../marks/term-days";
+import { toClosing } from "../tests/test-days";
+import { readTestRules } from "../tests/test-rules";
 import { FIRST_VERSION } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
 import { copyBankQuestions } from "../work/practice-questions";
@@ -21,6 +25,7 @@ import {
 import { type SeededSchool } from "./write-school";
 
 const DAYS_AGO = 6;
+const DAYS_OPEN = 6;
 
 /** A test the whole class took last week with its results out, and the columns of marks that fill themselves. */
 export async function seedClassTest({
@@ -92,6 +97,53 @@ export async function seedClassTest({
           weight: 2,
         },
       ])
+      .onConflictDoNothing();
+  });
+}
+
+/** A test a class takes on screens, open from today to the end of the week after. */
+export async function seedScreenTest({
+  className,
+  itemIds,
+  school: { key },
+  subject,
+  teacher,
+  title,
+}: {
+  className: string;
+  itemIds: readonly string[];
+  school: SeededSchool;
+  subject: string;
+  teacher: SeededName;
+  title: string;
+}): Promise<void> {
+  const copied = await copyBankQuestions(itemIds);
+  const questions = copied.map(({ question }) => question);
+  const assignmentId = seededId(key, "assignment", className, "screen test");
+
+  await workInSchool(seededId(key, "school"), async ({ db, school: { timeZone } }) => {
+    const today = toIsoDay(getSchoolDay({ now: new Date(), timeZone }));
+    const lastDay = addIsoDays({ day: today, days: DAYS_OPEN });
+
+    await db
+      .insert(tables.assignments)
+      .values({
+        classId: seededClassId(key, className),
+        classSubjectId: seededSubjectId(key, { name: className, subject }),
+        content: toJson({
+          questions,
+          versions: {
+            [FIRST_VERSION]: makeVersion({ assignmentId, letter: FIRST_VERSION, questions }),
+          },
+        }),
+        dueAt: toClosing({ day: lastDay, ends: null, timeZone }),
+        givenById: seededPersonId(key, teacher),
+        id: assignmentId,
+        kind: "test",
+        opensAt: toInstant({ day: today, time: "00:00", timeZone }),
+        rules: toJson(readTestRules({ isOverDays: true, versions: 1, way: "screens" })),
+        title,
+      })
       .onConflictDoNothing();
   });
 }

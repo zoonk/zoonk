@@ -325,6 +325,7 @@ export async function seedClassWork({
 export async function seedPractice({
   className,
   daysAgo,
+  doneBy = 1,
   itemIds,
   school: { classes, key },
   skillName,
@@ -333,6 +334,8 @@ export async function seedPractice({
 }: {
   className: string;
   daysAgo: number;
+  /** How much of the class, from 0 to 1. */
+  doneBy?: number;
   itemIds: readonly string[];
   school: SeededSchool;
   skillName: string;
@@ -346,6 +349,7 @@ export async function seedPractice({
   const answeredAt = new Date(Date.now() - daysAgo * MS_PER_DAY);
   const teacherId = seededPersonId(key, teacher);
   const letter = FIRST_VERSION;
+  const students = classes.find(({ name }) => name === className)?.students ?? [];
 
   await workInSchool(seededId(key, "school"), async ({ db }) => {
     await db
@@ -371,7 +375,7 @@ export async function seedPractice({
       classId,
       db,
       key,
-      students: classes.find(({ name }) => name === className)?.students ?? [],
+      students: students.slice(0, Math.ceil(students.length * doneBy)),
       teacherId,
     });
   });

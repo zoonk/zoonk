@@ -1316,6 +1316,7 @@ export async function seedSchools(): Promise<void> {
       school: RIO_MANSO,
       subject: "portuguese",
       teacher: ["Lara", "Brito"],
+      test: "O começo das palavras",
     },
     {
       className: "1.º A",
