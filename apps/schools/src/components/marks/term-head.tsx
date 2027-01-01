@@ -81,7 +81,7 @@ export function ColumnTabs({
 }: Choices & { onAdd: (() => void) | null; onPick: (id: string | null) => void }) {
   return (
     columns.length > 0 && (
-      <div className="scroll-fade-x hidden items-center gap-1 overflow-x-auto portrait:max-md:flex">
+      <div className="scroll-fade-x hidden items-center gap-1 overflow-x-auto *:shrink-0 *:whitespace-nowrap portrait:max-md:flex">
         {overall && (
           <Button
             aria-pressed={active === null}

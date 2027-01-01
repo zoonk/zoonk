@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** A town's office adds schools. Its first ones are picked on this very page. */
-async function AddSchools() {
+async function AddSchools({ at }: { at: "bar" | "title" }) {
   const current = await getCurrentSchool();
 
   const start =
@@ -50,7 +50,7 @@ async function AddSchools() {
   return (
     start?.status === "ready" &&
     start.data.hasSchools &&
-    start.data.confirmed === "yes" && <AddSchoolsLink />
+    start.data.confirmed === "yes" && <AddSchoolsLink at={at} />
   );
 }
 
@@ -287,13 +287,14 @@ export default async function TodayPage() {
     <SchoolRootPage
       action={
         <Suspense fallback={null}>
-          <AddSchools />
+          <AddSchools at="title" />
           <WeekLink at="title" />
           <AwayLink />
         </Suspense>
       }
       barAction={
         <Suspense fallback={null}>
+          <AddSchools at="bar" />
           <WeekLink at="bar" />
         </Suspense>
       }
@@ -304,11 +305,6 @@ export default async function TodayPage() {
         </Suspense>
       }
     >
-      <div className="flex justify-end empty:hidden lg:hidden">
-        <Suspense fallback={null}>
-          <AddSchools />
-        </Suspense>
-      </div>
       <Suspense fallback={<TodaySkeleton />}>
         <Today />
       </Suspense>

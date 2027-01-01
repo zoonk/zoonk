@@ -147,7 +147,7 @@ export function Meetings({
       >
         {t({
           description:
-            "A day and hours a teacher can meet families in, which the week on the page doesn't show.",
+            "[button] A day and hours a teacher can meet families in, which the week on the page doesn't show. It's also the title of what it opens.",
           message: "Other hours",
         })}
       </Button>

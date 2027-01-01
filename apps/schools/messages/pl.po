@@ -9474,7 +9474,7 @@ msgctxt "3RM-aR"
 msgid "Take out"
 msgstr "Usuń"
 
-#. A day and hours a teacher can meet families in, which the week on the page doesn't show.
+#. [button] A day and hours a teacher can meet families in, which the week on the page doesn't show. It's also the title of what it opens.
 #: src/components/messages/meetings.tsx
 #: src/components/messages/offer-sheet.tsx
 msgctxt "kUwR8s"
