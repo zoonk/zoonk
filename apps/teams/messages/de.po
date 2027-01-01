@@ -3952,7 +3952,7 @@ msgstr "Thema eingeben. <em>Kurs bekommen.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "UAE0uu"
 msgid "Excel, English, how to lead a team. If nobody has asked for yours yet, we write it."
-msgstr ""
+msgstr "Excel, Englisch, ein Team führen. Wenn noch niemand nach deinem Thema gefragt hat, erstellen wir den Kurs."
 
 #. On the teams' site: we read the laws on training at work, so a company doesn't have to. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -3964,7 +3964,7 @@ msgstr "Schulungspflichten, <em>schon für dich gelesen.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "SVCl9g"
 msgid "For Brazil, the United States, Europe and the United Kingdom. You pick yours, and everybody has it by its day."
-msgstr ""
+msgstr "Für Brasilien, die USA, Europa und das Vereinigte Königreich. Du wählst aus, was für euch gilt, und alle haben es rechtzeitig zum Stichtag."
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -3984,7 +3984,7 @@ msgstr "Das schwierige Gespräch, <em>vor dem schwierigen Gespräch.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "CHO0za"
 msgid "Support, sales, or a hard talk with someone on the team. The other person is an AI that hides something and can hang up."
-msgstr ""
+msgstr "Support, Vertrieb oder ein schwieriges Gespräch mit jemandem aus dem Team. Am anderen Ende ist eine KI, die etwas verschweigt und auflegen kann."
 
 #. On the teams' site: a company adds its own document and gets a course from it. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -3996,7 +3996,7 @@ msgstr "Datei ablegen. <em>Kurs bekommen.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "sQuzqW"
 msgid "Your refund policy, a manual, a price list. You read the course before anybody gets it."
-msgstr ""
+msgstr "Eure Rückgaberegeln, ein Handbuch, eine Preisliste. Du liest den Kurs, bevor ihn jemand bekommt."
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -4021,7 +4021,7 @@ msgstr "Du siehst, wer fertig ist. <em>Nie, was falsch war.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "cMY8NU"
 msgid "Who finished, and who passed. Their wrong answers stay with them."
-msgstr ""
+msgstr "Wer fertig ist und wer bestanden hat. Falsche Antworten sieht nur, wer sie gegeben hat."
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
 #: src/components/home-link.tsx
@@ -4737,19 +4737,19 @@ msgstr "Erneuerung {often}"
 #: src/components/laws/finder/finder-picks.tsx
 msgctxt "atTRkE"
 msgid "Which state?"
-msgstr ""
+msgstr "Welcher Bundesstaat?"
 
 #. In a menu that lists the countries of the European Union, before one is picked.
 #: src/components/laws/finder/finder-picks.tsx
 msgctxt "HpnYsN"
 msgid "Which country?"
-msgstr ""
+msgstr "Welches Land?"
 
 #. In a menu that lists England, Scotland, Wales and Northern Ireland, before one is picked.
 #: src/components/laws/finder/finder-picks.tsx
 msgctxt "oLQfpx"
 msgid "Which part?"
-msgstr ""
+msgstr "Welcher Landesteil?"
 
 #. Read aloud: over the places a law can be seen for.
 #: src/components/laws/finder/finder-picks.tsx
@@ -4762,7 +4762,7 @@ msgstr "Wo"
 #: src/components/laws/finder/found-laws.tsx
 msgctxt "7n9StV"
 msgid "Some states ask"
-msgstr ""
+msgstr "In einigen Bundesstaaten Pflicht"
 
 #. Over the questions about one law on training.
 #: src/components/laws/finder/found-laws.tsx
@@ -6160,19 +6160,19 @@ msgstr "Weise Kurse zu. <em>Oder lass dein Team wählen.</em>"
 #: src/components/pages/courses-page.tsx
 msgctxt "8J3qrs"
 msgid "Give Excel to Finance by a day. Or let each person learn what they want, where only they see it."
-msgstr ""
+msgstr "Gib der Buchhaltung einen Excel-Kurs mit Termin. Oder lass alle lernen, was sie möchten, in einem Bereich, den nur sie selbst sehen."
 
 #. On the page about courses: in a lesson people move a drawing and learn from what it does. <em> marks the part on its own line.
 #: src/components/pages/courses-page.tsx
 msgctxt "ww2VpE"
 msgid "Move it. <em>See what happens.</em>"
-msgstr ""
+msgstr "Beweg es. <em>Sieh, was passiert.</em>"
 
 #. Under “Move it. See what happens.”, beside a picture of a lesson.
 #: src/components/pages/courses-page.tsx
 msgctxt "op86bC"
 msgid "Each lesson is a few minutes of trying things, on any phone."
-msgstr ""
+msgstr "In jeder Lektion probierst du ein paar Minuten lang Dinge aus, auf jedem Handy."
 
 #. On the page about courses: every course costs the same, whatever its subject. <em> marks the part on its own line.
 #: src/components/pages/courses-page.tsx
@@ -6391,7 +6391,7 @@ msgstr "Übungsgespräche für Support und Vertrieb"
 #: src/components/pages/practice-page.tsx
 msgctxt "9cB5mw"
 msgid "On Zoonk, your team practices with an AI that hides things and can hang up. Nobody else hears it."
-msgstr ""
+msgstr "Auf Zoonk übt dein Team mit einer KI, die Dinge verschweigt und auflegen kann. Sonst hört niemand zu."
 
 #. The button that opens a practice chat with an AI customer who’s angry, before any account.
 #: src/components/pages/practice-page.tsx
@@ -6704,7 +6704,7 @@ msgstr "Pflichtschulungen"
 #: src/components/pages/required-page.tsx
 msgctxt "oOnnfy"
 msgid "Zoonk read them for you. Pick where you are and what you do."
-msgstr ""
+msgstr "Zoonk hat sie für dich gelesen. Wähle aus, wo du bist und was du machst."
 
 #. On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.
 #: src/components/pages/required-page.tsx
@@ -8308,7 +8308,7 @@ msgstr "Zurück <em>zum entscheidenden Moment.</em>"
 #: src/components/practice-ideas.tsx
 msgctxt "nOWCiB"
 msgid "At the end you see the moment that turned the call. Then the phone rings again, right there."
-msgstr ""
+msgstr "Am Ende siehst du den Moment, in dem das Gespräch gekippt ist. Dann klingelt das Telefon noch einmal, genau an dieser Stelle."
 
 #. On the page about practice calls: a company writes who calls and what a good answer is. <em> marks the part on its own line.
 #: src/components/practice-ideas.tsx
@@ -8320,7 +8320,7 @@ msgstr "Deine Kunden. <em>Deine Antworten.</em>"
 #: src/components/practice-ideas.tsx
 msgctxt "_LjBa0"
 msgid "Say who’s calling and what they want. We write the rest, and you can change every word."
-msgstr ""
+msgstr "Sag uns, wer anruft und worum es geht. Den Rest schreiben wir, und du kannst jedes Wort ändern."
 
 #. On the page about practice calls: a person practices a real conversation they have to have soon. <em> marks the part on its own line.
 #: src/components/practice-ideas.tsx
@@ -8349,89 +8349,89 @@ msgstr "Eine Person spielt die Kundin und erfährt ihre Geheimnisse. Die andere 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.B8zq2J"
 msgid "I have a patient in a minute."
-msgstr ""
+msgstr "Ich habe gleich einen Patienten."
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.QMH7kB"
 msgid "Grace, who doesn’t know you"
-msgstr ""
+msgstr "Grace, die dich nicht kennt"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.yuniKO"
 msgid "Hi. You wanted to talk?"
-msgstr ""
+msgstr "Hi. Du wolltest mit mir reden?"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.mnpk3b"
 msgid "Lina, on your team"
-msgstr ""
+msgstr "Lina, aus deinem Team"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.avzZxQ"
 msgid "Did you get to look at what I asked?"
-msgstr ""
+msgstr "Konntest du dir schon ansehen, worum ich gebeten hatte?"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.bOstAl"
 msgid "Omar, who wants a raise"
-msgstr ""
+msgstr "Omar, der mehr Gehalt möchte"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.9cZ7i7"
 msgid "I bought it 45 days ago. I want my money back."
-msgstr ""
+msgstr "Ich habe es vor 45 Tagen gekauft. Ich will mein Geld zurück."
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.srOApl"
 msgid "Tom, a customer"
-msgstr ""
+msgstr "Tom, ein Kunde"
 
 #: src/components/practice-people.tsx
 #: src/components/scene/torn-sofa.ts
 msgctxt "practicePeople.0klz-0"
 msgid "Your driver just left me a sofa with a ripped corner."
-msgstr ""
+msgstr "Ihr Fahrer hat mir gerade ein Sofa mit einer aufgerissenen Ecke hingestellt."
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.gGhExK"
 msgid "Diane, a customer"
-msgstr ""
+msgstr "Diane, eine Kundin"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.gNPo9M"
 msgid "I just need the address on that order."
-msgstr ""
+msgstr "Ich brauche nur die Adresse zu dieser Bestellung."
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.Lv6vOG"
 msgid "Jo, or is it?"
-msgstr ""
+msgstr "Jo, oder doch nicht?"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.5_hGD_"
 msgid "Can I tell you something, just between us?"
-msgstr ""
+msgstr "Kann ich dir etwas sagen, ganz unter uns?"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.XS7_1V"
 msgid "Nora, on your team"
-msgstr ""
+msgstr "Nora, aus deinem Team"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.WtIha0"
 msgid "Twenty percent off, or I go with the other shop."
-msgstr ""
+msgstr "Zwanzig Prozent Rabatt, oder ich gehe zur Konkurrenz."
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.pZrsVY"
 msgid "Helen, a buyer"
-msgstr ""
+msgstr "Helen, eine Einkäuferin"
 
 #. Over eight invented people, each with the first thing they say. A press answers one of them. <em> marks the part on its own line.
 #: src/components/practice-people.tsx
 msgctxt "Oab1IA"
 msgid "Pick one. <em>Answer right here.</em>"
-msgstr ""
+msgstr "Wähl jemanden aus. <em>Antworte gleich hier.</em>"
 
 #. A field under a practice a colleague showed: what the reader says back about the line they picked.
 #: src/components/practice/answer-shown.tsx
@@ -11300,121 +11300,121 @@ msgstr "Dein erster Monat in der Teamleitung"
 #: src/components/scene/course-scenes.tsx
 msgctxt "rloNQO"
 msgid "My first song"
-msgstr ""
+msgstr "Mein erster Song"
 
 #. In a practice call, what somebody in a shop answers an AI customer whose sofa arrived torn.
 #: src/components/scene/home-scenes.tsx
 msgctxt "deXVHx"
 msgid "I can bring you another one on Friday, for free."
-msgstr ""
+msgstr "Ich kann Ihnen am Freitag ein neues bringen, kostenlos."
 
 #. In a practice call, what an AI customer says once her problem is solved: another sofa comes on Friday.
 #: src/components/scene/home-scenes.tsx
 msgctxt "-J87Z4"
 msgid "Friday works. Thank you."
-msgstr ""
+msgstr "Freitag passt. Vielen Dank."
 
 #. The first thing a new person does at a made-up company.
 #: src/components/scene/home-scenes.tsx
 msgctxt "Vk68Cc"
 msgid "Get your keys"
-msgstr ""
+msgstr "Schlüssel abholen"
 
 #. A course for a new person in a made-up company's support team.
 #: src/components/scene/home-scenes.tsx
 msgctxt "JHSjdn"
 msgid "How we answer customers"
-msgstr ""
+msgstr "Wie wir Kunden antworten"
 
 #. A practice call for a new person at a made-up company.
 #: src/components/scene/home-scenes.tsx
 msgctxt "mM6kQ9"
 msgid "Your first practice call"
-msgstr ""
+msgstr "Dein erstes Übungsgespräch"
 
 #. Somebody a new person meets in their first month at a made-up company. Leo leads the team.
 #: src/components/scene/home-scenes.tsx
 msgctxt "bZkjxK"
 msgid "Talk with Leo"
-msgstr ""
+msgstr "Mit Leo sprechen"
 
 #. Over a wrong answer in a picture: nobody at her company sees it.
 #: src/components/scene/home-scenes.tsx
 msgctxt "whwype"
 msgid "Only Nina sees this"
-msgstr ""
+msgstr "Das sieht nur Nina"
 
 #. A wrong answer somebody gave in a course on refunds, in a picture.
 #: src/components/scene/home-scenes.tsx
 msgctxt "GFAzdr"
 msgid "After 30 days, we always say no."
-msgstr ""
+msgstr "Nach 30 Tagen sagen wir immer Nein."
 
 #. Describes a picture for people who can't see it.
 #: src/components/scene/lesson-scene.tsx
 msgctxt "YzjVhT"
 msgid "A lesson on averages: a drawing somebody moves, and what it shows."
-msgstr ""
+msgstr "Eine Lektion über Durchschnittswerte: eine Zeichnung, die jemand bewegt, und was sie zeigt."
 
 #. What somebody types to the AI their company already uses, such as Claude.
 #: src/components/scene/own-ai-scenes.tsx
 msgctxt "GqccTp"
 msgid "Our return policy changed. Make a course for Support, by Friday."
-msgstr ""
+msgstr "Unsere Rückgaberegeln haben sich geändert. Erstell bis Freitag einen Kurs für den Support."
 
 #. In a practice call, the last thing an AI customer says before she hangs up: nobody solved her problem.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "qlCJEh"
 msgid "Forget it. I’ll buy it somewhere else."
-msgstr ""
+msgstr "Vergessen Sie es. Ich kaufe es woanders."
 
 #. In a practice call, what an AI customer says when somebody asks the right question: she needs her sofa by Saturday.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "1ggxeC"
 msgid "I need it by Saturday. It’s my mother’s birthday."
-msgstr ""
+msgstr "Ich brauche es bis Samstag. Meine Mutter hat Geburtstag."
 
 #. What an invented driver says first in a practice a company wrote: she parked where its truck has to come in.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "NN0Eyz"
 msgid "I’ll only be five minutes. What’s the problem?"
-msgstr ""
+msgstr "Ich bin in fünf Minuten wieder weg. Wo ist das Problem?"
 
 #. Over what an invented person hides in a practice call, which whoever practices has to find out.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "dUnqLY"
 msgid "What she doesn’t say"
-msgstr ""
+msgstr "Was sie nicht sagt"
 
 #. What an invented driver hides in a practice call, which whoever practices has to find out.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "sQ7zyq"
 msgid "Her daughter hurt her foot, next door."
-msgstr ""
+msgstr "Ihre Tochter hat sich nebenan am Fuß verletzt."
 
 #. On a card in a picture: the day somebody asks for a raise, which they practice first.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "mjMv0C"
 msgid "Tomorrow: ask for a raise"
-msgstr ""
+msgstr "Morgen: nach mehr Gehalt fragen"
 
 #. What an invented boss says when somebody practices asking for a raise.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "PTNDec"
 msgid "So, why now?"
-msgstr ""
+msgstr "Und warum gerade jetzt?"
 
 #. What somebody answers a colleague who plays a customer whose sofa arrived torn.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "aGYWhp"
 msgid "Oh no. When do you need it?"
-msgstr ""
+msgstr "Oh nein. Bis wann brauchen Sie es?"
 
 #. A made-up company's course in a picture: what a shop does when somebody wants their money back later than it promises.
 #: src/components/scene/use-refunds-title.ts
 msgctxt "6Q6C-Z"
 msgid "Refunds after 30 days"
-msgstr ""
+msgstr "Rückerstattung nach 30 Tagen"
 
 #. Setting: words a company's courses avoid.
 #: src/components/settings/company-settings.tsx

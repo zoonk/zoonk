@@ -3952,7 +3952,7 @@ msgstr "テーマを入力するだけ。<em>コースが完成。</em>"
 #: src/components/home-ideas.tsx
 msgctxt "UAE0uu"
 msgid "Excel, English, how to lead a team. If nobody has asked for yours yet, we write it."
-msgstr ""
+msgstr "Excel、英語、チームのまとめ方。まだ誰もリクエストしていないテーマなら、Zoonkが新しく作成します。"
 
 #. On the teams' site: we read the laws on training at work, so a company doesn't have to. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -3964,7 +3964,7 @@ msgstr "研修に関する法律は<em>すでに読み込み済み。</em>"
 #: src/components/home-ideas.tsx
 msgctxt "SVCl9g"
 msgid "For Brazil, the United States, Europe and the United Kingdom. You pick yours, and everybody has it by its day."
-msgstr ""
+msgstr "ブラジル、アメリカ、ヨーロッパ、イギリスに対応。該当するものを選べば、期日までに全員に届きます。"
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -3984,7 +3984,7 @@ msgstr "難しい会話は、<em>本番の前に練習。</em>"
 #: src/components/home-ideas.tsx
 msgctxt "CHO0za"
 msgid "Support, sales, or a hard talk with someone on the team. The other person is an AI that hides something and can hang up."
-msgstr ""
+msgstr "サポート、営業、チームのメンバーとの難しい話し合い。相手役のAIは何かを隠していて、途中で電話を切ることもあります。"
 
 #. On the teams' site: a company adds its own document and gets a course from it. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -3996,7 +3996,7 @@ msgstr "ファイルを入れるだけ。<em>コースが完成。</em>"
 #: src/components/home-ideas.tsx
 msgctxt "sQuzqW"
 msgid "Your refund policy, a manual, a price list. You read the course before anybody gets it."
-msgstr ""
+msgstr "返金ポリシー、マニュアル、価格表。コースは、みんなに届く前に内容を確かめられます。"
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -4021,7 +4021,7 @@ msgstr "見えるのは、誰が完了したか。<em>間違いは見えませ�
 #: src/components/home-ideas.tsx
 msgctxt "cMY8NU"
 msgid "Who finished, and who passed. Their wrong answers stay with them."
-msgstr ""
+msgstr "わかるのは、誰が完了し、誰が合格したか。間違えた答えは本人にしか見えません。"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
 #: src/components/home-link.tsx
@@ -4737,19 +4737,19 @@ msgstr "更新は{often}"
 #: src/components/laws/finder/finder-picks.tsx
 msgctxt "atTRkE"
 msgid "Which state?"
-msgstr ""
+msgstr "どの州ですか？"
 
 #. In a menu that lists the countries of the European Union, before one is picked.
 #: src/components/laws/finder/finder-picks.tsx
 msgctxt "HpnYsN"
 msgid "Which country?"
-msgstr ""
+msgstr "どの国ですか？"
 
 #. In a menu that lists England, Scotland, Wales and Northern Ireland, before one is picked.
 #: src/components/laws/finder/finder-picks.tsx
 msgctxt "oLQfpx"
 msgid "Which part?"
-msgstr ""
+msgstr "どの地域ですか？"
 
 #. Read aloud: over the places a law can be seen for.
 #: src/components/laws/finder/finder-picks.tsx
@@ -4762,7 +4762,7 @@ msgstr "志望校"
 #: src/components/laws/finder/found-laws.tsx
 msgctxt "7n9StV"
 msgid "Some states ask"
-msgstr ""
+msgstr "一部の州で義務"
 
 #. Over the questions about one law on training.
 #: src/components/laws/finder/found-laws.tsx
@@ -6160,19 +6160,19 @@ msgstr "コースを割り当てる。<em>または、選んでもらう。</em>
 #: src/components/pages/courses-page.tsx
 msgctxt "8J3qrs"
 msgid "Give Excel to Finance by a day. Or let each person learn what they want, where only they see it."
-msgstr ""
+msgstr "経理部にExcelのコースを期日付きで割り当てる。または、一人ひとりが学びたいことを、本人だけに見える場所で学べるようにする。"
 
 #. On the page about courses: in a lesson people move a drawing and learn from what it does. <em> marks the part on its own line.
 #: src/components/pages/courses-page.tsx
 msgctxt "ww2VpE"
 msgid "Move it. <em>See what happens.</em>"
-msgstr ""
+msgstr "動かしてみよう。<em>何が起きるかな。</em>"
 
 #. Under “Move it. See what happens.”, beside a picture of a lesson.
 #: src/components/pages/courses-page.tsx
 msgctxt "op86bC"
 msgid "Each lesson is a few minutes of trying things, on any phone."
-msgstr ""
+msgstr "どのレッスンも、手を動かして試しながら学ぶ数分間。スマホの機種は問いません。"
 
 #. On the page about courses: every course costs the same, whatever its subject. <em> marks the part on its own line.
 #: src/components/pages/courses-page.tsx
@@ -6391,7 +6391,7 @@ msgstr "サポートと営業のための会話練習"
 #: src/components/pages/practice-page.tsx
 msgctxt "9cB5mw"
 msgid "On Zoonk, your team practices with an AI that hides things and can hang up. Nobody else hears it."
-msgstr ""
+msgstr "Zoonkでは、隠し事をしたり電話を切ったりするAIを相手に、チームで練習できます。ほかの人に聞かれることはありません。"
 
 #. The button that opens a practice chat with an AI customer who’s angry, before any account.
 #: src/components/pages/practice-page.tsx
@@ -6704,7 +6704,7 @@ msgstr "法定研修"
 #: src/components/pages/required-page.tsx
 msgctxt "oOnnfy"
 msgid "Zoonk read them for you. Pick where you are and what you do."
-msgstr ""
+msgstr "Zoonkが代わりに読みました。地域と仕事の内容を選んでください。"
 
 #. On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.
 #: src/components/pages/required-page.tsx
@@ -8308,7 +8308,7 @@ msgstr "<em>あの瞬間に</em>戻ってやり直す。"
 #: src/components/practice-ideas.tsx
 msgctxt "nOWCiB"
 msgid "At the end you see the moment that turned the call. Then the phone rings again, right there."
-msgstr ""
+msgstr "最後に、通話の流れが変わった瞬間がわかります。すると、もう一度電話が鳴り、その場面からやり直せます。"
 
 #. On the page about practice calls: a company writes who calls and what a good answer is. <em> marks the part on its own line.
 #: src/components/practice-ideas.tsx
@@ -8320,7 +8320,7 @@ msgstr "お客さまも、<em>答え方も、自社流に。</em>"
 #: src/components/practice-ideas.tsx
 msgctxt "_LjBa0"
 msgid "Say who’s calling and what they want. We write the rest, and you can change every word."
-msgstr ""
+msgstr "誰が何を求めて電話してくるのかを伝えるだけ。残りはZoonkが作成し、一言一句まで変更できます。"
 
 #. On the page about practice calls: a person practices a real conversation they have to have soon. <em> marks the part on its own line.
 #: src/components/practice-ideas.tsx
@@ -8349,89 +8349,89 @@ msgstr "1人がお客さま役になり、そのお客さまの秘密を受け�
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.B8zq2J"
 msgid "I have a patient in a minute."
-msgstr ""
+msgstr "もうすぐ次の患者さんが来るんです。"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.QMH7kB"
 msgid "Grace, who doesn’t know you"
-msgstr ""
+msgstr "グレースさん、初めて話す相手"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.yuniKO"
 msgid "Hi. You wanted to talk?"
-msgstr ""
+msgstr "お疲れさまです。お話があるとのことでしたが？"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.mnpk3b"
 msgid "Lina, on your team"
-msgstr ""
+msgstr "リナさん、チームのメンバー"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.avzZxQ"
 msgid "Did you get to look at what I asked?"
-msgstr ""
+msgstr "お願いしていた件、見ていただけましたか？"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.bOstAl"
 msgid "Omar, who wants a raise"
-msgstr ""
+msgstr "オマールさん、昇給を希望"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.9cZ7i7"
 msgid "I bought it 45 days ago. I want my money back."
-msgstr ""
+msgstr "45日前に買ったんですが、返金してください。"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.srOApl"
 msgid "Tom, a customer"
-msgstr ""
+msgstr "トムさん、お客さま"
 
 #: src/components/practice-people.tsx
 #: src/components/scene/torn-sofa.ts
 msgctxt "practicePeople.0klz-0"
 msgid "Your driver just left me a sofa with a ripped corner."
-msgstr ""
+msgstr "さっき配達の人が置いていったソファ、角が破れてるんですけど。"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.gGhExK"
 msgid "Diane, a customer"
-msgstr ""
+msgstr "ダイアンさん、お客さま"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.gNPo9M"
 msgid "I just need the address on that order."
-msgstr ""
+msgstr "その注文の住所を教えてもらうだけでいいんです。"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.Lv6vOG"
 msgid "Jo, or is it?"
-msgstr ""
+msgstr "ジョーさん、のはず？"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.5_hGD_"
 msgid "Can I tell you something, just between us?"
-msgstr ""
+msgstr "ここだけの話なんですが、聞いてもらえますか？"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.XS7_1V"
 msgid "Nora, on your team"
-msgstr ""
+msgstr "ノラさん、チームのメンバー"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.WtIha0"
 msgid "Twenty percent off, or I go with the other shop."
-msgstr ""
+msgstr "20%引きにしてもらえないなら、ほかの店にします。"
 
 #: src/components/practice-people.tsx
 msgctxt "practicePeople.pZrsVY"
 msgid "Helen, a buyer"
-msgstr ""
+msgstr "ヘレンさん、仕入れ担当"
 
 #. Over eight invented people, each with the first thing they say. A press answers one of them. <em> marks the part on its own line.
 #: src/components/practice-people.tsx
 msgctxt "Oab1IA"
 msgid "Pick one. <em>Answer right here.</em>"
-msgstr ""
+msgstr "1人選んで、<em>ここで答えてみよう。</em>"
 
 #. A field under a practice a colleague showed: what the reader says back about the line they picked.
 #: src/components/practice/answer-shown.tsx
@@ -11300,121 +11300,121 @@ msgstr "リーダー最初の1か月"
 #: src/components/scene/course-scenes.tsx
 msgctxt "rloNQO"
 msgid "My first song"
-msgstr ""
+msgstr "はじめての1曲"
 
 #. In a practice call, what somebody in a shop answers an AI customer whose sofa arrived torn.
 #: src/components/scene/home-scenes.tsx
 msgctxt "deXVHx"
 msgid "I can bring you another one on Friday, for free."
-msgstr ""
+msgstr "金曜日に新しいものを無料でお届けします。"
 
 #. In a practice call, what an AI customer says once her problem is solved: another sofa comes on Friday.
 #: src/components/scene/home-scenes.tsx
 msgctxt "-J87Z4"
 msgid "Friday works. Thank you."
-msgstr ""
+msgstr "金曜日で大丈夫です。ありがとうございます。"
 
 #. The first thing a new person does at a made-up company.
 #: src/components/scene/home-scenes.tsx
 msgctxt "Vk68Cc"
 msgid "Get your keys"
-msgstr ""
+msgstr "鍵を受け取る"
 
 #. A course for a new person in a made-up company's support team.
 #: src/components/scene/home-scenes.tsx
 msgctxt "JHSjdn"
 msgid "How we answer customers"
-msgstr ""
+msgstr "お客さまへの応対のしかた"
 
 #. A practice call for a new person at a made-up company.
 #: src/components/scene/home-scenes.tsx
 msgctxt "mM6kQ9"
 msgid "Your first practice call"
-msgstr ""
+msgstr "はじめての会話練習"
 
 #. Somebody a new person meets in their first month at a made-up company. Leo leads the team.
 #: src/components/scene/home-scenes.tsx
 msgctxt "bZkjxK"
 msgid "Talk with Leo"
-msgstr ""
+msgstr "レオさんと話す"
 
 #. Over a wrong answer in a picture: nobody at her company sees it.
 #: src/components/scene/home-scenes.tsx
 msgctxt "whwype"
 msgid "Only Nina sees this"
-msgstr ""
+msgstr "ニナさんにだけ表示されます"
 
 #. A wrong answer somebody gave in a course on refunds, in a picture.
 #: src/components/scene/home-scenes.tsx
 msgctxt "GFAzdr"
 msgid "After 30 days, we always say no."
-msgstr ""
+msgstr "30日を過ぎたら、必ずお断りします。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/scene/lesson-scene.tsx
 msgctxt "YzjVhT"
 msgid "A lesson on averages: a drawing somebody moves, and what it shows."
-msgstr ""
+msgstr "平均についてのレッスン：手で動かせる図と、そこからわかること。"
 
 #. What somebody types to the AI their company already uses, such as Claude.
 #: src/components/scene/own-ai-scenes.tsx
 msgctxt "GqccTp"
 msgid "Our return policy changed. Make a course for Support, by Friday."
-msgstr ""
+msgstr "返品ポリシーが変わりました。金曜日までにサポートチーム向けのコースを作ってください。"
 
 #. In a practice call, the last thing an AI customer says before she hangs up: nobody solved her problem.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "qlCJEh"
 msgid "Forget it. I’ll buy it somewhere else."
-msgstr ""
+msgstr "もういいです。ほかのお店で買います。"
 
 #. In a practice call, what an AI customer says when somebody asks the right question: she needs her sofa by Saturday.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "1ggxeC"
 msgid "I need it by Saturday. It’s my mother’s birthday."
-msgstr ""
+msgstr "土曜日までに必要なんです。母の誕生日なので。"
 
 #. What an invented driver says first in a practice a company wrote: she parked where its truck has to come in.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "NN0Eyz"
 msgid "I’ll only be five minutes. What’s the problem?"
-msgstr ""
+msgstr "ほんの5分で戻りますから。何か問題でもありますか？"
 
 #. Over what an invented person hides in a practice call, which whoever practices has to find out.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "dUnqLY"
 msgid "What she doesn’t say"
-msgstr ""
+msgstr "口に出さない事情"
 
 #. What an invented driver hides in a practice call, which whoever practices has to find out.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "sQ7zyq"
 msgid "Her daughter hurt her foot, next door."
-msgstr ""
+msgstr "すぐ隣で、娘が足をけがした。"
 
 #. On a card in a picture: the day somebody asks for a raise, which they practice first.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "mjMv0C"
 msgid "Tomorrow: ask for a raise"
-msgstr ""
+msgstr "明日：昇給をお願いする"
 
 #. What an invented boss says when somebody practices asking for a raise.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "PTNDec"
 msgid "So, why now?"
-msgstr ""
+msgstr "それで、どうして今なんですか？"
 
 #. What somebody answers a colleague who plays a customer whose sofa arrived torn.
 #: src/components/scene/practice-scenes.tsx
 msgctxt "aGYWhp"
 msgid "Oh no. When do you need it?"
-msgstr ""
+msgstr "それは大変でしたね。いつまでに必要ですか？"
 
 #. A made-up company's course in a picture: what a shop does when somebody wants their money back later than it promises.
 #: src/components/scene/use-refunds-title.ts
 msgctxt "6Q6C-Z"
 msgid "Refunds after 30 days"
-msgstr ""
+msgstr "30日を過ぎた返金"
 
 #. Setting: words a company's courses avoid.
 #: src/components/settings/company-settings.tsx
