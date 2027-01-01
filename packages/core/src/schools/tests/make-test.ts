@@ -335,6 +335,7 @@ export async function readTestBank({
     data: await readQuestionBank({
       about: { classSubjectId: test.classSubjectId },
       age,
+      ask: askSchoolNow,
       asked,
       examBlueprintId: exam?.examBlueprintId,
       most,

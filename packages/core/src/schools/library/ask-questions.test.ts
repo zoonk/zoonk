@@ -9,7 +9,7 @@ import { makeHeardLesson } from "../_test-utils/heard-item";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { endPlan } from "../_test-utils/plan-end";
 import { ready } from "../_test-utils/test-school";
-import { changeSchool } from "../access/run-school-capability";
+import { askSchool, changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
 import { takeContentWork } from "../content/take-content-work";
 import { beginWriting } from "../content/writing-run";
@@ -61,7 +61,13 @@ describe("questions on a press", () => {
     changeSchool(askQuestions, { about: { schoolId: at.schoolId }, age, ids: [id] });
 
   const stateOf = async (at: School, { age = ELEVEN, id = skillId } = {}) => {
-    const making = await getQuestionsMaking({ about: { schoolId: at.schoolId }, age, id });
+    const making = await getQuestionsMaking({
+      about: { schoolId: at.schoolId },
+      age,
+      ask: askSchool,
+      id,
+    });
+
     return making?.state;
   };
 

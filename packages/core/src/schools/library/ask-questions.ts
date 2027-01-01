@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { countTestQuestions } from "../../library/items/practice-bank";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { askSchool } from "../access/run-school-capability";
+import { type askSchool } from "../access/run-school-capability";
 import { type SchoolTarget } from "../access/targets";
 import { readContentState } from "../content/content-state";
 import { waitsForPlan } from "../content/get-item-wait";
@@ -212,17 +212,19 @@ const NOT_HERE: QuestionsWriting = { mayAsk: false, states: {} };
 export async function getQuestionsMaking({
   about,
   age,
+  ask,
   id,
 }: {
   about: AskedFor | null;
   age: number | null;
+  ask: typeof askSchool;
   id: string | null;
 }): Promise<QuestionsMaking | null> {
   if (!about || age === null || !id) {
     return null;
   }
 
-  const { mayAsk, states } = await getQuestionsWriting({ about, age, ids: [id] });
+  const { mayAsk, states } = await getQuestionsWriting({ about, age, ask, ids: [id] });
   const state = states[id];
   return state ? { about, age, id, mayAsk, state } : null;
 }
@@ -240,10 +242,13 @@ async function isLessonStopped({ itemId, language }: AskedQuestions): Promise<bo
 export async function getQuestionsWriting({
   about,
   age,
+  ask,
   ids,
 }: {
   about: AskedFor;
   age: number | null;
+  /** `askSchool` for a page, which keeps it, or `askSchoolNow` for an action, which has nowhere to. */
+  ask: typeof askSchool;
   ids: readonly string[];
 }): Promise<QuestionsWriting> {
   const stage = age === null ? undefined : pickStage(age);
@@ -253,7 +258,7 @@ export async function getQuestionsWriting({
   }
 
   const shown = [...new Set(ids)].slice(0, MOST_ASKED);
-  const answer = await askSchool(seeAskedQuestions, { about, age, ids: shown });
+  const answer = await ask(seeAskedQuestions, { about, age, ids: shown });
 
   if (answer.status !== "ready") {
     return NOT_HERE;

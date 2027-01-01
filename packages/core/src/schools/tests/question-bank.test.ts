@@ -1,7 +1,8 @@
 import { tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
-import { beforeEach, describe, expect, it } from "vitest";
+import { cacheTag } from "next/cache";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { toMathTeacher } from "../_test-utils/math-teacher";
 import { signInToSchool } from "../_test-utils/sign-in";
@@ -122,5 +123,24 @@ describe("the question bank", () => {
         status: "notFound",
       });
     });
+  });
+
+  it("is read again by an action, which has nowhere to keep a page's read", async () => {
+    await signInToSchool(teacher);
+
+    // Next.js refuses a tag outside a cached read, and only a page's read has a school's.
+    vi.mocked(cacheTag).mockImplementation((...tags) => {
+      if (tags.some((tag) => tag.includes(school.schoolId))) {
+        throw new Error("`cacheTag()` can only be called inside a `use cache` function.");
+      }
+    });
+
+    try {
+      await expect(
+        readItemQuestions({ age: 11, askedFor: null, itemId, schoolId: school.schoolId }),
+      ).resolves.toMatchObject({ data: { questions: [{}, {}, {}] }, status: "ready" });
+    } finally {
+      vi.mocked(cacheTag).mockReset();
+    }
   });
 });

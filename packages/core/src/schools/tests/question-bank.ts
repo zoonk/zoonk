@@ -41,6 +41,7 @@ export type QuestionBank = {
 export async function readQuestionBank({
   about = null,
   age,
+  ask,
   asked = [],
   examBlueprintId = null,
   most = QUESTIONS_AT_ONCE,
@@ -53,6 +54,8 @@ export async function readQuestionBank({
   about?: AskedFor | null;
   /** The youngest who'd be asked. Null for nobody in particular. */
   age: number | null;
+  /** `askSchool` for a page, or `askSchoolNow` for an action. */
+  ask: typeof askSchool;
   /** What the class was asked before, which goes last. */
   asked?: readonly string[];
   examBlueprintId?: string | null;
@@ -68,7 +71,7 @@ export async function readQuestionBank({
 
   const [names, making, candidates] = await Promise.all([
     getSkillNameRows(toIdKey(skillIds)),
-    getQuestionsMaking({ about, age, id: skillId ?? topicId }),
+    getQuestionsMaking({ about, age, ask, id: skillId ?? topicId }),
     age === null || skillId === null
       ? []
       : listCandidates({ age, examBlueprintId, skillIds: [skillId] }),
@@ -184,6 +187,7 @@ export async function getItemQuestions({
   const bank = await readQuestionBank({
     about: forClass ? { classSubjectId: forClass } : { schoolId },
     age: askable.age,
+    ask: askSchool,
     asked: given?.askedItemIds,
     skillIds: askable.skillIds,
     topicId: itemId,
@@ -226,7 +230,7 @@ export async function readItemQuestions({
   schoolId: string;
   skillId?: string;
 }): Promise<SchoolAnswer<QuestionBank>> {
-  const item = await readLibraryItem({ itemId, schoolId });
+  const item = await readLibraryItem({ ask: askSchoolNow, itemId, schoolId });
 
   if (item.status !== "ready") {
     return item;
@@ -238,6 +242,7 @@ export async function readItemQuestions({
     data: await readQuestionBank({
       about: askedFor ? { classSubjectId: askedFor } : { schoolId },
       age: youngest,
+      ask: askSchoolNow,
       most,
       skillId,
       skillIds,

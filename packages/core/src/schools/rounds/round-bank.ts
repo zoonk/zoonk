@@ -55,6 +55,7 @@ export async function readRoundBank({
       ...asked,
       about: { schoolId },
       age,
+      ask: askSchoolNow,
       skillIds,
       topicId: itemId,
       used: questions.flatMap((question) => question.itemId ?? []),
