@@ -1,4 +1,4 @@
-import { TryAgain } from "@/components/courses/try-again";
+import { TryAgainBeside } from "@/components/courses/try-again";
 import { writeAgainAction } from "@/lib/actions/training-actions";
 import { type OurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -40,7 +40,7 @@ export function LawCourse({
           {t({ description: "Title of a page with the lessons of a course.", message: "Lessons" })}
         </PageSectionTitle>
         {hasFailed && mayTryAgain && (
-          <TryAgain ask={writeAgainAction.bind(null, company, { trainingId })} />
+          <TryAgainBeside ask={writeAgainAction.bind(null, company, { trainingId })} />
         )}
       </PageSectionHeader>
       <PictureCards>
