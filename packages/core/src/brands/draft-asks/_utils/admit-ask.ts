@@ -22,12 +22,23 @@ export type Admission =
  */
 export async function admitAsk(
   tx: TransactionClient,
-  { askId, kind, organizationId }: { askId: string; kind: DraftAskKind; organizationId: string },
+  {
+    askId,
+    kind,
+    needsPlan,
+    organizationId,
+  }: {
+    askId: string;
+    kind: DraftAskKind;
+    /** All of a course is, and the one draft without a plan is a lesson. */
+    needsPlan: boolean;
+    organizationId: string;
+  },
 ): Promise<Admission> {
   const now = new Date();
   const hasPlan = (await findBrandSubscription({ db: tx, now, organizationId })) !== null;
 
-  if (!hasPlan && (kind === "course" || kind === "lesson")) {
+  if (!hasPlan && needsPlan) {
     return { status: "subscriptionNeeded" };
   }
 

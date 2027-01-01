@@ -127,7 +127,7 @@ export async function draftAskedLanguage({
   const [{ company }, productWords, words] = await Promise.all([
     readNames({ organizationId, productId: draft.productId }),
     findProductWords({ language, organizationId }),
-    findCourseWords(input.courseId),
+    findCourseWords({ courseId: input.courseId, language, organizationId }),
   ]);
 
   const lines = listLines(draft);
@@ -158,7 +158,8 @@ export async function saveDraftedLanguage({
   askId: string;
   drafted: InLanguage;
 }): Promise<void> {
-  await saveCourseWords({ said, words });
+  const { ask } = await getAsk(askId, "language");
+  await saveCourseWords({ organizationId: ask.organizationId, said, words });
   await saveAskedDraft({ askId, draft });
 }
 

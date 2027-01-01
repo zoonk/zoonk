@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, foundRow, inArray, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, inArray, matching, tables } from "@zoonk/db";
 import { type BrandDocumentAudience } from "@zoonk/db/enums";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
@@ -8,9 +8,13 @@ import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
 import { readLessonStates } from "../courses/_utils/read-lesson-states";
+import { getBrandCourse } from "../courses/get-brand-course";
+import { translateCourse } from "../courses/translate-course";
+import { getLessonDraft } from "../lesson-drafts/get-lesson-draft";
+import { findCourseWords } from "./_utils/course-words";
 import { askForDraft } from "./ask-for-draft";
 import { askForLessons } from "./ask-for-lessons";
-import { failDraftAsk } from "./draft-work";
+import { failDraftAsk, saveDraftedLanguage } from "./draft-work";
 
 vi.mock("../../follow-ups/follow-up-starter", { spy: true });
 
@@ -115,6 +119,159 @@ describe(askForLessons, () => {
         organizationId: organization.id,
       }),
     ).resolves.toMatchObject({ asked: 0, stopped: "subscriptionNeeded" });
+  });
+});
+
+/** A course of four lessons in two chapters, started in Portuguese and not translated yet. */
+async function courseInPortuguese() {
+  const { organizationId, owner, product } = await payingCompany();
+
+  await db
+    .update(tables.brandSites)
+    .set({ languages: ["en", "pt"] })
+    .where(eq(tables.brandSites.organizationId, organizationId));
+
+  await signInAs(owner);
+
+  const original = await pageCourseFixture({
+    chapters: 2,
+    lessons: 2,
+    organizationId,
+    productId: product.id,
+    title: "Get paid on time",
+  });
+
+  const started = await translateCourse({
+    input: { courseId: original.course.id, language: "pt", requestKey: randomUUID() },
+    organizationId,
+  });
+
+  const { courseId = "" } = "courseId" in started ? started : {};
+
+  const read = async () => {
+    const answer = await getBrandCourse({ courseId, organizationId });
+    return answer.status === "ready" ? answer.course : null;
+  };
+
+  const lessons = (await read())?.chapters.flatMap((chapter) => chapter.lessons) ?? [];
+  return { courseId, lessonIds: lessons.map(({ id }) => id), organizationId, original, read };
+}
+
+describe("a course in another language", () => {
+  it("is translated by one press, its own words beside its first lesson", async () => {
+    const { courseId, lessonIds, organizationId, original, read } = await courseInPortuguese();
+    const press = () => askForLessons({ input: { courseId, lessonIds }, organizationId });
+
+    await expect(press()).resolves.toStrictEqual({ asked: 4, status: "asked", stopped: null });
+
+    const asks = await openAsks(lessonIds);
+    const inputs = asks.map(({ input }) => input);
+
+    expect(inputs).toHaveLength(4);
+
+    expect(inputs).toStrictEqual(
+      expect.arrayContaining(
+        original.lessons.map(({ id: lessonId }, index) => ({
+          ...(index === 0 && { courseId }),
+          kind: "language",
+          language: "pt",
+          lessonId,
+        })),
+      ),
+    );
+
+    const readWords = () => findCourseWords({ courseId, language: "pt", organizationId });
+    const words = await readWords();
+    const [, late] = (await read())?.chapters ?? [];
+
+    // Its team names one chapter while the lesson is still being written.
+    await db
+      .update(tables.chapters)
+      .set({ title: "Quem atrasa" })
+      .where(eq(tables.chapters.id, late?.id ?? ""));
+
+    const first = asks.find(({ lessonId }) => lessonId === lessonIds[0]);
+    const written = await getLessonDraft({ id: original.lessons[0]?.id ?? "", organizationId });
+    const draft = written.status === "ready" ? written.lesson.draft : null;
+
+    if (!draft) {
+      throw new Error("Expected the lesson in English");
+    }
+
+    await saveDraftedLanguage({
+      askId: first?.id ?? "",
+      drafted: {
+        draft: { ...draft, language: "pt", title: "Envie a fatura" },
+        said: words.map(({ text }) => `${text}, em português`),
+        words,
+      },
+    });
+
+    await expect(read()).resolves.toMatchObject({
+      chapters: [
+        {
+          lessons: [{ state: { status: "draft", title: "Envie a fatura" } }, {}],
+          title: `${words.at(-2)?.text}, em português`,
+        },
+        { title: "Quem atrasa" },
+      ],
+      title: "Get paid on time, em português",
+    });
+
+    // Said once, they don't go along with the lessons asked for later.
+    await expect(readWords()).resolves.toStrictEqual([]);
+  });
+});
+
+describe("a lesson asked for in another language", () => {
+  it("never takes another company's course along", async () => {
+    const theirs = await courseInPortuguese();
+    const { organizationId, owner, product } = await payingCompany();
+
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["en", "pt"] })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
+    await signInAs(owner);
+    const alone = await pageCourseFixture({ organizationId, productId: product.id });
+    const id = randomUUID();
+
+    await expect(
+      askForDraft({
+        input: {
+          id,
+          input: {
+            courseId: theirs.courseId,
+            kind: "language",
+            language: "pt",
+            lessonId: alone.lessons[0]?.id,
+          },
+        },
+        organizationId,
+      }),
+    ).resolves.toStrictEqual({ status: "asked" });
+
+    const ask = await db.query.brandDraftAsks.findFirst({ where: { id } });
+
+    expect(ask?.input).not.toHaveProperty("courseId");
+
+    await expect(
+      findCourseWords({ courseId: theirs.courseId, language: "pt", organizationId }),
+    ).resolves.toStrictEqual([]);
+  });
+
+  it("needs a plan when it's a course's, whatever free draft is left", async () => {
+    const { courseId, lessonIds, organizationId } = await courseInPortuguese();
+
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: new Date(), status: "canceled" })
+      .where(eq(tables.subscriptions.referenceId, organizationId));
+
+    await expect(
+      askForLessons({ input: { courseId, lessonIds }, organizationId }),
+    ).resolves.toStrictEqual({ asked: 0, status: "asked", stopped: "subscriptionNeeded" });
   });
 });
 

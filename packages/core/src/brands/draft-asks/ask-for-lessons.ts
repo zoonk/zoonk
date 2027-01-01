@@ -117,7 +117,12 @@ function askForLesson({
 
     const id = crypto.randomUUID();
     const input = toInput(lesson, isFirst ? courseId : undefined);
-    const admission = await admitAsk(tx, { askId: id, kind: input.kind, organizationId });
+    const admission = await admitAsk(tx, {
+      askId: id,
+      kind: input.kind,
+      needsPlan: true,
+      organizationId,
+    });
 
     if (admission.status !== "admitted") {
       return admission;

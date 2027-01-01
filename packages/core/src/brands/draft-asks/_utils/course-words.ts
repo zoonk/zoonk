@@ -1,19 +1,37 @@
 import "server-only";
 import { type LessonLine } from "@zoonk/ai/tasks/brands/translate-company-lesson";
-import { db, matching, tables } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { toCourseLine } from "../../lessons/_utils/course-line";
 
 export type CourseWord = LessonLine & { id: string; of: "chapter" | "course" };
 
+/** What people already read changes only as its team approves it. */
+const WAITING = {
+  academyCourse: { position: { isNull: true } },
+  archivedAt: { isNull: true },
+} satisfies Filter<"courses">;
+
 /**
  * What a course in another language still says in its original's words: its title, its line and its
  * chapters' names. They're written beside a lesson's own lines, in one call.
  */
-export async function findCourseWords(courseId: string | undefined): Promise<CourseWord[]> {
+export async function findCourseWords({
+  courseId,
+  language,
+  organizationId,
+}: {
+  courseId: string | undefined;
+  language: string;
+  organizationId: string;
+}): Promise<CourseWord[]> {
   const place = courseId
     ? await db.query.academyCourses.findFirst({
-        where: { courseId, originalId: { isNotNull: true } },
+        where: {
+          course: { ...WAITING, language, organizationId },
+          courseId,
+          originalId: { isNotNull: true },
+        },
         with: {
           course: { with: { courseChapters: { with: { chapter: true } } } },
           original: { with: { course: { with: { courseChapters: { with: { chapter: true } } } } } },
@@ -50,9 +68,11 @@ export async function findCourseWords(courseId: string | undefined): Promise<Cou
 
 /** Puts each where it goes, in the order they were listed. One its team changed meanwhile stays. */
 export async function saveCourseWords({
+  organizationId,
   said,
   words,
 }: {
+  organizationId: string;
   said: readonly string[];
   words: readonly CourseWord[];
 }): Promise<void> {
@@ -65,18 +85,18 @@ export async function saveCourseWords({
         return db
           .update(tables.chapters)
           .set(title)
-          .where(matching.chapters({ id, title: text }));
+          .where(matching.chapters({ homeCourse: WAITING, id, organizationId, title: text }));
       }
 
       return kind === "title"
         ? db
             .update(tables.courses)
             .set(title)
-            .where(matching.courses({ id, title: text }))
+            .where(matching.courses({ ...WAITING, id, organizationId, title: text }))
         : db
             .update(tables.courses)
             .set({ description: written })
-            .where(matching.courses({ description: text, id }));
+            .where(matching.courses({ ...WAITING, description: text, id, organizationId }));
     }),
   );
 }

@@ -99,7 +99,8 @@ async function readInput(
   if (input.kind === "language") {
     const { language, lessonId } = input;
     const open = await findOpenLanguages({ lessonId, organizationId });
-    return open.includes(language) ? input : null;
+    // Only a course's own press says whose words go along, so one that was sent is dropped.
+    return open.includes(language) ? { kind: "language", language, lessonId } : null;
   }
 
   const site = await db.query.brandSites.findFirst({
@@ -181,7 +182,12 @@ export async function askForDraft({
       return { status: "invalid" } as const;
     }
 
-    const admission = await admitAsk(tx, { askId: id, kind: input.kind, organizationId });
+    const admission = await admitAsk(tx, {
+      askId: id,
+      kind: input.kind,
+      needsPlan: input.kind === "course",
+      organizationId,
+    });
 
     if (admission.status !== "admitted") {
       return admission;
