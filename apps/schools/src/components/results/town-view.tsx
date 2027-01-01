@@ -9,9 +9,9 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { PickSelect } from "../look/pick-select";
 import { NoResults } from "./no-results";
+import { ResultsBar } from "./results-bar";
 import { ResultsGrid } from "./results-grid";
 import { getTownPath, getTownSquarePath, getUsePath } from "./results-path";
-import { ResultsTabs } from "./results-tabs";
 import { useResultText, useShareWords } from "./use-change-text";
 
 /** All of a town's schools in one picture, or one of them by itself, by each test it gave or by every day. */
@@ -39,14 +39,13 @@ export function TownView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <ResultsTabs
-          isUse={false}
-          paths={{
-            learning: getPath(source),
-            use: insideId ? getTownSchoolUsePath(insideId) : getUsePath(),
-          }}
-        />
+      <ResultsBar
+        isUse={false}
+        paths={{
+          learning: getPath(source),
+          use: insideId ? getTownSchoolUsePath(insideId) : getUsePath(),
+        }}
+      >
         {rounds.length > 0 && (
           <PickSelect
             isOpening={isOpening}
@@ -66,7 +65,7 @@ export function TownView({
             value={picked.source}
           />
         )}
-      </div>
+      </ResultsBar>
       {students !== null && (
         <h2 className="text-base font-semibold">
           {insideId

@@ -154,10 +154,10 @@ const MARKS = `
 
 /** 30 pieces of work a subject in the first school, and 5 in the others. */
 const WORK = `
-  INSERT INTO assignments (id, school_id, class_id, class_subject_id, kind, title, lesson_id, lesson_version, content, given_by_id, enrollment_ids, due_at)
+  INSERT INTO assignments (id, school_id, class_id, class_subject_id, kind, title, lesson_id, lesson_version, content, given_by_id, enrollment_ids, due_at, created_at)
     SELECT pg_temp.id(14, k * 30 + a), pg_temp.id(1, k / 80 + 1), pg_temp.id(3, k / 5), pg_temp.id(4, k), 'lesson', 'Lesson ' || a, pg_temp.id(20, a), 1,
       jsonb_build_object('questions', (SELECT jsonb_agg(jsonb_build_object('id', q, 'text', repeat('What is shown here? ', 40))) FROM generate_series(1, 16) q)),
-      pg_temp.id(7, (k / 80) * 21 + 1), '{}', '2026-02-02'::timestamp + a * interval '9 days'
+      pg_temp.id(7, (k / 80) * 21 + 1), '{}', '2026-02-02'::timestamp + a * interval '9 days', '2026-02-02'::timestamp + a * interval '9 days'
     FROM generate_series(0, 3999) k, generate_series(0, 29) a WHERE k < 80 OR a < 5;
   INSERT INTO works (id, school_id, class_id, assignment_id, enrollment_id, person_id, state, seconds, file_urls, finished_at)
     SELECT pg_temp.id(15, n * 150 + k * 30 + a), pg_temp.id(1, s), pg_temp.id(3, c), pg_temp.id(14, (c * 5 + k) * 30 + a), pg_temp.id(8, n), pg_temp.id(5, n),

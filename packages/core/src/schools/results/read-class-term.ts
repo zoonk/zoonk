@@ -7,7 +7,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { inClassNow, inClassOn, listClassmates } from "../attendance/expected-students";
 import { findFollowed } from "../classes/find-followed";
 import { type Followed, toFollowed } from "../library/skill-codes";
-import { getTermSpan } from "../marks/term-days";
+import { findCurrentTerm, getTermSpan } from "../marks/term-days";
 import { type Localized } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
@@ -34,8 +34,6 @@ export type ClassTerm = {
   terms: Term[];
 };
 
-const isIn = (day: string, { ends, starts }: Term) => starts <= day && day <= ends;
-
 /** The term somebody asked for, or the last one the class was given anything in, which a new term isn't yet. */
 function pickTerm({
   asked,
@@ -48,7 +46,9 @@ function pickTerm({
 }): Term | undefined {
   return (
     terms.find(({ key }) => key === asked) ??
-    terms.findLast((term) => days.some((day) => isIn(day, term))) ??
+    terms.findLast(({ key }) =>
+      days.some((day) => findCurrentTerm({ terms, today: day })?.key === key),
+    ) ??
     terms.at(-1)
   );
 }
@@ -61,7 +61,8 @@ async function listAskedSkills({
   from,
   personIds,
 }: {
-  after: Date;
+  /** Null while nothing came after it. */
+  after: Date | null;
   classSubjectIds: string[];
   db: SchoolsDb;
   from: Date;
@@ -73,7 +74,8 @@ async function listAskedSkills({
       SELECT DISTINCT answer.skill_id FROM work_answers answer
       WHERE answer.assignment_id = given.id AND answer.skill_id IS NOT NULL
         AND answer.round = 1 AND answer.verdict IN ('right', 'wrong')
-        AND answer.answered_at >= ${from}::timestamp AND answer.answered_at < ${after}::timestamp
+        AND answer.answered_at >= ${from}::timestamp
+        AND (${after}::timestamp IS NULL OR answer.answered_at < ${after}::timestamp)
         AND answer.person_id = ANY (${sql.param(personIds)}::uuid[])
     ) own
     WHERE given.class_subject_id = ANY (${sql.param(classSubjectIds)}::uuid[])`);
@@ -166,18 +168,22 @@ export async function readClassTerm({
     return null;
   }
 
+  // The days between two terms are of the one that just ended, as its marks are, and so is what comes after the last.
+  const next = terms[terms.indexOf(term) + 1];
+  const termOf = (day: string) => findCurrentTerm({ terms: rules.terms, today: day });
+
   const students = await listClassmates({
     db,
     school,
     where:
-      term.ends < today && year.state !== "closed"
+      next && year.state !== "closed"
         ? inClassOn({ classId, day: parseIsoDay(term.ends) })
         : inClassNow({ classId, now, timeZone, year }),
   });
 
   const pieces = await readPieces({
     db,
-    given: given.filter((one) => isIn(dayOf(one, timeZone), term)),
+    given: given.filter((one) => termOf(dayOf(one, timeZone))?.key === term.key),
     now,
     school,
     students,
@@ -185,7 +191,8 @@ export async function readClassTerm({
     withScores,
   });
 
-  const { after, from } = getTermSpan({ term, timeZone });
+  const { from } = getTermSpan({ term, timeZone });
+  const after = next ? getTermSpan({ term: next, timeZone }).from : null;
   const personIds = students.map(({ personId }) => personId);
 
   const skills = await listAskedSkills({

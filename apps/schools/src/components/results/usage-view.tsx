@@ -9,9 +9,9 @@ import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { useExtracted } from "next-intl";
 import { PickSelect } from "../look/pick-select";
 import { NoResults } from "./no-results";
+import { ResultsBar } from "./results-bar";
 import { ResultsGrid } from "./results-grid";
 import { getUsePath, getUseSquarePath } from "./results-path";
-import { ResultsTabs } from "./results-tabs";
 import { useShareWords } from "./use-change-text";
 import { useUsageWords } from "./use-usage-words";
 
@@ -45,10 +45,7 @@ export function UsageView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex min-w-0 items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <ResultsTabs isUse paths={{ learning: learningPath, use: getPath() }} />
-        </div>
+      <ResultsBar isUse paths={{ learning: learningPath, use: getPath() }}>
         {months.length > 1 && (
           <PickSelect
             isOpening={isOpening}
@@ -58,7 +55,7 @@ export function UsageView({
             value={picked.month}
           />
         )}
-      </div>
+      </ResultsBar>
       {month && cells.length > 0 ? (
         <>
           <h2 className="text-base font-semibold">
@@ -72,14 +69,17 @@ export function UsageView({
           <ResultsGrid
             cells={cells.map(({ each, gradeKey, share, subjectKey }) => {
               const value = share === null ? "" : toShare(share);
-              const under = sayEach(each);
+              // Nobody did any, which the ring says.
+              const under = share ? sayEach(each) : "";
 
               return {
                 gradeKey,
                 href: insideId
                   ? null
                   : getUseSquarePath({ gradeKey, isTown, month, schoolId, subjectKey }),
-                label: value ? [value, under].join(", ") : toWords({ now: "", was: "" }),
+                label: value
+                  ? [value, under].filter(Boolean).join(", ")
+                  : toWords({ now: "", was: "" }),
                 ring: under,
                 share,
                 subjectKey,

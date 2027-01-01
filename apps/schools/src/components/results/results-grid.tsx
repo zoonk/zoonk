@@ -31,7 +31,7 @@ const SQUARE_CLASS =
 const NONE = "–";
 
 const RING_CLASS =
-  "flex min-w-0 flex-col items-center gap-1 rounded-xl py-1 text-center outline-none";
+  "relative flex min-w-0 flex-col items-center gap-1 self-start rounded-xl py-1 text-center outline-none";
 
 /** How many of a grade did something. None of it is low: a class nobody gave anything isn't behind. */
 function RingSquare({
@@ -134,17 +134,18 @@ export function ResultsGrid({
   cells: readonly GridCell[];
   say: (name: Results["grades"][number]["name"]) => string;
 }) {
-  const isFew = grades.length <= FEW_GRADES;
   const byPlace = new Map(cells.map((cell) => [`${cell.gradeKey}:${cell.subjectKey}`, cell]));
 
   const hasRings = cells.some(({ ring }) => ring !== undefined);
+  // A ring's column has room for a whole name, however many there are.
+  const hasNames = hasRings || grades.length <= FEW_GRADES;
 
   const columns = {
     gridTemplateColumns: `minmax(4.5rem, 13rem) repeat(${grades.length}, minmax(${hasRings ? "4.75rem" : "3.25rem"}, 1fr))`,
   };
 
   return (
-    <div className="scroll-fade-x -mx-bleed px-bleed flex flex-col gap-1.5 overflow-x-auto pb-1 sm:gap-2">
+    <div className="scroll-fade-x -mx-bleed px-bleed relative flex flex-col gap-1.5 overflow-x-auto pb-1 sm:gap-2">
       <div
         aria-hidden="true"
         className="text-muted-foreground grid gap-1.5 text-center text-sm sm:gap-2"
@@ -153,7 +154,7 @@ export function ResultsGrid({
         <span />
         {grades.map(({ key, name, short }) => (
           <span className="truncate" key={key}>
-            {isFew ? (
+            {hasNames ? (
               say(name)
             ) : (
               <>

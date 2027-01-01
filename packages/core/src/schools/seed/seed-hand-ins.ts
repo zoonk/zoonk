@@ -12,7 +12,7 @@ import {
 } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
 
-/** What classes do on paper every week or so, by subject. */
+/** What classes do on paper a few times a month, by subject. */
 const TASKS: Partial<Record<string, readonly string[]>> = {
   math: [
     "O caminho da escola em metros",
@@ -49,8 +49,8 @@ const TASKS: Partial<Record<string, readonly string[]>> = {
 /** They write and read by themselves from here on. */
 const FIRST_GRADE = 4;
 
-const DAYS_BETWEEN = 9;
-const FIRST_DAYS_AGO = 5;
+const DAYS_BETWEEN = 5;
+const FIRST_DAYS_AGO = 2;
 
 const PERCENT = 100;
 const FEWEST = 62;

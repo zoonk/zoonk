@@ -110,6 +110,21 @@ describe("one term of a class", () => {
     ]);
   });
 
+  it("counts what's done after a term with it, until the next one begins", async () => {
+    // The fourth ends on December 17, and a class still has work the week after.
+    vi.setSystemTime(new Date("2026-12-21T15:00:00Z"));
+    await school.signIn();
+    await answer(BO, "RR", new Date("2026-12-20T15:00:00Z"));
+    const seen = await report();
+
+    expect(seen).toMatchObject({
+      pieces: [{ done: 1 }],
+      skills: [{ knows: 1, needsHand: 0 }],
+      termKey: seen?.terms.at(-1)?.key,
+      took: 1,
+    });
+  });
+
   it("has what's for the whole class, and the paths some are on as one line", async () => {
     await school.within(async (db) => {
       const { id: givenById } = foundRow(await db.query.schoolPeople.findFirst());

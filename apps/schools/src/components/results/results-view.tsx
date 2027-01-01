@@ -8,9 +8,9 @@ import { useExtracted } from "next-intl";
 import { PickSelect } from "../look/pick-select";
 import { TermSelect } from "../marks/term-select";
 import { NoResults } from "./no-results";
+import { ResultsBar } from "./results-bar";
 import { ResultsGrid } from "./results-grid";
 import { getResultsPath, getSquarePath, getUsePath } from "./results-path";
-import { ResultsTabs } from "./results-tabs";
 import { useComparedText, useShareWords } from "./use-change-text";
 
 /** What the numbers under it are, and what the gray ones beside them were. */
@@ -92,32 +92,29 @@ export function ResultsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <ResultsTabs
-          isUse={false}
-          paths={{ learning: getResultsPath({ measure, termKey }), use: getUsePath() }}
-        />
-        <div className="flex min-w-0 items-center gap-2">
-          {measures.length > 1 && (
-            <PickSelect
-              isOpening={isOpening}
-              label={t("Counted by")}
-              onPick={(next) => pick({ measure: next })}
-              options={measures.map((key) => ({ key, name: names[key] }))}
-              value={picked.measure}
-            />
-          )}
-          {terms.length > 1 && (
-            <TermSelect
-              isOpening={isOpening}
-              label={termLabel}
-              onPick={pick}
-              termKey={picked.termKey}
-              terms={terms.map(({ key, name }) => ({ key, name: say(name) }))}
-            />
-          )}
-        </div>
-      </div>
+      <ResultsBar
+        isUse={false}
+        paths={{ learning: getResultsPath({ measure, termKey }), use: getUsePath() }}
+      >
+        {measures.length > 1 && (
+          <PickSelect
+            isOpening={isOpening}
+            label={t("Counted by")}
+            onPick={(next) => pick({ measure: next })}
+            options={measures.map((key) => ({ key, name: names[key] }))}
+            value={picked.measure}
+          />
+        )}
+        {terms.length > 1 && (
+          <TermSelect
+            isOpening={isOpening}
+            label={termLabel}
+            onPick={pick}
+            termKey={picked.termKey}
+            terms={terms.map(({ key, name }) => ({ key, name: say(name) }))}
+          />
+        )}
+      </ResultsBar>
       {shown.some(({ said }) => said.now) && <ResultsKey before={before} measure={measure} />}
       {cells.length > 0 ? (
         <ResultsGrid
