@@ -29,9 +29,10 @@ import { spendOn } from "../_test-utils/spend-on";
 import { makeCourse } from "../_test-utils/teams-courses";
 import { type HeldLesson } from "../jobs";
 import { requestLanguageWriting, requestWriting } from "../writing/request-writing";
+import { USE_HOLDS } from "./_utils/teams-plan";
 import { holdForCompany } from "./hold-for-company";
 
-const LESSON = 800_000n;
+const LESSON = BigInt(USE_HOLDS.newLesson);
 const FREE_TRIES = 3;
 
 const atOne = () => new Date(toUTCMidnight(new Date()).getTime() + MS_PER_HOUR);
@@ -182,28 +183,28 @@ describe("a company pays for what it got, once", () => {
   it("no more than twice the price it was told, however many drafts a lesson took", async () => {
     const { organizationId } = await payingTeam();
     const [usual, long] = [await holdLesson(organizationId), await holdLesson(organizationId)];
-    await spendOn(usual, 1_190_000);
+    await spendOn(usual, 1_790_000);
     await spendOn(long, 1_000_000);
-    await spendOn(long, 840_000);
+    await spendOn(long, 940_000);
     await settleHold(usual, { isMade: true });
     await settleHold(long, { isMade: true });
 
     await expect(readLines(organizationId)).resolves.toStrictEqual([
-      ["newLesson", 1_190_000n],
-      ["newLesson", 1_200_000n],
+      ["newLesson", 1_790_000n],
+      ["newLesson", 1_800_000n],
     ]);
 
     await expect(readMoney(organizationId)).resolves.toStrictEqual({
       reservedMicros: 0n,
-      settledMicros: 2_390_000n,
+      settledMicros: 3_590_000n,
     });
   });
 
   it.each([
-    { currency: "eur", most: 1_090_909n, usdRate: "1.1" },
-    { currency: "eur", most: 1_200_000n, usdRate: "1" },
-    { currency: "brl", most: 1_138_461n, usdRate: "6.5" },
-    { currency: "brl", most: 1_480_000n, usdRate: "5" },
+    { currency: "eur", most: 1_636_363n, usdRate: "1.1" },
+    { currency: "eur", most: 1_800_000n, usdRate: "1" },
+    { currency: "brl", most: 1_692_307n, usdRate: "6.5" },
+    { currency: "brl", most: 2_200_000n, usdRate: "5" },
   ])(
     "no more than twice the price it reads in $currency, at $usdRate a dollar",
     async ({ currency, most, usdRate }) => {
@@ -220,7 +221,7 @@ describe("a company pays for what it got, once", () => {
         .where(eq(tables.brandPeriods.organizationId, organizationId));
 
       const lesson = await holdLesson(organizationId);
-      await spendOn(lesson, 1_840_000);
+      await spendOn(lesson, 2_300_000);
       await settleHold(lesson, { isMade: true });
 
       await expect(readLines(organizationId)).resolves.toStrictEqual([["newLesson", most]]);
@@ -273,12 +274,12 @@ describe("a company pays for what it got, once", () => {
     ]);
   });
 
-  // The most a lesson costs is €1.20, or a hair under in dollars, so nothing beside it may add a cent.
+  // The most a lesson costs is €1.80, or a hair under in dollars, so nothing beside it may add a cent.
   it.each([
-    { beside: 0, cents: 119 },
-    { beside: 9089, cents: 120 },
-    { beside: 9090, cents: 120 },
-    { beside: 9092, cents: 121 },
+    { beside: 0, cents: 179 },
+    { beside: 9089, cents: 180 },
+    { beside: 9090, cents: 180 },
+    { beside: 9092, cents: 181 },
   ])("a cent less rather than one more, with $beside beside it", async ({ beside, cents }) => {
     const { organizationId } = await payingTeam();
 
@@ -293,7 +294,7 @@ describe("a company pays for what it got, once", () => {
       .where(eq(tables.teamsCompanies.organizationId, organizationId));
 
     const lesson = await holdLesson(organizationId);
-    await spendOn(lesson, 1_260_000);
+    await spendOn(lesson, 1_900_000);
     await settleHold(lesson, { isMade: true });
 
     if (beside > 0) {
@@ -306,11 +307,11 @@ describe("a company pays for what it got, once", () => {
   });
 
   it("nothing new past its limit as a month turns, before anything closed the one before", async () => {
-    const { organizationId, subscription } = await payingTeam({ limit: 1 });
+    const { organizationId, subscription } = await payingTeam({ limit: 2 });
     const { endsAt } = await readMonth(organizationId);
     vi.useFakeTimers({ now: new Date(endsAt.getTime() - MS_PER_MINUTE), toFake: ["Date"] });
     const first = await holdLesson(organizationId);
-    await spendOn(first, 800_000);
+    await spendOn(first, 1_000_000);
     await turnMonth({ organizationId, subscription });
 
     await expect(holdLesson(organizationId)).rejects.toThrow("Refused: full");
@@ -318,7 +319,7 @@ describe("a company pays for what it got, once", () => {
     await settleHold(first, { isMade: true });
 
     await expect(holdLesson(organizationId)).rejects.toThrow("Refused: full");
-    await expect(readMoney(organizationId)).resolves.toMatchObject({ settledMicros: 800_000n });
+    await expect(readMoney(organizationId)).resolves.toMatchObject({ settledMicros: 1_000_000n });
   });
 
   it("counts what a run used past what was set aside for it, until it's paid or given back", async () => {
