@@ -36,6 +36,11 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ change: { grades: ["6"], help: "off" }, schoolId }),
   },
+  changeDueDay: {
+    can: GIVES,
+    canElsewhere: LEADS,
+    input: ({ given: { assignmentId } }) => ({ assignmentId, dueOn: null }),
+  },
   changeHelpers: {
     can: ["principal"],
     canElsewhere: ["principal"],
