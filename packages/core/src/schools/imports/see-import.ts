@@ -87,9 +87,9 @@ const duolingoClassSchema = z.object({
   gradeKeys: z.array(z.string()),
   /** The school has it already, so nobody is asked about it again. */
   isHere: z.boolean(),
-  key: z.string(),
   /** It learns this language already. */
   isLearning: z.boolean(),
+  key: z.string(),
   /** What the report says they learn. Null when it says nothing, or a language we don't teach. */
   language: z.string().nullable(),
   mayLearn: z.boolean(),

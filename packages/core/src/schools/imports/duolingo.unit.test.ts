@@ -45,6 +45,7 @@ function understand(
   }: { answers?: ListAnswers; code?: string; existing?: ExistingPeople } = {},
 ) {
   const rows = readDuolingo([toSheet(lines)]) ?? [];
+
   const { groups, list } = understandDuolingo({
     answers,
     existing,

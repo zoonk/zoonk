@@ -92,6 +92,8 @@ function readTarget(language: string): string | null {
   return TTS_SUPPORTED_LANGUAGE_CODES.find((supported) => supported === code) ?? null;
 }
 
+const toKey = ({ language }: DuolingoRow) => normalizeString(language);
+
 export type DuolingoClass = {
   name: string;
   /** The class it's in the report as. */
@@ -103,8 +105,6 @@ export type DuolingoClass = {
 /** `Classroom` is the class, as it's written. The few in it who learn another language are a small class beside it. */
 export function listDuolingoClasses(rows: readonly DuolingoRow[]): DuolingoClass[] {
   return [...Map.groupBy(rows, ({ room }) => room)].flatMap(([room, everyone]) => {
-    const toKey = ({ language }: DuolingoRow) => normalizeString(language);
-
     const [main, ...others] = [
       ...Map.groupBy(
         everyone.filter(({ language }) => language),

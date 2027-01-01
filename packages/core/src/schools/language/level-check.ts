@@ -67,8 +67,8 @@ export async function loadSchoolCheck({ courseId }: { courseId: string }) {
       questions: bank.questions.filter(canPlay),
     },
     clips,
-    path,
     pastBasicsId: chapters.find(({ passed }) => !passed)?.chapterId ?? null,
+    path,
   };
 }
 
