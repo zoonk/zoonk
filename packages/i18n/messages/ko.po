@@ -112,6 +112,10 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "남은 주제"
 
+msgctxt "0sAY52"
+msgid "{arg1}, {arg2}’s aunt"
+msgstr "{arg1}님({arg2} 학생 이모·고모)"
+
 #. The same line where no Subscribe button is beside it.
 msgctxt "0sXB90"
 msgid "Pause a goal in its full plan, or subscribe to study more at once."
@@ -667,6 +671,10 @@ msgctxt "B0dq4V"
 msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 msgstr "{count, plural, other {계정 없이 레슨 #개를 무료로 이용해 보세요. 무료 계정을 만들면 다음 혜택을 받을 수 있어요:}}"
 
+msgctxt "B9EYhF"
+msgid "{arg1}, {arg2}’s grandmother"
+msgstr "{arg1}님({arg2} 학생 할머니)"
+
 #. Opens Zoonk's Help page when a purchase couldn't be confirmed yet
 msgctxt "BBOxWU"
 msgid "Get help"
@@ -849,6 +857,10 @@ msgstr "코스를 불러올 수 없어요"
 msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
 msgstr "코스를 골라 시작하거나, 무엇을 준비하고 있는지 Zoonk에게 알려 주세요."
+
+msgctxt "F_Duvn"
+msgid "{arg1}, {arg2}’s guardian"
+msgstr "{arg1}님({arg2} 학생 보호자)"
 
 #. VoiceOver: a word missing from a spoken answer
 #. Read by screen readers after a word of a spoken answer the learner skipped.
@@ -1709,6 +1721,10 @@ msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "건너뛰어도 불이익은 없어요."
 
+msgctxt "XAzOIb"
+msgid "{arg1}, {arg2}’s uncle"
+msgstr "{arg1}님({arg2} 학생 삼촌)"
+
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
 msgctxt "XDNnRJ"
@@ -2291,6 +2307,10 @@ msgctxt "gZy-Jd"
 msgid "Go to pronunciation practice"
 msgstr "발음 연습으로 이동"
 
+msgctxt "glT5Gl"
+msgid "{arg1}, {arg2}’s mother"
+msgstr "{arg1}님({arg2} 학생 어머니)"
+
 #. [tile-placement] VoiceOver: a tile the learner placed right
 msgctxt "grjtxL"
 msgid "Right"
@@ -2613,6 +2633,10 @@ msgctxt "phIYTU"
 msgid "I’ll use it for examples, money and units in your lessons."
 msgstr "레슨의 예시와 화폐, 단위에 반영할게요."
 
+msgctxt "pk8Ewi"
+msgid "{arg1}, {arg2}’s father"
+msgstr "{arg1}님({arg2} 학생 아버지)"
+
 #. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”.
 msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
@@ -2625,6 +2649,10 @@ msgstr "파일이 너무 커요. 4MB까지 돼요."
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "인증서에 이 이름이 표시돼요. 짝꿍도 이 이름으로 불러요."
+
+msgctxt "qSXPK2"
+msgid "{arg1}, {arg2}’s teacher"
+msgstr "{arg1} 선생님({arg2} 학생)"
 
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
@@ -2787,6 +2815,10 @@ msgstr "녹음을 누르고 마이크 사용을 허용해 주세요."
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
 msgstr "{arg1}님에게 이 과제에 대해 질문하기"
+
+msgctxt "uHLhby"
+msgid "{arg1}, {arg2}’s grandfather"
+msgstr "{arg1}님({arg2} 학생 할아버지)"
 
 msgctxt "uHpakq"
 msgid "Review done"

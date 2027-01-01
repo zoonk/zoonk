@@ -99,7 +99,7 @@ private struct TestStop: View {
           } label: {
             Text(
               "See how it went", tableName: "Study",
-              comment: "Opens a student's own results in a test.")
+              comment: "[own-test] Opens a student's own results in a test.")
           }
           .buttonStyle(.mainAction)
         } else {

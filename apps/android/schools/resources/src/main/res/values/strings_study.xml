@@ -85,7 +85,7 @@
     <string name="school_test_question_blank">Question %1$d, no answer</string>
     <string name="school_test_closed">This test has closed</string>
     <string name="school_test_early">This test isn’t open yet</string>
-    <!-- Opens a student's own results in a test. -->
+    <!-- [own-test] Opens a student's own results in a test. -->
     <string name="school_test_see_results">See how it went</string>
     <!-- While a student takes a test. -->
     <string name="school_test_offline">No connection. Your answers are safe here until it’s back.</string>

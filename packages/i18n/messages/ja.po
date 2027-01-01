@@ -112,6 +112,10 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "残りのトピック"
 
+msgctxt "0sAY52"
+msgid "{arg1}, {arg2}’s aunt"
+msgstr "{arg1}さん（{arg2}さんのおば）"
+
 #. The same line where no Subscribe button is beside it.
 msgctxt "0sXB90"
 msgid "Pause a goal in its full plan, or subscribe to study more at once."
@@ -667,6 +671,10 @@ msgctxt "B0dq4V"
 msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 msgstr "{count, plural, other {アカウントなしで#レッスンを無料で試せます。無料アカウントなら：}}"
 
+msgctxt "B9EYhF"
+msgid "{arg1}, {arg2}’s grandmother"
+msgstr "{arg1}さん（{arg2}さんの祖母）"
+
 #. Opens Zoonk's Help page when a purchase couldn't be confirmed yet
 msgctxt "BBOxWU"
 msgid "Get help"
@@ -849,6 +857,10 @@ msgstr "コース一覧を読み込めません"
 msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
 msgstr "コースを選んで始めるか、何に向けて準備しているかをZoonkに教えてください。"
+
+msgctxt "F_Duvn"
+msgid "{arg1}, {arg2}’s guardian"
+msgstr "{arg1}さん（{arg2}さんの保護者）"
 
 #. VoiceOver: a word missing from a spoken answer
 #. Read by screen readers after a word of a spoken answer the learner skipped.
@@ -1709,6 +1721,10 @@ msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "スキップしても間違いにはなりません。"
 
+msgctxt "XAzOIb"
+msgid "{arg1}, {arg2}’s uncle"
+msgstr "{arg1}さん（{arg2}さんのおじ）"
+
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
 msgctxt "XDNnRJ"
@@ -2291,6 +2307,10 @@ msgctxt "gZy-Jd"
 msgid "Go to pronunciation practice"
 msgstr "発音練習に進む"
 
+msgctxt "glT5Gl"
+msgid "{arg1}, {arg2}’s mother"
+msgstr "{arg1}さん（{arg2}さんの母）"
+
 #. [tile-placement] VoiceOver: a tile the learner placed right
 msgctxt "grjtxL"
 msgid "Right"
@@ -2613,6 +2633,10 @@ msgctxt "phIYTU"
 msgid "I’ll use it for examples, money and units in your lessons."
 msgstr "レッスンの例や金額、単位に使います。"
 
+msgctxt "pk8Ewi"
+msgid "{arg1}, {arg2}’s father"
+msgstr "{arg1}さん（{arg2}さんの父）"
+
 #. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”.
 msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
@@ -2625,6 +2649,10 @@ msgstr "ファイルが大きすぎます。4MBまでです。"
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "証明書にこの名前が載ります。相棒もこの名前で呼びます。"
+
+msgctxt "qSXPK2"
+msgid "{arg1}, {arg2}’s teacher"
+msgstr "{arg1}先生（{arg2}さん）"
 
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
@@ -2787,6 +2815,10 @@ msgstr "「録音する」を押して、マイクを許可してください。
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
 msgstr "{arg1}にこのタスクについて質問する"
+
+msgctxt "uHLhby"
+msgid "{arg1}, {arg2}’s grandfather"
+msgstr "{arg1}さん（{arg2}さんの祖父）"
 
 msgctxt "uHpakq"
 msgid "Review done"

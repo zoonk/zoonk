@@ -112,6 +112,10 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "tópico para concluir"
 
+msgctxt "0sAY52"
+msgid "{arg1}, {arg2}’s aunt"
+msgstr "{arg1}, tia de {arg2}"
+
 #. The same line where no Subscribe button is beside it.
 msgctxt "0sXB90"
 msgid "Pause a goal in its full plan, or subscribe to study more at once."
@@ -667,6 +671,10 @@ msgctxt "B0dq4V"
 msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 msgstr "{count, plural, one {Comece grátis com # aula, sem precisar de conta. Com uma conta grátis, você tem:} many {Comece grátis com # aulas, sem precisar de conta. Com uma conta grátis, você tem:} other {Comece grátis com # aulas, sem precisar de conta. Com uma conta grátis, você tem:}}"
 
+msgctxt "B9EYhF"
+msgid "{arg1}, {arg2}’s grandmother"
+msgstr "{arg1}, avó de {arg2}"
+
 #. Opens Zoonk's Help page when a purchase couldn't be confirmed yet
 msgctxt "BBOxWU"
 msgid "Get help"
@@ -849,6 +857,10 @@ msgstr "Cursos indisponíveis"
 msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
 msgstr "Comece por um curso ou conte ao Zoonk para o que você está se preparando."
+
+msgctxt "F_Duvn"
+msgid "{arg1}, {arg2}’s guardian"
+msgstr "{arg1}, responsável por {arg2}"
 
 #. VoiceOver: a word missing from a spoken answer
 #. Read by screen readers after a word of a spoken answer the learner skipped.
@@ -1709,6 +1721,10 @@ msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "Isso não vai contar contra você."
 
+msgctxt "XAzOIb"
+msgid "{arg1}, {arg2}’s uncle"
+msgstr "{arg1}, tio de {arg2}"
+
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
 msgctxt "XDNnRJ"
@@ -2291,6 +2307,10 @@ msgctxt "gZy-Jd"
 msgid "Go to pronunciation practice"
 msgstr "Ir para a prática de pronúncia"
 
+msgctxt "glT5Gl"
+msgid "{arg1}, {arg2}’s mother"
+msgstr "{arg1}, mãe de {arg2}"
+
 #. [tile-placement] VoiceOver: a tile the learner placed right
 msgctxt "grjtxL"
 msgid "Right"
@@ -2613,6 +2633,10 @@ msgctxt "phIYTU"
 msgid "I’ll use it for examples, money and units in your lessons."
 msgstr "Vou usar isso nos exemplos, no dinheiro e nas unidades das suas aulas."
 
+msgctxt "pk8Ewi"
+msgid "{arg1}, {arg2}’s father"
+msgstr "{arg1}, pai de {arg2}"
+
 #. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”.
 msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
@@ -2625,6 +2649,10 @@ msgstr "Esse arquivo é grande demais. O limite é 4 MB."
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "Seus certificados e seu colega usam esse nome."
+
+msgctxt "qSXPK2"
+msgid "{arg1}, {arg2}’s teacher"
+msgstr "{arg1}, dá aula para {arg2}"
 
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
@@ -2787,6 +2815,10 @@ msgstr "Pressione Gravar e permita o acesso ao microfone."
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
 msgstr "Pergunte para {arg1} sobre esta tarefa"
+
+msgctxt "uHLhby"
+msgid "{arg1}, {arg2}’s grandfather"
+msgstr "{arg1}, avô de {arg2}"
 
 msgctxt "uHpakq"
 msgid "Review done"
