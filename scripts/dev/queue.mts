@@ -193,7 +193,6 @@ export async function waitForTurn({
 
   const expected = expectedSeconds(command);
   const line = joinLine({ directory: queueDirectory, label: String(expected) });
-  const isHeld = () => !holdsDevice && isHeldByRelease();
   const fits = watchRoom(memoryFor(expected));
 
   const state: { beside: number; grantedAt?: number; released: boolean; waited: number } = {
@@ -222,17 +221,17 @@ export async function waitForTurn({
   }
 
   function canStart(place: Place): boolean {
+    if (isHeldByRelease()) {
+      return holdsDevice;
+    }
+
     const neighbors = getNeighbors({ always: queueSlots, place });
     state.beside = neighbors.filter(({ startedAt }) => startedAt !== false).length;
 
     return (
-      !isHeld() &&
-      (neighbors.length < queueSlots ||
-        (neighbors.length < mostJobs &&
-          fits({
-            growthGb: readStacksGrowthGb,
-            running: neighbors.map((ticket) => toJob(ticket)),
-          })))
+      neighbors.length < queueSlots ||
+      (neighbors.length < mostJobs &&
+        fits({ growthGb: readStacksGrowthGb, running: neighbors.map((ticket) => toJob(ticket)) }))
     );
   }
 
@@ -259,7 +258,7 @@ export async function waitForTurn({
   process.once("exit", release);
   const ahead = line.getAhead()?.length ?? 0;
 
-  const releaseFirst = isHeld();
+  const releaseFirst = !holdsDevice && isHeldByRelease();
 
   if (github && (releaseFirst || ahead >= queueSlots)) {
     recordQueueEvent({ at: new Date().toISOString(), command, deferred: github, waitedSec: 0 });

@@ -93,7 +93,7 @@ async function runChecks(): Promise<boolean> {
     stdio: "inherit",
   });
 
-  const [code] = await once(child, "exit");
+  const [code]: unknown[] = await once(child, "exit");
   return code === 0;
 }
 

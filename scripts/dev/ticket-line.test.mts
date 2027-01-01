@@ -44,8 +44,8 @@ const BUILD = 6;
 const FOCUSED_TEST = 2;
 
 const getBuilds = (age: number): Job[] => [
-  { startedAt: NOW - age, gigabytes: BUILD },
-  { startedAt: NOW - age, gigabytes: BUILD },
+  { gigabytes: BUILD, startedAt: NOW - age },
+  { gigabytes: BUILD, startedAt: NOW - age },
 ];
 
 describe(fitsOneMore, () => {
@@ -67,6 +67,7 @@ describe(fitsOneMore, () => {
   }) => {
     const now: Reading = { at: NOW, compressions, pageBytes: PAGE_BYTES, usedGb };
     const before: Reading = { ...now, at: NOW - 2000, compressions: 0 };
+
     return fitsOneMore({
       before,
       gigabytes,
@@ -81,7 +82,7 @@ describe(fitsOneMore, () => {
     expect(fits({ running: getBuilds(5 * MINUTE), usedGb: 50 })).toBe(true);
     expect(fits({ running: getBuilds(0), usedGb: 42 })).toBe(false);
     expect(fits({ running: getBuilds(MINUTE / 2), usedGb: 42 })).toBe(true);
-    expect(fits({ running: getBuilds(0), usedGb: 42, gigabytes: FOCUSED_TEST })).toBe(true);
+    expect(fits({ gigabytes: FOCUSED_TEST, running: getBuilds(0), usedGb: 42 })).toBe(true);
   });
 
   it("holds memory back for servers that haven't grown yet", () => {
