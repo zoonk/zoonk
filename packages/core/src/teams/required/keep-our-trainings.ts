@@ -12,7 +12,7 @@ import { type Requirement } from "../../requirements/requirement-contract";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
-import { keepLawLessonPictures } from "../pictures/law-lesson-pictures";
+import { findLawLessonIcons } from "../pictures/law-lesson-pictures";
 import { getMark } from "./_utils/get-mark";
 import {
   type LawLesson,
@@ -133,6 +133,7 @@ async function saveOutline(
     .values({ chapterId: chapter.id, courseId: course.id, level: LEVEL, position: 0 });
 
   const lessons = withSlugs(listLawLessons({ card, language }), []);
+  const icons = await findLawLessonIcons(card, tx);
 
   const saved =
     lessons.length === 0
@@ -140,7 +141,7 @@ async function saveOutline(
       : await tx
           .insert(tables.lessons)
           .values(
-            lessons.map(({ covers, identityKey, minutes, slug, title: lessonTitle }) => ({
+            lessons.map(({ covers, identityKey, minutes, slug, title: lessonTitle }, place) => ({
               ...FROM_CARD,
               ...home,
               ...named(lessonTitle),
@@ -148,6 +149,7 @@ async function saveOutline(
               description: covers,
               estimatedMinutes: minutes,
               homeChapterId: chapter.id,
+              iconId: icons[place] ?? null,
               identityKey,
               level: LEVEL,
               slug,
@@ -238,8 +240,6 @@ export async function nameLawCourses(
   await inTurn(await listMissing(tx, { cards, organizationId }), (outline) =>
     keepOutline(tx, outline),
   );
-
-  await keepLawLessonPictures(tx, { cards, organizationId });
 }
 
 export type KeptTrainings = { opened: number; outlined: number };
@@ -265,10 +265,6 @@ export async function keepOurTrainings({
     return before + (await db.transaction((tx) => keepOutline(tx, outline)));
   }, Promise.resolve(0));
 
-  const opened = await db.transaction(async (tx) => {
-    await keepLawLessonPictures(tx, { cards, organizationId });
-    return openWritten(tx, organizationId);
-  });
-
+  const opened = await db.transaction((tx) => openWritten(tx, organizationId));
   return { opened: opened.length, outlined };
 }
