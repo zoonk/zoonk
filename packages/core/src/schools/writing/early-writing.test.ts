@@ -8,6 +8,7 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool, signInWithSchoolSession } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { seeClass as openClass } from "../day/see-class";
 import { listChildren } from "../families/list-children";
 import { oweTallies } from "../results/owe-tallies";
 import { seeResults } from "../results/see-results";
@@ -235,17 +236,25 @@ describe("how a child learns to write", () => {
     await save(ANITA, "syllabic");
     const asked = { personId: school.personId(ANITA) };
 
+    const inClass = { classId: school.classId("1º B") };
+
     await expect(ready(askSchool(seeWritingRoad, asked))).resolves.toMatchObject({
       checks: [{ stageKey: "syllabic" }],
     });
 
+    await expect(ready(askSchool(openClass, inClass))).resolves.toMatchObject({
+      learnsToWrite: true,
+    });
+
     await signInToSchool(mathTeacher);
+
+    await expect(ready(askSchool(openClass, inClass))).resolves.toMatchObject({
+      learnsToWrite: false,
+    });
 
     await expect(askSchool(seeWritingRoad, asked)).resolves.toMatchObject({ data: null });
 
-    await expect(
-      askSchool(seeClassStages, { classId: school.classId("1º B") }),
-    ).resolves.toMatchObject({ data: null });
+    await expect(askSchool(seeClassStages, inClass)).resolves.toMatchObject({ data: null });
   });
 
   it("is one check over a few days, and the next one says who moved", async () => {

@@ -19,18 +19,19 @@ import { StudentStack } from "../look/student-stack";
  */
 export function ClassDoors({
   gradeKey,
-  isLearningToWrite,
   marks,
-  seen: { hasLessons, id: classId, may, students, subjects, taught },
+  seen: { hasLessons, id: classId, learnsToWrite, may, students, subjects, taught },
   stuck,
   subjectId,
   toCheck,
 }: {
   gradeKey?: string | null;
-  isLearningToWrite: boolean;
   /** What the school calls them. Null where it gives none. */
   marks: string | null;
-  seen: Pick<SeenClass, "hasLessons" | "id" | "may" | "students" | "subjects" | "taught">;
+  seen: Pick<
+    SeenClass,
+    "hasLessons" | "id" | "learnsToWrite" | "may" | "students" | "subjects" | "taught"
+  >;
   /** How many need a hand. */
   stuck: number;
   /** The one the page is about. */
@@ -98,7 +99,7 @@ export function ClassDoors({
           }
         />
       )}
-      {isLearningToWrite && (
+      {learnsToWrite && (
         <Door
           kind="writing"
           open={{ href: getClassStagesPath(classId) }}

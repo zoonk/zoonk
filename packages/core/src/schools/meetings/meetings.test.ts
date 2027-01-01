@@ -38,6 +38,14 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
       }),
     );
 
+  /** How many times Ana's family was written to about her. */
+  const countLetters = () =>
+    school.within((db) =>
+      db.query.messageDeliveries
+        .findMany({ where: { message: { aboutId: school.personId(ANA) } } })
+        .then(({ length }) => length),
+    );
+
   /** The copy of a teacher's invitation about one child, for one adult. */
   const copyOf = async (child: readonly [string, string], adult: readonly [string, string]) => {
     const copy = await school.within((db) =>
@@ -148,6 +156,25 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
     const left = await as("ida", () => askSchool(listMyMeetings, {}));
 
     expect(left.status === "ready" && left.data.filter(({ childId }) => childId)).toHaveLength(0);
+  });
+
+  it("writes to a family once when the same hours are sent twice, and again when there are more", async () => {
+    await offer("ida", "6A");
+
+    await expect(offer("ida", "6A")).resolves.toMatchObject({ data: { times: 0 } });
+    await expect(countLetters()).resolves.toBe(1);
+
+    await as("ida", () =>
+      changeSchool(offerMeetings, {
+        classId: school.classId("6A"),
+        evenings: [{ day: "2026-09-12", ends: "10:00", starts: "09:30" }],
+        how: "inPerson",
+        minutes: 10,
+        personIds: null,
+      }),
+    );
+
+    await expect(countLetters()).resolves.toBe(2);
   });
 
   it("keeps a booked place on its page until it ends, and asks nobody for a time they have", async () => {

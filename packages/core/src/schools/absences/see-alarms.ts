@@ -34,6 +34,7 @@ function toRevision({
 export const seeAlarms = defineSchoolRead({
   area: "attendance",
   input: z.strictObject({ schoolId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeAlarms",
   output: z.object({
     alarms: z.array(

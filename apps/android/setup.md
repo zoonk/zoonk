@@ -105,6 +105,7 @@ Each module adds a compile, a lint run and a test JVM of its own, so a few small
 - **A phone changes hands.** `SchoolSessions` is the only writer of who is signed in. A child's session ends every other one on the device, a school that ends a session closes the app at the next return to it, and `onLeft` clears each part that holds something of a person's: a new one joins it there. A person's screens are keyed by their session (`OnlyFor`).
 - **The server decides who may.** A screen shows what `whoAmI` and each read answer, and never works out a permission.
 - **Every request goes through `SchoolsClients.ask`**, which asks for the second step when one needs it and sends the request again.
+- **What a page is made of** is in [`schools/core`'s `ui`](schools/core/src/main/kotlin/com/zoonk/schools/ui), the same pieces as the web's `components/look`: a `SchoolCover` for what it's about now, `Doors` for where it goes, `FaceGrid` and `ClassCircle` for who. The stickers and which picture a thing has are written by `node scripts/design/school-pictures.mts --android`, from the web's list. A page only the web has opens in the browser and says so.
 - Nothing builds or sends it to a store yet: `apps-build.yml` and `apps-submit.yml` name `:app` alone.
 
 ## Design system

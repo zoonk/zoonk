@@ -19,6 +19,8 @@ import { liveRole } from "../roles/role-rules";
 import { hasToAsk } from "../room/has-to-ask";
 import { hasFamilies } from "../schools/has-families";
 import { isToolOn } from "../settings/tools";
+import { findEarlyWriting } from "../writing/early-class";
+import { isEarlyWriter } from "../writing/early-writing";
 import { readAlerts } from "./read-alerts";
 import { isTaughtBy } from "./taught-subjects";
 import { readTheirAreas } from "./their-subjects";
@@ -42,6 +44,8 @@ const classSchema = z.object({
   hasLessons: z.boolean(),
   id: z.string(),
   languages: z.array(z.string()),
+  /** Some of its children are learning to write, and this person sees how each one does. */
+  learnsToWrite: z.boolean(),
   may: z.object({
     /** Only with somebody to ask and something to ask it about. */
     askRoom: z.boolean(),
@@ -158,6 +162,10 @@ export const seeClass = defineSchoolRead({
     const isGiven = theirs({ action: "change", area: "work" });
     const isTaught = theirs({ action: "change", area: "teaching" });
 
+    const ages = new Map(
+      rules.stages.flatMap((stage) => stage.grades).map(({ age, key }) => [key, age ?? null]),
+    );
+
     const inOrder = orderSubjects(row.subjects, rules);
     const nameOf = (key: string) => names.get(key) ?? { en: key };
 
@@ -194,6 +202,16 @@ export const seeClass = defineSchoolRead({
       hasLessons: hasLessons(school.plan),
       id: classId,
       languages,
+      learnsToWrite:
+        hasLessons(school.plan) &&
+        may("see", "work") &&
+        students.some(({ gradeKey }) => isEarlyWriter(ages.get(gradeKey) ?? null)) &&
+        findEarlyWriting({
+          isTheirs: theirs({ area: "work" }),
+          rules,
+          school,
+          subjects: row.subjects,
+        }) !== null,
       may: {
         askRoom:
           !isClosed &&

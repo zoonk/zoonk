@@ -92,8 +92,9 @@ export async function listClassmates({
     language: languages[0] ?? "en",
     order: rollOrder,
     students: enrollments,
-  }).map(({ id, number, person }) => ({
+  }).map(({ gradeKey, id, number, person }) => ({
     enrollmentId: id,
+    gradeKey,
     name: nameOf({ ...person, number }),
     number,
     personId: person.id,

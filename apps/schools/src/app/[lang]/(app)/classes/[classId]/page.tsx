@@ -20,7 +20,6 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { listComingLessons } from "@zoonk/core/schools/teaching/get-plan-list";
-import { getClassStages } from "@zoonk/core/schools/writing/get-writing";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -222,11 +221,10 @@ async function Class({ params, searchParams }: Props) {
   const { name, schoolId, students, subjects } = seen;
   const attendance = students.length > 0 ? seen.attendance : null;
 
-  const [day, missing, stuck, stages, words, { exports }] = await Promise.all([
+  const [day, missing, stuck, words, { exports }] = await Promise.all([
     readDay(seen),
     findMissing(seen),
     countStuck(seen),
-    getClassStages({ classId }),
     getSchoolWords({ language, schoolId }),
     getMyAreas({ isWide: true, schoolId }),
   ]);
@@ -259,7 +257,6 @@ async function Class({ params, searchParams }: Props) {
       <TopCover day={day} missing={missing} seen={seen} subject={subject} />
       <ClassDoors
         gradeKey={gradeKey}
-        isLearningToWrite={stages.status === "ready" && stages.data !== null}
         marks={words?.marks ?? null}
         seen={seen}
         stuck={stuck}
