@@ -35,6 +35,7 @@
     <string name="school_certificate_check">Verify this certificate</string>
     <string name="school_certificates">Certificates</string>
     <!-- [start-button] Begins a lesson, a practice or a task. -->
+    <string name="school_study_see">See it</string>
     <string name="school_study_start">Start</string>
     <!-- Goes on with work already begun. -->
     <string name="school_study_continue">Continue</string>

@@ -17,6 +17,12 @@ internal fun StartButton(
     modifier: Modifier = Modifier,
 ) {
     Button(onClick = { opener.open(item) }, modifier = modifier, busy = opener.isOpening(item), size = ButtonSize.Large) {
-        Text(stringResource(if (item.isStarted) R.string.school_study_continue else R.string.school_study_start))
+        val label =
+            when {
+                item.isStarted -> R.string.school_study_continue
+                item.hasWords -> R.string.school_study_see
+                else -> R.string.school_study_start
+            }
+        Text(stringResource(label))
     }
 }

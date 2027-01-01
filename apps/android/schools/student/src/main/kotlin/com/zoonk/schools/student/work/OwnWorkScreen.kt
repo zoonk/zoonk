@@ -190,7 +190,7 @@ private fun HandIn(
         }
         if (marked != null) {
             TextReply(marked, task.prompt, task.text, showText = !isOpen)
-        } else if (task.prompt.isNotEmpty()) {
+        } else if (task.prompt.isNotEmpty() && task.prompt.withoutEnd() != task.title.withoutEnd()) {
             Text(task.prompt, style = MaterialTheme.typography.bodyLarge)
         }
         if (task.texts.isNotEmpty()) TextsFirst(task.texts, startsOpen = isOpen && task.text.isEmpty())
@@ -210,6 +210,8 @@ private fun HandIn(
         if (task.state == State.HANDED_IN) WithTeacher()
     }
 }
+
+private fun String.withoutEnd(): String = trim().trimEnd('.', '!', ':', ';', ',', '…')
 
 @Composable
 private fun WithTeacher() {

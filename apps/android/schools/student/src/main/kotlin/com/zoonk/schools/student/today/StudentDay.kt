@@ -94,6 +94,7 @@ internal fun ColumnScope.DayNow(
     val missed = stringResource(R.string.school_today_away)
     val days = day.catchUp?.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
     val checked = stringResource(R.string.school_today_from_teacher)
+    val workLine: @Composable (DayItem) -> String? = { if (it.hasWords) checked else due(it) }
     val cards = mutableListOf<@Composable () -> Unit>()
     if (overview != null && !older && here.hasLessons && ownBuddy() == null) cards.add { PickBuddyCard(app) }
     if (days != null && (first != null || language != null)) {
@@ -101,7 +102,7 @@ internal fun ColumnScope.DayNow(
     }
     day.replies.forEach { item -> cards.add { ItemDoor(item, languages, opener, checked) } }
     day.due.forEach { item ->
-        cards.add { ItemDoor(item, languages, opener, if (item.hasWords) checked else due(item)) }
+        cards.add { ItemDoor(item, languages, opener, workLine(item)) }
     }
     day.tests.forEach { item ->
         cards.add {
@@ -128,7 +129,7 @@ internal fun ColumnScope.DayNow(
             SchoolCover(
                 first.title,
                 PictureKind.Lesson,
-                line = factsLine(if (overview != null) first.subject.name.readName(locale.language, languages) else null, due(first)),
+                line = factsLine(if (overview != null) first.subject.name.readName(locale.language, languages) else null, workLine(first)),
                 art = { first.Picture(it, languages) },
             ) { StartButton(first, opener, Modifier.fillMaxWidth()) }
         }
