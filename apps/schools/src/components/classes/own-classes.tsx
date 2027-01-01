@@ -86,15 +86,11 @@ export function OwnClasses({
         return (
           <ClassCard
             about={findTopic(one) ?? findSubject(one)}
-            circle={{
-              className: "**:data-[slot=class-circle-face]:bg-background",
-              crest:
-                schools.length > 1 ? (schools.find(({ id }) => id === schoolId) ?? null) : null,
-              state: on ? "now" : "plain",
-            }}
+            crest={schools.length > 1 ? schools.find(({ id }) => id === schoolId) : null}
             key={classId}
             name={className}
             open={{ href: getClassPath(classId) }}
+            state={on ? "now" : "plain"}
           >
             {when && <span className="inline-block first-letter:uppercase">{when}</span>}
           </ClassCard>
