@@ -23,6 +23,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { safeAsync } from "@zoonk/utils/error";
+import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { AddedLanguages } from "./added-languages";
@@ -47,17 +48,16 @@ function readPicked({
   languages: LanguageOptions;
   one: ReadClass;
   picked: Picked;
-}): { reads?: Code; to: Code } | null | undefined {
-  const find = (code: string | undefined) => languages.find((option) => option.code === code)?.code;
-
+}): { reads?: SupportedLocale; to: Code } | null | undefined {
   const chosen = to[key] ?? language ?? "";
 
   if (!hasLanguages || !mayLearn || isLearning || chosen === NO_LANGUAGE) {
     return null;
   }
 
-  const target = find(chosen);
-  const reader = find(reads[key]);
+  const target = languages.find(({ code }) => code === chosen)?.code;
+  const said = reads[key] ?? "";
+  const reader = isValidLocale(said) && said !== target ? said : undefined;
 
   if (!target || (target === teaches && !reader)) {
     return undefined;
@@ -239,8 +239,15 @@ export function CheckLanguages({
                 <ListRowTitle>{one.name}</ListRowTitle>
                 <ListRowDescription>{toCount(one)}</ListRowDescription>
               </ListRowContent>
-              {!one.isHere && (
-                <ClassGrade {...shared} classKey={one.key} name={one.name} saved={one.gradeKeys} />
+              {!one.isHere && seen.grades.length > 1 && (
+                <ClassGrade
+                  {...shared}
+                  classKey={one.key}
+                  // A small class follows the grade of the one it's from.
+                  key={one.gradeKeys.join(" ")}
+                  name={one.name}
+                  saved={one.gradeKeys}
+                />
               )}
               {hasLanguages && (
                 <ClassLanguage
