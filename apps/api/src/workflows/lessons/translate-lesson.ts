@@ -1,9 +1,5 @@
 import { repeatUntil } from "../_shared/repeat-until";
-import {
-  isTranslationStep,
-  saveTranslationStep,
-  translateLessonStep,
-} from "./steps/translate-lesson-steps";
+import { saveTranslationStep, translateLessonStep } from "./steps/translate-lesson-steps";
 import { type LessonWriteOutcome, type WriteInput } from "./steps/write-lesson-content-step";
 
 /** What a ruler found goes back this many times. A word or two that's tight still reads. */
@@ -19,15 +15,10 @@ function pickBetter(before: Translated | undefined, after: Translated): Translat
 }
 
 /**
- * A company's lesson in another language keeps the first one's drawing, and only its words are said again. Null for any
- * other lesson.
+ * A company's lesson in another language keeps the first one's drawing, and only its words are said again.
  */
-export async function translateTwin(input: WriteInput): Promise<LessonWriteOutcome | null> {
+export async function translateTwin(input: WriteInput): Promise<LessonWriteOutcome> {
   const { analytics, lessonId, wait, workflowRunId } = input;
-
-  if (!(await isTranslationStep(lessonId))) {
-    return null;
-  }
 
   const translated = await repeatUntil<Translated | undefined>({
     done: (words) => words !== undefined && words.lesson !== null && words.problems.length === 0,

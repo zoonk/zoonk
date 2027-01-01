@@ -41,6 +41,10 @@ function byNearest(a: readonly Given[], b: readonly Given[]): number {
   return Number(isOpen(b)) - Number(isOpen(a)) || (first === second ? 0 : first - second);
 }
 
+/**
+ * Everybody in the teams somebody leads, themselves first: a team's page, whoever a course is given to and a course's
+ * own count have them in it too, so all of them say one number.
+ */
 export const seeMyTeam = defineTeamsRead({
   input: z.strictObject({ search: z.string().trim().max(MAX_SEARCH).optional() }),
   name: "seeMyTeam",
@@ -55,9 +59,9 @@ export const seeMyTeam = defineTeamsRead({
   reach: "people",
   run: async ({ actor: { leads, personId }, db, now }, { search }) => {
     const { today } = await readToday(db, now);
-    const others = { id: { ne: personId }, leftOn: { isNull: true } } as const;
+    const here = { leftOn: { isNull: true } } as const;
 
-    const [groups, everybody] = await Promise.all([
+    const [groups, team] = await Promise.all([
       db.query.teamsGroups.findMany({
         columns: { id: true, name: true },
         orderBy: (row) => [asc(row.name), asc(row.id)],
@@ -66,9 +70,13 @@ export const seeMyTeam = defineTeamsRead({
       db.query.teamsPeople.findMany({
         columns: { id: true, name: true },
         orderBy: (row) => [asc(row.name), asc(row.id)],
-        where: others,
+        where: here,
       }),
     ]);
+
+    const isLead = (id: string) => id === personId;
+    // Leading nobody yet, their own work is what Home shows them already.
+    const everybody = team.some(({ id }) => !isLead(id)) ? team : [];
 
     const works = await db.query.teamsWorks.findMany({
       columns: {
@@ -83,7 +91,7 @@ export const seeMyTeam = defineTeamsRead({
       where: {
         OR: [{ doneOn: { isNull: true } }, { doneOn: { gte: addDays(today, -RECENT_DAYS) } }],
         kind: { in: ["situation", "training"] },
-        person: others,
+        person: here,
       },
     });
 
@@ -93,6 +101,8 @@ export const seeMyTeam = defineTeamsRead({
     const given = [
       ...Map.groupBy(works, (work) => work.trainingId ?? work.situationId ?? "").entries(),
     ]
+      // What only they have is theirs to do, and no column for a team.
+      .filter(([, them]) => them.some((work) => !isLead(work.personId)))
       .filter(([, them]) => !isLarge || getNearest(them) <= until)
       .toSorted(([, a], [, b]) => byNearest(a, b))
       .slice(0, MOST_THINGS);
@@ -109,11 +119,13 @@ export const seeMyTeam = defineTeamsRead({
     );
 
     // Whoever has something to do comes first where only some fit, so they're never the ones left out.
-    const people = (
-      isLarge
-        ? named.toSorted((a, b) => byNearest(shownOf.get(a.id) ?? [], shownOf.get(b.id) ?? []))
-        : named
-    ).slice(0, MOST_PEOPLE);
+    const people = named
+      .toSorted(
+        (a, b) =>
+          Number(isLead(b.id)) - Number(isLead(a.id)) ||
+          (isLarge ? byNearest(shownOf.get(a.id) ?? [], shownOf.get(b.id) ?? []) : 0),
+      )
+      .slice(0, MOST_PEOPLE);
 
     const [trainings, situations, lookOf] = await Promise.all([
       db.query.teamsTrainings.findMany({

@@ -21,6 +21,7 @@ import { useRef, useState } from "react";
 import { usePublish } from "../changes/use-publish";
 import { useLessonActions } from "../lesson/lesson-actions";
 import { LessonHistory } from "../lesson/lesson-history";
+import { findAskedPlace, useAskedScreen } from "../lesson/screen-address";
 import { type DrawnDraft, NO_DRAFT, toEdits, toggleDropped } from "./drawn-draft";
 import { DrawnScreen } from "./drawn-screen";
 import { DrawnStrip } from "./drawn-strip";
@@ -182,7 +183,8 @@ function Editor({
 }) {
   const t = useExtracted();
   const top = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useState(0);
+  const asked = useAskedScreen();
+  const [current, setCurrent] = useState(() => findAskedPlace(asked, lesson.screens));
   const written = useDrawnDraft({ detail, lessonId: lesson.id, started });
   const { clear, draft, isChanged, lost, problems, update } = written;
   const { dropped } = draft;

@@ -1,8 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
+import { makeCourse } from "../_test-utils/teams-courses";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeBrief } from "../trainings/brief";
+import { takeLibraryCourse } from "../trainings/take-library-course";
 import { seeWhatFits } from "./see-what-fits";
 
 async function findYours(world: TeamsWorld, { title }: { title: string }): Promise<string[]> {
@@ -36,5 +39,40 @@ describe("what a company has already for a need", () => {
     ]);
 
     await expect(findYours(world, { title: "Parking the van" })).resolves.toStrictEqual([]);
+  });
+
+  it("is theirs once they took one of ours, by any name, and ours while there's more of it to take", async () => {
+    const world = await makeTeamsWorld();
+    const subject = `Zymurgy${randomUUID().slice(0, 8)}`;
+    const { trainingId } = world.draft;
+
+    const { chapterIds, courseId } = await makeCourse({
+      chapters: [["Yeast"], ["Hops"]],
+      organizationId: null,
+    });
+
+    await db.update(tables.courses).set({ title: subject }).where(eq(tables.courses.id, courseId));
+
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ title: subject })
+      .where(eq(tables.teamsTrainings.id, trainingId));
+
+    const see = () => get(world, { as: "writer", capability: seeWhatFits, sent: { trainingId } });
+
+    const take = (sent: { chapterIds?: string[]; title: string }) =>
+      get(world, { as: "writer", capability: takeLibraryCourse, sent: { courseId, ...sent } });
+
+    await expect(see()).resolves.toMatchObject([{ kind: "library", title: subject }]);
+
+    await take({ chapterIds: chapterIds.slice(0, 1), title: "The first part" });
+
+    await expect(see()).resolves.toMatchObject([{ kind: "library", title: subject }]);
+
+    const taken = await take({ title: "Brewing here" });
+
+    await expect(see()).resolves.toMatchObject([
+      { kind: "yours", title: "Brewing here", trainingId: taken.trainingId },
+    ]);
   });
 });

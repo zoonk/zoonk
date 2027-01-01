@@ -21,6 +21,11 @@ export async function FromZoonk({
     getGoing(company).then((answer) => (answer.status === "ready" ? answer.data.courses : [])),
   ]);
 
+  // A draft by the same name never stands for the course people have.
+  const readyLast = trainings.toSorted(
+    (a, b) => Number(a.state === "ready") - Number(b.state === "ready"),
+  );
+
   const goingOf = new Map(going.map((course) => [course.id, course]));
 
   return (
@@ -30,7 +35,7 @@ export async function FromZoonk({
         canStart={!isClosed}
         company={company}
         has={Object.fromEntries(
-          trainings.map((training) => [
+          readyLast.map((training) => [
             training.title,
             { going: goingOf.get(training.id), training },
           ]),
