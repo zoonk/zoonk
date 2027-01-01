@@ -321,12 +321,6 @@
       "comment" : "What a message to families asks back."
     },
     "Their family can read it" : {},
-    "Their family too" : {
-      "comment" : "Who can read a note about a student: their teachers and their family."
-    },
-    "Their teachers" : {
-      "comment" : "Who can read a note about a student: only the people who teach them."
-    },
     "There’s no sheet of this test in that file" : {},
     "This class changed. Look at who it’s for again." : {},
     "This one is from “%@”, %@" : {
@@ -357,7 +351,6 @@
       "comment" : "The variable is a class, such as 6A."
     },
     "What happened?" : {},
-    "Who can read it" : {},
     "Who has answered" : {},
     "Whole school" : {
       "comment" : "A message went to every family of the school."
@@ -388,33 +381,10 @@
       "comment" : "A family said their child comes later."
     },
     "Writing" : {
-      "comment" : "Over how one child has learned to write so far."
+      "comment" : "Opens how each child of a class writes, while they learn to.\nOver how one child has learned to write so far."
     },
     "Their family can see it" : {
       "comment" : "A switch: whether a child's family can see the page they wrote, with what they can do now."
-    },
-    "%lld more" : {
-      "comment" : "After some students' names: how many others there are.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld more"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld more"
-                }
-              }
-            }
-          }
-        }
-      }
     },
     "Give practice" : {},
     "Give work" : {
@@ -582,54 +552,28 @@
         }
       }
     },
-    "%lld minutes the week of %@" : {
-      "comment" : "How many minutes a student practiced in an earlier week.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld minute the week of %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld minutes the week of %@"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld minutes this week" : {
-      "comment" : "How many minutes a student practiced this week.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld minute this week"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld minutes this week"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld need a hand" : {
-      "comment" : "Said by a screen reader: how many students are stuck on something."
+      "comment" : "Said by a screen reader: how many students are stuck on something.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld needs a hand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld need a hand"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld of %lld away" : {
       "comment" : "Said by a screen reader: how many students are away, of how many in the class.",
@@ -649,28 +593,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld of %2$lld did their minutes"
-          }
-        }
-      }
-    },
-    "%lld of %lld minutes the week of %@" : {
-      "comment" : "How many minutes a student practiced in an earlier week, of how many were asked.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld minutes the week of %3$@"
-          }
-        }
-      }
-    },
-    "%lld of %lld minutes this week" : {
-      "comment" : "How many minutes a student practiced this week, of how many were asked.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld minutes this week"
           }
         }
       }
@@ -751,14 +673,8 @@
     "Ask the office to add an adult" : {
       "comment" : "To a teacher, when nobody in a student's family gets messages."
     },
-    "Ask the office to choose who gets them" : {
-      "comment" : "To a teacher, when a student's adults are on file and none of them gets messages."
-    },
     "Attendance on another day" : {
       "comment" : "[button] Opens a class's attendance, to go to a day before today."
-    },
-    "Attendance taken" : {
-      "comment" : "Under a class's time."
     },
     "Back" : {
       "comment" : "Goes back to the page before."
@@ -797,14 +713,8 @@
       "comment" : "Under a message to many families, for a teacher used to group chats: no family sees another's answer."
     },
     "Everyone" : {},
-    "Find practice for %@" : {
-      "comment" : "[button] Opens the practice there is for a student on one skill."
-    },
     "Find them practice" : {
       "comment" : "[button] Opens practice that would help a few students, for their teacher to choose from."
-    },
-    "From %@" : {
-      "comment" : "The day a new number of minutes a week starts."
     },
     "Given %@" : {
       "comment" : "When a class was given some work, such as “Given Tuesday” or “Given Fri, Dec 4”."
@@ -913,7 +823,7 @@
       "comment" : "[button] Opens what a class is going to be taught."
     },
     "Other hours" : {
-      "comment" : "[button] Shows the hours of a day before the ones a teacher can pick."
+      "comment" : "[button] A day and hours a teacher can meet families in, which the week on the page doesn't show. It's also the title of what it opens."
     },
     "Other questions" : {},
     "Page %lld" : {
@@ -942,10 +852,7 @@
       "comment" : "[button] Opens how many minutes each student did."
     },
     "Send to %@" : {
-      "comment" : "[button] A teacher sends the hours they can meet to a class, such as 7B."
-    },
-    "Send to %@’s family" : {
-      "comment" : "[button] Sends a message to one student's family."
+      "comment" : "[to-class] On a button. A teacher sends the hours they can meet to a class, such as 7B."
     },
     "Send to %lld families" : {
       "comment" : "[button] Sends a message to so many families.",
@@ -1048,6 +955,103 @@
           }
         }
       }
+    },
+    "%@ minutes the week of %@" : {
+      "comment" : "How many minutes a student practiced in an earlier week.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ minutes the week of %2$@"
+          }
+        }
+      }
+    },
+    "%@ minutes this week" : {
+      "comment" : "How many minutes a student practiced this week."
+    },
+    "%@ of %@ minutes the week of %@" : {
+      "comment" : "How many minutes a student practiced in an earlier week, of how many were asked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ minutes the week of %3$@"
+          }
+        }
+      }
+    },
+    "%@ of %@ minutes this week" : {
+      "comment" : "How many minutes a student practiced this week, of how many were asked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ minutes this week"
+          }
+        }
+      }
+    },
+    "%@, %@ min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@ min"
+          }
+        }
+      }
+    },
+    "%lld others" : {
+      "comment" : "Ends a list of a few names, such as “Isaac, Kira and 2 others”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld other"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld others"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "<1" : {},
+    "Day" : {},
+    "Ends" : {},
+    "Gets no messages" : {
+      "comment" : "On a student's card “Family”: no adult of theirs gets the school's messages. The family is who doesn't get them."
+    },
+    "Lightly marked" : {
+      "comment" : "VoiceOver: a circle with a faint mark on a paper test, perhaps erased."
+    },
+    "Marked" : {
+      "comment" : "VoiceOver: a circle a student filled in on a paper test."
+    },
+    "Not marked" : {
+      "comment" : "VoiceOver: a circle a student left clean on a paper test."
+    },
+    "Starts" : {},
+    "Starts %@" : {
+      "comment" : "The day a new number of minutes a week starts."
+    },
+    "The adults your school lets see them" : {
+      "comment" : "Under the switch that shows a note about a student to their family: only the adults their school allows read it."
+    },
+    "The family sees it" : {
+      "comment" : "A switch: a note about a student is shown to their family."
+    },
+    "Find practice for %@" : {
+      "comment" : "[button] Opens the practice there is for a student on one skill."
     }
   },
   "version" : "1.0"

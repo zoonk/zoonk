@@ -14,7 +14,10 @@ struct SchoolCrest: View {
       Brand(
         id: name, slug: "", name: name, kind: .company, logoURL: url,
         color: color.flatMap(BrandColor.init)),
-      size: size)
+      size: size
+    )
+    // As a face does, it stays its size beside larger words, which need the room.
+    .dynamicTypeSize(.large)
 
     if isNamed {
       ZStack { mark }

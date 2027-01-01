@@ -184,9 +184,9 @@ struct FamilyUITests {
     app.launch()
   }
 
-  /// Under what the school asks, which is about her too.
+  /// Under what the school asks, whose teacher is "Ava's teacher" too.
   private func openAva() throws {
-    let child = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Ava")).firstMatch
+    let child = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ava")).firstMatch
     try #require(child.waitForExistence(timeout: 30))
     if !child.isHittable { app.swipeUp() }
     child.tap()

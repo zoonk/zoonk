@@ -1,7 +1,101 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-
+    "%lld children away with no reason" : {
+      "comment" : "Said by a screen reader after a class's name: children who are away and whom nobody explained.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld child away with no reason"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld children away with no reason"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "comment" : "Which one of several is on the screen, such as 1 of 3.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld here" : {
+      "comment" : "How many students are here, of how many in the class. Opens attendance.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld here"
+          }
+        }
+      }
+    },
+    "%lld of %lld here so far" : {
+      "comment" : "How many students are at school today, of those counted, while some classes took no attendance yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld here so far"
+          }
+        }
+      }
+    },
+    "Attendance" : {},
+    "attendance not taken" : {
+      "comment" : "Said by a screen reader after a class's name."
+    },
+    "attendance taken" : {
+      "comment" : "Said by a screen reader after a class's name."
+    },
+    "Done" : {
+      "comment" : "[completion-status] Said after the name of what's finished."
+    },
+    "everyone accounted for" : {
+      "comment" : "Said by a screen reader after a class's name: attendance was taken, and nobody is away without a reason."
+    },
+    "Locked" : {
+      "comment" : "Said by a screen reader after the name of a page that asks for a code first."
+    },
+    "now" : {
+      "comment" : "Said by a screen reader after a class's name: the class is on."
+    },
+    "Shows the next one" : {
+      "comment" : "VoiceOver: what pressing “1 of 3” does."
+    },
+    "The week after" : {},
+    "The week before" : {},
+    "waitingMore" : {
+      "comment" : "[button] Opens the list of everything that waits for somebody, past the first ones.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld more"
+          }
+        }
+      }
+    },
+    "Your classes" : {
+      "comment" : "A teacher's classes of today, in order."
+    }
   },
   "version" : "1.0"
 }

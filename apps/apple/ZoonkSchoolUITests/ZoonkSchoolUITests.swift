@@ -337,7 +337,7 @@ struct ZoonkSchoolUITests {
     app.tabBars.buttons["Messages"].tap()
     try press("Meetings")
     let hour = app.buttons.matching(
-      NSPredicate(format: "label ENDSWITH %@ AND enabled == true", "7:00 PM")
+      NSPredicate(format: "label ENDSWITH %@ AND enabled == true", "3:00")
     ).firstMatch
     try #require(hour.waitForExistence(timeout: 10))
     hour.tap()

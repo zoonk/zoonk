@@ -148,7 +148,9 @@ struct Door: View {
           localized: "Locked", table: "Look",
           comment: "Said by a screen reader after the name of a page that asks for a code first.")
       } else if isDone {
-        String(localized: "Done", table: "Look", comment: "Said after the name of what's finished.")
+        String(
+          localized: "Done", table: "Look",
+          comment: "[completion-status] Said after the name of what's finished.")
       } else {
         begun?.label ?? count.flatMap { $0.value > 0 ? $0.label : nil }
       }
