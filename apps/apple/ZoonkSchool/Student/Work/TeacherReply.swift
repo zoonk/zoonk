@@ -169,7 +169,12 @@ struct TextReply: View {
   let reply: WorkToHandIn.ReplyPayload
   /// What was asked, over what they wrote. Empty where the page says it itself.
   let prompt: String
+  /// They're changing the same text in the box under this, so here it's only for the passages marked
+  /// in it.
+  var isInBox = false
   @State private var openID: String?
+
+  private var showsText: Bool { !isInBox || reply.points.contains { $0.span != nil } }
 
   var body: some View {
     Section {
@@ -188,24 +193,28 @@ struct TextReply: View {
       }
     }
 
-    Section {
-      VStack(alignment: .leading, spacing: 12) {
-        if !prompt.isEmpty {
-          Text(verbatim: prompt)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .fixedSize(horizontal: false, vertical: true)
+    if showsText || !prompt.isEmpty {
+      Section {
+        VStack(alignment: .leading, spacing: 12) {
+          if !prompt.isEmpty {
+            Text(verbatim: prompt)
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          if showsText {
+            Text(markedText)
+              .typeStyle(.markedPassage)
+              .environment(
+                \.openURL,
+                OpenURLAction { url in
+                  press(url.lastPathComponent)
+                  return .handled
+                })
+          }
         }
-        Text(markedText)
-          .typeStyle(.markedPassage)
-          .environment(
-            \.openURL,
-            OpenURLAction { url in
-              press(url.lastPathComponent)
-              return .handled
-            })
+        .listBlock()
       }
-      .listBlock()
     }
   }
 
