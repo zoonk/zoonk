@@ -157,7 +157,7 @@ export const listCourses = defineCapability({
       status: "ok",
     };
   },
-  summary: "Your lessons and courses",
+  summary: "Every course and lesson you have, your team's too",
   title: "Lessons and courses",
 });
 

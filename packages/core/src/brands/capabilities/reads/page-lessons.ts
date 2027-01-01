@@ -116,6 +116,6 @@ export const getPageLessons = defineCapability({
       status: "ok",
     };
   },
-  summary: "The lessons on your page, in order",
+  summary: "The courses and lessons on your page, in order",
   title: "Your page's lessons",
 });
