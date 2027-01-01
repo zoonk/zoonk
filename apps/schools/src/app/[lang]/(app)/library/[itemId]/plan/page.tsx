@@ -73,7 +73,7 @@ async function TopicForClass({ params, searchParams }: Props) {
             }
             isPageTitle
             line={item.code}
-            picture={getSubjectPicture({ languages, subjectKey })}
+            picture={item.picture ?? getSubjectPicture({ languages, subjectKey })}
             title={item.title}
           />
         </CoverShelf>

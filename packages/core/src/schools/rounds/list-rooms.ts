@@ -23,7 +23,14 @@ const roomsSchema = z.object({
     }),
   ),
   /** The office's schools, by name. Its own alone for a school. */
-  schools: z.array(z.object({ id: z.string(), name: z.string() })),
+  schools: z.array(
+    z.object({
+      color: z.string().nullable(),
+      crestUrl: z.string().nullable(),
+      id: z.string(),
+      name: z.string(),
+    }),
+  ),
 });
 
 export type RoundRooms = z.output<typeof roomsSchema>;
@@ -85,7 +92,7 @@ export const listRoundRooms = defineSchoolList({
           ),
         ],
       })),
-      schools: own.map(({ id, name }) => ({ id, name })),
+      schools: own.map(({ color, crestUrl, id, name }) => ({ color, crestUrl, id, name })),
     };
   },
 });
