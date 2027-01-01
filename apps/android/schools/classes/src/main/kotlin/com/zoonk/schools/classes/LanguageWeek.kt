@@ -7,12 +7,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.collectShown
@@ -36,11 +43,14 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.MoveLanguageStudentInput
@@ -74,7 +84,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.serialization.Serializable
 import java.io.IOException
-import java.time.format.TextStyle
 import java.util.UUID
 
 @Serializable
@@ -103,7 +112,6 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
     val amount = rule?.minutes?.toInt() ?: 0
     val model = viewModel(key = subject) { LanguageChanges(store) }
     var edit by rememberSaveable(subject) { mutableStateOf(false) }
-    var minutes by rememberSaveable(subject, amount) { mutableIntStateOf(if (amount == 0) report.suggest?.toInt() ?: 20 else amount) }
     val people = week.students.map { SchoolPerson(it.personId.toString(), it.name.full) }
     val open = { navigator.open(LanguageWeekPage(subject, title)) }
     fun save(number: Int, chosen: List<UUID> = emptyList()) {
@@ -116,14 +124,9 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
             stringResource(R.string.school_language_ask),
             PictureKind.Minutes,
             ground = CoverGround.Language,
-            fields = { Amounts(minutes) { minutes = it } },
-        ) {
-            CoverButton(pluralStringResource(R.plurals.school_language_amount, minutes, minutes), busy = model.saving) { save(minutes) }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton({ edit = true }) { Text(stringResource(R.string.school_language_other)) }
-                TextButton(open) { Text(stringResource(R.string.school_class_week)) }
-            }
-        }
+            fields = { Amounts(null, enabled = !model.saving) { save(it) } },
+            note = { TextButton({ edit = true }, enabled = !model.saving) { Text(stringResource(R.string.school_language_other)) } },
+        )
     } else {
         val weekly = pluralStringResource(R.plurals.school_language_weekly, amount, amount)
         val ahead = amount > 0 && report.starts > week.from && week.students.none { it.target > 0 }
@@ -131,13 +134,13 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
             week.done(if (amount > 0) weekly else stringResource(R.string.school_language_none)),
             PictureKind.Minutes,
             ground = CoverGround.Language,
-            line = if (ahead) stringResource(R.string.school_language_from, report.starts.label()) else null,
+            line = if (ahead) stringResource(R.string.school_language_from, report.starts.label()) else stringResource(R.string.school_language_current),
             art = if (people.isEmpty()) null else { size -> FaceStack(people, size) },
             chip = { if (report.canTeach) OutlinedButton({ edit = true }) { Text(weekly) } },
         ) { CoverButton(stringResource(R.string.school_class_week), onClick = open) }
     }
     if (edit && report.canTeach) {
-        val field = rememberTextFieldState(minutes.toString())
+        val field = rememberTextFieldState((amount.takeIf { it > 0 } ?: 20).toString())
         val all = week.students.map { it.enrollmentId.toString() }
         var picked by rememberSaveable { mutableStateOf(rule?.enrollmentIds.orEmpty().map { it.toString() }.ifEmpty { all }) }
         val value = field.text.toString().toIntOrNull()
@@ -154,29 +157,57 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
         ) {
             Amounts(value) { choice -> field.edit { replace(0, length, choice.toString()) } }
             OutlinedTextField(field, Modifier.fillMaxWidth(), label = stringResource(R.string.school_language_other), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), maxLength = 3)
-            Text(stringResource(R.string.school_language_from, report.starts.label()))
-            TextButton({ picked = all }) { Text(stringResource(R.string.school_language_everyone)) }
-            FaceGrid {
-                for (person in week.students) {
-                    val id = person.enrollmentId.toString()
-                    val selected = id in picked
-                    FaceTile(
-                        person.name.initials, person.name.short, person.name.full, "", selected,
-                        if (selected) FaceTone.Solid else FaceTone.Plain, !model.saving,
-                        { picked = if (selected) picked - id else picked + id }, personId = person.personId.toString(),
-                    )
+            val whom = if (all.size == picked.size) stringResource(R.string.school_language_everyone) else pluralStringResource(R.plurals.school_classes_students, picked.size, picked.size)
+            QuietDisclosure(whom) {
+                FaceGrid {
+                    for (person in week.students) {
+                        val id = person.enrollmentId.toString()
+                        val selected = id in picked
+                        FaceTile(
+                            person.name.initials, person.name.short, person.name.full, "", selected,
+                            if (selected) FaceTone.Solid else FaceTone.Plain, !model.saving,
+                            { picked = if (selected) picked - id else picked + id }, personId = person.personId.toString(),
+                        )
+                    }
                 }
             }
+            if (rule?.enrollmentIds?.isEmpty() == true) {
+                for (own in report.own) {
+                    val names = week.students.filter { it.enrollmentId in own.enrollmentIds }.map { it.name.short }
+                    if (names.isNotEmpty()) {
+                        Text(
+                            pluralStringResource(R.plurals.school_language_own, own.minutes.toInt(), formatList(names, currentLocale()), own.minutes),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+            if (report.starts > week.from) Text(stringResource(R.string.school_language_from, report.starts.label()))
         }
     } else if (model.failed) Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
 }
 
 @Composable
-private fun Amounts(minutes: Int?, pick: (Int) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun Amounts(minutes: Int?, enabled: Boolean = true, pick: (Int) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (value in listOf(10, 20, 30)) {
-            OutlinedButton({ pick(value) }, enabled = minutes != value) {
-                Text(stringResource(R.string.school_today_minutes, value))
+            val selected = minutes == value
+            Surface(
+                onClick = { pick(value) },
+                modifier = Modifier.weight(1f).semantics { this.selected = selected },
+                enabled = enabled,
+                color = if (selected) colors.primary else colors.surfaceContainerHigh,
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Column(
+                    Modifier.heightIn(min = 80.dp).padding(4.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(value.toString(), style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.school_language_minutes), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                }
             }
         }
     }
@@ -236,10 +267,10 @@ private fun StudentWeek(page: LanguageWeekPage, store: ClassesStore, student: Le
     PageColumn {
         val current = week == report.weeks.firstOrNull()
         val total = when {
-            current && student.target > 0 -> stringResource(R.string.school_language_week_target, student.minutes, student.target)
-            current -> stringResource(R.string.school_language_week_time, student.minutes)
-            student.target > 0 -> stringResource(R.string.school_language_past_target, student.minutes, student.target, week.from.label())
-            else -> stringResource(R.string.school_language_past_time, student.minutes, week.from.label())
+            current && student.target > 0 -> pluralStringResource(R.plurals.school_language_week_target, student.target.toInt(), student.minutes, student.target)
+            current -> pluralStringResource(R.plurals.school_language_week_time, student.minutes.toInt(), student.minutes)
+            student.target > 0 -> pluralStringResource(R.plurals.school_language_past_target, student.target.toInt(), student.minutes, student.target, week.from.label())
+            else -> pluralStringResource(R.plurals.school_language_past_time, student.minutes.toInt(), student.minutes, week.from.label())
         }
         val title = stringResource(R.string.school_language_move, student.name.short)
         ThingHead(if (editing) title else student.name.full, line = total)
@@ -257,7 +288,7 @@ private fun StudentWeek(page: LanguageWeekPage, store: ClassesStore, student: Le
                         Box(Modifier.height(96.dp), contentAlignment = Alignment.BottomCenter) {
                             Box(Modifier.width(22.dp).height(96.dp * day.seconds.toFloat() / most.toFloat()).background(MaterialTheme.colorScheme.tertiary, MaterialTheme.shapes.small))
                         }
-                        Text(day.date.toJavaLocalDate().dayOfWeek.getDisplayName(TextStyle.SHORT, locale), style = MaterialTheme.typography.labelMedium)
+                        Text(weekdayNames(locale).short.getValue(day.date.toJavaLocalDate().dayOfWeek), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
