@@ -249,16 +249,12 @@ private struct TownSchools: View {
       DayList(
         items: schools, id: \.id,
         words: DayListWords(
-          title: Text("Schools", tableName: "Today"),
-          all: Text(
-            "All", tableName: "Today",
-            comment:
-              "[town-schools-filter] Every school of a town, beside only those that need its office."
-          ),
           find: Text("School name", tableName: "Today"),
-          needs: Text(
-            "To look at", tableName: "Today",
-            comment: "Only the schools that need something from their town's office."),
+          needs: {
+            Text(
+              "\($0) schools to look at", tableName: "Today",
+              comment: "Shows only the schools that need something from their town's office.")
+          },
           nothing: Text("No school by that name", tableName: "Today")),
         name: \.name, hasNeed: { $0.need(at: now) != nil }
       ) { school in

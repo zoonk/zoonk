@@ -55,16 +55,19 @@ struct PersonFace: View {
   var hasDot = false
   /// Chosen among others.
   var isPicked = false
+  /// A class picked whole would be a wall of black: each keeps their ground, and the check says it.
+  var keepsGround = false
 
+  private var isFilled: Bool { isPicked && !keepsGround }
   private var done: Bool { isDone || (share ?? 0) >= 1 }
 
   var body: some View {
     Text(verbatim: person.initials)
       .typeStyle(TypeStyle(size: size * 0.34, relativeTo: .body, weight: .medium))
       .dynamicTypeSize(.large)
-      .foregroundStyle(isPicked ? Color(.background) : Color(.foreground))
+      .foregroundStyle(isFilled ? Color(.background) : Color(.foreground))
       .frame(width: size, height: size)
-      .background(isPicked ? Color(.foreground) : person.ground, in: .circle)
+      .background(isFilled ? Color(.foreground) : person.ground, in: .circle)
       .background { if let share, !done { ring(share) } }
       .overlay(alignment: .bottomTrailing) {
         if isPicked || done { CheckBadge(size: max(11, size * 0.38), isPicked: isPicked) }

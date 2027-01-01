@@ -344,7 +344,6 @@ private struct WaitingScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
   @Environment(\.openURL) private var openURL
-  @State private var questions = FinishQuestions()
 
   var body: some View {
     let title = String(localized: "Waiting for you", table: "Today")
@@ -353,7 +352,7 @@ private struct WaitingScreen: View {
     Group {
       if let value = read.value {
         let day = OwnDay(value, isOffline: read.lastReadFailed, dependencies)
-        let things = day.things(.init(day, router, questions, openURL))
+        let things = day.things(.init(day, router, dependencies.today.questions, openURL))
 
         ZoonkList {
           Section { PageHeader(title) }
@@ -381,6 +380,6 @@ private struct WaitingScreen: View {
     }
     .barTitleAfterHero(title)
     .loads(read)
-    .onVisitEnd { questions.leave() }
+    .onVisitEnd { dependencies.today.questions.leave() }
   }
 }

@@ -405,7 +405,9 @@ private struct OfferTimes: View {
       } label: {
         Text(
           "Send to \(chosen?.name ?? "")", tableName: "Teacher",
-          comment: "[button] A teacher sends the hours they can meet to a class, such as 7B.")
+          comment:
+            "[to-class] On a button. A teacher sends the hours they can meet to a class, such as 7B."
+        )
       }
       .buttonStyle(.mainAction)
       .disabled(chosen == nil || (way == .video && trimmedPlace.isEmpty))

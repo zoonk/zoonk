@@ -207,16 +207,9 @@ private struct Writing: View {
   }
 
   private func sendWords(_ to: MessageDraft.Recipients?) -> Text {
-    if let student {
-      let first = student.name.split(separator: " ").first.map(String.init) ?? student.name
-      return Text(
-        "Send to \(first)’s family", tableName: "Teacher",
-        comment: "[button] Sends a message to one student's family.")
-    }
-
-    return to.map { to in
+    to.map { to in
       Text(
-        "Send to \(draft.chosen(from: to).count(where: \.isReached)) families",
+        "Send to \(student == nil ? draft.chosen(from: to).count(where: \.isReached) : 1) families",
         tableName: "Teacher", comment: "[button] Sends a message to so many families.")
     }
       ?? Text(
@@ -345,7 +338,6 @@ private struct WhoseFamilies: View {
   @Environment(\.dismiss) private var dismiss
   @State private var who: MessageDraft.Who
   @State private var picked: Set<String>
-  private let faceWidth = FaceWidth()
 
   let recipients: MessageRecipients
   @Binding var draft: MessageDraft
@@ -388,15 +380,14 @@ private struct WhoseFamilies: View {
         .listBlock()
       }
       Section {
-        FaceGrid(faceWidth: faceWidth.value) {
-          ForEach(recipients.students, id: \.personId) { student in
-            let isOn = chosen.contains(student.personId)
-            FaceTile(
-              id: student.personId, name: Self.shown(student.name), tone: isOn ? .solid : .plain,
-              isOn: isOn
+        FaceWall(
+          people: recipients.students.map { student in
+            FaceWall.Person(
+              id: student.personId, name: Self.shown(student.name),
+              isPicked: chosen.contains(student.personId)
             ) { press(student.personId) }
           }
-        }
+        )
         .listBlock()
       }
     } footer: {
@@ -466,7 +457,10 @@ private struct AnswerFields: View {
     VStack(alignment: .leading, spacing: 8) {
       ForEach(answers.indices, id: \.self) { index in
         LineField(
-          text: $answers[index], title: Text("Answer \(index + 1)", tableName: "Teacher"),
+          text: $answers[index],
+          title: Text(
+            "Answer \(index + 1)", tableName: "Teacher",
+            comment: "[answer-option] One of the answers families choose from."),
           limit: MessageDraft.mostAnswerLetters)
       }
 

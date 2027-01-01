@@ -9,57 +9,8 @@ struct Doors<Content: View>: View {
   @ScaledMetric(relativeTo: .subheadline) private var least = 144.0
 
   var body: some View {
-    DoorGrid(gap: sizeClass == .regular ? 16 : 8, least: least) { content }
-  }
-}
-
-/// A row of cards is as tall as its tallest, which a lazy grid's isn't.
-private struct DoorGrid: Layout {
-  let gap: CGFloat
-  let least: CGFloat
-
-  private static let across: CGFloat = 16
-
-  private func columns(_ width: CGFloat) -> Int {
-    let fit = Int((width + Self.across) / (least + Self.across))
-    return min(7, max(1, fit))
-  }
-
-  private func heights(_ width: CGFloat, _ subviews: Subviews) -> (cell: CGFloat, rows: [CGFloat]) {
-    let count = columns(width)
-    let cell = (width - Self.across * CGFloat(count - 1)) / CGFloat(count)
-    let heights = subviews.map {
-      $0.sizeThatFits(ProposedViewSize(width: cell, height: nil)).height
-    }
-    return (
-      cell,
-      stride(from: 0, to: heights.count, by: count).map {
-        heights[$0..<min($0 + count, heights.count)].max() ?? 0
-      }
-    )
-  }
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let width = proposal.replacingUnspecifiedDimensions().width
-    let rows = heights(width, subviews).rows
-    return CGSize(
-      width: width, height: rows.reduce(0, +) + gap * CGFloat(max(0, rows.count - 1)))
-  }
-
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    let count = columns(bounds.width)
-    let (cell, rows) = heights(bounds.width, subviews)
-    var top = bounds.minY
-
-    for (row, height) in rows.enumerated() {
-      for index in (row * count)..<min((row + 1) * count, subviews.count) {
-        subviews[index].place(
-          at: CGPoint(x: bounds.minX + CGFloat(index % count) * (cell + Self.across), y: top),
-          proposal: ProposedViewSize(width: cell, height: height))
-      }
-      top += height + gap
+    EvenGrid(across: 16, gap: sizeClass == .regular ? 16 : 8, least: least, columns: 1...7) {
+      content
     }
   }
 }

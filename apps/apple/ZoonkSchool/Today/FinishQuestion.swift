@@ -95,6 +95,7 @@ final class FinishQuestion {
         today.said(answer, of: meeting)
       }
     } then: { _ in
+      today.questions.answered(meeting)
       next()
     }
   }
@@ -105,7 +106,8 @@ extension Finish {
   var name: String { "\(self)" }
 }
 
-/// The questions of one visit to Today, so what somebody wrote stays as the clock moves the page on.
+/// What somebody wrote at the end of each class. Today and the class's own page ask the same one, and it
+/// stays as the clock moves either on, until it's answered or they leave.
 @MainActor
 final class FinishQuestions {
   private var all: [String: FinishQuestion] = [:]
@@ -120,6 +122,10 @@ final class FinishQuestions {
   func leave() {
     for one in all.values { one.change.leave() }
   }
+
+  func answered(_ meeting: TeacherMeeting) { all[meeting.key] = nil }
+
+  func forget() { all = [:] }
 }
 
 /// The two answers, which weigh the same.
@@ -190,9 +196,17 @@ struct FinishMoreButton: View {
   let question: FinishQuestion
 
   var body: some View {
-    Button {
-      router.show(sheet: FinishMorePage(question: question))
-    } label: {
+    MoreButton(question: question) { router.show(sheet: FinishMorePage(question: question)) }
+  }
+}
+
+/// With a check once something was written or photographed.
+private struct MoreButton: View {
+  let question: FinishQuestion
+  let open: () -> Void
+
+  var body: some View {
+    Button(action: open) {
       HStack(spacing: 4) {
         if question.hasMore { Image(systemName: "checkmark").accessibilityHidden(true) }
         if question.takesPhotos {
@@ -331,15 +345,7 @@ private struct FinishSheet: View {
           HStack(spacing: 4) {
             if question.isPlanned { NoClassButton(question: question) { dismiss() } }
             if !showsMore {
-              Button {
-                showsMore = true
-              } label: {
-                question.takesPhotos
-                  ? Text("Note or photo", tableName: "Today") : Text("Note", tableName: "Today")
-              }
-              .buttonStyle(.ghost)
-              .buttonTone(.quiet)
-              .controlSize(.small)
+              MoreButton(question: question) { showsMore = true }
             }
           }
           .frame(maxWidth: .infinity)

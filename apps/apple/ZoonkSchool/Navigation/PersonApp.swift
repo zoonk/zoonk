@@ -47,6 +47,9 @@ struct PersonApp: View {
       }
       reportToOpen = nil
     }
+    .onChange(of: sessions.here.school?.id) { before, _ in
+      if before != nil { router.forgetPages() }
+    }
     .onChange(of: places) {
       // Another school, or what the school changed: a place that's gone can't stay open.
       if !places.contains(router.place) { router.open(.today) }

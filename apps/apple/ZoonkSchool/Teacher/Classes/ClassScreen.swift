@@ -161,10 +161,10 @@ enum GiveWork {
 
 private struct SeenClassPage: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolSessions.self) private var sessions
   @Environment(SchoolRouter.self) private var router
   @Environment(\.openURL) private var openURL
   @State private var picked: String?
-  @State private var questions = FinishQuestions()
 
   let seen: SeenClass
 
@@ -200,7 +200,7 @@ private struct SeenClassPage: View {
             day: OwnDay(
               own.only(seen.id, subject.id),
               isOffline: dependencies.today.teacher.lastReadFailed, dependencies),
-            seen: seen, subject: subject, questions: questions
+            seen: seen, subject: subject, questions: dependencies.today.questions
           )
           .listBlock()
         }
@@ -209,7 +209,7 @@ private struct SeenClassPage: View {
       Section { doors(stuck: stuck(learned), subjectID: subject?.id, own: own).listBlock() }
     }
     .loads(reads, refreshable: false)
-    .onVisitEnd { questions.leave() }
+    .onVisitEnd { dependencies.today.questions.leave() }
   }
 
   /// The subject the page is about: the one picked, or else the one that's on or comes next.
@@ -237,14 +237,19 @@ private struct SeenClassPage: View {
   /// while nobody took it, so nothing else does.
   @ViewBuilder private func here(isAsked: Bool) -> some View {
     if let attendance = seen.attendance, !seen.students.isEmpty {
-      let place = RollPlace(classID: seen.id, day: attendance.day, slot: attendance.slot)
+      let zone = sessions.current?.who.schools.first { $0.id == seen.schoolId }?.timeZone
+      let today = PlanDate.today(
+        dependencies.clock.now, in: zone.flatMap(TimeZone.init(identifier:)) ?? .current)
+      let place = RollPlace.today(
+        today, of: seen.id, read: (day: attendance.day, slot: attendance.slot))
       let mine = dependencies.teacher.attendance.onDevice.map(\.content).first {
         $0.input.classID == place.classID && $0.input.day == place.day
-          && $0.input.slot == place.slot
+          && (place.slot == nil || $0.input.slot == place.slot)
       }
       let taken =
         mine.map { HereChip.Taken(here: $0.here, of: $0.students.count) }
-        ?? attendance.taken.map { HereChip.Taken(here: $0.here, of: $0.of) }
+        ?? (place.slot == nil
+          ? nil : attendance.taken.map { HereChip.Taken(here: $0.here, of: $0.of) })
 
       if taken != nil || !isAsked {
         HereChip(taken: taken) { router.open(AttendancePage(place: place)) }

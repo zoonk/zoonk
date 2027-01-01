@@ -23,8 +23,6 @@ public struct SchoolRefusal: Error, Decodable, Hashable, Sendable {
   public var isUnfit: Bool { code == "VALIDATION_ERROR" }
   /// Too many wrong tries for one day.
   public var isTooManyTries: Bool { code == "TOO_MANY_TRIES" }
-  /// The school's plan is over, so nothing changes there.
-  public var isPlanEnded: Bool { code == "PLAN_ENDED" }
 
   public init(from decoder: any Decoder) throws {
     let error = try decoder.container(keyedBy: Keys.self)

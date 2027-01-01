@@ -210,6 +210,57 @@ struct ZoonkSchoolUITests {
     #expect(!app.alerts.firstMatch.exists)
   }
 
+  @Test func aNoteForTheNextClassOutlivesTheClassItWasWrittenIn() throws {
+    // Five minutes before 6A ends, and then after it did.
+    let taken = try #require(
+      answers(of: "teacher").first {
+        $0["operation"] as? String == "listToday" && $0["after"] != nil
+      })
+    try start(
+      as: "teacher", with: [taken.filter { $0.key != "after" }], now: "2026-12-24T21:25:00Z",
+      later: "2026-12-24T21:35:00Z")
+    defer { app.terminate() }
+
+    try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+    app.tabBars.buttons["Classes"].tap()
+    try pick("6A")
+    try press("Note or photo")
+    let note = app.textViews["For next class"].firstMatch
+    try #require(note.waitForExistence(timeout: 10))
+    note.tap()
+    note.type("Bring the jars.")
+    look("note-before-the-end")
+
+    XCUIDevice.shared.press(.home)
+    app.activate()
+    try #require(note.waitForExistence(timeout: 10), "Expected the note to stay open")
+    #expect(note.value as? String == "Bring the jars.")
+    try press("Done")
+
+    app.tabBars.buttons["Today"].tap()
+    try pick("Did 6A have class?")
+    try press("Note or photo")
+    try #require(note.waitForExistence(timeout: 10))
+    #expect(note.value as? String == "Bring the jars.")
+    look("note-after-the-end")
+  }
+
+  @Test func aTeacherFindsAChildsFamilyByName() throws {
+    try start(as: "teacher")
+    defer { app.terminate() }
+    try #require(app.tabBars.buttons["Messages"].waitForExistence(timeout: 30))
+    app.tabBars.buttons["Messages"].tap()
+    try press("Write")
+    let name = app.textFields["A name"].firstMatch
+    try #require(name.waitForExistence(timeout: 10))
+    name.tap()
+    name.type("Ava")
+    #expect(
+      app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Ava Moss’s family"))
+        .firstMatch.waitForExistence(timeout: 10))
+    look("find-a-family")
+  }
+
   @Test func aStudentPlaysTheirClassLessonToItsEnd() throws {
     try start(as: "lesson")
     defer { app.terminate() }
@@ -436,10 +487,15 @@ struct ZoonkSchoolUITests {
   }
 
   /// Opens the app as somebody from this folder. `answers` come before theirs.
-  private func start(as person: String, with answers: [[String: Any]] = []) throws {
+  /// `later` is the time once the app was left and opened again.
+  private func start(
+    as person: String, with answers: [[String: Any]] = [], now: String? = nil, later: String? = nil
+  ) throws {
     var stored = try stored(person)
     let theirs = try #require(stored["answers"] as? [[String: Any]])
     stored["answers"] = answers + theirs
+    if let now { stored["now"] = now }
+    stored["later"] = later
     app.launchEnvironment["ZOONK_STORED_PERSON"] = try json(stored)
     app.launch()
   }
