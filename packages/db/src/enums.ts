@@ -191,8 +191,6 @@ export const DraftAskProblem = {
   noLesson: "noLesson",
   /** It said something the material doesn't. */
   madeUp: "madeUp",
-  /** It left out something people need. */
-  missing: "missing",
   /** Past what one course is suggested from. */
   tooMuch: "tooMuch",
   unreadable: "unreadable",

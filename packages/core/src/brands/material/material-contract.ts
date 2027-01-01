@@ -47,6 +47,8 @@ export const LEFT_OUT_REASONS = [
   "earlier",
   "optional",
   "otherWay",
+  /** Nobody said, so its team checks whether people need it. */
+  "unsaid",
   "versionControl",
 ] as const;
 

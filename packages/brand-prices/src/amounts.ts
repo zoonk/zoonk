@@ -14,7 +14,7 @@ export const BRAND_PRICES = {
   /** The same for one recording or icon. */
   newRecordingAi: 1,
   /** The same for the lessons of a course, suggested before any is written. */
-  suggestLessonsAi: 5,
+  suggestLessonsAi: 1,
 } as const;
 
 /** What a decision about money shows, so a passkey signs the prices it named. */

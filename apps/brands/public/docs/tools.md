@@ -8,11 +8,11 @@ The same things from your AI, the [command line](/docs/command-line) (`npx zoonk
 | --- | --- | --- | --- |
 | Your company's page, plan and links | `get_company` | `brand show` | `GET` |
 | The words on your page, by language | `get_page` | `brand page` | `GET /page` |
-| The lessons on your page, in order | `get_page_lessons` | `brand page lessons` | `GET /academy` |
+| The courses and lessons on your page, in order | `get_page_lessons` | `brand page lessons` | `GET /academy` |
 | Your products | `list_products` | `brand products` | `GET /products` |
 | What people ask, most asked first | `list_problems` | `brand problems` | `GET /problems` |
 | One thing people ask, and what answers it | `get_problem` | `brand problem` | `GET /problems/{problemId}` |
-| Your lessons and courses | `list_courses` | `brand courses` | `GET /courses` |
+| Every course and lesson you have, your team's too | `list_courses` | `brand courses` | `GET /courses` |
 | One course's chapters and lessons | `get_course` | `brand course` | `GET /courses/{courseId}` |
 | One lesson's screens | `get_lesson` | `brand lesson` | `GET /lessons/{lessonId}` |
 | One lesson's practice questions | `list_lesson_questions` | `brand lesson questions` | `GET /lessons/{lessonId}/questions` |
@@ -45,4 +45,4 @@ Nothing here changes your page or your bill. A person [approves it first](/docs/
 | Prepare your page in one more language, for an admin to approve | `prepare_page_language` | `brand page language` | `POST /page/languages` |
 | Prepare another address for your page, for an owner to approve | `prepare_page_address` | `brand page address` | `POST /page/address` |
 
-What can change: your page's words, topics and products, lessons with their pictures, courses for your team, documents, job openings, and your company's name, color, languages and social links. `describe_changes` says how.
+What can change: your page's words, topics and products, lessons with their pictures and code, courses for your page and for your team, documents, job openings, and your company's name, color, languages and social links. `describe_changes` says how.

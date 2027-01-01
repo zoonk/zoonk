@@ -24,6 +24,6 @@ export function toOpened(label: string): Opened {
   return FILE.test(label) ? "file" : "page";
 }
 
-/** The same in words, for what reads text alone: “Settings › Who can see it: Everyone”. */
+/** The same in words, for what reads text alone: “Sign in › Email: ana@example.com”. */
 export const writePlace = ({ label, path, value }: ProductPlace): string =>
   [...path, value ? `${label}: ${value}` : label].join(" › ");

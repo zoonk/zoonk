@@ -1,7 +1,7 @@
 import "server-only";
 import { type BrandDocumentProblem } from "@zoonk/db/enums";
 import { safeAsync } from "@zoonk/utils/error";
-import { readPathUnder } from "../../../library/products/site-addresses";
+import { readPathUnder, toPath } from "../../../library/products/site-addresses";
 import { decodePage } from "../../../library/sources/decode-page";
 import {
   type FetchedDocument,
@@ -12,7 +12,7 @@ import { hashDocument, parseDocument } from "../../../library/sources/parse-docu
 import { PDF_CONTENT_TYPE } from "../../../library/sources/source-limits";
 import { decodeRouteParam } from "../../../navigation/decode-route-param";
 import { toPageMarkdown } from "./page-to-markdown";
-import { isLinkedPageOf, isPageOf } from "./site-addresses";
+import { isLinkedPageOf, isPageOf, listNewAddresses } from "./site-addresses";
 
 const PAGE_DEADLINE_MS = 15_000;
 const PAGE_BYTES = 5_000_000;
@@ -21,6 +21,7 @@ const MIN_CHARACTERS = 120;
 const MAX_TITLE_LENGTH = 300;
 /** Far past any course's lessons. */
 const MAX_LINKS = 200;
+const FIELD_ADDRESS = /https?:\/\/[^\s"'<>)\]]+/gu;
 
 const HTML = "text/html";
 const READABLE_TYPES = new Set([HTML, PDF_CONTENT_TYPE, "text/markdown", "text/plain"]);
@@ -39,7 +40,7 @@ const HAS_HTML = /^\s*<(?:!doctype|html)\b/iu;
 /** A page as its document keeps it. */
 export type DocumentPage = {
   contentHash: string;
-  /** The pages under it, in the order it lists them, its menus included. */
+  /** The pages beside it and under it, in the order it lists them: its menus, and a course's lessons. */
   links?: string[];
   mimeType: string;
   text: string;
@@ -181,6 +182,12 @@ export async function hasOwnMarkdown(url: string): Promise<boolean> {
   return new URL(url).pathname !== "/" && (await fetchMarkdown(toOwnMarkdown(url))) !== null;
 }
 
+/** The pages a page's fields name, which is how some sites say a course's lessons in order. */
+const listFieldPages = (fields: readonly string[]) =>
+  fields
+    .flatMap((line) => [...line.matchAll(FIELD_ADDRESS)].map(([address]) => address))
+    .map((address) => address.replace(/\.md$/iu, ""));
+
 /** The page's own Markdown is what its writer typed, so it's better than any reading of its HTML. */
 async function readWords({
   html,
@@ -192,21 +199,29 @@ async function readWords({
   isMarkdownSite: boolean;
   markdownUrl: string | null;
   url: string;
-}): Promise<string> {
+}): Promise<{ listed: string[]; text: string }> {
   const address = markdownUrl ?? (isMarkdownSite ? toOwnMarkdown(url) : null);
   const own = address && isPageOf({ base: new URL(url).origin, url: address });
   const markdown = own ? await fetchMarkdown(address) : null;
-  const words = markdown ? splitFields(markdown).words : "";
+  const { fields, words } = splitFields(markdown ?? "");
 
-  return words.length >= MIN_CHARACTERS ? words : toPageMarkdown({ html, url });
+  return {
+    listed: listFieldPages(fields),
+    text: words.length >= MIN_CHARACTERS ? words : toPageMarkdown({ html, url }),
+  };
 }
 
-function listPagesUnder(url: string, links: readonly string[]): string[] {
-  return links
-    .filter(
-      (link) => readPathUnder({ base: url, url: link }) && isLinkedPageOf({ base: url, url: link }),
-    )
-    .slice(0, MAX_LINKS);
+function listPagesNear(url: string, links: readonly string[]): string[] {
+  const folder = new URL(toPath(url).replace(/\/[^/]*$/u, "") || "/", url).toString();
+
+  const near = links.filter(
+    (link) =>
+      URL.canParse(link) &&
+      readPathUnder({ base: folder, url: link }) &&
+      isLinkedPageOf({ base: folder, url: link }),
+  );
+
+  return listNewAddresses({ found: near, known: [] }).slice(0, MAX_LINKS);
 }
 
 async function readHtml(document: FetchedDocument, isMarkdownSite: boolean): Promise<PageRead> {
@@ -214,7 +229,7 @@ async function readHtml(document: FetchedDocument, isMarkdownSite: boolean): Pro
   const { url } = document;
   const html = decodePage({ bytes: document.bytes, charset: document.charset, isHtml: true });
   const { heading, links, markdownUrl } = readPageTags({ html, url });
-  const text = await readWords({ html, isMarkdownSite, markdownUrl, url });
+  const { listed, text } = await readWords({ html, isMarkdownSite, markdownUrl, url });
   const name = toTitle(heading.topHeading || heading.title) || nameFromUrl(url);
   const page = toTextPage({ mimeType: HTML, name, text, url });
 
@@ -222,7 +237,7 @@ async function readHtml(document: FetchedDocument, isMarkdownSite: boolean): Pro
     ? {
         heading: [heading.title, heading.description].filter(Boolean).join("\n"),
         links,
-        page: { ...page, links: listPagesUnder(url, links), title: name },
+        page: { ...page, links: listPagesNear(url, [...listed, ...links]), title: name },
         status: "read",
       }
     : { links, status: "empty" };

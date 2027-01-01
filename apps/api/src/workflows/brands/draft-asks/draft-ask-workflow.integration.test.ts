@@ -399,12 +399,12 @@ describe("a lesson our AI drafts for a company", () => {
 
     const lessonId = lessons[1]?.id ?? "";
 
-    // It leaves the command out and says nothing of it, so it isn't kept.
-    answerWith({ screens: [codeScreen([{ code: 1 }])] });
+    // Nothing of the company's has that key, so the lesson isn't kept.
+    answerWith({ screens: [codeScreen([{ code: 1 }], "Set `SEND_KEY` first.")] });
 
     await expect(start({ kind: "lesson", lessonId }, lessonId)).resolves.toMatchObject({
-      problem: "missing",
-      report: { said: "npx tsx send.ts" },
+      problem: "madeUp",
+      report: { said: "SEND_KEY" },
       state: "failed",
     });
 

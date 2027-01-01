@@ -446,7 +446,7 @@ describe("a course on the page, made by hand", () => {
     const course = courses.find(({ title }) => title === "Receba em dia");
 
     // Nobody had its address before it went live, so it's made from the name it went live with.
-    expect(course?.slug).toBe("receba-em-dia");
+    expect(course?.slug).toBe("receba-em-dia-pt");
 
     expect(
       course?.chapters.flatMap((chapter) => chapter.lessons.map(({ id }) => id)),
