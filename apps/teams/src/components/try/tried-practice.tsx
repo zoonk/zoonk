@@ -46,7 +46,6 @@ export function TriedPractice({
         {isUsedUp ? (
           <div className="flex w-full flex-col gap-4">
             <p className="text-sm text-balance">{t("No more chats today. More tomorrow.")}</p>
-            {/* oxlint-disable-next-line zoonk/main-action-in-bar -- On the card of whoever it's with. */}
             <LearnLink
               className={buttonVariants({ size: "xl" })}
               href={getTogetherPath(readyId, need)}
