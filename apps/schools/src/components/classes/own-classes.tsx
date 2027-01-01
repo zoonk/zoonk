@@ -2,21 +2,17 @@
 
 import { getDays, showNearDay } from "@/lib/school-clock";
 import { getClassPath } from "@/lib/school-paths";
-import { getClassMark } from "@zoonk/core/schools/classes/class-mark";
 import { type Today } from "@zoonk/core/schools/day/list-today";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
-import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatClockTime } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
-import { ClassCircle } from "../look/class-circle";
+import { ClassCard } from "../look/class-card";
 import { useNow } from "../today/use-now";
 
 type OwnClass = Today["classes"][number];
-
-/** The room a class's circle leaves for the ring of the one that's on. */
-const CIRCLE_SIZE = "86cqw";
 
 function isOn({
   classId,
@@ -82,34 +78,26 @@ export function OwnClasses({
       {classes.map((one) => {
         const { classId, className, schoolId } = one;
         const on = isOn({ classId, meetings, now });
-        // What the circle had to cut is written whole, and says more than the topic.
-        const isCut = getClassMark(className) !== className.replaceAll(/\s+/gu, "");
-        const title = (!isCut && (findTopic(one) ?? findSubject(one))) || className;
 
         const when = on
           ? t({ description: "A class is on at this moment.", message: "Now" })
           : showWhen(one);
 
         return (
-          <PictureCard
-            art={
-              <ClassCircle
-                className="**:data-[slot=class-circle-face]:bg-background"
-                crest={
-                  schools.length > 1 ? (schools.find(({ id }) => id === schoolId) ?? null) : null
-                }
-                isNamed={title === className}
-                name={className}
-                size={CIRCLE_SIZE}
-                state={on ? "now" : "plain"}
-              />
-            }
+          <ClassCard
+            about={findTopic(one) ?? findSubject(one)}
+            circle={{
+              className: "**:data-[slot=class-circle-face]:bg-background",
+              crest:
+                schools.length > 1 ? (schools.find(({ id }) => id === schoolId) ?? null) : null,
+              state: on ? "now" : "plain",
+            }}
             key={classId}
+            name={className}
             open={{ href: getClassPath(classId) }}
-            title={title}
           >
             {when && <span className="inline-block first-letter:uppercase">{when}</span>}
-          </PictureCard>
+          </ClassCard>
         );
       })}
     </PictureCards>
