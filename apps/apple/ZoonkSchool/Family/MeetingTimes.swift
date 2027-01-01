@@ -65,7 +65,7 @@ private struct BookedTime: View {
           Text(verbatim: SchoolDay.time(taken.startsAt, in: timeZone)).typeStyle(.pageTitle)
           Text(verbatim: SchoolDay.day(taken.startsAt, in: timeZone, inFull: true))
             .typeStyle(.reading)
-          MeetingPlaceLine(place: MeetingPlace(how: taken.how.rawValue, place: taken.place))
+          MeetingPlaceLine(place: MeetingPlace(how: taken.how, place: taken.place))
             .typeStyle(.reading)
             .foregroundStyle(.mutedForeground)
         }
@@ -95,13 +95,11 @@ private struct BookedTime: View {
 /// How and where a talk happens, such as "At school, Room 12": whether to drive there, before anybody
 /// picks an hour.
 struct MeetingPlace: Hashable {
-  private enum Way: String { case inPerson, phone, video }
-
-  private let way: Way
+  private let way: SchoolSchemas.MeetingWay
   private let place: String?
 
-  init(how: String, place: String?) {
-    way = Way(rawValue: how) ?? .inPerson
+  init(how: SchoolSchemas.MeetingWay, place: String?) {
+    way = how
     self.place = place.flatMap { $0.isEmpty ? nil : $0 }
   }
 
@@ -119,7 +117,7 @@ struct MeetingPlace: Hashable {
         String(localized: "By phone", table: "Family", comment: "How a meeting happens.")
       case .video:
         String(localized: "By video", table: "Family", comment: "How a meeting happens.")
-      case .inPerson:
+      case .inPerson, .unrecognized:
         String(localized: "At school", table: "Family", comment: "How a meeting happens.")
       }
 
@@ -130,7 +128,7 @@ struct MeetingPlace: Hashable {
     switch way {
     case .phone: "phone"
     case .video: "video"
-    case .inPerson: "mappin.and.ellipse"
+    case .inPerson, .unrecognized: "mappin.and.ellipse"
     }
   }
 }
@@ -192,14 +190,14 @@ private struct TimePicking: View {
   /// Each way and room they offered, in the order of its first time.
   private var places: [MeetingPlace] {
     offered.times.reduce(into: []) { places, time in
-      let place = MeetingPlace(how: time.how.rawValue, place: time.place)
+      let place = MeetingPlace(how: time.how, place: time.place)
       if !places.contains(place) { places.append(place) }
     }
   }
 
   private func days(at place: MeetingPlace) -> [[MeetingSlot]] {
     MeetingSlot.byDay(
-      offered.times.filter { MeetingPlace(how: $0.how.rawValue, place: $0.place) == place }
+      offered.times.filter { MeetingPlace(how: $0.how, place: $0.place) == place }
         .map { MeetingSlot(id: $0.id, startsAt: $0.startsAt) },
       timeZone: offered.timeZone)
   }

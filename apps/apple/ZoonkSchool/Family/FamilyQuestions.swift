@@ -229,7 +229,7 @@ private struct MeetTogether: View {
             localized: "\(meeting.teacher), about \(meeting.child)", table: "Family",
             comment:
               "Who asks a family something: the first works at the school, and it's about the second, their child."
-          ), place: MeetingPlace(how: meeting.how.rawValue, place: meeting.place)
+          ), place: MeetingPlace(how: meeting.how, place: meeting.place)
         )
       }
 
