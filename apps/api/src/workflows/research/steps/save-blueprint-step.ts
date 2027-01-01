@@ -5,7 +5,7 @@ import {
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type BlueprintReading } from "@zoonk/core/library/exams/extract-blueprint";
-import { setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
+import { setAsideNotice, setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import {
   type BlueprintNotice,
   saveExamBlueprint,
@@ -123,4 +123,11 @@ export async function setAsideReadingStep({
   reportFailure("An exam reading still contradicts itself after a corrected re-read", {
     details: { exam: formatExamName(identity), examBlueprintId, problem, sourceHash },
   });
+}
+
+export async function setAsideNoticeStep(
+  input: Parameters<typeof setAsideNotice>[0],
+): Promise<void> {
+  "use step";
+  await setAsideNotice(input);
 }

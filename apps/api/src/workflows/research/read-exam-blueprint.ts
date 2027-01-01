@@ -13,9 +13,11 @@ import { ensureExamWords, listExamWordLanguagesStep } from "./steps/exam-words-s
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
 import { refreshFollowerSummariesStep } from "./steps/link-goal-step";
+import { readNoticeRolesStep } from "./steps/notice-roles-step";
 import { readPartNumbersStep } from "./steps/part-numbers-step";
 import {
   saveBlueprintStep,
+  setAsideNoticeStep,
   setAsideReadingStep,
   writeNoticeStep,
 } from "./steps/save-blueprint-step";
@@ -113,6 +115,51 @@ async function extractBlueprintWithCorrections(input: Parameters<typeof extractB
     : first;
 }
 
+/** Refusing a notice leaves its learners without their exam, so a second model has to agree. */
+async function isRoleInNotice(input: Parameters<typeof readNoticeRolesStep>[0]): Promise<boolean> {
+  const first = await readNoticeRolesStep(input);
+
+  return (
+    first.asked.length > 0 ||
+    (await readNoticeRolesStep({ ...input, confirm: true })).asked.length > 0
+  );
+}
+
+/**
+ * Null when the notice doesn't have the exam's role: asked for it anyway, the reading takes the
+ * closest one's subjects as its own. A learner's own upload is read for whatever role they gave,
+ * since asking them for the notice again would only bring it back.
+ */
+async function readNoticeForRole({
+  identity,
+  input,
+  notDownloaded,
+  noticeId,
+}: {
+  identity: ExamIdentity;
+  input: Parameters<typeof extractBlueprint>[0];
+  notDownloaded: readonly string[];
+  noticeId: string;
+}) {
+  const { analytics, background, sourceIds } = input;
+  const { name: exam, ownerId, role } = identity;
+
+  if (
+    !role ||
+    ownerId ||
+    (await isRoleInNotice({ analytics, background, exam, role, sourceIds }))
+  ) {
+    return extractBlueprintWithCorrections(input);
+  }
+
+  // A part that couldn't be downloaded may have the role, so the next check looks again.
+  if (notDownloaded.length === 0) {
+    await setAsideNoticeStep({ identity, sourceId: noticeId });
+  }
+
+  return null;
+}
+
 /**
  * Never reads a notice the blueprint was already read from, whatever instructions would read it;
  * only an admin's `force` does.
@@ -162,16 +209,19 @@ export async function readExamBlueprint({
   };
   // A learner's research has no later check to try again, so a reading that fails after its retries
   // counts as one that found nothing usable, and the learner is asked for the notice.
-  const reading = await extractBlueprintWithCorrections({ ...read, ...earlier }).catch(
-    async (error: unknown) => {
-      if (background) {
-        throw error;
-      }
+  const reading = await readNoticeForRole({
+    identity,
+    input: { ...read, ...earlier },
+    notDownloaded,
+    noticeId,
+  }).catch(async (error: unknown) => {
+    if (background) {
+      throw error;
+    }
 
-      await reportFromWorkflow("Reading an exam's notice failed", { error });
-      return null;
-    },
-  );
+    await reportFromWorkflow("Reading an exam's notice failed", { error });
+    return null;
+  });
 
   if (!reading) {
     return null;

@@ -54,6 +54,7 @@ import { findDataTableTask } from "./find-data-table/task";
 import { findDomainSharesTask } from "./find-domain-shares/task";
 import { findExamDateTask } from "./find-exam-date/task";
 import { findExamDaysTask } from "./find-exam-days/task";
+import { findExamRolesTask } from "./find-exam-roles/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
 import { findOnBrandSiteTask } from "./find-on-brand-site/task";
 import { findPartNumbersTask } from "./find-part-numbers/task";
@@ -248,6 +249,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       findTopicFrequencyTask,
       findBoardTopicFrequencyTask,
       findChoiceOptionsTask,
+      findExamRolesTask,
       extractExamBlueprintTask,
       extractQuestionFormatsTask,
       readSubjectTopicsTask,
