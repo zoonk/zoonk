@@ -348,10 +348,7 @@ export async function tallySeeded(schools: readonly SeededSchool[]): Promise<voi
   );
 }
 
-/**
- * A town that gave the same test twice in the year, and what its schools did with it and with ordinary work,
- * counted as the nightly sweep counts them.
- */
+/** A town that gave the same test twice in the year, and what its schools did with it and with ordinary work. */
 export async function seedTown({
   schools,
   town,
@@ -363,6 +360,4 @@ export async function seedTown({
   await writeSkills(written);
   await writeRounds(town, written);
   await Promise.all(schools.map((school) => giveToSchool(school, written)));
-
-  await tallySeeded(schools);
 }
