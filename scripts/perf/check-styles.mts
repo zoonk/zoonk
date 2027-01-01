@@ -1,21 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
+import { globSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
-import {
-  siteSheetList as mainList,
-  writeSiteSheetSources as writeMainSheet,
-} from "../../apps/main/site-sheet.ts";
-import {
-  siteSheetList as sitesList,
-  writeSiteSheetSources as writeSitesSheet,
-} from "../../apps/sites/site-sheet.ts";
-import {
-  siteSheetList as teamsList,
-  writeSiteSheetSources as writeTeamsSheet,
-} from "../../apps/teams/site-sheet.ts";
+import { writeSiteSheetSources as writeMainSheet } from "../../apps/main/site-sheet.ts";
+import { writeSiteSheetSources as writeSitesSheet } from "../../apps/sites/site-sheet.ts";
+import { writeSiteSheetSources as writeTeamsSheet } from "../../apps/teams/site-sheet.ts";
 import { writeKitSources } from "../../packages/ui/src/sheet-sources.ts";
 import { restyleProblems } from "./restyle.mts";
 import { builtDocumentProblems } from "./styles-built.mts";
@@ -29,8 +20,6 @@ const cli = join(
   dirname(fileURLToPath(import.meta.resolve("@tailwindcss/cli/package.json"))),
   "dist/index.mjs",
 );
-
-const KIT_LIST = "kit.sources.css";
 
 /** Room for the app's whole utilities unminified, which pass the default megabyte. */
 const COMPILED_BYTES = 64_000_000;
@@ -71,8 +60,10 @@ function readSheet(sheet: string) {
 }
 
 /** A running `next dev` scans everything through these lists, so they get their text back after the check. */
-function restoreAtExit(lists: string[]) {
-  const texts = lists.filter((to) => existsSync(to)).map((to) => ({ text: readFileSync(to), to }));
+function restoreListsAtExit() {
+  const texts = globSync("apps/*/src/**/*.sources.css", { cwd: root })
+    .map((where) => join(root, where))
+    .map((to) => ({ text: readFileSync(to), to }));
 
   process.once("exit", () => {
     for (const { text, to } of texts) {
@@ -82,13 +73,9 @@ function restoreAtExit(lists: string[]) {
 }
 
 /** A page outside the learner's app blocks on its app's own small sheet and not on the whole utilities; both must agree. */
-const SCOPED_SHEETS = [
-  { list: mainList, write: writeMainSheet },
-  { list: sitesList, write: writeSitesSheet },
-  { list: teamsList, write: writeTeamsSheet },
-];
+const SCOPED_SHEETS = [writeMainSheet, writeSitesSheet, writeTeamsSheet];
 
-function checkScopedSheet({ write }: (typeof SCOPED_SHEETS)[number]) {
+function checkScopedSheet(write: (typeof SCOPED_SHEETS)[number]) {
   const { full, sheet, unscanned, unstyled } = write();
   const [fullName, scopedName] = [relative(root, full), relative(root, sheet)];
 
@@ -144,14 +131,10 @@ function checkSources() {
   }
 
   const kitApps = globSync("apps/*/src/app/globals.css", { cwd: root })
-    .filter((where) => readFileSync(join(root, where), "utf8").includes(`./${KIT_LIST}`))
+    .filter((where) => readFileSync(join(root, where), "utf8").includes("./kit.sources.css"))
     .map((where) => join(root, dirname(where), "../.."));
 
-  restoreAtExit([
-    ...SCOPED_SHEETS.map(({ list }) => list),
-    ...kitApps.map((app) => join(app, "src/app", KIT_LIST)),
-  ]);
-
+  restoreListsAtExit();
   kitApps.forEach((app) => writeKitSources({ app }));
   problems.push(...SCOPED_SHEETS.flatMap((sheet) => checkScopedSheet(sheet)));
 

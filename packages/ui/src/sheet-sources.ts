@@ -5,6 +5,7 @@ import { ResolverFactory } from "oxc-resolver";
 
 const MARKUP = "{*.{jsx,tsx,mdx},src/**/*.{jsx,tsx,mdx}}";
 const MDX_IMPORT = /^(?:import|export)\s[^"';]*?["'](?<path>[^"'\n]+)["'];?$/gmu;
+const CODE = "**/*.{js,jsx,mjs,ts,tsx,mts,mdx}";
 const SCANNED = /\.(?:[cm]?[jt]sx?|mdx)$/u;
 const SEGMENT_FILES = ["layout", "template", "loading", "error", "not-found"];
 const DOCUMENTS = ["page", "not-found", "global-not-found", "global-error"];
@@ -171,7 +172,7 @@ function isBalanced(word: string) {
   return count("[") === count("]") && count("(") === count(")");
 }
 
-/** What a sheet scans, from its own `@source` lines: `folders` of our code and installed `packages`. */
+/** What a sheet scans, from its own `@source` lines: `files` of our code and installed `packages`. */
 function readScans(sheets: string[]) {
   const paths = sheets.flatMap((sheet) =>
     [...readFileSync(sheet, "utf8").matchAll(/@source\s+"(?<path>[^"]+)"/gu)].map((match) =>
@@ -180,7 +181,15 @@ function readScans(sheets: string[]) {
   );
 
   return {
-    folders: paths.filter((path) => !INSTALLED.test(path)),
+    files: new Set(
+      paths
+        .filter((path) => !INSTALLED.test(path))
+        .flatMap((path) =>
+          SCANNED.test(path)
+            ? [path]
+            : globSync(CODE, { cwd: path }).map((file) => join(path, file)),
+        ),
+    ),
     packages: new Set(paths.flatMap((path) => INSTALLED.exec(path)?.groups?.name ?? [])),
   };
 }
@@ -190,17 +199,15 @@ function readScans(sheets: string[]) {
  * layer's important declarations beat a later layer's, so `sheet` generates all of them: with only
  * its own, one of them would beat another screen's important utility once both sheets are loaded.
  */
-function findImportantClasses(folders: string[]) {
+function findImportantClasses(files: Iterable<string>) {
   const classes = new Set<string>();
 
-  for (const folder of folders) {
-    for (const file of globSync("**/*.{js,jsx,ts,tsx,mdx}", { cwd: folder })) {
-      const text = readFileSync(join(folder, file), "utf8");
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
 
-      for (const [word] of [...text.matchAll(NEGATED), ...text.matchAll(FORCED)]) {
-        if (isBalanced(word)) {
-          classes.add(word);
-        }
+    for (const [word] of [...text.matchAll(NEGATED), ...text.matchAll(FORCED)]) {
+      if (isBalanced(word)) {
+        classes.add(word);
       }
     }
   }
@@ -254,14 +261,10 @@ export function findSheetSources(paths: {
   const drawn = new Set([...sources].flatMap((file) => importsOf(file).packages));
 
   return {
-    important: findImportantClasses(everywhere.folders),
+    important: findImportantClasses(everywhere.files),
     scoped: scoped.toSorted(),
     // Only files `full` scans too, so `sheet` can never generate a class the app's sheet lacks.
-    sources: [...sources]
-      .filter(
-        (file) => SCANNED.test(file) && everywhere.folders.some((folder) => isInside(file, folder)),
-      )
-      .toSorted(),
+    sources: [...sources].filter((file) => everywhere.files.has(file)).toSorted(),
     /** Packages whose own classes `full` scans, which a page of `sheet` draws and `sheet` doesn't scan. */
     unscanned: [...everywhere.packages]
       .filter((name) => drawn.has(name) && !here.packages.has(name))
@@ -302,28 +305,32 @@ function writeList({ text, to }: { text: string; to: string }) {
 }
 
 /**
- * Writes `src/app/kit.sources.css`, the UI kit's part of the `@source` list of an app with one
- * sheet: the kit files the app's own code imports, lazy imports too. With `everything` it is the
- * whole kit, since `next dev` would miss a piece the app starts importing while it runs.
+ * Writes `src/app/kit.sources.css`, our packages' part of an app's `@source` list: their files that
+ * the app's own code imports, lazy imports too. With `everything` it is each package whole, since
+ * `next dev` would miss a piece the app starts importing while it runs.
  */
 export function writeKitSources({
   app: folder,
   everything = false,
+  packages = ["ui"],
 }: {
   /** The app's root folder. */
   app: string;
   everything?: boolean;
+  /** The folders in `packages` the app draws with. */
+  packages?: readonly string[];
 }) {
   const app = realpathSync(folder);
-  const kit = realpathSync(import.meta.dirname);
+  const beside = realpathSync(join(import.meta.dirname, "../.."));
+  const kits = packages.map((name) => join(beside, name, "src"));
   const to = join(app, "src/app/kit.sources.css");
   const { reach } = createGraph(join(app, "src"));
   const markup = globSync(MARKUP, { cwd: app }).map((file) => join(app, file));
 
   const sources = everything
-    ? [kit]
+    ? kits
     : [...reach(markup, { lazy: true })]
-        .filter((file) => SCANNED.test(file) && isInside(file, kit))
+        .filter((file) => SCANNED.test(file) && kits.some((kit) => isInside(file, kit)))
         .toSorted();
 
   writeList({ text: sources.map((file) => sourceLine({ file, to })).join(""), to });
@@ -357,26 +364,22 @@ export function writeSheetSources({
   return found;
 }
 
-/** A public site's sheet, at `at` under the app's `src`, and what writes the list it imports. */
+/** What writes the list that a public site's sheet imports. The sheet is at `at` under the app's `src`. */
 export function createSiteSheet({ app, at }: { app: string; at: string }) {
   const source = join(app, "src");
   const full = join(source, "app/utilities.css");
   const sheet = join(source, `${at}.css`);
-  const siteSheetList = join(source, `${at}.sources.css`);
 
-  return {
-    siteSheetList,
-    writeSiteSheetSources: ({ everything = false }: { everything?: boolean } = {}) => {
-      const found = writeSheetSources({
-        app: join(source, "app"),
-        everything,
-        full,
-        scans: join(source, "app/sources.css"),
-        sheet,
-        to: siteSheetList,
-      });
+  return ({ everything = false }: { everything?: boolean } = {}) => {
+    const found = writeSheetSources({
+      app: join(source, "app"),
+      everything,
+      full,
+      scans: join(source, "app/sources.css"),
+      sheet,
+      to: join(source, `${at}.sources.css`),
+    });
 
-      return { ...found, full, sheet };
-    },
+    return { ...found, full, sheet };
   };
 }
