@@ -103,7 +103,12 @@ async function* writeTab({ columns, rows }: Tab): AsyncGenerator<string> {
 
   for await (const some of rows) {
     const first = last + 1;
-    yield some.map((values, index) => toRow(toCells(values), first + index)).join("");
+
+    // The zip takes an empty piece for the file's end, and the sheet would stay open.
+    if (some.length > 0) {
+      yield some.map((values, index) => toRow(toCells(values), first + index)).join("");
+    }
+
     last += some.length;
   }
 

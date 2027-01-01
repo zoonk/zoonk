@@ -29,7 +29,14 @@ async function* twoAtATime(): AsyncGenerator<Row[]> {
   yield ROWS.slice(0, 1);
 }
 
-const tab = (name: string) =>
+/** As a class nobody gave anything to comes, before one that has something. */
+async function* withEmptyOnes(): AsyncGenerator<Row[]> {
+  yield [];
+  yield ROWS.slice(0, 1);
+  yield [];
+}
+
+const tab = (name: string, rows = twoAtATime()) =>
   makeTab({
     about: "A row for each student",
     columns: [
@@ -39,7 +46,7 @@ const tab = (name: string) =>
       { ...column("Took part", "percent"), value: (row) => row.share },
     ],
     name,
-    rows: twoAtATime(),
+    rows,
   });
 
 describe(writeWorkbook, () => {
@@ -60,6 +67,17 @@ describe(writeWorkbook, () => {
       ['=HYPERLINK("x")', null, null, null],
       ana,
     ]);
+  });
+
+  it("keeps what comes after a class with nothing in it", async () => {
+    const { Students: students } = await readBack({
+      facts: [],
+      readMe: "Read me",
+      tabs: [tab("Students", withEmptyOnes())],
+      title: "7B",
+    });
+
+    expect(students).toHaveLength(2);
   });
 
   it("needs no newer zip than a spreadsheet may have, or Excel refuses it", async () => {
