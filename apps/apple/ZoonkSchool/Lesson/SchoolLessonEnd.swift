@@ -1,4 +1,5 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 /// What was done, and the subject's next lesson or, after its last, the course's certificate.
 struct SchoolLessonEnd: View {
