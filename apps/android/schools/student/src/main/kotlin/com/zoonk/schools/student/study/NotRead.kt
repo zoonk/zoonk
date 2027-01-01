@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -82,6 +81,9 @@ internal fun StudyStop(
 internal fun ToToday(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isHeard: Boolean = false,
 ) {
-    Button(onClick = onClick, modifier = modifier) { Text(stringResource(R.string.school_place_today)) }
+    Button(onClick = onClick, modifier = modifier) {
+        StudyLabel(stringResource(R.string.school_place_today), ZoonkR.drawable.ic_home, isHeard)
+    }
 }

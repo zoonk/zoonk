@@ -131,11 +131,13 @@ function Turn({
           message: "Questions",
         }),
         segments: questions.map((_, place): TaskSegment => {
-          if (place === index) {
-            return "current";
+          const isRight = place === index ? (said?.isCorrect ?? null) : (answered[place] ?? null);
+
+          if (isRight !== null) {
+            return isRight ? "right" : "wrong";
           }
 
-          return answered[place] === null ? "ahead" : "done";
+          return place === index ? "current" : "ahead";
         }),
         value: (index / questions.length) * 100,
       }}

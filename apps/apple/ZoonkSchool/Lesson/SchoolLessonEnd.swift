@@ -103,12 +103,8 @@ struct SchoolLessonEnd: View {
       .buttonStyle(.outline)
   }
 
-  @ViewBuilder private func label(_ words: Text, mark: String) -> some View {
-    if isHeard {
-      Image(systemName: mark).fontWeight(.semibold).accessibilityLabel(words)
-    } else {
-      words
-    }
+  private func label(_ words: Text, mark: String) -> StudyLabel {
+    StudyLabel(words: words, mark: mark, isHeard: isHeard)
   }
 
   private func open(_ next: LessonCompletionSummary.Next) {

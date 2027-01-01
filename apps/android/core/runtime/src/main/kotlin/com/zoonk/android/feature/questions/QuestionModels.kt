@@ -62,6 +62,36 @@ data class Question(
     val capsuleKey: String? = null,
     val answered: AnsweredMark? = null,
     val area: String? = null,
+    /** Set when a voice asks it and its answers are pictures, for a child who doesn't read yet. */
+    val heard: AskedByVoice? = null,
+)
+
+/** What a child who doesn't read yet sees and hears, its [answers] in the order of the question's options. */
+@Serializable
+data class AskedByVoice(
+    val answers: List<HeardOption>,
+    val audioUrl: String,
+    val count: List<CountedOnPicture> = emptyList(),
+    val words: String? = null,
+)
+
+/** [reasonAudioUrl] is null in a test, which never says whether an answer was right. */
+@Serializable
+data class HeardOption(
+    val audioUrl: String,
+    val picture: QuestionImage,
+    val reasonAudioUrl: String? = null,
+)
+
+/** One thing to count on the question's picture, as shares of it, with its number said out loud. */
+@Serializable
+data class CountedOnPicture(
+    val left: Double,
+    val top: Double,
+    val width: Double,
+    val height: Double,
+    val text: String,
+    val audioUrl: String? = null,
 )
 
 /**

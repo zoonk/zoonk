@@ -26,13 +26,15 @@ private struct OwnTestScreen: View {
       if let run, run.isOver {
         TestStop(
           assignmentID: assignmentID, state: run.hasLost ? .closed : .done, hasLost: run.hasLost,
-          seesResults: test?.seesResults == true)
+          isHeard: isHeard, seesResults: test?.seesResults == true)
       } else if let run, let running = run.running {
-        TakenTest(run: run, running: running, signing: signing, signed: signed)
+        TakenTest(run: run, running: running, isHeard: isHeard, signing: signing, signed: signed)
       } else if let test, test.state != .open {
-        TestStop(assignmentID: assignmentID, state: test.state, seesResults: test.seesResults)
+        TestStop(
+          assignmentID: assignmentID, state: test.state, isHeard: isHeard,
+          seesResults: test.seesResults)
       } else if let test, test.open == nil {
-        StartTest(assignmentID: assignmentID, test: test)
+        StartTest(assignmentID: assignmentID, test: test, isHeard: isHeard)
       } else {
         StudyNotRead(read: read)
       }
@@ -49,6 +51,9 @@ private struct OwnTestScreen: View {
     }
     .onDisappear { run?.close() }
   }
+
+  /// For a child who doesn't read yet: marks in place of words.
+  private var isHeard: Bool { read.value?.shown.isHeard == true }
 
   private var signed: Set<String> {
     SignedPages(read.value?.shown.signed?.value1)?.questionIDs ?? []
@@ -77,6 +82,7 @@ private struct TestStop: View {
   let state: SchoolTest.State
   /// It ended before everything they said got there.
   var hasLost = false
+  let isHeard: Bool
   let seesResults: Bool
 
   var body: some View {
@@ -84,12 +90,18 @@ private struct TestStop: View {
     case .early:
       StudyStop(
         title: LocalizedStringResource("This test isn’t open yet", table: "Study"),
-        symbol: "calendar")
+        symbol: "calendar"
+      ) {
+        ToToday(isHeard: isHeard)
+      }
     case .closed, .open:
       StudyStop(
         title: LocalizedStringResource("This test has closed", table: "Study"), symbol: "lock",
         line: hasLost
-          ? LocalizedStringResource("Your last answers couldn’t be saved.", table: "Study") : nil)
+          ? LocalizedStringResource("Your last answers couldn’t be saved.", table: "Study") : nil
+      ) {
+        ToToday(isHeard: isHeard)
+      }
     case .done:
       StudyStop(
         title: LocalizedStringResource(
@@ -107,7 +119,7 @@ private struct TestStop: View {
           }
           .buttonStyle(.mainAction)
         } else {
-          ToToday()
+          ToToday(isHeard: isHeard)
         }
       }
     }
@@ -120,6 +132,7 @@ private struct StartTest: View {
 
   let assignmentID: String
   let test: SchoolTest
+  let isHeard: Bool
 
   private var facts: [String] {
     [
@@ -146,13 +159,12 @@ private struct StartTest: View {
       }
       .bottomBar(note: starting.problem == nil ? nil : BarNote(NotSavedLine.words)) {
         BusyButton(isBusy: starting.running != nil, action: start) {
-          if test.isAgain {
-            Text(
-              "Try again", tableName: "Study",
-              comment: "Takes a test they already handed in once more.")
-          } else {
-            StartLabel()
-          }
+          StudyLabel(
+            words: test.isAgain
+              ? Text(
+                "Try again", tableName: "Study",
+                comment: "Takes a test they already handed in once more.") : StartLabel.words,
+            mark: "arrow.right", isHeard: isHeard)
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -174,9 +186,11 @@ private struct TakenTest: View {
   @Environment(\.scenePhase) private var scenePhase
   /// What each field holds while it isn't an answer yet, such as "2/".
   @State private var drafts: [String: PracticeAnswer] = [:]
+  @State private var cantListen = false
 
   let run: SchoolTestRun
   let running: SchoolTestRun.Running
+  let isHeard: Bool
   let signing: SigningChoice
   /// The questions a translator may sign: a teacher's own words may name somebody.
   let signed: Set<String>
@@ -185,16 +199,21 @@ private struct TakenTest: View {
     TimedTask(run: run, endsAt: running.endsAt, signing: signing) {
       PracticeTaskLayout(
         reading: running.question?.question.reading ?? .init(), segments: segments,
-        index: running.index, note: note
+        index: running.index, note: note, centersContent: isHeard
       ) {
-        if let asked = running.question {
+        if let heard {
+          heard.stimulus
+        } else if let asked = running.question {
           AskedQuestion(asked: asked.question, draft: draft(asked), onReturn: run.goOn).stimulus
             .modifier(LargerPrint(isOn: running.isLarge))
         } else {
-          LastLook(answered: running.isFirst ? [] : running.answered, onOpen: run.open)
+          LastLook(
+            answered: running.isFirst ? [] : running.answered, isHeard: isHeard, onOpen: run.open)
         }
       } response: {
-        if let asked = running.question {
+        if let heard {
+          heard.response
+        } else if let asked = running.question {
           AskedQuestion(asked: asked.question, draft: draft(asked), onReturn: run.goOn).response
             .modifier(LargerPrint(isOn: running.isLarge))
         }
@@ -203,7 +222,11 @@ private struct TakenTest: View {
       }
       .taskProgressBar(firstTestProgress)
       .practiceFlow(
-        running.question == nil ? .finish : .answer, question: running.question?.question)
+        running.question == nil ? .finish : .answer, question: running.question?.question
+      )
+      .saysQuestions(
+        running.questions.map(\.question), current: running.question?.question,
+        cantListen: cantListen)
     }
     .signed(signing, words: words)
     .task(id: scenePhase == .active) {
@@ -215,6 +238,19 @@ private struct TakenTest: View {
       if phase != .active { run.leave() }
     }
   }
+
+  private var heard: HeardQuestion? {
+    running.question.flatMap { asked in
+      asked.question.heard.map { heard in
+        let draft = draft(asked)
+        return HeardQuestion(
+          question: asked.question, heard: heard, picked: draft.wrappedValue?.picks.first,
+          cantListen: $cantListen, pick: { draft.wrappedValue = .choice($0) })
+      }
+    }
+  }
+
+  private func mark(_ symbol: String) -> String? { isHeard ? symbol : nil }
 
   private var words: String? {
     running.question.flatMap { signed.contains($0.id) ? SignedWords.of($0.question) : nil }
@@ -270,14 +306,15 @@ private struct TakenTest: View {
         PracticeMainButton(
           title: LocalizedStringResource(
             "Hand in", table: "Study", comment: "Gives finished work to the teacher."),
-          isBusy: run.isMoving, action: run.handIn
+          mark: mark("checkmark"), isBusy: run.isMoving, action: run.handIn
         )
         .practiceFocus(.finish)
       } else {
         PracticeMainButton(
           title: LocalizedStringResource(
             "Next", table: "Study", comment: "[navigation-action] Goes to the next question."),
-          isBusy: run.isMoving, isDisabled: !running.canGoOn, action: run.goOn
+          mark: mark("arrow.right"), isBusy: run.isMoving, isDisabled: !running.canGoOn,
+          action: run.goOn
         )
         .practiceFocus(.next)
       }
@@ -429,34 +466,34 @@ private struct LastLook: View {
   @ScaledMetric(relativeTo: .body) private var size = 48.0
 
   let answered: [Bool]
+  /// The numbers say it all to a child who doesn't read yet.
+  let isHeard: Bool
   let onOpen: (Int) -> Void
 
   var body: some View {
-    let blanks = answered.count { !$0 }
-
     VStack(alignment: .leading, spacing: 24) {
-      Group {
-        if blanks > 0 {
-          Text(
-            "\(blanks) questions have no answer yet", tableName: "Study",
-            comment: "Before a student hands a test in.")
-        } else {
-          Text("Every question has an answer", tableName: "Study")
-        }
+      if isHeard {
+        Color.clear
+          .frame(width: 1, height: 1)
+          .accessibilityElement()
+          .accessibilityLabel(words)
+          .accessibilityAddTraits(.isHeader)
+      } else {
+        words
+          .typeStyle(.question)
+          .accessibilityAddTraits(.isHeader)
       }
-      .typeStyle(.question)
-      .accessibilityAddTraits(.isHeader)
 
-      FlowLayout(spacing: 10) {
+      FlowLayout(spacing: isHeard ? 16 : 10, rowAlignment: isHeard ? .center : .leading) {
         ForEach(Array(answered.enumerated()), id: \.offset) { index, isAnswered in
           Button {
             onOpen(index)
           } label: {
             Text(index + 1, format: .number.locale(.appLanguage))
-              .typeStyle(.rowTitle)
+              .typeStyle(isHeard ? .question : .rowTitle)
               .monospacedDigit()
               .foregroundStyle(Color(.foreground))
-              .frame(width: size, height: size)
+              .frame(width: isHeard ? size * 4 / 3 : size, height: isHeard ? size * 4 / 3 : size)
               .background(isAnswered ? Color.muted : .clear, in: .circle)
               .overlay { Circle().strokeBorder(isAnswered ? .clear : Color.mutedForeground) }
               .contentShape(.circle)
@@ -472,6 +509,17 @@ private struct LastLook: View {
                 comment: "For VoiceOver: a question of a test, by its number."))
         }
       }
+      .frame(maxWidth: .infinity, alignment: isHeard ? .center : .leading)
     }
+  }
+
+  private var words: Text {
+    let blanks = answered.count { !$0 }
+
+    return blanks > 0
+      ? Text(
+        "\(blanks) questions have no answer yet", tableName: "Study",
+        comment: "Before a student hands a test in.")
+      : Text("Every question has an answer", tableName: "Study")
   }
 }

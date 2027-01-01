@@ -257,6 +257,8 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var drill: PracticeDrill?
   var entry: PracticeNumericEntry?
   var format: PracticeItemFormat
+  /// Set when a voice asks it and its answers are pictures, for a child who doesn't read yet.
+  var heard: AskedByVoice?
   var image: PracticeImage?
   var itemId: String
   /// A learning match's answer: for each left entry, the right one it goes with. With it, the board
@@ -282,7 +284,7 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var checksEachPair: Bool { format == .matchPairs && key != nil }
 
   private enum CodingKeys: String, CodingKey {
-    case answered, capsuleKey, citation, context, drill, entry, format, image, itemId, key
+    case answered, capsuleKey, citation, context, drill, entry, format, heard, image, itemId, key
     case left, mistakeId, options, question, quoted, right, screen, select, set, unit, visual
   }
 
@@ -309,6 +311,7 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
     drill = try container.decodeIfPresent(PracticeDrill.self, forKey: .drill)
     entry = try container.decodeIfPresent(PracticeNumericEntry.self, forKey: .entry)
     format = try container.decode(PracticeItemFormat.self, forKey: .format)
+    heard = try container.decodeIfPresent(AskedByVoice.self, forKey: .heard)
     image = try container.decodeIfPresent(PracticeImage.self, forKey: .image)
     itemId = try container.decode(String.self, forKey: .itemId)
     key = try container.decodeIfPresent([Int].self, forKey: .key)
