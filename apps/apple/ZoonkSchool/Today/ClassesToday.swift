@@ -173,7 +173,7 @@ struct ClassCircles: View {
     } else if let came = day.came {
       Text(
         verbatim: hereWords(
-          came.here, of: came.of, isAll: day.classes.allSatisfy { $0.came != nil }))
+          came.here, of: came.of, isSoFar: day.classes.contains { $0.came == nil }))
     }
   }
 

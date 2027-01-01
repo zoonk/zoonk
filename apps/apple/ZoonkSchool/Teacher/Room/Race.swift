@@ -130,7 +130,7 @@ struct TableHands: View {
 
           CountButton(
             label: Text("How many at table \(table + 1) got it?", tableName: "Teacher"),
-            count: run.current.hands[table]
+            count: run.current.hands[table] ?? 0
           ) { count(table) }
         }
       }

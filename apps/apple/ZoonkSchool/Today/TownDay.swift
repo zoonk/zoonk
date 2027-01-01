@@ -199,7 +199,7 @@ private struct TownSchoolCards: View {
             Text(
               verbatim: hereWords(
                 said.reduce(0) { $0 + $1.here }, of: said.reduce(0) { $0 + $1.of },
-                isAll: schools.allSatisfy { $0.start != .ready || $0.isCounted }))
+                isSoFar: schools.contains(where: \.isSoFar)))
           }
         }
       }
@@ -372,8 +372,8 @@ extension TownSchool {
 }
 
 /// "61 of 64 here", and "so far" while some class hasn't taken its attendance.
-func hereWords(_ here: Int, of: Int, isAll: Bool) -> String {
-  isAll
+func hereWords(_ here: Int, of: Int, isSoFar: Bool) -> String {
+  !isSoFar
     ? String(
       localized: "\(here) of \(of) here", table: "Look",
       comment: "[button] How many students are here, of how many in the class. Opens attendance.")
@@ -384,14 +384,19 @@ func hereWords(_ here: Int, of: Int, isAll: Bool) -> String {
     )
 }
 
+/// Whether some class of a school that has classes today hasn't said who's here. A school that takes none
+/// never is.
+func isSoFar(_ here: StudentsHere?, of students: Int?, lateAt: Date?) -> Bool {
+  here.map { one in students.map { one.of < $0 } ?? false } ?? (lateAt != nil)
+}
+
 extension TownSchool {
-  /// Every one of its students was counted.
-  fileprivate var isCounted: Bool {
-    here.map { one in students.map { one.value1.of >= $0 } ?? true } ?? false
+  fileprivate var isSoFar: Bool {
+    ZoonkSchool.isSoFar(here?.value1, of: students, lateAt: lateAt)
   }
 
   fileprivate var hereWords: String? {
-    here.map { ZoonkSchool.hereWords($0.value1.here, of: $0.value1.of, isAll: isCounted) }
+    here.map { ZoonkSchool.hereWords($0.value1.here, of: $0.value1.of, isSoFar: isSoFar) }
   }
 }
 

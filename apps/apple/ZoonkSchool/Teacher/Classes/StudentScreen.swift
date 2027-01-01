@@ -175,7 +175,15 @@ private struct StudentDoors: View {
               comment:
                 "Nobody in a student's family has a phone or an email the school can use.")
             : NoAdult.title,
-          line: canAdd || hasAdult ? nil : NoAdult.line, ground: .needed
+          line: canAdd
+            ? nil
+            : hasAdult
+              ? String(
+                localized: "Ask the office to choose who gets them", table: "Teacher",
+                comment:
+                  "To a teacher, when a student's adults are on file and none of them gets messages."
+              )
+              : NoAdult.line, ground: .needed
         ) {
           if canAdd {
             WebPageButton(

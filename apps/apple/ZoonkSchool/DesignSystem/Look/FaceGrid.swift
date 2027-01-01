@@ -72,19 +72,6 @@ struct AlertWords: View {
   }
 }
 
-/// Their number in the class, in a face's corner.
-struct TileNumber: View {
-  let number: Int
-  var color = Color.mutedForeground
-
-  var body: some View {
-    Text(number, format: .number)
-      .typeStyle(.small.monospaced())
-      .foregroundStyle(color)
-      .padding(6)
-  }
-}
-
 /// One student to tap. `note` says to VoiceOver what `mark` and the warning draw in the corners.
 struct FaceTile: View {
   enum Tone {
@@ -138,7 +125,10 @@ struct FaceTile: View {
       }
       .overlay(alignment: .topLeading) {
         if let number = notes.number {
-          TileNumber(number: number, color: tone == .solid ? foreground : .mutedForeground)
+          Text(number, format: .number)
+            .typeStyle(.small.monospaced())
+            .foregroundStyle(tone == .solid ? foreground : .mutedForeground)
+            .padding(6)
         }
       }
     }

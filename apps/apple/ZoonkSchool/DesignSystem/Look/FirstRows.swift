@@ -22,11 +22,11 @@ extension Art {
   }
 }
 
+/// With one more than these it's drawn where "1 more" would be.
+let mostFirstRows = 5
+
 /// The first rows of a list that grows all year, and then a quiet line that draws the rest in place.
 struct FirstRows<Item, Row: View>: View {
-  /// With one more than these it's drawn where "1 more" would be.
-  private static var most: Int { 5 }
-
   @State private var showsAll = false
 
   let items: [Item]
@@ -40,14 +40,14 @@ struct FirstRows<Item, Row: View>: View {
   }
 
   var body: some View {
-    let isCut = !showsAll && items.count > Self.most + 1
+    let isCut = !showsAll && items.count > mostFirstRows + 1
 
-    ForEach(isCut ? Array(items.prefix(Self.most)) : items, id: id) { row($0) }
+    ForEach(isCut ? Array(items.prefix(mostFirstRows)) : items, id: id) { row($0) }
     if isCut {
       Button {
         showsAll = true
       } label: {
-        Text(verbatim: moreWords(items.count - Self.most))
+        Text(verbatim: moreWords(items.count - mostFirstRows))
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
           .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

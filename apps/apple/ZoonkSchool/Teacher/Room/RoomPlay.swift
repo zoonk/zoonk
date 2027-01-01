@@ -220,7 +220,7 @@ private struct QuestionInRoom: View {
           CountButton(
             label: Text(
               "How many hands for \(letter(of: index))?", tableName: "Teacher",
-              comment: "The variable is a choice's letter, such as B."), count: hands[index]
+              comment: "The variable is a choice's letter, such as B."), count: hands[index] ?? 0
           ) { count(index) }
         }
       }
@@ -247,24 +247,19 @@ private struct QuestionInRoom: View {
 /// Where hands are counted: a hand until there's a number.
 struct CountButton: View {
   let label: Text
-  let count: Int?
+  let count: Int
   let action: () -> Void
 
   var body: some View {
-    let hands = Button(action: action) {
+    Button(action: action) {
       HStack(spacing: 6) {
         Image(systemName: "hand.raised")
-        Text(count ?? 0, format: .number).monospacedDigit()
+        Text(count, format: .number).monospacedDigit()
       }
     }
+    .buttonStyle(.outline)
     .accessibilityLabel(label)
-    .accessibilityValue(Text(count ?? 0, format: .number))
-
-    if count == nil {
-      hands.buttonStyle(.outline)
-    } else {
-      hands.buttonStyle(.mainAction)
-    }
+    .accessibilityValue(Text(count, format: .number))
   }
 }
 

@@ -139,9 +139,14 @@ extension Given {
         comment: "When a class was given some work, such as “Given Tuesday” or “Given Fri, Dec 4”.")
     }
     guard dueOn >= today else {
-      return String(
-        localized: "Due \(SchoolDay.past(dueOn, today: today))", table: "Teacher",
-        comment: "The day work was due, which passed, such as “Due Sun, Dec 13”.")
+      let day = SchoolDay.past(dueOn, today: today)
+      return kind == .test
+        ? String(
+          localized: "Was on \(day)", table: "Teacher",
+          comment: "When a test was. The variable is a weekday or a date.")
+        : String(
+          localized: "Due \(day)", table: "Teacher",
+          comment: "When work was due, once that day passed. The variable is a date.")
     }
 
     return kind == .test
@@ -164,12 +169,12 @@ private struct GivenList: View {
 
   var body: some View {
     let waiting = work.filter { $0.toCheck > 0 }
-    let rest = work.enumerated().filter { $0.element.toCheck == 0 }
-      .sorted { ($1.element.givenOn, $0.offset) < ($0.element.givenOn, $1.offset) }
-      .map(\.element)
+    let rest = work.filter { $0.toCheck == 0 }
 
     if sizeClass == .regular {
-      FirstDoors(waiting + rest, id: \.id) { card($0) }
+      FirstDoors(waiting + rest, id: \.id, most: waiting.count + mostFirstRows) {
+        card($0)
+      }
     } else {
       VStack(spacing: 0) {
         ForEach(waiting, id: \.id) { row($0) }

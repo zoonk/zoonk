@@ -54,12 +54,12 @@ struct FaceWall: View {
           .typeStyle(.meta.weight(.medium))
           .foregroundStyle(person.isDone ? .mutedForeground : Color(.foreground))
           .lineLimit(2)
-        if let detail = person.detail {
+        if let detail = person.detail ?? person.notes.number?.formatted() {
           Text(verbatim: detail).typeStyle(.data).foregroundStyle(.mutedForeground)
         }
         // The student's own page has all of it.
         if !person.notes.alerts.isEmpty {
-          AlertWords(words: person.notes.alerts.formatted(.list(type: .and).locale(.appLanguage)))
+          AlertWords(words: person.notes.alerts.joined(separator: ", "))
             .lineLimit(2)
         }
       }
@@ -67,9 +67,6 @@ struct FaceWall: View {
     }
     .padding(.vertical, 8)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    .overlay(alignment: .topLeading) {
-      if let number = person.notes.number { TileNumber(number: number) }
-    }
     .contentShape(.rect)
   }
 }
