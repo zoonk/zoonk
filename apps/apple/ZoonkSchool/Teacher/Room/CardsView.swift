@@ -175,7 +175,7 @@ private struct TapStudents: View {
           let hasAnswered = answered.contains(student.id)
 
           FaceTile(
-            name: student.name,
+            id: student.id, name: student.name,
             tone: student.id == pickedID ? .outline : hasAnswered ? .solid : .plain,
             isOn: hasAnswered, mark: hasAnswered ? "checkmark" : nil
           ) { pickedID = student.id }

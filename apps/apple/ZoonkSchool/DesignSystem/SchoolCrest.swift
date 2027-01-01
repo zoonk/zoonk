@@ -27,6 +27,12 @@ struct SchoolCrest: View {
 }
 
 extension SchoolCrest {
+  func sized(_ size: Double) -> SchoolCrest {
+    var crest = self
+    crest.size = size
+    return crest
+  }
+
   init(_ school: SchoolHere, size: Double = 28, isNamed: Bool = false) {
     self.init(
       name: school.name, color: school.color, url: school.crestURL, size: size, isNamed: isNamed)

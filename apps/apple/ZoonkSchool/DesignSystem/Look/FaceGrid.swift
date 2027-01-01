@@ -3,18 +3,18 @@ import SwiftUI
 /// A class's faces: four across on a phone, as many as seven on a wide screen, and fewer when the
 /// words are large. A row is as tall as its tallest.
 struct FaceGrid: Layout {
-  private static let gap = 6.0
   private static let mostAcross = 7
 
   let faceWidth: Double
+  var gap = 6.0
 
   private func across(_ width: Double) -> Int {
-    min(max(Int((width + Self.gap) / (faceWidth + Self.gap)), 2), Self.mostAcross)
+    min(max(Int((width + gap) / (faceWidth + gap)), 2), Self.mostAcross)
   }
 
   private func rows(_ width: Double, _ subviews: Subviews) -> (cell: Double, heights: [Double]) {
     let count = across(width)
-    let cell = (width - Self.gap * Double(count - 1)) / Double(count)
+    let cell = (width - gap * Double(count - 1)) / Double(count)
     let heights = subviews.map {
       Double($0.sizeThatFits(ProposedViewSize(width: cell, height: nil)).height)
     }
@@ -31,7 +31,7 @@ struct FaceGrid: Layout {
     let width = proposal.replacingUnspecifiedDimensions().width
     let heights = rows(width, subviews).heights
     return CGSize(
-      width: width, height: heights.reduce(0, +) + Self.gap * Double(max(0, heights.count - 1)))
+      width: width, height: heights.reduce(0, +) + gap * Double(max(0, heights.count - 1)))
   }
 
   func placeSubviews(
@@ -43,12 +43,12 @@ struct FaceGrid: Layout {
 
     for (row, height) in heights.enumerated() {
       for index in (row * count)..<min((row + 1) * count, subviews.count) {
-        let left = bounds.minX + Double(index % count) * (cell + Self.gap)
+        let left = bounds.minX + Double(index % count) * (cell + gap)
         subviews[index].place(
           at: CGPoint(x: left, y: top), proposal: ProposedViewSize(width: cell, height: height))
       }
 
-      top += height + Self.gap
+      top += height + gap
     }
   }
 }
@@ -59,12 +59,14 @@ struct FaceTile: View {
     case outline, plain, solid
   }
 
+  /// Whose ground is theirs on every page.
+  let id: String
   let name: ShownName
+  var notes = TileNotes()
   var tone = Tone.plain
   var isOn = false
   var note = ""
   var mark: String?
-  var hasWarning = false
   let action: () -> Void
 
   @Environment(\.colorScheme) private var colorScheme
@@ -72,48 +74,61 @@ struct FaceTile: View {
   var body: some View {
     Button(action: action) {
       VStack(spacing: 4) {
-        Face(
-          initials: name.initials, color: foreground,
-          fill: tone == .solid ? foreground.opacity(0.15) : Color(.background))
+        PersonFace(person: FacePerson(id: id, initials: name.initials))
         Text(verbatim: name.short)
-          .typeStyle(.smallButton)
+          .typeStyle(.meta.weight(.medium))
           .foregroundStyle(foreground)
           .lineLimit(2)
-          .multilineTextAlignment(.center)
-      }
-      .padding(.horizontal, 4)
-      .padding(.vertical, 8)
-      .frame(maxWidth: .infinity, minHeight: 64, maxHeight: .infinity)
-      .overlay(alignment: .topTrailing) {
-        if let mark { corner(mark, foreground) }
-      }
-      .overlay(alignment: .topLeading) {
-        if hasWarning {
-          corner("exclamationmark.circle", .warningText)
+        if let line = notes.line {
+          Text(verbatim: line)
+            .typeStyle(.small)
+            .foregroundStyle(tone == .solid ? foreground : .mutedForeground)
+            .lineLimit(2)
+        }
+        ForEach(notes.alerts, id: \.self) { alert in
+          Text("\(Image(systemName: "exclamationmark.triangle")) \(Text(verbatim: alert))")
+            .typeStyle(.small.weight(.medium))
+            .foregroundStyle(.warningText)
             // A filled tile is as light or dark as the other mode's page.
             .environment(
               \.colorScheme, tone == .solid ? (colorScheme == .dark ? .light : .dark) : colorScheme)
         }
       }
+      .multilineTextAlignment(.center)
+      .padding(.horizontal, 4)
+      .padding(.vertical, 8)
+      .frame(maxWidth: .infinity, minHeight: 64, maxHeight: .infinity, alignment: .top)
+      .overlay(alignment: .topTrailing) {
+        if let mark {
+          Image(systemName: mark)
+            .typeStyle(.smallButton)
+            .foregroundStyle(foreground)
+            .padding(6)
+        }
+      }
+      .overlay(alignment: .topLeading) {
+        if let number = notes.number {
+          Text(number, format: .number)
+            .typeStyle(.small.monospaced())
+            .foregroundStyle(tone == .solid ? foreground : .mutedForeground)
+            .padding(6)
+        }
+      }
     }
     .buttonStyle(FaceTileStyle(tone: tone))
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      Text(verbatim: [name.full, note].filter { !$0.isEmpty }.joined(separator: ", "))
-    )
+    .accessibilityLabel(Text(verbatim: words))
     .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     .accessibilityAction(.default, action)
   }
 
-  private var foreground: Color {
-    tone == .solid ? Color(.background) : Color(.foreground)
+  private var words: String {
+    let said = [notes.number?.formatted(), name.full, notes.line, note].compactMap(\.self)
+    return (said + notes.alerts).filter { !$0.isEmpty }.joined(separator: ", ")
   }
 
-  private func corner(_ symbol: String, _ color: Color) -> some View {
-    Image(systemName: symbol)
-      .typeStyle(.smallButton)
-      .foregroundStyle(color)
-      .padding(6)
+  private var foreground: Color {
+    tone == .solid ? Color(.background) : Color(.foreground)
   }
 }
 
@@ -135,7 +150,7 @@ private struct FaceTileStyle: ButtonStyle {
   private var fill: Color {
     switch tone {
     case .outline: Color(.background)
-    case .plain: .muted
+    case .plain: Color.muted.opacity(0.6)
     case .solid: Color(.foreground)
     }
   }

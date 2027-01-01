@@ -396,15 +396,16 @@ private struct StudentFace: View {
     let isAway = !code.isHere
 
     FaceTile(
-      name: student.name, tone: isLate ? .outline : isAway ? .solid : .plain, isOn: isAway,
+      id: student.personID, name: student.name, notes: TileNotes(alerts: student.alerts),
+      tone: isLate ? .outline : isAway ? .solid : .plain, isOn: isAway,
       note: note(isAway: isAway),
       mark: isLate
         ? "clock" : isAway && student.isFound ? "checkmark" : student.told != nil ? "bubble" : nil,
-      hasWarning: !student.alerts.isEmpty, action: action)
+      action: action)
   }
 
   private func note(isAway: Bool) -> String {
-    ([
+    [
       code?.name(in: languages),
       isAway && student.isFound ? String(localized: Self.found) : nil,
       student.told.map {
@@ -414,7 +415,7 @@ private struct StudentFace: View {
             localized: "their family told the school", table: "Teacher",
             comment: "Said by VoiceOver after a student's name in the attendance list.")
       },
-    ].compactMap(\.self) + student.alerts).joined(separator: ", ")
+    ].compactMap(\.self).joined(separator: ", ")
   }
 }
 
