@@ -173,13 +173,12 @@ async function BestGuess({
   const [t, menuAnswer, guesses] = await Promise.all([
     getExtracted(),
     getGiveMenu({ classSubjectId }),
-    getGuesses({ classSubjectId }),
+    getGuesses({ classSubjectId, personIds: forIds }),
   ]);
 
   const menu = readyOrMissing(menuAnswer) ?? notFound();
   const at = Math.min(Math.max(asked, 1), Math.max(guesses.length, 1));
-  // Whoever they came for has no guess of their own: the pictures ask what it should be.
-  const guess = forIds.length === 0 ? guesses[at - 1] : undefined;
+  const guess = guesses[at - 1];
 
   const given =
     guess &&
