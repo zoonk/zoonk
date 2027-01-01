@@ -62,6 +62,8 @@ struct LeaderDay: View {
 
 /// The children nobody explained first. With none, a good day says so and asks for nothing.
 private struct LeaderCover: View {
+  @Environment(Alarms.self) private var alarms
+
   let day: SchoolToday
   let school: SchoolHere
 
@@ -86,7 +88,8 @@ private struct LeaderCover: View {
         )
         .buttonStyle(.mainAction)
       }
-    } else {
+    } else if !alarms.hasAny(at: school.id) {
+      // With a child missing since another day, the bar over the page is what there is to say.
       SchoolCover(.kind(.nothing), title: calm, line: hereAndAway, ground: .next)
     }
   }

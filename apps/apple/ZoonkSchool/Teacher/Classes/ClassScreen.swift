@@ -329,6 +329,14 @@ private struct SeenClassPage: View {
             ClassWorkPage(classID: seen.id, className: seen.name, subjectID: subjectID))
         }
       }
+      if seen.learnsToWrite {
+        Door(
+          String(
+            localized: "Writing", table: "Teacher",
+            comment: "Opens how each child of a class writes, while they learn to."),
+          kind: .writing, isOnWeb: true
+        ) { openURL(seen.address("writing")) }
+      }
       if teaches, seen.may.askRoom {
         Door(
           String(

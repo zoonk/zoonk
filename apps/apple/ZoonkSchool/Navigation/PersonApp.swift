@@ -5,6 +5,7 @@ import ZoonkSchoolsAPI
 struct PersonApp: View {
   @Environment(SchoolSessions.self) private var sessions
   @State private var router = SchoolRouter()
+  @State private var alarms = Alarms()
 
   let person: PersonHere
   /// The child whose report somebody asked for before they were in.
@@ -17,24 +18,28 @@ struct PersonApp: View {
   var body: some View {
     @Bindable var router = router
 
-    TabView(selection: $router.place) {
-      ForEach(places, id: \.self) { place in
-        Tab(value: place) {
-          PlaceRoot(place: place, person: person)
-        } label: {
-          Label {
-            Text(place.title)
-          } icon: {
-            Image(systemName: place.symbol)
+    UnderAlarms {
+      TabView(selection: $router.place) {
+        ForEach(places, id: \.self) { place in
+          Tab(value: place) {
+            PlaceRoot(place: place, person: person)
+          } label: {
+            Label {
+              Text(place.title)
+            } icon: {
+              Image(systemName: place.symbol)
+            }
           }
         }
       }
+      .tabViewStyle(.sidebarAdaptable)
     }
-    .tabViewStyle(.sidebarAdaptable)
     .asksWhichIsRight()
     .saysWhatWasRefused()
     .modifier(SchoolLayer(depth: 0))
+    .modifier(WatchesAlarms(alarms: alarms, who: person.who))
     .environment(router)
+    .environment(alarms)
     #if DEBUG
       .onAppear {
         if let lesson = StoredPerson.launched?.openLesson { router.open(lesson) }
@@ -104,6 +109,7 @@ private struct PlaceRoot: View {
 /// What opens over the places, or over a task: the next task and the sheet a page asked for.
 private struct SchoolLayer: ViewModifier {
   @Environment(SchoolRouter.self) private var router
+  @Environment(Alarms.self) private var alarms
 
   let depth: Int
 
@@ -111,8 +117,9 @@ private struct SchoolLayer: ViewModifier {
     content
       .environment(\.isCoveredByTask, router.tasks.count > depth)
       .presentsCover(item: router.task(over: depth)) { task in
-        AnyView(task.screen.modifier(SchoolLayer(depth: depth + 1)))
+        AnyView(UnderAlarms { task.screen }.modifier(SchoolLayer(depth: depth + 1)))
           .environment(router)
+          .environment(alarms)
           .environment(\.isTaskScreen, true)
           .zoonkStyles()
           // Without one of its own, a sheet closing over a task takes the task's background with it.

@@ -71,7 +71,7 @@ private struct LanguageMinutesSheet: View {
   @State private var typed: String?
   @State private var tile: Int?
   /// Nil until somebody is taken out or put back.
-  @State private var picked: Set<String>?
+  @State private var picked: PickedStudents?
   @State private var change = OneChange()
 
   let subjectID: String
@@ -92,9 +92,10 @@ private struct LanguageMinutesSheet: View {
   }
 
   /// Everybody until somebody is taken out.
-  private var whom: Set<String> {
-    let some = report?.rule?.enrollmentIds ?? []
-    return picked ?? Set(some.isEmpty ? students.map(\.enrollmentId) : some)
+  private var whom: PickedStudents {
+    picked
+      ?? PickedStudents(
+        here: students.map(\.enrollmentId), saved: report?.rule?.enrollmentIds ?? [])
   }
 
   var body: some View {
@@ -132,32 +133,27 @@ private struct LanguageMinutesSheet: View {
         .quietAction()
       }
       BusyButton(isBusy: change.running == "save") {
-        // Nobody left out means the class, so whoever joins it later has it too.
-        if let amount {
-          save(amount, of: whom.count == students.count ? [] : whom.sorted(), as: "save")
-        }
+        if let amount { save(amount, of: whom.listed, as: "save") }
       } label: {
         Text("Save", tableName: "Teacher")
       }
       .buttonStyle(.mainAction)
-      .disabled(amount == nil || whom.isEmpty)
+      .disabled(amount == nil || whom.picked.isEmpty)
     }
     .interactiveDismissDisabled(change.running != nil)
   }
 
   private var whomLabel: Text {
-    whom.count == students.count
+    whom.isEveryone
       ? Text("Everyone", tableName: "Teacher")
-      : Text("\(whom.count) students", tableName: "Teacher")
+      : Text("\(whom.picked.count) students", tableName: "Teacher")
   }
 
   /// Everybody or nobody with one press, and each by their face.
   private var faces: some View {
-    let isAll = whom.count == students.count
-
-    return VStack(alignment: .leading, spacing: 12) {
-      ToggleChip(isOn: isAll) {
-        picked = isAll ? [] : Set(students.map(\.enrollmentId))
+    VStack(alignment: .leading, spacing: 12) {
+      ToggleChip(isOn: whom.isEveryone) {
+        pick { $0.toggleEveryone() }
       } label: {
         Text("Everyone", tableName: "Teacher")
       }
@@ -165,10 +161,16 @@ private struct LanguageMinutesSheet: View {
         people: students.map { student in
           FaceWall.Person(
             id: student.personId, name: ShownName(student.name),
-            isPicked: whom.contains(student.enrollmentId), keepsGround: true
-          ) { picked = whom.symmetricDifference([student.enrollmentId]) }
+            isPicked: whom.picked.contains(student.enrollmentId), keepsGround: true
+          ) { pick { $0.toggle(student.enrollmentId) } }
         })
     }
+  }
+
+  private func pick(_ change: (inout PickedStudents) -> Void) {
+    var next = whom
+    change(&next)
+    picked = next
   }
 
   /// Who has another amount, since one for everyone would take it from them.
