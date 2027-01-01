@@ -8,6 +8,7 @@ struct EnergyStatsView: View {
       energy in
       EnergyToday(currentEnergy: energy.currentEnergy)
       EnergyCalendar(days: energy.days)
+      if energy.fullDays > 0 { EnergyFullDays(days: energy.fullDays) }
       EnergyHowItWorks(changes: energy.changes)
     }
     .loads(progress.energy)
@@ -102,6 +103,31 @@ extension EnergyProgressDay {
       comment:
         "A calendar day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”."
     )
+  }
+}
+
+/// Where Activity has its totals. Nothing until the first full day, so 0 never reads as a failure.
+private struct EnergyFullDays: View {
+  let days: Int
+
+  @ScaledMetric(relativeTo: .title) private var batteryWidth = 36.0
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 24) {
+      Divider()
+
+      HStack(spacing: 12) {
+        EnergyBattery(share: 1).frame(width: batteryWidth)
+
+        BigQuantity(
+          String(
+            localized: "Full on \(days) days", table: "Progress", locale: .appLanguage,
+            comment:
+              "A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “Full on 3 days”."
+          ),
+          style: .pageTitle.monospacedDigit())
+      }
+    }
   }
 }
 

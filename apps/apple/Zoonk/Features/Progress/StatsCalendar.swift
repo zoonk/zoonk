@@ -138,12 +138,10 @@ struct StatsCalendar: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       ViewThatFits(in: .horizontal) {
-        if window.months == 12 {
-          HStack(alignment: .firstTextBaseline) {
-            title.typeStyle(.body.weight(.semibold))
-            Spacer(minLength: 16)
-            legend
-          }
+        HStack(alignment: .firstTextBaseline) {
+          title.typeStyle(.body.weight(.semibold)).lineLimit(1)
+          Spacer(minLength: 16)
+          legend
         }
 
         VStack(alignment: .leading, spacing: 4) {

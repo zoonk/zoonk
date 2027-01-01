@@ -126,7 +126,6 @@ internal fun YearCalendar(
         Column(Modifier.width(calendarWidth), verticalArrangement = Arrangement.spacedBy(SECTION_TITLE_GAP)) {
             FlowRow(
                 Modifier.fillMaxWidth(),
-                maxItemsInEachRow = if (size.recent) 1 else 2,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,

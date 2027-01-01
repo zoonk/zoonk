@@ -417,7 +417,24 @@ internal fun EnergyPage(context: StatsContext) {
 
         YearCalendar(energyDays(energy.days), energyLook(), context.inspector)
 
+        energy.insights?.fullEnergyDays?.takeIf { it > 0 }?.let { EnergyFullDays(it) }
+
         EnergyHowItWorks(energy.changes)
+    }
+}
+
+/** Where Activity has its totals. Nothing until the first full day, so 0 never reads as a failure. */
+@Composable
+private fun EnergyFullDays(days: Long) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        HorizontalDivider()
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            EnergyBattery(1f, Modifier.width(36.dp))
+            Readout(
+                pluralStringResource(R.plurals.stats_full_on_days, days.toInt(), whole(days, currentLocale())),
+                style = MaterialTheme.typography.headlineLarge,
+            )
+        }
     }
 }
 

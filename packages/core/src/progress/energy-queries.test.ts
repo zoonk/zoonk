@@ -5,6 +5,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
+import { buildEnergyData } from "./energy-queries";
 import { getEnergyData } from "./get-energy-data";
 import { getEnergyLevel } from "./get-energy-level";
 
@@ -161,6 +162,20 @@ describe(getEnergyData, () => {
     expect(result?.days.at(-1)?.energy).toBe(49);
     expect(result?.insights?.averageEnergy).toBeCloseTo(589 / 7);
     expect(result?.insights?.fullEnergyDays).toBe(1);
+  });
+
+  it("counts a full day as its square reads, today included", () => {
+    const { insights } = buildEnergyData({
+      currentEnergy: 99.6,
+      endDate: new Date("2025-01-12T00:00:00Z"),
+      rows: [
+        { date: new Date("2025-01-10T00:00:00Z"), energyAtEnd: 99.4 },
+        { date: new Date("2025-01-11T00:00:00Z"), energyAtEnd: 99.6 },
+      ],
+      startDate: new Date("2024-01-07T00:00:00Z"),
+    });
+
+    expect(insights?.fullEnergyDays).toBe(2);
   });
 
   it("keeps a future cursor current without drawing it into the visible calendar", async () => {

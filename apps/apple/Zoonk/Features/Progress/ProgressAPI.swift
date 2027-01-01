@@ -117,7 +117,8 @@ private func makeEnergyProgress(
       dayWithoutStudy: energy.changes.dayWithoutStudy,
       incorrectAnswer: energy.changes.incorrectAnswer),
     currentEnergy: energy.currentEnergy,
-    days: try energy.days.map(makeEnergyProgressDay))
+    days: try energy.days.map(makeEnergyProgressDay),
+    fullDays: energy.insights?.fullEnergyDays ?? 0)
 }
 
 private func makeEnergyProgressDay(

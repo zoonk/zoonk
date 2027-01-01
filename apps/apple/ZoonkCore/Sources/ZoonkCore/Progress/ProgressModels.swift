@@ -41,11 +41,15 @@ public struct EnergyProgress: Codable, Equatable, Sendable {
   public let changes: EnergyChanges
   public let currentEnergy: Double
   public let days: [EnergyProgressDay]
+  public let fullDays: Int
 
-  public init(changes: EnergyChanges, currentEnergy: Double, days: [EnergyProgressDay]) {
+  public init(
+    changes: EnergyChanges, currentEnergy: Double, days: [EnergyProgressDay], fullDays: Int
+  ) {
     self.changes = changes
     self.currentEnergy = currentEnergy
     self.days = days
+    self.fullDays = fullDays
   }
 }
 

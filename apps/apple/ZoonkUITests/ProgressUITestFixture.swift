@@ -14,7 +14,8 @@ let progressUITestSnapshotJSON =
     "energy": {
       "changes": { "correctAnswer": 0.2, "dayWithoutStudy": -1, "incorrectAnswer": -0.1 },
       "currentEnergy": 82,
-      "days": \#(progressUITestEnergyDaysJSON)
+      "days": \#(progressUITestEnergyDaysJSON),
+      "fullDays": 12
     },
     "level": {
       "belt": "green",

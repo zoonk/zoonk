@@ -274,6 +274,29 @@
     "Every belt earned" : {
 
     },
+    "Full on %lld days" : {
+      "comment" : "A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “Full on 3 days”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Full on %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Full on %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Gray" : {
       "comment" : "The gray belt's color, under it on the belt rack"
     },

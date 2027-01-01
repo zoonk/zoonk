@@ -83,10 +83,7 @@ export function ContributionCalendarCaption({
 }: ComponentProps<"figcaption">) {
   return (
     <figcaption
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-sm:flex-col max-sm:items-start",
-        className,
-      )}
+      className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1", className)}
       data-slot="contribution-calendar-caption"
       {...props}
     >

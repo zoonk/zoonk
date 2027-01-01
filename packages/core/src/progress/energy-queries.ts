@@ -36,9 +36,23 @@ function buildEnergyDays({
   }));
 }
 
-/** Only stored completion rows can reach maximum Energy; synthetic gap days always decay. */
-function getFullEnergyDays(rows: EnergyCursor[]): number {
-  return rows.filter((row) => row.energyAtEnd >= MAX_ENERGY).length;
+/**
+ * Every day that reads 100% once rounded, as its square on the calendar does. Only a stored row can
+ * be one, since a day without study always loses Energy, and today, which has the current Energy.
+ */
+function getFullEnergyDays({
+  currentEnergy,
+  endDate,
+  rows,
+}: {
+  currentEnergy: number | null;
+  endDate: Date;
+  rows: EnergyCursor[];
+}): number {
+  const past = rows.filter((row) => row.date < endDate).map((row) => row.energyAtEnd);
+
+  return [...past, currentEnergy ?? MIN_ENERGY].filter((energy) => Math.round(energy) >= MAX_ENERGY)
+    .length;
 }
 
 export function buildEnergyData({
@@ -70,6 +84,9 @@ export function buildEnergyData({
     insights:
       projection.averageEnergy === null
         ? null
-        : { averageEnergy: projection.averageEnergy, fullEnergyDays: getFullEnergyDays(rows) },
+        : {
+            averageEnergy: projection.averageEnergy,
+            fullEnergyDays: getFullEnergyDays({ currentEnergy, endDate, rows }),
+          },
   };
 }
