@@ -5,13 +5,19 @@ import { systemDb } from "../access/system-db";
 import { type TeamsJob, teamsJobSchema } from "../jobs";
 import { findOurCompany } from "../our-company";
 import { keepOurTrainings } from "../required/keep-our-trainings";
-import { openWrittenLaws } from "../required/open-written-laws";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { holdNamedLessons } from "../writing/hold-named-lessons";
-import { closeLaw, giveLaw, listWhoGivesLaw, planNextOfLaw } from "../writing/write-law";
+import { settleWritten } from "../writing/settle-laws";
+import {
+  endGivingLaw,
+  giveLaw,
+  listWhoWaitsForLaw,
+  planTestOfLaw,
+  takeNextOfLaw,
+} from "../writing/write-law";
 
-export type LawJob = Extract<TeamsJob, { job: "writeLaw" }>;
+type LawJob = Extract<TeamsJob, { job: "writeLaw" }>;
 
 /** Our course on a law with its outline alone, as every one of them starts. */
 export async function outlineLaw(cardId: string): Promise<void> {
@@ -38,8 +44,7 @@ export async function readOurs(cardId: string) {
   return { ...training, courses };
 }
 
-/** What was owed for a law's course, in the order it was asked for. */
-export async function listLawJobs(cardId: string): Promise<LawJob[]> {
+async function listJobs<Job extends TeamsJob["job"]>(cardId: string, kind: Job) {
   const { id } = await readOurs(cardId);
 
   const owed = await db.query.followUps.findMany({
@@ -49,7 +54,13 @@ export async function listLawJobs(cardId: string): Promise<LawJob[]> {
 
   return owed
     .map(({ input }) => teamsJobSchema.parse(input))
-    .flatMap((job) => (job.job === "writeLaw" && job.trainingId === id ? [job] : []));
+    .filter((job): job is Extract<TeamsJob, { job: Job }> => job.job === kind)
+    .filter((job) => "trainingId" in job && job.trainingId === id);
+}
+
+/** What was owed for a law's course, in the order it was asked for. Whoever asks twice owes it once. */
+export function listLawJobs(cardId: string): Promise<LawJob[]> {
+  return listJobs(cardId, "writeLaw");
 }
 
 export async function setLesson(
@@ -59,23 +70,41 @@ export async function setLesson(
   await db.update(tables.lessons).set(state).where(eq(tables.lessons.id, id));
 }
 
+/** Each time one of its languages came or failed, for whoever waited for it. */
+export function listLawGivings(cardId: string) {
+  return listJobs(cardId, "giveLaw");
+}
+
+/** What the API's run does with everything that's owed to whoever waited for it. */
+export async function giveOwedLaw(cardId: string): Promise<void> {
+  await inTurn(await listLawGivings(cardId), async (job) => {
+    await inTurn(await listWhoWaitsForLaw(job), (company) => giveLaw(company));
+    await endGivingLaw(job);
+  });
+}
+
 /**
  * What the API's run does, with no model: each lesson it asks for is there at once, but the ones `fails` names by their
- * title.
+ * title. `whenOpen` sees each language as it came, before the next one.
  */
 export async function runLaw(
-  { courseIds, organizationId, requestId, trainingId }: LawJob,
-  { fails = [] }: { fails?: readonly string[] } = {},
+  job: LawJob,
+  { fails = [], whenOpen }: { fails?: readonly string[]; whenOpen?: () => Promise<void> } = {},
 ): Promise<void> {
-  const giveAll = async () =>
-    inTurn(await listWhoGivesLaw({ organizationId, trainingId }), (one) => giveLaw(one));
+  const next = await takeNextOfLaw(job);
 
-  const write = async (courseId: string) => {
+  if (!next) {
+    return;
+  }
+
+  const write = async (isFirst: boolean) => {
+    await planTestOfLaw(next);
+
     const { held } = await holdNamedLessons({
-      courseId,
-      isFirst: true,
-      payer: { kind: "free", organizationId, trainingId },
-      requestId,
+      courseId: next.courseId,
+      isFirst,
+      payer: { kind: "free", organizationId: next.organizationId, trainingId: next.trainingId },
+      requestId: next.requestId,
     });
 
     const ids = held.map(({ lessonId }) => lessonId);
@@ -91,21 +120,15 @@ export async function runLaw(
       .where(matching.lessons({ id: { in: ids }, title: { in: [...fails] } }));
   };
 
-  await inTurn(courseIds, async (courseId) => {
-    const course = { courseId, organizationId, trainingId };
+  await write(true);
+  await write(false);
+  await settleWritten(next.courseId);
 
-    if ((await planNextOfLaw(course)) === "lessons") {
-      await write(courseId);
-    }
-
-    if ((await planNextOfLaw(course)) === "test") {
-      await write(courseId);
-    }
-
-    await openWrittenLaws(organizationId);
-    await giveAll();
+  const training = await systemDb(db, job.organizationId).query.teamsTrainings.findFirst({
+    where: { id: job.trainingId },
   });
 
-  await closeLaw({ by: requestId, courseIds, organizationId });
-  await giveAll();
+  await giveOwedLaw(training?.cardId ?? "");
+  await whenOpen?.();
+  await runLaw(job, { fails, whenOpen });
 }

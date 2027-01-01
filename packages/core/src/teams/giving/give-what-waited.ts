@@ -1,7 +1,11 @@
 import "server-only";
 import { type TransactionClient, asc, db } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
+import { inTurn } from "../../_utils/in-turn";
 import { systemDb } from "../access/system-db";
-import { giveLot, listLots } from "./give-out";
+import { findReachedPeople } from "../work/find-reached-people";
+import { GIVE_LOT } from "../work/give-lot";
+import { giveEach } from "./give-and-tell";
 
 type OneTraining = { organizationId: string; trainingId: string };
 
@@ -19,25 +23,16 @@ export async function listGivings(
 }
 
 /**
- * Internal workflow bridge: whoever waited for the course in one more language gets it now. Run twice, it
- * gives and writes once.
+ * Internal workflow bridge: whoever waited for the course, or for one more language of it, gets it now as if it were
+ * given today. Run twice, it gives and writes once.
  */
 export async function giveWhatWaited({ organizationId, trainingId }: OneTraining): Promise<void> {
   const assignmentIds = await listGivings(db, { organizationId, trainingId });
 
-  const lots = await Promise.all(
-    assignmentIds.map(async (assignmentId) => {
-      const some = await listLots(db, { assignmentId, organizationId });
-      return some.map((personIds) => ({ assignmentId, personIds }));
-    }),
+  const client = systemDb(db, organizationId);
+  const reached = await Promise.all(assignmentIds.map((id) => findReachedPeople(client, id)));
+
+  await inTurn(chunk([...new Set(reached.flat())], GIVE_LOT), (personIds) =>
+    db.transaction((tx) => giveEach(tx, { now: new Date(), organizationId, personIds })),
   );
-
-  // One after the other: two of them can hold the same people.
-  await lots.flat().reduce<Promise<void>>(async (earlier, { assignmentId, personIds }) => {
-    await earlier;
-
-    await db.transaction((tx) =>
-      giveLot(tx, { assignmentId, now: new Date(), organizationId, personIds }),
-    );
-  }, Promise.resolve());
 }

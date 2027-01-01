@@ -1,6 +1,13 @@
+import {
+  type CourseContentWrite,
+  collectCourseContentTags,
+} from "@zoonk/core/cache/revalidate-course-content";
 import { listDueLawPages, saveLawPage } from "@zoonk/core/requirements/pages/law-pages";
 import { readLawPage } from "@zoonk/core/requirements/pages/read-law-page";
-import { keepOurTrainings } from "@zoonk/core/teams/required/keep-our-trainings";
+import {
+  type KeptTrainings,
+  keepOurTrainings,
+} from "@zoonk/core/teams/required/keep-our-trainings";
 
 export async function listDueLawPagesStep(): Promise<string[]> {
   "use step";
@@ -13,8 +20,8 @@ export async function readLawPageStep(url: string): Promise<void> {
   await saveLawPage({ now: new Date(), url, words: await readLawPage(url) });
 }
 
-export async function keepLawTrainingsStep(): Promise<void> {
+export async function keepLawTrainingsStep(): Promise<CourseContentWrite<KeptTrainings>> {
   "use step";
 
-  await keepOurTrainings();
+  return collectCourseContentTags(() => keepOurTrainings());
 }

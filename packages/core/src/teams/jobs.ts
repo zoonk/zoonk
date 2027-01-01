@@ -68,10 +68,11 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     lessons: z.array(heldLessonSchema).min(1),
     requestId: uuidSchema(),
   }),
-  /** A law's course, on us: each of these languages, the one it's made in first, then whoever waited gets it. */
+  /** A law's course, on us: every language its brief says somebody wants, whoever asked. */
+  z.object({ job: z.literal("writeLaw"), organizationId: uuidSchema(), trainingId: uuidSchema() }),
+  /** To whoever waited for it, in every company that gave it. */
   z.object({
-    courseIds: z.array(uuidSchema()),
-    job: z.literal("writeLaw"),
+    job: z.literal("giveLaw"),
     organizationId: uuidSchema(),
     requestId: uuidSchema(),
     trainingId: uuidSchema(),
@@ -91,12 +92,14 @@ export function getTeamsJobTurn(job: TeamsJob): string | null {
     return `${job.job}:${job.assignmentId}`;
   }
 
-  // A second language is said from the first one, which another company may have asked for just before.
-  if (job.job === "writeLaw") {
+  if (job.job === "giveLaw") {
     return `${job.job}:${job.trainingId}`;
   }
 
-  return job.job === "finishWaiting" || job.job === "movePeople" || job.job === "sendMessages"
+  return job.job === "finishWaiting" ||
+    job.job === "movePeople" ||
+    job.job === "sendMessages" ||
+    job.job === "writeLaw"
     ? getTeamsJobKey(job)
     : null;
 }
@@ -113,11 +116,13 @@ export function getTeamsJobKey(job: TeamsJob): string {
       return `${job.job}:${job.organizationId}`;
     case "giveToAll":
       return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}${job.isRescheduled ? ":law" : ""}`;
+    case "writeLaw":
+      return `${job.job}:${job.trainingId}`;
     // One still going on never keeps the next ask from starting.
     case "checkCourse":
+    case "giveLaw":
     case "nameCourse":
     case "writeLanguage":
-    case "writeLaw":
     case "writeLessons":
     case "writeWords":
       return `${job.job}:${job.requestId}`;

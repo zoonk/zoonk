@@ -8,18 +8,25 @@ import { systemDb } from "../access/system-db";
 import { readDayStart } from "../money/_utils/read-day-start";
 import { nameLawCourses } from "../required/keep-our-trainings";
 import { type Brief, changeBrief, isGoing, readBrief } from "../trainings/brief";
+import { lockPeople } from "../work/_utils/lock-people";
 import { mayGive } from "../work/_utils/may-give";
-import { type LawCourse, holdLawCourses, pickEditions } from "./law-courses";
+import { type LawCourse, hasFailed, holdLawCourses, isWholeIn, pickEditions } from "./law-courses";
 
 /** What fails is ours to pay, so a course that keeps failing waits for tomorrow. */
 const TRIES_A_DAY = MAX_LESSON_DRAFTS;
 
 type Edition = LawCourse["editions"][number];
 
-type Asking = { now: Date; organizationId: string; userId: string };
+type Asking = {
+  /** Only what was asked for before and failed, or died with its run. */
+  isAgain?: boolean;
+  now: Date;
+  organizationId: string;
+  userId: string;
+};
 
-/** `owed`: it's written, being written, or about to be. */
-export type LawAsk = "owed" | "tooMany";
+/** `owed`: it's being written, or about to be. `nothing`: it's all there, or none of it failed. */
+type LawAsk = "noPlan" | "nothing" | "owed" | "tooMany";
 
 async function isBegun(
   tx: TransactionClient,
@@ -51,18 +58,25 @@ async function makeFirst(
     .where(eq(tables.teamsEditions.id, edition.id));
 }
 
+/** The brief says which languages are wanted, so whichever run comes next writes them all. */
 async function askForCourse(
   tx: TransactionClient,
   {
     course: { editions, id: trainingId, organizationId, ...course },
+    isAgain = false,
     languages,
     now,
     userId,
-  }: { course: LawCourse; languages: readonly string[]; now: Date; userId: string },
+  }: Omit<Asking, "organizationId"> & { course: LawCourse; languages: readonly string[] },
 ): Promise<LawAsk> {
   const brief = readBrief(course.brief);
   const theirs = pickEditions(editions, languages);
   const [oldest] = editions;
+
+  if (isAgain && !theirs.some((edition) => hasFailed(brief, edition))) {
+    return "nothing";
+  }
+
   const first = (await isBegun(tx, { brief, editions })) ? oldest : theirs[0];
 
   if (!first || !oldest) {
@@ -93,17 +107,19 @@ async function askForCourse(
     await makeFirst(tx, { edition: first, first: oldest });
   }
 
-  const requestId = randomUUID();
   const at = now.toISOString();
   const courseIds = rested.map(({ courseId }) => courseId);
 
   await changeBrief(tx, {
-    change: ({ going }) => ({
-      asked: [...today, ...courseIds.map((courseId) => ({ at, courseId }))],
+    change: ({ asked, going }) => ({
+      asked: [
+        ...asked.filter((ask) => ask.at >= since || !courseIds.includes(ask.courseId)),
+        ...courseIds.map((courseId) => ({ at, courseId })),
+      ],
       going: [
         ...going,
         ...courseIds.map((work) => ({
-          by: requestId,
+          by: randomUUID(),
           pointIds: [],
           since: new Date().toISOString(),
           work,
@@ -116,12 +132,7 @@ async function askForCourse(
 
   await oweFollowUps({
     db: tx,
-    followUps: [
-      {
-        input: { courseIds, job: "writeLaw", organizationId, requestId, trainingId },
-        kind: "teams",
-      },
-    ],
+    followUps: [{ input: { job: "writeLaw", organizationId, trainingId }, kind: "teams" }],
     userId,
   });
 
@@ -154,33 +165,34 @@ async function holdNamedCourses(
 }
 
 /**
- * In the write that gives them: the courses on a law among these that aren't
- * written in the company's languages are written now, once for everybody and on us. Whoever asks for one that's on its
- * way waits with the others. Any other course is left alone. It never says no to the giving: whoever was given one
- * gets it once it's whole.
+ * The only way a law's course of ours is asked for, whoever asks: the ones among these that aren't written in the
+ * company's languages are written now, once for everybody and on us. Whoever asks for one that's on its way waits with
+ * the others, and any other course is left alone. It needs what giving it does.
+ *
+ * Call it before giving it in the same write, with the people who get it there: whoever reads a language that's wanted
+ * waits for that one. They're held first, as whatever gives to somebody does.
  */
 export async function askForLaws(
   tx: TransactionClient,
-  { now, organizationId, trainingIds, userId }: Asking & { trainingIds: readonly string[] },
+  {
+    personIds = [],
+    trainingIds,
+    ...asking
+  }: Asking & { personIds?: readonly string[]; trainingIds: readonly string[] },
 ): Promise<LawAsk> {
-  const held = await holdNamedCourses(tx, { organizationId, trainingIds });
-  const asks: LawAsk[] = [];
-
-  await inTurn(new Set(held?.courseOf.values()), async (course) => {
-    if (held && course) {
-      asks.push(await askForCourse(tx, { course, languages: held.languages, now, userId }));
-    }
-  });
-
-  return asks.includes("tooMany") ? "tooMany" : "owed";
-}
-
-/** By whoever runs training once it failed, or by whoever has it and opens it. It needs what giving it does. */
-export async function askForLawAgain(
-  tx: TransactionClient,
-  { trainingId, ...asking }: Asking & { trainingId: string },
-): Promise<LawAsk | "noPlan"> {
   const { now, organizationId } = asking;
+  await lockPeople(tx, { organizationId, personIds });
+  const held = await holdNamedCourses(tx, { organizationId, trainingIds });
+
+  const unwritten = new Set(
+    [...(held?.courseOf.values() ?? [])].filter(
+      (course) => course !== null && held && !isWholeIn(course, held.languages),
+    ),
+  );
+
+  if (!held || unwritten.size === 0) {
+    return "nothing";
+  }
 
   const { closedAt } = foundRow(
     await systemDb(tx, organizationId).query.teamsCompanies.findFirst({
@@ -188,7 +200,17 @@ export async function askForLawAgain(
     }),
   );
 
-  return (await mayGive(tx, { closedAt, now, organizationId }))
-    ? askForLaws(tx, { ...asking, trainingIds: [trainingId] })
-    : "noPlan";
+  if (!(await mayGive(tx, { closedAt, now, organizationId }))) {
+    return "noPlan";
+  }
+
+  const asks = new Set<LawAsk>();
+
+  await inTurn(unwritten, async (course) => {
+    if (course) {
+      asks.add(await askForCourse(tx, { ...asking, course, languages: held.languages }));
+    }
+  });
+
+  return (["tooMany", "owed"] as const).find((ask) => asks.has(ask)) ?? "nothing";
 }

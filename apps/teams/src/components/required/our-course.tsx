@@ -9,11 +9,11 @@ import { LawBody } from "./law-body";
 export async function OurCourse({
   company,
   law: { askIds, cardId, rules, taught },
-  training: { picture, title },
+  training: { id, picture, title },
 }: {
   company: string;
   law: NonNullable<SeenTraining["law"]>;
-  training: Pick<SeenTraining, "picture" | "title">;
+  training: Pick<SeenTraining, "id" | "picture" | "title">;
 }) {
   const found = findLawCard(cardId);
 
@@ -26,6 +26,7 @@ export async function OurCourse({
 
   return (
     <LawBody
+      back={`/courses/${id}`}
       askIds={askIds}
       card={readCardIn(found, rules.place)}
       company={company}

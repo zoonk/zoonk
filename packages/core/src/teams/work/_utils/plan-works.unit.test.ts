@@ -19,6 +19,7 @@ function given(
 ): PlannedAssignment {
   return {
     apart: false,
+    cameOn: null,
     createdAt: givenOn,
     datedOn: givenOn,
     dueInDays: null,

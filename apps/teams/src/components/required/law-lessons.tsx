@@ -19,11 +19,13 @@ const PHONE_ROW_CLASS =
 const TO_THE_EDGE: CSSPropertiesWithVariables = { "--scroll-inset": "var(--page-gutter, 0px)" };
 
 type Given = {
+  /** The page of the training it's on, after the company's address. Left out on the law's own. */
+  back?: string;
   cardId: string;
   company: string;
   course: OurCourse;
-  /** The company gave it and waits for it, so each lesson says whether it's there. */
-  isOnItsWay?: boolean;
+  /** The company waits for what isn't there, so each lesson says whether it is. */
+  isGiven?: boolean;
   /** The law's own, for a lesson whose picture isn't in the library. */
   picture: LessonIcon | null;
 };
@@ -48,18 +50,21 @@ function ComingMark({
 }
 
 function Lessons({
+  back,
   cardId,
   company,
   course: { lessons },
-  isOnItsWay = false,
+  isGiven = false,
   picture: lawPicture,
 }: Given) {
   return lessons.map((lesson, index) => (
     <PictureCard
       key={lesson.title}
-      mark={isOnItsWay && !lesson.isWritten && <ComingMark lesson={lesson} />}
+      mark={isGiven && !lesson.isWritten && <ComingMark lesson={lesson} />}
       open={
-        lesson.id ? { href: getLawLessonPath({ cardId, company, place: index + 1 }) } : undefined
+        lesson.id
+          ? { href: getLawLessonPath({ back, cardId, company, place: index + 1 }) }
+          : undefined
       }
       picture={lesson.picture ?? lawPicture}
       state={lesson.picture || lesson.id ? "ready" : "waiting"}
@@ -101,7 +106,7 @@ export function LawLessons({
           <Lessons {...given} />
         </PictureCards>
       )}
-      {given.isOnItsWay && isGoing && (
+      {given.isGiven && isGoing && (
         <>
           <p className="sr-only" role="status">
             {t("Getting ready…")}

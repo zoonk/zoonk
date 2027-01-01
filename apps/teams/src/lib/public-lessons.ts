@@ -1,7 +1,11 @@
 import "server-only";
 import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { type OurCourse, readOurCourse } from "@zoonk/core/teams/required/read-our-course";
+import {
+  type OurCourse,
+  readOurCourse,
+  tagOurCourses,
+} from "@zoonk/core/teams/required/read-our-course";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { cacheLife } from "next/cache";
 import { readWords } from "./read-words";
@@ -11,6 +15,7 @@ export type PublicLesson = Pick<OurCourse["lessons"][number], "id" | "picture" |
 async function readCourse(cardId: string, locale: SupportedLocale): Promise<OurCourse | null> {
   "use cache";
   cacheLife("days");
+  await tagOurCourses();
   return readOurCourse({ cardId, locale });
 }
 

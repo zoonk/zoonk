@@ -7,6 +7,7 @@ import { type WayTaught } from "./no-course";
 
 /** A law as a course: its picture and name, its lessons, and the law itself at the side. */
 export function LawBody({
+  back,
   children,
   company,
   picture,
@@ -14,6 +15,8 @@ export function LawBody({
   title,
   ...law
 }: SeenLaw & {
+  /** The page of the training it's on, when it's on the company's list. */
+  back?: string;
   /** What a person has to settle about it first. */
   children?: React.ReactNode;
   company: string;
@@ -29,7 +32,13 @@ export function LawBody({
         <LawHead card={card} picture={picture} rules={rules} taught={taught} title={title} />
         {children}
         {course && (
-          <LawLessons cardId={card.id} company={company} course={course} picture={picture} />
+          <LawLessons
+            back={back}
+            cardId={card.id}
+            company={company}
+            course={course}
+            picture={picture}
+          />
         )}
       </div>
       <LawFour {...law} />

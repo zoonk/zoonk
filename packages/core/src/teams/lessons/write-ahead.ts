@@ -9,7 +9,7 @@ import { defineOwnChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { LESSONS_AHEAD } from "../trainings/find-teachable-course";
-import { askForLawAgain } from "../writing/ask-for-law";
+import { askForLaws } from "../writing/ask-for-law";
 import { isLawGoing } from "../writing/law-courses";
 import { requestWriting } from "../writing/request-writing";
 import { type OpenedCourse, isLeft } from "./given";
@@ -79,9 +79,9 @@ export const askForLesson = defineOwnChange({
     }
 
     if (!isReady) {
-      const law = { now, organizationId, trainingId: training.id, userId };
-      const again = await askForLawAgain(tx, law);
-      return again === "owed" ? { isWritten: false } : refuse(again);
+      const law = { now, organizationId, trainingIds: [training.id], userId };
+      const asked = await askForLaws(tx, law);
+      return asked === "noPlan" || asked === "tooMany" ? refuse(asked) : { isWritten: false };
     }
 
     if (!isCatalog) {

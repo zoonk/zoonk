@@ -223,7 +223,7 @@ export const readRequired = defineTeamsRead({
     const main = company.languages[0] ?? DEFAULT_LOCALE;
 
     // Before who has it: one that just became whole is given right after, so the count is never the older of the two.
-    const ours = law && (await readOursTaken(law, { locale: language ?? main, training }));
+    const ours = law && (await readOursTaken(law, { company, locale: language ?? main, training }));
 
     const [
       coverage,

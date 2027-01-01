@@ -5,7 +5,7 @@ import { isTaughtHere } from "../../requirements/course-hours";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
 import { findLaw } from "../required/law-reader";
-import { isGoing, readBrief } from "../trainings/brief";
+import { type Brief, isGoing, readBrief } from "../trainings/brief";
 import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 
 /** A law's course the company takes as we wrote it. Its own copy has editions, and it writes those. */
@@ -57,7 +57,7 @@ function findByLaw(
 
 export type LawCourse = Awaited<ReturnType<typeof findByLaw>>[number];
 
-function isWholeIn({ editions }: LawCourse, languages: readonly string[]): boolean {
+export function isWholeIn({ editions }: LawCourse, languages: readonly string[]): boolean {
   return pickEditions(editions, languages).every(({ readyAt }) => readyAt !== null);
 }
 
@@ -125,6 +125,34 @@ export async function holdLawCourses(
     languages,
     ourId,
   };
+}
+
+/** Somebody asked for it, it isn't there, and nobody works on it. */
+export function hasFailed(
+  brief: Brief,
+  { courseId, readyAt }: Pick<LawCourse["editions"][number], "courseId" | "readyAt">,
+): boolean {
+  return (
+    readyAt === null &&
+    !isGoing(brief, courseId) &&
+    brief.asked.some((ask) => ask.courseId === courseId)
+  );
+}
+
+/** By its law, until when somebody may have waited for a course of ours. */
+export async function findWhenLawsCame(
+  tx: TransactionClient,
+  cardIds: readonly string[],
+): Promise<ReadonlyMap<string, Date>> {
+  const ourId = cardIds.length > 0 ? await findOurCompany(tx) : null;
+  const courses = ourId ? await findByLaw(tx, { cardIds: [...cardIds], ourId }) : [];
+
+  return new Map(
+    courses.flatMap(({ brief, cardId }): [string, Date][] => {
+      const { settledAt } = readBrief(brief);
+      return cardId && settledAt ? [[cardId, new Date(settledAt)]] : [];
+    }),
+  );
 }
 
 /** Nobody gets one before it's whole, and whoever reads a language that's being written waits for that one. */

@@ -13,6 +13,7 @@ import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
 import { findLawLessonIcons } from "../pictures/law-lesson-pictures";
+import { settleLaws } from "../writing/settle-laws";
 import { getMark } from "./_utils/get-mark";
 import {
   type LawLesson,
@@ -21,7 +22,6 @@ import {
   listLawLessons,
   readWords,
 } from "./_utils/law-lessons";
-import { openWritten } from "./open-written-laws";
 
 const LEVEL = "beginner" as const;
 
@@ -265,6 +265,5 @@ export async function keepOurTrainings({
     return before + (await db.transaction((tx) => keepOutline(tx, outline)));
   }, Promise.resolve(0));
 
-  const opened = await db.transaction((tx) => openWritten(tx, organizationId));
-  return { opened: opened.length, outlined };
+  return { opened: await settleLaws(), outlined };
 }

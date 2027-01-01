@@ -158,7 +158,15 @@ function toOffer(
   }
 
   if (assignment.month) {
-    const dueOn = findRowDay(assignment.month, { held: person.works, person, start: from, today });
+    const dueOn = findRowDay(assignment.month, {
+      cameOn: assignment.cameOn,
+      givenOn: assignment.datedOn,
+      held: person.works,
+      person,
+      start: from,
+      today,
+    });
+
     return dueOn && { assignment, dueOn };
   }
 

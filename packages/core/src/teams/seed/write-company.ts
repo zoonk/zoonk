@@ -294,6 +294,7 @@ export class CompanyWriter {
       givings: [giving],
       pathId: path.id,
       rows: readRows(path),
+      today: this.day(ago),
     });
 
     await saveRows(this.db, { path, rows });

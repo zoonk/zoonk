@@ -32,12 +32,12 @@ import { YourPart } from "./your-part";
 type Shown = { company: string; required: Requirement; runs: boolean };
 
 /** A company's own copy is as long as the company makes it. */
-export function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
+function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
   return taught === "here" || isOwnCourse;
 }
 
 /** It was given, and nobody has it: its course is being written, or is whole and about to reach them. */
-export function isOnItsWay({ all, isGiven, ours }: Requirement): boolean {
+function isOnItsWay({ all, isGiven, ours }: Requirement): boolean {
   return isGiven && ours !== null && (ours.course !== "written" || (ours.isGoing && all === 0));
 }
 

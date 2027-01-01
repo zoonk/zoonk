@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, asc, tables } from "@zoonk/db";
+import { asc, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -95,16 +95,11 @@ function findWhoLacksIt(givings: readonly { giving: Giving }[], to: PathTo): Pat
   return groupIds.length > 0 ? { groupIds, kind: "groups" } : null;
 }
 
-async function prepareWhoIsComing(
-  tx: TransactionClient,
-  {
-    now,
-    organizationId,
-    to,
-    today,
-  }: { now: Date; organizationId: string; to: PathTo; today: Date },
-): Promise<void> {
-  const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
+async function findWhoIsComing(
+  db: SystemDb,
+  { to, today }: { to: PathTo; today: Date },
+): Promise<string[]> {
+  const people = await db.query.teamsPeople.findMany({
     columns: { id: true },
     orderBy: (row) => [asc(row.firstDay), asc(row.id)],
     where: {
@@ -115,7 +110,7 @@ async function prepareWhoIsComing(
     },
   });
 
-  await bringUpToDate(tx, { now, organizationId, personIds: people.map(({ id }) => id) });
+  return people.map(({ id }) => id);
 }
 
 async function readNames(db: SystemDb, to: PathTo): Promise<string[]> {
@@ -153,7 +148,7 @@ export const givePath = defineTeamsChange({
     const path = await findPath(people, pathId);
 
     await checkTargets({ actor, db: people }, toTargets(asked));
-    await checkPlan({ db: people, organizationId, tx });
+    await checkPlan({ db: people, now, organizationId, tx });
 
     const db = systemDb(tx, organizationId);
     const rows = readRows(path);
@@ -184,20 +179,24 @@ export const givePath = defineTeamsChange({
 
     await saveRows(db, {
       path,
-      rows: await giveRows(db, { givings: toGivings(to, { givenById, now }), pathId, rows }),
+      rows: await giveRows(db, { givings: toGivings(to, { givenById, now }), pathId, rows, today }),
     });
 
+    const personIds =
+      to.kind === "person" ? [to.personId] : await findWhoIsComing(db, { to, today });
+
+    const trainingIds = listLearned(picked);
+    await askForLaws(tx, { now, organizationId, personIds, trainingIds, userId });
+
     if (to.kind === "person") {
-      const works = await giveMissing(tx, { now, organizationId, personIds: [to.personId] });
+      const works = await giveMissing(tx, { now, organizationId, personIds });
 
       if (works.length > 0 && to.personId !== givenById) {
         await oweMessage(tx, { about: pathId, kind: "firstMonth", personId: to.personId });
       }
     } else {
-      await prepareWhoIsComing(tx, { now, organizationId, to, today });
+      await bringUpToDate(tx, { now, organizationId, personIds });
     }
-
-    await askForLaws(tx, { now, organizationId, trainingIds: listLearned(picked), userId });
 
     return {
       aboutId: pathId,

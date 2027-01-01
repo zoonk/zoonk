@@ -39,14 +39,14 @@ const briefSchema = z.object({
    */
   asOf: z.record(z.string(), z.iso.datetime()).default({}),
   aside: z.array(z.string()).default([]),
-  /** Of a law's course of ours: each time today that somebody's ask had one of its languages written. */
+  /** Of a law's course of ours: when each language was last asked for, with each of its tries that day. */
   asked: z.array(z.object({ at: z.iso.datetime(), courseId: uuidSchema() })).default([]),
   /** When somebody said to write its lessons. Null while they're only named, which is on us. */
   askedToWrite: z.iso.datetime().nullable().default(null),
   /** Nothing else of the company's is read for this course. */
   documentIds: z.array(uuidSchema()).default([]),
   freeLessons: z.int().default(0),
-  /** Every ask a run works on. `work` is the course it's for, one for each language, or `TEST_WORK`. */
+  /** Every ask a run works on. `work` is the course it's for, one for each language, `TEST_WORK` or `GIVE_WORK`. */
   going: z.array(askSchema).default([]),
   /** Each time we were asked to name its lessons. None for a course we never named, such as one written by hand. */
   namings: z.array(z.iso.datetime()).default([]),
@@ -55,6 +55,8 @@ const briefSchema = z.object({
     .object({ check: z.iso.datetime().nullable(), reading: z.iso.datetime().nullable() })
     .default({ check: null, reading: null }),
   questions: z.array(questionSchema).default([]),
+  /** Of a law's course of ours: when one of its languages last came or failed, so nobody waits for that one anymore. */
+  settledAt: z.iso.datetime().nullable().default(null),
   /** The rules each lesson of another language lost on the way, by their keys. */
   untold: z.record(z.string(), z.array(z.string())).default({}),
   /** The hourly bills run goes on with them once there's room. */
@@ -75,13 +77,19 @@ export function toBrief(brief: Partial<Brief>): Brief {
 /** A test is written beside its course, which can be given meanwhile. */
 export const TEST_WORK = "test";
 
+/** A law's course of ours, on its way to whoever waited for it. */
+export const GIVE_WORK = "give";
+
 /** One that takes longer died with its run, and what it left can be asked for again. */
 const LONGEST_WORK_HOURS = 3;
 
+export function isAlive({ since }: Brief["going"][number]): boolean {
+  return Date.parse(since) > Date.now() - LONGEST_WORK_HOURS * MS_PER_HOUR;
+}
+
 /** The asks a run works on now, for a course, for one of its languages, or for `TEST_WORK`. */
 export function listGoing({ going }: Brief, work: string): Brief["going"] {
-  const oldest = Date.now() - LONGEST_WORK_HOURS * MS_PER_HOUR;
-  return going.filter((ask) => ask.work === work && Date.parse(ask.since) > oldest);
+  return going.filter((ask) => ask.work === work && isAlive(ask));
 }
 
 /** Somebody is reading, writing or checking it, so what isn't there is on its way. */

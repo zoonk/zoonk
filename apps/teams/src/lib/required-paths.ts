@@ -77,17 +77,38 @@ export function isPickedLaw(query: Record<string, string[] | string | undefined>
   return query[PICKED_PARAM] !== undefined;
 }
 
+const BACK_PARAM = "back";
+
+/** A training's page, as this app writes it after a company's address. */
+const TRAINING_PAGE = /^\/(?:courses|required)\/[\da-f-]{36}$/u;
+
 /** `place` counts from 1, and is the same in every language the course is in. */
 export function getLawLessonPath({
+  back,
   cardId,
   company,
   place,
 }: {
+  /** The training's page somebody tries it from. Left out on the law's own. */
+  back?: string;
   cardId: string;
   company: string;
   place: number;
 }): string {
-  return `${getReadyLawPath(company, cardId)}/lessons/${place}`;
+  const path = `${getReadyLawPath(company, cardId)}/lessons/${place}`;
+  return back ? `${path}?${new URLSearchParams({ [BACK_PARAM]: back })}` : path;
+}
+
+/** Whoever leads a team or writes courses has no page for a law, so a lesson they try leads back to where it was. */
+export function getLawLessonExit(
+  { cardId, company }: { cardId: string; company: string },
+  query: Record<string, string[] | string | undefined>,
+): string {
+  const back = query[BACK_PARAM];
+
+  return typeof back === "string" && TRAINING_PAGE.test(back)
+    ? getCompanyPath(company, back)
+    : getReadyLawPath(company, cardId);
 }
 
 /** Where a law's page has the press that writes the company's words in another language. */
