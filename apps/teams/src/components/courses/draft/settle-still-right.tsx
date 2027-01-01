@@ -5,6 +5,7 @@ import { useChange } from "@/components/use-change";
 import { askForFixAction, sayStillRightAction } from "@/lib/actions/keep-right-actions";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
@@ -62,6 +63,7 @@ export function SettleStillRight({
   company,
   cost,
   fixer = null,
+  leadsTo,
   trainingId,
 }: {
   company: string;
@@ -69,9 +71,12 @@ export function SettleStillRight({
   cost: WritingCost | null;
   /** Who can, when it isn't them. */
   fixer?: string | null;
+  /** Where they go once they answered, when that was all they came for. */
+  leadsTo?: string;
   trainingId: string;
 }) {
   const t = useExtracted();
+  const router = useRouter();
   const { change, pending } = useChange();
   const [isFixing, setIsFixing] = useState(false);
   const close = () => setIsFixing(false);
@@ -96,7 +101,11 @@ export function SettleStillRight({
       )}
       <EnterButton
         busy={pending}
-        onClick={() => change(() => sayStillRightAction({ company, input: { trainingId } }))}
+        onClick={() =>
+          change(() => sayStillRightAction({ company, input: { trainingId } }), {
+            onReady: () => leadsTo && router.push(leadsTo),
+          })
+        }
         size="lg"
       >
         {t({

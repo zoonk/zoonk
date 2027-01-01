@@ -22,7 +22,13 @@ export async function KeptPage({ company, trainingId }: { company: string; train
       title={title}
     >
       {isAsked && (
-        <SettleStillRight company={company} cost={null} fixer={fixer} trainingId={trainingId} />
+        <SettleStillRight
+          company={company}
+          cost={null}
+          fixer={fixer}
+          leadsTo={getCompanyPath(company)}
+          trainingId={trainingId}
+        />
       )}
       <PictureCards>
         {lessons.map(({ id, picture, title: name }) => (
