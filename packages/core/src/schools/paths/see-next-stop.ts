@@ -4,8 +4,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { pictureSkills } from "../library/skill-pictures";
 import { nameLessons } from "../work/name-lessons";
 import { findSelfInClass } from "../work/student-in-class";
 import { readPathPlace } from "./path-shape";
@@ -40,7 +40,7 @@ export const seeNextStop = defineSchoolRead({
 
     const [[named], pictures] = await Promise.all([
       nameLessons([seen.next]),
-      listSkillPictures(toIdKey([skillId])),
+      pictureSkills(toIdKey([skillId])),
     ]);
 
     return named

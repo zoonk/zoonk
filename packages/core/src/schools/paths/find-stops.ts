@@ -27,19 +27,13 @@ function listTopics({
 }
 
 export function showGoal({
-  library: { names, pictures, topicPictures, topics },
+  library: { names, pictures },
   skillId,
 }: {
   library: StopsLibrary;
   skillId: string;
 }): PathGoal {
-  const topic = [...topics.values()].flat().find(({ skillIds }) => skillIds.includes(skillId));
-
-  return {
-    id: skillId,
-    name: names.get(skillId) ?? "",
-    picture: pictures.get(skillId) ?? topicPictures.get(topic?.id ?? "") ?? null,
-  };
+  return { id: skillId, name: names.get(skillId) ?? "", picture: pictures.get(skillId) ?? null };
 }
 
 /**

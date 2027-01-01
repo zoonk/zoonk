@@ -5,10 +5,10 @@ import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { pictureSkills } from "../library/skill-pictures";
 import { NOT_ON_A_PATH, ON_A_PATH, readPathPlace } from "../paths/path-shape";
 import { readSkillLevels } from "../skills/read-skill-levels";
 import { listRunningTries } from "../tests/list-running-tries";
@@ -186,7 +186,7 @@ export const seeClassLearning = defineSchoolRead({
     const [practiced, rows, pictures] = await Promise.all([
       Promise.all(groups.map((group) => findPractice(group))),
       getSkillNameRows(ids),
-      listSkillPictures(toIdKey(ids)),
+      pictureSkills(toIdKey(ids)),
     ]);
 
     const names = new Map(rows.map(({ id, name }) => [id, name]));

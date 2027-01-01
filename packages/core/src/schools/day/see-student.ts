@@ -2,7 +2,6 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { findFollowed } from "../classes/find-followed";
 import { nameCourses } from "../classes/name-courses";
@@ -12,6 +11,7 @@ import {
   skillCodeSchema,
   toFollowed,
 } from "../library/skill-codes";
+import { pictureSkills } from "../library/skill-pictures";
 import { readStudentReach } from "../paths/read-student-reach";
 import { readPlaceNow } from "../people/place-now";
 import { localizedSchema } from "../places/place-schema";
@@ -45,7 +45,7 @@ export const seeStudentLearning = defineSchoolRead({
     const [subjects, names, pictures, codes] = await Promise.all([
       nameCourses(seen.subjects),
       getSkillNameRows(skillIds),
-      listSkillPictures(skillIds),
+      pictureSkills(skillIds),
       Promise.all(
         seen.subjects.map(({ followed, skills }) =>
           listSkillCodes({ followed, skillIds: skills.map(({ id }) => id) }),

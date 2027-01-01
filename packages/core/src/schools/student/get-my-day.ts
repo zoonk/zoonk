@@ -6,11 +6,11 @@ import { getLessonNameRows, getSkillNameRows, toIdKey } from "../../library/_uti
 import { loadCourseUnits } from "../../library/courses/load-course-lessons";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listLessonPictures } from "../../library/lessons/list-lesson-pictures";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readSharedLibrary } from "../access/shared-library";
 import { listItemNames } from "../library/shared-items";
+import { pictureSkills } from "../library/skill-pictures";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { listLessonsOfItems } from "../work/class-place";
 import { studentDaySchema } from "./day-contract";
@@ -57,7 +57,7 @@ async function getPathGoals({ work }: Pick<MyWork, "work">): Promise<Library["sk
 
   const [names, pictures] =
     skillIds.length > 0
-      ? await Promise.all([getSkillNameRows(skillIds), listSkillPictures(skillIds)])
+      ? await Promise.all([getSkillNameRows(skillIds), pictureSkills(skillIds)])
       : [[], new Map<string, LessonIcon>()];
 
   return new Map(names.map(({ id, name }) => [id, { name, picture: pictures.get(id) ?? null }]));

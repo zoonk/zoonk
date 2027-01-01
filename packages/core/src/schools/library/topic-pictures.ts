@@ -5,7 +5,7 @@ import { loadFirstPictures } from "../../library/lessons/first-pictures";
 import { readSharedLibrary } from "../access/shared-library";
 
 /** What stands for each official topic, by its id: its first lesson's picture, or its own until it has a lesson. */
-async function loadTopicPictures(
+export async function loadTopicPictures(
   itemIds: readonly string[],
 ): Promise<ReadonlyMap<string, LessonIcon>> {
   if (itemIds.length === 0) {

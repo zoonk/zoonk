@@ -5,9 +5,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { pictureSkills } from "../library/skill-pictures";
 import { readPlaceNow } from "../people/place-now";
 import { hasLessons } from "../plans/school-plan";
 import { listReadable, readSaid, saidAnswerSchema } from "../skills/read-said";
@@ -184,7 +184,7 @@ export const seeStudentWork = defineSchoolRead({
 
     const [names, pictures, namedDone, namedStops, namedSaid] = await Promise.all([
       getSkillNameRows(skillIds),
-      listSkillPictures(skillIds),
+      pictureSkills(skillIds),
       nameLessons(done),
       nameLessons(stops),
       nameLessons(said.map((one) => ({ ...one, picture: null }))),

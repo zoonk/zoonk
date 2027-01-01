@@ -9,11 +9,10 @@ import { readSkillQuestions } from "../../library/items/practice-bank";
 import { listLessonQuestions } from "../../library/lessons/list-lesson-questions";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { listSkillLessons } from "../../library/skills/list-skill-lessons";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { type ItemState, readContentState } from "../content/content-state";
 import { listItemsOfSkills } from "../library/exam-lists";
 import { listItemLessons } from "../library/item-lessons";
-import { listItemNames } from "../library/shared-items";
+import { pictureSkills } from "../library/skill-pictures";
 import { pickStage } from "../work/old-enough";
 import { listSkillsBeingMade } from "./make-practice";
 
@@ -118,7 +117,7 @@ export async function loadStops({
     getLessonSkillRows(ownLessonIds),
     loadTopics({ curricula, skillIds }),
     getSkillNameRows(namedIds),
-    listSkillPictures(namedIds),
+    pictureSkills(namedIds),
     listSkillsBeingMade(skillIds),
   ]);
 
@@ -126,9 +125,8 @@ export async function loadStops({
   const taught = [...links.filter(({ isOfLanguage }) => !isOfLanguage), ...ownLinks];
   const itemIds = toIdKey([...topics.values()].flat().map(({ id }) => id));
 
-  const [topicLessons, topicNames, stateOf] = await Promise.all([
+  const [topicLessons, stateOf] = await Promise.all([
     Promise.all(itemIds.map(async (id) => [id, await listItemLessons(id)] as const)),
-    listItemNames(itemIds),
     loadStates({ itemIds, readers }),
   ]);
 
@@ -153,7 +151,6 @@ export async function loadStops({
     pictures,
     questions: new Map(questions.map(({ candidates, id }) => [id, candidates])),
     stateOf,
-    topicPictures: new Map(topicNames.map(({ id, picture }) => [id, picture])),
     topics,
     written,
   };

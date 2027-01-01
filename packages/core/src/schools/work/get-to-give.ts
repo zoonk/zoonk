@@ -5,9 +5,9 @@ import { toIdKey } from "../../library/_utils/shared-rows";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
+import { pictureSkills } from "../library/skill-pictures";
 import { type TextToRead, readReadingText } from "../reading/reading-texts";
 import { listTopicsNow } from "../room/topics-now";
 import { getCourseUnits } from "../student/get-my-day";
@@ -248,7 +248,7 @@ export async function getToGive({
 
         const [practice, pictures] = await Promise.all([
           getPracticeToGive({ age, askedItemIds, skillId }),
-          listSkillPictures([skillId]),
+          pictureSkills([skillId]),
         ]);
 
         return {
