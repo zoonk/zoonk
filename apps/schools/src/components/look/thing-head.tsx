@@ -21,7 +21,7 @@ export function ThingHead({
   /** It fills a square of its own room. Left out, the title stands alone. */
   art?: React.ReactNode;
   line?: React.ReactNode;
-  /** Its one number or a chip, at the end of the title's row. */
+  /** Its one number or a chip, at the end of the title's row. Beside a picture it goes under a title it would crush. */
   readout?: React.ReactNode;
   title: React.ReactNode;
 }) {
@@ -33,7 +33,9 @@ export function ThingHead({
             {art}
           </span>
         )}
-        <PageHeaderContent className={cn("min-w-0", art && !line && "py-0")}>
+        <PageHeaderContent
+          className={cn(art && readout ? "min-w-36" : "min-w-0", art && !line && "py-0")}
+        >
           <PageTitle className={WHOLE_TITLE_CLASS}>
             <span className="long-words">{title}</span>
           </PageTitle>

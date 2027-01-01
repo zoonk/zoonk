@@ -35,7 +35,7 @@ function PracticeDays({ days }: Pick<WeekStudent, "days">) {
     <ol className="flex w-full max-w-sm items-end gap-2">
       {days.map(({ date, seconds }) => {
         const weekday = formatIsoDate({ isoDate: date, locale, role: "weekday", today: date });
-        const minutes = String(Math.floor(seconds / 60));
+        const minutes = seconds > 0 && seconds < 60 ? t("<1") : String(Math.floor(seconds / 60));
 
         return (
           <li key={date} className="flex min-w-0 flex-1 flex-col items-center gap-2">
@@ -43,9 +43,7 @@ function PracticeDays({ days }: Pick<WeekStudent, "days">) {
             <span className="flex w-full items-end justify-center" aria-hidden="true">
               {seconds > 0 ? (
                 <span className="flex h-24 w-full flex-col items-center justify-end gap-1">
-                  <span className="text-xs font-medium tabular-nums">
-                    {seconds < 60 ? t("<1") : minutes}
-                  </span>
+                  <span className="text-xs font-medium tabular-nums">{minutes}</span>
                   <span
                     className="bg-primary min-h-1 w-2/3 rounded-md"
                     style={{ height: `${(seconds / most) * BAR_HEIGHT_PERCENT}%` }}

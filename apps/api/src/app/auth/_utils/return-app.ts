@@ -45,3 +45,8 @@ export function isSchoolsApp(appUrl: string): boolean {
   const { hostname } = new URL(appUrl);
   return hostname.startsWith("zoonk-schools-") || hostname.split(".").includes("schools");
 }
+
+/** A sign-in that goes back to the schools app. Nobody has a public page there, so nobody needs a username. */
+export function isSchoolReturn(redirectTo: string | null): boolean {
+  return isSchoolsApp(getReturnAppUrl(redirectTo));
+}

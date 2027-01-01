@@ -19,24 +19,28 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeRecipientsOutput
 import com.zoonk.schools.api.models.SeeRecipientsOutputGroupsInner
-import com.zoonk.schools.api.models.SeeRecipientsOutputStudentsInner
+import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.FaceGrid
-import com.zoonk.schools.ui.FaceTile
-import com.zoonk.schools.ui.FaceTone
-import com.zoonk.schools.ui.initialsOf
+import com.zoonk.schools.ui.FaceStack
+import com.zoonk.schools.ui.SchoolPerson
+import com.zoonk.schools.ui.StudentChoice
 import com.zoonk.android.R as ZoonkR
 
 internal const val ALL = "all"
@@ -45,28 +49,44 @@ internal const val SOME = "some"
 private const val MOST_OPTIONS = 6
 private const val MOST_LETTERS = 60
 
-/** Whose families it's for: a group the class's own records suggest, some students, or everyone. */
+internal fun SeeRecipientsOutput.chosen(
+    who: String,
+    picked: List<String>,
+): List<String> =
+    when (who) {
+        ALL -> students.map { it.personId }
+        SOME -> picked
+        else -> groups.firstOrNull { it.id == who }?.personIds.orEmpty()
+    }
+
 @Composable
 internal fun WhoFor(
     recipients: SeeRecipientsOutput,
     who: String,
     picked: List<String>,
-    onWho: (String) -> Unit,
-    onPick: (List<String>) -> Unit,
+    onPick: (String, List<String>) -> Unit,
 ) {
     var isPicking by rememberSaveable { mutableStateOf(false) }
-    Labeled(R.string.school_writing_address) {
-        SelectionChips {
-            recipients.groups.forEach { SelectionChip(it.words(), who == it.id, { onWho(it.id) }, role = Role.RadioButton) }
-            SelectionChip(stringResource(R.string.school_writing_pick), who == SOME, { isPicking = true }, role = Role.RadioButton)
-            val all = stringResource(R.string.school_messages_to_class, recipients.className)
-            SelectionChip(all, who == ALL, { onWho(ALL) }, role = Role.RadioButton)
+    val chosen = recipients.chosen(who, picked)
+    val people = recipients.students.filter { it.personId in chosen }
+    val count = people.count { it.adults.isNotEmpty() }
+    val names =
+        if (who == ALL) {
+            stringResource(R.string.school_messages_to_class, recipients.className)
+        } else {
+            formatList(people.map { it.name }, currentLocale())
         }
-    }
+    ListRow(
+        headline = { Text(pluralStringResource(R.plurals.school_writing_count, count, count)) },
+        supporting = { Text(names, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        leading = { ClassCircle(recipients.className, size = 44.dp, isNamed = true) },
+        trailing = { FaceStack(people.take(3).map { SchoolPerson(it.personId, it.name) }, size = 64.dp) },
+        onClick = { isPicking = true },
+    )
     if (isPicking) {
-        PickStudents(recipients.students, picked, onClose = { isPicking = false }) {
+        PickStudents(recipients, who, picked, onClose = { isPicking = false }) { group, ids ->
             isPicking = false
-            onPick(it)
+            onPick(group, ids)
         }
     }
 }
@@ -85,36 +105,42 @@ private fun SeeRecipientsOutputGroupsInner.words(): String {
 /** Keeps whom it was for until the teacher confirms somebody else. */
 @Composable
 private fun PickStudents(
-    students: List<SeeRecipientsOutputStudentsInner>,
+    recipients: SeeRecipientsOutput,
+    who: String,
     picked: List<String>,
     onClose: () -> Unit,
-    onPick: (List<String>) -> Unit,
+    onPick: (String, List<String>) -> Unit,
 ) {
+    var group by rememberSaveable { mutableStateOf(who) }
     var draft by rememberSaveable { mutableStateOf(picked) }
+    val chosen = recipients.chosen(group, draft)
     TitledSheet(
-        stringResource(R.string.school_writing_students),
+        stringResource(R.string.school_writing_pick),
         onDismiss = onClose,
         footer = {
-            Button(onClick = { onPick(draft) }, Modifier.fillMaxWidth(), enabled = draft.isNotEmpty(), size = ButtonSize.Large) {
-                Text(stringResource(R.string.school_note_save))
+            Button(onClick = { onPick(group, draft) }, Modifier.fillMaxWidth(), enabled = chosen.isNotEmpty(), size = ButtonSize.Large) {
+                Text(stringResource(R.string.school_attendance_done))
             }
         },
     ) {
+        SelectionChips {
+            val all = stringResource(R.string.school_writing_all, recipients.students.size)
+            SelectionChip(all, group == ALL, { group = ALL }, role = Role.RadioButton)
+            recipients.groups.forEach { SelectionChip(it.words(), group == it.id, { group = it.id }, role = Role.RadioButton) }
+        }
         FaceGrid {
-            students.forEach { student ->
+            for (student in recipients.students) {
                 val id = student.personId
-                val isPicked = id in draft
-                FaceTile(
-                    initialsOf(student.name),
-                    student.name,
-                    student.name,
-                    "",
-                    isPicked,
-                    if (isPicked) FaceTone.Solid else FaceTone.Plain,
-                    true,
-                    { draft = if (isPicked) draft - id else draft + id },
-                    personId = id,
-                )
+                val checked = id in chosen
+                StudentChoice(id, student.name, checked) {
+                    draft =
+                        when {
+                            group == ALL -> listOf(id)
+                            checked -> chosen - id
+                            else -> chosen + id
+                        }
+                    group = SOME
+                }
             }
         }
     }

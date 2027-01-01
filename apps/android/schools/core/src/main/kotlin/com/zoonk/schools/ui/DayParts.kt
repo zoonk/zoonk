@@ -3,10 +3,7 @@ package com.zoonk.schools.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,20 +15,11 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.android.R as ZoonkR
-
-/** The one thing Today puts first. */
-@Composable
-fun TopCard(content: @Composable ColumnScope.() -> Unit) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp), content = content)
-    }
-}
 
 /** A titled list, or nothing. */
 @Composable

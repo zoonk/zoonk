@@ -54,8 +54,10 @@ export async function ChildDoors({
             kind="sick"
             open={{ href: getAwayPath(id) }}
             title={t({
-              description: "[button] Says ahead that a child won't come to school, or comes later.",
-              message: "Away or late",
+              description:
+                "[button] A parent tells the school that their child, {name}, won't come or comes later.",
+              message: "Say {name} is away or late",
+              values: { name },
             })}
           />
         )}

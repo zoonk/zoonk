@@ -44,6 +44,7 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.LocalHasAlarm
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolCrest
@@ -95,9 +96,24 @@ internal fun TownDay(
             }
         }
     } else if (day.schools.isNotEmpty()) {
-        val title = if (day.schools.any { it.here != null }) R.string.school_town_fine else R.string.school_town_today
+        val title =
+            if (!LocalHasAlarm.current &&
+                day.schools.any { it.here != null }
+            ) {
+                R.string.school_town_fine
+            } else {
+                R.string.school_town_today
+            }
         SchoolCover(stringResource(title), PictureKind.Nothing, ground = CoverGround.Calm)
     }
+    val schools =
+        needs.map { (school, need) ->
+            WaitingThing(school.name, PictureKind.School, need.say(), art = {
+                SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = it)
+            }) {
+                navigator.open(TownSchoolPage(school.id, school.name))
+            }
+        }
     val waiting =
         day.keysToCheck.map { key ->
             WaitingThing(stringResource(R.string.school_today_key_to_check), PictureKind.LoginCode, sayAbout(key)) {
@@ -110,19 +126,13 @@ internal fun TownDay(
                     openSchoolPage("results/rounds/${test.roundId}")
                 }
             } +
-            needs.drop(1).map { (school, need) ->
-                WaitingThing(school.name, PictureKind.School, need.say(), art = {
-                    SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = it)
-                }) {
-                    navigator.open(TownSchoolPage(school.id, school.name))
-                }
-            }
+            schools.drop(1)
     var all by rememberSaveable { mutableStateOf(false) }
     WaitingCards(waiting) { all = true }
     if (all) {
         TitledSheet(stringResource(R.string.school_today_waiting), onDismiss = { all = false }) {
             WaitingList(
-                waiting.map { card ->
+                (schools.take(1) + waiting).map { card ->
                     card.copy(open = {
                         all = false
                         card.open()
@@ -180,10 +190,8 @@ private fun TownSchools(
             hasNeed = { it.findNeed(now) != null },
             words =
                 DayListWords(
-                    title = stringResource(R.string.school_town_schools),
-                    all = stringResource(R.string.school_town_all),
                     find = stringResource(R.string.school_town_find),
-                    needs = stringResource(R.string.school_town_to_look_at),
+                    needs = { pluralStringResource(R.plurals.school_town_to_look_at, it, it) },
                     nothing = stringResource(R.string.school_town_not_found),
                 ),
         ) { school -> SchoolCard(school, onOpen = { onOpen(school) }) }

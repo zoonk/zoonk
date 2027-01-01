@@ -20,7 +20,7 @@ import { GiveAgain } from "./give-again";
 import { KeepOpen } from "./keep-open";
 import { MoreTime } from "./more-time";
 import { TestDay } from "./test-day";
-import { isPileUnread } from "./test-steps";
+import { isInAlready, isPileUnread } from "./test-steps";
 import { useEndTest } from "./use-end-test";
 
 export type ResultsProps = {
@@ -106,7 +106,9 @@ export function TestActions({ assignmentId, classes, isPrinting, onPrint, test }
 
   const isPaper = way === "paper";
   const isOpen = test.mayGiveTime && students.some(({ state }) => state === "started");
-  const isLate = isPaper && !isPileUnread(test) && students.some(({ score }) => !score);
+
+  const isLate =
+    isPaper && !isPileUnread(test) && students.some((student) => !isInAlready(student));
 
   return (
     <>
@@ -131,7 +133,8 @@ export function TestActions({ assignmentId, classes, isPrinting, onPrint, test }
       {isPaper && (
         <Button busy={isPrinting} onClick={onPrint} size="bar" variant="outline">
           <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-          {t("Print")}
+          {/* Beside another button, its words would push out the way back on a phone. */}
+          <span className={isLate ? "max-sm:sr-only" : undefined}>{t("Print")}</span>
         </Button>
       )}
       {menu}

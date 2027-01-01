@@ -27,7 +27,9 @@ import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.SeeClassOutput
+import com.zoonk.schools.api.models.SeeClassOutputAttendance
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.at
 import com.zoonk.schools.navigation.AttendancePage
@@ -36,10 +38,12 @@ import com.zoonk.schools.navigation.ClassWorkPage
 import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.today.DayStep
 import com.zoonk.schools.today.HowItWentSheet
 import com.zoonk.schools.today.HowItWentViewModel
 import com.zoonk.schools.today.MeetingCover
 import com.zoonk.schools.today.hasBegun
+import com.zoonk.schools.today.meetingKey
 import com.zoonk.schools.today.pickNow
 import com.zoonk.schools.today.stepOf
 import com.zoonk.schools.today.withOwn
@@ -63,6 +67,7 @@ import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.showClockTime
 import com.zoonk.schools.ui.showNearDay
 import kotlinx.datetime.toJavaLocalDate
+import java.time.Instant
 import java.time.ZoneId
 import com.zoonk.android.R as ZoonkR
 
@@ -76,6 +81,25 @@ internal fun ClassScreen(
     val resource = remember(page.classId) { app.classes.seen(page.classId) }
     val state by resource.collectShown()
     val seen = state.value
+    val now by rememberNow()
+    val zone = ZoneId.of(LocalPeopleHere.current.school?.timeZone ?: "UTC")
+    val onPhone by app.attendance.onPhone.collectAsStateWithLifecycle(emptyList())
+    val roll = seen?.attendance?.forToday(now, zone)
+    val own = roll?.let { day -> onPhone.firstOrNull { it.content.isOf(page.classId, day.day, day.slot) }?.content }
+    val taken = own?.let { Taken(it.here.toLong(), it.of.toLong()) } ?: roll?.taken?.let { Taken(it.here, it.of) }
+    var chosen by rememberSaveable(page) { mutableStateOf(page.subjectId) }
+    val teaches = !students && seen?.taught?.any { it.isMine } == true
+    val day =
+        if (teaches) {
+            app.today.teacher
+                .collectShown()
+                .value.value
+                ?.at(now)
+                ?.withOwn(onPhone)
+        } else {
+            null
+        }
+    val moment = seen?.let { ClassMoment(it, day, now, chosen) }
     ResourcePage(
         if (students) stringResource(R.string.school_place_students) else page.name,
         resource,
@@ -83,31 +107,46 @@ internal fun ClassScreen(
         onBack = { navigator.back() },
         actions = {
             if (seen != null) {
-                if (!students && seen.may.seeAttendance) ClassRoll(seen, app, navigator)
-                ClassMenu(seen, navigator)
+                if (!students && seen.may.seeAttendance && (taken != null || moment?.asksAttendance != true)) {
+                    HereChip(taken) { navigator.open(AttendancePage(seen.id, roll?.day?.toString(), roll?.slot)) }
+                }
+                ClassMenu(seen, taken != null, navigator)
             }
         },
     ) { shown ->
-        if (students) ClassStudents(shown, app, navigator) else ClassHome(shown, page, app, navigator)
+        if (students) {
+            ClassStudents(shown, app, navigator)
+        } else if (moment != null) {
+            ClassHome(shown, page, app, navigator, moment) { chosen = it }
+        }
     }
 }
 
-@Composable
-private fun ClassRoll(
+internal fun SeeClassOutputAttendance.forToday(
+    now: Instant,
+    zone: ZoneId,
+): SeeClassOutputAttendance? = takeIf { it.day.toJavaLocalDate() == now.atZone(zone).toLocalDate() }
+
+private class ClassMoment(
     seen: SeeClassOutput,
-    app: SchoolsContainer,
-    navigator: SchoolNavigator,
+    val day: ListTodayOutput?,
+    val now: Instant,
+    chosen: String?,
 ) {
-    val onPhone by app.attendance.onPhone.collectAsStateWithLifecycle(emptyList())
-    val roll = seen.attendance
-    val own = roll?.let { day -> onPhone.firstOrNull { it.content.isOf(seen.id, day.day, day.slot) }?.content }
-    val taken = own?.let { Taken(it.here.toLong(), it.of.toLong()) } ?: roll?.taken?.let { Taken(it.here, it.of) }
-    if (taken != null) HereChip(taken) { navigator.open(AttendancePage(seen.id, roll?.day?.toString(), roll?.slot)) }
+    private val meetings = day?.meetings.orEmpty().filter { it.classId == seen.id }
+    val here = pickNow(meetings, now)
+    private val ahead = here.current.firstOrNull()?.classSubjectId ?: day?.next?.takeIf { it.classId == seen.id }?.classSubjectId
+    val subject = seen.subjects.find { it.id == chosen } ?: seen.subjects.find { it.id == ahead } ?: seen.subjects.firstOrNull()
+    val today = pickNow(meetings.filter { it.classSubjectId == subject?.id || it.classSubjectId == null }, now)
+    private val next = today.current.firstOrNull()
+    val meeting = next?.takeIf { it.hasBegun(now) } ?: today.untaken.firstOrNull() ?: next
+    val asksAttendance = subject?.isLanguage == false && meeting != null && stepOf(meeting, now) == DayStep.Attendance
 }
 
 @Composable
 private fun ClassMenu(
     seen: SeeClassOutput,
+    taken: Boolean,
     navigator: SchoolNavigator,
 ) {
     val web = rememberOpenSchoolPage()
@@ -140,15 +179,9 @@ private fun ClassMenu(
             if (other && may.giveWork && seen.students.isNotEmpty()) Option(R.string.school_class_give) { web("classes/${seen.id}/give") }
             if (other && may.askRoom) Option(R.string.school_class_ask) { navigator.open(RoomPage(seen.id, seen.name)) }
             if (may.seeAttendance) {
-                Option(
-                    if (seen.attendance?.taken ==
-                        null
-                    ) {
-                        R.string.school_today_attendance
-                    } else {
-                        R.string.school_class_other_day
-                    },
-                ) { navigator.open(AttendancePage(seen.id)) }
+                Option(if (taken) R.string.school_class_other_day else R.string.school_today_attendance) {
+                    navigator.open(AttendancePage(seen.id))
+                }
             }
             if (may.writeFamilies) Option(R.string.school_writing_to_families) { navigator.open(NewMessagePage(seen.schoolId, seen.id)) }
             if (print) Option(R.string.school_class_print) { web("classes/${seen.id}/papers") }
@@ -173,30 +206,26 @@ private fun ClassHome(
     page: ClassPage,
     app: SchoolsContainer,
     navigator: SchoolNavigator,
+    moment: ClassMoment,
+    onSubject: (String) -> Unit,
 ) {
     val web = rememberOpenSchoolPage()
     val language = currentLocale().language
     val may = seen.may
     val teaches = seen.taught.any { it.isMine }
     val students = seen.people()
-    var chosen by rememberSaveable(page) { mutableStateOf(page.subjectId) }
-    val now by rememberNow()
-    val onPhone by app.attendance.onPhone.collectAsStateWithLifecycle(emptyList())
+    val now = moment.now
+    val day = moment.day
+    val subject = moment.subject
     val fresh by app.today.teacher.freshState
         .collectAsStateWithLifecycle()
-    val day =
-        if (teaches) {
-            app.today.teacher
-                .collectShown()
-                .value.value
-                ?.at(now)
-                ?.withOwn(onPhone)
-        } else {
-            null
-        }
-    val todayHere = day?.meetings.orEmpty().filter { it.classId == seen.id }
-    val ahead = pickNow(todayHere, now).current.firstOrNull()?.classSubjectId ?: day?.next?.takeIf { it.classId == seen.id }?.classSubjectId
-    val subject = seen.subjects.find { it.id == chosen } ?: seen.subjects.find { it.id == ahead } ?: seen.subjects.firstOrNull()
+    var aboutKey by rememberSaveable(page) { mutableStateOf<String?>(null) }
+    val about = moment.here.meetingForNote(aboutKey)
+    if (about != null) {
+        val model = viewModel(key = about.meetingKey) { HowItWentViewModel(app.today) }
+        val photos = day?.schools.orEmpty().any { it.id == seen.schoolId && it.letsStudentsIn }
+        HowItWentSheet(about, model, photos, onClose = { aboutKey = null })
+    }
     val query = subject?.let { "?subject=${it.id}" }.orEmpty()
     val path = "classes/${seen.id}"
     val learned = rememberLearned(seen, app)
@@ -221,8 +250,7 @@ private fun ClassHome(
             SubjectRow(
                 seen.subjects.map { one ->
                     RoadStop(one.id, one.name.readName(language, seen.languages), art = { SubjectPicture(one.key, it, seen.languages) }) {
-                        chosen =
-                            one.id
+                        onSubject(one.id)
                     }
                 },
                 subject?.id,
@@ -244,23 +272,13 @@ private fun ClassHome(
         } else if (subject?.isLanguage == true && (teaches || may.seeLearning)) {
             LanguageCover(subject.id, subject.name.readName(language, seen.languages), app.classes, navigator)
         } else if (teaches && subject != null) {
-            val meetings = todayHere.filter { it.classSubjectId == subject.id || it.classSubjectId == null }
-            val today = pickNow(meetings, now)
-            val next = today.current.firstOrNull()
-            val meeting = next?.takeIf { it.hasBegun(now) } ?: today.untaken.firstOrNull() ?: next
+            val meeting = moment.meeting
             val todayAtSchool = now.atZone(ZoneId.of(LocalPeopleHere.current.school?.timeZone ?: "UTC")).toLocalDate()
             val coming = day?.next?.takeIf { it.classId == seen.id && it.classSubjectId == subject.id }
             if (meeting != null) {
-                val model =
-                    viewModel(key = "finish:${meeting.classId}:${meeting.classSubjectId}:${meeting.sessionSlot}:${meeting.day}") {
-                        HowItWentViewModel(app.today)
-                    }
-                var writing by rememberSaveable(meeting.day, meeting.classSubjectId, meeting.sessionSlot) { mutableStateOf(false) }
+                val model = viewModel(key = meeting.meetingKey) { HowItWentViewModel(app.today) }
                 val take = { navigator.open(AttendancePage(seen.id, meeting.day.toString(), meeting.roll?.slot)) }
-                if (writing) {
-                    val photos = day?.schools.orEmpty().any { it.id == seen.schoolId && it.letsStudentsIn }
-                    HowItWentSheet(meeting, model, photos, onClose = { writing = false })
-                } else {
+                if (about == null) {
                     VisitOf(model.visit)
                     ActOn(model.saved) {}
                 }
@@ -274,10 +292,10 @@ private fun ClassHome(
                     model = model,
                     onAttendance = take,
                     onOpen = { web("$path/plan$query") },
-                    onNote = { writing = true },
+                    onNote = { aboutKey = meeting.meetingKey },
                     classTime =
                         when {
-                            meeting in today.untaken -> showNearDay(meeting.day.toJavaLocalDate(), todayAtSchool)
+                            meeting in moment.today.untaken -> showNearDay(meeting.day.toJavaLocalDate(), todayAtSchool)
                             meeting.hasBegun(now) -> stringResource(R.string.school_today_now)
                             else -> meeting.starts?.let { showClockTime(it) }.orEmpty()
                         },
@@ -328,6 +346,7 @@ private fun ClassHome(
                     PictureKind.AskClass,
                 ) { navigator.open(RoomPage(seen.id, seen.name, subject?.id)) }
             }
+            if (seen.learnsToWrite) Door(stringResource(R.string.school_student_writing), PictureKind.Writing) { web("$path/writing") }
             if (may.plan) Door(stringResource(R.string.school_place_plan), PictureKind.Plan) { web("$path/plan$query") }
             if (may.seeMarks) {
                 Door(stringResource(R.string.school_class_grades), PictureKind.Grades) {

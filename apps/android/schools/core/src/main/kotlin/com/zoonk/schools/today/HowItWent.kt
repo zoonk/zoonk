@@ -60,8 +60,9 @@ fun HowItWentSheet(
     VisitOf(model.visit)
     ActOn(model.saved) { onClose() }
 
+    val planned = meeting.plans.isNotEmpty()
     TitledSheet(
-        meeting.className,
+        if (planned) stringResource(R.string.school_today_finish) else stringResource(R.string.school_today_did_have, meeting.className),
         onDismiss = onClose,
         footer = {
             val trouble =
@@ -87,9 +88,9 @@ fun HowItWentSheet(
         },
     ) {
         SelectionChips {
-            Choice(R.string.school_today_had_class, HowItWent.Taught, picked) { picked = it }
-            if (meeting.plans.isNotEmpty()) Choice(R.string.school_today_not_finished, HowItWent.Started, picked) { picked = it }
-            Choice(R.string.school_today_no_class, HowItWent.Skipped, picked) { picked = it }
+            Choice(R.string.school_today_yes, HowItWent.Taught, picked) { picked = it }
+            if (planned) Choice(R.string.school_today_partial, HowItWent.Started, picked) { picked = it }
+            Choice(if (planned) R.string.school_today_did_not_meet else R.string.school_today_no, HowItWent.Skipped, picked) { picked = it }
         }
         val next = stringResource(R.string.school_today_for_next)
         OutlinedTextField(

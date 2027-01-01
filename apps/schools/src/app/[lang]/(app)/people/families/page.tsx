@@ -80,7 +80,7 @@ async function Families({
       {people.length > 0 && (
         <AdultTiles
           label={t("Families")}
-          people={people.map(({ about, id, name }) => ({ id, line: about.join(", "), name }))}
+          people={people.map(({ about, id, name }) => ({ id, lines: [about.join(", ")], name }))}
         />
       )}
     </>

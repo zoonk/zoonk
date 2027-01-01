@@ -1,8 +1,10 @@
 import { getGround } from "@zoonk/learn/_components/ground";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getTextDirection } from "@zoonk/utils/text-direction";
+import { ChevronRightIcon } from "lucide-react";
 import { ReadAloudButton } from "./read-aloud-button";
 import { type ShownSchool } from "./school-line";
 
@@ -41,6 +43,7 @@ export type AskedBy = { id: string; name: string } | null;
  */
 export function QuestionPanel({
   asker,
+  askerHref,
   children,
   fetchRecording,
   from,
@@ -55,6 +58,8 @@ export function QuestionPanel({
 }: {
   /** Who asks, in words: "Grace Lin, Ava's teacher". Left out on a page that's already under their name. */
   asker?: string;
+  /** Where to write to them, which their name opens. */
+  askerHref?: React.ComponentProps<typeof LearnLink>["href"];
   /** Its answers, and what else can be done about it. */
   children?: React.ReactNode;
   fetchRecording?: () => Promise<Blob | null>;
@@ -80,6 +85,22 @@ export function QuestionPanel({
     />
   );
 
+  const who = (
+    <>
+      {from ? (
+        <PersonFace isNamed person={from} size={40} />
+      ) : (
+        <CompanyMark
+          className="size-10"
+          color={school?.color}
+          logo={school?.crestUrl}
+          name={school?.name ?? ""}
+        />
+      )}
+      <span className="min-w-0 text-base leading-snug font-medium wrap-anywhere">{asker}</span>
+    </>
+  );
+
   return (
     <section
       className={cn(
@@ -90,19 +111,20 @@ export function QuestionPanel({
     >
       {asker !== undefined && (
         <div className="flex items-center gap-3">
-          {from ? (
-            <PersonFace isNamed person={from} size={40} />
+          {askerHref ? (
+            <LearnLink
+              className="focus-visible:ring-ring/50 press me-auto flex min-h-11 min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-[3px]"
+              href={askerHref}
+            >
+              {who}
+              <ChevronRightIcon
+                aria-hidden="true"
+                className="size-4 shrink-0 opacity-60 rtl:rotate-180"
+              />
+            </LearnLink>
           ) : (
-            <CompanyMark
-              className="size-10"
-              color={school?.color}
-              logo={school?.crestUrl}
-              name={school?.name ?? ""}
-            />
+            <span className="me-auto flex min-w-0 items-center gap-3">{who}</span>
           )}
-          <span className="min-w-0 flex-1 text-base leading-snug font-medium wrap-anywhere">
-            {asker}
-          </span>
           {readAloud}
         </div>
       )}

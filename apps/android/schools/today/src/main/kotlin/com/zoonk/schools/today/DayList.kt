@@ -3,7 +3,7 @@ package com.zoonk.schools.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,13 +11,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.components.FilterChips
-import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.PictureKind
@@ -29,16 +30,10 @@ import com.zoonk.android.R as ZoonkR
 /** As many as somebody goes through at once. With more, they look for one by its name. */
 private const val EASY_TO_SEE = 12
 
-private const val NEEDS = "needs"
-
 internal class DayListWords(
-    /** What the list is of. */
-    val title: String,
-    /** The whole list, beside [needs]. A word for "all" has a gender in most languages, so each list brings its own. */
-    val all: String,
     val find: String,
     /** The ones that need something. */
-    val needs: String,
+    val needs: @Composable (Int) -> String,
     val nothing: String,
 )
 
@@ -62,23 +57,23 @@ internal fun <T> ColumnScope.DayList(
     val shown = (if (isCut) needs else items).filter { asked in nameOf(it).toSearched() }
 
     if (items.size > EASY_TO_SEE) {
-        OutlinedTextField(
-            typed,
-            Modifier.fillMaxWidth(),
-            placeholder = { Text(words.find) },
-            leadingIcon = { MarkIcon(ZoonkR.drawable.ic_search) },
-        )
-        if (needs.isNotEmpty()) {
-            FilterChips(
-                listOf(
-                    FilterTab(null, words.all, items.size.toLong(), selected = !isCut),
-                    FilterTab(NEEDS, words.needs, needs.size.toLong(), selected = isCut),
-                ),
-                label = words.title,
-                onSelect = { onlyNeeds = it == NEEDS },
-                modifier = Modifier.bleed(16.dp),
-                counts = true,
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                typed,
+                Modifier.weight(1f),
+                placeholder = { Text(words.find) },
+                leadingIcon = { MarkIcon(ZoonkR.drawable.ic_search) },
             )
+            if (needs.isNotEmpty()) {
+                val label = words.needs(needs.size)
+                SelectionChip(
+                    needs.size.toString(),
+                    selected = isCut,
+                    onClick = { onlyNeeds = !isCut },
+                    modifier = Modifier.semantics { contentDescription = label },
+                    trailingIcon = { MarkIcon(ZoonkR.drawable.ic_warning) },
+                )
+            }
         }
     }
     if (shown.isEmpty()) {

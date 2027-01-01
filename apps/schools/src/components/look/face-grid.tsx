@@ -1,6 +1,7 @@
 "use client";
 
 import { SCREEN_ENTER } from "@zoonk/ui/hooks/use-keyboard";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { TILES_CLASS, TileFace, type TileTone, getTileClass } from "./student-tile";
 
@@ -60,7 +61,16 @@ function findNext(faces: HTMLElement[], from: HTMLElement, key: string): HTMLEle
  * A class as faces to tap. One Tab reaches it, the arrows move in it, and typing a name goes straight
  * there, so a keyboard marks three of 26 as fast as a thumb.
  */
-export function FaceGrid({ children, label }: { children: React.ReactNode; label: string }) {
+export function FaceGrid({
+  children,
+  hasNotes = false,
+  label,
+}: {
+  children: React.ReactNode;
+  /** Some face has more under its name, which leaves the others in its row their own height. */
+  hasNotes?: boolean;
+  label: string;
+}) {
   const ref = useRef<HTMLUListElement>(null);
   const typed = useRef({ at: 0, text: "" });
   const [current, setCurrent] = useState<string | null>(null);
@@ -111,7 +121,7 @@ export function FaceGrid({ children, label }: { children: React.ReactNode; label
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The faces inside take the keys; the list only moves between them.
     <ul
       aria-label={label}
-      className={TILES_CLASS}
+      className={cn(TILES_CLASS, hasNotes && "items-start")}
       onFocus={(event) => setCurrent(event.target.dataset.face ?? null)}
       onKeyDown={onKeyDown}
       ref={ref}

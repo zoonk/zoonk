@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="school_attendance_title">Who’s away?</string>
     <!-- %1$s is a class. -->
     <string name="school_attendance_not_saved">%1$s’s attendance couldn’t be saved. Take it again.</string>
@@ -13,7 +13,6 @@
     <!-- Opens the other reasons a student isn't in class. -->
     <string name="school_attendance_why">Why…</string>
     <string name="school_attendance_not_taken">Not taken yet</string>
-    <string name="school_attendance_everyone">Everyone’s here</string>
     <string name="school_attendance_no_class">No class this day</string>
     <string name="school_attendance_another_day">Another day</string>
     <!-- [status] A missing child was found somewhere at school. -->
@@ -33,13 +32,18 @@
     <string name="school_attendance_someone">Someone else</string>
     <!-- A student who isn't missing. -->
     <string name="school_attendance_is_here">Here</string>
-    <!-- Read by a screen reader. %1$s is a student and %2$s what they were, such as "Absent". -->
-    <string name="school_attendance_as_you_said">%1$s: %2$s, as you said</string>
-    <!-- Read by a screen reader. %1$s is a student and %2$s what they were, such as "Absent". -->
-    <string name="school_attendance_as_they_said">%1$s: %2$s, as they said</string>
     <string name="school_attendance_save">Save</string>
     <!-- [button] Takes attendance from the paper cards a class holds up. -->
     <string name="school_attendance_use_cards">Use their cards</string>
     <!-- [button] Closes the camera and shows which students no card was seen of. -->
-    <string name="school_attendance_see_missing">See who’s missing</string>
+    <string name="school_attendance_see_missing">See who’s away</string>
+    <!-- Said by a screen reader, how many students are away, of how many in the class. -->
+    <string name="school_attendance_away_count" tools:ignore="PluralsCandidate">%1$d of %2$d away</string>
+    <!-- A child, or several, isn't at school and the family didn't know. Nobody knows where they are. -->
+    <plurals name="school_alarm_where">
+        <item quantity="one">Where is %1$s?</item>
+        <item quantity="other">Where are %1$s?</item>
+    </plurals>
+    <!-- [button] Under “Where is Omar?”: opens what's known of a child nobody has heard from. -->
+    <string name="school_alarm_find">Find out</string>
 </resources>

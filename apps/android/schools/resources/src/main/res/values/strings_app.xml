@@ -64,14 +64,16 @@
     <string name="school_place_questions">Questions</string>
     <!-- [teacher-made] What a teacher planned or made. -->
     <string name="school_place_yours">Yours</string>
-    <string name="school_place_training">For you</string>
+    <string name="school_place_training">Training</string>
+    <string name="school_place_teacher_training">Teacher training</string>
     <!-- [accuracy-rate] Opens how many questions the school's students get right. -->
     <string name="school_place_right">Right answers</string>
     <string name="school_place_tests">Tests</string>
     <!-- [noun] Opens what a class is going to be taught. -->
     <string name="school_place_plan">Plan</string>
     <string name="school_place_teaching">What are you teaching?</string>
-    <string name="school_place_bill">Your plan</string>
+    <!-- [billing] What a school pays for and how much. -->
+    <string name="school_place_bill">Plan</string>
     <string name="school_place_add">Add</string>
     <string name="school_place_find">A name or a class</string>
     <string name="school_class_add_subject">Add a subject</string>

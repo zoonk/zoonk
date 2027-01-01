@@ -57,7 +57,8 @@ export function ExportAttendance({
       type="button"
       variant="outline"
     >
-      {t("Attendance")}
+      {/* Beside the other button, its words would push out the way back on a phone. */}
+      <span className="max-sm:sr-only">{t("Attendance")}</span>
     </Button>
   );
 }

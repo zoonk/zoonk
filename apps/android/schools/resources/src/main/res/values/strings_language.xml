@@ -9,27 +9,15 @@
     <string name="school_language_progress" tools:ignore="PluralsCandidate">%1$d of %2$d did their minutes</string>
     <string name="school_language_everyone">Everyone</string>
     <string name="school_language_other">Another amount</string>
-    <string name="school_language_from">From %1$s</string>
+    <string name="school_language_from">Starts %1$s</string>
     <string name="school_language_stop">Stop</string>
     <string name="school_language_download">Download all weeks</string>
     <string name="school_language_student">Student</string>
     <string name="school_language_less">&lt;1</string>
-    <plurals name="school_language_week_target">
-        <item quantity="one">%1$d of %2$d minute this week</item>
-        <item quantity="other">%1$d of %2$d minutes this week</item>
-    </plurals>
-    <plurals name="school_language_week_time">
-        <item quantity="one">%1$d minute this week</item>
-        <item quantity="other">%1$d minutes this week</item>
-    </plurals>
-    <plurals name="school_language_past_target">
-        <item quantity="one">%1$d of %2$d minute the week of %3$s</item>
-        <item quantity="other">%1$d of %2$d minutes the week of %3$s</item>
-    </plurals>
-    <plurals name="school_language_past_time">
-        <item quantity="one">%1$d minute the week of %2$s</item>
-        <item quantity="other">%1$d minutes the week of %2$s</item>
-    </plurals>
+    <string name="school_language_week_target">%1$s of %2$s minutes this week</string>
+    <string name="school_language_week_time">%1$s minutes this week</string>
+    <string name="school_language_past_target">%1$s of %2$s minutes the week of %3$s</string>
+    <string name="school_language_past_time">%1$s minutes the week of %2$s</string>
     <string name="school_language_move">Start %1$s somewhere else</string>
     <string name="school_language_working">Working on: %1$s</string>
     <string name="school_language_minutes">minutes</string>

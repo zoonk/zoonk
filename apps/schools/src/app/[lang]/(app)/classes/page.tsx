@@ -65,7 +65,7 @@ async function Classes({
 
   const day = others.length > 0 && seesDay ? await getSchoolDay({ schoolId }) : null;
 
-  const nobody = t({ description: "A subject that has no teacher.", message: "Nobody yet" });
+  const nobody = t({ description: "A subject that has no teacher.", message: "No teacher yet" });
 
   const all = others.length > 0 && (
     <SchoolClasses

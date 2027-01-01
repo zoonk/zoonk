@@ -14,14 +14,19 @@ import kotlin.time.toJavaInstant
 private val EARLY = Duration.ofMinutes(10)
 
 /** Which class the clock is at, as the web's `pickNow` says it. */
-data class DayNow(
+class DayNow(
+    private val meetings: List<ListTodayOutputMeetingsInner>,
     /** On now, or next when nothing is. Two at once when two schools gave the same hour. */
     val current: List<ListTodayOutputMeetingsInner>,
     val unsaid: List<ListTodayOutputMeetingsInner>,
-    val later: List<ListTodayOutputMeetingsInner>,
     /** Over, and nobody said who was there. */
     val untaken: List<ListTodayOutputMeetingsInner>,
-)
+) {
+    fun meetingForNote(key: String?): ListTodayOutputMeetingsInner? =
+        key?.let { meetings.firstOrNull { meeting -> meeting.meetingKey == it } }
+}
+
+val ListTodayOutputMeetingsInner.meetingKey get() = "$classId:$classSubjectId:$day:$sessionSlot"
 
 val ListTodayOutputMeetingsInner.start: Instant? get() = startsAt?.toJavaInstant()
 val ListTodayOutputMeetingsInner.end: Instant? get() = endsAt?.toJavaInstant()
@@ -56,12 +61,12 @@ fun pickNow(
     val current = first?.let { listOf(it) + ahead.filter { other -> other !== it && overlaps(other, it) } }.orEmpty()
     val shown = current.map { it.rollKey }.toSet()
     return DayNow(
+        meetings = meetings,
         current = current,
         unsaid =
             (over + started).filter {
                 it !in current && it.classSubjectId != null && it.state == ClassState.PLANNED && it.plans.isNotEmpty() && !it.isUntaken
             },
-        later = (ahead + untimed).filter { meeting -> current.none { it === meeting } },
         untaken = over.filter { it.isUntaken && it.rollKey !in shown }.distinctBy { it.rollKey },
     )
 }

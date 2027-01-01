@@ -260,12 +260,12 @@ const OWNERS: Record<string, string> = {
     "The buddy's sheet, which the router presents: closing it is leaving, and the pick saves anyway.",
   "Student/CatchUpScreen.swift: opener":
     "What a student missed, a page with no split, above the rows that leave as they're scrolled.",
-  "Student/Reading/ReadAloudScreen.swift: reading":
-    "A text read aloud, a task with no split: nobody is heard once it's closed or covered.",
   "Student/Language/LanguageTasks.swift: change":
     "Words of a language, a task with no split; the answer itself still goes.",
   "Student/Language/LanguageTasks.swift: change #2":
     "The check of where a student starts, a task with no split; the answer itself still goes.",
+  "Student/Reading/ReadAloudScreen.swift: reading":
+    "A text read aloud, a task with no split: nobody is heard once it's closed or covered.",
   "Student/SubjectScreen.swift: certificate, languageChange, opener":
     "One of a student's subjects, a page with no split, above the rows that leave as they're scrolled.",
   "Student/SubjectScreen.swift: opener":
@@ -296,12 +296,12 @@ const OWNERS: Record<string, string> = {
     "Writing a message, a task with no split: a message that's on its way still leaves.",
   "Teacher/Writing/SentMessageScreen.swift: taking":
     "A sent message's page, with no split: taking it back still goes on.",
+  "Today/StudentDay.swift: languageChange, opener":
+    "A student's Today, which has no split, above the rows that leave as they're scrolled.",
   "Today/TeacherDay.swift: dependencies.today.questions":
     "The list of what waits opens the questions in sheets over it, so only leaving it ends their word.",
   "Today/TodayScreen.swift: dependencies.today.questions":
     "Today holds the questions above its covers, which a resize draws again, so only leaving it ends their word.",
-  "Today/StudentDay.swift: languageChange, opener":
-    "A student's Today, which has no split, above the rows that leave as they're scrolled.",
 };
 
 /**

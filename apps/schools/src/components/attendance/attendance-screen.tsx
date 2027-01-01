@@ -135,7 +135,7 @@ function ClassFaces({
   const away = findCode(codes, "unexcused") ?? codes[0] ?? null;
 
   return (
-    <FaceGrid label={t("Who’s away?")}>
+    <FaceGrid hasNotes={students.some(({ alerts }) => alerts.length > 0)} label={t("Who’s away?")}>
       {students.map((student) => {
         const code = codeOf(student.enrollmentId);
 
