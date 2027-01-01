@@ -1,9 +1,10 @@
-import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { askForAcademy } from "../../brands/academy/owe-academy";
 import { placeCourse, placeProblem } from "../../brands/academy/place-course";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
+import { NOT_BY_COMPANY } from "../../library/courses/whole-course";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
@@ -87,12 +88,18 @@ export const academyCourseSet = sharedRowHandler({
           ...(title && { normalizedTitle: normalizeString(title), title }),
           ...(line && { description: line }),
           ...(topicId !== undefined && { brandTopicId: topicId }),
-          // No model's anymore, as for any part people wrote.
-          ...((line || title) && { model: null, promptVersion: null }),
         })
         .where(eq(tables.courses.id, id))
         .returning({ id: tables.courses.id }),
     );
+
+    if (line || title) {
+      // No model's anymore, as for any part people wrote. A course the company wrote stays its own.
+      await tx
+        .update(tables.courses)
+        .set({ model: null, promptVersion: null })
+        .where(matching.courses({ ...NOT_BY_COMPANY, id }));
+    }
 
     if (line) {
       foundRow(

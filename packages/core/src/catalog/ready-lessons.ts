@@ -116,15 +116,15 @@ async function loadReadyPage({
   query: string | null;
 }): Promise<ReadyLessonsPage> {
   "use cache";
-  cacheTag(COURSE_LIST_CACHE_TAG);
 
-  // No tag here expires when another course's matching lesson is written. Two calls, since Next.js
-  // types one signature a profile.
   if (query) {
+    // No tag here expires when another course's matching lesson is written.
     cacheLife("hours");
   } else {
     cacheLife("catalog");
   }
+
+  cacheTag(COURSE_LIST_CACHE_TAG);
 
   const after = cursor ? readReadyCursor(cursor) : null;
 
