@@ -16,6 +16,8 @@ import { type PictureKind, getKindPicture } from "./kind-stickers";
 
 /** In rem, so a class's seven are one row beside the menu. */
 const LEAST = 9;
+/** In rem, the most one of a few takes, so a card alone on a computer is still a card. */
+const WIDEST = 18;
 
 const COLUMNS: CSSPropertiesWithVariables = {
   ...pictureColumns({ fill: true, least: LEAST }),
@@ -28,11 +30,19 @@ const COLUMNS: CSSPropertiesWithVariables = {
  * Two in a row on a phone, where they're shorter so more of them are in sight, and up to seven in one where there's
  * room. They go after a cover's `CoverShelf`, not in it, which would make them rows.
  */
-export function Doors({ className, style, ...props }: React.ComponentProps<typeof PictureCards>) {
+export function Doors({
+  className,
+  count,
+  style,
+  ...props
+}: React.ComponentProps<typeof PictureCards> & {
+  /** How many there are, where that may be one or two. Left out, they share the whole row. */
+  count?: number;
+}) {
   return (
     <PictureCards
       className={cn("max-sm:[--cover-room:0.5rem]", className)}
-      style={{ ...COLUMNS, ...style }}
+      style={{ ...COLUMNS, ...(count && { maxWidth: `${count * WIDEST}rem` }), ...style }}
       {...props}
     />
   );

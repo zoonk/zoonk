@@ -1,7 +1,8 @@
-import { SchoolRootPage } from "@/components/app/school-page";
+import { SchoolRootPage, StudentChildPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { Door, Doors } from "@/components/look/doors";
 import { getOwnSubjectPicture } from "@/components/student-app/item-picture";
+import { isYoung } from "@/components/student-app/student-ages";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentCertificatePath, getSubjectPath } from "@/lib/school-paths";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
@@ -63,8 +64,10 @@ async function Subjects() {
     return <p className="text-muted-foreground text-base">{t("Nothing here yet")}</p>;
   }
 
+  const count = subjects.length + certificates.length + (marksName ? 1 : 0);
+
   return (
-    <Doors>
+    <Doors count={count}>
       {subjects.map(({ id, name, ...subject }) => (
         <Door
           key={id}
@@ -99,14 +102,37 @@ function SubjectsSkeleton() {
   );
 }
 
+/** A child who doesn't read yet has no places in a menu, so this page has its own way back. */
+async function SubjectsFrame() {
+  const [t, me] = await Promise.all([getExtracted(), getMyName()]);
+
+  const content = (
+    <Suspense fallback={<SubjectsSkeleton />}>
+      <Subjects />
+    </Suspense>
+  );
+
+  return me?.isStudent && isYoung(me.age) ? (
+    <StudentChildPage back={{ href: "/today", label: t("Today") }} title={t("Subjects")}>
+      {content}
+    </StudentChildPage>
+  ) : (
+    <SchoolRootPage title={t("Subjects")}>{content}</SchoolRootPage>
+  );
+}
+
 export default async function SubjectsPage() {
   const t = await getExtracted();
 
   return (
-    <SchoolRootPage title={t("Subjects")}>
-      <Suspense fallback={<SubjectsSkeleton />}>
-        <Subjects />
-      </Suspense>
-    </SchoolRootPage>
+    <Suspense
+      fallback={
+        <SchoolRootPage title={t("Subjects")}>
+          <SubjectsSkeleton />
+        </SchoolRootPage>
+      }
+    >
+      <SubjectsFrame />
+    </Suspense>
   );
 }
