@@ -1,6 +1,6 @@
 "use client";
 
-import { getAbsencesPath } from "@/lib/absence-paths";
+import { getAbsencePath, getAbsencesPath } from "@/lib/absence-paths";
 import { getRoundPath } from "@/lib/rounds/round-paths";
 import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
 import { type seeTestsLeft } from "@zoonk/core/schools/rounds/see-tests-left";
@@ -157,6 +157,121 @@ function RestRow({ count }: { count: number }) {
   );
 }
 
+/** The children who aren't on the cover: the only one by name, and several as one card. */
+function useAlsoAway() {
+  const t = useExtracted();
+
+  return ({
+    isMore,
+    left,
+    schoolId,
+  }: {
+    /** One of them is on the cover. */
+    isMore: boolean;
+    left: readonly WaitingAbsence[];
+    schoolId: string;
+  }): WaitingThing[] => {
+    const [first, ...others] = left;
+
+    if (!first) {
+      return [];
+    }
+
+    if (others.length === 0) {
+      return [
+        {
+          art: (
+            <PersonFace isNamed person={{ id: first.personId, name: first.name }} size="88cqw" />
+          ),
+          key: "also-away",
+          line: first.className,
+          open: { href: getAbsencePath({ absenceId: first.absenceId, schoolId }) },
+          title: t({
+            description: "A child isn't at school and nobody said why.",
+            message: "Where is {name}?",
+            values: { name: first.firstName },
+          }),
+        },
+      ];
+    }
+
+    return [
+      {
+        art: (
+          <FaceStack
+            isNamed
+            people={left.map(({ name, personId }) => ({ id: personId, name }))}
+            size="40cqw"
+          />
+        ),
+        key: "also-away",
+        open: { href: getAbsencesPath(schoolId) },
+        title: isMore
+          ? t({
+              description:
+                "Children who aren't at school, whom nobody explained yet, besides the one just named.",
+              message: "{count, number} more away, and nobody knows why",
+              values: { count: left.length },
+            })
+          : t({
+              description: "Children who aren't at school, whom nobody explained yet.",
+              message: "{count, number} away, and nobody knows why",
+              values: { count: left.length },
+            }),
+      },
+    ];
+  };
+}
+
+/** A day with no alarm: a child nobody explained, else the first thing that waits, and the rest as cards. */
+function UsualCovers({
+  away,
+  child,
+  day,
+  hasFamilies,
+  others,
+  quiet,
+  schoolId,
+}: Pick<LeaderFacts, "away" | "day" | "schoolId"> & {
+  /** Whoever is on the cover. Null when something else comes first. */
+  child: WaitingAbsence | null;
+  hasFamilies: boolean;
+  others: readonly LeaderThing[];
+  quiet: readonly WaitingThing[];
+}) {
+  const sayAlsoAway = useAlsoAway();
+  const [first, ...after] = others;
+  const absences = away?.absences ?? [];
+
+  return (
+    <CoverShelf>
+      {away && child && (
+        <AwayCover
+          absence={child}
+          isFirst
+          schoolId={schoolId}
+          timeZone={away.timeZone}
+          today={away.today}
+        />
+      )}
+      {!child && first && <ThingCover thing={first} />}
+      {!child && !first && <CalmCover day={day} hasFamilies={hasFamilies} />}
+      <WaitingCards
+        moreHref={WAITING_PATH}
+        things={[
+          ...sayAlsoAway({
+            isMore: child !== null,
+            left: child ? absences.slice(1) : absences,
+            schoolId,
+          }),
+          ...(child ? others : after),
+          ...quiet,
+        ]}
+      />
+    </CoverShelf>
+  );
+}
+
 /**
  * The day of whoever runs a school, answers its phone or looks after its students: who needs them first, up to three
  * things that wait, and every class as its circle.
@@ -179,7 +294,6 @@ export function LeaderDay({
   start?: React.ReactNode;
 }) {
   const { schoolId } = facts;
-  const t = useExtracted();
   const now = useNow(asOf);
   const { own, quiet } = useAllThings({ ...facts, now });
   const absences = away?.absences ?? [];
@@ -226,58 +340,17 @@ export function LeaderDay({
     );
   }
 
-  /** The children who aren't on the cover, as one card. */
-  const toAwayThing = (left: readonly WaitingAbsence[]): WaitingThing[] =>
-    left.length === 0
-      ? []
-      : [
-          {
-            art: (
-              <FaceStack
-                isNamed
-                people={left.map(({ name, personId }) => ({ id: personId, name }))}
-                size="40cqw"
-              />
-            ),
-            key: "also-away",
-            open: { href: getAbsencesPath(schoolId) },
-            title: showsChild
-              ? t({
-                  description:
-                    "Children who aren't at school, whom nobody explained yet, besides the one just named.",
-                  message: "{count, number} more away, and nobody knows why",
-                  values: { count: left.length },
-                })
-              : t({
-                  description: "Children who aren't at school, whom nobody explained yet.",
-                  message: "{count, number} away, and nobody knows why",
-                  values: { count: left.length },
-                }),
-          },
-        ];
-
-  const rest = showsChild ? others : others.slice(1);
-  const alsoAway = showsChild ? absences.slice(1) : absences;
-
   return (
     <>
-      <CoverShelf>
-        {showsChild && (
-          <AwayCover
-            absence={firstAway}
-            isFirst
-            schoolId={schoolId}
-            timeZone={away.timeZone}
-            today={away.today}
-          />
-        )}
-        {!showsChild && first && <ThingCover thing={first} />}
-        {!showsChild && !first && <CalmCover day={day} hasFamilies={hasFamilies} />}
-        <WaitingCards
-          moreHref={WAITING_PATH}
-          things={[...toAwayThing(alsoAway), ...rest, ...quiet]}
-        />
-      </CoverShelf>
+      <UsualCovers
+        away={away}
+        child={showsChild ? firstAway : null}
+        day={day}
+        hasFamilies={hasFamilies}
+        others={others}
+        quiet={quiet}
+        schoolId={schoolId}
+      />
       {circles}
     </>
   );

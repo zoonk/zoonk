@@ -111,7 +111,7 @@ test("the office moves a child to another class, and takes it back", async ({
   const placed = page.getByRole("main").getByText("6B", { exact: true }).filter({ visible: true });
 
   await expect(page.getByText("Ava is in class 6B")).toBeVisible();
-  await expect(placed).toBeVisible();
+  await expect(placed.first()).toBeVisible();
 
   await page.getByRole("button", { name: "Undo" }).click();
 
