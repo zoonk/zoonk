@@ -75,6 +75,7 @@ struct LearnGoalView: View {
           WeekSection(week: view.week) { open(.week) }
         }
       }
+      .environment(\.isLearnAside, isBeside)
     }
     .bottomBar(note: barNote) { EmptyView() }
     .onChange(of: router.pickedStageID) {

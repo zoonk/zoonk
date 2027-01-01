@@ -52,7 +52,17 @@ struct LearnMissions: View {
   }
 }
 
+extension EnvironmentValues {
+  /// Beside the stage, where a row's words start on the missions' edge and its mark reaches into
+  /// the gap after it, as main's aside does.
+  @Entry var isLearnAside = false
+
+  var learnMarkSize: Double { isLearnAside ? 20 : 24 }
+}
+
 struct LearnRow<Mark: View, Value: View>: View {
+  @Environment(\.isLearnAside) private var isAside
+
   let title: Text
   var description: Text?
   var allowance: Allowance?
@@ -63,7 +73,9 @@ struct LearnRow<Mark: View, Value: View>: View {
     RowLayout(stackedMarkSpacing: 8) {
       mark.foregroundStyle(.mutedForeground)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .frame(width: StageLessons.markSize, height: StageLessons.markSize)
+        .frame(
+          width: isAside ? MarkColumnMetrics.width : StageLessons.markSize,
+          height: StageLessons.markSize, alignment: isAside ? .leading : .center)
     } words: {
       title.typeStyle(.rowTitle).foregroundStyle(Color(.foreground))
         .layoutPart(.label, text: title)
@@ -83,6 +95,7 @@ struct LearnRow<Mark: View, Value: View>: View {
 /// Main's `HomeEnergy`: the buddy's Energy now, opening its page.
 struct LearnEnergyRow: View {
   @Environment(AppRouter.self) private var router
+  @Environment(\.learnMarkSize) private var markSize
 
   let energy: Double
 
@@ -91,7 +104,7 @@ struct LearnEnergyRow: View {
       router.open(.statistics(section: .energy))
     } label: {
       LearnRow(title: Text(StatsSection.energy.title)) {
-        EnergyBattery(share: energy / 100).frame(width: 24)
+        EnergyBattery(share: energy / 100).frame(width: markSize)
       } value: {
         Text(verbatim: wholePercent(energy))
       }.disclosureChevron()
@@ -104,6 +117,7 @@ struct LearnEnergyRow: View {
 private struct LearnMissionsSection: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @ScaledMetric(relativeTo: .body) private var faceSize = 20.0
+  @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
 
   let missions: [StudyMission]
   let busy: StudyMission.Kind?
@@ -132,9 +146,11 @@ private struct LearnMissionsSection: View {
             look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face
           )
           .frame(width: faceSize, height: faceSize)
+          .frame(width: markWidth, alignment: .leading)
           .accessibilityHidden(true)
         }
         .labelStyle(.titleAndIcon)
+        .rowLabelColumn()
         .sectionTitleStyle()
         .frame(maxWidth: .infinity, alignment: .leading)
 
