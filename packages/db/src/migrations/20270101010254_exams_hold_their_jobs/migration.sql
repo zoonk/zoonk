@@ -55,14 +55,14 @@ UPDATE "goals" SET "exam_id" = reading."exam_id"
 FROM "exam_blueprints" reading
 WHERE reading."id" = "goals"."exam_blueprint_id";
 
--- One page a language stays, at its address and under the exam's name alone: the whole notice's, else
--- the first made. The others lead to it. One that now stands for several jobs is written again.
+-- One page a language stays, at its address and under the exam's name alone: one people can already
+-- open, then the whole notice's, then the first made. The others lead to it. One that now stands for several jobs is written again.
 WITH pages AS (
   SELECT page."id", reading."exam_id",
     coalesce(words."words" ->> reading."name", reading."name") AS "title",
     first_value(page."id") OVER (
       PARTITION BY reading."exam_id", page."language"
-      ORDER BY coalesce(reading."role", '') <> '', page."created_at", page."id"
+      ORDER BY NOT page."is_published", coalesce(reading."role", '') <> '', page."created_at", page."id"
     ) AS "kept_id",
     (SELECT count(DISTINCT job."role_key") > 1 FROM "exam_blueprints" job WHERE job."exam_id" = reading."exam_id") AS "has_jobs"
   FROM "courses" page
@@ -127,8 +127,8 @@ DROP TRIGGER changed_exam_wording ON "exam_blueprints";
 CREATE TRIGGER changed_exam_wording AFTER UPDATE OF role, language, exam_id, edition, structure, topic_frequency ON "exam_blueprints" FOR EACH ROW WHEN (OLD.role IS DISTINCT FROM NEW.role OR OLD.language IS DISTINCT FROM NEW.language OR OLD.exam_id IS DISTINCT FROM NEW.exam_id OR OLD.edition IS DISTINCT FROM NEW.edition OR OLD.structure IS DISTINCT FROM NEW.structure OR OLD.topic_frequency IS DISTINCT FROM NEW.topic_frequency) EXECUTE FUNCTION owe_changed_exam_wording();
 
 -- While the new release goes live, the one it replaces still writes readings by their name and pages
--- by their notice, and reads the name of what the new one writes. These two, `exam_key_of` and
--- `exam_words_key` go with the unused columns.
+-- by their notice, reads the name of what the new one writes, and gives a guest's readings to their
+-- account without the exams. These three, `exam_key_of` and `exam_words_key` go with the unused columns.
 CREATE FUNCTION join_written_exam() RETURNS trigger
 LANGUAGE plpgsql AS $function$
 DECLARE
@@ -163,3 +163,13 @@ BEGIN
 END;
 $function$;
 CREATE TRIGGER made_page_joined BEFORE INSERT ON "courses" FOR EACH ROW WHEN (NEW.exam_id IS NULL AND NEW.exam_blueprint_id IS NOT NULL) EXECUTE FUNCTION join_made_page();
+
+CREATE FUNCTION move_reading_exam() RETURNS trigger
+LANGUAGE plpgsql AS $function$
+BEGIN
+  UPDATE "exams" SET "owner_id" = NEW."owner_id"
+  WHERE "id" = NEW."exam_id" AND "owner_id" = OLD."owner_id";
+  RETURN NULL;
+END;
+$function$;
+CREATE TRIGGER reading_exam_moved AFTER UPDATE OF owner_id ON "exam_blueprints" FOR EACH ROW WHEN (OLD.owner_id IS NOT NULL AND NEW.owner_id IS NOT NULL AND OLD.owner_id <> NEW.owner_id) EXECUTE FUNCTION move_reading_exam();
