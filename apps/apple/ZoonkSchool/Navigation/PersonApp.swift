@@ -1,4 +1,5 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 /// One person's app: their places in a tab bar on a phone and a sidebar on an iPad.
 struct PersonApp: View {
