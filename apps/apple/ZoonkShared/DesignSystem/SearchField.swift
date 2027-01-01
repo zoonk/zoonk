@@ -14,7 +14,7 @@ struct SearchField: View {
         .foregroundStyle(.mutedForeground)
         .accessibilityHidden(true)
 
-      TextField(text: $typed, prompt: prompt) { prompt }
+      TextField(text: $typed, prompt: prompt.foregroundStyle(.mutedForeground)) { prompt }
         .autocorrectionDisabled()
         .submitLabel(.search)
         .focused($isFocused)
