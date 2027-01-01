@@ -36,7 +36,7 @@ export function MoveJobDialog({
       destructive
       onOpenChange={onOpenChange}
       open={open}
-      title={exam ? `Move "${name}" to "${exam}"?` : `Move "${name}" to another exam?`}
+      title={`Move "${name}" to another exam?`}
     >
       <input name="fromId" type="hidden" value={jobId} />
       <input name="intoId" type="hidden" value={target?.id ?? ""} />

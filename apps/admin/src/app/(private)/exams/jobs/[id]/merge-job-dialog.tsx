@@ -31,9 +31,7 @@ export function MergeJobDialog({
       destructive
       onOpenChange={onOpenChange}
       open={open}
-      title={
-        target ? `Merge "${name}" into "${target.name}"?` : `Merge "${name}" into another job?`
-      }
+      title={`Merge "${name}" into another job?`}
     >
       <input name="fromId" type="hidden" value={jobId} />
       <input name="intoId" type="hidden" value={target?.id ?? ""} />

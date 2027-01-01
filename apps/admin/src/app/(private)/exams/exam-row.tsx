@@ -4,8 +4,8 @@ import { AdminTableCount } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { type ListedExam } from "@/data/exams/list-exams";
 import { countryName } from "@/lib/country-name";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { TableCell } from "@zoonk/ui/components/table";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { formatExamDate } from "./_utils/format-exam-date";
 import { ExamPageAction } from "./exam-page-action";
 
@@ -16,7 +16,7 @@ export function ExamRow({ exam }: { exam: ListedExam }) {
     <AdminTableRow>
       <AdminNameCell
         href={only && others.length === 0 ? `/exams/jobs/${only}` : `/exams/${exam.id}`}
-        note={[exam.jobs.join(", "), exam.boards.join(", ")].filter(Boolean).join(FACT_SEPARATOR)}
+        note={<FactSegments facts={[exam.jobs.join(", "), exam.boards.join(", ")]} />}
         title={exam.name}
       />
       <TableCell>{countryName(exam.country)}</TableCell>

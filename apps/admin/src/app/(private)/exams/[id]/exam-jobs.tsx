@@ -9,8 +9,8 @@ import {
 import { AdminTableRow } from "@/components/admin-table-row";
 import { type AdminExam } from "@/data/exams/get-exam";
 import { languageName } from "@/lib/language-filter";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { TableCell } from "@zoonk/ui/components/table";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { formatExamDate } from "../_utils/format-exam-date";
 
 const COLUMNS: AdminTableColumn[] = [
@@ -23,6 +23,8 @@ const COLUMNS: AdminTableColumn[] = [
 
 /** What its notices were read for. An exam taken by phase or paper lists those the same way. */
 export function ExamJobs({ exam }: { exam: AdminExam }) {
+  const isInLanguages = new Set(exam.readings.map(({ language }) => language)).size > 1;
+
   return (
     <AdminSection title="Jobs">
       <AdminTableColumns columns={COLUMNS} emptyLabel="" isEmpty={false}>
@@ -30,7 +32,9 @@ export function ExamJobs({ exam }: { exam: AdminExam }) {
           <AdminTableRow key={job.id}>
             <AdminNameCell
               href={`/exams/jobs/${job.id}`}
-              note={[job.board, languageName(job.language)].filter(Boolean).join(FACT_SEPARATOR)}
+              note={
+                <FactSegments facts={[job.board, isInLanguages && languageName(job.language)]} />
+              }
               title={job.role ?? exam.name}
             />
             <TableCell className="whitespace-normal">

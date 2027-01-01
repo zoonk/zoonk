@@ -31,11 +31,7 @@ export function SkillActionsMenu({ skillId, skillName }: { skillId: string; skil
         destructive
         onOpenChange={setOpen}
         open={open}
-        title={
-          target
-            ? `Merge "${skillName}" into "${target.name}"?`
-            : `Merge "${skillName}" into another skill?`
-        }
+        title={`Merge "${skillName}" into another skill?`}
       >
         <input name="duplicateId" type="hidden" value={skillId} />
         <input name="survivorId" type="hidden" value={target?.id ?? ""} />

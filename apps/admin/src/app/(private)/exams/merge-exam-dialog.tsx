@@ -30,11 +30,7 @@ export function MergeExamDialog({
       destructive
       onOpenChange={onOpenChange}
       open={open}
-      title={
-        target
-          ? `Merge "${examName}" into "${target.name}"?`
-          : `Merge "${examName}" into another exam?`
-      }
+      title={`Merge "${examName}" into another exam?`}
     >
       <input name="fromId" type="hidden" value={examId} />
       <input name="intoId" type="hidden" value={target?.id ?? ""} />
