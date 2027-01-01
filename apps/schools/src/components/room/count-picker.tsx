@@ -31,10 +31,11 @@ export function CountPicker({
         aria-label={count === null ? label : `${label}: ${count}`}
         className={cn(
           buttonVariants({ size: "lg", variant: count === null ? "outline" : "default" }),
-          "min-w-14 text-lg tabular-nums",
+          "min-w-18 gap-2 text-lg tabular-nums",
         )}
       >
-        {count ?? <HandIcon aria-hidden="true" />}
+        <HandIcon aria-hidden="true" />
+        {count ?? 0}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
         <PopoverTitle className="sr-only">{label}</PopoverTitle>
