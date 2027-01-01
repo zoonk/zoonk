@@ -8,10 +8,15 @@ const MAX_TRIES = 3;
 type Translated = NonNullable<Awaited<ReturnType<typeof translateLessonStep>>>;
 
 function pickBetter(before: Translated | undefined, after: Translated): Translated {
-  const isBetter =
-    !before?.lesson || (after.lesson !== null && after.problems.length < before.problems.length);
+  if (!before) {
+    return after;
+  }
 
-  return isBetter ? after : before;
+  if (Boolean(before.lesson) !== Boolean(after.lesson)) {
+    return after.lesson ? after : before;
+  }
+
+  return after.problems.length < before.problems.length ? after : before;
 }
 
 /**
