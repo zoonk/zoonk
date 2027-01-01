@@ -44,20 +44,55 @@ private struct TalkView: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolSessions.self) private var sessions
 
+  /// About a phone's screen of what was said.
+  private static let mostSaid = 6
+
   let talk: SeenTalk
   let deliveryID: String
   let isJustSent: Bool
   let title: String
 
   @State private var writing = TalkWriting()
+  /// Once somebody reads them nothing closes again under their eyes.
+  @State private var first: Int
 
-  private var question: SaidMessage? {
-    talk.messages.first { !$0.isMine && AskedMessage.asks($0.kind) }
+  init(talk: SeenTalk, deliveryID: String, isJustSent: Bool, title: String) {
+    self.talk = talk
+    self.deliveryID = deliveryID
+    self.isJustSent = isJustSent
+    self.title = title
+
+    let said = talk.messages.filter { $0.id != Self.question(in: talk, deliveryID)?.id }
+    let last = said.count - Self.mostSaid
+    let unread = said.firstIndex { !$0.isMine && !$0.isOpened }
+    _first = State(initialValue: max(0, min(last, unread ?? last)))
+  }
+
+  /// One at a time: the one that was opened. Any other waits in its place, with its own way here.
+  private static func question(in talk: SeenTalk, _ deliveryID: String) -> SaidMessage? {
+    talk.messages.first {
+      $0.deliveryId == deliveryID && !$0.isMine && AskedMessage.asks($0.kind)
+    }
+  }
+
+  /// What this family didn't answer yet, in every talk.
+  private var waiting: [FamilyQuestion] {
+    talk.isFamily ? dependencies.today.family.value?.questions ?? [] : []
+  }
+
+  /// How many stay behind one press. One alone is shown, since it fits where "1 earlier" would be.
+  private func earlier(in said: [SaidMessage], _ waiting: [FamilyQuestion]) -> Int {
+    let asked = said.firstIndex { one in waiting.contains { $0.deliveryId == one.deliveryId } }
+    let hidden = min(first, asked ?? first)
+    return hidden > 1 ? hidden : 0
   }
 
   var body: some View {
-    let question = question
+    let question = Self.question(in: talk, deliveryID)
     let said = talk.messages.filter { $0.id != question?.id }
+    let waiting = waiting
+    let earlier = earlier(in: said, waiting)
+    let schools = sessions.current?.who.schools ?? []
     // A question has its own place to write, under its answers.
     let canWrite = talk.canWrite && question.map { !AskedMessage.hasOwnField($0.kind) } ?? true
 
@@ -66,15 +101,20 @@ private struct TalkView: View {
         Section {
           TitleBlock {
             ThingHead(
-              talk.other.map {
-                talkName(
-                  $0.name, relation: $0.relation,
-                  of: talk.children.first?.name.split(separator: " ").first.map(String.init))
+              talk.other.map { other in
+                // Whoever works at the school is no relation, and the line under the name says which
+                // child.
+                other.relation == nil
+                  ? other.name
+                  : talkName(
+                    other.name, relation: other.relation,
+                    of: talk.children.first?.name.split(separator: " ").first.map(String.init))
               } ?? title,
               art: talk.other.map { .faces([FacePerson(id: $0.id, initials: $0.initials)]) })
           } about: {
             About(
-              talk: talk, school: sessions.current?.who.schools.first { $0.id == talk.schoolId })
+              talk: talk,
+              school: schools.count > 1 ? schools.first { $0.id == talk.schoolId } : nil)
           }
           .listRowSeparator(.hidden)
 
@@ -88,11 +128,28 @@ private struct TalkView: View {
 
         if !said.isEmpty {
           Section {
-            ForEach(said, id: \.id) { one in
-              SaidView(said: one, timeZone: talk.timeZone)
-                .id(one.id)
-                .rowInsets(.all, 10)
-                .listRowSeparator(.hidden)
+            if earlier > 0 {
+              Button {
+                first = 0
+              } label: {
+                Text(
+                  "\(earlier) earlier", tableName: "Messages",
+                  comment:
+                    "[button] Over the last messages of a conversation: shows the ones before them."
+                )
+              }
+              .buttonStyle(.ghost.onEdge(.leading))
+              .buttonTone(.quiet)
+              .listRowSeparator(.hidden)
+            }
+            ForEach(said.dropFirst(earlier), id: \.id) { one in
+              SaidView(
+                said: one, question: waiting.first { $0.deliveryId == one.deliveryId },
+                timeZone: talk.timeZone
+              )
+              .id(one.id)
+              .rowInsets(.all, 10)
+              .listRowSeparator(.hidden)
             }
           }
         }
@@ -111,7 +168,10 @@ private struct TalkView: View {
       if canWrite { WriteBar(writing: writing, deliveryID: deliveryID, name: title) }
     }
     .task(id: unread) {
-      if !unread.isEmpty { await dependencies.talks.read(unread, of: talk.id) }
+      if !unread.isEmpty { await dependencies.talks.read(unread, in: talk) }
+    }
+    .task {
+      if talk.isFamily { await dependencies.today.family.load() }
     }
     .onVisitEnd { writing.leave() }
   }
@@ -188,8 +248,11 @@ private struct AskedInTalk: View {
 
 private struct SaidView: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
 
   let said: SaidMessage
+  /// While it waits for this family's answer, in their language.
+  let question: FamilyQuestion?
   let timeZone: String
 
   @State private var isOriginal = false
@@ -239,6 +302,17 @@ private struct SaidView: View {
               .foregroundStyle(.mutedForeground)
           }
         }
+      }
+
+      if let question {
+        Button {
+          router.open(TalkPage(deliveryID: question.deliveryId))
+        } label: {
+          Text(verbatim: question.answer).wordedIn(question.language)
+        }
+        .buttonStyle(.outline)
+        .controlSize(.large)
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
   }

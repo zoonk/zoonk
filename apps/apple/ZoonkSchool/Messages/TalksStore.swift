@@ -55,9 +55,9 @@ final class TalksStore {
     return read
   }
 
-  /// Says these were read, and takes the talk's mark off the list. Nobody is told when it fails:
-  /// the next opening says it again.
-  func read(_ deliveryIDs: [String], of talkID: String) async {
+  /// Says these were read, and takes the talk's mark off the list, whose row is by the newest message
+  /// it had. Nobody is told when it fails: the next opening says it again.
+  func read(_ deliveryIDs: [String], in talk: SeenTalk) async {
     for id in deliveryIDs {
       _ = await cache.change { [client] session in
         try await client.change(session) {
@@ -68,10 +68,11 @@ final class TalksStore {
       }
     }
 
+    let said = Set(talk.messages.map(\.deliveryId))
     talks.update { all in
-      all.map { talk in
-        guard talk.id == talkID else { return talk }
-        var read = talk
+      all.map { row in
+        guard said.contains(row.id) else { return row }
+        var read = row
         read.isNew = false
         return read
       }
