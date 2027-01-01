@@ -37,6 +37,9 @@ export function toActionUrl(typed: string): string | null {
   return url && url.length <= MAX_ADDRESS ? url : null;
 }
 
+/** As someone types it. Only a site's own slash goes: any other is part of where it leads. */
 export function toShownAddress(url: string): string {
-  return url.replace(/^(?:https:\/\/|mailto:|tel:)/u, "").replace(/\/$/u, "");
+  return url
+    .replace(/^(?:https:\/\/|mailto:|tel:)/u, "")
+    .replace(/^(?<host>[^/?#]+)\/$/u, "$<host>");
 }
