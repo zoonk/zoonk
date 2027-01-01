@@ -27,8 +27,13 @@ function describePrice(contract: ShownContract, { one }: PeopleWords): string | 
   }
 
   const each = people ? `, ${formatMoney(Math.round(price / people), currency)} a ${one}` : "";
-  const days = { endsOn: toIsoDay(endsOn), startsOn: toIsoDay(startsOn) };
-  return `${formatMoney(price, currency)} ${periodWords(days)}${each}`;
+  // One that was replaced before it started lasted no time.
+  const period =
+    endsOn < startsOn
+      ? ""
+      : ` ${periodWords({ endsOn: toIsoDay(endsOn), startsOn: toIsoDay(startsOn) })}`;
+
+  return `${formatMoney(price, currency)}${period}${each}`;
 }
 
 /** How many there are beside how many were agreed. Over it is a note for us and closes nothing. */

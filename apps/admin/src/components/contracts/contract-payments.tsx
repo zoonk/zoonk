@@ -58,7 +58,9 @@ export function ContractPayments({
   payments: readonly Payment[];
   today: string;
 }) {
-  const next = payments.find(({ dueOn, paidOn }) => !paidOn && toIsoDay(dueOn) >= today);
+  const next = payments.find(
+    ({ amount, dueOn, paidOn }) => !paidOn && amount !== 0 && toIsoDay(dueOn) >= today,
+  );
 
   return (
     <AdminTableColumns columns={COLUMNS} emptyLabel="None." isEmpty={payments.length === 0}>

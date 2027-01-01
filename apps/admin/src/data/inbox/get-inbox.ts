@@ -50,8 +50,8 @@ export async function getInbox() {
       .where(isNull(tables.accountDeletions.analyticsRemovedAt))
       .then(foundRow),
     countClaimDisputes(),
-    countSchoolsToDo(),
     countOpenReports(),
+    countSchoolsToDo(),
   ]);
 
   return {

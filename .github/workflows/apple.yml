@@ -33,6 +33,7 @@ on:
       - apps/schools/src/components/signing/translator-page.ts
       - packages/core/fixtures/**
       - packages/core/src/library/activities/base-maps/generated/index.json
+      - packages/core/src/schools/classes/class-marks.json
       - packages/learn/src/code/fixtures/syntax-golden.json
       - packages/paper-scan/test/pictures/**
       - packages/player/src/activities/_utils/run-progress.ts

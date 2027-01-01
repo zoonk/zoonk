@@ -261,7 +261,13 @@ async function loadOfficialItems(ids: string[]) {
 
   return items.map(({ code, id, title }): [string, ContentFixLocation] => [
     id,
-    { adminHref: null, language: null, mainUrl: null, trail: ["Schools", code ?? title] },
+    {
+      adminHref: null,
+      language: null,
+      mainUrl: null,
+      // Two states can use one code.
+      trail: ["Schools", [code, title].filter(Boolean).join(" ")],
+    },
   ]);
 }
 

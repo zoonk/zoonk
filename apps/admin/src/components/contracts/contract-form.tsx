@@ -5,7 +5,7 @@ import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
 import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
 import { type ContractPlan } from "@zoonk/core/contracts/contract-terms";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import {
   type ContractDraft,
   type TypedContract,
@@ -52,6 +52,7 @@ export function ContractForm({
 }) {
   const [typed, setTyped] = useState<TypedContract>(() => toTyped(draft));
   const [fileError, setFileError] = useState<string | null>(null);
+  const [isSendingFile, startSendingFile] = useTransition();
   const type = (next: Partial<TypedContract>) => setTyped((before) => ({ ...before, ...next }));
   const clash = findClash(running, typed);
 
@@ -79,7 +80,7 @@ export function ContractForm({
   return (
     <AdminSheetForm
       className="grid gap-x-4 gap-y-5 pt-3 sm:grid-cols-2"
-      disabled={isEmpty || clash.blocks}
+      disabled={isEmpty || clash.blocks || isSendingFile}
       hint={isEmpty ? `Pick at least one ${placeWords.one}.` : clash.words}
       isSending={isGiving}
       // The contract is what's kept in `typed`, not what the fields hold.
@@ -107,6 +108,8 @@ export function ContractForm({
             id={id}
             onChange={(file) => type({ file })}
             onError={setFileError}
+            sending={isSendingFile}
+            startSending={startSendingFile}
           />
         )}
       </LabeledField>

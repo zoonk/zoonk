@@ -8,7 +8,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { MailIcon, PhoneIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { changeFactsAction } from "./_actions/change-facts";
 import { type AttachedFile, ContractFileField } from "./contract-file-field";
 import { LabeledField } from "./labeled-field";
@@ -16,6 +16,7 @@ import { LabeledField } from "./labeled-field";
 function EditFacts({ contractId, facts }: { contractId: string; facts: ContractFacts }) {
   const [open, setOpen] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [isSendingFile, startSendingFile] = useTransition();
   // React resets uncontrolled fields after a form action, and a failed save keeps what was typed.
   const [typed, setTyped] = useState(facts);
 
@@ -53,6 +54,7 @@ function EditFacts({ contractId, facts }: { contractId: string; facts: ContractF
       </Button>
       <AdminConfirmDialog
         action={changeFactsAction}
+        confirmDisabled={isSendingFile}
         confirmLabel="Save"
         description={fileError ?? "None of this changes the plan."}
         onOpenChange={setOpen}
@@ -81,7 +83,14 @@ function EditFacts({ contractId, facts }: { contractId: string; facts: ContractF
           {field("orderNumber", "Order number")}
           <LabeledField label="Signed contract">
             {(id) => (
-              <ContractFileField file={file} id={id} onChange={setFile} onError={setFileError} />
+              <ContractFileField
+                file={file}
+                id={id}
+                onChange={setFile}
+                onError={setFileError}
+                sending={isSendingFile}
+                startSending={startSendingFile}
+              />
             )}
           </LabeledField>
         </div>

@@ -94,6 +94,12 @@ function findContact(contracts: readonly ShownContract[], current: ShownContract
   return request ?? current ?? contracts[0] ?? null;
 }
 
+/** What they paid in before, or else their country's. */
+function getCurrency({ contracts, school }: Pick<SchoolCustomerDetail, "contracts" | "school">) {
+  const paid = contracts.find(({ currency, price }) => currency && price !== null);
+  return (paid?.currency ?? getContentCurrency(school.place.slice(0, 2)) ?? "USD").toUpperCase();
+}
+
 /** What the plan form opens with: what they have, for the year that comes, or who asked to talk. */
 export function toDraft({
   contracts,
@@ -105,12 +111,11 @@ export function toDraft({
   const current = contracts.find(({ id }) => id === currentId) ?? null;
   const running = current?.state === "agreed" ? current : null;
   const startsOn = getStart(running, today);
-  const currency = getContentCurrency(school.place.slice(0, 2)) ?? "USD";
 
   return {
     amount: running?.price ?? null,
     coveredIds: running?.coveredIds ?? [],
-    currency: running?.currency ?? currency.toUpperCase(),
+    currency: running?.currency ?? getCurrency({ contracts, school }),
     endsOn: getYearEnd(startsOn),
     facts: toNextFacts(findContact(contracts, current)),
     payEveryMonths: running?.payEveryMonths ?? 1,

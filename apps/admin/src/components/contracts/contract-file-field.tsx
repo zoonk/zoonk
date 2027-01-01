@@ -6,27 +6,29 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { PaperclipIcon, XIcon } from "lucide-react";
-import { useTransition } from "react";
+import { type TransitionStartFunction } from "react";
 import { storeContractFileAction } from "./_actions/store-contract-file";
 
 export type AttachedFile = { fileName: string; fileUrl: string };
 
 const ACCEPTED = "application/pdf,image/jpeg,image/png";
 
-/** The signed contract, sent as soon as it's picked, so giving the plan doesn't wait for it. */
+/** The signed contract, sent as soon as it's picked. Its form isn't saved before it's there. */
 export function ContractFileField({
   file,
   id,
   onChange,
   onError,
+  sending,
+  startSending,
 }: {
   file: AttachedFile | null;
   id: string;
   onChange: (file: AttachedFile | null) => void;
   onError: (error: string | null) => void;
+  sending: boolean;
+  startSending: TransitionStartFunction;
 }) {
-  const [sending, startSending] = useTransition();
-
   function send(picked: File | undefined) {
     if (!picked) {
       return;
