@@ -30,7 +30,7 @@ export const codeTo = (address: string) =>
 export const wrongFor = (code: string) => (code === "111111" ? "222222" : "111111");
 
 /** What the colleague's own email holds after the `#`. */
-export function linkTo(address: string): string {
+function linkTo(address: string): string {
   const body = mailsTo(address).at(-1)?.htmlBody ?? "";
   return /href="[^"]*colleague#(?<link>[^"]+)"/u.exec(body)?.groups?.link ?? "";
 }

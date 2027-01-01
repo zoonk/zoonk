@@ -17,7 +17,7 @@ import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { StepBack } from "../step-back";
-import { useOfficialSchools } from "../use-official-schools";
+import { type FoundSchool, useOfficialSchools } from "../use-official-schools";
 
 const MAX_LENGTH = 120;
 
@@ -41,7 +41,7 @@ export function WhereStep({
   line: string | null;
   name: string;
   onBack?: () => void;
-  onListed: (officialSchoolId: string) => void;
+  onListed: (school: FoundSchool) => void;
   /** One that isn't in the list is asked its town next. */
   onTyped: (name: string) => void;
 }) {
@@ -103,7 +103,7 @@ export function WhereStep({
         {schools.length > 0 && (
           <ListGroup>
             {schools.map((school) => (
-              <ListRowButton disabled={busy} key={school.id} onClick={() => onListed(school.id)}>
+              <ListRowButton disabled={busy} key={school.id} onClick={() => onListed(school)}>
                 <ListRowContent>
                   <ListRowTitle>{school.name}</ListRowTitle>
                   {school.town && <ListRowDescription>{school.town}</ListRowDescription>}

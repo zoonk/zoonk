@@ -58,6 +58,35 @@ function getTitle(admission: SeenAdmission): string {
   return admission.stoppedAt ? `${teacher} took it back` : `Can ${teacher}’s students log in?`;
 }
 
+function getColleagueAnswer(
+  { colleagueSaidNoAt, colleagueSaidYesAt }: SeenAdmission,
+  dayOf: (date: Date) => string,
+): string {
+  if (colleagueSaidYesAt) {
+    return `Said yes on ${dayOf(colleagueSaidYesAt)}`;
+  }
+
+  return colleagueSaidNoAt
+    ? `Said “That’s not me” on ${dayOf(colleagueSaidNoAt)}`
+    : "Hasn’t answered";
+}
+
+/** Each grade with how many classes of it there are, and those nobody logs in to. */
+function Grades({ grades, isForGrownUps }: Pick<SeenAdmission, "grades" | "isForGrownUps">) {
+  return (
+    <span className="flex flex-col gap-0.5">
+      {isForGrownUps && <span>A university: nobody’s age is asked</span>}
+      {grades.map(({ classes, isOldEnough, name }) => (
+        <span key={name}>
+          {name}: {formatCount(classes, "class", "classes")}
+          {!isOldEnough && <span className="text-muted-foreground">, too young, so no logins</span>}
+        </span>
+      ))}
+      {grades.length === 0 && "No class yet"}
+    </span>
+  );
+}
+
 /** A teacher with no school behind them, and everything we have to tell whether they teach there. */
 export async function TeacherAloneRequest({ customer }: { customer: SchoolCustomerDetail }) {
   const timeZone = await getAdminTimeZone();
@@ -115,13 +144,7 @@ export async function TeacherAloneRequest({ customer }: { customer: SchoolCustom
               <Person
                 email={colleagueEmail}
                 name={colleagueName}
-                note={
-                  colleagueSaidYesAt
-                    ? `Said yes on ${dayOf(colleagueSaidYesAt)}`
-                    : colleagueSaidNoAt
-                      ? `Said “That’s not me” on ${dayOf(colleagueSaidNoAt)}`
-                      : "Hasn’t answered"
-                }
+                note={getColleagueAnswer(admission, dayOf)}
               />
             </DetailField>
             <DetailField label="They teach at" mono={false}>
@@ -131,18 +154,7 @@ export async function TeacherAloneRequest({ customer }: { customer: SchoolCustom
               <OfficialContact official={official} />
             </DetailField>
             <DetailField label="Classes" mono={false}>
-              <span className="flex flex-col gap-0.5">
-                {isForGrownUps && <span>A university: nobody’s age is asked</span>}
-                {grades.map(({ classes, isOldEnough, name }) => (
-                  <span key={name}>
-                    {name}: {formatCount(classes, "class", "classes")}
-                    {!isOldEnough && (
-                      <span className="text-muted-foreground">, too young, so no logins</span>
-                    )}
-                  </span>
-                ))}
-                {grades.length === 0 && "No class yet"}
-              </span>
+              <Grades grades={grades} isForGrownUps={isForGrownUps} />
             </DetailField>
             <DetailField label="They agreed to" mono={false}>
               <span className="flex flex-col gap-0.5">
