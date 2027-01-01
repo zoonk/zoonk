@@ -228,7 +228,7 @@ private struct SeenClassPage: View {
   /// Who's here today, by what this phone just took before what the school says. The cover asks for it
   /// while nobody took it, so nothing else does.
   @ViewBuilder private func here(isAsked: Bool) -> some View {
-    if let attendance = seen.attendance {
+    if let attendance = seen.attendance, !seen.students.isEmpty {
       let place = RollPlace(classID: seen.id, day: attendance.day, slot: attendance.slot)
       let mine = dependencies.teacher.attendance.onDevice.map(\.content).first {
         $0.input.classID == place.classID && $0.input.day == place.day

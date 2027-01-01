@@ -72,8 +72,10 @@ private struct ClassWorkScreen: View {
         if all.work.isEmpty {
           SchoolShelf {
             SchoolCover(
-              .kind(.giveWork),
-              title: String(localized: "Nothing given yet", table: "Teacher")
+              .kind(all.hasLessons ? .giveWork : .test),
+              title: all.hasLessons
+                ? String(localized: "Nothing given yet", table: "Teacher")
+                : String(localized: "No tests yet", table: "Teacher")
             ) {
               if all.mayGive {
                 WebPageButton(words: Text(GiveWork.words(all.hasLessons)), page: giveAddress(nil))

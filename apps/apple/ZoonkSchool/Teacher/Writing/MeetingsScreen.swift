@@ -147,12 +147,7 @@ private struct MeetingWeek: View {
     let last = max(Self.latest, hours.max() ?? 0)
 
     VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 4) {
-        Spacer()
-        arrow("chevron.backward", Text("Previous week", tableName: "Teacher")) { goBack?() }
-          .disabled(goBack == nil)
-        arrow("chevron.forward", Text("Next week", tableName: "Teacher"), goOn)
-      }
+      WeekSteps(before: goBack, after: goOn).frame(maxWidth: .infinity, alignment: .trailing)
 
       Grid(horizontalSpacing: 6, verticalSpacing: 6) {
         GridRow {
@@ -241,19 +236,6 @@ private struct MeetingWeek: View {
     .accessibilityLabel(Text(verbatim: ([when] + who).joined(separator: ", ")))
     .accessibilityAddTraits(isPicked ? [.isButton, .isSelected] : .isButton)
     .accessibilityAction(.default) { if here.isEmpty { press(hour) } else { open(hour) } }
-  }
-
-  private func arrow(_ symbol: String, _ label: Text, _ action: @escaping () -> Void) -> some View {
-    Button(action: action) {
-      Label {
-        label
-      } icon: {
-        Image(systemName: symbol)
-      }
-      .labelStyle(.iconOnly)
-    }
-    .buttonStyle(.ghost.icon)
-    .controlSize(.large)
   }
 }
 
