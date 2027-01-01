@@ -149,7 +149,7 @@ class WaitingChangesTest {
             school.refusal = OFFLINE
             it.take("3A", "Ana")
 
-            // The school ends her session, and another teacher signs in on the same phone.
+            // The school ends their session, and another teacher signs in on the same phone.
             it.sessions.expire(it.sessions.current!!)
             it.sessions.open(HENRY)
             school.refusal = null
