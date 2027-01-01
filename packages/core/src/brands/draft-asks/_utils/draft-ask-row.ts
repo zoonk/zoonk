@@ -1,5 +1,6 @@
 import "server-only";
 import { type BrandDraftAsk, type TransactionClient, asc, db, desc } from "@zoonk/db";
+import { findPageLesson } from "../../lesson-drafts/_utils/find-page-lesson";
 import { type DraftAsk, type DraftAskInput, draftAskInputSchema } from "../contract";
 import { type RecordedSteps, recordedStepsSchema } from "./recorded-steps";
 import { placeScreen } from "./to-draft";
@@ -34,23 +35,48 @@ export async function listOpenAsks(organizationId: string): Promise<AskRow[]> {
   return rows.map((row) => toAskRow(row));
 }
 
-/** The languages a lesson has a draft in, or soon will. */
+/** The languages a lesson has a draft in, or soon will, whichever of its languages it was asked from. */
 export async function listDraftedLanguages(
-  { lessonId, organizationId }: { lessonId: string; organizationId: string },
+  place: { lessonId: string; organizationId: string },
   client: TransactionClient = db,
 ): Promise<string[]> {
-  const rows = await client.query.brandDraftAsks.findMany({
-    where: {
-      OR: [{ state: { in: ["reading", "cutting"] } }, { draft: true }],
-      kind: "language",
-      organizationId,
-    },
-  });
+  const lesson = await findPageLesson(place, client);
+
+  if (!lesson) {
+    return [];
+  }
+
+  const { organizationId } = place;
+  const { placeId } = lesson.course;
+
+  const [rows, versions] = await Promise.all([
+    client.query.brandDraftAsks.findMany({
+      where: {
+        OR: [{ state: { in: ["reading", "cutting"] } }, { draft: true }],
+        kind: "language",
+        organizationId,
+      },
+    }),
+    client.query.lessons.findMany({
+      columns: { id: true },
+      where: {
+        chapters: {
+          chapter: {
+            courses: {
+              course: { academyCourse: { OR: [{ courseId: placeId }, { originalId: placeId }] } },
+            },
+          },
+        },
+      },
+    }),
+  ]);
+
+  const ids = new Set(versions.map(({ id }) => id));
 
   return rows
     .map((row) => toAskRow(row).input)
     .flatMap((input) =>
-      input.kind === "language" && input.lessonId === lessonId ? [input.language] : [],
+      input.kind === "language" && ids.has(input.lessonId) ? [input.language] : [],
     );
 }
 

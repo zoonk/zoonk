@@ -2,6 +2,7 @@ import { put } from "@vercel/blob";
 import { type Product, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { isJsonObject } from "@zoonk/utils/json";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
@@ -316,6 +317,21 @@ describe(publishLessonDraft, () => {
     });
 
     await expect(listOpenLanguages({ lessonId, organizationId })).resolves.toStrictEqual(["es"]);
+
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
+
+    const askInSpanish = (from: string) =>
+      askForDraft({
+        input: {
+          id: crypto.randomUUID(),
+          input: { kind: "language", language: "es", lessonId: from },
+        },
+        organizationId,
+      });
+
+    // It's one lesson in Spanish, whichever of its languages it's asked from.
+    await expect(askInSpanish(lessonId)).resolves.toStrictEqual({ status: "asked" });
+    await expect(askInSpanish(translated.lessonId)).resolves.toStrictEqual({ status: "invalid" });
   });
 
   it("puts two pictures to tell apart on the page, and reads them back as they were", async () => {
