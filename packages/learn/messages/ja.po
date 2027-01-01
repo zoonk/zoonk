@@ -85,6 +85,8 @@ msgstr "スキップ"
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/_components/lessons-meter.tsx
+#: src/_components/picture-card.tsx
+#: src/_components/picture-row.tsx
 #: src/generation/generation-step-label.ts
 #: src/mock/mock-speaking.tsx
 #: src/session/story/story-set-done.tsx
@@ -1010,26 +1012,6 @@ msgstr "{count, plural, other {+#}}"
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "準備しています…"
-
-#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
-#. [button] Closes the practice result.
-#: src/_components/picture-card.tsx
-#: src/_components/picture-row.tsx
-#: src/explain/explain-ending.tsx
-#: src/focus-test/focus-test-result.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/missions/onboarding-missions-list.tsx
-#: src/mistakes/practice-done.tsx
-#: src/onboarding/understood/understood-screen.tsx
-#: src/placement-test/placement-test-flow.tsx
-#: src/placement-test/placement-test-screens.tsx
-#: src/plan/plan-change-applied.tsx
-#: src/week/week-added.tsx
-#: src/writing/writing-result-actions.tsx
-msgctxt "JXdbo8"
-msgid "Done"
-msgstr "完了"
 
 #: src/_components/practice-outcome-message.tsx
 #: src/writing/writing-closing-rows.tsx
@@ -4321,6 +4303,24 @@ msgstr "1問間違えると、正解1問分のスコアが引かれます"
 msgctxt "lJLTFK"
 msgid "A wrong answer costs {share} of a right one"
 msgstr "1問間違えると、正解1問分のスコアの{share}が引かれます"
+
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
+#. [button] Closes the practice result.
+#: src/explain/explain-ending.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
+#: src/missions/onboarding-missions-list.tsx
+#: src/mistakes/practice-done.tsx
+#: src/onboarding/understood/understood-screen.tsx
+#: src/placement-test/placement-test-flow.tsx
+#: src/placement-test/placement-test-screens.tsx
+#: src/plan/plan-change-applied.tsx
+#: src/week/week-added.tsx
+#: src/writing/writing-result-actions.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "完了"
 
 #: src/explain/explain-ending.tsx
 msgctxt "D1mqTL"
