@@ -93,7 +93,10 @@ export function WaitingForColleague({
 
   return (
     <Standing
-      action={t("Done")}
+      action={t({
+        description: "[button] Ends what a person was doing and closes it.",
+        message: "Done",
+      })}
       href="/today"
       kind="message"
       line={
@@ -120,7 +123,10 @@ export function Checking() {
 
   return (
     <Standing
-      action={t("Done")}
+      action={t({
+        description: "[button] Ends what a person was doing and closes it.",
+        message: "Done",
+      })}
       href="/today"
       kind="hours"
       line={t("Everything but logging in works now. We email you when it’s ready.")}

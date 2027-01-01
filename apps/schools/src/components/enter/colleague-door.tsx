@@ -157,7 +157,12 @@ function AskPage({ ask, link }: { ask: ColleagueAsk; link: string }) {
       </p>
       <div className="mx-auto flex w-full max-w-sm flex-col gap-2">
         <Button busy={pending} onClick={() => sayYes()} size="xl" variant="outline">
-          {saidYes ? t("Log in") : t("Yes")}
+          {saidYes
+            ? t("Log in")
+            : t({
+                description: "[pass-option] An answer to a question on the screen.",
+                message: "Yes",
+              })}
         </Button>
         <Button disabled={pending} onClick={sayNo} size="xl" variant="outline">
           {saidYes
@@ -166,10 +171,7 @@ function AskPage({ ask, link }: { ask: ColleagueAsk; link: string }) {
                   "[button] An adult who students can ask for doesn't want to be that anymore.",
                 message: "Stop answering",
               })
-            : t({
-                description: "[button] A teacher named somebody who doesn't know them.",
-                message: "That’s not me",
-              })}
+            : t("That’s not me")}
         </Button>
       </div>
     </QuestionPage>
