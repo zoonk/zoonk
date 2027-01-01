@@ -8,8 +8,8 @@ export function PathDots({ done, of }: { done: number; of: number }) {
   return (
     <span
       aria-label={t({
-        description: "[path-activities] How many of the activities of a learning path are done.",
-        message: "{done, number} of {of, number} done",
+        description: "How many of the activities of a learning path are done.",
+        message: "{done, number} of {of, number} activities done",
         values: { done, of },
       })}
       className="flex items-center gap-1"

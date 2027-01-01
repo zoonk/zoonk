@@ -1346,6 +1346,7 @@ msgstr "O que cada matéria segue"
 
 #. Who saw or changed what in a school.
 #: src/app/[lang]/(app)/settings/history/page.tsx
+#: src/components/history/export-day.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/settings/use-settings-pages.ts
 msgctxt "qM-d8F"
@@ -1392,9 +1393,11 @@ msgid "Nothing yet"
 msgstr "Nada por enquanto"
 
 #. Shows what happened before these.
+#. Over a column of the same numbers in the stretch of time before.
 #. A family opens the grades of the terms before this one.
 #. Above the topics a student already had in a subject.
 #: src/app/[lang]/(app)/settings/history/page.tsx
+#: src/components/ask/export-answer-button.tsx
 #: src/components/family/child-report.tsx
 #: src/components/student-app/own-subject.tsx
 msgctxt "0AmuRl"
@@ -3455,14 +3458,6 @@ msgstr "Que parte deles, de cada cem."
 msgctxt "UARBE6"
 msgid "How many there are."
 msgstr "Quantos são."
-
-#. Over a column of older numbers.
-#. Over a column of older values.
-#: src/components/ask/export-answer-button.tsx
-#: src/components/history/export-day.tsx
-msgctxt "VWGEKN"
-msgid "Before"
-msgstr "Antes"
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "6FZgxX"
@@ -6889,6 +6884,12 @@ msgctxt "93cVn7"
 msgid "The class, as the school calls it."
 msgstr "A turma, com o nome que a escola usa."
 
+#. Over a column of older values.
+#: src/components/history/export-day.tsx
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr "Antes"
+
 #: src/components/history/export-day.tsx
 msgctxt "QEL8fj"
 msgid "What was there. Empty when there was nothing."
@@ -6904,11 +6905,6 @@ msgstr "Depois"
 msgctxt "0bMjvf"
 msgid "What’s there since."
 msgstr "O que há desde então."
-
-#: src/components/history/export-day.tsx
-msgctxt "djJp6c"
-msgid "History"
-msgstr "Histórico"
 
 #: src/components/history/export-day.tsx
 msgctxt "LpJYln"
@@ -8907,17 +8903,17 @@ msgctxt "0qNUoF"
 msgid "They didn’t pass our checks. You can ask for others."
 msgstr "Elas não passaram na nossa revisão. Você pode pedir outras."
 
-#. Three questions a teacher asked for are being written.
+#. Questions a teacher asked for are being written. {count} is three or more.
 #: src/components/library/make-questions.tsx
-msgctxt "7OCOjS"
-msgid "We’re making 3 questions. They’ll show up here in a few minutes."
-msgstr "Estamos criando 3 questões. Elas aparecem aqui em alguns minutos."
+msgctxt "lq5g9F"
+msgid "We’re making {count, number} questions. They’ll show up here in a few minutes."
+msgstr "Estamos criando {count, number} questões. Elas aparecem aqui em alguns minutos."
 
-#. [button] Has three questions written on a topic.
+#. [button] Has some questions written on a topic, or for a test. {count} is three or more.
 #: src/components/library/make-questions.tsx
-msgctxt "fCyrpt"
-msgid "Make 3 questions"
-msgstr "Criar 3 questões"
+msgctxt "Urv4bS"
+msgid "Make {count, number} questions"
+msgstr "Criar {count, number} questões"
 
 #: src/components/library/make-questions.tsx
 #: src/components/rounds/round-test.tsx
@@ -8926,11 +8922,11 @@ msgctxt "3xoNDb"
 msgid "No questions yet"
 msgstr "Ainda não há questões"
 
-#. [button] Has three more questions written on a topic that has some.
+#. [button] Has more questions written on a topic that has some. {count} is three.
 #: src/components/library/make-questions.tsx
-msgctxt "AcaZhs"
-msgid "Make 3 more"
-msgstr "Criar mais 3"
+msgctxt "DOm0UB"
+msgid "Make {count, number} more"
+msgstr "Criar mais {count, number}"
 
 #. Offers a lesson on what somebody typed and nobody has yet.
 #: src/components/library/nothing-found.tsx
@@ -10421,7 +10417,7 @@ msgstr "Incluir {title}"
 #: src/components/paths/edit-path.tsx
 msgctxt "3MIQEc"
 msgid "Take out {title}"
-msgstr "Tirar {title}"
+msgstr "Remover {title}"
 
 #. [heading] Activities a teacher could put on a student's learning path.
 #: src/components/paths/edit-path.tsx
@@ -10487,7 +10483,7 @@ msgstr "{count, plural, one {Passar para # aluno} other {Passar para # alunos}}"
 #: src/components/paths/paths-screen.tsx
 msgctxt "WXddVB"
 msgid "{count, plural, one {Give the one that’s ready} other {Give the # that are ready}}"
-msgstr "{count, plural, one {Passar a que está pronta} other {Passar as # que estão prontas}}"
+msgstr "{count, plural, one {Passar a # que está pronta} other {Passar as # que estão prontas}}"
 
 #. Activities nobody wrote wait until the school picks a plan.
 #: src/components/paths/paths-screen.tsx
@@ -15624,9 +15620,9 @@ msgstr "Tudo feito"
 
 #. How many of the activities of a learning path are done.
 #: src/components/student-app/path-dots.tsx
-msgctxt "SH3B1k"
-msgid "{done, number} of {of, number} done"
-msgstr "{done, number} de {of, number} feitas"
+msgctxt "2wpOB_"
+msgid "{done, number} of {of, number} activities done"
+msgstr "{done, number} de {of, number} atividades feitas"
 
 #: src/components/student-app/pick-buddy-door.tsx
 msgctxt "DWD-Vm"
@@ -15703,7 +15699,7 @@ msgstr "{work}, {day}"
 #: src/components/student/student-done.tsx
 msgctxt "YEAEgy"
 msgid "{right, number} of {of, number} right"
-msgstr "{right, number} de {of, number} certas"
+msgstr "{right, number} de {of, number} corretas"
 
 #. [heading] The lessons, exercises and tests a student did, the newest first.
 #: src/components/student/student-done.tsx
@@ -18884,11 +18880,11 @@ msgctxt "HGDRYF"
 msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
 msgstr "Você pode enviar e-mail para 200 pessoas até a gente confirmar quem dirige sua escola. Imprima os códigos para as outras."
 
-#. Over a column of what a class was given to do.
+#. Over a column of what a class was given to do, by its title.
 #: src/lib/workbook/report-columns.ts
-msgctxt "ZmlNQ3"
-msgid "Activity"
-msgstr "Atividade"
+msgctxt "8mMuLC"
+msgid "Activity name"
+msgstr "Nome da atividade"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wyy_yg"

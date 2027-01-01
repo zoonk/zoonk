@@ -1346,6 +1346,7 @@ msgstr "Programma seguito da ogni materia"
 
 #. Who saw or changed what in a school.
 #: src/app/[lang]/(app)/settings/history/page.tsx
+#: src/components/history/export-day.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/settings/use-settings-pages.ts
 msgctxt "qM-d8F"
@@ -1392,9 +1393,11 @@ msgid "Nothing yet"
 msgstr "Ancora niente"
 
 #. Shows what happened before these.
+#. Over a column of the same numbers in the stretch of time before.
 #. A family opens the grades of the terms before this one.
 #. Above the topics a student already had in a subject.
 #: src/app/[lang]/(app)/settings/history/page.tsx
+#: src/components/ask/export-answer-button.tsx
 #: src/components/family/child-report.tsx
 #: src/components/student-app/own-subject.tsx
 msgctxt "0AmuRl"
@@ -3455,14 +3458,6 @@ msgstr "Quale parte del totale, su cento."
 msgctxt "UARBE6"
 msgid "How many there are."
 msgstr "Quanti sono."
-
-#. Over a column of older numbers.
-#. Over a column of older values.
-#: src/components/ask/export-answer-button.tsx
-#: src/components/history/export-day.tsx
-msgctxt "VWGEKN"
-msgid "Before"
-msgstr "Prima"
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "6FZgxX"
@@ -6889,6 +6884,12 @@ msgctxt "93cVn7"
 msgid "The class, as the school calls it."
 msgstr "La classe, con il nome che usa la scuola."
 
+#. Over a column of older values.
+#: src/components/history/export-day.tsx
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr "Prima"
+
 #: src/components/history/export-day.tsx
 msgctxt "QEL8fj"
 msgid "What was there. Empty when there was nothing."
@@ -6904,11 +6905,6 @@ msgstr "Dopo"
 msgctxt "0bMjvf"
 msgid "What’s there since."
 msgstr "Cosa c’è da allora."
-
-#: src/components/history/export-day.tsx
-msgctxt "djJp6c"
-msgid "History"
-msgstr "Cronologia"
 
 #: src/components/history/export-day.tsx
 msgctxt "LpJYln"
@@ -8907,17 +8903,17 @@ msgctxt "0qNUoF"
 msgid "They didn’t pass our checks. You can ask for others."
 msgstr "Non hanno superato i nostri controlli. Puoi chiederne altre."
 
-#. Three questions a teacher asked for are being written.
+#. Questions a teacher asked for are being written. {count} is three or more.
 #: src/components/library/make-questions.tsx
-msgctxt "7OCOjS"
-msgid "We’re making 3 questions. They’ll show up here in a few minutes."
-msgstr "Stiamo preparando 3 domande. Le trovi qui tra qualche minuto."
+msgctxt "lq5g9F"
+msgid "We’re making {count, number} questions. They’ll show up here in a few minutes."
+msgstr "Stiamo preparando {count, number} domande. Le trovi qui tra qualche minuto."
 
-#. [button] Has three questions written on a topic.
+#. [button] Has some questions written on a topic, or for a test. {count} is three or more.
 #: src/components/library/make-questions.tsx
-msgctxt "fCyrpt"
-msgid "Make 3 questions"
-msgstr "Prepara 3 domande"
+msgctxt "Urv4bS"
+msgid "Make {count, number} questions"
+msgstr "Prepara {count, number} domande"
 
 #: src/components/library/make-questions.tsx
 #: src/components/rounds/round-test.tsx
@@ -8926,11 +8922,11 @@ msgctxt "3xoNDb"
 msgid "No questions yet"
 msgstr "Ancora nessuna domanda"
 
-#. [button] Has three more questions written on a topic that has some.
+#. [button] Has more questions written on a topic that has some. {count} is three.
 #: src/components/library/make-questions.tsx
-msgctxt "AcaZhs"
-msgid "Make 3 more"
-msgstr "Preparane altre 3"
+msgctxt "DOm0UB"
+msgid "Make {count, number} more"
+msgstr "Preparane altre {count, number}"
 
 #. Offers a lesson on what somebody typed and nobody has yet.
 #: src/components/library/nothing-found.tsx
@@ -15624,9 +15620,9 @@ msgstr "Tutto fatto"
 
 #. How many of the activities of a learning path are done.
 #: src/components/student-app/path-dots.tsx
-msgctxt "SH3B1k"
-msgid "{done, number} of {of, number} done"
-msgstr "{done, number} su {of, number} completate"
+msgctxt "2wpOB_"
+msgid "{done, number} of {of, number} activities done"
+msgstr "{done, number} attività completate su {of, number}"
 
 #: src/components/student-app/pick-buddy-door.tsx
 msgctxt "DWD-Vm"
@@ -18884,11 +18880,11 @@ msgctxt "HGDRYF"
 msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
 msgstr "Puoi inviare email a 200 persone finché non abbiamo verificato chi dirige la tua scuola. Stampa i codici per le altre."
 
-#. Over a column of what a class was given to do.
+#. Over a column of what a class was given to do, by its title.
 #: src/lib/workbook/report-columns.ts
-msgctxt "ZmlNQ3"
-msgid "Activity"
-msgstr "Attività"
+msgctxt "8mMuLC"
+msgid "Activity name"
+msgstr "Nome dell’attività"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wyy_yg"

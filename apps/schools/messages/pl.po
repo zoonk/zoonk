@@ -1346,6 +1346,7 @@ msgstr "Podstawa programowa przedmiotów"
 
 #. Who saw or changed what in a school.
 #: src/app/[lang]/(app)/settings/history/page.tsx
+#: src/components/history/export-day.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/settings/use-settings-pages.ts
 msgctxt "qM-d8F"
@@ -1392,9 +1393,11 @@ msgid "Nothing yet"
 msgstr "Na razie nic"
 
 #. Shows what happened before these.
+#. Over a column of the same numbers in the stretch of time before.
 #. A family opens the grades of the terms before this one.
 #. Above the topics a student already had in a subject.
 #: src/app/[lang]/(app)/settings/history/page.tsx
+#: src/components/ask/export-answer-button.tsx
 #: src/components/family/child-report.tsx
 #: src/components/student-app/own-subject.tsx
 msgctxt "0AmuRl"
@@ -3455,14 +3458,6 @@ msgstr "Jaka to część, w procentach."
 msgctxt "UARBE6"
 msgid "How many there are."
 msgstr "Ile ich jest."
-
-#. Over a column of older numbers.
-#. Over a column of older values.
-#: src/components/ask/export-answer-button.tsx
-#: src/components/history/export-day.tsx
-msgctxt "VWGEKN"
-msgid "Before"
-msgstr "Wcześniej"
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "6FZgxX"
@@ -6889,6 +6884,12 @@ msgctxt "93cVn7"
 msgid "The class, as the school calls it."
 msgstr "Klasa, pod nazwą używaną w szkole."
 
+#. Over a column of older values.
+#: src/components/history/export-day.tsx
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr "Wcześniej"
+
 #: src/components/history/export-day.tsx
 msgctxt "QEL8fj"
 msgid "What was there. Empty when there was nothing."
@@ -6904,11 +6905,6 @@ msgstr "Później"
 msgctxt "0bMjvf"
 msgid "What’s there since."
 msgstr "Co jest od tamtej pory."
-
-#: src/components/history/export-day.tsx
-msgctxt "djJp6c"
-msgid "History"
-msgstr "Historia"
 
 #: src/components/history/export-day.tsx
 msgctxt "LpJYln"
@@ -8907,17 +8903,17 @@ msgctxt "0qNUoF"
 msgid "They didn’t pass our checks. You can ask for others."
 msgstr "Pytania nie przeszły naszej kontroli. Możesz poprosić o inne."
 
-#. Three questions a teacher asked for are being written.
+#. Questions a teacher asked for are being written. {count} is three or more.
 #: src/components/library/make-questions.tsx
-msgctxt "7OCOjS"
-msgid "We’re making 3 questions. They’ll show up here in a few minutes."
-msgstr "Przygotowujemy 3 pytania. Pojawią się tu za kilka minut."
+msgctxt "lq5g9F"
+msgid "We’re making {count, number} questions. They’ll show up here in a few minutes."
+msgstr "Przygotowujemy {count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}. Pojawią się tu za kilka minut."
 
-#. [button] Has three questions written on a topic.
+#. [button] Has some questions written on a topic, or for a test. {count} is three or more.
 #: src/components/library/make-questions.tsx
-msgctxt "fCyrpt"
-msgid "Make 3 questions"
-msgstr "Przygotuj 3 pytania"
+msgctxt "Urv4bS"
+msgid "Make {count, number} questions"
+msgstr "Przygotuj {count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}"
 
 #: src/components/library/make-questions.tsx
 #: src/components/rounds/round-test.tsx
@@ -8926,11 +8922,11 @@ msgctxt "3xoNDb"
 msgid "No questions yet"
 msgstr "Nie ma jeszcze pytań"
 
-#. [button] Has three more questions written on a topic that has some.
+#. [button] Has more questions written on a topic that has some. {count} is three.
 #: src/components/library/make-questions.tsx
-msgctxt "AcaZhs"
-msgid "Make 3 more"
-msgstr "Przygotuj jeszcze 3"
+msgctxt "DOm0UB"
+msgid "Make {count, number} more"
+msgstr "Przygotuj jeszcze {count, number}"
 
 #. Offers a lesson on what somebody typed and nobody has yet.
 #: src/components/library/nothing-found.tsx
@@ -15624,9 +15620,9 @@ msgstr "Wszystko zrobione"
 
 #. How many of the activities of a learning path are done.
 #: src/components/student-app/path-dots.tsx
-msgctxt "SH3B1k"
-msgid "{done, number} of {of, number} done"
-msgstr "Zrobione: {done, number} z {of, number}"
+msgctxt "2wpOB_"
+msgid "{done, number} of {of, number} activities done"
+msgstr "Zrobione aktywności: {done, number} z {of, number}"
 
 #: src/components/student-app/pick-buddy-door.tsx
 msgctxt "DWD-Vm"
@@ -18884,11 +18880,11 @@ msgctxt "HGDRYF"
 msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
 msgstr "Dopóki nie sprawdzimy, kto kieruje twoją szkołą, możesz wysłać e-maile do 200 osób. Pozostałym wydrukuj kody."
 
-#. Over a column of what a class was given to do.
+#. Over a column of what a class was given to do, by its title.
 #: src/lib/workbook/report-columns.ts
-msgctxt "ZmlNQ3"
-msgid "Activity"
-msgstr "Aktywność"
+msgctxt "8mMuLC"
+msgid "Activity name"
+msgstr "Nazwa aktywności"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wyy_yg"

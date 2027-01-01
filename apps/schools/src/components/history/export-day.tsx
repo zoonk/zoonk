@@ -89,10 +89,7 @@ export function ExportDay({ schoolId, today }: { schoolId: string; today: string
   const t = useExtracted();
   const columns = useHistoryColumns();
   const save = useSaveTable();
-  const title = t({
-    description: "[activity-log] The name of a file: who opened or changed what at a school on a day.",
-    message: "History",
-  });
+  const title = t({ description: "Who saw or changed what in a school.", message: "Who did what" });
   const { change, pending } = useChange();
   const [isOpen, setIsOpen] = useState(false);
   const [day, setDay] = useState(today);
