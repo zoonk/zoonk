@@ -152,9 +152,7 @@ extension Given {
     return kind == .test
       ? SchoolDay.test(
         SchoolDay.near(dueOn, today: today), on: dueOn, opensOn: opensOn, today: today)
-      : String(
-        localized: "By \(SchoolDay.inLine(dueOn, today: today))", table: "Teacher",
-        comment: "When work is due. The variable is a weekday or a date.")
+      : SchoolDay.by(dueOn, today: today)
   }
 }
 
