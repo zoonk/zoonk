@@ -10,7 +10,6 @@ import {
   ListRowContent,
   ListRowIcon,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
@@ -25,45 +24,8 @@ import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { MergeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { StudentNameField } from "./student-name-field";
-import { useFoundStudents } from "./use-found-students";
+import { FindStudent } from "./find-student";
 import { usePersonReasons } from "./use-person-reasons";
-
-function FindTwin({
-  disabled,
-  onPick,
-  person,
-}: {
-  disabled: boolean;
-  onPick: (otherId: string, name: string) => void;
-  person: SeenPerson;
-}) {
-  const [query, setQuery] = useState("");
-  const found = useFoundStudents({ query, schoolId: person.schoolId });
-
-  return (
-    <div className="flex min-h-64 flex-col gap-3">
-      <StudentNameField onChange={setQuery} value={query} />
-      <ListGroup>
-        {found
-          .filter(({ id }) => id !== person.id)
-          .map(({ about, id, name }) => (
-            <ListRowButton
-              chevron={false}
-              disabled={disabled}
-              key={id}
-              onClick={() => onPick(id, name)}
-            >
-              <ListRowContent>
-                <ListRowTitle>{name}</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing>{about}</ListRowTrailing>
-            </ListRowButton>
-          ))}
-      </ListGroup>
-    </div>
-  );
-}
 
 /** Two records of one child, joined by whoever knows them, and taken apart the same way. */
 export function SamePerson({ person }: { person: SeenPerson }) {
@@ -136,7 +98,11 @@ export function SamePerson({ person }: { person: SeenPerson }) {
             <DrawerTitle>{t("Who else is {name}?", { name: person.givenName })}</DrawerTitle>
           </DrawerHeader>
           <DrawerContent className="pt-2">
-            <FindTwin disabled={pending} onPick={join} person={person} />
+            <FindStudent
+              exceptId={person.id}
+              getOpen={({ id, name }) => ({ onClick: () => !pending && join(id, name) })}
+              schoolId={person.schoolId}
+            />
           </DrawerContent>
         </DrawerPopup>
       </Drawer>
