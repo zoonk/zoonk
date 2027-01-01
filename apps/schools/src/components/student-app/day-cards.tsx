@@ -10,6 +10,7 @@ import { Fragment } from "react";
 import { Door, Doors } from "../look/doors";
 import { FirstCards } from "../look/first-ones";
 import { useTestDays } from "../tests/use-test-days";
+import { useSayDue } from "../work/due-field";
 import { ItemDoor } from "./item-door";
 import { getOwnSubjectPicture } from "./item-picture";
 
@@ -18,18 +19,13 @@ export type SchoolEvent = { day: string; title: string };
 /** And the fourth says how many more there are. */
 const MOST = 3;
 
-/** A day that passed isn't shown: something late is simply next. */
-function useDueDay() {
-  const showDays = useTestDays();
-
-  return ({ item: { dueOn, opensOn }, today }: { item: DayItem; today: string }) =>
-    dueOn && dueOn >= today ? showDays({ day: dueOn, opensOn, today }) : undefined;
-}
-
 /** One short line about each thing, where there's something to say of it. */
 export function useDayLines(today: string) {
   const t = useExtracted();
-  const dueDay = useDueDay();
+  const sayDue = useSayDue();
+  const showDays = useTestDays();
+  // A day that passed isn't shown: something late is simply next.
+  const isAhead = ({ dueOn }: DayItem) => dueOn !== null && dueOn >= today;
 
   const checked = t({
     description: "On a student's Today, under work of theirs that came back from their teacher.",
@@ -38,7 +34,13 @@ export function useDayLines(today: string) {
 
   return {
     checked,
-    due: (item: DayItem) => (item.hasWords ? checked : dueDay({ item, today })),
+    due: (item: DayItem) => {
+      if (item.hasWords) {
+        return checked;
+      }
+
+      return isAhead(item) ? sayDue({ dueOn: item.dueOn, today }) : undefined;
+    },
     test: (item: DayItem) => {
       if (item.isAgain) {
         return t({
@@ -47,12 +49,16 @@ export function useDayLines(today: string) {
         });
       }
 
-      return item.isMissed
-        ? t({
-            description: "A test a student missed, which only their teacher can give them.",
-            message: "With your teacher",
-          })
-        : dueDay({ item, today });
+      if (item.isMissed) {
+        return t({
+          description: "A test a student missed, which only their teacher can give them.",
+          message: "With your teacher",
+        });
+      }
+
+      return item.dueOn && isAhead(item)
+        ? showDays({ day: item.dueOn, opensOn: item.opensOn, today })
+        : undefined;
     },
   };
 }

@@ -5,4 +5,4 @@
 - While a teacher checks, the text shows one passage, the one the point on screen is about. What the student gets shows them all: blue is what works, amber is what's next and gray has no level, each with its point beside it.
 - A class's text is a strip for each point, the lowest step first, with no number inside: a press says who.
 - A way of writing is shown as a child writes it (`StageSample`), and its name is only beside it, for the teacher.
-- A first read suggests passages and words, never a level. They say "Suggested by AI" until the teacher changes them, and nothing of it reaches the student before they send it.
+- A first read suggests passages and words, never a level. The passage says "Highlighted by AI" and the words "Suggested by AI" until the teacher changes them, and nothing of it reaches the student before they send it.

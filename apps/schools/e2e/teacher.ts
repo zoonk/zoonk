@@ -136,7 +136,7 @@ export async function giveForAnyDay(
   page: Page,
   { classId, title }: { classId: string; title: string },
 ) {
-  await page.getByRole("button", { name: /^By |^Any day$/u }).click();
+  await page.getByRole("button", { name: /^By |^Due any day$/u }).click();
   await page.getByRole("radio", { name: "Any day" }).click();
   await page.getByRole("button", { name: /^Give it to/u }).click();
 

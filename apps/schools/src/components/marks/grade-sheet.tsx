@@ -5,6 +5,8 @@ import { type SkillToGrade } from "@zoonk/core/schools/marks/get-marks";
 import { type PackedGrades, unpackGrades } from "@zoonk/core/schools/marks/pack-grades";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -17,8 +19,10 @@ import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-se
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useMemo, useRef, useState } from "react";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 import { GradesBar } from "./grades-bar";
-import { applyMine } from "./sheet-view";
+import { applyMine, hasOnlyComments, hasOverall } from "./sheet-view";
 import { TermSheets } from "./term-sheets";
 import { type OpenedSheet, TermTable } from "./term-table";
 import { useMarkSaver } from "./use-mark-saver";
@@ -73,6 +77,7 @@ export function GradeSheet({
   skills: readonly SkillToGrade[];
   words: Words;
 }) {
+  const t = useExtracted();
   const locale = useAppLocale();
   const table = useRef<HTMLDivElement>(null);
   const grades = useMemo(() => unpackGrades(packed), [packed]);
@@ -122,20 +127,50 @@ export function GradeSheet({
 
   const columns = grades.columns.filter((one) => one.termKey === term.key && !one.isRecovery);
 
-  const mayAddFirst = grades.may.changeMarks && !term.hasClosed && columns.length === 0;
   const waiting = terms.find(({ key }) => key === grades.waitingTerm && key !== term.key);
+
+  // Before the first grade a list of names says nothing, and what there is to do would be under all of them.
+  const isEmpty =
+    columns.length === 0 &&
+    !hasOnlyComments(grades) &&
+    !hasOverall({ columns, grades, students, term });
 
   return (
     <>
       {waiting && <WaitingTerm name={nameTerm(waiting)} onOpen={() => openTerm(waiting.key)} />}
-      <TermTable
-        key={term.key}
-        {...shared}
-        columns={columns}
-        onOpen={setSheet}
-        table={table}
-        term={term}
-      />
+      {isEmpty ? (
+        <>
+          <div className="w-fit">{picker}</div>
+          <CoverShelf>
+            <SchoolCover
+              actions={
+                grades.may.changeMarks &&
+                !term.hasClosed && (
+                  <EnterButton
+                    aria-haspopup="dialog"
+                    onClick={() => setSheet({ is: "add" })}
+                    size="lg"
+                  >
+                    {words.enterMarks}
+                  </EnterButton>
+                )
+              }
+              ground="unwritten"
+              picture={getKindPicture("grades")}
+              title={t("No grades yet")}
+            />
+          </CoverShelf>
+        </>
+      ) : (
+        <TermTable
+          key={term.key}
+          {...shared}
+          columns={columns}
+          onOpen={setSheet}
+          table={table}
+          term={term}
+        />
+      )}
       <TermSheets
         columns={columns}
         grades={grades}
@@ -147,14 +182,7 @@ export function GradeSheet({
         term={term}
         termName={nameTerm(term)}
       />
-      <GradesBar
-        columns={columns}
-        enterLabel={words.enterMarks}
-        grades={grades}
-        onAdd={mayAddFirst ? () => setSheet({ is: "add" }) : null}
-        students={students}
-        term={term}
-      />
+      {!isEmpty && <GradesBar columns={columns} grades={grades} students={students} term={term} />}
     </>
   );
 }

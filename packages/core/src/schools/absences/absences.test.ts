@@ -104,6 +104,12 @@ describe("an absence nobody explained", () => {
     return children.status === "ready" ? children.data[0]?.today.state : null;
   }
 
+  /** The first day she can still say Ava won't be there on. */
+  async function readFirstDay() {
+    const children = await world.as("mother", () => askSchool(listChildren, {}));
+    return children.status === "ready" ? children.data[0]?.classDays[0] : null;
+  }
+
   async function see(place: { day?: string; slot?: number } = {}) {
     const { classId } = world.home;
     const at = { classId, day: TODAY, ...place };
@@ -1186,6 +1192,19 @@ describe("an absence nobody explained", () => {
     await expect(readToday()).resolves.toBe("unknown");
   });
 
+  it("offers a family today to say why until their child is at school or the day is over", async () => {
+    await expect(readFirstDay()).resolves.toBe(TODAY);
+
+    await sayAway("unexcused");
+
+    await expect(readFirstDay()).resolves.toBe(TODAY);
+
+    wait(MINUTE);
+    await sayAway(null);
+
+    await expect(readFirstDay()).resolves.toBe("2026-09-09");
+  });
+
   it("says at night that the school day is over, so nobody reads that their child is still there", async () => {
     await expect(world.as("mother", () => askSchool(listChildren, {}))).resolves.toMatchObject({
       data: [{ today: { isOver: false } }],
@@ -1194,8 +1213,10 @@ describe("an absence nobody explained", () => {
     wait(12 * 60 * MINUTE);
 
     await expect(world.as("mother", () => askSchool(listChildren, {}))).resolves.toMatchObject({
-      data: [{ today: { day: TODAY, isOver: true } }],
+      data: [{ nextClassDay: TODAY, today: { day: TODAY, isOver: true } }],
     });
+
+    await expect(readFirstDay()).resolves.toBe("2026-09-09");
   });
 
   it("takes back what an answer excused when it changes, and nothing a teacher decided since", async () => {

@@ -15,6 +15,7 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { Pager } from "../look/pager";
 import { ON_COVER_CLASS } from "../look/school-cover";
+import { useTalkName } from "../messages/talk-name";
 import { AnswerButtons } from "./answer-buttons";
 import { MeetTogether, type MeetingPick } from "./meet-together";
 import { QuestionPanel, splitQuestion } from "./question-panel";
@@ -38,33 +39,17 @@ const MOST_WORDS_HERE = 240;
 
 /** "Grace Lin, Ava's teacher", from the family's side. */
 function useAsker() {
-  const t = useExtracted();
+  const nameTalk = useTalkName();
 
-  return ({ children, from, isTeacher, school }: AskedQuestion): string => {
-    const [child] = children;
-
-    if (!from) {
-      return school?.name ?? "";
-    }
-
-    if (!child || children.length > 1) {
-      return from.name;
-    }
-
-    return isTeacher
-      ? t({
-          description:
-            "Who asks a family something: {name} is the teacher and {child} what the family calls their child.",
-          message: "{name}, {child}’s teacher",
-          values: { child: child.name, name: from.name },
+  return ({ children, from, isTeacher, school }: AskedQuestion): string =>
+    from
+      ? nameTalk({
+          // Somebody who asks about several is said by their name alone.
+          aboutChildren: children.length > 1 ? [] : children.map(({ name }) => name),
+          name: from.name,
+          relation: isTeacher ? "teacher" : null,
         })
-      : t({
-          description:
-            "Who asks a family something: {name} works at the school, and it's about {child}.",
-          message: "{name}, about {child}",
-          values: { child: child.name, name: from.name },
-        });
-  };
+      : (school?.name ?? "");
 }
 
 function Question({

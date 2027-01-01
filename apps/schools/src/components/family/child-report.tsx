@@ -237,7 +237,10 @@ export function ChildReport({
   const tests = report?.tests ?? [];
 
   const sheets: Record<Sheet, { content: React.ReactNode; title: string }> = {
-    days: { content: days, title: t("Days at school") },
+    days: {
+      content: days,
+      title: t({ description: "Opens the days a student was away or late.", message: "Days away" }),
+    },
     earlier: {
       content:
         report &&

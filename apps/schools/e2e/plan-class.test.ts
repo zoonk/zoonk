@@ -101,8 +101,8 @@ test("a class goes from what's next to paper in five taps, and is there to teach
 
   await expect(page.getByText("The activity")).toBeVisible();
 
-  // Its first step is a press away, with what to say behind another.
-  await page.getByRole("link", { name: "Start class" }).click();
+  // Its first step is one page, with what to say behind a press.
+  await page.goto(`${page.url()}/teach`);
 
   await expect(page.getByRole("heading", { level: 1, name: "The start" })).toBeVisible();
 

@@ -112,7 +112,7 @@ export default async function DuolingoForSchoolsPage() {
           description:
             "Under “Bring your classes from Duolingo.” <notice> is a link to Duolingo's own page on the closing. Keep the date.",
           message:
-            "Duolingo for Schools <notice>closes on July 31, 2027</notice>. Download each class’s report there and give them to Zoonk. Your classes come back with every student’s name and the language they’re learning.",
+            "Duolingo for Schools <notice>closes on July 31, 2027</notice>. Download each class’s file there and give it to Zoonk. Your classes come back with every student’s name and the language they’re learning.",
           values: { notice },
         })}
         scene={

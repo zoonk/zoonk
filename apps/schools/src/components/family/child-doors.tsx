@@ -1,4 +1,4 @@
-import { getAwayPath, getChildPath, getReportPath } from "@/lib/family-paths";
+import { getAwayPath, getChildPath, getReportPath, getWritePath } from "@/lib/family-paths";
 import { type FamilyChild } from "@zoonk/core/schools/families/list-children";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
@@ -63,7 +63,7 @@ export async function ChildDoors({ child }: { child: FamilyChild }) {
         />
         <Door
           kind="message"
-          open={{ href: `${path}/write` }}
+          open={{ href: getWritePath(id) }}
           title={t({
             description: "[button] A parent writes to somebody at their child's school.",
             message: "Write to school",

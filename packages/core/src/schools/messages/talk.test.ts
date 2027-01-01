@@ -76,6 +76,15 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     return seen.data;
   };
 
+  /** They were in the class, and aren't anymore. */
+  const leave = (personId: string) =>
+    school.within((db) =>
+      db
+        .update(tables.enrollments)
+        .set({ endsOn: new Date("2026-08-01"), startsOn: new Date("2026-07-01") })
+        .where(eq(tables.enrollments.personId, personId)),
+    );
+
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 
@@ -230,12 +239,7 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
       await expect(open(one?.id)).resolves.toMatchObject({ data: { messages: { length: 3 } } });
     }
 
-    await school.within((db) =>
-      db
-        .update(tables.enrollments)
-        .set({ endsOn: new Date("2026-08-01"), startsOn: new Date("2026-07-01") })
-        .where(eq(tables.enrollments.personId, school.personId(EVE))),
-    );
+    await leave(school.personId(EVE));
 
     await expect(open(direct?.id)).resolves.toMatchObject({ status: "notFound" });
 
@@ -265,12 +269,7 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
       db.query.schoolMessages.findFirst({ where: { senderId: school.personId(ROSA) } }),
     );
 
-    await school.within((db) =>
-      db
-        .update(tables.enrollments)
-        .set({ endsOn: new Date("2026-08-01"), startsOn: new Date("2026-07-01") })
-        .where(eq(tables.enrollments.personId, answer?.aboutId ?? "")),
-    );
+    await leave(answer?.aboutId ?? "");
 
     await expect(words()).resolves.toStrictEqual(["Can your child come on the trip?"]);
   });
@@ -484,12 +483,7 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     const [copy] = await listCopies(OLAF);
     const deliveryId = copy?.id ?? "";
 
-    await school.within((db) =>
-      db
-        .update(tables.enrollments)
-        .set({ endsOn: new Date("2026-08-01"), startsOn: new Date("2026-07-01") })
-        .where(eq(tables.enrollments.personId, school.personId(EVE))),
-    );
+    await leave(school.personId(EVE));
 
     await expect(see("olaf", deliveryId)).resolves.toMatchObject({ canWrite: false });
 

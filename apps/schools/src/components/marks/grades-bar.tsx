@@ -4,7 +4,7 @@ import { askForMissingAction } from "@/lib/marks-actions";
 import { getReportsPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
-import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TASK_MAIN_ACTION_CLASS } from "@zoonk/learn/_components/task-layout";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -12,7 +12,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import { type GradeColumn, type GradeStudent, findToAsk } from "./sheet-view";
+import { type GradeColumn, type GradeStudent, findToAsk, hasOnlyComments } from "./sheet-view";
 
 const FEW = 2;
 
@@ -43,17 +43,12 @@ function useAskLabel() {
 
 export function GradesBar({
   columns,
-  enterLabel,
   grades,
-  onAdd,
   students,
   term,
 }: {
   columns: readonly GradeColumn[];
-  /** What the place calls it, such as "Enter marks". */
-  enterLabel: string;
   grades: SeenGrades;
-  onAdd: (() => void) | null;
   students: readonly GradeStudent[];
   term: Term;
 }) {
@@ -65,21 +60,9 @@ export function GradesBar({
   const toAsk =
     may.changeMarks && may.giveWork && !term.closedOn ? findToAsk({ columns, students }) : null;
 
-  const hasOnlyComments = Object.values(grades.scales).every(({ kind }) => kind === "comment");
-
-  if (onAdd && !hasOnlyComments) {
-    return (
-      <BottomBar>
-        <EnterButton aria-haspopup="dialog" onClick={onAdd}>
-          {enterLabel}
-        </EnterButton>
-      </BottomBar>
-    );
-  }
-
   const href = getReportsPath({ classId, subjectId: classSubjectId, termKey: term.key });
 
-  const isReportTime = term.isEnding || hasOnlyComments;
+  const isReportTime = term.isEnding || hasOnlyComments(grades);
 
   const reports =
     isReportTime && !toAsk ? (
