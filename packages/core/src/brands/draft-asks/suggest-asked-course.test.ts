@@ -175,11 +175,13 @@ describe("a course suggested from what a company has", () => {
     const { pictureIds, ...place } = await suggested();
     const [call] = vi.mocked(suggestCompanyLessons).mock.lastCall ?? [];
 
-    expect(call?.pages.match(/^\[page \d+\] .+$/gmu)).toStrictEqual([
+    expect(call?.pages.match(/^\[page .+$/gmu)).toStrictEqual([
       "[page 1] learn/invoices",
       "[page 2] learn/invoices/links",
       "[page 3] learn/invoices/send",
       "[page 4] Print",
+      "[page 5, beside] docs/api/keys",
+      "[page 6, beside] docs/api/limits",
     ]);
 
     expect(call?.index).toContain("an account");
@@ -187,13 +189,13 @@ describe("a course suggested from what a company has", () => {
 
     const course = await readCourse(place);
     const [chapter] = course.chapters;
-    const [page, another] = course.leftOut;
-
-    // The page that introduces it is the course's own page here.
-    expect(another).toBeUndefined();
+    const [page, ...docs] = course.leftOut;
 
     expect(listLessons(course).map(({ title }) => title)).toStrictEqual(["Send it", "Print it"]);
+
+    // Not the page that introduces it, which is the course's own page here.
     expect(page).toMatchObject({ title: "learn/invoices/links", why: "Only a list of links" });
+    expect(docs.map(({ title }) => title)).toStrictEqual(["docs/api/keys", "docs/api/limits"]);
 
     const added = await addCoursePart({
       input: {
@@ -207,7 +209,7 @@ describe("a course suggested from what a company has", () => {
 
     const now = await readCourse(place);
 
-    expect(now.leftOut).toStrictEqual([]);
+    expect(now.leftOut).toStrictEqual(docs);
     expect(listLessons(now).at(-1)).toMatchObject({ hasMaterial: true, title: "Read more" });
   });
 

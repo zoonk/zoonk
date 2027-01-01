@@ -83,7 +83,7 @@ describe(pageScreenProblems, () => {
     ["a place to open on the way", { content: { action, image, text } }, "middle"],
     ["a guess", { content: guess, kind: "hook" }, "middle"],
     ["two pictures to tell apart", { content: pictured, kind: "hook" }, "first"],
-    ["bold marks past the limit", { content: { image, text: `**${"a".repeat(120)}**` } }, "middle"],
+    ["bold marks past the limit", { content: { image, text: `**${"a".repeat(140)}**` } }, "middle"],
     [
       "what a terminal prints, first",
       { content: { text: `Your tests ran.\n\n${OUTPUT}` } },
@@ -126,7 +126,7 @@ describe(pageScreenProblems, () => {
     ],
     [
       "a long line",
-      { content: { image, text: "a".repeat(121) } },
+      { content: { image, text: "a".repeat(141) } },
       "middle",
       "content.text: too long",
     ],
