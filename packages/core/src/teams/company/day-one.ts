@@ -5,8 +5,8 @@ import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { findLawCourses } from "../library/find-law-courses";
+import { drawnPersonSchema, readDrawnPerson } from "../pictures/drawn-person";
 import { readPictures } from "../pictures/read-pictures";
-import { practicePersonSchema, readPracticePerson } from "../pictures/read-practice-person";
 
 const openedSchema = z.object({ need: z.string().nullish() });
 const pictured = { picture: lessonIconSchema.nullable(), title: z.string() };
@@ -17,7 +17,7 @@ const readySchema = z.discriminatedUnion("kind", [
     ...pictured,
     id: uuidSchema(),
     kind: z.literal("situation"),
-    who: practicePersonSchema.nullable(),
+    who: drawnPersonSchema.nullable(),
   }),
   /** What they typed is about a law, whose course is on the company's list already or not. */
   z.object({
@@ -52,7 +52,7 @@ async function findReady(
 
   if (situation) {
     const { id, title } = situation;
-    const who = readPracticePerson(situation);
+    const who = readDrawnPerson(situation);
     return { id, kind: "situation", picture: pictureOf(situation), title, who };
   }
 

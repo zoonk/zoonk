@@ -34,7 +34,7 @@ const givenSchema = z.object({
   language: z.string().nullable(),
   /** How many of the team have it now, and where they are in it. */
   people: z.object({ all: z.int(), done: z.int(), underWay: z.int() }),
-  person: drawnPersonSchema,
+  person: drawnPersonSchema.nullable(),
   picture: lessonIconSchema.nullable(),
   title: z.string().nullable(),
   trainingId: uuidSchema().nullable(),

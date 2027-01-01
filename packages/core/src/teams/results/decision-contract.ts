@@ -3,7 +3,7 @@ import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { wordsGapSchema } from "../languages/words-gap";
 import { shownPersonSchema } from "../people/person-look-contract";
-import { practicePersonSchema } from "../pictures/read-practice-person";
+import { drawnPersonSchema } from "../pictures/drawn-person";
 
 /** A decision about one course, which its picture says first. */
 const aboutSchema = z.object({
@@ -49,7 +49,7 @@ export const decisionSchema = z.discriminatedUnion("kind", [
     id: uuidSchema(),
     kind: z.literal("shown"),
     title: z.string().nullable(),
-    who: practicePersonSchema.nullable(),
+    who: drawnPersonSchema.nullable(),
   }),
   /** Somebody at the company has to teach it. */
   aboutSchema.extend({ dueOn: z.date(), kind: z.literal("class"), toGo: z.int() }),

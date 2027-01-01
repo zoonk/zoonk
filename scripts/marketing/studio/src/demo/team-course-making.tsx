@@ -118,7 +118,7 @@ function useDraft(): SeenTraining {
       id: toId(1),
       isRead: false,
       isTested: true,
-      person: { age: 58, gender: "woman", name: "Diane" },
+      person: { age: 58, face: "sofa-arrived-torn", gender: "woman", name: "Diane" },
       picture: null,
       title: t("{name} wants her money back", { name: "Diane" }),
     },

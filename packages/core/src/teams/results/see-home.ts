@@ -7,12 +7,13 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { hasLivePlan } from "../has-live-plan";
+import { findWaitingPeople } from "../joining/_utils/waiting-people";
 import { findWordsGaps } from "../languages/words-gap";
 import { countWaitingForPlan } from "../money/_utils/teams-bill-settings";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { readDrawnPerson } from "../pictures/drawn-person";
 import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
-import { readPracticePerson } from "../pictures/read-practice-person";
 import { readWaitingProposals } from "../proposals/see-proposals";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
@@ -24,30 +25,12 @@ import { type DecisionOf, decisionSchema } from "./decision-contract";
 
 const CLASS_WITHIN_DAYS = 21;
 const MOST_PROPOSALS = 100;
-const MOST_JOINING = 100;
 /** As many as a cover shows. */
 const FACES = 3;
 
 async function readJoining(db: PeopleDb): Promise<DecisionOf<"join">[]> {
-  const waiting = await db.query.teamsPeople.findMany({
-    limit: MOST_JOINING,
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: { approvedAt: { isNull: true }, leftOn: { isNull: true } },
-    with: {
-      groups: {
-        limit: 1,
-        orderBy: (row) => [asc(row.groupId), asc(row.personId)],
-        with: { group: { columns: { name: true } } },
-      },
-    },
-  });
-
-  const people = waiting.map(({ email, groups, id, name }) => ({
-    email,
-    group: groups[0]?.group.name ?? null,
-    id,
-    name,
-  }));
+  const waiting = await findWaitingPeople(db);
+  const people = waiting.map(({ email, group, id, name }) => ({ email, group, id, name }));
 
   return people.length > 0 ? [{ kind: "join", people }] : [];
 }
@@ -78,7 +61,7 @@ async function readShown(db: PeopleDb, now: Date): Promise<DecisionOf<"shown">[]
     id,
     kind: "shown",
     title: situation?.title ?? null,
-    who: situation && readPracticePerson(situation),
+    who: readDrawnPerson(situation),
   }));
 }
 

@@ -10,13 +10,11 @@ import { readWords } from "@/lib/read-words";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
+import { DIANE } from "./team-calls";
 import { ADDRESS, TODAY, toId } from "./team-day";
 import { TeamChildPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
 import { FINCH_HOME, INITIALS, LEO, NINA } from "./team-people";
-
-/** Who the practice they show is with. */
-const DIANE = { age: 58, gender: "woman", name: "Diane Foster" } as const;
 
 type Seen = ComponentProps<typeof TheirCovers>["person"];
 type Work = Seen["works"][number];

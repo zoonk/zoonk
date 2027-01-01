@@ -1,11 +1,11 @@
-import { type PracticePerson } from "@zoonk/core/teams/pictures/read-practice-person";
+import { type DrawnPerson } from "@zoonk/core/teams/pictures/drawn-person";
 import { CoverFaces, getCoverFaceSize } from "@zoonk/learn/_components/cover-faces";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { type Ground } from "@zoonk/learn/_components/ground";
 import { type FacePerson, FaceStack, PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { PracticeArt } from "./practice-art";
+import { PracticeFace } from "../look/practice-face";
 import { type QueueItem } from "./queue-item";
 
 /** Of a card's picture: a face, or as many as fit side by side. */
@@ -29,12 +29,12 @@ export function drawPeople(people: readonly FacePerson[], ground: Ground): Drawn
   };
 }
 
-export function drawPractice(who: PracticePerson): Drawn {
+export function drawPractice(who: DrawnPerson): Drawn {
   return {
-    art: <PracticeArt size={FACE} who={who} />,
+    art: <PracticeFace person={who} size={FACE} />,
     ground: "conversation",
     subject: {
-      drawing: <PracticeArt size={getCoverFaceSize()} who={who} />,
+      drawing: <PracticeFace person={who} size={getCoverFaceSize()} />,
       ground: "conversation",
       kind: "drawing",
     },

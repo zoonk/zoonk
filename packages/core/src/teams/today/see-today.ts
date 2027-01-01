@@ -22,13 +22,14 @@ import { readNeeds } from "../lessons/read-needs";
 import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
 import { readLastDayBefore } from "../people/_utils/read-hand-over";
 import { shownPersonSchema } from "../people/person-look-contract";
+import { drawnPersonSchema, readDrawnPerson } from "../pictures/drawn-person";
 import { readPictures } from "../pictures/read-pictures";
-import { practicePersonSchema, readPracticePerson } from "../pictures/read-practice-person";
+import { thingSchema } from "../pictures/thing-contract";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 import { answerSchema, readAnswersWaiting } from "./_utils/read-answers";
 import { readComingBack } from "./_utils/read-coming-back";
-import { findPracticePeople, finishedSchema, readFinished } from "./_utils/read-finished";
+import { findPracticePeople, readFinished } from "./_utils/read-finished";
 import { byDayThenLength, getTheirDay } from "./_utils/their-day";
 
 const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
@@ -57,7 +58,7 @@ const itemSchema = z.object({
   waitsFor: z.enum(WORK_NEEDS).nullable(),
   waitsForPerson: z.string().nullable(),
   /** Whom they practice with, for a conversation of its own. */
-  who: practicePersonSchema.nullable(),
+  who: drawnPersonSchema.nullable(),
   words: z.string().nullable(),
 });
 
@@ -186,7 +187,7 @@ async function readOpenWork(
       title: courses.get(id)?.title ?? training?.title ?? situation?.title ?? null,
       trainingId,
       waitsForPerson: nameOf(assignment?.checkerId),
-      who: situation ? readPracticePerson(situation) : null,
+      who: readDrawnPerson(situation),
       words: assignment?.words ?? null,
     };
   };
@@ -211,10 +212,10 @@ export const seeToday = defineOwnRead({
         picture: lessonIconSchema.nullable(),
         situationId: uuidSchema(),
         title: z.string(),
-        who: practicePersonSchema.nullable(),
+        who: drawnPersonSchema.nullable(),
       }),
     ),
-    finished: z.array(finishedSchema),
+    finished: z.array(thingSchema),
     leavesOn: z.date().nullable(),
     month: myMonthTodaySchema.extend({ open: z.array(itemSchema) }).nullable(),
     nowOwns: z
@@ -233,7 +234,7 @@ export const seeToday = defineOwnRead({
         situationId: uuidSchema(),
         title: z.string(),
         to: z.string(),
-        who: practicePersonSchema.nullable(),
+        who: drawnPersonSchema.nullable(),
         workId: uuidSchema(),
       }),
     ),
