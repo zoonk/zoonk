@@ -83,6 +83,8 @@ private struct StudentDoors: View {
       school?.areas["work"] == nil ? nil : store.classes[one.id]
     }
     let reads: [(any CachedResource)?] = [days, knows, seen]
+    let isHomeSilent = student.hears?.isEmpty == true
+    let changesContacts = school?.areas["contacts"] == .change
 
     ZoonkList {
       Section {
@@ -99,7 +101,7 @@ private struct StudentDoors: View {
         }
       }
 
-      if student.hears?.isEmpty == true {
+      if isHomeSilent, changesContacts {
         Section { nobodyHears(hasAdults: student.hasAdults == true).listBlock() }
       } else if let schoolClass, seen?.value?.may.giveWork == true,
         let subject = knows?.value?.subjects.first(where: { !$0.toLearn.isEmpty }),
@@ -117,7 +119,16 @@ private struct StudentDoors: View {
           if may.seeLearning { door(.work) }
           if may.seeAttendance { door(.days, line: days?.value.flatMap(daysAway)) }
           if may.seeNotes || may.writeNotes { door(.notes) }
-          if may.seeFamily { door(.family) }
+          if may.seeFamily {
+            door(
+              .family,
+              line: isHomeSilent && !changesContacts
+                ? String(
+                  localized: "Gets no messages", table: "Teacher",
+                  comment:
+                    "On a student's card “Family”: no adult of theirs gets the school's messages. The family is who doesn't get them."
+                ) : nil, warnsInLine: true)
+          }
           if school?.areas["marks"] != nil, let schoolClass {
             Door(
               String(localized: "Grades", table: "Teacher", comment: "The marks students got."),
@@ -143,8 +154,12 @@ private struct StudentDoors: View {
     .loads(reads.compactMap(\.self), refreshable: false)
   }
 
-  private func door(_ part: StudentPart, line: String? = nil) -> some View {
-    Door(String(localized: part.title), kind: part.picture, line: line) {
+  private func door(_ part: StudentPart, line: String? = nil, warnsInLine: Bool = false)
+    -> some View
+  {
+    Door(
+      String(localized: part.title), kind: part.picture, line: line, warnsInLine: warnsInLine
+    ) {
       router.open(StudentPartPage(part: part, personID: page.personID, name: page.name))
     }
   }
@@ -155,42 +170,30 @@ private struct StudentDoors: View {
     return count > 0 ? count.formatted() : nil
   }
 
-  /// The school can't reach home. With somebody on file it's for them to get messages, and nobody is
+  /// The school can't reach home, for whoever can change that. With somebody on file it's for them to get messages, and nobody is
   /// added twice.
   private func nobodyHears(hasAdults: Bool) -> some View {
-    let canAdd = school?.areas["contacts"] == .change
-
-    return SchoolShelf {
+    SchoolShelf {
       SchoolCover(
         .kind(hasAdults ? .message : .home),
         title: hasAdults
           ? String(
             localized: "Nobody at home gets messages", table: "Teacher",
             comment: "Nobody in a student's family has a phone or an email the school can use.")
-          : NoAdult.title,
-        line: canAdd
-          ? nil
-          : hasAdults
-            ? String(
-              localized: "Ask the office to choose who gets them", table: "Teacher",
-              comment:
-                "To a teacher, when a student's adults are on file and none of them gets messages.")
-            : NoAdult.line, ground: .needed
+          : NoAdult.title, ground: .needed
       ) {
-        if canAdd {
-          WebPageButton(
-            words: hasAdults
-              ? Text(
-                "Choose who gets them", tableName: "Teacher",
-                comment:
-                  "[button] Opens a student's family, where the school says which adults get its messages."
-              )
-              : Text("Add an adult", tableName: "Teacher"),
-            page: WebAddress.school(
-              "people/\(page.personID)/family", query: hasAdults ? [:] : ["ask": "add"])
-          )
-          .buttonStyle(.mainAction)
-        }
+        WebPageButton(
+          words: hasAdults
+            ? Text(
+              "Choose who gets them", tableName: "Teacher",
+              comment:
+                "[button] Opens a student's family, where the school says which adults get its messages."
+            )
+            : Text("Add an adult", tableName: "Teacher"),
+          page: WebAddress.school(
+            "people/\(page.personID)/family", query: hasAdults ? [:] : ["ask": "add"])
+        )
+        .buttonStyle(.mainAction)
       }
     }
   }
