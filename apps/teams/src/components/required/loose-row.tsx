@@ -45,10 +45,18 @@ export function LooseRow({
       },
     });
 
+  const action = t({
+    description:
+      "A button. Beside records of an old training, on the page of a course: they're of this one, so whoever has them took it.",
+    message: "Count them",
+  });
+
   return (
     <>
       <TaskRow
+        action={action}
         open={{ onClick: () => setIsOpen(true) }}
+        picture="certificate"
         title={t({
           description:
             "A row on the page of a training: records of an old one, kept by the name {title}, may be of the same.",
@@ -59,11 +67,7 @@ export function LooseRow({
       />
       {isOpen && (
         <ConfirmDialog
-          action={t({
-            description:
-              "A button. Beside records of an old training, on the page of a course: they're of this one, so whoever has them took it.",
-            message: "Count them",
-          })}
+          action={action}
           busy={pending}
           description={t({
             description: "Asks before the records of an old training count for a course.",

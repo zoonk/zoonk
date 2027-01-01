@@ -4,6 +4,7 @@ import { type GiveFrom, type NamedThing } from "@/components/give/giving";
 import { useDueValues } from "@/components/given/day";
 import { HeadCount, HeadLine, ThingHead } from "@/components/look/thing-head";
 import { SIDE_COLUMN_CLASS } from "@/components/side-column";
+import { type LawCourse } from "@/lib/law-course-contract";
 import { getRequirementPath } from "@/lib/required-paths";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -17,20 +18,21 @@ import { PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { findObstacle } from "./find-obstacle";
 import { GiveLaw } from "./give-law";
-import { hasPart, listWaiting } from "./has-part";
 import { LawFour } from "./law-four";
-import { NoCourseNote, useNoCourseLabel } from "./no-course";
+import { listWaiting } from "./list-waiting";
+import { isOurs, useNoCourseLabel } from "./no-course";
 import { ObstacleCard } from "./obstacle";
 import { type PartRow, type Requirement, toFacts, usePartRows } from "./part-words";
 import { Reminder } from "./reminder";
 import { MOST_FACES, type ShownPeople, TrainingPeople, getEverybodyPath } from "./training-people";
+import { useRecordWords } from "./use-record-words";
 import { YourPart } from "./your-part";
 
 type Shown = { company: string; required: Requirement; runs: boolean };
 
 /** A company's own copy is as long as the company makes it. */
 export function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
-  return taught === "here" || isOwnCourse;
+  return isOurs(taught) || isOwnCourse;
 }
 
 function toNamedThing({ id, lawGiving: law, title }: Requirement): NamedThing {
@@ -54,25 +56,17 @@ function HeadState({ required }: { required: Requirement }) {
   const t = useExtracted();
   const noCourse = useNoCourseLabel();
   const { isInPerson, isOwnCourse, taught } = required;
+  const taughtBy = isInPerson ? "inPerson" : taught;
 
-  if (isInPerson || (taught === "inPerson" && !isOwnCourse)) {
-    return (
-      <HeadLine>
-        <PresentationIcon aria-hidden="true" />
-        {noCourse("inPerson")}
-      </HeadLine>
-    );
-  }
-
-  return isTaughtHere(required) ? (
+  return (
     <HeadLine>
-      {t({
-        description: "Under a course the company set up and gave to nobody.",
-        message: "Not given yet",
-      })}
+      {taughtBy === "inPerson" && <PresentationIcon aria-hidden="true" />}
+      {(!isOwnCourse || isInPerson ? noCourse(taughtBy) : null) ??
+        t({
+          description: "Under a course the company set up and gave to nobody.",
+          message: "Not given yet",
+        })}
     </HeadLine>
-  ) : (
-    <NoCourseNote taught={taught} />
   );
 }
 
@@ -107,21 +101,10 @@ function RequirementHead({
 }
 
 function RecordLink({ company, isMain, required }: Shown & { isMain: boolean }) {
-  const t = useExtracted();
+  const recordWords = useRecordWords();
   const href = getRequirementPath(company, required.id, "/taught");
 
-  const words =
-    required.taught === "inPerson" || required.isInPerson
-      ? t({
-          description:
-            "Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
-          message: "Record a class",
-        })
-      : t({
-          description:
-            "Row that opens the page where somebody records who took a training outside Zoonk.",
-          message: "Record who took it",
-        });
+  const words = recordWords({ isInPerson: required.taught === "inPerson" || required.isInPerson });
 
   return isMain ? (
     <EnterLink href={href}>{words}</EnterLink>
@@ -188,14 +171,20 @@ function MainAction({
 }
 
 export function RequirementView({
+  children,
   color,
   cost,
+  course,
   shown,
   ...given
 }: Shown & {
+  /** What people learn in it. */
+  children?: React.ReactNode;
   color: string | null;
   /** What writing costs, only while something isn't in a language some of them read. */
   cost: WritingCost | null;
+  /** Ours on its law, which its law's sheet says lesson by lesson. */
+  course: LawCourse | null;
   /** Which of its people, where they're too many for one page. */
   shown: ShownPeople;
 }) {
@@ -210,18 +199,17 @@ export function RequirementView({
   const isWaiting = obstacle?.kind === "language" && obstacle.reader.state === "onItsWay";
 
   const main = (
-    <div className="flex min-w-0 flex-col gap-7">
+    <div className="flex min-w-0 flex-col gap-9">
       <RequirementHead color={color} company={company} required={required} />
-      {obstacle && (
-        <ObstacleCard
-          company={company}
-          cost={cost}
-          obstacle={obstacle}
-          required={{ id: required.id, part: required.part }}
-        />
-      )}
-      <TrainingPeople shown={shown} {...given} />
-      {hasPart(required, { recordsHere, rows, runs }) && (
+      <div className="flex flex-col gap-4 empty:hidden">
+        {obstacle && (
+          <ObstacleCard
+            company={company}
+            cost={cost}
+            obstacle={obstacle}
+            required={{ id: required.id, part: required.part }}
+          />
+        )}
         <YourPart
           card={card}
           company={company}
@@ -230,8 +218,11 @@ export function RequirementView({
           rows={rows}
           runs={runs}
           waiting={listWaiting(required)}
+          waits={obstacle !== null}
         />
-      )}
+      </div>
+      <TrainingPeople shown={shown} {...given} />
+      {children}
     </div>
   );
 
@@ -240,7 +231,7 @@ export function RequirementView({
       {card && rules ? (
         <div className={SIDE_COLUMN_CLASS}>
           {main}
-          <LawFour card={card} company={company} rules={rules} runs={runs} />
+          <LawFour askIds={required.askIds} card={card} course={course} rules={rules} />
         </div>
       ) : (
         main

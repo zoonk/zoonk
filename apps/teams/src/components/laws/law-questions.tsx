@@ -12,23 +12,20 @@ import { type LawCard, type Requirement } from "@zoonk/core/requirements/require
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { type Place, holdsFor } from "@zoonk/core/requirements/where";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { useExtracted } from "next-intl";
 import { useClaims } from "./claim-words";
 import { LawAsks } from "./law-asks";
-import { LawWhomMore } from "./law-leaves-out";
-import { LawQuotes } from "./law-quotes";
+import { LawQuotes, listQuoted } from "./law-quotes";
 import { LawRuleList } from "./law-rule-list";
-import { pickClauses } from "./law-rules";
+import { pickClauses, useLawRules } from "./law-rules";
+import { LawWhomMore } from "./law-whom-more";
 import { useConditionWords } from "./law-words";
 import { type ToldClaim } from "./use-told";
 
-export type OfLaw = {
-  card: LawCard;
-  view: LawView;
-  /** Ours, once every lesson is written in the page's language. */
-  course: Requirement | null;
-};
+export type OfLaw = { card: LawCard; view: LawView };
 
+/** Where no course of ours teaches it, what the company does instead. */
 function useWithoutCourse(card: LawCard, place: Place): string {
   const t = useExtracted();
 
@@ -41,91 +38,57 @@ function useWithoutCourse(card: LawCard, place: Place): string {
     });
   }
 
-  if (!hasLessons(card)) {
-    return t({
-      description: "Answers “What does it have to cover?”, over the list.",
-      message:
-        "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates.",
-    });
-  }
-
-  return findLawCourse(card)
+  return hasLessons(card)
     ? t({
-        description:
-          "Answers “What does it have to cover?”, over the list, for a training whose course we haven't finished writing.",
-        message:
-          "Our course on it isn’t ready yet. Give it another way for now, record who took it and when, and we keep the dates.",
-      })
-    : t({
         description:
           "Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has.",
         message:
           "We don’t have a course that long. Give it another way, record who took it and when, and we keep the dates.",
+      })
+    : t({
+        description: "Answers “What does it have to cover?”, over the list.",
+        message:
+          "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates.",
       });
 }
 
-function useCourseQuestions({ card, course, view }: OfLaw): Question[] {
+function useCoverage({ card, view }: OfLaw): Question {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const course = findLawCourse(card);
   const more = <LawAsks card={card} course={course} view={view} />;
   const withoutCourse = useWithoutCourse(card, view.rules.place);
 
   if (!course) {
-    return [
-      {
-        answer: withoutCourse,
-        more,
-        open: true,
-        question: t({
-          description: "A company asking what a training it owes has to teach.",
-          message: "What does it have to cover?",
-        }),
-      },
-    ];
+    return {
+      answer: withoutCourse,
+      more,
+      question: t({
+        description: "A company asking what a training it owes has to teach.",
+        message: "What does it have to cover?",
+      }),
+    };
   }
 
-  return [
-    {
-      answer: t({
-        description:
-          "Answers whether our course covers what a law or an official guide asks, over the list of what it asks.",
-        message:
-          "Check it yourself: each thing is beside the lesson that covers it, with the official text one tap away.",
-      }),
-      more,
-      open: true,
-      question:
-        card.basis === "law"
-          ? t({
-              description: "A company asking about our course on the law this page is about.",
-              message: "Does this course cover what the law asks?",
-            })
-          : t({
-              description:
-                "A company asking about our course on a subject that official guides speak of and no law orders.",
-              message: "Does this course cover what the guides say?",
-            }),
-    },
-    {
-      answer: t({
-        description: "Answers “What are the lessons?”, over their names. {count} is a number.",
-        message:
-          "{count, plural, one {# lesson} other {# lessons}} of a few minutes each, and questions on all of it at the end.",
-        values: { count: course.lessons.length },
-      }),
-      more: (
-        <ol className="teams-law-asks">
-          {course.lessons.map(({ title }) => (
-            <li key={title.en}>{readWords(title, locale)}</li>
-          ))}
-        </ol>
-      ),
-      question: t({
-        description: "A company asking what's in our course.",
-        message: "What are the lessons?",
-      }),
-    },
-  ];
+  return {
+    answer: t({
+      description:
+        "Answers whether our course covers what a law or an official guide asks, over the list of what it asks.",
+      message:
+        "Check it yourself: each thing is beside the lesson that covers it, with the official text one tap away.",
+    }),
+    more,
+    question:
+      card.basis === "law"
+        ? t({
+            description: "A company asking about our course on the law this page is about.",
+            message: "Does this course cover what the law asks?",
+          })
+        : t({
+            description:
+              "A company asking about our course on a subject that official guides speak of and no law orders.",
+            message: "Does this course cover what the guides say?",
+          }),
+  };
 }
 
 function CourseLength({ course, place }: { course: Requirement; place: Place }) {
@@ -156,6 +119,49 @@ function CourseLength({ course, place }: { course: Requirement; place: Place }) 
             values: { minutes },
           })}
     </p>
+  );
+}
+
+/** Everything a law says of dates and papers, with its own words for whoever checks us. */
+function LawWhen({
+  card,
+  course,
+  rules,
+}: {
+  card: LawCard;
+  course: Requirement | null;
+  rules: LawView["rules"];
+}) {
+  const t = useExtracted();
+  const { notRead } = useLawRules({ card, rules });
+  const quoted = listQuoted(card, rules.texts);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <LawRuleList card={card} rules={rules} />
+      {notRead && (
+        <p className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Under what a law asks. {list} are parts of it we haven't read, such as “how long it takes and what happens without it”.",
+            message: "We haven’t read yet: {list}.",
+            values: { list: notRead },
+          })}
+        </p>
+      )}
+      {course && <CourseLength course={course} place={rules.place} />}
+      {quoted.length > 0 && (
+        <Disclosure
+          summary={t({
+            description:
+              "Opens the exact words of a law's articles that what we say of it stands on.",
+            message: "In the law’s own words",
+          })}
+        >
+          <LawQuotes texts={quoted} />
+        </Disclosure>
+      )}
+    </div>
   );
 }
 
@@ -206,7 +212,6 @@ function useNews(card: LawCard, place: Place): Question[] {
         {
           answer: first,
           more: rest.length > 0 && rest.map((words) => <p key={words}>{words}</p>),
-          open: true,
           question: t({
             description:
               "A company asking whether a law on training was changed or will be, over what changes and when.",
@@ -217,24 +222,25 @@ function useNews(card: LawCard, place: Place): Question[] {
     : [];
 }
 
-/** In this place, since another's line would open onto nothing. */
-function hasMoreOnWhom(card: LawCard, place: Place): boolean {
-  return listLeftOut(card, place).length > 0 || listOrdered(card, place).length > 0;
-}
-
-export function useLawQuestions({ card, course, view }: OfLaw): Question[] {
+/** At most six, all closed: what a page says without a press is its poster and its lessons. */
+export function useLawQuestions({ card, view }: OfLaw): Question[] {
   const t = useExtracted();
   const locale = useAppLocale();
   const { rules } = view;
   const { place } = rules;
-  const aboutCourse = useCourseQuestions({ card, course, view });
+  const course = findLawCourse(card);
+  const coverage = useCoverage({ card, view });
   const news = useNews(card, place);
   const answers = useAnswers(card, view);
+  const leftOut = listLeftOut(card, place);
+  const ordered = listOrdered(card, place);
 
-  return [
+  const questions: Question[] = [
     {
       answer: readWords(readWhom(card, place), locale),
-      more: hasMoreOnWhom(card, place) && <LawWhomMore card={card} rules={rules} />,
+      more: leftOut.length + ordered.length > 0 && (
+        <LawWhomMore card={card} leftOut={leftOut} ordered={ordered} />
+      ),
       question: t({
         description: "Over whom a law on training is for, and whom it leaves out.",
         message: "Whom is it for?",
@@ -250,14 +256,7 @@ export function useLawQuestions({ card, course, view }: OfLaw): Question[] {
     {
       answer: answers.when,
       isInMore: true,
-      more: (
-        <div className="flex flex-col gap-6">
-          <LawRuleList card={card} rules={rules} />
-          {course && <CourseLength course={course} place={place} />}
-          <LawQuotes card={card} texts={rules.texts} />
-        </div>
-      ),
-      open: true,
+      more: <LawWhen card={card} course={course} rules={rules} />,
       question: t({
         description: "A company asking by when and how often its people take a training.",
         message: "By when, how often and what do I keep?",
@@ -271,6 +270,8 @@ export function useLawQuestions({ card, course, view }: OfLaw): Question[] {
       }),
     },
     ...news,
-    ...aboutCourse,
+    coverage,
   ];
+
+  return questions.map((question) => ({ ...question, open: false }));
 }

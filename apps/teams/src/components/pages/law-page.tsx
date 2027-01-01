@@ -1,4 +1,5 @@
 import { LawQuestions } from "@/components/laws/law-by-place";
+import { LawLessonShelf } from "@/components/laws/law-lesson-shelf";
 import { LawFourCard } from "@/components/scene/law-four-card";
 import { SitePage } from "@/components/site-page";
 import {
@@ -9,12 +10,15 @@ import {
   readLawTitle,
 } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
+import { type PublicLesson } from "@/lib/public-lessons";
 import { readWords } from "@/lib/read-words";
 import { getStartHref } from "@/lib/start-path";
 import { findLawCourse, getWayTaught } from "@zoonk/core/requirements/course-hours";
+import { getLawPicture } from "@zoonk/core/requirements/law-pictures";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
@@ -65,7 +69,7 @@ export async function getLawMetadata(card: LawCard): Promise<Metadata> {
   });
 }
 
-function useLead(card: LawCard, isReady: boolean): string {
+function useLead(card: LawCard): string {
   const t = useExtracted();
   const [place = { country: "" }] = card.places;
 
@@ -105,31 +109,16 @@ function useLead(card: LawCard, isReady: boolean): string {
     });
   }
 
-  if (!isReady) {
-    return card.basis === "law"
-      ? t({
-          description: "Under the name of a law on training, while our course on it isn't written.",
-          message: "What the law asks, in plain words, with a link to the official text.",
-        })
-      : t({
-          description:
-            "Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.",
-          message:
-            "No law orders it for every company. Zoonk says what the official texts do, in plain words.",
-        });
-  }
-
   return card.basis === "law"
     ? t({
         description: "Under the name of a law on training.",
-        message:
-          "What the law asks, in plain words, and a Zoonk course ready to give to your team.",
+        message: "What the law asks, in plain words, and a Zoonk course for your team.",
       })
     : t({
         description:
           "Under the name of a training that official guides speak of and no law orders for every company.",
         message:
-          "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course ready to give to your team.",
+          "No law orders it for every company. What the official texts say, and a Zoonk course for your team.",
       });
 }
 
@@ -188,10 +177,18 @@ function LawTitle({ card }: { card: LawCard }) {
       });
 }
 
-export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) {
+export function LawPage({
+  card,
+  lessons,
+}: {
+  card: LawCard;
+  /** Of our course on it. Null where a person or somebody else teaches it. */
+  lessons: readonly PublicLesson[] | null;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const text = findCommonText(card);
+  const need = readWords(card.name, locale);
 
   return (
     <SitePage
@@ -201,7 +198,7 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
       tone="mint"
     >
       <SplitHero
-        lead={useLead(card, isReady)}
+        lead={useLead(card)}
         scene={
           <div className="teams-law-hero">
             <LawFourCard card={card} />
@@ -211,11 +208,8 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
         tone="mint"
       >
         <div className="teams-law-actions">
-          {isReady && (
-            <a
-              className="st-button"
-              href={getStartHref({ locale, need: readWords(card.name, locale) })}
-            >
+          {lessons && (
+            <a className="st-button" href={getStartHref({ locale, need })}>
               {t({
                 description: "Opens the course on this law, before any account.",
                 message: "See the course",
@@ -223,7 +217,7 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
             </a>
           )}
           {text && (
-            <a className={cn("st-button", isReady && "teams-outline")} href={text.url}>
+            <a className={cn("st-button", lessons && "teams-outline")} href={text.url}>
               {card.basis === "law"
                 ? t({
                     description: "Opens a law's official text, on the government's site.",
@@ -237,7 +231,10 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
           )}
         </div>
       </SplitHero>
-      <LawQuestions card={card} course={isReady ? findLawCourse(card) : null} />
+      {lessons && (
+        <LawLessonShelf lessons={lessons} need={need} picture={getSticker(getLawPicture(card))} />
+      )}
+      <LawQuestions card={card} />
     </SitePage>
   );
 }

@@ -115,7 +115,7 @@ export function useFirstView(card: LawCard) {
 
 const TITLE_ID = "questions-title";
 
-export function LawQuestions({ card, course }: Omit<OfLaw, "view">) {
+export function LawQuestions({ card }: Pick<OfLaw, "card">) {
   const t = useExtracted();
   const locale = useAppLocale();
   const views = useViews(card);
@@ -158,7 +158,6 @@ export function LawQuestions({ card, course }: Omit<OfLaw, "view">) {
               <LawPlace id={view.id} key={view.id}>
                 <PlaceQuestions
                   card={readCardIn(card, view.rules.place)}
-                  course={course}
                   isFirst={view.id === first}
                   view={view}
                 />

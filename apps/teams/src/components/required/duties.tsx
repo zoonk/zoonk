@@ -185,6 +185,31 @@ function useChip(ask: Ask): string | undefined {
     : undefined;
 }
 
+function useSeeHow(): string {
+  const t = useExtracted();
+
+  return t({
+    description:
+      "A button beside something a law asks of the company itself, such as a poster to hang. Opens what it has to do, where it's ticked.",
+    message: "See how",
+  });
+}
+
+/** The same, where it's a page's one button. */
+export function DutyButton(duty: Omit<React.ComponentProps<typeof DutySheet>, "onClose">) {
+  const seeHow = useSeeHow();
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <EnterButton onClick={() => setIsOpen(true)} size="lg">
+        {seeHow}
+      </EnterButton>
+      {isOpen && <DutySheet {...duty} onClose={() => setIsOpen(false)} />}
+    </>
+  );
+}
+
 /** One thing a law asks that the company itself has to do, and no course can. */
 function DutyRow({
   changeHref,
@@ -198,7 +223,13 @@ function DutyRow({
   const { ask, company, done, trainingId } = duty;
   const { pending, press } = useTick({ ask, company, done, trainingId });
 
-  const task = { chip: useChip(ask), isDone: done !== null, title: readWords(ask.todo, locale) };
+  const task = {
+    action: useSeeHow(),
+    chip: useChip(ask),
+    isDone: done !== null,
+    picture: "sticky note",
+    title: readWords(ask.todo, locale),
+  } as const;
 
   const open = () => setIsOpen(true);
 

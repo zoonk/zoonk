@@ -17,6 +17,7 @@ import { AskState } from "./law-picks";
 import { ScheduleCard } from "./law-schedule";
 import { OtherPlace } from "./other-place";
 import { type PartRow, type Requirement } from "./part-words";
+import { isPerson, useAddWords } from "./use-add-words";
 import { useAskParts } from "./use-ask-parts";
 import { useOtherLanguageWords } from "./use-other-language-words";
 import { useWhyAsked } from "./use-why-asked";
@@ -36,14 +37,14 @@ function MissingPart({
   const t = useExtracted();
   const whyAsked = useWhyAsked();
   const { ask, sheet } = useAskParts({ company, part, rows, trainingId });
+  const addWords = useAddWords();
   const [first] = rows;
-  const isPerson = first.id === "answerer" || first.id === "otherAnswerer";
 
   return (
     <>
       <SettleCard
         line={
-          isPerson
+          isPerson(first)
             ? t({
                 description:
                   "Under “Who answers questions”, on the page of a course that can't be given before the company says who.",
@@ -61,16 +62,7 @@ function MissingPart({
           }
           size="lg"
         >
-          {isPerson
-            ? t({
-                description: "A button. Picks the person who answers questions about a course.",
-                message: "Pick somebody",
-              })
-            : t({
-                description:
-                  "A button. Opens the field for what a company has to say of its own, such as its policy.",
-                message: "Add it",
-              })}
+          {addWords(first)}
         </EnterButton>
       </SettleCard>
       {sheet}

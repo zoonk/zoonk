@@ -5,38 +5,47 @@ import { getRequirementPath } from "@/lib/required-paths";
 import { getCoursePath } from "@/lib/training-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Disclosure } from "@zoonk/ui/components/disclosure";
+import { Button } from "@zoonk/ui/components/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerPopup,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { DutyRows } from "./duties";
 import { isInTheWay } from "./find-obstacle";
-import { type listWaiting } from "./has-part";
-import { listOwn } from "./list-own";
+import { type Duty, listOwn } from "./list-own";
+import { type listWaiting } from "./list-waiting";
 import { LooseRow } from "./loose-row";
-import { PaperRows } from "./paper-rows";
+import { PhotosRow, PrintRow } from "./paper-rows";
 import { PartSaid, PartToWrite } from "./part-rows";
 import { type PartRow, type RequirementFacts } from "./part-words";
-import { TaskRow } from "./task-row";
-
-/** So many things done fold behind one line, and what's left is all in sight. */
-const FOLDED_FROM = 2;
+import { NextTask, TaskRow } from "./task-row";
 
 type OfTraining = { company: string; required: RequirementFacts };
 
+type Change = NonNullable<LawCard["changes"]>[number];
+
 /** A change of its law that isn't about one of the company's own lines. */
-function ChangeRow({ card, company, required }: OfTraining & { card: LawCard }) {
+function findChange(card: LawCard, changesOn: string | null): Change | undefined {
+  const isOfDuty = card.asks.some((ask) => ask.by === "company" && ask.since === changesOn);
+  return isOfDuty ? undefined : card.changes?.find(({ since }) => since === changesOn);
+}
+
+function ChangeRow({ change, company, required: { id } }: OfTraining & { change: Change }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { changesOn, id } = required;
-  const change = changesOn && card.changes?.find(({ since }) => since === changesOn);
-
-  if (!change || card.asks.some((ask) => ask.by === "company" && ask.since === changesOn)) {
-    return null;
-  }
 
   return (
     <TaskRow
+      action={t({
+        description: "A button beside a law that changes. Opens what's new in it.",
+        message: "See what’s new",
+      })}
       // Its words say from which day.
       chip={t({
         description:
@@ -44,33 +53,37 @@ function ChangeRow({ card, company, required }: OfTraining & { card: LawCard }) 
         message: "Changes",
       })}
       open={{ href: getRequirementPath(company, id, "/change") }}
+      picture="calendar"
       title={readWords(change.words, locale)}
     />
   );
 }
 
 /** The company changed the lesson that taught what the law asks. */
-function UntaughtRows({ card, company, required }: OfTraining & { card: LawCard }) {
+function UntaughtRow({
+  ask: { words },
+  company,
+  required: { id: trainingId },
+}: OfTraining & { ask: LawCard["asks"][number] }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { id: trainingId, isOwnCourse, untaughtIds } = required;
 
   return (
-    isOwnCourse &&
-    card.asks
-      .filter(({ id }) => untaughtIds.includes(id))
-      .map(({ id, words }) => (
-        <TaskRow
-          chip={t({
-            description:
-              "Beside something a law asks, once the company changed the lesson that taught it.",
-            message: "Check it’s still there",
-          })}
-          key={id}
-          open={{ href: getCoursePath({ company, trainingId }) }}
-          title={readWords(words, locale)}
-        />
-      ))
+    <TaskRow
+      action={t({
+        description:
+          "A button. Opens a course's lessons, to see whether one still teaches what a law asks.",
+        message: "See the lessons",
+      })}
+      chip={t({
+        description:
+          "Beside something a law asks, once the company changed the lesson that taught it.",
+        message: "Check it’s still there",
+      })}
+      open={{ href: getCoursePath({ company, trainingId }) }}
+      picture="magnifying glass"
+      title={readWords(words, locale)}
+    />
   );
 }
 
@@ -79,7 +92,13 @@ function ClassRow({ company, required }: OfTraining) {
 
   return (
     <TaskRow
+      action={t({
+        description:
+          "Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
+        message: "Record a class",
+      })}
       open={{ href: getRequirementPath(company, required.id, "/taught") }}
+      picture="blackboard"
       title={t({
         description:
           "Row that opens the page where somebody records a training a person taught in a room.",
@@ -89,44 +108,7 @@ function ClassRow({ company, required }: OfTraining) {
   );
 }
 
-/** What whoever runs the training still writes, checks or files for it. */
-function OpenRows({
-  card,
-  company,
-  ofPart,
-  required,
-  rows,
-}: OfTraining & {
-  card: LawCard | null;
-  ofPart: Pick<React.ComponentProps<typeof PartToWrite>, "company" | "part" | "trainingId">;
-  rows: readonly PartRow[];
-}) {
-  return (
-    <>
-      {rows
-        .filter((row) => row.isMissing && !isInTheWay(row))
-        .map((row) => (
-          <PartToWrite key={row.id} row={row} {...ofPart} />
-        ))}
-      {card && <UntaughtRows card={card} company={company} required={required} />}
-      {card && <ChangeRow card={card} company={company} required={required} />}
-      {required.loose.map((one) => (
-        <LooseRow company={company} key={one.title} loose={one} required={required} />
-      ))}
-    </>
-  );
-}
-
-/** Only what the company itself has to do, each with where it stands. */
-export function YourPart({
-  card,
-  company,
-  recordsHere,
-  required,
-  rows,
-  runs,
-  waiting,
-}: OfTraining & {
+type Part = OfTraining & {
   card: LawCard | null;
   /** Recording a class is a row here, and not the page's button. */
   recordsHere: boolean;
@@ -134,66 +116,118 @@ export function YourPart({
   runs: boolean;
   /** Whose certificate waits to be signed on paper. */
   waiting: ReturnType<typeof listWaiting>;
-}) {
-  const t = useExtracted();
-  const { changesOn, duties, id: trainingId, part, rules, takesClass } = required;
-  const said = rows.filter(({ isMissing }) => !isMissing);
-  const own = card ? listOwn(card, duties) : [];
+};
+
+/** What's left, in the order to do it, and what's done. Only whoever runs training has more than the papers. */
+function listTasks({ card, company, recordsHere, required, rows, runs, waiting }: Part) {
+  const { changesOn, duties, id: trainingId, isOwnCourse, loose, part, rules } = required;
   const ofPart = { company, part, trainingId };
+  const own = runs && card ? listOwn(card, duties) : [];
+  const said = runs ? rows.filter(({ isMissing }) => !isMissing) : [];
+  const change = runs && card ? findChange(card, changesOn) : undefined;
+  const untaught = new Set(runs && isOwnCourse ? required.untaughtIds : []);
 
-  const ofLaw = card && {
-    card,
-    change: changesOn
-      ? { href: getRequirementPath(company, trainingId, "/change"), since: changesOn }
-      : undefined,
-    company,
-    place: rules?.place,
-    textIds: rules?.texts ?? [],
-    trainingId,
+  const toRow = (duty: Duty) =>
+    card && (
+      <DutyRows
+        card={card}
+        change={
+          changesOn
+            ? { href: getRequirementPath(company, trainingId, "/change"), since: changesOn }
+            : undefined
+        }
+        company={company}
+        duties={[duty]}
+        key={duty.ask.id}
+        place={rules?.place}
+        textIds={rules?.texts ?? []}
+        trainingId={trainingId}
+      />
+    );
+
+  return {
+    done: [
+      ...own.filter(({ done }) => done !== null).map((duty) => toRow(duty)),
+      said.length > 0 && <PartSaid key="said" rows={said} {...ofPart} />,
+    ].filter(Boolean),
+    open: [
+      ...(waiting.length > 0
+        ? [
+            <PrintRow company={company} key="print" people={waiting} trainingId={trainingId} />,
+            <PhotosRow company={company} key="photos" people={waiting} />,
+          ]
+        : []),
+      required.takesClass && recordsHere && (
+        <ClassRow company={company} key="class" required={required} />
+      ),
+      ...(runs ? rows.filter((row) => row.isMissing && !isInTheWay(row)) : []).map((row) => (
+        <PartToWrite key={row.id} row={row} {...ofPart} />
+      )),
+      ...(card?.asks ?? [])
+        .filter(({ id }) => untaught.has(id))
+        .map((ask) => <UntaughtRow ask={ask} company={company} key={ask.id} required={required} />),
+      change && <ChangeRow change={change} company={company} key="change" required={required} />,
+      ...(runs ? loose : []).map((one) => (
+        <LooseRow company={company} key={one.title} loose={one} required={required} />
+      )),
+      ...own.filter(({ done }) => done === null).map((duty) => toRow(duty)),
+    ].filter(Boolean),
   };
+}
 
-  const done = own.filter((duty) => duty.done !== null);
-  const doneCount = done.length + Number(said.length > 0);
+/**
+ * What only the company itself can do: the next thing as one card, and the rest behind how many they are. While
+ * something else stands first (`waits`), all of it is behind that count.
+ */
+export function YourPart({ waits, ...part }: Part & { waits: boolean }) {
+  const t = useExtracted();
+  const { done, open } = listTasks(part);
+  const next = waits ? null : open[0];
+  const rest = next ? open.slice(1) : open;
 
-  const doneRows = runs && (
-    <>
-      {ofLaw && <DutyRows {...ofLaw} duties={done} />}
-      {said.length > 0 && <PartSaid rows={said} {...ofPart} />}
-    </>
-  );
+  if (open.length + done.length === 0) {
+    return null;
+  }
 
   return (
-    <PageSection>
-      <PageSectionTitle>
-        {t({
-          description:
-            "On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.",
-          message: "Your part",
-        })}
-      </PageSectionTitle>
-      <ListGroup>
-        {waiting.length > 0 && (
-          <PaperRows company={company} people={waiting} trainingId={trainingId} />
-        )}
-        {takesClass && recordsHere && <ClassRow company={company} required={required} />}
-        {runs && (
-          <OpenRows card={card} company={company} ofPart={ofPart} required={required} rows={rows} />
-        )}
-        {runs && ofLaw && <DutyRows {...ofLaw} duties={own.filter((duty) => duty.done === null)} />}
-        {doneCount < FOLDED_FROM && doneRows}
-      </ListGroup>
-      {doneCount >= FOLDED_FROM && doneRows && (
-        <Disclosure
-          summary={t({
-            description:
-              "Under what a company still has to do for a training: opens the things that are done.",
-            message: "{count, number} done",
-            values: { count: doneCount },
-          })}
-        >
-          <ListGroup>{doneRows}</ListGroup>
-        </Disclosure>
+    <div className="flex flex-col gap-4">
+      {next && <NextTask>{next}</NextTask>}
+      {rest.length + done.length > 0 && (
+        <Drawer>
+          <DrawerTrigger render={<Button className="self-start" variant="outline" />}>
+            {rest.length > 0
+              ? t({
+                  description:
+                    "A button under what a company does next for a training. Opens the other things it still has to do.",
+                  message: "{count, plural, one {# more to do} other {# more to do}}",
+                  values: { count: rest.length },
+                })
+              : t({
+                  description:
+                    "Under what a company still has to do for a training: opens the things that are done.",
+                  message: "{count, number} done",
+                  values: { count: done.length },
+                })}
+          </DrawerTrigger>
+          <DrawerPopup>
+            <SheetHeader>
+              <DrawerTitle>
+                {t({
+                  description:
+                    "On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.",
+                  message: "Your part",
+                })}
+              </DrawerTitle>
+            </SheetHeader>
+            <DrawerContent className="pt-2 pb-6">
+              <ListGroup>
+                {rest}
+                {done}
+              </ListGroup>
+            </DrawerContent>
+          </DrawerPopup>
+        </Drawer>
       )}
-    </PageSection>
+    </div>
   );
 }

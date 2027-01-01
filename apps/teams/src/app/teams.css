@@ -692,6 +692,12 @@
   }
 }
 
+/* A law's lessons, large enough to be what the page is about. */
+.teams-law-lessons ul {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 32px;
+}
+
 .teams-outline {
   background: transparent;
   color: var(--st-ink);
@@ -712,7 +718,6 @@
 .teams-law-asks {
   max-width: 38rem;
   margin-top: 20px;
-  counter-reset: lesson;
   color: var(--st-ink);
   font-size: 17px;
   line-height: 26px;
@@ -725,19 +730,6 @@
     padding-block: 12px;
     border-top: 1px solid var(--st-line);
     text-wrap: pretty;
-  }
-
-  &:is(ol) > li {
-    justify-content: flex-start;
-    gap: 16px;
-
-    &::before {
-      counter-increment: lesson;
-      content: counter(lesson);
-      min-width: 1ch;
-      color: var(--st-muted);
-      font-variant-numeric: tabular-nums;
-    }
   }
 
   & small {
@@ -764,10 +756,6 @@
   margin-top: 28px;
   color: var(--st-ink);
   font-weight: 640;
-}
-
-.teams-law-out {
-  margin-top: 20px;
 }
 
 .teams-law-texts {

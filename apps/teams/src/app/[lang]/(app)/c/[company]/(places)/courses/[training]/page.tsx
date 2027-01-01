@@ -73,9 +73,9 @@ async function Course({ params, searchParams }: Props) {
     return (
       <PlaceChildPage
         back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-        title={making.title}
+        header={false}
       >
-        <OurCourse company={company} law={making.law} />
+        <OurCourse company={company} law={making.law} training={making} />
       </PlaceChildPage>
     );
   }

@@ -15,16 +15,23 @@ import { useState } from "react";
 import { PartSheet } from "./part-sheet";
 import { type Part, type PartRow } from "./part-words";
 import { TaskRow } from "./task-row";
+import { isPerson, useAddWords } from "./use-add-words";
 
 type OfPart = { company: string; part: Part; trainingId: string };
 
 /** What the company didn't say yet, and can say while people take the course. */
 export function PartToWrite({ row, ...ofPart }: OfPart & { row: PartRow }) {
+  const addWords = useAddWords();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
-      <TaskRow open={{ onClick: () => setIsOpen(true) }} title={row.label} />
+      <TaskRow
+        action={addWords(row)}
+        open={{ onClick: () => setIsOpen(true) }}
+        picture={isPerson(row) ? "speech bubble" : "scroll"}
+        title={row.label}
+      />
       {isOpen && <PartSheet onClose={() => setIsOpen(false)} row={row} {...ofPart} />}
     </>
   );
@@ -67,7 +74,13 @@ export function PartSaid({ rows, ...ofPart }: OfPart & { rows: readonly PartRow[
 
   return (
     <>
-      <TaskRow isDone open={{ onClick: () => setIsOpen(true) }} title={title} />
+      <TaskRow
+        action={title}
+        isDone
+        open={{ onClick: () => setIsOpen(true) }}
+        picture="open book"
+        title={title}
+      />
       <Drawer onOpenChange={setIsOpen} open={isOpen && !editing}>
         <DrawerPopup>
           <SheetHeader>
