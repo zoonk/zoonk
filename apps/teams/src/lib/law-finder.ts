@@ -104,8 +104,10 @@ function rankLaw({ card, codes }: FoundLaw): number {
   return codes.some((code) => isWhole(code)) ? 1 : 2;
 }
 
+type FoundWork = { activity: Activity; codes: readonly string[] };
+
 /** A kind of work, and where some law is about it. */
-function toFoundWork(activity: Activity, laws: readonly FoundLaw[]) {
+function toFoundWork(activity: Activity, laws: readonly FoundLaw[]): FoundWork {
   const codes = [
     ...new Set(
       laws.filter(({ card }) => card.work?.includes(activity)).flatMap((law) => law.codes),
@@ -117,6 +119,20 @@ function toFoundWork(activity: Activity, laws: readonly FoundLaw[]) {
   return { activity, codes: codes.filter((code) => !isIn(code)) };
 }
 
+/** With the one that shows the rest, a row on a laptop and three on a phone. */
+const FIRST_KINDS = 8;
+
+/** The kinds of work a place opens on: what its whole country asks of first, which no state picked later takes away. */
+function listFirstKinds(place: FinderPlace, work: readonly FoundWork[]): readonly Activity[] {
+  return work
+    .filter(({ codes }) => codes.some((code) => code.startsWith(place)))
+    .toSorted(
+      (one, other) => Number(other.codes.includes(place)) - Number(one.codes.includes(place)),
+    )
+    .slice(0, FIRST_KINDS)
+    .map(({ activity }) => activity);
+}
+
 /** Every law we read, for a page that hides what isn't where somebody is or what their people do. */
 export function findAllLaws() {
   const laws = lawCards
@@ -125,10 +141,20 @@ export function findAllLaws() {
       (one, other) => rankLaw(one) - rankLaw(other) || rankCard(one.card) - rankCard(other.card),
     );
 
+  const work = ACTIVITIES.map((activity) => toFoundWork(activity, laws));
+
+  const firstIn = FINDER_PLACES.map((place) => ({ kinds: listFirstKinds(place, work), place }));
+
   return {
     advised: laws.filter((law) => isAdvised(law)),
     asked: laws.filter((law) => !isAdvised(law)),
-    work: ACTIVITIES.map((activity) => toFoundWork(activity, laws)),
+    work: work.map((one) => ({
+      ...one,
+      /** Where it shows before anybody asks for more kinds. */
+      firstIn: firstIn
+        .filter(({ kinds }) => kinds.includes(one.activity))
+        .map(({ place }) => place),
+    })),
   };
 }
 

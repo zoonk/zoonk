@@ -2,6 +2,8 @@ import { type AllLaws, FINDER_PLACES, FINDER_REGIONS, type FinderPlace } from "@
 
 export const FINDER_SLOT = "law-finder";
 export const PLACE_NAME = "law-place";
+/** Pressed, every kind of work shows. */
+export const MORE_KINDS = "more-kinds";
 
 const FINDER = `[data-slot="${FINDER_SLOT}"]`;
 const HIDDEN = "{display:none}";
@@ -16,6 +18,8 @@ function toPlaceRules(place: FinderPlace): string[] {
       ({ code }) =>
         `${here}:has([value="${code}"]:checked) [data-in]:not([data-in~="${place}"],[data-in~="${code}"])${HIDDEN}`,
     ),
+    // One that's picked stays in sight.
+    `${here}:not(:has([value="${MORE_KINDS}"]:checked)) [data-first]:not([data-first~="${place}"],:has(:checked))${HIDDEN}`,
     // Its states are on a law only until somebody says which one is theirs.
     `${here}:has([data-place="${place}"] option:not([value=""]):checked) [data-slot="law-states"]${HIDDEN}`,
   ];

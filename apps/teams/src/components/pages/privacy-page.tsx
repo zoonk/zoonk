@@ -1,17 +1,12 @@
 import { Questions } from "@/components/questions";
 import { SeenScene } from "@/components/scene/home-scenes";
+import { SeesCards } from "@/components/settings/sees-cards";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
-import {
-  COMPANY_SEES,
-  type CompanySees,
-  ONLY_PERSON_SEES,
-  type OnlyPersonSees,
-} from "@zoonk/core/teams/what-company-sees";
-import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
+import { type CompanySees, type OnlyPersonSees } from "@zoonk/core/teams/what-company-sees";
+import { Field, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
-import { EyeIcon, EyeOffIcon, type LucideIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
@@ -32,30 +27,6 @@ export async function getPrivacyMetadata(): Promise<Metadata> {
       message: "Who sees what",
     }),
   });
-}
-
-function Side({
-  icon: Icon,
-  lines,
-  title,
-}: {
-  icon: LucideIcon;
-  lines: readonly string[];
-  title: string;
-}) {
-  return (
-    <section>
-      <Headline size="goal">
-        <Icon aria-hidden="true" />
-        {title}
-      </Headline>
-      <ul>
-        {lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-    </section>
-  );
 }
 
 function WhoSeesWhat() {
@@ -131,16 +102,14 @@ function WhoSeesWhat() {
 
   return (
     <Field tone="paper">
-      <div className="st-wrap st-room teams-sees">
-        <Side
-          icon={EyeIcon}
-          lines={COMPANY_SEES.map((id) => company[id])}
-          title={t("The company sees")}
-        />
-        <Side
-          icon={EyeOffIcon}
-          lines={ONLY_PERSON_SEES.map((id) => person[id])}
-          title={t("Only the person sees")}
+      <div className="st-wrap st-room">
+        <SeesCards
+          words={{
+            onlyYou: person,
+            onlyYouTitle: t("Only the person sees"),
+            they: company,
+            theyTitle: t("The company sees"),
+          }}
         />
       </div>
     </Field>

@@ -4,10 +4,10 @@ import { type AllLaws, FINDER_PLACES, FINDER_REGIONS, type FinderPlace } from "@
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { Flag } from "@zoonk/ui/components/language-flag";
-import { ChevronDownIcon, MapPinIcon } from "lucide-react";
+import { ChevronDownIcon, MapPinIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLawPlaceName, usePlaceNames } from "../law-words";
-import { PLACE_NAME } from "./finder-css";
+import { MORE_KINDS, PLACE_NAME } from "./finder-css";
 
 const FLAGS = { BR: "br", EU: "eu", GB: "gb", US: "us" } as const;
 
@@ -71,11 +71,15 @@ function RegionSelect({
   );
 }
 
-function WorkTile({ work: { activity, codes } }: { work: AllLaws["work"][number] }) {
+function WorkTile({ work: { activity, codes, firstIn } }: { work: AllLaws["work"][number] }) {
   const words = useWorkWords();
 
   return (
-    <label className="st-card teams-finder-tile" data-in={codes.join(" ")}>
+    <label
+      className="st-card teams-finder-tile"
+      data-first={firstIn.join(" ")}
+      data-in={codes.join(" ")}
+    >
       <input className="sr-only" type="checkbox" value={activity} />
       <LessonPicture
         loading="lazy"
@@ -84,6 +88,24 @@ function WorkTile({ work: { activity, codes } }: { work: AllLaws["work"][number]
         sizes={WORK_PICTURE_FILE}
       />
       <span>{words[activity]}</span>
+    </label>
+  );
+}
+
+/** A control of the page's own, so it works before any script. */
+function MoreKinds() {
+  const t = useExtracted();
+
+  return (
+    <label className="st-card teams-finder-tile teams-finder-more">
+      <input className="sr-only" type="checkbox" value={MORE_KINDS} />
+      <PlusIcon aria-hidden="true" />
+      <span>
+        {t({
+          description: "A button after a few kinds of work, such as shops: shows the others.",
+          message: "More kinds",
+        })}
+      </span>
     </label>
   );
 }
@@ -138,6 +160,7 @@ export function FinderPicks({
           {work.map((one) => (
             <WorkTile key={one.activity} work={one} />
           ))}
+          <MoreKinds />
         </div>
       </div>
     </>

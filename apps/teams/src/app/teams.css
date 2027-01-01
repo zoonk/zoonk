@@ -649,49 +649,6 @@
   }
 }
 
-.teams-sees {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 80px;
-
-  & h2 {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  & h2 svg {
-    width: 0.95em;
-    height: 0.95em;
-    flex-shrink: 0;
-    color: var(--st-accent);
-  }
-
-  & ul {
-    margin-top: 28px;
-    color: var(--st-ink);
-    font-size: 20px;
-    line-height: 28px;
-    letter-spacing: -0.015em;
-  }
-
-  & li {
-    padding-block: 16px;
-    border-top: 1px solid var(--st-line);
-    text-wrap: pretty;
-  }
-
-  @media (width < 64rem) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 56px;
-
-    & ul {
-      font-size: 18px;
-      line-height: 26px;
-    }
-  }
-}
-
 /* A law's lessons, large enough to be what the page is about. */
 .teams-law-lessons ul {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -944,8 +901,8 @@
 
   & > div {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-    gap: 9px;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 12px;
     margin-top: 12px;
   }
 
@@ -953,17 +910,9 @@
     margin-top: 22px;
     padding-bottom: 0;
 
-    /* Two rows that scroll sideways, past the column's margins. */
     & > div {
-      grid-template-columns: none;
-      grid-template-rows: repeat(2, auto);
-      grid-auto-flow: column;
-      grid-auto-columns: 106px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin-inline: calc(50% - 50vw);
-      padding: 4px calc(50vw - 50%);
-      overflow-x: auto;
-      scrollbar-width: none;
     }
   }
 }
@@ -985,6 +934,17 @@
     text-wrap: balance;
     overflow-wrap: anywhere;
     hyphens: auto;
+  }
+}
+
+.teams-finder-more {
+  background: transparent;
+  color: var(--st-muted);
+
+  & svg {
+    width: 24px;
+    height: 24px;
+    margin-top: 16px;
   }
 }
 

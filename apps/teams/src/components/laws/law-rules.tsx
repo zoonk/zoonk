@@ -15,7 +15,7 @@ export type LawRule = Pick<Named, "id" | "name" | "told">;
 /** What an owner always hears of, also when the law says nothing. The rest is there once the law says it. */
 type Named = Row & { id: RuleId; isAlways: boolean; isDate: boolean };
 
-export type RuleId =
+type RuleId =
   | "again"
   | "before"
   | "cost"
