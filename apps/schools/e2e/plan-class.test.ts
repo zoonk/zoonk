@@ -1,7 +1,8 @@
 import { type Page } from "@playwright/test";
-import { db, jsonAt } from "@zoonk/db";
+import { db, jsonAt, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { openSearchBox } from "./search-box";
 import { signInMathTeacher } from "./teacher";
 
@@ -19,6 +20,35 @@ async function openPlan(
   await page.waitForURL("**/plans/**");
   return { itemId };
 }
+
+test("a topic stays with the chosen grade through its activity and onto the calendar", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classSubjectId, itemId, schoolId } = await signInMathTeacher({ baseURL, context });
+  await asSchool(schoolId, async (client) => {
+    await client.update(tables.schoolClasses).set({ gradeKeys: ["5", "6"] });
+  });
+  const day = new Date(Date.now() + DAYS_AHEAD * MS_PER_DAY)
+    .toISOString()
+    .slice(0, "YYYY-MM-DD".length);
+  const query = new URLSearchParams({ class: classSubjectId, day, grade: "6", slot: "1" });
+  await page.goto(`/library/${itemId}?${query}`);
+  await page.getByRole("link", { name: /^Activity/u }).click();
+  await page.getByRole("link", { name: "Item 1" }).click();
+  await expect(page).toHaveURL((url) =>
+    [...query].every(([key, value]) => url.searchParams.get(key) === value),
+  );
+  await page.getByRole("button", { name: /^Use it with/u }).click();
+  await page.waitForURL("**/plans/**");
+  const planned = await asSchool(schoolId, (client) =>
+    client.query.classSessions.findMany({
+      columns: { classSubjectId: true, day: true, gradeKey: true, slot: true },
+    }),
+  );
+  expect(planned).toStrictEqual([{ classSubjectId, day: new Date(day), gradeKey: "6", slot: 1 }]);
+});
 
 test("a class goes from what's next to paper in five taps, and is there to teach", async ({
   baseURL,

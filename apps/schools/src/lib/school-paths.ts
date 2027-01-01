@@ -103,16 +103,23 @@ export function getShowLessonPath({
   classId: string;
   /** Where it was picked, which its end goes back to: asking the class, giving it, what it was given, or its topic. Planning otherwise. */
   to?: GiveTo;
-  from?: "asking" | "giving" | { givenId: string } | { itemId: string };
+  from?: "asking" | "giving" | { givenId: string } | ForClass;
   lessonId: string;
   subjectId: string;
 }) {
+  const topic = typeof from === "object" && "itemId" in from ? from : null;
   return `/classes/${classId}/show/${lessonId}${toQuery({
     ...toGiveQuery(to ?? {}),
+    ...(topic && {
+      class: topic.subjectId,
+      day: topic.day,
+      grade: topic.gradeKey,
+      slot: topic.slot,
+    }),
     asking: from === "asking" ? 1 : null,
     given: typeof from === "object" && "givenId" in from ? from.givenId : null,
     giving: from === "giving" ? 1 : null,
-    item: typeof from === "object" && "itemId" in from ? from.itemId : null,
+    item: topic?.itemId,
     subject: subjectId,
   })}` as const;
 }
@@ -349,21 +356,19 @@ export type ItemPiece = "activity" | "lesson" | "questions" | "sheet";
 
 /** One thing that's ready for an item, to look at before it's used. */
 export function getPiecePath({
+  day,
   gradeKey,
   itemId,
   piece,
   planId,
+  slot,
   subjectId,
-}: {
-  /** For whoever looks at another grade than their classes'. */
-  gradeKey?: string | null;
-  itemId: string;
+}: ForClass & {
   piece: ItemPiece;
   /** A version other than the newest, such as one in another language. */
   planId?: string;
-  subjectId?: string | null;
 }) {
-  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, grade: gradeKey, plan: planId })}` as const;
+  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, day, grade: gradeKey, plan: planId, slot })}` as const;
 }
 
 /** A topic about to go on a class's calendar. It opens the topic, or only what it's called where a school has no library. */

@@ -32,6 +32,7 @@ function toPeople(students: readonly Student[]) {
 function FitWords({
   ahead,
   behind,
+  gradeKey,
   harder,
   isInTitle,
   itemId,
@@ -80,7 +81,13 @@ function FitWords({
             <PictureRow
               key={one.language}
               open={{
-                href: getPiecePath({ itemId, piece: "sheet", planId: one.planId, subjectId }),
+                href: getPiecePath({
+                  gradeKey,
+                  itemId,
+                  piece: "sheet",
+                  planId: one.planId,
+                  subjectId,
+                }),
               }}
               picture={getKindPicture("worksheet")}
               title={<StudentNames students={one.students} />}
@@ -123,6 +130,7 @@ function KnownSkills({ skills }: Pick<ItemStanding, "skills">) {
 
 type Props = Pick<ItemStanding, "behind" | "skills"> & {
   ahead: string;
+  gradeKey: string;
   /** What's different for those it's hard for. */
   harder: string;
   itemId: string;

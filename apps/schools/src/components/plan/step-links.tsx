@@ -13,7 +13,7 @@ import { type PlanStep } from "./plan-parts";
 export function StepLinks({
   kind,
   page: { content, item, shared },
-  seen: { class: schoolClass, id, may },
+  seen: { class: schoolClass, gradeKey, id, may },
 }: {
   kind: PlanStep["kind"];
   page: Pick<PlanPage, "content" | "item" | "shared">;
@@ -21,7 +21,7 @@ export function StepLinks({
 }) {
   const t = useExtracted();
   const { classId, classSubjectId: subjectId } = schoolClass;
-  const at = { itemId: item.id, planId: shared?.id, subjectId };
+  const at = { gradeKey, itemId: item.id, planId: shared?.id, subjectId };
 
   if (kind === "check" && content?.hasCheck) {
     return (

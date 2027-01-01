@@ -1,4 +1,4 @@
-import { getShowLessonPath } from "@/lib/school-paths";
+import { type ForClass, getShowLessonPath } from "@/lib/school-paths";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PictureCards } from "@zoonk/learn/_components/picture-card";
@@ -12,9 +12,11 @@ import { WrittenWith } from "./written-with";
 
 /** A topic's lessons, each opening on the class's big screen, and what to ask out loud with their answers. */
 export function LessonPiece({
+  at,
   back,
   page: { board, item, lessons, moreLessons, plan },
 }: {
+  at: Omit<ForClass, "itemId">;
   back: { href: string; label: string };
   page: LibraryPage;
 }) {
@@ -37,7 +39,7 @@ export function LessonPiece({
                   ? {
                       href: getShowLessonPath({
                         classId: board.classId,
-                        from: { itemId: item.id },
+                        from: { ...at, itemId: item.id },
                         lessonId: id,
                         subjectId: board.classSubjectId,
                       }),

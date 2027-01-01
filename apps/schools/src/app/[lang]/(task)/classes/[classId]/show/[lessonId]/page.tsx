@@ -1,7 +1,8 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyShowLesson } from "@/components/room/lazy-room";
-import { readGiveTo, readId } from "@/lib/read-query";
+import { readGiveTo, readId, readPlanPlace } from "@/lib/read-query";
 import {
+  type ForClass,
   getAskPath,
   getClassPlanPath,
   getGivePath,
@@ -28,7 +29,7 @@ function getExit({
   givenId,
   isAsking,
   to,
-  itemId,
+  topic,
   lessonId,
   subjectId,
 }: {
@@ -36,7 +37,7 @@ function getExit({
   givenId: ReturnType<typeof readId>;
   isAsking: boolean;
   to: ReturnType<typeof readGiveTo> | null;
-  itemId: ReturnType<typeof readId>;
+  topic: ForClass | undefined;
   lessonId: string;
   subjectId: string;
 }) {
@@ -48,8 +49,8 @@ function getExit({
     return getGivePath({ ...to, classId, lessonId, subjectId });
   }
 
-  if (itemId) {
-    return getItemPath({ itemId, subjectId });
+  if (topic) {
+    return getItemPath(topic);
   }
 
   return isAsking ? getAskPath({ classId, subjectId }) : getClassPlanPath(classId, { subjectId });
@@ -60,6 +61,10 @@ async function Lesson({ params, searchParams }: Props) {
 
   const { asking, given, giving, item, subject } = query;
   const to = giving ? readGiveTo(query) : null;
+  const itemId = readId(item);
+  const topic = itemId
+    ? { ...readPlanPlace(query), itemId, subjectId: readId(query.class) }
+    : undefined;
 
   if (typeof subject !== "string" || !isUuid(subject) || !isUuid(lessonId)) {
     return <LessonNotFound />;
@@ -74,7 +79,7 @@ async function Lesson({ params, searchParams }: Props) {
           classId,
           lessonId,
           subjectId: subject,
-          from: giving ? "giving" : undefined,
+          from: giving ? "giving" : topic,
           to: to ?? undefined,
         })}
       />
@@ -86,7 +91,7 @@ async function Lesson({ params, searchParams }: Props) {
     givenId: readId(given),
     isAsking: Boolean(asking),
     to,
-    itemId: readId(item),
+    topic,
     lessonId,
     subjectId: subject,
   });

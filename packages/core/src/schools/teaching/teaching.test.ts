@@ -498,6 +498,14 @@ describe("a teacher's plans", () => {
         .where(eq(tables.enrollments.classId, id));
     });
 
+    const topic = { classSubjectId, itemId: items.first, schoolId: school.schoolId };
+    await expect(getLibraryPage({ ...topic, gradeKey: "6" })).resolves.toMatchObject({
+      data: { track: { classSubjectId, gradeKey: "6" } },
+    });
+    await expect(getLibraryPage({ ...topic, gradeKey: "7" })).resolves.toMatchObject({
+      status: "notFound",
+    });
+
     const countFor = async (gradeKey: string | null) => {
       const asked = await getClassToPlan({ classSubjectId, gradeKey, itemId: items.first });
       return asked.status === "ready" ? asked.data.class.students : asked.status;
