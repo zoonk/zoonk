@@ -19,7 +19,7 @@ class FindCoursesTest {
     private val languages = BrandTopic(id("languages"), "Languages")
 
     private val notes = course("Why you blank on what you studied", "Rereading makes notes feel familiar to you.", topic = exams)
-    private val taxi = lesson("Catch what the taxi driver just said", "Read the **meter** and ask for a receipt.", languages)
+    private val taxi = lesson("Catch what the taxi driver just said", "Read the meter and ask for a receipt.", languages)
     private val price =
         course("Set your price without copying a competitor", "Your competitor’s price covers their rent, not yours.", topic = business)
     private val plan = course("Turn your goal into a plan", "Leave out what you know.")
@@ -41,30 +41,89 @@ class FindCoursesTest {
 
     @Test
     fun aWholeSentenceFindsTheCourseAboutItNotEveryOneThatSaysYour() {
-        assertEquals(listOf(price), index.find("set a price for your cakes"))
+        assertEquals(listOf(price), index.entries("set a price for your cakes"))
     }
 
     @Test
     fun aLessonATopicAProductAndHalfAWordFindACourse() {
-        assertEquals(listOf(taxi), index.find("receipt"))
-        assertEquals(listOf(taxi), index.find("meter"))
-        assertEquals(emptyList<PageEntry>(), index.find("meteorite"))
-        assertEquals(setOf(price, book), index.find("business").toSet())
+        assertEquals(listOf(taxi), index.entries("receipt"))
+        assertEquals(listOf(taxi), index.entries("meter"))
+        assertEquals(emptyList<PageEntry>(), index.entries("meteorite"))
+        assertEquals(setOf(price, book), index.entries("business").toSet())
         assertEquals(all.size, index.find("lumen").size)
-        assertEquals(listOf(taxi), index.find("rece or taxi"))
-        assertEquals(listOf(price), index.find("compet"))
-        assertEquals(emptyList<PageEntry>(), index.find("fix my bicycle"))
+        assertEquals(listOf(taxi), index.entries("rece or taxi"))
+        assertEquals(listOf(price), index.entries("compet"))
+        assertEquals(emptyList<PageEntry>(), index.entries("fix my bicycle"))
     }
 
     @Test
     fun aLessonInsideACourseIsFoundByWhatItSaysAndByItsCourse() {
         val hall = companyCourse("Light a hall", listOf("Pick a bulb", "Hang the lamp"))
-        val entries = companyEntries(listOf(hall), mapOf(id("Hang the lamp") to "Turn the **breaker** off."))
+        val entries = companyEntries(listOf(hall), mapOf(id("Hang the lamp") to said("Turn the breaker off.")))
         val hallIndex = CourseIndex(entries, emptyList(), Locale.ENGLISH)
 
-        assertEquals(listOf("Hang the lamp"), hallIndex.find("breaker").map { it.title })
-        assertEquals("Light a hall", hallIndex.find("hall").first().title)
+        assertEquals(listOf("Hang the lamp"), hallIndex.entries("breaker").map { it.title })
+        assertEquals("Light a hall", hallIndex.entries("hall").first().title)
         assertEquals(3, hallIndex.find("hall").size)
+    }
+
+    @Test
+    fun whatAScreenSaysIsFoundAndNeverByAWordThatOnlyStartsAlike() {
+        val index =
+            lessons(
+                "pt",
+                "Ligue para alugar" to said("Você só precisa falar."),
+                "Corrija um erro" to said("Ele volta em três dias."),
+            )
+
+        assertEquals(listOf("Ligue para alugar"), index.entries("falar").map { it.title })
+        assertEquals(emptyList<PageEntry>(), index.entries("preço"))
+    }
+
+    @Test
+    fun whatALessonSaysAboutItShowsBeforeTheOnesThatOnlyHaveItInTheirCode() {
+        val index =
+            lessons(
+                "en",
+                "Send one" to said("This sends it.", code = "timeout 30"),
+                "Wait less" to said("A timeout of 30 seconds stops it."),
+                "Pick a timeout" to said("Half a minute is plenty."),
+            )
+
+        assertEquals(
+            listOf("Pick a timeout" to null, "Wait less" to "A timeout of 30 seconds stops it."),
+            index.find("timeout").map { it.entry.title to it.line },
+        )
+        assertEquals(listOf("Send one" to null), index.find("sends").map { it.entry.title to it.line })
+    }
+
+    @Test
+    fun whatSaysItWordForWordIsFoundFirst() {
+        val courses =
+            listOf(
+                course("Code review", "An agent that reads your code"),
+                course("Build a site", "A shop online. No code needed"),
+            )
+
+        assertEquals("Build a site", CourseIndex(courses, emptyList(), Locale.ENGLISH).entries("no code").first().title)
+    }
+
+    @Test
+    fun aLessonThatSaysItWordForWordIsFoundBesideACourseThatNeedsIt() {
+        val asks =
+            companyCourse("Ask a model", listOf("Write to it", "Read its answer"), line = "Talk to one", needs = "You need an API key")
+        val alone = listOf("Email your buyers", "Press a key").map { companyCourse(it, listOf(it)) }
+        val said =
+            mapOf(
+                id("Email your buyers") to said("Make a key next.", "Copy the API key it shows."),
+                id("Press a key") to said("Any key goes on."),
+            )
+        val index = CourseIndex(companyEntries(listOf(asks) + alone, said), emptyList(), Locale.ENGLISH)
+
+        assertEquals(
+            listOf("Ask a model" to "You need an API key", "Email your buyers" to "Copy the API key it shows."),
+            index.find("api key").map { it.entry.title to it.line },
+        )
     }
 
     @Test
@@ -131,7 +190,7 @@ class FindCoursesTest {
         language: String,
         words: String,
         vararg titles: String,
-    ) = CourseIndex(titles.map { course(it) }, emptyList(), Locale.forLanguageTag(language)).find(words).map { it.title }
+    ) = CourseIndex(titles.map { course(it) }, emptyList(), Locale.forLanguageTag(language)).entries(words).map { it.title }
 
     private fun course(
         title: String,
@@ -154,25 +213,52 @@ class FindCoursesTest {
         title: String,
         said: String,
         topic: BrandTopic,
-    ) = companyEntries(listOf(companyCourse(title, listOf(title), topic)), mapOf(id(title) to said)).single()
+    ) = companyEntries(listOf(companyCourse(title, listOf(title), topic)), mapOf(id(title) to said(said))).single()
+
+    private fun lessons(
+        language: String,
+        vararg said: Pair<String, SaidInLesson>,
+    ) = CourseIndex(
+        companyEntries(
+            said.map { (title) ->
+                companyCourse(title, listOf(title))
+            },
+            said.associate { (title, words) -> id(title) to words },
+        ),
+        emptyList(),
+        Locale.forLanguageTag(language),
+    )
 
     private fun companyCourse(
         title: String,
         lessons: List<String>,
         topic: BrandTopic? = null,
+        line: String? = null,
+        needs: String? = null,
     ) = CompanyCourse(
         chapters = listOf(CompanyCourseChapter(id("$title, chapter"), lessons.map { CompanyCourseLesson(id(it), it, it) }, title)),
         cover = LessonCover(icon = null, picture = null),
         id = id("$title, course"),
         kind = CompanyCourse.Kind.HOW_TO,
         language = "en",
-        line = null,
-        needs = null,
+        line = line,
+        minutes = 2,
+        needs = needs,
+        opening = null,
         product = lumen,
         slug = title,
         title = title,
         topicId = topic?.id,
     )
+
+    private fun said(
+        vararg lines: String,
+        code: String = "",
+    ) = SaidInLesson(code.toWords(), lines.toList(), lines.flatMap { it.toWords() }.toSet())
+
+    private fun String.toWords() = lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter(String::isNotEmpty).toSet()
+
+    private fun CourseIndex.entries(words: String) = find(words).map { it.entry }
 
     private fun id(name: String): UUID = UUID.nameUUIDFromBytes(name.toByteArray())
 }

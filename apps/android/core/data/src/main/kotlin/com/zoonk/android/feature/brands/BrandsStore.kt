@@ -49,7 +49,7 @@ interface BrandsApi {
     suspend fun course(course: CourseInLanguage): CompanyCourse
 
     /** What the screens of each lesson on a company's page say, by the lesson's id. */
-    suspend fun lessonWords(brand: BrandInLanguage): Map<UUID, String>
+    suspend fun lessonWords(brand: BrandInLanguage): Map<UUID, SaidInLesson>
 
     /** Adds what happened in a lesson on a company's page to its counts. The company sees who finished only if they agreed to it. */
     suspend fun countVisit(
@@ -216,7 +216,7 @@ class BrandsStore(
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, course -> api.course(course) }
 
     /** Many times a page's titles, so it's read once someone searches. */
-    val lessonWords: KeyedResources<BrandInLanguage, Map<UUID, String>> =
+    val lessonWords: KeyedResources<BrandInLanguage, Map<UUID, SaidInLesson>> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE, isEmpty = { it.isEmpty() }) { _, brand -> api.lessonWords(brand) }
 
     val product: KeyedResources<ProductInLanguage, BrandProduct> =

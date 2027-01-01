@@ -4,13 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -48,6 +50,7 @@ import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.ProductPictureBox
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -55,6 +58,7 @@ import com.zoonk.api.models.CompanyCourse
 import com.zoonk.api.models.CoverPicture
 import com.zoonk.api.models.LessonCover
 import java.util.UUID
+import kotlin.time.Duration.Companion.minutes
 
 internal fun CompanyCourse.route(brandSlug: String): AppRoute =
     if (isCourse) AppRoute.CompanyCourse(brandSlug, slug) else AppRoute.CompanyLesson(brandSlug, slug)
@@ -85,12 +89,12 @@ private val PageEntry.key get() = if (this is PageEntry.Company) "${course.id}/$
 
 internal fun LazyGridScope.entryRows(
     id: String,
-    entries: List<PageEntry>,
+    entries: List<FoundEntry>,
     look: RowLook,
     namesProduct: Boolean = false,
 ) {
-    val hasPhotos = entries.any { it.hasPhoto }
-    items(entries, key = { "$id/${it.key}" }, contentType = { "entry" }) { entry ->
+    val hasPhotos = entries.any { it.entry.hasPhoto }
+    items(entries, key = { "$id/${it.entry.key}" }, contentType = { "entry" }) { (entry, line) ->
         when (entry) {
             is PageEntry.Company -> {
                 val lessons = entry.lesson?.let(::listOf) ?: entry.course.lessons
@@ -101,6 +105,7 @@ internal fun LazyGridScope.entryRows(
                     onClick = { look.onOpen(entry) },
                     language = entry.course.language,
                     isFinished = lessons.all { it.id in look.finished },
+                    line = line,
                 ) { LessonCoverPicture(entry.course.cover, PHOTO, if (hasPhotos) ICON_AMONG_PHOTOS else ICON, hasPhotos) }
             }
 
@@ -154,21 +159,36 @@ private fun CourseRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(course.title, style = style)
             course.line?.let { Text(it, color = muted, style = MaterialTheme.typography.bodyLarge.copy(localeList = languages)) }
-            Row(
+            FlowRow(
                 Modifier.heightIn(min = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(lessonCount(progress.lessons.size), color = muted, style = MaterialTheme.zoonkType.data)
+                // Someone tells by it whether the course is for them, such as "No code needed".
+                val need = course.needs?.takeIf { it.length <= SHORT_NEED }
+                need?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(localeList = languages)) }
+                Text(courseFacts(course), color = muted, style = MaterialTheme.zoonkType.data)
                 if (progress.next == null) {
                     FinishedMark()
                 } else if (progress.isStarted) {
-                    CourseMeter(progress, Modifier.widthIn(max = 112.dp))
+                    CourseMeter(progress, Modifier.width(112.dp))
                 }
             }
         }
     }
 }
+
+/** A longer one is for the course's own page. */
+private const val SHORT_NEED = 32
+
+/** How much there is to it. */
+@Composable
+internal fun courseFacts(course: CompanyCourse): String =
+    factsLine(
+        lessonCount(course.lessons.size),
+        formatDuration(course.minutes.minutes.inWholeSeconds, currentLocale()),
+    )
 
 /** A course's parts, each filled as far as someone is in it. TalkBack skips it: the words beside it say the same. */
 @Composable
@@ -192,9 +212,13 @@ private fun TitleRow(
     onClick: () -> Unit,
     language: String? = null,
     isFinished: Boolean = false,
+    /** What it says that a search was for. */
+    line: String? = null,
     picture: @Composable () -> Unit,
 ) {
-    val style = MaterialTheme.typography.titleMedium.copy(localeList = language?.let(::LocaleList))
+    val languages = language?.let(::LocaleList)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val style = MaterialTheme.typography.titleMedium.copy(localeList = languages)
     val firstLine = Modifier.heightIn(min = with(LocalDensity.current) { style.lineHeight.toDp() })
 
     Row(
@@ -205,7 +229,16 @@ private fun TitleRow(
         Box(firstLine, contentAlignment = Alignment.Center) { picture() }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = style)
-            facts?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data) }
+            line?.let {
+                Text(
+                    it,
+                    color = muted,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    style = MaterialTheme.typography.bodyLarge.copy(localeList = languages),
+                )
+            }
+            facts?.let { Text(it, color = muted, style = MaterialTheme.zoonkType.data) }
         }
         if (isFinished) Box(firstLine, contentAlignment = Alignment.Center) { FinishedMark() }
     }
@@ -272,13 +305,20 @@ private fun ThinIcon(
     Icon(icon, contentDescription = null, modifier, tint = MaterialTheme.colorScheme.onSurface)
 }
 
+/** The part of it its screen shows. */
+internal val CoverPicture.area: PictureArea
+    get() = frame?.let { PictureArea(it.x.toFloat(), it.y.toFloat(), it.width.toFloat(), it.height.toFloat()) } ?: PictureArea.Whole
+
+/** All of it, as its width over its height. */
+internal val CoverPicture.ratio: Float?
+    get() {
+        val (wide, tall) = (width ?: 0) to (height ?: 0)
+        return if (wide > 0 && tall > 0) wide.toFloat() / tall else null
+    }
+
 @Composable
 private fun OwnPicture(picture: CoverPicture) {
-    val part =
-        picture.frame?.let { PictureArea(it.x.toFloat(), it.y.toFloat(), it.width.toFloat(), it.height.toFloat()) } ?: PictureArea.Whole
-    val width = picture.width ?: 0
-    val height = picture.height ?: 0
-    val shown = if (width > 0 && height > 0) part.croppedTo(1f, width.toFloat() / height) else PictureArea.Whole
+    val shown = picture.ratio?.let { picture.area.croppedTo(1f, it) } ?: PictureArea.Whole
     ProductPictureBox(1f, Modifier.fillMaxSize()) { FramedPicture(picture.url, alt = null, shown, Modifier.fillMaxSize()) }
 }
 
