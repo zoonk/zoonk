@@ -1,10 +1,11 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { type CodeFence, isProgramOutput } from "@zoonk/utils/code-fence";
+import { type CodeFence, isForField, isProgramOutput } from "@zoonk/utils/code-fence";
 import { type CommandLine } from "@zoonk/utils/command-lines";
 import { useExtracted } from "next-intl";
 import { CODE_TEXT, CodeListing } from "./code-listing";
 import { SnippetLine } from "./code-snippet";
-import { CopyCode } from "./copy-code";
+import { listCopiedParts } from "./copied-parts";
+import { CopyAllCode, CopyCode } from "./copy-code";
 import { FoldedListing } from "./folded-listing";
 import { highlightCode } from "./highlight-code";
 import { ProgramOutput } from "./program-output";
@@ -70,12 +71,116 @@ type CodeBlockProps = Pick<CodeFence, "code" | "language" | "marked" | "title"> 
   output?: string | null;
 };
 
-/** What a program prints, or words to paste, such as a prompt, which have a button to copy them. */
-function WordsBlock({ canCopy, code }: Pick<CodeBlockProps, "canCopy" | "code">) {
+/** What a program prints, or words to paste, such as a prompt or what goes in the `field` named over them. */
+function WordsBlock({
+  canCopy,
+  code,
+  field,
+}: Pick<CodeBlockProps, "canCopy" | "code"> & { field?: string }) {
   return (
     <div className="bg-muted relative w-full min-w-0 rounded-xl py-2.5" data-slot="code-words">
+      {field && (
+        <p className="text-muted-foreground ps-3 pe-11 pb-1 text-sm" translate="no">
+          {field}
+        </p>
+      )}
       <ProgramOutput className={cn("ps-3", canCopy ? "pe-11" : "pe-3")} text={code} />
       {canCopy && <CopyCode className="bg-muted absolute inset-e-1 top-1" code={code} />}
+    </div>
+  );
+}
+
+/** What a block's code is, and how it can be copied: all of it, the lines it marks, or neither. */
+function readProgram({ canCopy, code, language, marked, title }: CodeBlockProps) {
+  const commands = readCommands({ code, language, title });
+  const hasGap = !commands && GAP.test(code);
+
+  return {
+    commands,
+    copied: canCopy && !commands ? listCopiedParts({ code, language, marked: marked ?? [] }) : [],
+    // Half a file would run as if it were all of it.
+    isCopyable: canCopy === true && !hasGap,
+    // A part of a file has other numbers there.
+    isNumbered: !hasGap && !(title && STARTS_INSIDE.test(code)),
+  };
+}
+
+/** A file's name, and what copies all of it. */
+function CodeHeader({
+  children,
+  className,
+  title,
+}: {
+  children?: React.ReactNode;
+  className?: string;
+  title?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "font-code text-muted-foreground flex min-h-10 items-center justify-between gap-3 ps-3 pe-3 text-sm wrap-anywhere",
+        className,
+      )}
+      data-slot="code-title"
+      dir="ltr"
+    >
+      <span translate="no">{title}</span>
+      {children}
+    </div>
+  );
+}
+
+/** What someone types in a terminal, or a file under its name with the lines that matter marked. */
+function ProgramBlock(props: CodeBlockProps) {
+  const { canCopy, code, language, marked, output = null, title } = props;
+  const t = useExtracted();
+  const { commands, copied, isCopyable, isNumbered } = readProgram(props);
+
+  const label = t({
+    description:
+      "Name of a block of program code in a lesson or a question, read by screen readers.",
+    message: "Code",
+  });
+
+  const copiesAll = isCopyable && copied.length > 0;
+  const hasHeader = Boolean(title) || copiesAll;
+
+  const listing = {
+    code,
+    label,
+    language,
+    marked: marked ?? [],
+    numbered: isNumbered,
+    variant: "panel" as const,
+  };
+
+  return (
+    <div
+      className="bg-muted text-foreground relative w-full min-w-0 rounded-xl"
+      data-slot="code-block"
+    >
+      {hasHeader && (
+        <CodeHeader className={cn(isCopyable && (copiesAll ? "pe-1" : "pe-11"))} title={title}>
+          {copiesAll && <CopyAllCode code={code} />}
+        </CodeHeader>
+      )}
+      <div
+        className={cn(
+          hasHeader && "-mt-1.5",
+          // The button sits over the first line's end, which keeps clear of it.
+          isCopyable &&
+            !hasHeader &&
+            "[&_[data-slot=code-command]:first-child]:pe-8 [&_[data-slot=code-line]:first-child>div]:pe-9",
+        )}
+      >
+        {commands && <Terminal commands={commands} label={label} output={output} />}
+        {/* What can be copied is there to be used, so what it's about comes first. Paper has all of it. */}
+        {!commands && canCopy && <FoldedListing {...listing} copied={copied} />}
+        {!commands && !canCopy && <CodeListing {...listing} />}
+      </div>
+      {isCopyable && !copiesAll && (
+        <CopyCode className="bg-muted absolute inset-e-1 top-1" code={code} />
+      )}
     </div>
   );
 }
@@ -84,76 +189,14 @@ function WordsBlock({ canCopy, code }: Pick<CodeBlockProps, "canCopy" | "code">)
  * A fenced block: a file under its name, with the lines that matter marked; what someone types in a
  * terminal, with what it prints; what a program prints; or words to paste.
  */
-export function CodeBlock({
-  canCopy = false,
-  code,
-  language,
-  marked,
-  output = null,
-  title,
-}: CodeBlockProps) {
-  const t = useExtracted();
-  const isToPaste = !language && !title;
+export function CodeBlock(props: CodeBlockProps) {
+  const { canCopy = false, code, language, title } = props;
+  const field = isForField({ language, title }) ? title : undefined;
+  const isToPaste = field !== undefined || (!language && !title);
 
-  if (isToPaste || isProgramOutput({ language, title })) {
-    return <WordsBlock canCopy={canCopy && isToPaste} code={code} />;
-  }
-
-  const label = t({
-    description:
-      "Name of a block of program code in a lesson or a question, read by screen readers.",
-    message: "Code",
-  });
-
-  const commands = readCommands({ code, language, title });
-  const hasGap = !commands && GAP.test(code);
-  // Half a file would run as if it were all of it.
-  const isCopyable = canCopy && !hasGap;
-  // What can be copied is there to be used, so what it's about comes first. Paper has all of it.
-  const Listing = canCopy ? FoldedListing : CodeListing;
-
-  return (
-    <div
-      className="bg-muted text-foreground relative w-full min-w-0 rounded-xl"
-      data-slot="code-block"
-    >
-      {title && (
-        <div
-          className={cn(
-            "font-code text-muted-foreground flex min-h-10 items-center ps-3 text-sm wrap-anywhere",
-            isCopyable ? "pe-11" : "pe-3",
-          )}
-          data-slot="code-title"
-          dir="ltr"
-          translate="no"
-        >
-          {title}
-        </div>
-      )}
-      <div
-        className={cn(
-          title && "-mt-1.5",
-          // The button sits over the first line's end, which keeps clear of it.
-          isCopyable &&
-            !title &&
-            "[&_[data-slot=code-command]:first-child]:pe-8 [&_[data-slot=code-line]:first-child>div]:pe-9",
-        )}
-      >
-        {commands ? (
-          <Terminal commands={commands} label={label} output={output} />
-        ) : (
-          <Listing
-            code={code}
-            label={label}
-            language={language}
-            marked={marked ?? []}
-            // A part of a file has other numbers there.
-            numbered={!hasGap && !(title && STARTS_INSIDE.test(code))}
-            variant="panel"
-          />
-        )}
-      </div>
-      {isCopyable && <CopyCode className="bg-muted absolute inset-e-1 top-1" code={code} />}
-    </div>
+  return isToPaste || isProgramOutput({ language, title }) ? (
+    <WordsBlock canCopy={canCopy && isToPaste} code={code} field={field} />
+  ) : (
+    <ProgramBlock {...props} />
   );
 }

@@ -13,7 +13,7 @@ export function CopyCode({
 }: {
   className?: string;
   code: string;
-  /** Only the marked lines of a file that has a button of its own. */
+  /** Only the marked lines of a file. */
   isPart?: boolean;
 }) {
   const t = useExtracted();
@@ -47,6 +47,33 @@ export function CopyCode({
       variant="ghost"
     >
       {isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+    </Button>
+  );
+}
+
+/** Said in words on a file whose marked lines have a button too, so nobody guesses which copies what. */
+export function CopyAllCode({ className, code }: { className?: string; code: string }) {
+  const t = useExtracted();
+  const { copy, isCopied } = useCopy();
+
+  return (
+    <Button
+      className={cn("text-muted-foreground font-sans", className)}
+      data-slot="copy-all-code"
+      onClick={() => void copy(code)}
+      size="sm"
+      variant="ghost"
+    >
+      {isCopied
+        ? t({
+            description: "The button on a block of program code, right after it copied the code.",
+            message: "Copied",
+          })
+        : t({
+            description:
+              "The button over a whole file of program code. Some of its lines are marked, and have a button that copies only those.",
+            message: "Copy all",
+          })}
     </Button>
   );
 }
