@@ -107,10 +107,11 @@ export function GiveOwn({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { give, isGiving, problem } = useGiveWork({ classId, className: given.className });
-  const { nameButton } = useAudienceWords(given);
+  const { give, isGiving, problem } = useGiveWork({ classId });
+  const { nameGiving } = useAudienceWords(given);
   const these = toThese({ forIds, students: given.students });
   const [audience, setAudience] = useState(these);
+  const giving = nameGiving(audience);
   const [dueOn, setDueOn] = useState<string | null>(given.dueDays[0] ?? null);
   const [own, setOwn] = useState(() => startOwn({ make, rubrics, task }));
   const [isChanging, setIsChanging] = useState(false);
@@ -143,10 +144,11 @@ export function GiveOwn({
               busy={isGiving}
               disabled={work === null}
               onClick={() =>
-                work && give({ classSubjectId, dueOn, enrollmentIds: audience ?? [], work })
+                work &&
+                give({ classSubjectId, dueOn, enrollmentIds: audience ?? [], work }, giving.said)
               }
             >
-              {nameButton(audience)}
+              {giving.button}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>

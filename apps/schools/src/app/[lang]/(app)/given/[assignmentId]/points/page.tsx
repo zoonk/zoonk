@@ -7,6 +7,8 @@ import { getGivenPath } from "@/lib/school-paths";
 import { getAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { getClassWriting } from "@zoonk/core/schools/writing/get-writing";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -46,13 +48,20 @@ async function Points({ params }: Props) {
     notFound();
   }
 
+  const seen = readyOrMissing(writing);
+
+  // Nothing was graded yet, or its grades were taken back.
+  if (!seen?.points.length) {
+    return redirect({ href: getGivenPath(assignmentId), locale: await getAppLocale() });
+  }
+
   return (
     <PlaceChildPage
       back={{ href: getGivenPath(assignmentId), label: given.title }}
       measure="column"
       title={title}
     >
-      <ClassLevels given={given} writing={readyOrMissing(writing)} />
+      <ClassLevels given={given} writing={seen} />
     </PlaceChildPage>
   );
 }

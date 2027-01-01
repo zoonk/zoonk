@@ -5,28 +5,16 @@ import { TextList } from "@/components/reading/text-list";
 import { GiveTest } from "@/components/tests/give-test";
 import { GiveCover } from "@/components/work/give-cover";
 import { GiveKinds, useGivenKindNames } from "@/components/work/give-kinds";
-import { GiveOwn } from "@/components/work/give-own";
 import { GivePicked } from "@/components/work/give-picked";
 import { LessonShelf, PracticeShelf } from "@/components/work/give-shelves";
 import { GiveSubject } from "@/components/work/give-subject";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import {
-  GIVEN_KINDS,
-  type GivenKind,
-  getClassPath,
-  getGivePath,
-  getPiecePath,
-} from "@/lib/school-paths";
+import { GIVEN_KINDS, type GivenKind, getClassPath, getGivePath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
-import { getSharedTask } from "@zoonk/core/schools/library/shared-tasks";
 import { getGuesses } from "@zoonk/core/schools/work/get-guesses";
-import {
-  getRubrics,
-  getTextsToGive,
-  getWritingIdeas,
-} from "@zoonk/core/schools/work/get-texts-to-give";
+import { getTextsToGive } from "@zoonk/core/schools/work/get-texts-to-give";
 import { getGiveMenu, getToGive } from "@zoonk/core/schools/work/get-to-give";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -38,6 +26,7 @@ import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { OwnWork } from "./own-work";
 
 type Props = PageProps<"/[lang]/classes/[classId]/give">;
 
@@ -64,6 +53,14 @@ function useGiveBack({ classId, classSubjectId, forIds }: For) {
   };
 }
 
+/** What isn't there anymore opens what else there is for them. */
+async function openChoices({ classId, classSubjectId, forIds }: For) {
+  return redirect({
+    href: getGivePath({ classId, personIds: forIds, subjectId: classSubjectId }),
+    locale: await getAppLocale(),
+  });
+}
+
 /** One kind of work, to pick one of. */
 function Shelf({ children, kind, ...to }: React.PropsWithChildren<For & { kind: GivenKind }>) {
   const names = useGivenKindNames();
@@ -78,6 +75,10 @@ function Shelf({ children, kind, ...to }: React.PropsWithChildren<For & { kind: 
 async function KindShelf({ kind, ...to }: For & { kind: "lesson" | "practice" | "test" }) {
   const { classId, classSubjectId, forIds } = to;
   const menu = readyOrMissing(await getGiveMenu({ classSubjectId })) ?? notFound();
+
+  if (kind === "practice" && menu.skills.length === 0) {
+    return openChoices(to);
+  }
 
   const shelf = {
     lesson: <LessonShelf {...{ classId, classSubjectId, menu }} personIds={forIds} />,
@@ -103,66 +104,14 @@ async function TextShelf(to: For) {
   );
 }
 
-/** Something in the teacher's own words, or that starts from what the library has to write. */
-async function OwnWork({
-  make,
-  taskId,
-  ...to
-}: For & { make: "file" | "writing"; taskId?: string }) {
-  const { classSubjectId } = to;
-  const t = await getExtracted();
-
-  const [toGive, rubrics, ideas, task] = await Promise.all([
-    getToGive({ classSubjectId }),
-    make === "writing" ? getRubrics({ classSubjectId }) : null,
-    make === "writing" ? getWritingIdeas({ classSubjectId }) : [],
-    taskId ? getSharedTask(taskId) : null,
-  ]);
-
-  if (taskId && !task) {
-    notFound();
-  }
-
-  return (
-    <GiveOwn
-      {...to}
-      back={
-        task
-          ? {
-              href: getPiecePath({
-                itemId: task.itemId,
-                piece: "activity",
-                subjectId: classSubjectId,
-              }),
-              label: task.content.title,
-            }
-          : {
-              href: getGivePath({
-                classId: to.classId,
-                personIds: to.forIds,
-                subjectId: classSubjectId,
-              }),
-              label: t("Give work"),
-            }
-      }
-      given={readyOrMissing(toGive) ?? notFound()}
-      ideas={ideas}
-      key={`${make}:${taskId}`}
-      make={make}
-      rubrics={rubrics && readyOrMissing(rubrics)}
-      task={task?.content ?? null}
-    />
-  );
-}
-
-/** One thing somebody picked. What isn't there opens what else there is for them. */
+/** One thing somebody picked. */
 async function PickedOne({
   lessonId,
   skillId,
   textId,
   ...to
 }: For & { lessonId?: string; skillId?: string; textId?: string }) {
-  const { classId, classSubjectId, forIds } = to;
+  const { classSubjectId, forIds } = to;
 
   const given =
     readyOrMissing(
@@ -172,10 +121,7 @@ async function PickedOne({
   const { what } = given;
 
   if (!what) {
-    return redirect({
-      href: getGivePath({ classId, personIds: forIds, subjectId: classSubjectId }),
-      locale: await getAppLocale(),
-    });
+    return openChoices(to);
   }
 
   return <GivePicked {...to} given={given} what={what} />;
