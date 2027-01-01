@@ -4,15 +4,18 @@ import { type z } from "zod";
 
 export type WayTaught = z.output<typeof seeLaw.output>["taught"];
 
-export function useNoCourseLabel(): (taught: Exclude<WayTaught, "here">) => string {
+/** Whether a course of ours teaches it, written or not yet. */
+export function isOurs(taught: WayTaught): boolean {
+  return taught === "here" || taught === "soon";
+}
+
+/** Why nobody takes it here, in two or three words. Null for a course of ours. */
+export function useNoCourseLabel(): (taught: WayTaught) => string | null {
   const t = useExtracted();
 
-  return (taught) => {
-    if (taught === "soon") {
-      return t({
-        description: "Beside a course on a law that we're still writing.",
-        message: "Soon",
-      });
+  const labelOf = (taught: WayTaught): string | null => {
+    if (isOurs(taught)) {
+      return null;
     }
 
     if (taught === "noCourse") {
@@ -33,42 +36,6 @@ export function useNoCourseLabel(): (taught: Exclude<WayTaught, "here">) => stri
           message: "Given another way",
         });
   };
-}
 
-export function NoCourseNote({ taught }: { taught: WayTaught }) {
-  const t = useExtracted();
-
-  if (taught === "noCourse") {
-    return (
-      <p className="text-muted-foreground max-w-prose text-sm">
-        {t({
-          description: "On the page of a training a law asks for that Zoonk has no course on.",
-          message:
-            "We don’t have this course yet. When your people take it somewhere else, record who and when, and we’ll keep the dates.",
-        })}
-      </p>
-    );
-  }
-
-  if (taught === "soon") {
-    return (
-      <p className="text-muted-foreground max-w-prose text-sm">
-        {t({
-          description: "On the page of a course on a law that we haven't finished writing.",
-          message:
-            "We’re still writing this course. If your people take it another way, record who and when, and we’ll keep the dates.",
-        })}
-      </p>
-    );
-  }
-
-  return taught === "elsewhere" ? (
-    <p className="text-muted-foreground max-w-prose text-sm">
-      {t({
-        description: "On the page of a training whose law sets more hours than our course has.",
-        message:
-          "We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates.",
-      })}
-    </p>
-  ) : null;
+  return labelOf;
 }

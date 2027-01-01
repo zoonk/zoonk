@@ -61,19 +61,33 @@ function SheetRow({ company, person }: { company: string; person: Waiting }) {
   );
 }
 
+type OfPapers = { company: string; people: readonly Waiting[]; trainingId: string };
+
 /** On paper, as some laws want it: printed and signed by hand, then a photo of each comes back here. */
-export function PaperRows({
-  company,
-  people,
-  trainingId,
-}: {
-  company: string;
-  people: readonly Waiting[];
-  trainingId: string;
-}) {
+export function PrintRow({ company, people, trainingId }: OfPapers) {
+  const t = useExtracted();
+
+  return (
+    <TaskRow
+      action={t({
+        description: "A button. Opens the certificates of a class, to print and sign by hand.",
+        message: "Print them",
+      })}
+      open={{ href: getCompanyPath(company, `/sheets/${trainingId}`) }}
+      picture="printer"
+      title={t({
+        description:
+          "A row of what a company has to do. Opens certificates to print and sign by hand.",
+        message: "Print the certificates to sign",
+      })}
+      trailing={t("{count, plural, one {# person} other {# people}}", { count: people.length })}
+    />
+  );
+}
+
+export function PhotosRow({ company, people }: Omit<OfPapers, "trainingId">) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
-  const count = t("{count, plural, one {# person} other {# people}}", { count: people.length });
 
   const title = t({
     description:
@@ -84,15 +98,15 @@ export function PaperRows({
   return (
     <>
       <TaskRow
-        open={{ href: getCompanyPath(company, `/sheets/${trainingId}`) }}
-        title={t({
-          description:
-            "A row of what a company has to do. Opens certificates to print and sign by hand.",
-          message: "Print the certificates to sign",
+        action={t({
+          description: "A button. Opens where photos of signed certificates are added.",
+          message: "Add photos",
         })}
-        trailing={count}
+        open={{ onClick: () => setIsOpen(true) }}
+        picture="camera"
+        title={title}
+        trailing={t("{count, plural, one {# person} other {# people}}", { count: people.length })}
       />
-      <TaskRow open={{ onClick: () => setIsOpen(true) }} title={title} trailing={count} />
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup>
           <SheetHeader>

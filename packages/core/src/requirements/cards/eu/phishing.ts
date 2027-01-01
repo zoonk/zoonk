@@ -179,6 +179,7 @@ export const euPhishing: Requirement = {
   lessons: [
     {
       covers: ["spot"],
+      picture: "stopwatch",
       title: {
         de: "Die Nachricht, die es eilig hat",
         en: "The message in a hurry",
@@ -191,6 +192,7 @@ export const euPhishing: Requirement = {
     },
     {
       covers: ["links", "who-is-asking"],
+      picture: "hand cursor",
       title: {
         de: "Bevor du klickst oder zahlst",
         en: "Before you click or pay",
@@ -203,6 +205,7 @@ export const euPhishing: Requirement = {
     },
     {
       covers: ["passwords", "second-step", "security-rules"],
+      picture: "key",
       title: {
         de: "Passwörter, die niemand errät",
         en: "Passwords nobody guesses",
@@ -215,6 +218,7 @@ export const euPhishing: Requirement = {
     },
     {
       covers: ["tell", "incident-plan"],
+      picture: "megaphone",
       title: {
         de: "Geklickt? Sag sofort Bescheid",
         en: "Clicked? Tell us now",

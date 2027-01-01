@@ -113,19 +113,23 @@ export const brSafetyBasics: Requirement = {
   lessons: [
     {
       covers: ["risks"],
+      picture: "warning triangle",
       title: { en: "What can hurt you here", pt: "O que pode machucar você aqui" },
     },
     {
       covers: ["prevention", "measures"],
+      picture: "hard hat",
       title: { en: "How we avoid accidents", pt: "Como a gente evita acidentes" },
     },
     {
       covers: ["emergency"],
       from: [{ article: "Quando chamar", text: SAMU.id }],
+      picture: "siren",
       title: { en: "In an emergency", pt: "Numa emergência" },
     },
     {
       covers: ["right-to-stop"],
+      picture: "hand",
       title: { en: "When you can stop work", pt: "Quando você pode parar o trabalho" },
     },
   ],

@@ -122,22 +122,34 @@ export const brCallCenter: Requirement = {
   lessons: [
     {
       covers: ["risks"],
+      picture: "clock",
       title: { en: "What a day of calls does to you", pt: "O que um dia de ligações faz com você" },
     },
     {
       covers: ["symptoms"],
+      picture: "hand",
       title: { en: "Neck, shoulders and hands", pt: "Pescoço, ombros e mãos" },
     },
-    { covers: ["symptoms"], title: { en: "Voice, ears and eyes", pt: "Voz, ouvidos e olhos" } },
+    {
+      covers: ["symptoms"],
+      picture: "ear",
+      title: { en: "Voice, ears and eyes", pt: "Voz, ouvidos e olhos" },
+    },
     {
       covers: ["symptoms", "prevention"],
+      picture: "speech bubble",
       title: { en: "Pressure and angry customers", pt: "Pressão e cliente agressivo" },
     },
     {
       covers: ["prevention"],
+      picture: "coffee cup",
       title: { en: "Breaks are part of the job", pt: "Pausa faz parte do trabalho" },
     },
-    { covers: ["workstation"], title: { en: "Set up your desk", pt: "Ajuste o seu posto" } },
+    {
+      covers: ["workstation"],
+      picture: "chair",
+      title: { en: "Set up your desk", pt: "Ajuste o seu posto" },
+    },
   ],
   name: { en: "NR-17: Health in the call center", pt: "NR-17: Saúde na central de atendimento" },
   needs: [

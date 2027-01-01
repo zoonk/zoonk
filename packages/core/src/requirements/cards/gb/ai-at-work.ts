@@ -71,11 +71,19 @@ export const gbAiAtWork: Requirement = {
   id: "gb-ai-at-work",
   languages: ["en"],
   lessons: [
-    { covers: ["limits"], title: { en: "Sure of itself, and wrong" } },
-    { covers: ["ask-well"], title: { en: "Ask it to disagree with you" } },
-    { covers: ["data", "ai-rules"], title: { en: "What stays out of the prompt" } },
-    { covers: ["review"], title: { en: "Check before you send" } },
-    { covers: ["decisions"], title: { en: "When a person has to decide" } },
+    { covers: ["limits"], picture: "dice", title: { en: "Sure of itself, and wrong" } },
+    {
+      covers: ["ask-well"],
+      picture: "speech bubble",
+      title: { en: "Ask it to disagree with you" },
+    },
+    {
+      covers: ["data", "ai-rules"],
+      picture: "padlock",
+      title: { en: "What stays out of the prompt" },
+    },
+    { covers: ["review"], picture: "magnifying glass", title: { en: "Check before you send" } },
+    { covers: ["decisions"], picture: "forked path", title: { en: "When a person has to decide" } },
   ],
   name: { en: "AI at work" },
   needs: [

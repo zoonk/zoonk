@@ -191,6 +191,7 @@ export const euCorruption: Requirement = {
   lessons: [
     {
       covers: ["public-officials", "influence"],
+      picture: "bank",
       title: {
         de: "Der Beamte, der einen Gefallen will",
         en: "The official who wants a favor",
@@ -203,6 +204,7 @@ export const euCorruption: Requirement = {
     },
     {
       covers: ["between-companies"],
+      picture: "delivery truck",
       title: {
         de: "Der Lieferant, der zu nett ist",
         en: "The supplier who’s too kind",
@@ -215,6 +217,7 @@ export const euCorruption: Requirement = {
     },
     {
       covers: ["gifts"],
+      picture: "gift box",
       title: {
         de: "Annehmen oder ablehnen?",
         en: "Take the gift or say no?",
@@ -227,6 +230,7 @@ export const euCorruption: Requirement = {
     },
     {
       covers: ["consequences", "program"],
+      picture: "balance scale",
       title: {
         de: "Was auf dem Spiel steht",
         en: "What’s at stake",
@@ -239,6 +243,7 @@ export const euCorruption: Requirement = {
     },
     {
       covers: ["speak-up"],
+      picture: "megaphone",
       title: {
         de: "So meldest du einen Verdacht hier",
         en: "How to report it here",

@@ -128,14 +128,17 @@ export const brCorruption: Requirement = {
     {
       covers: ["bribes"],
       from: [{ article: "arts. 317, 332 e 333", text: PENAL_CODE.id }],
+      picture: "banknote",
       title: { en: "“Can you help me out?”", pt: "“Dá para agilizar?”" },
     },
     {
       covers: ["gifts"],
+      picture: "gift box",
       title: { en: "Gifts, lunches and trips", pt: "Presentes, almoços e viagens" },
     },
     {
       covers: ["public-sector"],
+      picture: "bank",
       title: { en: "Dealing with the government", pt: "Quando o assunto é governo" },
     },
     {
@@ -144,6 +147,7 @@ export const brCorruption: Requirement = {
         { article: "arts. 4º-A a 4º-C", text: LEI_13608.id },
         { article: "Fala.BR", text: CGU_REPORTING.id },
       ],
+      picture: "megaphone",
       title: { en: "Our rules, and how to report", pt: "Nossas regras, e como denunciar" },
     },
   ],

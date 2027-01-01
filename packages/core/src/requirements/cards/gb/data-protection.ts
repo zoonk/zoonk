@@ -107,19 +107,22 @@ export const gbDataProtection: Requirement = {
   id: "gb-data-protection",
   languages: ["en"],
   lessons: [
-    { covers: ["what-is-personal"], title: { en: "This is personal data" } },
+    { covers: ["what-is-personal"], picture: "id badge", title: { en: "This is personal data" } },
     {
       covers: ["only-what-is-needed", "company-instructions"],
+      picture: "application form",
       title: { en: "Ask only for what you need" },
     },
-    { covers: ["keep-it-safe"], title: { en: "Sent to the wrong Sarah" } },
+    { covers: ["keep-it-safe"], picture: "envelope", title: { en: "Sent to the wrong Sarah" } },
     {
       covers: ["requests"],
       from: [{ article: "How long it should take", text: GOV_OWN_DATA.id }],
+      picture: "speech bubble",
       title: { en: "“What do you hold on me?”" },
     },
     {
       covers: ["breaches", "report-breaches", "data-rules"],
+      picture: "water drop",
       title: { en: "Something got out: tell us now" },
     },
   ],

@@ -30,8 +30,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   const required = `/c/${address}/required`;
 
   await page.goto(`${required}/law/us-forklifts`);
-  await page.getByRole("button", { name: "Add it to your list" }).click();
-  await page.getByRole("link", { name: "Record a class" }).click();
+  await page.getByRole("button", { name: "Record a class" }).click();
   await page.getByLabel("Taught at").fill("Syracuse warehouse");
   await page.getByLabel("Taught by").fill("Raymond Cole");
   await page.getByRole("button", { name: "Add people" }).click();
@@ -49,6 +48,8 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await expect(page.getByText("1 of 1 person")).toBeVisible();
 
   await page.goto(`${required}/past`);
+
+  await page.getByRole("button", { name: "Paste a list, or drop a file" }).click();
 
   await page
     .getByRole("textbox", { name: "Paste your list" })
@@ -340,15 +341,15 @@ test("a company finds the laws of its place by what its people do, and says late
   await expect(page.getByRole("link", { name: shops })).toBeHidden();
 
   await page.getByRole("button", { name: "Shops" }).click();
-  await page.getByRole("button", { name: `Add ${shops}` }).click();
+  await page.getByRole("link", { name: shops }).click();
+  await page.getByRole("button", { name: "All it asks" }).click();
+  await page.getByText("In the law’s own words").click();
+
+  await expect(page.getByRole("blockquote").first()).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Give it to…" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
-
-  // Until it's on their list, its card opens the law and not their training.
-  const card = page.getByRole("link", { name: shops });
-
-  await expect(card).not.toHaveAttribute("href", /\/law\//u);
-
-  await card.click();
 
   // Until somebody says which one is theirs, the page asks it and gives no date.
   const larger = page.getByRole("button", { name: "50 or more people in shops" });

@@ -1,175 +1,100 @@
 import { readWords } from "@/lib/read-words";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
+import { getLawPicture } from "@zoonk/core/requirements/law-pictures";
+import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type seeLawChange } from "@zoonk/core/teams/required/law-changes";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { CoverFrame } from "@zoonk/learn/_components/cover-frame";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { BellIcon, type LucideIcon, PenLineIcon, RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { DutyRows } from "./duties";
+import { DutyButton } from "./duties";
 import { listOwn } from "./list-own";
-import { OfficialPages } from "./official-pages";
 import { TellChange } from "./tell-change";
 
-type Change = z.output<typeof seeLawChange.output>;
+type SeenChange = z.output<typeof seeLawChange.output>;
+type Change = SeenChange["changes"][number];
 
-function useChanges({ cardId, changes }: Pick<Change, "cardId" | "changes">) {
-  const card = findLawCard(cardId);
-
-  return changes.flatMap(
-    ({ since }) => card?.changes?.filter((change) => change.since === since) ?? [],
-  );
-}
-
-export function useChangeTitle({
-  title,
-  ...change
-}: Pick<Change, "cardId" | "changes" | "title">): string {
-  const locale = useAppLocale();
-  const [first] = useChanges(change);
-  return first ? readWords(first.words, locale) : title;
-}
-
-export function ChangeMeans(change: Pick<Change, "cardId" | "changes">) {
-  const locale = useAppLocale();
-  const [first] = useChanges(change);
-  return first && readWords(first.means, locale);
-}
-
-type Line = { day?: string; icon: LucideIcon; what: string };
-
-function useOurLines(change: Change): Line[] {
-  const t = useExtracted();
-  const locale = useAppLocale();
-
-  return [
-    ...useChanges(change).flatMap(({ weDo }) =>
-      weDo ? [{ icon: PenLineIcon, what: readWords(weDo, locale) }] : [],
-    ),
-    ...(change.hasNews
-      ? [
-          {
-            icon: RefreshCwIcon,
-            what: t({
-              description:
-                "A step after a law changed: people who took the course before read what's new in it.",
-              message: "Whoever took it before reads what’s new",
-            }),
-          },
-        ]
-      : []),
-    ...change.changes.flatMap(({ hearBy }) =>
-      hearBy
-        ? [
-            {
-              day: hearBy,
-              icon: BellIcon,
-              what: t({
-                description:
-                  "A step before a law changes. The day beside it is the last one to tell people.",
-                message: "Everybody has heard about it",
-              }),
-            },
-          ]
-        : [],
-    ),
-  ];
-}
-
-function OurLines({ change }: { change: Change }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const lines = useOurLines(change);
-
-  return (
-    lines.length > 0 && (
-      <PageSection>
-        <PageSectionTitle>
-          {t({
-            description:
-              "On the page of a law that changes, over what Zoonk already does about it. Beside “Yours to do”.",
-            message: "We do this",
-          })}
-        </PageSectionTitle>
-        <ListGroup>
-          {lines.map(({ day, icon: Icon, what }) => (
-            <ListRow className="items-center" key={what}>
-              <ListRowIcon>
-                <Icon aria-hidden="true" />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{what}</ListRowTitle>
-              </ListRowContent>
-              {day && (
-                <ListRowTrailing>
-                  {formatIsoDate({ isoDate: day, locale, role: "row", today: day })}
-                </ListRowTrailing>
-              )}
-            </ListRow>
-          ))}
-        </ListGroup>
-      </PageSection>
-    )
-  );
-}
-
-export function LawChanged({
-  change,
+function OneChange({
+  card,
+  change: { duties, hearBy, since },
   company,
+  seen: { people, textIds },
+  tells,
   trainingId,
 }: {
+  card: LawCard;
   change: Change;
   company: string;
+  seen: SeenChange;
+  /** Our lessons changed with it, and nobody who took them was told yet. */
+  tells: boolean;
   trainingId: string;
 }) {
   const t = useExtracted();
-  const card = findLawCard(change.cardId);
+  const locale = useAppLocale();
+  const words = card.changes?.find((change) => change.since === since);
+  const duty = listOwn(card, duties).find(({ done }) => done === null);
 
-  const duties = card
-    ? listOwn(
-        card,
-        change.changes.flatMap((one) => one.duties),
-      )
-    : [];
+  if (!words) {
+    return null;
+  }
+
+  const tellBy =
+    tells &&
+    hearBy &&
+    t({
+      description:
+        "Under what a law changes and from when, over the button that tells everybody who took its course. {day} is the last day the law gives for that, such as February 4.",
+      message: "Tell people by {day}",
+      values: { day: formatIsoDate({ isoDate: hearBy, locale, role: "sentence", today: hearBy }) },
+    });
 
   return (
-    card && (
-      <>
-        {duties.length > 0 && (
-          <PageSection>
-            <PageSectionTitle>
-              {t({
-                description:
-                  "On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.",
-                message: "Your part",
-              })}
-            </PageSectionTitle>
-            <ListGroup>
-              <DutyRows
-                card={card}
-                company={company}
-                duties={duties}
-                textIds={change.textIds}
-                trainingId={trainingId}
-              />
-            </ListGroup>
-          </PageSection>
+    <CoverShelf>
+      <CoverFrame
+        line={tellBy || readWords(words.means, locale)}
+        subject={{ ground: "neutral", kind: "sticker", picture: getSticker(getLawPicture(card)) }}
+        title={readWords(words.words, locale)}
+      >
+        {tells && <TellChange company={company} people={people} trainingId={trainingId} />}
+        {!tells && duty && (
+          <DutyButton
+            ask={duty.ask}
+            card={card}
+            company={company}
+            done={duty.done}
+            textIds={textIds}
+            trainingId={trainingId}
+          />
         )}
-        <OurLines change={change} />
-        <OfficialPages card={card} />
-        {change.hasNews && (
-          <TellChange company={company} people={change.people} trainingId={trainingId} />
-        )}
-      </>
-    )
+      </CoverFrame>
+    </CoverShelf>
   );
+}
+
+/** What starts, from which day, and the one thing to do about it. What we do, and the texts, are in the law's sheet. */
+export function LawChanged({
+  card,
+  company,
+  seen,
+  trainingId,
+}: {
+  card: LawCard;
+  company: string;
+  seen: SeenChange;
+  trainingId: string;
+}) {
+  return seen.changes.map((change, index) => (
+    <OneChange
+      card={card}
+      change={change}
+      company={company}
+      key={change.since}
+      seen={seen}
+      tells={seen.hasNews && index === 0}
+      trainingId={trainingId}
+    />
+  ));
 }

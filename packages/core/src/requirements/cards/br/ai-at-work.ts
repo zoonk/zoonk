@@ -91,15 +91,22 @@ export const brAiAtWork: Requirement = {
   lessons: [
     {
       covers: ["limits"],
+      picture: "dice",
       title: { en: "Sure of itself, and wrong", pt: "Segura de si, e errada" },
     },
     {
       covers: ["data", "ai-rules"],
+      picture: "padlock",
       title: { en: "What stays out of the prompt", pt: "O que fica fora do prompt" },
     },
-    { covers: ["review"], title: { en: "Check before you send", pt: "Confira antes de enviar" } },
+    {
+      covers: ["review"],
+      picture: "magnifying glass",
+      title: { en: "Check before you send", pt: "Confira antes de enviar" },
+    },
     {
       covers: ["agents", "decisions"],
+      picture: "forked path",
       title: { en: "When a person has to decide", pt: "Quando uma pessoa precisa decidir" },
     },
   ],

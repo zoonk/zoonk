@@ -8,6 +8,8 @@ const SIZE = 52;
 /** What each name has past its face, and the least that holds a first name: both in pixels. */
 const ROOM = 24;
 const LEAST = 76;
+/** From one face to the next at the usual size, in pixels. */
+export const FACE_STEP = LEAST;
 
 /** People as faces with their names. The first face stands on the page's edge. */
 export function FaceWall({
@@ -105,6 +107,34 @@ export function FaceWallPerson({
           {shown}
         </button>
       )}
+    </li>
+  );
+}
+
+/** After the last face there's room for: how many more there are. */
+export function FaceWallMore({
+  count,
+  label,
+  onClick,
+  ...props
+}: Omit<React.ComponentProps<"li">, "onClick"> & {
+  count: number;
+  /** For a screen reader, which hears it in place of the number. */
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <li className="flex" {...props}>
+      <button
+        aria-label={label}
+        className={cn(ITEM_CLASS, PRESSABLE_CLASS)}
+        onClick={onClick}
+        type="button"
+      >
+        <span className="bg-muted text-muted-foreground grid size-(--wall-face) place-items-center rounded-full text-sm font-medium tabular-nums">
+          {`+${count}`}
+        </span>
+      </button>
     </li>
   );
 }

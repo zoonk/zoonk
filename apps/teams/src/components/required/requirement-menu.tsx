@@ -4,21 +4,16 @@ import { useTakeOff } from "@/components/courses/take-off";
 import { useGive } from "@/components/give/give";
 import { useOpenByAddress } from "@/components/give/use-open-by-address";
 import { MoreMenu } from "@/components/more-menu";
-import { getReadyLawPath, getRequiredPath } from "@/lib/required-paths";
-import { LearnLink } from "@zoonk/learn/learn-link";
+import { getRequiredPath } from "@/lib/required-paths";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { ArchiveIcon, CalendarClockIcon, ListIcon, PencilIcon, UserPlusIcon } from "lucide-react";
+import { ArchiveIcon, CalendarClockIcon, PencilIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useChangeCourse } from "./change-course";
-import { LESSONS_ID } from "./law-lines";
 import { type Schedule, useSchedule } from "./law-schedule";
 
 type Menu = {
   company: string;
-  course: Parameters<typeof useTakeOff>[0]["course"] & {
-    cardId: string | null;
-    isOwnCourse: boolean;
-  };
+  course: Parameters<typeof useTakeOff>[0]["course"] & { isOwnCourse: boolean };
   /** Whether its lessons are there to open and change. */
   hasLessons: boolean;
   give?: Parameters<typeof useGive>[0]["from"];
@@ -38,7 +33,7 @@ export function RequirementMenu({
   today,
 }: Menu) {
   const t = useExtracted();
-  const { cardId, id: trainingId, isOwnCourse } = course;
+  const { id: trainingId, isOwnCourse } = course;
   const give = useGive({ company, from: from ?? {}, today });
   useOpenByAddress(give.openOn, from !== undefined);
   const takeOff = useTakeOff({ back: getRequiredPath(company), company, course });
@@ -55,14 +50,6 @@ export function RequirementMenu({
               description: "Gives a course to people or teams at work. The next step asks who.",
               message: "Give it to…",
             })}
-          </DropdownMenuItem>
-        )}
-        {hasLessons && cardId && !isOwnCourse && (
-          <DropdownMenuItem
-            render={<LearnLink href={`${getReadyLawPath(company, cardId)}#${LESSONS_ID}`} />}
-          >
-            <ListIcon aria-hidden="true" />
-            {t({ description: "A menu item. Opens the lessons of a course.", message: "Lessons" })}
           </DropdownMenuItem>
         )}
         {hasLessons && (

@@ -5,33 +5,45 @@ import { addLawAction } from "@/lib/actions/required-actions";
 import { getRequirementPath } from "@/lib/required-paths";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { carryGiving } from "./carried-giving";
 import { type Schedule, ScheduleSheet } from "./law-schedule";
+import { type WayTaught, isOurs } from "./no-course";
+import { useRecordWords } from "./use-record-words";
 
-type Adding = {
+/**
+ * The one press of a law's page. It puts the law on the company's list and goes on to who gets it, or to who was
+ * taught where no course of ours is. First it asks which of the law's schedules is theirs, where it has more than one.
+ */
+export function AddLaw({
+  cardId,
+  company,
+  insteadOf,
+  isMain = true,
+  place,
+  schedules,
+  size,
+  taught,
+}: {
   cardId: string;
   company: string;
   /** The draft they came from. */
   insteadOf?: string;
+  /** Not while something above it waits for an answer. */
+  isMain?: boolean;
   /** Where it's for, when that isn't where the company is. */
   place: string | null;
   /** None where the law has the same dates for everybody. */
   schedules?: readonly Schedule[];
-};
-
-/** Asks which of the law's schedules is theirs where it has more than one, and adds it with no question otherwise. */
-function useAddLaw({
-  cardId,
-  company,
-  insteadOf,
-  onAdded,
-  place,
-  schedules,
-}: Adding & { onAdded?: (law: { id: string }) => void }) {
+  /** Left out in a bottom bar, which decides it. */
+  size?: "lg";
+  taught: WayTaught;
+}) {
+  const t = useExtracted();
+  const router = useRouter();
+  const recordWords = useRecordWords();
   const { change, pending } = useChange();
   const [isAsking, setIsAsking] = useState(false);
 
@@ -43,87 +55,46 @@ function useAddLaw({
           input: { cardId, insteadOf, place: place ?? undefined, schedule },
         }),
       {
-        onReady: (law) => {
+        onReady: ({ id }) => {
           setIsAsking(false);
-          onAdded?.(law);
+
+          if (isOurs(taught)) {
+            carryGiving(id);
+          }
+
+          router.push(getRequirementPath(company, id, isOurs(taught) ? "" : "/taught"));
         },
       },
     );
 
-  return {
-    pending,
-    press: () => (schedules ? setIsAsking(true) : add(null)),
-    sheet: isAsking && schedules && (
-      <ScheduleSheet
-        busy={pending}
-        onClose={() => setIsAsking(false)}
-        onPick={add}
-        schedules={schedules}
-      />
-    ),
-  };
-}
+  const press = () => (schedules ? setIsAsking(true) : add(null));
 
-export function AddLawButton({ title, ...adding }: Adding & { title: string }) {
-  const t = useExtracted();
-  const { pending, press, sheet } = useAddLaw(adding);
+  const words = isOurs(taught)
+    ? t({
+        description: "A button. Opens who gets a course, a conversation to practice or a language.",
+        message: "Give it to…",
+      })
+    : recordWords({ isInPerson: taught === "inPerson" });
 
   return (
     <>
-      <Button
-        aria-label={t({
-          description:
-            "Read aloud: a button that puts a law on the company's list. {title} is the law.",
-          message: "Add {title}",
-          values: { title },
-        })}
-        busy={pending}
-        className="min-w-14"
-        onClick={press}
-        size="sm"
-        variant="outline"
-      >
-        {t("Add")}
-      </Button>
-      {sheet}
-    </>
-  );
-}
-
-/** On a law's own page. One that people take here goes on to who gets it. */
-export function AddLawBar({ hasCourse, ...adding }: Adding & { hasCourse: boolean }) {
-  const t = useExtracted();
-  const router = useRouter();
-
-  const { pending, press, sheet } = useAddLaw({
-    ...adding,
-    onAdded: ({ id }) => {
-      if (hasCourse) {
-        carryGiving(id);
-      }
-
-      router.push(getRequirementPath(adding.company, id));
-    },
-  });
-
-  return (
-    <BottomBar>
-      <BottomBarActions>
-        <EnterButton busy={pending} onClick={press}>
-          {hasCourse
-            ? t({
-                description:
-                  "A button. Opens who gets a course, a conversation to practice or a language.",
-                message: "Give it to…",
-              })
-            : t({
-                description:
-                  "A button. Adds a training Zoonk has no course on to the company's list, to keep who took it somewhere else.",
-                message: "Add it to your list",
-              })}
+      {isMain ? (
+        <EnterButton busy={pending} onClick={press} size={size}>
+          {words}
         </EnterButton>
-        {sheet}
-      </BottomBarActions>
-    </BottomBar>
+      ) : (
+        <Button busy={pending} onClick={press} size={size} variant="outline">
+          {words}
+        </Button>
+      )}
+      {isAsking && schedules && (
+        <ScheduleSheet
+          busy={pending}
+          onClose={() => setIsAsking(false)}
+          onPick={add}
+          schedules={schedules}
+        />
+      )}
+    </>
   );
 }

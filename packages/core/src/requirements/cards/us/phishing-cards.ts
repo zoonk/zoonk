@@ -126,27 +126,36 @@ export const usPhishingCards: Requirement = {
   id: "us-phishing-cards",
   languages: ["es"],
   lessons: [
-    { covers: ["spot"], title: { en: "The message in a hurry", es: "El mensaje que tiene prisa" } },
+    {
+      covers: ["spot"],
+      picture: "stopwatch",
+      title: { en: "The message in a hurry", es: "El mensaje que tiene prisa" },
+    },
     {
       covers: ["check"],
+      picture: "hand cursor",
       title: { en: "Before you click or pay", es: "Antes de hacer clic o pagar" },
     },
     {
       covers: ["calls"],
       from: [{ article: "caller ID", text: CISA_SOCIAL.id }],
+      picture: "telephone",
       title: { en: "The caller who knows your name", es: "La llamada que sabe tu nombre" },
     },
     {
       covers: ["passwords"],
       from: [{ article: "16 characters", text: CISA_PASSWORDS.id }],
+      picture: "key",
       title: { en: "Passwords nobody guesses", es: "Contraseñas que nadie adivina" },
     },
     {
       covers: ["card-data", "terminals"],
+      picture: "payment terminal",
       title: { en: "When a customer pays by card", es: "Cuando un cliente paga con tarjeta" },
     },
     {
       covers: ["report", "security-rules"],
+      picture: "megaphone",
       title: { en: "Clicked? Tell us now", es: "¿Hiciste clic? Avisa ahora" },
     },
   ],
