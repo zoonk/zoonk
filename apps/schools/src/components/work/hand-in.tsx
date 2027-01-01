@@ -1,18 +1,14 @@
 "use client";
 
-import { changeOwnWork } from "@/lib/work/student-work-requests";
 import { type HandIn as Task } from "@zoonk/core/schools/work/see-hand-in";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
-import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { type Ref, useState, useTransition } from "react";
+import { type Ref, useState } from "react";
 import { flushSync } from "react-dom";
 import { HearWords } from "../safety/hear-words";
 import { useOwnStudent } from "../student-app/own-student";
@@ -25,6 +21,7 @@ import { usePhotoText } from "../writing/use-photo-text";
 import { SendingFiles } from "./sending-files";
 import { TeacherWords } from "./teacher-words";
 import { useDraft } from "./use-draft";
+import { useHandIn } from "./use-hand-in";
 import { useWorkFiles } from "./use-work-files";
 import { WaysToHandIn } from "./ways-to-hand-in";
 import { WorkFiles, WorkTiles } from "./work-files";
@@ -123,72 +120,6 @@ function HandedInBar({ isSending, onTakeBack }: { isSending: boolean; onTakeBack
       </BottomBarActions>
     </BottomBar>
   );
-}
-
-/** What's pressed about the whole of it: in to the teacher, back out again, and one file less. */
-function useHandIn({
-  assignmentId,
-  draft,
-  onChange,
-  onOpened,
-  task: { accepts, workId },
-}: {
-  assignmentId: string;
-  draft: ReturnType<typeof useDraft>;
-  onChange: (now: Partial<Task>) => void;
-  /** It's theirs to change again. */
-  onOpened: () => void;
-  task: Task;
-}) {
-  const t = useExtracted();
-  const failed = useChangeSaveFailed();
-  const [isSending, startSending] = useTransition();
-
-  const remove = (name: string) =>
-    startSending(async () => {
-      const { data: answer } = await safeAsync(() =>
-        changeOwnWork("removeWorkFile", { assignmentId, name }),
-      );
-
-      if (answer?.status === "ready") {
-        onChange({ files: answer.data.files });
-      } else {
-        failed();
-      }
-    });
-
-  const handIn = () =>
-    startSending(async () => {
-      const { data: done } = await safeAsync(() =>
-        draft.handIn({ asksText: accepts.includes("text") }),
-      );
-
-      if (done?.status === "handedIn") {
-        onChange({ state: "handedIn", text: done.text, workId: done.workId });
-      } else if (done?.status !== "shown") {
-        failed();
-      }
-    });
-
-  const takeBack = () =>
-    startSending(async () => {
-      const { data: answer } = await safeAsync(() =>
-        changeOwnWork("takeBackHandIn", { workId: workId ?? "" }),
-      );
-
-      if (answer?.status === "ready") {
-        onOpened();
-        onChange({ state: "open" });
-        // Words typed here that never got there, since another device handed it in first.
-        void draft.save();
-      } else if (answer?.status === "refused") {
-        showErrorToast(t("Your teacher has read it already"));
-      } else {
-        failed();
-      }
-    });
-
-  return { handIn, isSending, remove, takeBack };
 }
 
 /** The box, the photos and the ways to add one, until it's in. */
