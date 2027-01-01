@@ -13,7 +13,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { giveLanguageAction } from "./actions";
 import { type LanguageOptions } from "./language-options";
-import { listReaders } from "./list-readers";
+import { type ReaderOptions, listReaders } from "./list-readers";
 
 const FIRST = ["es", "en", "fr", "de", "it", "pt"];
 
@@ -23,7 +23,7 @@ function LanguageDoors({
   toHref,
 }: {
   children?: React.ReactNode;
-  languages: LanguageOptions;
+  languages: readonly { code: string; name: string }[];
   toHref: (code: string) => string;
 }) {
   return (
@@ -129,7 +129,7 @@ function StartingPoint({
   targetLanguage,
 }: {
   classId: string;
-  reads?: LanguageOptions[number]["code"];
+  reads?: ReaderOptions[number]["code"];
   targetLanguage: string;
 }) {
   const t = useExtracted();
