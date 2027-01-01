@@ -144,7 +144,7 @@ export default async function PrincipalsPage() {
                 message: "A principal’s morning: a family to call, then what’s waiting.",
               })}
               at={[110, 60, 380, 4]}
-              cut={625}
+              cut={640}
               eager
               name="principal"
               phone={[50, 20, 290, 4]}

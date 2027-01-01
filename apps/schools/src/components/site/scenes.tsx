@@ -26,14 +26,14 @@ async function ResultsScene() {
   const t = await getExtracted();
 
   return (
-    <Scene height={780} phone={560}>
+    <Scene height={745} phone={515}>
       <Piece
         alt={t({
           description: "Describes a picture for people who can't see it.",
           message: "The test’s results, with the question to teach again first.",
         })}
         at={[110, 60, 380, -4]}
-        cut={652}
+        cut={610}
         name="results"
         phone={[50, 20, 290, -4]}
       />
@@ -62,7 +62,7 @@ export async function PaperScene() {
           message: "The test’s results, with the question to teach again first.",
         })}
         at={[280, 200, 330, 4]}
-        cut={652}
+        cut={610}
         layer={3}
         name="results"
         phone={[156, 180, 215, 4]}
@@ -103,7 +103,7 @@ export async function ReportScene() {
           message: "A child’s report, as their family opens it.",
         })}
         at={[110, 60, 380, 4]}
-        cut={440}
+        cut={456}
         name="report"
         phone={[50, 20, 290, 4]}
       />

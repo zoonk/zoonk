@@ -113,7 +113,7 @@ async function AttendanceIdea() {
               message: "Taking attendance by tapping who’s away.",
             })}
             at={[110, 60, 380, -4]}
-            cut={645}
+            cut={640}
             name="attendance"
             phone={[50, 20, 290, -4]}
           />
@@ -165,7 +165,7 @@ async function GiveIdea() {
           "A lesson, a test, something to write or something to hand in. Who it’s for and the day are already filled in, so you only change what’s different.",
       })}
       scene={
-        <Scene height={760} phone={530}>
+        <Scene height={650} phone={440}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
@@ -173,7 +173,7 @@ async function GiveIdea() {
                 "What a class can do next: a lesson, a test, writing or something to hand in.",
             })}
             at={[110, 60, 380, -4]}
-            cut={560}
+            cut={522}
             name="give"
             phone={[50, 20, 290, -4]}
           />
@@ -196,17 +196,17 @@ export default async function TeachersPage() {
             "Type a curriculum code or a topic. Get the whole class, minute by minute, and change any part of it.",
         })}
         scene={
-          <Scene height={820} phone={580}>
+          <Scene height={660} phone={440}>
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
                 message: "A class planned minute by minute, ready to print.",
               })}
-              at={[110, 60, 380, 4]}
-              cut={680}
+              at={[80, 60, 440, 4]}
+              cut={455}
               eager
               name="plan"
-              phone={[50, 20, 290, 4]}
+              phone={[30, 20, 330, 4]}
             />
           </Scene>
         }

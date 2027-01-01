@@ -16,16 +16,16 @@ export async function LanguageIdea({ tone }: Pick<ComponentProps<typeof IdeaFiel
       headline={t.rich({
         description:
           "A class learns a language, and each student is at a different place in it. <em> marks the part on its own line.",
-        message: "One language class. <em>Everyone at their own place.</em>",
+        message: "Teach a language. <em>Meet every level.</em>",
         values: { em },
       })}
       lead={t({
-        description: "Under “One language class. Everyone at their own place.”",
+        description: "Under “Teach a language. Meet every level.”",
         message:
-          "Spanish, English, French and many more. Choose how many minutes a week, and see who did them. There’s nothing to grade.",
+          "Spanish, English, French and many more, with each student at their own place. Choose how many minutes a week, and see who did them.",
       })}
       scene={
-        <Scene height={800} phone={560}>
+        <Scene height={700} phone={480}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
@@ -33,7 +33,7 @@ export async function LanguageIdea({ tone }: Pick<ComponentProps<typeof IdeaFiel
                 "A Spanish class’s week: each student’s minutes, with a check on who did them.",
             })}
             at={[110, 60, 380, 4]}
-            cut={600}
+            cut={570}
             name="language"
             phone={[50, 20, 290, 4]}
           />

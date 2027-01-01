@@ -48,14 +48,14 @@ async function AbsenceIdea() {
           "The message says which child, and one tap tells the teacher what happened. A family can also tell the school first.",
       })}
       scene={
-        <Scene height={700} phone={490}>
+        <Scene height={640} phone={430}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "What happened, with three answers to tap.",
             })}
             at={[110, 60, 380, -4]}
-            cut={485}
+            cut={500}
             name="absence"
             phone={[50, 20, 290, -4]}
           />
@@ -105,14 +105,14 @@ async function MeetingIdea() {
         message: "The teacher offers times, and each family chooses the one that fits their day.",
       })}
       scene={
-        <Scene height={740} phone={520}>
+        <Scene height={640} phone={430}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "A family choosing a time to talk with a teacher.",
             })}
             at={[110, 60, 380, -4]}
-            cut={540}
+            cut={500}
             name="meeting"
             phone={[50, 20, 290, -4]}
           />
@@ -142,7 +142,7 @@ export default async function FamiliesPage() {
                 message: "A parent’s page with two children in two schools.",
               })}
               at={[110, 60, 380, 4]}
-              cut={585}
+              cut={615}
               eager
               name="family"
               phone={[50, 20, 290, 4]}

@@ -83,14 +83,14 @@ async function GoalIdea() {
           "Every right answer moves everyone closer. There’s no ranking, and nobody sees who did what.",
       })}
       scene={
-        <Scene height={600} phone={420}>
+        <Scene height={510} phone={330}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "A student’s work done for the day, and the class close to its goal.",
             })}
             at={[110, 60, 380, -4]}
-            cut={430}
+            cut={385}
             name="goal"
             phone={[50, 20, 290, -4]}
           />
@@ -146,14 +146,14 @@ export default async function StudentsPage() {
           message: "The class’s lesson comes first, then what’s due and when the tests are.",
         })}
         scene={
-          <Scene height={800} phone={560}>
+          <Scene height={660} phone={440}>
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
                 message: "A student’s day: a math lesson, homework and a test.",
               })}
               at={[110, 60, 380, 4]}
-              cut={612}
+              cut={508}
               eager
               name="student"
               phone={[50, 20, 290, 4]}
