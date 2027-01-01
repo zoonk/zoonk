@@ -76,7 +76,7 @@ private struct CompanyCoursePage: View {
             CourseFacts(course: course)
           }
           if progress.isStarted { CourseMeter(progress: progress) }
-          if let opening = course.opening { picture(opening) }
+          if let opening = course.opening { picture(opening).padding(.top, 4) }
         }
         .listRowSeparator(.hidden)
         .listBlock()

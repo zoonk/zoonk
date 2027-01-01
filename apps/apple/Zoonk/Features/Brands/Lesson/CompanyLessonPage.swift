@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct CompanyLessonPage: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.stacksContent) private var isStacked
 
@@ -15,6 +16,7 @@ struct CompanyLessonPage: View {
   let press: () -> Void
   /// Another lesson of its course.
   let openLesson: (CompanyCourse.Lesson) -> Void
+  let readWhole: () -> Void
 
   private static let gap: CGFloat = 20
   private static let margin: CGFloat = 16
@@ -54,7 +56,8 @@ struct CompanyLessonPage: View {
     } else if let picture {
       scroll {
         PictureOverLine(
-          ratio: picture.aspectRatio, room: pictureRoom, gap: Self.gap,
+          ratio: picture.aspectRatio,
+          room: pictureRoom - (namesWhole ? Self.gap + wholeHeight : 0), gap: Self.gap,
           keepsWidth: isStacked
         ) {
           picture
@@ -220,7 +223,22 @@ struct CompanyLessonPage: View {
     if let step, let action = play.action(on: step) {
       ProductPlaceLink(action: action, pressed: play.openedProduct)
     }
+    if namesWhole {
+      Button(action: readWhole) { WholeLessonLabel().multilineTextAlignment(.leading) }
+        .buttonStyle(.ghost.onEdge(.leading))
+        .buttonTone(.quiet)
+        .frame(
+          maxWidth: .infinity,
+          alignment: sizeClass == .regular && picture != nil && sides == nil ? .center : .leading)
+    }
   }
+
+  /// Later screens have its icon alone, in the bar, which nobody finds by itself.
+  private var namesWhole: Bool {
+    if isFirst, case .explanation = step?.content { true } else { false }
+  }
+
+  private var wholeHeight: CGFloat { ZoonkButtonStyle.minHeight(.regular, at: dynamicTypeSize) }
 
   private func title(_ text: String) -> some View {
     QuestionTitle(text: text)
@@ -335,7 +353,7 @@ private struct CompanyLessonOpening: View {
 
   private var chevron: Text {
     let mark = Text(Image(systemName: "chevron.forward"))
-      .font(.system(size: 11, weight: .semibold))
+      .font(.caption2.weight(.semibold))
       .foregroundStyle(.faint)
       .accessibilityLabel(Text(verbatim: ","))
     return Text("\(Text(verbatim: " "))\(mark)\(Text(verbatim: " "))")

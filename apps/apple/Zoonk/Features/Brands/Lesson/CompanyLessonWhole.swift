@@ -1,5 +1,19 @@
 import SwiftUI
 
+struct WholeLessonLabel: View {
+  var body: some View {
+    Label {
+      Text(
+        "See the whole lesson", tableName: "Brands",
+        comment:
+          "A small button at the top of a company's lesson, which opens all its screens on one page."
+      )
+    } icon: {
+      Image(systemName: "scroll")
+    }
+  }
+}
+
 /// Every screen of a lesson under each other, to skim it first or to find a command again. Nothing
 /// on it is asked or counted: a guess and a sort show their answers.
 struct CompanyLessonWhole: View {

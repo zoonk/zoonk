@@ -116,15 +116,7 @@ private struct CompanyLessonPlayer: View {
       Button {
         readsWhole = true
       } label: {
-        Label {
-          Text(
-            "See the whole lesson", tableName: "Brands",
-            comment:
-              "A small button at the top of a company's lesson, which opens all its screens on one page."
-          )
-        } icon: {
-          Image(systemName: "scroll")
-        }
+        WholeLessonLabel()
       }
     }
     .presentsSheet(isPresented: $readsWhole) {
@@ -159,7 +151,7 @@ private struct CompanyLessonPlayer: View {
             press: {
               presses += 1
               play.goOn()
-            }, openLesson: open
+            }, openLesson: open, readWhole: { readsWhole = true }
           )
           .padding(.trailing, lonePageInset)
           .frame(width: window.size.width, height: height)
