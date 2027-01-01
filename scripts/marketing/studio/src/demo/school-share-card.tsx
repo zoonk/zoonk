@@ -32,7 +32,7 @@ export function SchoolShareCard() {
         })}
       </Headline>
       <SharePhone className="top-20 right-60 -rotate-6">
-        <AppScreen name="school-attendance" />
+        <AppScreen name="school-teacher" />
       </SharePhone>
       <SharePhone className="top-40 -right-32 rotate-6">
         <AppScreen name="school-code-us" />

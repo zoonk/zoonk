@@ -6,7 +6,7 @@ import { type ComponentProps } from "react";
 import { nameOfficialExams } from "./own-place";
 import { Piece } from "./pieces";
 
-type Look = Pick<ComponentProps<typeof IdeaField>, "tone">;
+type Look = Pick<ComponentProps<typeof IdeaField>, "flip" | "tone">;
 
 /** The exams students sit where this is read. Nothing where we have none. */
 export async function ExamIdea(look: Look) {

@@ -100,7 +100,7 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “Does a child need an email or a phone?”",
             message:
-              "No, but they can use them. Lessons open on their own phone, or on a computer or tablet at school. Children log in with a class code, a printed card or pictures. Older students can use an email, if their school writes it down for them.",
+              "No, but they can use them. Lessons open on their own phone, or on a computer or tablet at school. Students log in with their class’s code and a printed card or pictures, or with an email of their own, once their school writes it down for them.",
           }),
           question: t("Does a child need an email or a phone?"),
         },
@@ -155,10 +155,11 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “Do you keep recordings of children?”",
             message:
-              "Never of a child reading aloud. When your school turns it on, the sound is used for a few seconds to follow the words, and then it’s gone. What stays is how fast they read and which words were hard.",
+              "Only one a student records to hand in, as their work. When your school turns it on, we also listen to students read aloud or speak in a language lesson. That sound is used for a few seconds and then it’s gone. What stays is the words, and how fast they read.",
           }),
           question: t({
-            description: "A parent asks what happens to their child's voice when they read aloud.",
+            description:
+              "A parent asks what happens to their child's voice when they read aloud, speak in a lesson or hand in a recording.",
             message: "Do you keep recordings of children?",
           }),
         },

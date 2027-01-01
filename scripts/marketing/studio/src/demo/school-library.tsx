@@ -3,11 +3,11 @@
 import { FoundItems } from "@/components/library/found-items";
 import { ItemView } from "@/components/library/item-view";
 import { LibraryField } from "@/components/library/library-field";
-import { getKindPicture } from "@/components/look/kind-stickers";
 import { PlanScreen } from "@/components/plan/plan-screen";
 import { type FoundItem } from "@zoonk/core/schools/library/find-in-library";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
 import { useExtracted } from "next-intl";
+import { toPicture } from "./demo-plan-story";
 import { SchoolApp, SchoolRoot } from "./school-app";
 import { CLASS_ID, CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./school-data";
 import { useMixingClass } from "./school-mixing-class";
@@ -16,26 +16,30 @@ const CLASS_DAY = "2027-03-18";
 const noop = () => null;
 
 /** A few codes of the reader's own curriculum, each under a title of ours. */
-function useCodes(): { found: { code: string; title: string }[]; typed: string } {
+function useCodes(): { found: { code: string; picture: string; title: string }[]; typed: string } {
   const t = useExtracted("schoolDemo");
   const { place } = useSchoolPlace();
 
   return place.code === "BR"
     ? {
         found: [
-          { code: "EF06MA07", title: t("Fractions of the same size") },
-          { code: "EF06MA08", title: t("Fractions and decimals on a line") },
-          { code: "EF06MA09", title: t("A fraction of an amount") },
-          { code: "EF06MA10", title: t("Add and subtract fractions") },
+          { code: "EF06MA07", picture: "pizza", title: t("Fractions of the same size") },
+          {
+            code: "EF06MA08",
+            picture: "stock-chart",
+            title: t("Fractions and decimals on a line"),
+          },
+          { code: "EF06MA09", picture: "layered-cake", title: t("A fraction of an amount") },
+          { code: "EF06MA10", picture: "square-tile", title: t("Add and subtract fractions") },
         ],
         typed: "EF06MA",
       }
     : {
         found: [
-          { code: "6.RP.A.3a", title: t("Tables of equal ratios") },
-          { code: "6.RP.A.3b", title: t("Prices and speeds") },
-          { code: "6.RP.A.3c", title: t("Percent of a number") },
-          { code: "6.RP.A.3d", title: t("Change one unit into another") },
+          { code: "6.RP.A.3a", picture: "paint-roller", title: t("Tables of equal ratios") },
+          { code: "6.RP.A.3b", picture: "price-tag", title: t("Prices and speeds") },
+          { code: "6.RP.A.3c", picture: "banknote", title: t("Percent of a number") },
+          { code: "6.RP.A.3d", picture: "balance-scale", title: t("Change one unit into another") },
         ],
         typed: "6.RP.A.3",
       };
@@ -47,14 +51,14 @@ export function LibraryTyped() {
   const { found, typed } = useCodes();
   const { teacher } = useCast();
 
-  const items = found.map(({ code, title }, index): FoundItem => ({
+  const items = found.map(({ code, picture, title }, index): FoundItem => ({
     classes: [],
     code,
     credit: null,
     gradeKey: null,
     id: toId(index),
     isWritten: true,
-    picture: null,
+    picture: toPicture(picture),
     title,
   }));
 
@@ -98,10 +102,13 @@ function CodeScreen({
   className,
   item,
   lesson,
+  picture,
 }: {
   className: string;
   item: Pick<LibraryPage["item"], "code" | "language" | "text" | "title">;
   lesson: string;
+  /** Of the topic, which its lesson goes by too. */
+  picture: string;
 }) {
   const t = useExtracted("schoolDemo");
   const { language } = item;
@@ -140,12 +147,18 @@ function CodeScreen({
             isShared: false,
             isWriting: false,
             link: null,
-            picture: getKindPicture("activity"),
+            picture: toPicture(picture),
             subjectKeys: ["math"],
             ...item,
           },
           lessons: [
-            { id: toId(1), minutes: LESSON_MINUTES, picture: null, stage: null, title: lesson },
+            {
+              id: toId(1),
+              minutes: LESSON_MINUTES,
+              picture: toPicture(picture),
+              stage: null,
+              title: lesson,
+            },
           ],
           moreLessons: false,
           moreWriting: false,
@@ -182,6 +195,7 @@ export function CodeUs() {
       className={CLASS_NAME}
       item={{ code: "6.RP.A.3a", language, text: null, title: t("Tables of equal ratios") }}
       lesson={t("Paint that matches")}
+      picture="paint-roller"
     />
   );
 }
@@ -200,6 +214,7 @@ export function CodeBrazil() {
         title: t("Fractions of the same size"),
       }}
       lesson={t("Same slice, another name")}
+      picture="pizza"
     />
   );
 }
@@ -243,7 +258,7 @@ export function ClassPlan() {
             isWriting: false,
             language,
             link: null,
-            picture: getKindPicture("activity"),
+            picture: toPicture("paint-roller"),
             subjectKeys: ["math"],
             text: null,
             title: t("Tables of equal ratios"),
