@@ -5,9 +5,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 
 export async function bringLanguagesAction(schoolId: Unchecked<string>, form: FormData) {
   const workbooks = form.getAll("files").filter((entry) => entry instanceof File);
-  const weeks = Number(form.get("weeks"));
 
-  if (!isUuid(schoolId) || workbooks.length === 0 || !Number.isSafeInteger(weeks) || weeks < 0) {
+  if (!isUuid(schoolId) || workbooks.length === 0) {
     return { status: "invalid" } as const;
   }
 
@@ -23,5 +22,5 @@ export async function bringLanguagesAction(schoolId: Unchecked<string>, form: Fo
     })),
   );
 
-  return bringList({ schoolId, source: { files, weeks } });
+  return bringList({ schoolId, source: { files, weeks: 0 } });
 }

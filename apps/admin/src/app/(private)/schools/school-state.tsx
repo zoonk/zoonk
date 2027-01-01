@@ -20,9 +20,11 @@ const ASKED: ReadonlySet<CustomerNeed["kind"]> = new Set(["asked", "confirm", "l
 export function SchoolState({
   needs: [first],
   stage,
+  timeZone,
 }: {
   needs: readonly CustomerNeed[];
   stage: SchoolCustomer["stage"];
+  timeZone: string;
 }) {
   if (!first) {
     return (
@@ -34,7 +36,7 @@ export function SchoolState({
 
   return (
     <StateMark state={first.kind} tone={ASKED.has(first.kind) ? "unread" : "attention"}>
-      {describeNeed(first)}
+      {describeNeed(first, { timeZone })}
     </StateMark>
   );
 }

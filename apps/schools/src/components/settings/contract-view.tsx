@@ -10,6 +10,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -302,16 +303,14 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
         </PageSection>
       )}
       {contract.more && (
-        <details>
-          <summary className="cursor-pointer py-3 font-medium">{t("Compare plans")}</summary>
+        <QuietDisclosure label={t("Compare plans")}>
           <OtherPlan more={contract.more} />
-        </details>
+        </QuietDisclosure>
       )}
       {bill && bill.invoices.length > 0 && (
-        <details>
-          <summary className="cursor-pointer py-3 font-medium">{t("Invoices")}</summary>
+        <QuietDisclosure label={t("Invoices")}>
           <CardInvoices invoices={bill.invoices} />
-        </details>
+        </QuietDisclosure>
       )}
       {bill?.running && !contract.nextOn && (
         <RenewSwitch schoolId={schoolId} stops={bill.running.stops} until={bill.running.lastDay} />

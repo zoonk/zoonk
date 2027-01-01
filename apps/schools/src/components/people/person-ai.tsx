@@ -2,9 +2,12 @@
 
 import { FormSheet } from "@/components/app/form-sheet";
 import { recordAiChoiceAction } from "@/lib/family-actions";
+import { getPersonPartPath } from "@/lib/person-paths";
 import { useChange } from "@/lib/use-change";
 import { type seeAiNoes } from "@zoonk/core/schools/ai/family-no";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRow,
@@ -21,6 +24,8 @@ import { PlusIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 
 /** Each adult's no to AI for one child, and a way to write down one that was said at the counter. */
 export function PersonAi({
@@ -35,7 +40,23 @@ export function PersonAi({
   const [adultId, setAdultId] = useState(adults[0]?.id ?? "");
 
   if (adults.length === 0 && noes.length === 0) {
-    return null;
+    return (
+      <CoverShelf>
+        <SchoolCover
+          actions={
+            <EnterLink href={getPersonPartPath({ ask: "add", part: "family", personId })} size="lg">
+              {t("Add an adult")}
+            </EnterLink>
+          }
+          ground="unwritten"
+          picture={getKindPicture("home")}
+          title={t({
+            description: "Students the school has no parent or other adult for.",
+            message: "No adult yet",
+          })}
+        />
+      </CoverShelf>
+    );
   }
 
   return (

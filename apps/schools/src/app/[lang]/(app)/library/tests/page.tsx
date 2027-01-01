@@ -36,7 +36,7 @@ async function Tests() {
   ) : (
     <CoverShelf>
       <SchoolCover
-        actions={<NewTest classes={classes} variant="default" />}
+        actions={classes.length > 0 && <NewTest classes={classes} variant="default" />}
         picture={getKindPicture("test")}
         title={t("No tests yet")}
       />

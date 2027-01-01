@@ -250,6 +250,24 @@ describe("content schools need", () => {
     expect(row).toMatchObject({ minutes: 50, subjectKey: "math" });
   });
 
+  it("writes an earlier grade's topic for the class that goes back to it, in that grade's own course", async () => {
+    const { classSubjectId, itemIds, school } = await openClass();
+    const [itemId = ""] = itemIds;
+
+    await changeSharedLibrary((client) =>
+      client
+        .update(tables.curriculumItems)
+        .set({ gradeKeys: ["4"] })
+        .where(eq(tables.curriculumItems.id, itemId))
+        .returning()
+        .then(foundRow),
+    );
+
+    await planAndClaim(school, { classSubjectId, itemId });
+
+    await expect(readRows([itemId])).resolves.toMatchObject([{ gradeKey: "4" }]);
+  });
+
   it("says why there's nothing to give yet, and never promises what nobody will write", async () => {
     const { classSubjectId, itemIds, school } = await openClass();
     const [itemId = "", second = ""] = itemIds;

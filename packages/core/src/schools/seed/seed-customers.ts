@@ -219,10 +219,10 @@ export const CUSTOMERS: readonly Customer[] = [
       {
         about: ["Bridget", "Kane"],
         adult: ["Orla", "Kane"],
-        answer: "Yes, she can take them home on Friday.",
+        answer: "Yes, Bridget can take them home on Friday.",
         language: "en",
         staff: ["Joan", "Ellery"],
-        words: "Can Bridget keep her drawings from the art show?",
+        words: "Can Bridget keep the drawings from the art show?",
       },
     ],
     timeZone: "America/New_York",

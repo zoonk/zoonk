@@ -24,6 +24,7 @@ import {
 const MAX_WORDS = 1000;
 
 const onAbsence = z.strictObject({ absenceId: uuidSchema(), personId: uuidSchema() });
+const onCall = onAbsence.extend({ adultId: uuidSchema() });
 const target = ({ personId }: { personId: string }) => ({ person: personId });
 
 /** An open case of this child's, held. */
@@ -50,22 +51,25 @@ async function mustHear(
   }
 }
 
+/** One call to one adult who hears about the child, as a step of an absence that's still open. */
+async function addCall(
+  { actor, db, now }: { actor: { personId: string }; db: SchoolsDb; now: Date },
+  { adultId, step, ...input }: z.output<typeof onCall> & { step: "calling" | "noAnswer" },
+): Promise<void> {
+  const absence = await holdOpen(db, input);
+  await mustHear(db, { adultId, childId: absence.personId });
+  await addToCase(db, { absence, steps: [{ adultId, at: now, personId: actor.personId, step }] });
+}
+
 /** "I'm calling": the others stop hearing of it, and the family sees who. */
 export const callFamily = defineSchoolChange({
   alsoChanges: ["messages"],
   area: "attendance",
-  input: onAbsence.extend({ adultId: uuidSchema() }),
+  input: onCall,
   name: "callFamily",
   output: z.object({}),
-  run: async ({ actor, db, now }, { adultId, ...input }) => {
-    const absence = await holdOpen(db, input);
-    await mustHear(db, { adultId, childId: absence.personId });
-
-    await addToCase(db, {
-      absence,
-      steps: [{ adultId, at: now, personId: actor.personId, step: "calling" }],
-    });
-
+  run: async (school, input) => {
+    await addCall(school, { ...input, step: "calling" });
     return { after: { calling: true }, before: null, output: {} };
   },
   target,
@@ -115,18 +119,11 @@ export const sayWhereTheyAre = defineSchoolChange({
 export const sayNoAnswer = defineSchoolChange({
   alsoChanges: ["messages"],
   area: "attendance",
-  input: onAbsence.extend({ adultId: uuidSchema() }),
+  input: onCall,
   name: "sayNoAnswer",
   output: z.object({}),
-  run: async ({ actor, db, now }, { adultId, ...input }) => {
-    const absence = await holdOpen(db, input);
-    await mustHear(db, { adultId, childId: absence.personId });
-
-    await addToCase(db, {
-      absence,
-      steps: [{ adultId, at: now, personId: actor.personId, step: "noAnswer" }],
-    });
-
+  run: async (school, input) => {
+    await addCall(school, { ...input, step: "noAnswer" });
     return { after: { answered: false }, before: null, output: {} };
   },
   target: ({ personId }) => ({ personOfSchool: personId }),

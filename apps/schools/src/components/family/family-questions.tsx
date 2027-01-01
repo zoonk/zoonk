@@ -141,7 +141,7 @@ function Question({
     >
       <div className="flex max-w-xl flex-col gap-4">
         {said && (
-          <div className="flex items-center gap-3" role="status">
+          <div className="flex min-h-16 items-center gap-3" role="status">
             <DoneMark className="size-6" />
             <span className="min-w-0 flex-1 text-xl font-semibold tracking-tight wrap-anywhere">
               {t({

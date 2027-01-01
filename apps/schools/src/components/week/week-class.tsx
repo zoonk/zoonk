@@ -78,22 +78,29 @@ function CellBody({
   isOneClass,
   label,
   languages,
+  short,
   shown: { picture, planned, title },
+  subject,
   track,
 }: {
   crest: React.ComponentProps<typeof SchoolCrest>["school"] | null;
   isOneClass: boolean;
   label: string;
   languages: readonly string[];
+  /** A class by the letters of its circle, since a phone has a narrow column for each day. */
+  short: string | null;
   shown: WeekClass;
+  /** What tells this hour apart from others of the same class. Null for whoever teaches it one thing. */
+  subject: string | null;
   track: Track;
 }) {
   const isDone = planned?.state === "taught";
+  const about = title ?? (isOneClass ? null : subject);
 
   return (
     <span aria-hidden="true" className="contents">
-      {/* A subject with no topic yet is its own picture as a line drawing, where its class goes without saying. */}
-      {title || isOneClass ? (
+      {/* With no topic yet, the subject is a line drawing wherever the class alone doesn't say which hour it is. */}
+      {title || isOneClass || subject ? (
         <LessonPicture
           className="text-muted-foreground size-9 shrink-0 lg:size-11"
           drawn={!title}
@@ -107,25 +114,35 @@ function CellBody({
       )}
       <span className="flex max-w-full min-w-0 flex-col">
         <span
-          className={cn("truncate text-xs font-semibold lg:text-sm", isOneClass && "max-lg:hidden")}
+          className={cn(
+            "text-xs font-semibold lg:text-sm",
+            about ? "truncate" : "max-lg:truncate lg:line-clamp-2",
+            isOneClass && "max-lg:hidden",
+          )}
         >
-          {label}
+          <span className={cn(short && "max-lg:hidden")}>{label}</span>
+          {short && <span className="lg:hidden">{short}</span>}
         </span>
-        {title && (
+        {about && (
           <span
             className={cn(
               "text-muted-foreground line-clamp-2 text-xs leading-4 wrap-anywhere max-lg:hidden",
               planned?.state === "skipped" && "line-through",
             )}
           >
-            <ItemLine text={title} />
+            <ItemLine text={about} />
           </span>
         )}
       </span>
       {isDone && (
         <DoneMark className="absolute inset-e-1 top-1 size-3 lg:inset-e-2 lg:top-2 lg:size-4" />
       )}
-      {crest && <SchoolCrest className="absolute inset-s-1 top-1 size-4" school={crest} />}
+      {crest && (
+        <SchoolCrest
+          className="absolute -inset-s-1 -top-1 size-4 lg:inset-s-1 lg:top-1"
+          school={crest}
+        />
+      )}
     </span>
   );
 }
@@ -134,6 +151,7 @@ function CellBody({
 export function WeekClassCell({
   crest,
   isOneClass,
+  isOneSubject,
   isTarget,
   label,
   languages,
@@ -149,6 +167,8 @@ export function WeekClassCell({
   crest: React.ComponentProps<typeof SchoolCrest>["school"] | null;
   /** They have one class, so a subject is what tells its hours apart. */
   isOneClass: boolean;
+  /** They teach this class one subject. */
+  isOneSubject: boolean;
   /** While something is dragged, whether it could land here. */
   isTarget: boolean;
   /** Which class it is, or which subject for whoever has one class. */
@@ -181,6 +201,8 @@ export function WeekClassCell({
       isOneClass={isOneClass}
       label={label}
       languages={languages}
+      subject={isOneSubject ? null : subjectName}
+      short={isOneClass ? null : getClassMark(track.className)}
       shown={shown}
       track={track}
     />
@@ -224,6 +246,3 @@ export function WeekClassCell({
     </div>
   );
 }
-
-/** A class by the letters of its circle, since the week has a narrow column for each day. */
-export const labelClass = (track: Track) => getClassMark(track.className);

@@ -126,6 +126,11 @@ export function getTestToTakePath(assignmentId: string) {
   return `/test/${assignmentId}` as const;
 }
 
+/** Adds a student to a school, starting in this class. */
+export function getAddStudentPath(classId: string) {
+  return `/people/add/student?class=${classId}` as const;
+}
+
 export function getStudentPath(personId: string) {
   return `/people/${personId}` as const;
 }

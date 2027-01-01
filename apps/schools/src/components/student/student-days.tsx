@@ -1,11 +1,6 @@
 import { getStudentDays } from "@zoonk/core/schools/attendance/get-attendance";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { DaysMissed } from "./days-missed";
@@ -30,21 +25,20 @@ export async function StudentDays({
 
   const isTaken = days.some(({ state }) => state !== "ahead" && state !== "notTaken");
 
-  if (!children && !isTaken) {
-    return null;
-  }
-
   return (
-    <PageSection className="gap-4">
-      <PageSectionHeader>
-        <PageSectionTitle>{t("Days at school")}</PageSectionTitle>
-        {isTaken && term && (
-          <PageSectionDetail>
-            {readName({ language: locale, languages, name: term })}
-          </PageSectionDetail>
-        )}
-      </PageSectionHeader>
+    <PageSection className="gap-6">
       {children}
+      {isTaken && term && (
+        <PageSectionTitle>{readName({ language: locale, languages, name: term })}</PageSectionTitle>
+      )}
+      {!isTaken && (
+        <p className="text-muted-foreground text-sm">
+          {t({
+            description: "Classes whose attendance nobody took yet.",
+            message: "No attendance yet",
+          })}
+        </p>
+      )}
       {isTaken && (
         <DaysMissed
           days={days.flatMap(({ date, state }) =>

@@ -23,7 +23,7 @@ export function CodeTag({ item }: { item: LibraryItem }) {
           message: "{code}, what the curriculum says",
           values: { code: name },
         })}
-        className="text-muted-foreground h-9 px-2 font-normal"
+        className="text-muted-foreground h-9 px-2 font-normal @max-[32rem]/cover:-me-2"
         onClick={() => setIsOpen(true)}
         variant="ghost"
       >
@@ -31,7 +31,7 @@ export function CodeTag({ item }: { item: LibraryItem }) {
       </Button>
       {isOpen && (
         <PlanSheet onClose={() => setIsOpen(false)} title={name}>
-          <OfficialText item={item} />
+          <OfficialText item={{ ...item, code: null }} />
           <OfficialCredit item={item} />
         </PlanSheet>
       )}

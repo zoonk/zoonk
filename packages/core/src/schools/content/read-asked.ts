@@ -125,6 +125,9 @@ async function readTracks({
 
 type InSchool = { db: SchoolsDb; now: Date; school: SchoolFacts };
 
+/** What of an item says which classes it's for. */
+type AskedItem = { gradeKeys: readonly string[]; subjectKeys: readonly string[] };
+
 /** What a class's subject needs, with what it already started. */
 export async function readAskedCourse({
   classSubjectId,
@@ -136,11 +139,32 @@ export async function readAskedCourse({
   return readTracks({ classSubjectId, ...inside });
 }
 
+/**
+ * What a class needs an item for. One of another grade is written for the age its students have, and stays in its own
+ * grade's course.
+ */
+function pickItemTracks(
+  { gradeKeys, subjectKeys }: AskedItem,
+  tracks: readonly AskedTrack[],
+): AskedTrack[] {
+  const inGrade = tracks.filter(({ gradeKey }) => gradeKeys.includes(gradeKey));
+  const gradeKey = gradeKeys.at(-1);
+
+  return inGrade.length > 0 || gradeKey === undefined
+    ? inGrade
+    : tracks
+        .filter(({ subjectKey }) => subjectKeys.includes(subjectKey))
+        .map((track) => ({ ...track, gradeKey }));
+}
+
 /** Every class planned on an item nobody had written, the soonest first. */
 export async function readAskedItem({
+  item,
   itemId,
   ...inside
-}: InSchool & { itemId: string }): Promise<{ neededOn: string; track: AskedTrack }[]> {
+}: InSchool & { item: AskedItem; itemId: string }): Promise<
+  { neededOn: string; track: AskedTrack }[]
+> {
   const { db } = inside;
 
   const planned = await db.query.classSessions.findMany({
@@ -157,9 +181,10 @@ export async function readAskedItem({
     const { tracks } = await readTracks({ classSubjectId, ...inside });
 
     asked.push(
-      ...tracks
-        .filter((track) => gradeKey === null || track.gradeKey === gradeKey)
-        .map((track) => ({ neededOn: toIsoDay(day), track })),
+      ...pickItemTracks(
+        item,
+        tracks.filter((track) => gradeKey === null || track.gradeKey === gradeKey),
+      ).map((track) => ({ neededOn: toIsoDay(day), track })),
     );
   }
 

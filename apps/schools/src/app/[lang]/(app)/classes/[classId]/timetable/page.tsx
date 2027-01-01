@@ -27,7 +27,13 @@ async function ClassTimetable({ params }: Params) {
 
   return (
     <PlaceChildPage
-      back={{ href: getClassSetupPath(classId), label: schoolClass.name }}
+      back={{
+        href: getClassSetupPath(classId),
+        label: t({
+          description: "Opens what a class is set up with.",
+          message: "Change the class",
+        }),
+      }}
       title={t({ description: "When a class has its lessons.", message: "Hours" })}
     >
       <Timetable schoolClass={schoolClass} />

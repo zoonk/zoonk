@@ -3,11 +3,11 @@
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { QuestionPage } from "@/components/look/question-page";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { PlaceBack } from "@zoonk/learn/shell/place-back";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { SchoolPick } from "../school-pick";
-import { StepBack } from "../step-back";
 import { type FoundSchool, useOfficialSchools } from "../use-official-schools";
 
 export type TeachingPlace =
@@ -20,7 +20,6 @@ export function WhereStep({
   country,
   line,
   name,
-  onBack,
   onListed,
   onTyped,
 }: {
@@ -29,7 +28,6 @@ export function WhereStep({
   /** Why they're asked again, when they are. */
   line: string | null;
   name: string;
-  onBack?: () => void;
   onListed: (school: FoundSchool) => void;
   /** One that isn't in the list is asked its town next. */
   onTyped: (name: string) => void;
@@ -61,7 +59,7 @@ export function WhereStep({
       line={line}
       picture={getKindPicture("school")}
       title={t("Where do you teach?")}
-      top={onBack && <StepBack onBack={onBack} />}
+      top={<PlaceBack href="/today" label={t("Today")} />}
     >
       <SchoolPick
         busy={busy}

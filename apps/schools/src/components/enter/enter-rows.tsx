@@ -22,7 +22,7 @@ export function OtherWays({
 
   return (
     <div className="mt-auto flex flex-col items-center gap-5">
-      <Doors className="w-full max-w-md">
+      <Doors className="w-full max-w-md [--columns:var(--many)]">
         {showsEmail && (
           <Door kind="message" open={{ href: "/email" }} title={t("I use my email")} />
         )}

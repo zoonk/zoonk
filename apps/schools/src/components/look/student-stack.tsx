@@ -3,7 +3,7 @@ import { FaceStack } from "@zoonk/learn/_components/person-face";
 /** The first few of these students in a card's picture. Who or how many they are is written beside it. */
 export function StudentStack({
   most = 3,
-  size = "44cqw",
+  size = "40cqw",
   students,
 }: {
   most?: number;

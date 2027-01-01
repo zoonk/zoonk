@@ -211,6 +211,21 @@ export function LeaderDay({
   const [first] = others;
   const isAsked = first?.kind === "ask" || first?.kind === "missing";
   const showsChild = away !== null && firstAway !== undefined && !isAsked;
+
+  if (start && !showsChild && !first) {
+    return (
+      <>
+        {start}
+        {quiet.length > 0 && (
+          <CoverShelf>
+            <WaitingCards moreHref={WAITING_PATH} things={quiet} />
+          </CoverShelf>
+        )}
+        {circles}
+      </>
+    );
+  }
+
   /** The children who aren't on the cover, as one card. */
   const toAwayThing = (left: readonly WaitingAbsence[]): WaitingThing[] =>
     left.length === 0
@@ -257,7 +272,7 @@ export function LeaderDay({
           />
         )}
         {!showsChild && first && <ThingCover thing={first} />}
-        {!showsChild && !first && (start ?? <CalmCover day={day} hasFamilies={hasFamilies} />)}
+        {!showsChild && !first && <CalmCover day={day} hasFamilies={hasFamilies} />}
         <WaitingCards
           moreHref={WAITING_PATH}
           things={[...toAwayThing(alsoAway), ...rest, ...quiet]}

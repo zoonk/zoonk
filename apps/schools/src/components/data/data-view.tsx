@@ -10,6 +10,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { RowOutside } from "@zoonk/ui/components/row-chevron";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { BuildingIcon, MapPinIcon } from "lucide-react";
@@ -47,15 +48,11 @@ export async function DataView({
           {keepsRecords && <OneStudentRow schoolId={schoolId} />}
         </ListGroup>
       </PageSection>
-      <details>
-        <summary className="cursor-pointer py-2 font-medium">
-          {t("How long we keep records and why")}
-        </summary>
+      <QuietDisclosure label={t("How long we keep records and why")}>
         <HowLong keeps={keeps} />
-      </details>
+      </QuietDisclosure>
       {holds && <Holds holds={holds} schoolId={schoolId} />}
-      <details>
-        <summary className="cursor-pointer py-2 font-medium">{t("Where we keep records")}</summary>
+      <QuietDisclosure label={t("Where we keep records")}>
         <ListGroup>
           <ListRow>
             <ListRowIcon>
@@ -75,7 +72,7 @@ export async function DataView({
             <RowOutside />
           </a>
         </ListGroup>
-      </details>
+      </QuietDisclosure>
     </div>
   );
 }

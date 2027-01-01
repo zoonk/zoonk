@@ -29,9 +29,8 @@ export function SchoolLine({
     >
       {school && (
         <CompanyMark
-          className={isInRow ? "size-4" : "size-4.5"}
+          className={isInRow ? "size-5" : "size-6"}
           color={school.color}
-          isTiny
           logo={school.crestUrl}
           name={school.name}
         />

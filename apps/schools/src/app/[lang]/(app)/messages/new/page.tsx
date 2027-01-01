@@ -48,9 +48,14 @@ async function AskWho({
 
   const [classes, talks] = await Promise.all([getClasses({ schoolId: school.id }), getTalks()]);
 
-  const recent = (talks.status === "ready" ? talks.data : []).flatMap(
+  const talked = (talks.status === "ready" ? talks.data : []).flatMap(
     ({ children, id, name, relation, schoolId, withId }) =>
       name && withId && schoolId === school.id ? [{ children, id, name, relation, withId }] : [],
+  );
+
+  // Each once, by the newest of their talks.
+  const recent = talked.filter(
+    ({ withId }, index) => talked.findIndex((one) => one.withId === withId) === index,
   );
 
   return (

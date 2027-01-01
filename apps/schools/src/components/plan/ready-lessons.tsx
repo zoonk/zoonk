@@ -1,8 +1,9 @@
 import { getShowLessonPath } from "@/lib/school-paths";
 import { type WrittenLesson } from "@zoonk/core/schools/library/library-contract";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
-import { Door, Doors } from "../look/doors";
+import { Door } from "../look/doors";
 import { getKindPicture } from "../look/kind-stickers";
 
 /** The students' lessons are there before the plan around them, so whoever waits for it can look at them already. */
@@ -23,7 +24,7 @@ export function ReadyLessons({
         <PageSectionTitle>
           {t({ description: "[heading] Lessons that can be used now.", message: "Ready now" })}
         </PageSectionTitle>
-        <Doors>
+        <PictureCards>
           {lessons.map(({ id, minutes, picture, title }) => (
             <Door
               key={id}
@@ -34,7 +35,7 @@ export function ReadyLessons({
               {t("{minutes, number} min", { minutes })}
             </Door>
           ))}
-        </Doors>
+        </PictureCards>
       </PageSection>
     )
   );

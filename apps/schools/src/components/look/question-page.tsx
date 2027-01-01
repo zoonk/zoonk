@@ -33,7 +33,7 @@ export function QuestionPage({
   wide?: boolean;
 }) {
   return (
-    <StepFrame bar={bar} top={top} wide={wide}>
+    <StepFrame bar={bar} data-slot="question-page" top={top} wide={wide}>
       <div className="flex flex-col items-center gap-4 text-center">
         {art}
         {picture && (

@@ -142,6 +142,7 @@ export function ReportsScreen({
   const draft = student && stateOf(student.enrollmentId);
   const text = typed ?? draft?.text ?? "";
   const isWriting = draft?.state === "writing";
+  const onlyFacts = !mayWrite && !isWriting && text.trim() === "";
   const isEveryoneDone = students.every(({ enrollmentId }) => isDone(enrollmentId));
 
   const back = {
@@ -235,7 +236,7 @@ export function ReportsScreen({
             open={{ onClick: () => setIndex((index + 1) % students.length) }}
           />
         </div>
-        {isWriting ? (
+        {isWriting && (
           <div
             aria-label={t("Writing…")}
             className="border-input flex min-h-40 flex-col gap-3 rounded-2xl border p-5"
@@ -245,7 +246,8 @@ export function ReportsScreen({
             <Skeleton className="h-5 w-11/12 rounded-sm" />
             <Skeleton className="h-5 w-3/5 rounded-sm" />
           </div>
-        ) : (
+        )}
+        {!isWriting && !onlyFacts && (
           <Textarea
             aria-label={t("What to say about {name}", { name: student.name.short })}
             className="field-sizing-content min-h-40 rounded-2xl p-5 text-lg leading-8 md:text-lg"
@@ -257,7 +259,7 @@ export function ReportsScreen({
             value={text}
           />
         )}
-        <ReportFacts reports={reports} student={student} />
+        <ReportFacts onlyFacts={onlyFacts} reports={reports} student={student} />
       </PickList>
     </PlaceChildPage>
   );

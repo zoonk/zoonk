@@ -38,6 +38,8 @@ import { ALL, type Recipients, SOME, WhoFor, listChosen } from "./who-for";
 type Asks = "choice" | "file" | "nothing" | "signature" | "yesNo";
 
 const FEWEST_OPTIONS = 2;
+/** Past these, how many more is enough: a teacher can't read a class of names under a box. */
+const MOST_NAMES = 4;
 
 function OptionFields({
   onChange,
@@ -157,11 +159,18 @@ function DeliveryDetails({ people }: { people: Recipients["students"] }) {
       {silent.length > 0 && (
         <p className="flex items-center gap-2 text-sm">
           <TriangleAlertIcon aria-hidden="true" className="text-warning size-4 shrink-0" />
-          {t({
-            description: "Names of students with no adult who gets messages.",
-            message: "Nobody gets messages for {names}",
-            values: { names: format.list(silent.map(({ name }) => name)) },
-          })}
+          {silent.length > MOST_NAMES
+            ? t({
+                description:
+                  "How many of a class's students have no adult who gets messages, before one is sent.",
+                message: "Nobody gets messages for {count, number} students",
+                values: { count: silent.length },
+              })
+            : t({
+                description: "Names of students with no adult who gets messages.",
+                message: "Nobody gets messages for {names}",
+                values: { names: format.list(silent.map(({ name }) => name)) },
+              })}
         </p>
       )}
     </div>

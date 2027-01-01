@@ -5,6 +5,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { isOldEnoughToGetIn, letsStudentsIn } from "../access/lets-in";
 import { type SchoolFacts } from "../access/school-facts";
+import { readAgeAlone } from "../alone/open-admission";
 import { getFirstName, getFullName } from "../day/shown-name";
 import { schoolMarkSchema } from "../schools/school-mark";
 import { deriveCode, derivePictures, makeKeyLink } from "./derive-key";
@@ -78,7 +79,11 @@ async function findMissing({
   }
 
   if (school.kind === "solo") {
-    return "ask";
+    // Asking wouldn't open a class that's too young, so nobody is sent to.
+    const asked = { ...school, admitsStudents: true };
+    const isTooYoung =
+      readAgeAlone(school) !== null && !isOldEnoughToGetIn({ gradeKeys, school: asked });
+    return isTooYoung ? "age" : "ask";
   }
 
   return school.keepsRecords ? "helpers" : "records";

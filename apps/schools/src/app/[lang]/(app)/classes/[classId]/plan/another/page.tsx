@@ -2,19 +2,20 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { AnotherField } from "@/components/class-plan/another-field";
 import { OwnTopicCover } from "@/components/class-plan/own-topic-cover";
 import { pickTrack } from "@/components/class-plan/pick-subject";
+import { FoundItems } from "@/components/library/found-items";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { TopicUnits } from "@/components/library/topic-units";
 import { getSubjectPicture } from "@/components/look/kind-stickers";
+import { ForTime } from "@/components/plan/for-time";
 import { listFileClasses } from "@/lib/file-classes";
+import { getGradeNames } from "@/lib/grade-names";
 import { getAnotherTopicPath } from "@/lib/library-paths";
-import { readClassAddress } from "@/lib/read-class-address";
+import { readClassPlan } from "@/lib/read-class-plan";
 import { readDay, readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { showNearDay } from "@/lib/school-clock";
 import { getClassPlanPath, getNewPlanPath } from "@/lib/school-paths";
-import { getClass } from "@zoonk/core/schools/day/get-day";
+import { findInLibrary } from "@zoonk/core/schools/library/find-in-library";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getEmptyTime } from "@zoonk/core/schools/teaching/plan-item";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { normalizeString } from "@zoonk/utils/string";
@@ -39,19 +40,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** What a class does on one of its times: a topic of its year, or whatever its teacher types. */
 async function AnotherTopic(props: Props) {
-  const [t, { classId, language, query }] = await Promise.all([
+  const [t, { classId, language, planned, query, seen }] = await Promise.all([
     getExtracted(),
-    readClassAddress(props),
+    readClassPlan(props),
   ]);
-
-  const [seen, answer] = await Promise.all([getClass({ classId }), getPlanList({ classId })]);
 
   if (seen.status === "signedOut") {
     return <SignInGate next={getAnotherTopicPath({ classId })} />;
   }
 
   const { languages, may, name, schoolId } = readyOrMissing(seen);
-  const plans = readyOrMissing(answer);
+  const plans = readyOrMissing(planned);
   const askedGrade = typeof query.grade === "string" ? query.grade : null;
   const track = pickTrack({ gradeKey: askedGrade, plans, subjectId: readId(query.class) });
 
@@ -85,6 +84,19 @@ async function AnotherTopic(props: Props) {
     )
     .slice(0, MOST);
 
+  const inYear = new Set(all.map(({ id }) => id));
+
+  // A class goes back to an earlier grade's topic all the time.
+  const school = plans.schools.find(({ id }) => id === schoolId);
+
+  const found =
+    find && school?.hasLessons
+      ? await findInLibrary({ place: school.place, schoolId, subjectKey, typed: find })
+      : null;
+
+  const others =
+    found?.status === "ready" ? found.data.filter(({ id }) => !inYear.has(id)).slice(0, MOST) : [];
+
   return (
     <PlaceChildPage
       back={{
@@ -95,11 +107,11 @@ async function AnotherTopic(props: Props) {
           message: "Plan",
         }),
       }}
+      subtitle={<ForTime time={time} today={plans.today} />}
       title={t({
-        description:
-          "[question] What a class will have on a day. {name} is the class and {day} is tomorrow or Friday.",
-        message: "What’s {name} doing on {day}?",
-        values: { day: showNearDay({ day: time.day, locale: language, today: plans.today }), name },
+        description: "[question] Asks a teacher for a class's next topic. {name} is the class.",
+        message: "What’s next for {name}?",
+        values: { name },
       })}
     >
       <AnotherField
@@ -136,6 +148,13 @@ async function AnotherTopic(props: Props) {
                 })),
               },
             ]}
+          />
+        )}
+        {school && others.length > 0 && (
+          <FoundItems
+            gradeNames={getGradeNames({ language, place: school.place })}
+            hrefOf={(itemId) => getNewPlanPath({ ...at, itemId })}
+            items={others}
           />
         )}
         {find && (

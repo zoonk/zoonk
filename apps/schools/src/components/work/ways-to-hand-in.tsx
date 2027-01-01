@@ -13,8 +13,8 @@ import { Door, Doors } from "../look/doors";
 const LONGEST_VOICE_MINUTES = 5;
 const LONGEST_VOICE_MS = LONGEST_VOICE_MINUTES * MS_PER_MINUTE;
 
-/** Three ways are one row, each a short word under its picture. */
-const THREE_ON_A_PHONE = { gridTemplateColumns: "repeat(auto-fit, minmax(6rem, 1fr))" };
+/** One row, each a short word under its picture, and as wide as a third of it even when it's alone. */
+const A_ROW = 3;
 
 type Pick = (files: File[]) => void;
 
@@ -96,7 +96,11 @@ export function WaysToHandIn({
 
   return (
     <div className="max-w-column">
-      <Doors style={THREE_ON_A_PHONE}>
+      <Doors
+        style={{
+          gridTemplateColumns: `repeat(${Math.max(A_ROW, accepts.length)}, minmax(0, 1fr))`,
+        }}
+      >
         {accepts.includes("photo") && (
           <Door
             kind="file"

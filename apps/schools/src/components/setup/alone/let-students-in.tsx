@@ -13,6 +13,7 @@ import {
 import { useChange } from "@/lib/use-change";
 import { getAdmissionVersion } from "@zoonk/core/schools/alone/admission-version";
 import { type Admission } from "@zoonk/core/schools/alone/see-admission";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -68,11 +69,18 @@ function useAdmissionReasons(): Partial<Record<string, string>> {
   };
 }
 
+const CODE_PROBLEMS: Partial<Record<string, CodeProblem>> = {
+  codeGone: "gone",
+  codeWrong: "wrong",
+};
+
 /** Sends a code to the address and takes it back, with what was wrong said on the page it's about. */
 function useSchoolEmail({ onStep, schoolId }: { onStep: (step: Step) => void; schoolId: string }) {
   const [emailProblem, setEmailProblem] = useState<EmailProblem | null>(null);
   const [codeProblem, setCodeProblem] = useState<CodeProblem | null>(null);
   const [isAsking, startAsking] = useTransition();
+  const [isProving, startProving] = useTransition();
+  const router = useRouter();
 
   const sendCode = (typed: string) =>
     startAsking(async () => {
@@ -96,24 +104,22 @@ function useSchoolEmail({ onStep, schoolId }: { onStep: (step: Step) => void; sc
       onStep({ at: "email" });
     });
 
-  const { change: prove, pending: isProving } = useChange();
-
+  /** What was wrong is said under the boxes, where they're looking. */
   const proveCode = (typed: string, code: string) =>
-    prove(
-      async () => {
-        const answer = await proveSchoolEmailAction({ code, email: typed, schoolId });
-        const reason = "reason" in answer ? answer.reason : null;
+    startProving(async () => {
+      const { data } = await safeAsync(() =>
+        proveSchoolEmailAction({ code, email: typed, schoolId }),
+      );
 
-        // What was wrong is said under the boxes, where they're looking.
-        if (reason === "codeGone" || reason === "codeWrong") {
-          setCodeProblem(reason === "codeGone" ? "gone" : "wrong");
-          return { status: "secondStepNeeded" };
-        }
+      if (data?.status === "ready") {
+        onStep({ at: "colleague" });
+        router.refresh();
+        return;
+      }
 
-        return answer;
-      },
-      { onDone: () => onStep({ at: "colleague" }) },
-    );
+      const reason = data?.status === "refused" ? data.reason : "";
+      setCodeProblem(CODE_PROBLEMS[reason] ?? "failed");
+    });
 
   return { codeProblem, emailProblem, isAsking, isProving, proveCode, sendCode };
 }
