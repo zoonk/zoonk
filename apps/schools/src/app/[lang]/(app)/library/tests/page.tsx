@@ -20,18 +20,26 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Start() {
   const answer = await getClassTests();
-  return answer.status === "ready" && <NewTest classes={answer.data.classes} />;
+  // With no test yet, starting one is the page.
+  return (
+    answer.status === "ready" &&
+    answer.data.tests.length > 0 && <NewTest classes={answer.data.classes} />
+  );
 }
 
 async function Tests() {
   const [t, answer] = await Promise.all([getExtracted(), getClassTests()]);
-  const { tests } = readyOrMissing(answer);
+  const { classes, tests } = readyOrMissing(answer);
 
   return tests.length > 0 ? (
     <ClassTestRows tests={tests} />
   ) : (
     <CoverShelf>
-      <SchoolCover picture={getKindPicture("test")} title={t("No tests yet")} />
+      <SchoolCover
+        actions={<NewTest classes={classes} variant="default" />}
+        picture={getKindPicture("test")}
+        title={t("No tests yet")}
+      />
     </CoverShelf>
   );
 }

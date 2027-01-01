@@ -61,6 +61,66 @@ function OwnTestCards({
   ));
 }
 
+/** The test still being made, or else a new one. */
+function StartCover({
+  busy,
+  draft,
+  hasLessons,
+  onStart,
+  title,
+}: {
+  busy: boolean;
+  draft: GiveMenu["testDrafts"][number] | undefined;
+  /** Ours come already picked. */
+  hasLessons: boolean;
+  onStart: () => void;
+  /** What a new one asks about. */
+  title: string;
+}) {
+  const t = useExtracted();
+
+  return (
+    <CoverShelf>
+      {draft ? (
+        <SchoolCover
+          actions={
+            <EnterLink href={getTestPath(draft.id)} size="lg">
+              {t({
+                description: "Goes back to a test its teacher is still making.",
+                message: "Go on",
+              })}
+            </EnterLink>
+          }
+          line={t({
+            description: "Under a test its teacher is still making.",
+            message: "Not given yet",
+          })}
+          picture={getKindPicture("test")}
+          title={draft.title}
+        />
+      ) : (
+        <SchoolCover
+          actions={
+            <EnterButton busy={busy} onClick={onStart} size="lg">
+              {hasLessons
+                ? t({
+                    description: "[button] Opens a new test with its questions already picked.",
+                    message: "See the questions",
+                  })
+                : t({
+                    description: "[button] Opens a new test for its teacher to write.",
+                    message: "Write them",
+                  })}
+            </EnterButton>
+          }
+          picture={getKindPicture("test")}
+          title={title}
+        />
+      )}
+    </CoverShelf>
+  );
+}
+
 /**
  * A test nobody has to write: the cover is the one still being made, or a new one on what was taught. Under it, every
  * other way to start one.
@@ -115,108 +175,85 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
     message: "Not given yet",
   });
 
+  const hasMore =
+    draft !== undefined ||
+    hasLessons ||
+    (hasCourse && !hasFirst) ||
+    exams.length > 0 ||
+    ownTests.length > 0;
+
   const makeOwn = () => make({ startsEmpty: true, title });
 
   return (
     <>
-      <CoverShelf>
-        {draft ? (
-          <SchoolCover
-            actions={
-              <EnterLink href={getTestPath(draft.id)} size="lg">
-                {t({
-                  description: "Goes back to a test its teacher is still making.",
-                  message: "Go on",
-                })}
-              </EnterLink>
-            }
-            line={notGiven}
-            picture={getKindPicture("test")}
-            title={draft.title}
-          />
-        ) : (
-          <SchoolCover
-            actions={
-              <EnterButton
-                busy={pending}
-                onClick={() => (hasLessons ? make({ title }) : makeOwn())}
-                size="lg"
+      <StartCover
+        busy={pending}
+        draft={draft}
+        hasLessons={hasLessons}
+        onStart={() => (hasLessons ? make({ title }) : makeOwn())}
+        title={hasLessons ? taughtWords : ownWords}
+      />
+      {hasMore && (
+        <PageSection>
+          <PageSectionTitle>{t("Something else")}</PageSectionTitle>
+          <PictureCards>
+            {draft && hasLessons && (
+              <PictureCard
+                open={{ onClick: () => make({ title }) }}
+                picture={getKindPicture("test")}
+                title={taughtWords}
+              />
+            )}
+            {(draft || hasLessons) && (
+              <PictureCard
+                open={{ onClick: makeOwn }}
+                picture={getKindPicture("writing")}
+                title={ownWords}
+              />
+            )}
+            {hasCourse && !hasFirst && (
+              <PictureCard
+                open={{ onClick: () => make({ isFirst: true, title: firstTitle }) }}
+                picture={getSticker("seedling")}
+                title={firstTitle}
+              />
+            )}
+            {exams.map(({ key, minutes, name, part, questions, realQuestions }) => (
+              <PictureCard
+                key={key}
+                open={{ onClick: () => make({ examKey: key, title: name }) }}
+                picture={getSticker("alarm clock")}
+                title={part ? `${name}, ${part}` : name}
               >
-                {hasLessons
-                  ? t({
-                      description: "[button] Opens a new test with its questions already picked.",
-                      message: "See the questions",
-                    })
-                  : t({
-                      description: "[button] Opens a new test for its teacher to write.",
-                      message: "Write them",
-                    })}
-              </EnterButton>
-            }
-            picture={getKindPicture("test")}
-            title={hasLessons ? taughtWords : ownWords}
-          />
-        )}
-      </CoverShelf>
-      <PageSection>
-        <PageSectionTitle>{t("Something else")}</PageSectionTitle>
-        <PictureCards>
-          {draft && hasLessons && (
-            <PictureCard
-              open={{ onClick: () => make({ title }) }}
-              picture={getKindPicture("test")}
-              title={taughtWords}
-            />
-          )}
-          {(draft || hasLessons) && (
-            <PictureCard
-              open={{ onClick: makeOwn }}
-              picture={getKindPicture("writing")}
-              title={ownWords}
-            />
-          )}
-          {hasCourse && !hasFirst && (
-            <PictureCard
-              open={{ onClick: () => make({ isFirst: true, title: firstTitle }) }}
-              picture={getSticker("seedling")}
-              title={firstTitle}
-            />
-          )}
-          {exams.map(({ key, minutes, name, part, questions, realQuestions }) => (
-            <PictureCard
-              key={key}
-              open={{ onClick: () => make({ examKey: key, title: name }) }}
-              picture={getSticker("alarm clock")}
-              title={part ? `${name}, ${part}` : name}
+                {showLength({ of: realQuestions, questions })}
+                {" · "}
+                {t("{minutes, number} min", { minutes })}
+              </PictureCard>
+            ))}
+            {otherDrafts.map(({ id, title: name }) => (
+              <PictureCard
+                key={id}
+                open={{ href: getTestPath(id) }}
+                picture={getKindPicture("test")}
+                title={name}
+              >
+                {notGiven}
+              </PictureCard>
+            ))}
+            <OwnTestCards classSubjectId={classSubjectId} tests={shown} />
+          </PictureCards>
+          {shown.length < ownTests.length && (
+            <Button
+              className="self-start"
+              onClick={() => setShowsAll(true)}
+              size="sm"
+              variant="outline"
             >
-              {showLength({ of: realQuestions, questions })}
-              {" · "}
-              {t("{minutes, number} min", { minutes })}
-            </PictureCard>
-          ))}
-          {otherDrafts.map(({ id, title: name }) => (
-            <PictureCard
-              key={id}
-              open={{ href: getTestPath(id) }}
-              picture={getKindPicture("test")}
-              title={name}
-            >
-              {notGiven}
-            </PictureCard>
-          ))}
-          <OwnTestCards classSubjectId={classSubjectId} tests={shown} />
-        </PictureCards>
-        {shown.length < ownTests.length && (
-          <Button
-            className="self-start"
-            onClick={() => setShowsAll(true)}
-            size="sm"
-            variant="outline"
-          >
-            {t("Show all {count, number}", { count: ownTests.length })}
-          </Button>
-        )}
-      </PageSection>
+              {t("Show all {count, number}", { count: ownTests.length })}
+            </Button>
+          )}
+        </PageSection>
+      )}
     </>
   );
 }

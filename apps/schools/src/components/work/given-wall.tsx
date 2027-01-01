@@ -6,6 +6,7 @@ import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
+import { FaceWords } from "../look/face-words";
 import { HeardInPerson } from "../reading/heard-in-person";
 import { HandInForStudent } from "./hand-in-for-student";
 
@@ -36,23 +37,31 @@ function useDetail(reading: ClassReading | null) {
     const read = reading?.students.find((one) => one.enrollmentId === enrollmentId);
 
     if (read) {
-      return read.reading
-        ? format.number(read.reading.pace)
-        : t({
+      return read.reading ? (
+        format.number(read.reading.pace)
+      ) : (
+        <FaceWords>
+          {t({
             description:
               "A child read aloud and no number could be given, or they read to a person.",
             message: "No number",
-          });
+          })}
+        </FaceWords>
+      );
     }
 
     if (wasAway) {
-      return t({
-        description: "A student who wasn't at school the day work was given.",
-        message: "Was away",
-      });
+      return (
+        <FaceWords>
+          {t({
+            description: "A student who wasn't at school the day work was given.",
+            message: "Was away",
+          })}
+        </FaceWords>
+      );
     }
 
-    return state === "again" ? t("Another try") : undefined;
+    return state === "again" && <FaceWords>{t("Another try")}</FaceWords>;
   };
 }
 

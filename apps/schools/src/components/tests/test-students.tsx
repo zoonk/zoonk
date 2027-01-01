@@ -4,6 +4,7 @@ import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { FaceWords } from "../look/face-words";
 import { StudentTest } from "./student-test";
 
 type Student = TestPage["students"][number];
@@ -14,24 +15,36 @@ function useDetail({ isFirst, way }: Pick<TestPage, "isFirst" | "way">) {
 
   return ({ cameAfter, score, state, wasAway }: Student) => {
     if (cameAfter) {
-      return t({
-        description: "Under a student whose test came in after the term's grades closed.",
-        message: "Came late",
-      });
+      return (
+        <FaceWords>
+          {t({
+            description: "Under a student whose test came in after the term's grades closed.",
+            message: "Came late",
+          })}
+        </FaceWords>
+      );
     }
 
     if (wasAway) {
-      return t({
-        description: "A student who wasn't at school the day work was given.",
-        message: "Was away",
-      });
+      return (
+        <FaceWords>
+          {t({
+            description: "A student who wasn't at school the day work was given.",
+            message: "Was away",
+          })}
+        </FaceWords>
+      );
     }
 
     if (state === "started" && way === "paper") {
-      return t({
-        description: "Not every page of a student's paper test was read yet.",
-        message: "A page left",
-      });
+      return (
+        <FaceWords>
+          {t({
+            description: "Not every page of a student's paper test was read yet.",
+            message: "A page left",
+          })}
+        </FaceWords>
+      );
     }
 
     return score && !isFirst
