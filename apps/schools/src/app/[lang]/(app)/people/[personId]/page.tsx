@@ -1,4 +1,4 @@
-import { MissingCovers } from "@/components/absences/missing-covers";
+import { AwayCover } from "@/components/absences/missing-covers";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ThingHead } from "@/components/look/thing-head";
 import { AdultDoors, AdultLine, Leaving, NotInYet } from "@/components/person/adult-page";
@@ -13,6 +13,7 @@ import { getAbsences } from "@zoonk/core/schools/absences/get-absences";
 import { getStudentDays } from "@zoonk/core/schools/attendance/get-attendance";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -81,12 +82,9 @@ async function Student({ read }: { read: ReadPerson }) {
   return (
     <>
       {away && (
-        <MissingCovers
-          absences={[away.absence]}
-          schoolId={schoolId}
-          timeZone={away.timeZone}
-          today={away.today}
-        />
+        <CoverShelf>
+          <AwayCover isFirst isOwnPage schoolId={schoolId} {...away} />
+        </CoverShelf>
       )}
       <Alerts alerts={student.alerts} />
       {!away && (
