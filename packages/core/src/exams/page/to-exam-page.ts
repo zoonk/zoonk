@@ -9,6 +9,7 @@ import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { countStatedQuestions } from "../_utils/count-stated-questions";
 import { getExamCalendarDay, getPlanExamDays } from "../_utils/plan-exam-days";
 import { subjectLabels } from "../_utils/subject-labels";
+import { listSubjectWorth } from "../_utils/subject-worth";
 import { sumKnown } from "../_utils/sum-known";
 import { listChoiceGroups } from "../choices/choice-groups";
 import { toChosenStructure } from "../choices/exam-choices";
@@ -173,6 +174,7 @@ function readEntry({
     parts: pageParts,
     pay: getEntryPay({ pick, reading }),
     questions: countEntryQuestions({ edition, parts: pageParts, structure }),
+    worth: listSubjectWorth(structure),
   };
 }
 
@@ -212,9 +214,9 @@ function joinNames(names: readonly (string | null)[]): string | null {
   return names.filter(Boolean).join(" · ") || null;
 }
 
-function getSharedPay(jobs: readonly ExamPageJob[]): ExamPage["pay"] {
-  const [first = null, ...others] = jobs.map(({ pay }) => pay);
-  return others.every((pay) => isDeepStrictEqual(pay, first)) ? first : null;
+function getSharedObject<T>(values: readonly T[]): T | null {
+  const [first = null, ...others] = values;
+  return others.every((value) => isDeepStrictEqual(value, first)) ? first : null;
 }
 
 /** An exam that is one: its only part says the notice's whole count when it has none of its own. */
@@ -259,6 +261,7 @@ export function toExamPage({
     parts: jobs.flatMap((job) =>
       job.parts.map((part) => ({ ...part, name: joinNames([job.name, part.name]) })),
     ),
-    pay: getSharedPay(jobs),
+    pay: getSharedObject(jobs.map(({ pay }) => pay)),
+    worth: getSharedObject(jobs.map(({ worth }) => worth)) ?? [],
   };
 }

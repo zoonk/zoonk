@@ -9,7 +9,7 @@ import {
 } from "../../cache/tags";
 import { loadCourseExam } from "../../goals/_utils/course-exam";
 import { listExamReadings } from "../../library/exams/find-exam-job";
-import { type ExamPageLesson, listSubjectCourseIds, listSubjectLessons } from "./exam-lessons";
+import { type ExamPageLesson, listSubjectCourses, listSubjectLessons } from "./exam-lessons";
 import { type ExamPage } from "./exam-page-contract";
 import { toExamPage } from "./to-exam-page";
 
@@ -44,14 +44,14 @@ async function readExamLessons(examId: string, language: string): Promise<ExamPa
 
   const readings = await listExamReadings({ examId, languages: [language] });
   const readingIds = readings.map(({ id }) => id);
-  const courseIds = await listSubjectCourseIds({ language, readingIds });
+  const courses = await listSubjectCourses({ language, readingIds });
 
   cacheTag(
     ...readingIds.map((id) => getExamBlueprintCacheTag(id)),
-    ...courseIds.flatMap((id) => [getCourseCacheTag(id), getCourseCurriculumCacheTag(id)]),
+    ...courses.flatMap(({ id }) => [getCourseCacheTag(id), getCourseCurriculumCacheTag(id)]),
   );
 
-  return listSubjectLessons(courseIds);
+  return listSubjectLessons(courses);
 }
 
 /** How the exam's subjects open, a lesson from each, at the address its own course has. */

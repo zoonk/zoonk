@@ -1,8 +1,8 @@
 import { type Goal } from "@zoonk/db";
 import "server-only";
-import { countStatedQuestions } from "../../../exams/_utils/count-stated-questions";
 import { getNoSitting } from "../../../exams/_utils/notice-day";
 import { getExamCalendarDay, getPlanExamDays } from "../../../exams/_utils/plan-exam-days";
+import { listSubjectWorth } from "../../../exams/_utils/subject-worth";
 import {
   type UnpickedChoices,
   findUnpickedChoices,
@@ -12,6 +12,7 @@ import { NO_EXAM_PICKS, toChosenStructure } from "../../../exams/choices/exam-ch
 import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
 import { findNamedChoices } from "../../../exams/choices/named-exam-choices";
 import { isWrittenSubject } from "../../../exams/mocks/written-subject";
+import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { readGoalBlueprint } from "../../../library/exams/read-exam-blueprint";
 import {
   readLearnerExamContent,
@@ -49,6 +50,7 @@ export async function findExamNotice({
     jobs: OnboardingView["examJobs"];
     noSitting: NoSitting | null;
     subjects: OnboardingView["examSubjects"];
+    worth: OnboardingView["examWorth"];
   }
 > {
   if (!goal.examBlueprintId) {
@@ -69,6 +71,7 @@ export async function findExamNotice({
       jobs,
       noSitting: null,
       subjects: [],
+      worth: [],
     };
   }
 
@@ -92,11 +95,6 @@ export async function findExamNotice({
 
   const structure = stored && toChosenStructure({ picks, structure: stored });
 
-  // Written papers are not subjects the learner can declare already known.
-  const subjects = structure
-    ? structure.subjects.filter((subject) => !isWrittenSubject({ structure, subject }))
-    : [];
-
   const asked = await loadEntryQuestion({ goal, picks });
   const views = stored ? listExamChoiceViews({ picks, structure: stored }) : [];
 
@@ -118,11 +116,20 @@ export async function findExamNotice({
     ...findUnpickedChoices(choices),
     jobs,
     noSitting: getNoSitting({ blueprint, details, goalDate, today }),
-    subjects: subjects.map((subject) => ({
-      name: subject.name,
-      questions: structure && countStatedQuestions({ structure, subject }),
-      shortName: subject.shortName ?? null,
-    })),
+    ...(structure ? readSubjects(structure) : { subjects: [], worth: [] }),
+  };
+}
+
+function readSubjects(structure: ExamStructure): {
+  subjects: OnboardingView["examSubjects"];
+  worth: OnboardingView["examWorth"];
+} {
+  return {
+    // Written papers are not subjects the learner can declare already known.
+    subjects: structure.subjects
+      .filter((subject) => !isWrittenSubject({ structure, subject }))
+      .map(({ name, shortName }) => ({ name, shortName: shortName ?? null })),
+    worth: listSubjectWorth(structure),
   };
 }
 

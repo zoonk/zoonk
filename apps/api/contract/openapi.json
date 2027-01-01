@@ -50505,6 +50505,13 @@
               }
             ]
           },
+          "worth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSubjectWorth"
+            },
+            "description": "What the exam's subjects count, the most first, which is where a plan starts. Empty when the notice doesn't say it of every subject, or when they all count the same"
+          },
           "jobs": {
             "type": "array",
             "items": {
@@ -50520,6 +50527,7 @@
           "noticeUrl",
           "parts",
           "pay",
+          "worth",
           "jobs"
         ],
         "additionalProperties": false
@@ -50666,6 +50674,33 @@
         ],
         "additionalProperties": false
       },
+      "ExamSubjectWorth": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "questions": {
+            "nullable": true,
+            "description": "How many questions the notice says it has; null when it doesn't say",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "share": {
+            "type": "number",
+            "minimum": 0,
+            "description": "What it counts beside the others, such as 0.4 beside 0.1"
+          }
+        },
+        "required": [
+          "name",
+          "questions",
+          "share"
+        ],
+        "additionalProperties": false
+      },
       "ExamPageJob": {
         "type": "object",
         "properties": {
@@ -50706,6 +50741,13 @@
               }
             ]
           },
+          "worth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSubjectWorth"
+            },
+            "description": "What the exam's subjects count, the most first, which is where a plan starts. Empty when the notice doesn't say it of every subject, or when they all count the same"
+          },
           "id": {
             "type": "string",
             "description": "The same in every language: a goal for this job has it as its `examJobId`"
@@ -50730,6 +50772,7 @@
           "noticeUrl",
           "parts",
           "pay",
+          "worth",
           "id",
           "name",
           "questions"
@@ -108054,7 +108097,14 @@
               ],
               "additionalProperties": false
             },
-            "description": "An exam's subjects from its stored notice, with only the options of its choices the learner picked; empty for other goals"
+            "description": "An exam's subjects from its stored notice, in its order, with only the options of its choices the learner picked; empty for other goals"
+          },
+          "examWorth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSubjectWorth"
+            },
+            "description": "What the exam's subjects count, the most first, which is where a plan starts. Empty when the notice doesn't say it of every subject, or when they all count the same"
           },
           "firstLesson": {
             "nullable": true,
@@ -108241,6 +108291,7 @@
           "examDays",
           "examJobs",
           "examSubjects",
+          "examWorth",
           "firstLesson",
           "generationId",
           "goal",

@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { examChoiceViewSchema } from "../../exams/choices/exam-choice-contract";
+import { examWorthSchema } from "../../exams/exam-worth-contract";
 import { noSittingSchema } from "../../exams/notice-date-schemas";
 import { countryChoiceSchema, suggestedCountriesSchema } from "../../goals/country-contract";
 import { pathGoalSchema } from "../../goals/goal-view-schema";
@@ -145,13 +146,6 @@ export const onboardingViewSchema = z
       .array(
         z.object({
           name: z.string().meta({ description: "The notice's name, which `knownSubjects` sends" }),
-          questions: z
-            .int()
-            .positive()
-            .nullable()
-            .meta({
-              description: "How many questions the notice says it has; null when it doesn't say",
-            }),
           shortName: z
             .string()
             .nullable()
@@ -162,6 +156,7 @@ export const onboardingViewSchema = z
         description:
           "An exam's subjects from its stored notice, in its order, with only the options of its choices the learner picked; empty for other goals",
       }),
+    examWorth: examWorthSchema,
     firstLesson: onboardingFirstLessonSchema
       .nullable()
       .meta({
