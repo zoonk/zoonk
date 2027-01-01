@@ -179,15 +179,6 @@ h2.st-idea-title {
   }
 }
 
-/* A slider drawn by the browser, as tall as a finger. */
-.st-range {
-  display: block;
-  width: 100%;
-  height: 44px;
-  accent-color: var(--st-ink);
-  cursor: grab;
-}
-
 /* ================= questions ================= */
 .st-faq {
   display: grid;

@@ -148,7 +148,7 @@ export function FaceWallAdd({ label, onClick }: { label: string; onClick: () => 
           aria-hidden="true"
           className="border-input text-muted-foreground grid size-(--wall-face) place-items-center rounded-full border border-dashed"
         >
-          <PlusIcon className="size-[24%]" />
+          <PlusIcon style={{ height: "24%", width: "24%" }} />
         </span>
         <span className="sr-only">{label}</span>
       </button>

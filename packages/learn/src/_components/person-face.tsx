@@ -44,13 +44,31 @@ function Ring({ share }: { share: number }) {
   );
 }
 
-const BADGE_CLASS =
-  "ring-background absolute -end-[8%] -bottom-[8%] grid size-[clamp(0.6875rem,38cqw,2.25rem)] place-items-center rounded-full ring-2 forced-color-adjust-none";
+// Sizes only a face has are styles and no classes: an app that shows no face would load them too.
+const BADGE: React.CSSProperties = {
+  bottom: "-8%",
+  height: "clamp(0.6875rem, 38cqw, 2.25rem)",
+  insetInlineEnd: "-8%",
+  width: "clamp(0.6875rem, 38cqw, 2.25rem)",
+};
+
+const DOT: React.CSSProperties = {
+  height: "clamp(0.5rem, 20cqw, 1rem)",
+  insetInlineEnd: 0,
+  width: "clamp(0.5rem, 20cqw, 1rem)",
+};
 
 function CheckBadge({ className }: { className: string }) {
   return (
-    <span className={cn(BADGE_CLASS, className)} data-slot="face-check">
-      <CheckIcon className="size-[62%]" strokeWidth={3} />
+    <span
+      className={cn(
+        "ring-background absolute grid place-items-center rounded-full ring-2 forced-color-adjust-none",
+        className,
+      )}
+      data-slot="face-check"
+      style={BADGE}
+    >
+      <CheckIcon strokeWidth={3} style={{ height: "62%", width: "62%" }} />
     </span>
   );
 }
@@ -69,13 +87,15 @@ function Portrait({
   return (
     <span
       className={cn(
-        "absolute inset-0 grid place-items-center overflow-hidden rounded-full bg-(--face-ground)",
+        "absolute inset-0 grid place-items-center overflow-hidden rounded-full",
         isInk && "bg-selected text-selected-foreground",
       )}
       style={isInk ? undefined : { backgroundColor: getFaceGround(person.id) }}
     >
       {children ?? (
-        <span className="text-[34cqw] leading-none font-medium">{initialsOf(person.name)}</span>
+        <span className="leading-none font-medium" style={{ fontSize: "34cqw" }}>
+          {initialsOf(person.name)}
+        </span>
       )}
       {!children && person.image && (
         // oxlint-disable-next-line next/no-img-element -- The packages have no image service; a photo is stored small.
@@ -95,9 +115,10 @@ function Dot({ tone }: { tone: "needed" | "new" }) {
   return (
     <span
       className={cn(
-        "ring-background absolute inset-e-0 top-0 size-[clamp(0.5rem,20cqw,1rem)] rounded-full ring-2 forced-color-adjust-none",
+        "ring-background absolute top-0 rounded-full ring-2 forced-color-adjust-none",
         tone === "needed" ? "bg-warning" : "bg-foreground",
       )}
+      style={DOT}
     />
   );
 }
@@ -273,7 +294,7 @@ export function FaceStack({
             className="ring-background bg-muted text-muted-foreground @container-size relative grid shrink-0 place-items-center rounded-full ring-2"
             style={{ ...overlap, height: size, width: size }}
           >
-            <span className="text-[30cqw] leading-none font-medium tabular-nums">
+            <span className="leading-none font-medium tabular-nums" style={{ fontSize: "30cqw" }}>
               {format.number(more, { notation: "compact", signDisplay: "always" })}
             </span>
           </span>
