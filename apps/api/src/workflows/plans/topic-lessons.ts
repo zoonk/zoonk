@@ -5,7 +5,36 @@ import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { refreshPathStep } from "../follow-ups/steps/refresh-path-step";
 import { getSkillLessonOrderToken, skillLessonOrderWorkflow } from "./skill-lesson-order-workflow";
-import { listSkillsToOrderStep } from "./steps/topic-lessons-steps";
+import { listExamTopicsToOrderStep, listSkillsToOrderStep } from "./steps/topic-lessons-steps";
+
+async function orderTopics({
+  skillIds,
+  ...input
+}: {
+  analytics?: ContentAnalytics;
+  skillIds: string[];
+  wait: CallWait;
+}): Promise<boolean> {
+  const ordered = await settle(
+    "skillLessonOrders",
+    skillIds.map(async (skillId) => {
+      const runId = await startOnce(
+        skillLessonOrderWorkflow,
+        [{ ...input, skillId }],
+        getSkillLessonOrderToken(skillId),
+      );
+
+      return waitForRun(runId, "1s");
+    }),
+  );
+
+  return ordered.some((result) => result.status === "fulfilled" && result.value);
+}
+
+/** The topics a plan started from this exam's page opens on, ordered before anyone starts one. */
+export async function orderExamPageTopics(courseId: string): Promise<void> {
+  await orderTopics({ skillIds: await listExamTopicsToOrderStep(courseId), wait: "soon" });
+}
 
 /**
  * Orders the lessons of the topics these plans take only some of, so each plan takes the ones its
@@ -25,21 +54,7 @@ export async function orderTopicLessons({
   wait: CallWait;
 }): Promise<boolean> {
   const waiting = await listSkillsToOrderStep({ goalIds, skillIds });
-
-  const ordered = await settle(
-    "skillLessonOrders",
-    waiting.map(async (skillId) => {
-      const runId = await startOnce(
-        skillLessonOrderWorkflow,
-        [{ analytics, skillId, wait }],
-        getSkillLessonOrderToken(skillId),
-      );
-
-      return waitForRun(runId, "1s");
-    }),
-  );
-
-  return ordered.some((result) => result.status === "fulfilled" && result.value);
+  return orderTopics({ analytics, skillIds: waiting, wait });
 }
 
 /** Lays a plan out again at once when any of its topics just got its order. */

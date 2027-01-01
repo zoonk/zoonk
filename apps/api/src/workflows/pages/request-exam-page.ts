@@ -4,6 +4,7 @@ import { claimRunToken, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { prepareExamAhead } from "../goals/exam-graph";
+import { orderExamPageTopics } from "../plans/topic-lessons";
 import { readRequestedExam } from "../research/read-requested-exam";
 import { lookUpSharedExamFacts } from "../research/shared-exam";
 import { wordExamReadings } from "../research/word-exam-readings";
@@ -58,6 +59,7 @@ export async function makeExamPage({
     ),
   ]);
 
+  await orderExamPageTopics(courseId);
   await publishPageStep(courseId);
 
   await scheduleFreshnessChecksStep(

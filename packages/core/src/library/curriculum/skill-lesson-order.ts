@@ -43,13 +43,16 @@ function getLessonSetKey(lessons: readonly PlannerLesson[]): string {
 }
 
 /** The topics an exam's path comes to next, each opened with only its first lessons. */
-function listOpeningTopics({ goal, items }: Pick<OrderedPlan, "goal" | "items">): Set<string> {
+export function listOpeningTopics({
+  goal,
+  items,
+}: Pick<OrderedPlan, "goal" | "items">): Set<string> {
   const topics = goal.kind === "exam" ? items.flatMap(({ skillId }) => skillId ?? []) : [];
   return new Set([...new Set(topics)].slice(0, TOPICS_AHEAD));
 }
 
 /** The plan's shared topics whose lessons it takes only some of, in no order it can use yet. */
-async function listUnorderedSkills({
+export async function listUnorderedSkills({
   only,
   plan,
 }: {

@@ -65,8 +65,8 @@ function toOpenings(lessons: readonly PathItem[]): PageOpening[] {
   );
 }
 
-/** What Learn would show first on a plan nobody has touched. */
-async function openPath({
+/** The lessons of a plan nobody has touched, in the order Learn walks them. */
+async function planLessons({
   course,
   examBlueprintId = null,
   examChoices = [],
@@ -107,49 +107,74 @@ async function openPath({
     },
   });
 
-  return listStages(built.items)[0]?.lessons ?? [];
+  return built.items.filter((item) => item.kind === "lesson");
+}
+
+function firstStage(lessons: readonly PathItem[]): PathItem[] {
+  return listStages(lessons)[0]?.lessons ?? [];
+}
+
+type ReadingPlan = { course: OpeningCourse; graph: PlanGraph; reading: ExamReading };
+
+async function loadReadingPlan({
+  course,
+  reading,
+}: Omit<ReadingPlan, "graph">): Promise<ReadingPlan> {
+  const { language } = course;
+  const stored = await findExamSkillGraph({ examBlueprintId: reading.id, language });
+  return { course, graph: parsePlanGraph(stored?.graph), reading };
+}
+
+/** Internal. The exam's plans: one for each of its jobs, phases or papers. */
+export async function listReadingPlans({
+  course,
+  examId,
+}: {
+  course: OpeningCourse;
+  examId: string;
+}): Promise<ReadingPlan[]> {
+  const readings = await listExamReadings({ examId, languages: [course.language] });
+  return Promise.all(readings.map((reading) => loadReadingPlan({ course, reading })));
+}
+
+/** Internal. The plan of someone who picked none of the exam's options: what everyone sits. */
+export async function planShared({ course, graph, reading }: ReadingPlan): Promise<PathItem[]> {
+  return graph.skills.length > 0 ? planLessons({ course, examBlueprintId: reading.id, graph }) : [];
+}
+
+/** Internal. A plan for each option of the exam's choices. */
+export async function planOptions({ course, graph, reading }: ReadingPlan): Promise<PathItem[][]> {
+  if (graph.skills.length === 0 && !graph.optionSkills?.length) {
+    return [];
+  }
+
+  const picks = await listOptionPicks({ blueprint: reading, language: course.language });
+
+  return Promise.all(
+    picks
+      .slice(0, MAX_OPTIONS)
+      .map((pick) =>
+        planLessons({ course, examBlueprintId: reading.id, examChoices: [pick], graph }),
+      ),
+  );
 }
 
 /**
  * Lesson 1 is settled before a learner picks one of the exam's options, so the options count only
  * when the exam has nothing everyone sits: then it's the first lesson of each.
  */
-async function openReading({
-  course,
-  reading,
-}: {
-  course: OpeningCourse;
-  reading: ExamReading;
-}): Promise<PathItem[]> {
-  const { language } = course;
-  const examBlueprintId = reading.id;
-  const graph = parsePlanGraph((await findExamSkillGraph({ examBlueprintId, language }))?.graph);
+async function openReading(plan: ReadingPlan): Promise<PathItem[]> {
+  const usual = firstStage(await planShared(plan));
 
-  if (graph.skills.length === 0 && !graph.optionSkills?.length) {
-    return [];
-  }
-
-  const usual = await openPath({ course, examBlueprintId, graph });
-
-  if (usual.length > 0) {
-    return usual;
-  }
-
-  const picks = await listOptionPicks({ blueprint: reading, language });
-
-  const paths = await Promise.all(
-    picks
-      .slice(0, MAX_OPTIONS)
-      .map((pick) => openPath({ course, examBlueprintId, examChoices: [pick], graph })),
-  );
-
-  return paths.flatMap((lessons) => lessons.slice(0, 1));
+  return usual.length > 0
+    ? usual
+    : (await planOptions(plan)).flatMap((lessons) => firstStage(lessons).slice(0, 1));
 }
 
 async function openCourse(course: OpeningCourse): Promise<PathItem[]> {
   const chapters = await loadCourseOutline({ courseId: course.id, userId: null });
   const graph = toCoursePlanGraph({ chapters, course, startChapterId: null });
-  return graph.skills.length > 0 ? openPath({ course, graph }) : [];
+  return graph.skills.length > 0 ? firstStage(await planLessons({ course, graph })) : [];
 }
 
 /**
@@ -162,9 +187,8 @@ export async function listPageOpenings(course: OpeningCourse): Promise<PageOpeni
     return toOpenings(await openCourse(course));
   }
 
-  const readings = await listExamReadings({ examId: course.examId, languages: [course.language] });
-
-  const paths = await Promise.all(readings.map((reading) => openReading({ course, reading })));
+  const plans = await listReadingPlans({ course, examId: course.examId });
+  const paths = await Promise.all(plans.map((plan) => openReading(plan)));
   const [only] = paths;
 
   return toOpenings(

@@ -1,8 +1,11 @@
 import "server-only";
 import { asc, db } from "@zoonk/db";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { LESSON_LINK_COLUMNS } from "../../library/courses/course-chapters";
 import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
+import { listReadingPlans, planOptions, planShared } from "../../page-requests/page-openings";
+import { type PathItem } from "../../plans/path/path-item";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 
 const MAX_LESSONS = 6;
@@ -18,19 +21,7 @@ export type ExamPageLesson = {
   title: string;
 };
 
-/** What everyone sits comes before an option's, in the order the plans open them. */
-function listGraphCourseIds(stored: unknown): string[] {
-  const graph = parsePlanGraph(stored);
-
-  const skills = [
-    ...graph.skills.toSorted((first, second) => first.round - second.round),
-    ...(graph.optionSkills ?? []),
-  ];
-
-  return [...new Set(skills.flatMap((skill) => skill.courseIds ?? []))];
-}
-
-/** The subject courses of the exam's plans. The ones most of its jobs, phases or papers share come first. */
+/** The courses that teach the exam's subjects, in any of its jobs, phases or papers. */
 export async function listSubjectCourseIds({
   language,
   readingIds,
@@ -42,64 +33,125 @@ export async function listSubjectCourseIds({
     readingIds.map((examBlueprintId) => findExamSkillGraph({ examBlueprintId, language })),
   );
 
-  const plans = graphs.map((stored) => listGraphCourseIds(stored?.graph));
-  const countPlans = (id: string) => plans.filter((courseIds) => courseIds.includes(id)).length;
+  const skills = graphs.flatMap((stored) => {
+    const graph = parsePlanGraph(stored?.graph);
+    return [...graph.skills, ...(graph.optionSkills ?? [])];
+  });
 
-  return [...new Set(plans.flat())].toSorted(
-    (first, second) => countPlans(second) - countPlans(first),
-  );
+  return [...new Set(skills.flatMap((skill) => skill.courseIds ?? []))];
 }
 
-/** Internal: a lesson from each of these subject courses, read fresh. */
-export async function listSubjectLessons(courseIds: readonly string[]): Promise<ExamPageLesson[]> {
-  const courses = await db.query.courses.findMany({
-    columns: { id: true, slug: true },
-    where: { id: { in: [...courseIds] }, isPublished: true, visibility: "public" },
+type Course = Parameters<typeof listReadingPlans>[0]["course"];
+
+async function findPlaces({
+  chapterIds,
+  courseIds,
+}: {
+  chapterIds: readonly string[];
+  courseIds: readonly string[];
+}) {
+  const places = await db.query.courseChapters.findMany({
+    columns: { chapterId: true, courseId: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.courseId)],
+    where: {
+      chapter: { visibility: "public" },
+      chapterId: { in: [...chapterIds] },
+      course: { isPublished: true, visibility: "public" },
+      courseId: { in: [...courseIds] },
+    },
     with: {
-      courseChapters: {
-        columns: {},
-        limit: 1,
-        orderBy: (row) => [asc(row.level), asc(row.position)],
-        where: { chapter: { lessons: { lesson: { visibility: "public" } }, visibility: "public" } },
-        with: {
-          chapter: {
-            columns: { slug: true, title: true },
-            with: {
-              lessons: {
-                columns: {},
-                limit: 1,
-                orderBy: { position: "asc" },
-                where: { lesson: { visibility: "public" } },
-                with: { lesson: { columns: LESSON_LINK_COLUMNS } },
-              },
-            },
-          },
-        },
-      },
-      organization: { columns: { slug: true } },
+      chapter: { columns: { homeCourseId: true, slug: true, title: true } },
+      course: { columns: { slug: true }, with: { organization: { columns: { slug: true } } } },
     },
   });
 
-  return courseIds
-    .flatMap((id) => {
-      const course = courses.find((item) => item.id === id);
-      const chapter = course?.courseChapters[0]?.chapter;
-      const lesson = chapter?.lessons[0]?.lesson;
+  return new Map(
+    [...Map.groupBy(places, (place) => place.chapterId)].flatMap(([chapterId, own]) => {
+      const place = own.find((each) => each.courseId === each.chapter.homeCourseId) ?? own[0];
+      return place ? [[chapterId, place] as const] : [];
+    }),
+  );
+}
 
-      return course?.organization && chapter && lesson
-        ? [
-            {
-              brandSlug: course.organization.slug,
-              chapterSlug: chapter.slug,
-              chapterTitle: chapter.title,
-              courseSlug: course.slug,
-              id: lesson.id,
-              minutes: getDefaultLessonMinutes(lesson),
-              slug: lesson.slug,
-              title: lesson.title,
-            },
-          ]
-        : [];
-    })
-    .slice(0, MAX_LESSONS);
+type Places = Awaited<ReturnType<typeof findPlaces>>;
+type Opening = { lessonId: string; place: NonNullable<ReturnType<Places["get"]>> };
+
+/** The first lesson of each course in these plans, the courses most of them share first. */
+function openCourses({
+  places,
+  plans,
+}: {
+  places: Places;
+  plans: readonly (readonly PathItem[])[];
+}): Opening[] {
+  const openings = plans.flatMap((lessons) =>
+    uniqueBy(
+      lessons.flatMap(({ chapterId, lessonId }) => {
+        const place = places.get(chapterId ?? "");
+        return place && lessonId ? [{ lessonId, place }] : [];
+      }),
+      ({ place }) => place.courseId,
+    ),
+  );
+
+  return [...Map.groupBy(openings, ({ place }) => place.courseId).values()]
+    .toSorted((first, second) => second.length - first.length)
+    .flatMap((own) => own.slice(0, 1));
+}
+
+/**
+ * Internal: the lesson each subject opens with in the exam's own plans, read fresh. A subject's
+ * course can start long before what the exam asks, so its first lesson never stands in for it. What
+ * everyone sits comes before an option's.
+ */
+export async function listSubjectLessons({
+  course,
+  courseIds,
+  examId,
+}: {
+  course: Course;
+  courseIds: readonly string[];
+  examId: string;
+}): Promise<ExamPageLesson[]> {
+  const plans = await listReadingPlans({ course, examId });
+
+  const [shared, options] = await Promise.all([
+    Promise.all(plans.map((plan) => planShared(plan))),
+    Promise.all(plans.map((plan) => planOptions(plan))).then((each) => each.flat()),
+  ]);
+
+  const chapterIds = new Set(
+    [...shared, ...options].flat().flatMap((item) => item.chapterId ?? []),
+  );
+
+  const places = await findPlaces({ chapterIds: [...chapterIds], courseIds });
+
+  const openings = uniqueBy(
+    [shared, options].flatMap((each) => openCourses({ places, plans: each })),
+    ({ place }) => place.courseId,
+  ).slice(0, MAX_LESSONS);
+
+  const lessons = await db.query.lessons.findMany({
+    columns: LESSON_LINK_COLUMNS,
+    where: { id: { in: openings.map(({ lessonId }) => lessonId) }, visibility: "public" },
+  });
+
+  return openings.flatMap(({ lessonId, place: { chapter, course: home } }) => {
+    const lesson = lessons.find(({ id }) => id === lessonId);
+
+    return lesson && home.organization
+      ? [
+          {
+            brandSlug: home.organization.slug,
+            chapterSlug: chapter.slug,
+            chapterTitle: chapter.title,
+            courseSlug: home.slug,
+            id: lesson.id,
+            minutes: getDefaultLessonMinutes(lesson),
+            slug: lesson.slug,
+            title: lesson.title,
+          },
+        ]
+      : [];
+  });
 }
