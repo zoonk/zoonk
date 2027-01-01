@@ -16,6 +16,7 @@ const MAX_TITLE_WORDS = 10;
 const MAX_LINE = 130;
 
 async function generate({
+  beside = [],
   pages,
   sent = { folder: "", numbers: [] },
   ...input
@@ -29,13 +30,20 @@ async function generate({
     })),
   );
 
-  return suggestCompanyLessons({ ...input, icons: COVER_ICONS, pages: mapPages(pages), pictures });
+  return suggestCompanyLessons({
+    ...input,
+    hasBeside: beside.length > 0,
+    icons: COVER_ICONS,
+    pages: mapPages(pages, beside),
+    pictures,
+  });
 }
 
 const checkCourse: TaskCodeChecks<CourseExpected> = ({ output, testCase }) => {
   const course = JSON.parse(output) as SuggestedCourse;
   const { expected } = testCase;
-  const count = TEST_CASES.find(({ id }) => id === testCase.id)?.userInput.pages.length ?? 0;
+  const given = TEST_CASES.find(({ id }) => id === testCase.id)?.userInput;
+  const count = [...(given?.pages ?? []), ...(given?.beside ?? [])].length;
 
   if (!expected) {
     throw new Error(`Test case ${testCase.id} has nothing to check.`);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fitBeside, pickCoursePages } from "../draft-asks/_utils/course-pages";
 import { type SourcePage, listSections, orderPages } from "./order-pages";
 import { splitAtHeadings, takeParts } from "./page-parts";
 import { toOutline } from "./to-outline";
@@ -12,6 +13,8 @@ const page = (path: string, links: string[] = [], text = path): SourcePage => ({
   title: path,
   url: `${SITE}/${path}`,
 });
+
+const toIds = (pages: readonly SourcePage[]) => pages.map(({ id }) => id);
 
 const LONG = "Start here.\n\n## Draft it\n\nOne.\n\n## Send it\n\nTwo.\n\n## Check it\n\nThree.";
 
@@ -158,5 +161,67 @@ describe("a course suggested from a company's pages", () => {
       expect(titles(outline)).toStrictEqual(["Do 2", "Do 3"]);
       expect(outline.leftOut).toStrictEqual([]);
     }
+  });
+
+  it("takes from the docs linked beside a course only what a lesson needs, and says what it leaves", () => {
+    const DOCS = "https://docs.marlowick.example";
+
+    const docs = ["limits", "key", "webhooks"].map((path) => ({
+      ...page(path),
+      url: `${DOCS}/${path}`,
+    }));
+
+    const draft = { ...page("invoices/draft"), links: [`${DOCS}/key`] };
+    const handout = { ...page("handout"), url: null };
+
+    const course = [page("invoices"), draft, page("invoices/send")];
+    const others = [page("taxes/set-up"), page("taxes/file")];
+
+    const picked = pickCoursePages(
+      [
+        { base: SITE, documentId: "academy", pages: [...course, ...others] },
+        { base: DOCS, documentId: "docs", pages: docs },
+        { base: null, documentId: "file", pages: [handout] },
+      ],
+      `${SITE}/invoices`,
+    );
+
+    expect(toIds(picked.pages)).toStrictEqual([...toIds(course), "handout"]);
+    expect(toIds(fitBeside(picked, 80))).toStrictEqual(toIds(docs));
+    expect(toIds(fitBeside(picked, 5))).toStrictEqual(["key"]);
+
+    const outline = toOutline({
+      beside: picked.beside,
+      intro: "invoices",
+      pages: picked.pages,
+      suggested: {
+        chapters: [
+          {
+            lessons: [6, 2, 3, 4].map((number) => ({
+              from: "",
+              page: number,
+              title: `Do ${number}`,
+              to: "",
+            })),
+            title: "Send",
+          },
+        ],
+        icon: "receipt",
+        leftOut: [{ page: 5, why: "The course shows it" }],
+        line: "",
+        needs: "",
+        pictures: [],
+        title: "Invoices",
+      },
+    });
+
+    expect(
+      outline.chapters.flatMap(({ lessons }) => lessons.map(({ pageId }) => pageId)),
+    ).toStrictEqual(["key", "invoices/draft", "invoices/send", "handout"]);
+
+    expect(outline.leftOut).toStrictEqual([
+      { id: "limits", title: "limits", why: "The course shows it" },
+      { id: "webhooks", title: "webhooks", why: "" },
+    ]);
   });
 });

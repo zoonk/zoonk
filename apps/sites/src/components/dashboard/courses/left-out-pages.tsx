@@ -59,7 +59,7 @@ export function LeftOutPages({
               </ListRowIcon>
               <ListRowContent>
                 <ListRowTitle>{title}</ListRowTitle>
-                <ListRowDescription>{why}</ListRowDescription>
+                {why && <ListRowDescription>{why}</ListRowDescription>}
               </ListRowContent>
             </ListRowButton>
           ))}

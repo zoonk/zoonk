@@ -67,14 +67,19 @@ function toPartLine(page: number, part: PagePart, index: number): string {
   return `  ${page}.${index + 1} ${part.title || "(before any heading)"}${holds && ` (${holds})`}`;
 }
 
-/** What a model sorts into lessons: each page by its number, never its whole text. */
-export function mapPages(pages: readonly Pick<SourcePage, "text" | "title">[]): string {
-  return pages
+type Mapped = Pick<SourcePage, "text" | "title">;
+
+/**
+ * What a model sorts into lessons: each page by its number, never its whole text. Those beside the
+ * course come after its own.
+ */
+export function mapPages(pages: readonly Mapped[], beside: readonly Mapped[] = []): string {
+  return [...pages, ...beside]
     .map(({ text: written, title }, index) => {
       const { text } = takeVideo(written);
 
       return [
-        `[page ${index + 1}] ${title}`,
+        `[page ${index + 1}${index < pages.length ? "" : ", beside"}] ${title}`,
         `  Holds: ${toHolds(text) || "words alone"}`,
         `  Starts: ${toOpening(text)}`,
         ...splitAtHeadings(text).map((part, at) => toPartLine(index + 1, part, at)),

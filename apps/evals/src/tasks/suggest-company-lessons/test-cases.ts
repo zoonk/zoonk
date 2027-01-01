@@ -4,7 +4,12 @@ import { type TestCase } from "@/lib/types";
 import { type SuggestCompanyLessonsParams } from "@zoonk/ai/tasks/brands/suggest-company-lessons";
 import { FIRST_TUTORIAL, POLICY, TUTORIAL, WORDS_ALONE } from "../write-company-lesson/material";
 
-export type CourseCaseInput = Omit<SuggestCompanyLessonsParams, "icons" | "pages" | "pictures"> & {
+export type CourseCaseInput = Omit<
+  SuggestCompanyLessonsParams,
+  "hasBeside" | "icons" | "pages" | "pictures"
+> & {
+  /** From another link, after the course's own. */
+  beside?: readonly { text: string; title: string }[];
   pages: readonly { text: string; title: string }[];
   /** Pictures of a help page sent beside the pages, by their numbers in it. */
   sent?: { folder: string; numbers: readonly number[] };
@@ -162,6 +167,31 @@ export const TEST_CASES: TestCase<CourseExpected, CourseCaseInput>[] = [
           },
         ],
       ),
+      task: "",
+    },
+  },
+  {
+    expected: { chapters: { max: 1, min: 1 }, leavesOut: [1, 4, 5], splits: [] },
+    id: "en-docs-beside-the-course",
+    userInput: {
+      ...MARLOWICK,
+      ...withIntro(
+        "# Invoices by code\n\nDraft your first invoice from your own code, then send it and see who owes you.",
+        [
+          { text: FIRST_TUTORIAL, title: "Draft an invoice" },
+          { text: TUTORIAL, title: "Send an invoice and see who owes you" },
+        ],
+      ),
+      beside: [
+        {
+          text: "# Rate limits\n\nEvery account can make 100 requests a minute. Past that, we answer with the status 429 and a header that says when to try again. Ask us when you need more.",
+          title: "Rate limits",
+        },
+        {
+          text: "# Invoices\n\nAn invoice is a request for money from one customer.\n\n## The invoice object\n\n`id`, `status` and `total` are on every one. `status` is `draft`, `sent`, `held` or `paid`.\n\n## Create one\n\n`invoices.create` takes a customer and its lines, and gives back a draft.",
+          title: "Invoices",
+        },
+      ],
       task: "",
     },
   },

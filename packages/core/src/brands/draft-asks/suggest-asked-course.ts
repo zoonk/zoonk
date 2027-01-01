@@ -22,9 +22,10 @@ import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { loadDocumentPages } from "../documents/load-document-pages";
 import { COVER_ICONS } from "../lessons/cover-icons";
 import { mapPages } from "../material/map-pages";
+import { type SourcePage } from "../material/order-pages";
 import { type Outline, toOutline } from "../material/to-outline";
 import { type Failure, fail, getAsk, readNames, toAnalytics } from "./_utils/ask-place";
-import { pickCoursePages } from "./_utils/course-pages";
+import { fitBeside, pickCoursePages } from "./_utils/course-pages";
 import { findAsk } from "./_utils/draft-ask-row";
 import { openAttachments } from "./_utils/open-attachments";
 import { draftReportSchema } from "./contract";
@@ -36,6 +37,18 @@ const MOST_INDEX = 6000;
 const MOST_MAP = 160_000;
 /** The same of its words. */
 const MOST_TEXT = 2_000_000;
+
+/** Null for more than one course can be made of. */
+function mapCourse(pages: readonly SourcePage[], beside: readonly SourcePage[]): string | null {
+  const all = [...pages, ...beside];
+
+  if (all.length > MOST_PAGES || all.reduce((sum, { text }) => sum + text.length, 0) > MOST_TEXT) {
+    return null;
+  }
+
+  const map = mapPages(pages, beside);
+  return map.length > MOST_MAP ? null : map;
+}
 
 function assertHasLessons({ chapters }: SuggestedCourse): void {
   if (chapters.every(({ lessons }) => lessons.length === 0)) {
@@ -72,16 +85,19 @@ export async function suggestAskedCourse({
     listFreeIcons(organizationId),
   ]);
 
-  const { index, pages } = pickCoursePages(documents, input.section);
+  const picked = pickCoursePages(documents, input.section);
+  const { index, pages } = picked;
 
   if (pages.length === 0) {
     return fail("unreadable");
   }
 
-  const isLong = pages.reduce((sum, { text }) => sum + text.length, 0) > MOST_TEXT;
-  const map = isLong || pages.length > MOST_PAGES ? null : mapPages(pages);
+  const fitting = fitBeside(picked, MOST_PAGES);
+  const whole = mapCourse(pages, fitting);
+  const beside = whole ? fitting : [];
+  const map = whole ?? mapCourse(pages, beside);
 
-  if (map === null || map.length > MOST_MAP) {
+  if (!map) {
     return fail("tooMuch");
   }
 
@@ -92,6 +108,7 @@ export async function suggestAskedCourse({
       analytics: toAnalytics(ask, holdId),
       assertUsable: assertHasLessons,
       company,
+      hasBeside: beside.length > 0,
       icons,
       index: index?.text.slice(0, MOST_INDEX) ?? "",
       language: input.language,
@@ -111,7 +128,7 @@ export async function suggestAskedCourse({
   }
 
   return {
-    outline: toOutline({ intro: index?.id, pages, suggested: data.data }),
+    outline: toOutline({ beside, intro: index?.id, pages, suggested: data.data }),
     status: "suggested",
   };
 }

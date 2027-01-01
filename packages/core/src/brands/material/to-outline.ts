@@ -73,21 +73,50 @@ function toChapters(
   return grouped.map((group) => ({ lessons: group.lessons, title: group.title }));
 }
 
+/** A page from beside the course is a lesson where the model wants it: right before what needs it. */
+function insertBeside({
+  isBeside,
+  placed,
+  taught,
+}: {
+  isBeside: (page: number) => boolean;
+  placed: readonly Placed[];
+  taught: readonly Placed[];
+}): Placed[] {
+  return placed.reduce<Placed[]>(
+    (course, lesson, index) => {
+      if (!isBeside(lesson.page) || course.some(({ page }) => page === lesson.page)) {
+        return course;
+      }
+
+      const next = placed.slice(index + 1).find(({ page }) => !isBeside(page));
+      const at = course.findIndex(({ page }) => page === next?.page);
+      return course.toSpliced(at === -1 ? course.length : at, 0, { ...lesson, parts: [] });
+    },
+    [...taught],
+  );
+}
+
 /**
  * The course a model suggested, held to its pages: each is in it once, in the order the company has
  * them, or named as left out. One the model forgot is a lesson of its own, by the page's name.
  */
 export function toOutline({
+  beside = [],
   intro = null,
-  pages,
+  pages: own,
   suggested,
 }: {
+  /** From another link, and a lesson only when the model needs it for one. */
+  beside?: readonly SourcePage[];
   /** The page that introduces the course. Nobody misses it when it isn't a lesson. */
   intro?: string | null;
   /** In the company's own order. */
   pages: readonly SourcePage[];
   suggested: SuggestedCourse;
 }): Outline {
+  const pages = [...own, ...beside];
+
   const placed = suggested.chapters.flatMap(({ lessons }, chapter) =>
     lessons.map(({ from, page, title }): Placed => ({
       chapter,
@@ -102,11 +131,11 @@ export function toOutline({
   const leftOut = new Map(suggested.leftOut.map(({ page, why }) => [page - 1, why]));
   let chapter = 0;
 
-  const lessons = pages.flatMap((page, index) => {
-    const own = placed.filter((lesson) => lesson.page === index);
+  const taught = own.flatMap((page, index) => {
+    const parts = placed.filter((lesson) => lesson.page === index);
 
-    if (own.length > 0) {
-      const divided = dividePage(page, own);
+    if (parts.length > 0) {
+      const divided = dividePage(page, parts);
       chapter = Math.max(chapter, divided.at(-1)?.chapter ?? 0);
       return divided;
     }
@@ -123,12 +152,15 @@ export function toOutline({
     return leftOut.has(index) || page.id === intro ? [] : [forgotten];
   });
 
+  const isBeside = (page: number) => page >= own.length && page < pages.length;
+  const lessons = insertBeside({ isBeside, placed, taught });
   const kept = new Set(lessons.map((lesson) => lesson.page));
+  const unsaid = [...pages.keys()].filter((page) => isBeside(page) && !leftOut.has(page));
 
   return {
     chapters: toChapters(suggested, lessons),
     icon: suggested.icon,
-    leftOut: [...leftOut].flatMap(([index, why]) => {
+    leftOut: [...leftOut, ...unsaid.map((page) => [page, ""] as const)].flatMap(([index, why]) => {
       const page = pages[index];
 
       return !page || kept.has(index) || page.id === intro

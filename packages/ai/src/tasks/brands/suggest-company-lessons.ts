@@ -34,6 +34,8 @@ export type SuggestedCourse = z.infer<ReturnType<typeof toSchema>>;
 
 export type SuggestCompanyLessonsParams = {
   company: string;
+  /** The map ends with pages from beside the course, each marked as one. */
+  hasBeside?: boolean;
   /** The names of what can stand beside the course's title. */
   icons: readonly string[];
   /** What the company's own page says of the course its pages are from. */
@@ -80,6 +82,7 @@ export async function suggestCompanyLessons({
   analytics,
   assertUsable,
   company,
+  hasBeside = false,
   icons,
   index,
   language,
@@ -94,7 +97,12 @@ export async function suggestCompanyLessons({
   const systemPrompt = fillDraftPrompt({
     language,
     template: promptTemplate,
-    variants: { index: index !== "", pictures: pictures.length > 0, task: task !== "" },
+    variants: {
+      beside: hasBeside,
+      index: index !== "",
+      pictures: pictures.length > 0,
+      task: task !== "",
+    },
   });
 
   const userPrompt = formatUntrustedInput({
