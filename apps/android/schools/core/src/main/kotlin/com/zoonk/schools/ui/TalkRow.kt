@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
@@ -38,7 +37,7 @@ fun TalkRow(
     val name = talk.audience?.let { audienceName(it) } ?: talk.name ?: school?.name.orEmpty()
     val children = formatList(talk.children, currentLocale()).takeIf { talk.children.isNotEmpty() }
     ListRow(
-        headline = { Text(listOf(name, children).factsLine(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        headline = { Text(listOf(name, children).factsLine()) },
         onClick = onOpen,
         leading = { Who(talk, school) },
         supporting = {
@@ -62,7 +61,11 @@ private fun Who(
     val initials = talk.initials
     when {
         initials != null -> {
-            Face(initials, size = size)
+            PersonFace(talk.withId ?: talk.id, initials, size = size)
+        }
+
+        talk.audience?.className != null -> {
+            ClassCircle(talk.audience?.className.orEmpty(), size = size, isNamed = true)
         }
 
         talk.audience != null -> {

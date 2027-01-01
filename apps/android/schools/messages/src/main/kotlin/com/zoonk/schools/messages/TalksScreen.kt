@@ -20,7 +20,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.hasContent
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
@@ -31,10 +30,12 @@ import com.zoonk.schools.api.models.ListTalksOutputInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.ui.ColumnList
+import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.TalkRow
 import kotlinx.coroutines.launch
-import com.zoonk.android.R as ZoonkR
 
 /** Everyone this person is writing with, the last one first: what was said last, by whom and when. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,7 +57,7 @@ fun TalksScreen(
             if (state == LoadState.Empty) {
                 Column(Modifier.centeredColumn(PAGE_WIDTH).padding(pagePadding())) {
                     PageTitleRow(stringResource(R.string.school_messages), verticalAlignment = Alignment.CenterVertically) { actions() }
-                    StatusMessage(ZoonkR.drawable.ic_chat_bubble, stringResource(R.string.school_messages_none), description = null) {}
+                    SchoolCover(stringResource(R.string.school_messages_none), PictureKind.Message, ground = CoverGround.Calm)
                 }
                 return@PullToRefreshBox
             }

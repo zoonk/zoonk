@@ -2,19 +2,20 @@ package com.zoonk.schools.writing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,9 +27,8 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.Meter
-import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
@@ -36,9 +36,7 @@ import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
-import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnswerChoice
 import com.zoonk.schools.api.models.DeliveryState
@@ -46,12 +44,18 @@ import com.zoonk.schools.api.models.SeeSentMessageOutput
 import com.zoonk.schools.api.models.SeeSentMessageOutputFamiliesInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.SentMessagePage
+import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.FaceGrid
+import com.zoonk.schools.ui.FaceTile
+import com.zoonk.schools.ui.FaceTone
 import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.TheirFiles
+import com.zoonk.schools.ui.ThingHead
 import com.zoonk.schools.ui.audienceName
 import com.zoonk.schools.ui.faceSize
+import com.zoonk.schools.ui.initialsOf
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
 
@@ -71,7 +75,10 @@ internal fun SentMessageScreen(
             ColumnList(PAGE_WIDTH, Modifier.padding(bars)) {
                 item("said", contentType = "said") {
                     Column(Modifier.padding(bottom = 32.dp), Arrangement.spacedBy(24.dp)) {
-                        PageTitleRow(sent.audience?.let { audienceName(it) } ?: stringResource(R.string.school_writing_message))
+                        ThingHead(
+                            sent.audience?.let { audienceName(it) } ?: stringResource(R.string.school_writing_message),
+                            art = sent.audience?.className?.let { name -> { size -> ClassCircle(name, size = size, isNamed = true) } },
+                        )
                         Said(sent)
                         Counts(sent)
                     }
@@ -86,9 +93,7 @@ internal fun SentMessageScreen(
 private fun Said(sent: SeeSentMessageOutput) {
     val locale = currentLocale()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(Modifier.fillMaxWidth(), RoundedCornerShape(ZoonkRadius.xl), MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Text(sent.words, Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge)
-        }
+        Text(sent.words, style = MaterialTheme.typography.titleLarge)
         if (sent.languages.size > 1) {
             val names = formatList(sent.languages.map { languageName(it, locale) }, locale)
             Fact(ZoonkR.drawable.ic_translate, MaterialTheme.colorScheme.onSurfaceVariant, names)
@@ -102,21 +107,16 @@ private val SeeSentMessageOutputFamiliesInner.isLost get() = state == DeliverySt
 @Composable
 private fun Counts(sent: SeeSentMessageOutput) {
     val families = sent.families
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        sent.choices.forEach { choice -> AnswerCount(choice.label, families.count { it.answer?.choice == choice.key }, families.size) }
-        when (sent.kind) {
-            "file" -> {
-                AnswerCount(
-                    stringResource(R.string.school_writing_sent_file),
-                    families.count { it.answer?.choice == "file" },
-                    families.size,
-                )
-            }
-
-            "tells" -> {
-                AnswerCount(stringResource(R.string.school_messages_read), families.count { !it.isLost && it.isOpened }, families.size)
-            }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        for (choice in sent.choices) {
+            AnswerCount(choice.label, families.count { it.answer?.choice == choice.key })
         }
+        when (sent.kind) {
+            "file" -> AnswerCount(stringResource(R.string.school_writing_sent_file), families.count { it.answer?.choice == "file" })
+            "tells" -> AnswerCount(stringResource(R.string.school_messages_read), families.count { !it.isLost && it.isOpened })
+        }
+        val waiting = families.count { !it.isLost && if (sent.kind == "tells") !it.isOpened else it.answer == null }
+        if (waiting > 0) AnswerCount(stringResource(R.string.school_writing_not_yet), waiting)
     }
 }
 
@@ -124,14 +124,10 @@ private fun Counts(sent: SeeSentMessageOutput) {
 private fun AnswerCount(
     label: String,
     count: Int,
-    of: Int,
 ) {
-    Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Text(count.toString(), style = MaterialTheme.zoonkType.data)
-        }
-        Meter(count.toFloat() / of.coerceAtLeast(1), color = MaterialTheme.colorScheme.onSurface)
+    Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
+        Text(count.toString(), style = MaterialTheme.typography.headlineLarge)
+        Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -160,13 +156,49 @@ private fun LazyListScope.families(
             }
         }
     }
-    item("families", contentType = "header") {
-        SectionHeader(stringResource(R.string.school_writing_families), Modifier.padding(top = if (missed.isEmpty()) 0.dp else 28.dp))
-    }
-    itemsIndexed(reached, key = { _, family -> family.deliveryId }, contentType = { _, _ -> "family" }) { index, family ->
-        Column(Modifier.bleed(16.dp)) {
-            if (index > 0) ListDivider()
-            Family(app, family, sent.choices, onOpen = if (family.hasWritten) ({ onTalk(family.deliveryId) }) else null)
+    item("families", contentType = "families") {
+        var selected by rememberSaveable { mutableStateOf<String?>(null) }
+        FaceGrid(Modifier.padding(top = if (missed.isEmpty()) 0.dp else 28.dp)) {
+            for (family in reached) {
+                val choice = sent.choices.firstOrNull { it.key == family.answer?.choice }?.label
+                val done = if (sent.kind == "tells") family.isOpened else family.answer != null
+                val name = formatList(family.children, currentLocale()).ifBlank { family.name }
+                val student = family.students.singleOrNull()
+                FaceTile(
+                    student?.let { initialsOf(it.name) } ?: family.initials,
+                    name,
+                    family.name,
+                    note = if (family.isOpened) stringResource(R.string.school_messages_read) else "",
+                    isChecked = done,
+                    tone = FaceTone.Plain,
+                    enabled = true,
+                    onPress = { selected = family.deliveryId },
+                    personId = student?.id ?: family.deliveryId,
+                    opens = true,
+                    line = choice,
+                    mark = ZoonkR.drawable.ic_check.takeIf { done },
+                )
+            }
+        }
+        reached.firstOrNull { it.deliveryId == selected }?.let { family ->
+            TitledSheet(family.name, onDismiss = { selected = null }) {
+                Family(
+                    app,
+                    family,
+                    sent.choices,
+                    onOpen =
+                        if (family.hasWritten) {
+                            (
+                                {
+                                    selected = null
+                                    onTalk(family.deliveryId)
+                                }
+                            )
+                        } else {
+                            null
+                        },
+                )
+            }
         }
     }
 }
