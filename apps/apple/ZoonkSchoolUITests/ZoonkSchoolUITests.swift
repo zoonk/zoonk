@@ -42,7 +42,7 @@ struct ZoonkSchoolUITests {
     try #require(name.waitForExistence(timeout: 10))
     name.tap()
     name.type("7")
-    try press("7B")
+    try pick("7B")
     #expect(app.navigationBars["7B"].waitForExistence(timeout: 10))
 
     app.tabBars.buttons["Today"].tap()
