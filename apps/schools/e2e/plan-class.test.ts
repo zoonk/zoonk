@@ -79,8 +79,10 @@ test("a teacher puts their own words on a class's calendar, and finds their plan
   context,
   page,
 }) => {
-  const { classId } = await signInMathTeacher({ baseURL, context });
-  await page.goto(`/classes/${classId}/plan`);
+  const { classId, classSubjectId } = await signInMathTeacher({ baseURL, context });
+  await page.goto(`/classes/${classId}?subject=${classSubjectId}`);
+  await page.getByRole("link", { exact: true, name: "Plan" }).click();
+  await expect(page).toHaveURL((url) => url.searchParams.get("subject") === classSubjectId);
   await page.getByRole("link", { name: "Another topic" }).click();
   await page.getByRole("textbox", { name: "A topic or your own words" }).fill("Trip to the river");
   await page.getByRole("button", { name: "Plan it" }).click();

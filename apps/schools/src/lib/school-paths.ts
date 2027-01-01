@@ -1,8 +1,8 @@
 import { toQuery } from "./to-query";
 
 /** A class, or one of its subjects. */
-export function getClassPath(classId: string, subjectId?: string) {
-  return `/classes/${classId}${toQuery({ subject: subjectId })}` as const;
+export function getClassPath(classId: string, subjectId?: string, gradeKey?: string | null) {
+  return `/classes/${classId}${toQuery({ grade: gradeKey, subject: subjectId })}` as const;
 }
 
 type SkillNeed = { classSubjectId: string; personIds: readonly string[]; skillId: string };
@@ -157,8 +157,8 @@ export function getNewcomerPath(enrollmentId: string) {
 }
 
 /** What a class was given, and how it's going. */
-export function getClassWorkPath(classId: string, subjectId?: string) {
-  return `/classes/${classId}/work${toQuery({ subject: subjectId })}` as const;
+export function getClassWorkPath(classId: string, subjectId?: string, gradeKey?: string | null) {
+  return `/classes/${classId}/work${toQuery({ grade: gradeKey, subject: subjectId })}` as const;
 }
 
 /** How each child of a class writes, while they learn to. */
@@ -381,7 +381,7 @@ export function getTeachPath(planId: string) {
   return `/plans/${planId}/teach` as const;
 }
 
-type PlanSubject = { gradeKey?: string | null; subjectId?: string };
+export type PlanSubject = { gradeKey?: string | null; subjectId?: string };
 
 /** What a class is going to be taught, in one of its subjects. */
 export function getClassPlanPath(classId: string, { gradeKey, subjectId }: PlanSubject = {}) {

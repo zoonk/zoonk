@@ -52,7 +52,7 @@ function getExit({
     return getItemPath({ itemId, subjectId });
   }
 
-  return isAsking ? getAskPath({ classId, subjectId }) : getClassPlanPath(classId);
+  return isAsking ? getAskPath({ classId, subjectId }) : getClassPlanPath(classId, { subjectId });
 }
 
 async function Lesson({ params, searchParams }: Props) {

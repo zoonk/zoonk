@@ -24,5 +24,10 @@ export function getLessonPath({
     });
   }
 
-  return time ? getClassPlanPath(classId) : getClassPath(classId);
+  return time
+    ? getClassPlanPath(classId, {
+        gradeKey: isOneOfSeveral ? gradeKey : null,
+        subjectId: classSubjectId,
+      })
+    : getClassPath(classId, classSubjectId, isOneOfSeveral ? gradeKey : null);
 }
