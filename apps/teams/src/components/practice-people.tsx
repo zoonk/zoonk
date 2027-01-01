@@ -81,11 +81,7 @@ export function PracticePeople() {
                   style={ground.style}
                 >
                   <PracticeBubble>{words[ready.id].says}</PracticeBubble>
-                  <PracticeFace
-                    mood={page.starts}
-                    person={page.person}
-                    size="58cqw"
-                  />
+                  <PracticeFace mood={page.starts} person={page.person} size="58cqw" />
                   <span>{words[ready.id].who}</span>
                 </a>
               </li>

@@ -94,7 +94,12 @@ export function CallScene() {
       <BubblePiece at={[20, 70, 350, -3]} layer={3} phone={[16, 16, 232, -3]}>
         {useTornSofa()}
       </BubblePiece>
-      <TalkFacePiece person={ANGRY_CUSTOMER} at={[40, 250, 190, 0]} mood="annoyed" phone={[24, 140, 120, 0]} />
+      <TalkFacePiece
+        person={ANGRY_CUSTOMER}
+        at={[40, 250, 190, 0]}
+        mood="annoyed"
+        phone={[24, 140, 120, 0]}
+      />
       <AnswerPiece at={[250, 360, 340, 2]} layer={3} phone={[158, 216, 220, 2]}>
         {t({
           description:
@@ -109,7 +114,12 @@ export function CallScene() {
           message: "Friday works. Thank you.",
         })}
       </BubblePiece>
-      <TalkFacePiece person={ANGRY_CUSTOMER} at={[130, 640, 260, 0]} mood="warm" phone={[84, 420, 180, 0]} />
+      <TalkFacePiece
+        person={ANGRY_CUSTOMER}
+        at={[130, 640, 260, 0]}
+        mood="warm"
+        phone={[84, 420, 180, 0]}
+      />
     </Scene>
   );
 }

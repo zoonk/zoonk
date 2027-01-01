@@ -16,7 +16,12 @@ export function WaitingScene() {
       <BubblePiece at={[90, 60, 430, 2]} layer={3} phone={[56, 16, 280, 2]}>
         {useTornSofa()}
       </BubblePiece>
-      <TalkFacePiece person={ANGRY_CUSTOMER} at={[120, 250, 380, 0]} mood="annoyed" phone={[84, 150, 224, 0]} />
+      <TalkFacePiece
+        person={ANGRY_CUSTOMER}
+        at={[120, 250, 380, 0]}
+        mood="annoyed"
+        phone={[84, 150, 224, 0]}
+      />
     </Scene>
   );
 }
@@ -34,7 +39,12 @@ export function MomentScene() {
           message: "Forget it. I’ll buy it somewhere else.",
         })}
       </BubblePiece>
-      <TalkFacePiece person={ANGRY_CUSTOMER} at={[40, 236, 210, 0]} mood="gone" phone={[30, 138, 136, 0]} />
+      <TalkFacePiece
+        person={ANGRY_CUSTOMER}
+        at={[40, 236, 210, 0]}
+        mood="gone"
+        phone={[30, 138, 136, 0]}
+      />
       <Lying at={[262, 262, 112, -6]} className="teams-again" layer={4} phone={[172, 168, 76, -6]}>
         <RotateCcwIcon aria-hidden="true" />
       </Lying>
@@ -64,7 +74,12 @@ export function CustomerScene() {
 
   return (
     <Scene height={780} phone={540}>
-      <TalkFacePiece person={ARTHUR} at={[380, 50, 190, 4]} mood="listening" phone={[252, 20, 118, 4]} />
+      <TalkFacePiece
+        person={ARTHUR}
+        at={[380, 50, 190, 4]}
+        mood="listening"
+        phone={[252, 20, 118, 4]}
+      />
       <BubblePiece at={[20, 80, 340, -3]} layer={4} phone={[14, 30, 222, -3]}>
         {t({
           description:
@@ -72,7 +87,12 @@ export function CustomerScene() {
           message: "I’ll only be five minutes. What’s the problem?",
         })}
       </BubblePiece>
-      <TalkFacePiece person={TESSA} at={[50, 270, 280, 0]} mood="annoyed" phone={[36, 164, 180, 0]} />
+      <TalkFacePiece
+        person={TESSA}
+        at={[50, 270, 280, 0]}
+        mood="annoyed"
+        phone={[36, 164, 180, 0]}
+      />
       <Lying at={[240, 500, 350, 4]} className="teams-wrong" layer={3} phone={[146, 320, 232, 4]}>
         <div>
           <EyeOffIcon aria-hidden="true" />
