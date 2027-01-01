@@ -1,5 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { isJsonObject } from "@zoonk/utils/json";
+import { drawnExplanationSchema } from "../../../library/drawings/drawn-contract";
+import { linesOfDrawn } from "../../../library/drawings/words-of-drawn";
 import {
   type Place,
   entry,
@@ -164,10 +166,52 @@ function toLeaves({
   );
 }
 
+/** A case on the lesson's map, without which part of the drawing its small copy shows. */
+function toReadCase(one: unknown): unknown {
+  if (!isJsonObject(one)) {
+    return one;
+  }
+
+  const { part: _part, place: _place, ...said } = one;
+  return said;
+}
+
+/**
+ * What a screen or a lesson's map says. One on a drawing says its words twice, and the rest of it is where on the drawing
+ * they go: that's new in every version, and tells nobody anything.
+ */
+export function toRead(content: unknown): unknown {
+  if (!isJsonObject(content)) {
+    return content;
+  }
+
+  const { fields, ideas, title } = content;
+  const drawn = drawnExplanationSchema.safeParse(content.drawn);
+
+  if (drawn.success) {
+    return { items: linesOfDrawn(drawn.data), title };
+  }
+
+  if (isJsonObject(fields) && isJsonObject(fields.drawn)) {
+    return { ...content, fields: { ...fields, drawn: { asks: fields.drawn.asks } } };
+  }
+
+  return Array.isArray(ideas)
+    ? {
+        ...content,
+        ideas: ideas.map((idea) =>
+          isJsonObject(idea) && Array.isArray(idea.cases)
+            ? { ...idea, cases: idea.cases.map((one) => toReadCase(one)) }
+            : idea,
+        ),
+      }
+    : content;
+}
+
 function listLeaves({ after, before }: Sides<unknown>): Leaf[] {
   return toLeaves({
-    after: { parents: [], value: after },
-    before: { parents: [], value: before },
+    after: { parents: [], value: toRead(after) },
+    before: { parents: [], value: toRead(before) },
     path: [],
   });
 }

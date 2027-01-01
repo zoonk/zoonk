@@ -46,6 +46,36 @@ describe(readScreen, () => {
     expect(readScreen({ after, before: after }).drawing).toBeNull();
   });
 
+  it("says a drawn screen's words once, and nothing of where they're drawn", () => {
+    const [before, after] = ["It falls left.", "It lands left."].map((says, index) => ({
+      drawn: {
+        after: says,
+        afterMarks: [],
+        drawing: `00000000-0000-4000-8000-00000000000${index}`,
+        kind: "watch",
+        marks: [],
+        place: index,
+        press: "Let go",
+        start: index,
+        text: "Watch the ball.",
+        word: "left",
+      },
+      text: `Watch the ball.\n\n${says}`,
+      title: "Where it falls",
+    }));
+
+    const { hasUnseen, lines } = readScreen({ after, before });
+
+    expect(hasUnseen).toBe(false);
+
+    expect(lines.map((line) => [line.before, line.after])).toStrictEqual([
+      ["Where it falls", "Where it falls"],
+      ["Watch the ball.", "Watch the ball."],
+      ["left", "left"],
+      ["It falls left.", "It lands left."],
+    ]);
+  });
+
   it("says when something no line tells changes, even beside a line that does", () => {
     const before = { fields: { max: 5, showsGrid: false }, question: "How many?" };
     const after = { fields: { max: 5, showsGrid: true }, question: "How many days?" };
