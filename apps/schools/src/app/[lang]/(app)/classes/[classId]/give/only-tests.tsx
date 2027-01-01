@@ -1,9 +1,7 @@
-import { GiveTest } from "@/components/tests/give-test";
+import { StartTest } from "@/components/tests/start-test";
 import { GiveSubjects } from "@/components/work/give-subjects";
-import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
-import { getGiveMenu } from "@zoonk/core/schools/work/get-to-give";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -25,7 +23,7 @@ export async function OnlyTests({
     notFound();
   }
 
-  const [t, menu] = await Promise.all([getExtracted(), getGiveMenu({ classSubjectId })]);
+  const t = await getExtracted();
 
   return (
     <PlaceChildPage
@@ -38,7 +36,7 @@ export async function OnlyTests({
         languages={languages}
         subjects={subjects}
       />
-      <GiveTest classSubjectId={classSubjectId} menu={readyOrMissing(menu) ?? notFound()} />
+      <StartTest classSubjectId={classSubjectId} />
     </PlaceChildPage>
   );
 }

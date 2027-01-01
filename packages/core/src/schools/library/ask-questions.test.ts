@@ -68,7 +68,7 @@ describe("questions on a press", () => {
       about: { schoolId: at.schoolId },
       age,
       ask: askSchool,
-      id,
+      ids: [id],
       topicId,
     });
 

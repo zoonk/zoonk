@@ -8,7 +8,7 @@ export function PathDots({ done, of }: { done: number; of: number }) {
   return (
     <span
       aria-label={t({
-        description: "How many of the activities of a learning path are done.",
+        description: "[path-activities] How many of the activities of a learning path are done.",
         message: "{done, number} of {of, number} done",
         values: { done, of },
       })}

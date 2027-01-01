@@ -1700,6 +1700,7 @@
     "./schools/tests/tell-office": "./src/schools/tests/tell-office.ts",
     "./schools/tests/test-change": "./src/schools/tests/test-change.ts",
     "./schools/tests/test-rules": "./src/schools/tests/test-rules.ts",
+    "./schools/tests/test-start": "./src/schools/tests/test-start.ts",
     "./schools/today/get-school-day": "./src/schools/today/get-school-day.ts",
     "./schools/today/see-families-waiting": "./src/schools/today/see-families-waiting.ts",
     "./schools/today/see-school-day": "./src/schools/today/see-school-day.ts",

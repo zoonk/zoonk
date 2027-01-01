@@ -12,7 +12,7 @@ export async function getPlaceColumns(locale: SupportedLocale) {
   return {
     activity: {
       heading: t({
-        description: "Over a column of what a class was given to do.",
+        description: "[given-work] Over a column of what a class was given to do.",
         message: "Activity",
       }),
       kind: "text",

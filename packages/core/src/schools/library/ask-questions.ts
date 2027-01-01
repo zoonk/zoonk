@@ -11,6 +11,7 @@ import { readContentState } from "../content/content-state";
 import { waitsForPlan } from "../content/get-item-wait";
 import {
   type AskedQuestions,
+  QUESTIONS_A_PRESS,
   findAskedQuestions,
   hasEndedSince,
   listQuestionWriting,
@@ -192,7 +193,8 @@ export const seeAskedQuestions = defineSchoolRead({
  * `failed`: the last ones didn't pass their checks, and asking again may. `needsPlan`: they're written once the
  * school picks a plan. `stopped`: the lesson they'd come from waits for our team.
  */
-type QuestionsState = "failed" | "needsPlan" | "none" | "stopped" | "writing";
+const STATES = ["writing", "none", "needsPlan", "stopped", "failed"] as const;
+type QuestionsState = (typeof STATES)[number];
 
 type QuestionsWriting = {
   mayAsk: boolean;
@@ -200,38 +202,44 @@ type QuestionsWriting = {
   states: Record<string, QuestionsState>;
 };
 
-/** What a press on one skill or topic sends, and where what it asked for is. */
+/** What a press on some skills or topics sends, and where what it asked for is. */
 export type QuestionsMaking = {
   about: AskedFor;
   age: number;
-  id: string;
+  /** How many questions that is. */
+  count: number;
+  ids: string[];
   mayAsk: boolean;
   state: QuestionsState;
 };
 
 const NOT_HERE: QuestionsWriting = { mayAsk: false, states: {} };
 
-/** The same for one. Null where nobody writes any: a school's own topic, or a child too young. */
+/**
+ * The same for all that one button makes: on their way while any is, and then those nobody has asked for. Null where
+ * nobody writes any: a school's own topic, or a child too young.
+ */
 export async function getQuestionsMaking({
   about,
   age,
   ask,
-  id,
+  ids: asked,
   topicId,
 }: {
   about: AskedFor | null;
   age: number | null;
   ask: typeof askSchool;
-  id: string | null;
+  ids: readonly string[];
   topicId?: string | null;
 }): Promise<QuestionsMaking | null> {
-  if (!about || age === null || !id) {
+  if (!about || age === null) {
     return null;
   }
 
-  const { mayAsk, states } = await getQuestionsWriting({ about, age, ask, ids: [id], topicId });
-  const state = states[id];
-  return state ? { about, age, id, mayAsk, state } : null;
+  const { mayAsk, states } = await getQuestionsWriting({ about, age, ask, ids: asked, topicId });
+  const state = STATES.find((one) => asked.some((id) => states[id] === one));
+  const ids = asked.filter((id) => states[id] === state);
+  return state ? { about, age, count: ids.length * QUESTIONS_A_PRESS, ids, mayAsk, state } : null;
 }
 
 /** The same for as many as somebody needs at once, by id. */

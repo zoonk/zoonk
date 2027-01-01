@@ -274,7 +274,7 @@ export async function getToGive({
           getPracticeToGive({ age, askedItemIds, skillId }),
           pictureSkills([skillId]),
           getSkillNameRows([skillId]),
-          getQuestionsMaking({ about: { classSubjectId }, age, ask: askSchool, id: skillId }),
+          getQuestionsMaking({ about: { classSubjectId }, age, ask: askSchool, ids: [skillId] }),
         ]);
 
         const picture = pictures.get(skillId) ?? null;

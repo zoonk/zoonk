@@ -4,8 +4,10 @@ import { getTestPath } from "@/lib/school-paths";
 import { makeTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { type QuestionsMaking } from "@zoonk/core/schools/library/ask-questions";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type OwnTest } from "@zoonk/core/schools/tests/own-tests";
+import { type TestStarts } from "@zoonk/core/schools/tests/test-start";
 import { type GiveMenu } from "@zoonk/core/schools/work/get-to-give";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -18,6 +20,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { MakeFirstQuestions } from "../library/make-questions";
 import { ClassCircle } from "../look/class-circle";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
@@ -62,19 +65,30 @@ function OwnTestCards({
   ));
 }
 
-type Way = { picture: LessonIcon; start: () => void; title: string; words: string };
+type Way = {
+  /** What it starts with, while nobody has made any of it. */
+  making: QuestionsMaking | null;
+  picture: LessonIcon;
+  start: () => void;
+  title: string;
+  words: string;
+};
 
 /** The test still being made, or else a new one. */
 function StartCover({
   busy,
   draft,
-  way,
+  way: { making, picture, start, title, words },
 }: {
   busy: boolean;
   draft: GiveMenu["testDrafts"][number] | undefined;
   way: Way;
 }) {
   const t = useExtracted();
+
+  if (!draft && making) {
+    return <MakeFirstQuestions making={making} picture={picture} title={title} />;
+  }
 
   return (
     <CoverShelf>
@@ -98,12 +112,12 @@ function StartCover({
       ) : (
         <SchoolCover
           actions={
-            <EnterButton busy={busy} onClick={way.start} size="lg">
-              {way.words}
+            <EnterButton busy={busy} onClick={start} size="lg">
+              {words}
             </EnterButton>
           }
-          picture={way.picture}
-          title={way.title}
+          picture={picture}
+          title={title}
         />
       )}
     </CoverShelf>
@@ -114,18 +128,27 @@ function StartCover({
  * A test nobody has to write: the cover is the one still being made, or a new one on what was taught. Under it, every
  * other way to start one.
  */
-export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; menu: GiveMenu }) {
+export function GiveTest({
+  classSubjectId,
+  menu,
+  starts: { first: makesFirst, taught: makesTaught },
+}: {
+  classSubjectId: string;
+  menu: GiveMenu;
+  starts: TestStarts;
+}) {
   const t = useExtracted();
   const router = useRouter();
   const language = useAppLocale();
   const { change, pending } = useChange(useTestReasons());
   const showLength = useTestLength();
   const [showsAll, setShowsAll] = useState(false);
+  // One with nothing to open yet takes the cover, which says how it gets its questions.
+  const [picked, setPicked] = useState<string | null>(null);
   const { className, exams, hadFirstTest, hasCourse, hasTaught, languages, ownTests } = menu;
   const { subjectName, testDrafts } = menu;
   const subject = readName({ language, languages, name: subjectName });
   const hasFirst = hadFirstTest || testDrafts.some(({ isFirst }) => isFirst);
-  const [draft, ...otherDrafts] = testDrafts;
   const shown = showsAll || ownTests.length <= FEW ? ownTests : ownTests.slice(0, SHOWN);
 
   const make = ({ isFirst = false, ...made }: Made) => {
@@ -155,6 +178,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
   });
 
   const own: Way = {
+    making: null,
     picture: getKindPicture("writing"),
     start: () => make({ startsEmpty: true, title }),
     title: t({
@@ -171,6 +195,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
     ...(hasTaught
       ? [
           {
+            making: makesTaught,
             picture: getKindPicture("test"),
             start: () => make({ title }),
             title: t({
@@ -184,6 +209,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
     ...(hasCourse && !hasFirst
       ? [
           {
+            making: makesFirst,
             picture: getSticker("seedling"),
             start: () => make({ isFirst: true, title: firstTitle }),
             title: firstTitle,
@@ -193,8 +219,12 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
       : []),
   ];
 
-  const [first, ...others] = [...ready, own];
-  const ways = draft ? [first, ...others] : others;
+  const all = [...ready, own];
+  const pickedWay = all.find((way) => way.title === picked);
+  const draft = pickedWay ? undefined : testDrafts[0];
+  const otherDrafts = testDrafts.filter((one) => one !== draft);
+  const cover = pickedWay ?? all[0] ?? own;
+  const ways = draft ? all : all.filter((way) => way !== cover);
 
   const notGiven = t({
     description: "Under a test its teacher is still making.",
@@ -205,13 +235,18 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
 
   return (
     <>
-      <StartCover busy={pending} draft={draft} way={first} />
+      <StartCover busy={pending} draft={draft} way={cover} />
       {hasMore && (
         <PageSection>
           <PageSectionTitle>{t("Something else")}</PageSectionTitle>
           <PictureCards>
-            {ways.map(({ picture, start, title: name }) => (
-              <PictureCard key={name} open={{ onClick: start }} picture={picture} title={name} />
+            {ways.map(({ making, picture, start, title: name }) => (
+              <PictureCard
+                key={name}
+                open={{ onClick: making ? () => setPicked(name) : start }}
+                picture={picture}
+                title={name}
+              />
             ))}
             {exams.map(({ key, minutes, name, part, questions, realQuestions }) => (
               <PictureCard

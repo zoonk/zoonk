@@ -62,7 +62,10 @@ export function ExportAnswerButton({
         },
         {
           ...number,
-          heading: t({ description: "Over a column of older numbers.", message: "Before" }),
+          heading: t({
+            description: "Over a column of the same numbers in the stretch of time before.",
+            message: "Earlier",
+          }),
           meaning: t(
             "The same in the stretch of time before. Empty when there’s nothing to compare.",
           ),

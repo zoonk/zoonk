@@ -16,11 +16,11 @@ import { useState } from "react";
 import { SchoolCover } from "../look/school-cover";
 import { useWaitWords } from "../plan/use-wait-words";
 
-/** Three more of them, written for everyone: on their way, one press from it, or why nobody can. */
+/** Some more of them, written for everyone: on their way, one press from it, or why nobody can. */
 function useMaking({ making, onAsked }: { making: QuestionsMaking; onAsked?: () => void }) {
   const t = useExtracted();
   const router = useRouter();
-  const { about, age, id, mayAsk, state } = making;
+  const { about, age, count, ids, mayAsk, state } = making;
 
   const whyNot = useWaitWords(
     state === "needsPlan" || state === "stopped" ? { kind: state } : null,
@@ -49,7 +49,7 @@ function useMaking({ making, onAsked }: { making: QuestionsMaking; onAsked?: () 
     ask:
       mayAsk && !isWriting && (state === "none" || state === "failed")
         ? () =>
-            change(() => askQuestionsAction({ about, age, ids: [id] }), {
+            change(() => askQuestionsAction({ about, age, ids }), {
               onDone: () => {
                 setAskedFrom(making);
                 look();
@@ -60,8 +60,9 @@ function useMaking({ making, onAsked }: { making: QuestionsMaking; onAsked?: () 
     pending,
     words: isWriting
       ? t({
-          description: "Three questions a teacher asked for are being written.",
-          message: "We’re making 3 questions. They’ll show up here in a few minutes.",
+          description: "Questions a teacher asked for are being written. {count} is three or more.",
+          message: "We’re making {count, number} questions. They’ll show up here in a few minutes.",
+          values: { count },
         })
       : words,
   };
@@ -76,7 +77,7 @@ function MakingLine({ children }: React.PropsWithChildren) {
   );
 }
 
-/** A topic or a skill nobody wrote a question for: its picture without color, and the press that makes the first ones. */
+/** What nobody wrote a question for, such as a topic: its picture without color, and the press that makes the first ones. */
 export function MakeFirstQuestions({
   chip,
   making,
@@ -103,8 +104,10 @@ export function MakeFirstQuestions({
           ask && (
             <EnterButton busy={pending} onClick={ask} size="lg">
               {t({
-                description: "[button] Has three questions written on a topic.",
-                message: "Make 3 questions",
+                description:
+                  "[button] Has some questions written on a topic, or for a test. {count} is three or more.",
+                message: "Make {count, number} questions",
+                values: { count: making.count },
               })}
             </EnterButton>
           )
@@ -141,8 +144,10 @@ export function MakeMoreQuestions({
         <Button busy={pending} onClick={ask} size="lg" variant="outline">
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
           {t({
-            description: "[button] Has three more questions written on a topic that has some.",
-            message: "Make 3 more",
+            description:
+              "[button] Has more questions written on a topic that has some. {count} is three.",
+            message: "Make {count, number} more",
+            values: { count: making.count },
           })}
         </Button>
       </div>

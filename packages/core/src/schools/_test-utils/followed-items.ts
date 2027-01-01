@@ -5,13 +5,18 @@ import { classAt } from "./math-teacher";
 import { type makeOneSchool } from "./one-school";
 import { loadTestCurriculum } from "./test-curriculum";
 
+const toIds = (items: readonly { id: string }[] = []) => items.map(({ id }) => id);
+
 /** A curriculum nobody has written from, with this many items in grade 6 math, all about writing or none. */
 export async function makeCurriculum({
+  before = 0,
   isWriting = false,
   items = 12,
   place = null,
   textUse = "show",
 }: {
+  /** How many it has for grade 5. */
+  before?: number;
   isWriting?: boolean;
   items?: number;
   place?: string | null;
@@ -22,16 +27,20 @@ export async function makeCurriculum({
   await loadTestCurriculum({
     curriculum,
     isWriting,
-    items: Array.from({ length: items }, (_, order) => ({
+    items: Array.from({ length: before + items }, (_, order) => ({
       code: null,
+      grade: order < before ? "5" : "6",
       id: `${curriculum}.${order}`,
     })),
     place,
     textUse,
   });
 
-  const listed = await listGradeItems({ curriculum, gradeKey: "6", subjectKey: "math" });
-  return { curriculum, itemIds: listed.map(({ id }) => id) };
+  const [earlier, listed] = await Promise.all(
+    ["5", "6"].map((gradeKey) => listGradeItems({ curriculum, gradeKey, subjectKey: "math" })),
+  );
+
+  return { beforeIds: toIds(earlier), curriculum, itemIds: toIds(listed) };
 }
 
 type School = Awaited<ReturnType<typeof makeOneSchool>>;

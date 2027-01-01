@@ -112,7 +112,7 @@ export function ItemQuestionsView({
         renderEmpty={(making) => (
           <MakeFirstQuestions
             chip={code}
-            key={making.id}
+            key={making.ids.join()}
             making={making}
             onAsked={from.again}
             picture={picture}

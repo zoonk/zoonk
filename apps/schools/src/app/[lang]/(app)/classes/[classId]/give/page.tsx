@@ -2,7 +2,7 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
 import { Pager } from "@/components/look/pager";
 import { TextList } from "@/components/reading/text-list";
-import { GiveTest } from "@/components/tests/give-test";
+import { StartTest } from "@/components/tests/start-test";
 import { GiveCover } from "@/components/work/give-cover";
 import { GiveDraft } from "@/components/work/give-draft";
 import { GiveKinds } from "@/components/work/give-kinds";
@@ -94,7 +94,7 @@ async function KindShelf({ kind, ...to }: For & { kind: "lesson" | "practice" | 
     practice: (
       <PracticeShelf {...{ classId, classSubjectId, menu }} dueOn={to.dueOn} personIds={forIds} />
     ),
-    test: <GiveTest classSubjectId={classSubjectId} menu={menu} />,
+    test: <StartTest classSubjectId={classSubjectId} />,
   }[kind];
 
   return (

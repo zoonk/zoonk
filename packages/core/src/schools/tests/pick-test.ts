@@ -3,7 +3,7 @@ export type TestCandidate = { difficulty: number | null; id: string; skillId: st
 const DRAFT_LENGTH = 10;
 /** An easy, a middle and a hard one: paper asks them all, and a screen two of them. */
 const FIRST_TEST_PER_SKILL = 3;
-const FIRST_TEST_SKILLS = 6;
+export const FIRST_TEST_SKILLS = 6;
 const ASKED_PER_SKILL = 2;
 
 function byLevel(a: TestCandidate, b: TestCandidate): number {
