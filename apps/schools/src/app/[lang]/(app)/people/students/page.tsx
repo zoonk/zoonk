@@ -1,5 +1,5 @@
 import { SchoolOnly } from "@/components/app/school-only";
-import { StudentTiles } from "@/components/look/face-wall";
+import { StudentTiles } from "@/components/look/student-tiles";
 import { AddLink } from "@/components/school/add-link";
 import { ClassRow, pickClass } from "@/components/school/class-row";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";

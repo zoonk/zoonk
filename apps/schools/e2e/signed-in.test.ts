@@ -1,5 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { signInAgain, signInNewPerson } from "./account";
+import { pressLogOut, signInAgain, signInNewPerson } from "./account";
 
 test("someone signed in opens the app from the home page, and logging out ends it", async ({
   baseURL,
@@ -12,8 +12,7 @@ test("someone signed in opens the app from the home page, and logging out ends i
   await expect(page).toHaveURL(/\/today$/u);
   await expect(page.getByRole("heading", { name: "You’re not in a school yet" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Grace Lin" }).click();
-  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await pressLogOut(page, "Grace Lin");
 
   await expect(page).not.toHaveURL(/\/today$/u);
 
