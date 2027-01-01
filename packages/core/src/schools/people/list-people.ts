@@ -75,6 +75,7 @@ export const listPeople = defineSchoolList({
     schoolId: uuidSchema(),
     skip: z.int().min(0).max(MAX_SKIP).default(0),
   }),
+  isOnPhone: true,
   name: "listPeople",
   output: z.object({
     counts: z.object({ families: z.number(), staff: z.number(), students: z.number() }),

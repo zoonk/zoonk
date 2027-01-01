@@ -3408,6 +3408,75 @@
         }
       }
     },
+    "/schools/listPeople": {
+      "post": {
+        "operationId": "listPeople",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List people",
+        "tags": [
+          "people"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListPeopleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ListPeopleOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/listQuestions": {
       "post": {
         "operationId": "listQuestions",
@@ -21287,6 +21356,128 @@
           ],
           "additionalProperties": false
         }
+      },
+      "ListPeopleInput": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "families",
+              "staff",
+              "students"
+            ]
+          },
+          "query": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skip": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "kind",
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "ListPeopleOutput": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "type": "object",
+            "properties": {
+              "families": {
+                "type": "number"
+              },
+              "staff": {
+                "type": "number"
+              },
+              "students": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "families",
+              "staff",
+              "students"
+            ],
+            "additionalProperties": false
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "about": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "family": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "hasLogin": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "jobs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolJob"
+                  }
+                },
+                "name": {
+                  "type": "string"
+                },
+                "number": {
+                  "nullable": true,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "about",
+                "family",
+                "hasLogin",
+                "id",
+                "jobs",
+                "name",
+                "number"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "counts",
+          "hasMore",
+          "people"
+        ],
+        "additionalProperties": false
       },
       "ListQuestionsInput": {
         "type": "object",
