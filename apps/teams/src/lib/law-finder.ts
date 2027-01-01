@@ -29,7 +29,7 @@ const FINDER_PLACE_OF: Record<LawPlace, FinderPlace> = {
   US: "US",
 };
 
-export type Often = Pick<Clock, "everyMonths" | "monthsAtFirst" | "often">;
+type Often = Pick<Clock, "everyMonths" | "monthsAtFirst" | "often">;
 
 export type FoundLaw = {
   card: LawCard;
