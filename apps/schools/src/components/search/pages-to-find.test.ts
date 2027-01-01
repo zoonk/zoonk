@@ -8,6 +8,7 @@ const APP = join(import.meta.dirname, "../../app/[lang]/(app)");
 const NOT_LOOKED_FOR = new Set([
   "/asks",
   "/catch-up",
+  "/children/away",
   "/library/courses",
   "/library/from-file",
   "/people/add/student",
