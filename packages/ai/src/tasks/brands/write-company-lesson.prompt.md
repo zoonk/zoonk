@@ -40,7 +40,7 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 ### `picture`
 
 - `picture`: its number, only when what `line` says can be seen on it. The same picture comes back only for something else to look at or press on it. `press`: where the one control they press sits on it, as shares of the whole picture from 0 to 1 (`x`, `y`, `width`, `height`), tight around it. Null when they press nothing, and on the first screen.
-- `part`: on a picture of a whole window, the part people need, as shares the same way: what they press or look at, and just enough around it to find it. Most people see it on a phone, where a third of a window is already small, so that's plenty for one button. Null for all of it.
+- `part`: on a picture of a whole window, the part people need, as shares the same way: what they press or look at, and the heading or the label it stands under, whole, so they know the place. Most people see it on a phone, so the rest of the window stays out. Null for all of it.
 - `shows`: what's in the picture, in one plain sentence, for someone who can't see it.
 
 ### `words`

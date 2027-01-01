@@ -1,7 +1,7 @@
 import { type PictureArea } from "../../library/steps/contract/product-screen-schemas";
 
 /** Less of a window than this is a button with nothing around to find it by. */
-const LEAST = 0.3;
+const LEAST = 0.4;
 /** One less tall than this for its width takes the window's own shape, so most pictures share one. */
 const TALL = 1.3;
 /** Around so much of it, a frame only cuts its edge. */
