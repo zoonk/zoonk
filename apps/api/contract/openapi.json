@@ -56986,7 +56986,7 @@
                         "type": "string",
                         "maxLength": 2000,
                         "format": "uri",
-                        "description": "What it opens: an `https:`, `tel:` or `mailto:` address"
+                        "description": "What it opens: an `https:`, `tel:` or `mailto:` address, or what runs on the reader's own computer, such as `http://localhost:3000`"
                       }
                     },
                     "required": [
@@ -59407,50 +59407,6 @@
                     ],
                     "additionalProperties": false
                   },
-                  "place": {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "type": "string",
-                        "enum": [
-                          "choose",
-                          "keys",
-                          "open",
-                          "press",
-                          "turnOn",
-                          "type"
-                        ],
-                        "description": "What someone does there: `choose` an option of a setting; press `keys`, such as `Ctrl+Enter`; `open` a page, a menu, a file or an address; `press` a button; `turnOn` a setting; `type` something in a field"
-                      },
-                      "label": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Its own name, as the product writes it"
-                      },
-                      "path": {
-                        "maxItems": 4,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "description": "Aim for 40 characters or fewer."
-                        },
-                        "description": "Where it is, from the outside in: “Settings”, then “Billing”. An option ends with its setting's name"
-                      },
-                      "value": {
-                        "description": "What someone types in that field. Only for `type`",
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "label",
-                      "path"
-                    ],
-                    "additionalProperties": false,
-                    "description": "What someone looks for on a screen of the product that nobody has a picture of, for the screen to draw from its names"
-                  },
                   "ring": {
                     "description": "What someone presses on the picture to go on",
                     "type": "object",
@@ -59563,6 +59519,22 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 240 characters or fewer."
+                  },
+                  "video": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri",
+                        "description": "Its address on the host the company keeps it on. It opens at the moment this screen is about, and plays"
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ],
+                    "additionalProperties": false,
+                    "description": "A video of the company's own. On a lesson's first screen it's all of it, and on another one the part where someone does that step"
                   },
                   "visual": {
                     "anyOf": [
@@ -109025,10 +108997,26 @@
             "description": "What someone has by the end of a course. Null for a lesson by itself",
             "type": "string"
           },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "About how long all of it takes, doing each step"
+          },
           "needs": {
             "nullable": true,
             "description": "What people need before they start a course, in a sentence. Null when it needs nothing, or for a lesson by itself",
             "type": "string"
+          },
+          "opening": {
+            "nullable": true,
+            "description": "Null when its first lesson opens on words or code",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourseOpening"
+              }
+            ]
           },
           "product": {
             "$ref": "#/components/schemas/BrandCourseProduct"
@@ -109055,7 +109043,9 @@
           "kind",
           "language",
           "line",
+          "minutes",
           "needs",
+          "opening",
           "product",
           "slug",
           "title",
@@ -109201,6 +109191,37 @@
         ],
         "additionalProperties": false
       },
+      "CourseOpening": {
+        "type": "object",
+        "properties": {
+          "picture": {
+            "$ref": "#/components/schemas/CoverPicture"
+          },
+          "video": {
+            "nullable": true,
+            "description": "Plays over the picture, which is a moment of it",
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 2000,
+                "format": "uri",
+                "description": "Its address on the host the company keeps it on. It opens at the moment this screen is about, and plays"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "picture",
+          "video"
+        ],
+        "additionalProperties": false,
+        "description": "What its first lesson opens on, which shows what people make or who teaches it"
+      },
       "BrandCourseProduct": {
         "type": "object",
         "properties": {
@@ -109242,18 +109263,31 @@
       "CompanyLessonWords": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "description": "Every word only its code has, each once. It finds the lesson last"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What its screens say, in order, to show where a search found it"
+          },
           "words": {
             "type": "string",
-            "description": "Every word its screens say, each once, to find it by"
+            "description": "Every word of `lines`, each once, to find it by"
           }
         },
         "required": [
+          "code",
           "id",
+          "lines",
           "words"
         ],
         "additionalProperties": false
