@@ -47,7 +47,10 @@ function withVerifiedCertificate(databaseUrl: string): string {
   return url.toString();
 }
 
-/** A preview without Admin, People or Sites has no address for it, so nothing calls one that isn't there. */
+/**
+ * A preview without Admin, People or Sites has no address for it, so nothing calls one that isn't
+ * there. A link to it opens production.
+ */
 export type AppUrls = {
   adminAppUrl: string | null;
   apiUrl: string;

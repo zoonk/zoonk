@@ -8,7 +8,8 @@ import { PREVIEW_WORKFLOW, gh, listPreviews } from "./preview-runs.mts";
 const USAGE = `Usage: pnpm preview [pr] [--apps main,sites] [--owner-said "<their words>"]
 
 Puts a PR on Vercel for a person to try, the current branch's without a number. It builds the apps
-the PR changes, with the API and Main; --apps names others. Past the limit it needs the owner's yes.
+the PR changes, with the API and Main, and a link to any other opens production; --apps names the
+ones to build. Past the limit it needs the owner's yes.
 `;
 
 function readPullRequest(pr: string | undefined) {
@@ -56,7 +57,7 @@ function request(): void {
     throw new Error(refusal);
   }
 
-  process.stdout.write(`Building ${asked.apps} for #${pr}\n`);
+  process.stdout.write(`Building ${asked.apps} for #${pr}. Links to other apps open production.\n`);
 
   const inputs = [`pr=${pr}`, `apps=${asked.apps}`, `owner_agreed=${asked.agreed}`];
 
