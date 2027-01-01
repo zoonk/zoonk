@@ -70,7 +70,6 @@ export function DuolingoClasses() {
   return (
     <SchoolProviders>
       <CheckLanguages
-        asksLogins={false}
         duolingo={{
           classes: classes.map(({ code, name, students }) => ({
             gradeKeys: [GRADE],
@@ -181,7 +180,6 @@ export function LanguageDay() {
         tests: [],
         top: null,
       }}
-      goal={{ share: 0.6 }}
       language={
         <StudentLesson
           classSubjectId={toId(1)}

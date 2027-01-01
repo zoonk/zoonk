@@ -3,7 +3,6 @@
 import { type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { type PictureState } from "@zoonk/learn/_components/picture-card";
 import { Door } from "../look/doors";
-import { type PictureKind, getKindPicture } from "../look/kind-stickers";
 import { getItemPicture } from "./item-picture";
 import { useOpenItem } from "./use-open-item";
 
@@ -12,15 +11,12 @@ export function ItemDoor({
   children,
   item,
   languages,
-  picture,
   state,
 }: {
   /** One short thing more, such as its day. */
   children?: React.ReactNode;
   item: DayItem;
   languages: readonly string[];
-  /** In place of its own, such as an envelope for words from their teacher. */
-  picture?: PictureKind;
   state?: PictureState;
 }) {
   const { href, open } = useOpenItem(item);
@@ -29,7 +25,7 @@ export function ItemDoor({
   return (
     <Door
       open={item.isOpen ? way : undefined}
-      picture={picture ? getKindPicture(picture) : getItemPicture({ item, languages })}
+      picture={getItemPicture({ item, languages })}
       state={state}
       title={item.title}
     >

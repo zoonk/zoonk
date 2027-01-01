@@ -65,7 +65,7 @@ async function AskWho({
       measure="column"
       title={t({
         description: "Asks a teacher whose families a message goes to.",
-        message: "Who is it for?",
+        message: "Which families?",
       })}
     >
       <WhoIsItFor

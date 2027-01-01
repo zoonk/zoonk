@@ -23,7 +23,7 @@ import org.junit.Test
 private val DAY =
     ApiJson.decodeFromString<OpenMyDayOutput>(
         """{"day":{"catchUp":null,"due":[],"isInClass":true,"next":[],"replies":[],"speaking":[],"tests":[],"top":null},
-            "events":[],"goal":null,"languages":["en"],"today":"2026-03-02"}""",
+            "events":[],"languages":["en"],"today":"2026-03-02"}""",
     )
 
 private val TALK =
@@ -83,7 +83,7 @@ class KeptOwnDayTest {
         app { sessions, today, talk, own ->
             assertEquals(DAY, today.student.state.value.value)
             // Nobody opened that page, and somebody with no signal still finds who to call.
-            assertEquals(TALK.copy(asked = null, helper = null, helpers = emptyList(), isAnybodyThere = false), talk.state.value.value)
+            assertEquals(TALK.copy(asked = null, helpers = emptyList(), isAnybodyThere = false), talk.state.value.value)
 
             sessions.open(NewSession("ben", SessionKind.School))
             own.restore()

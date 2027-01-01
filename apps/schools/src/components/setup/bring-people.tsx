@@ -242,7 +242,7 @@ export function BringPeople({
       <StepPage
         start={back}
         school={school}
-        picture={pdf ? "worksheet" : "grades"}
+        picture={pdf ? "worksheet" : "spreadsheet"}
         title={pdf ? t("Choose a PDF") : t("Choose a spreadsheet")}
       >
         <ListFile bring={bring} isReading={isReading} pdf={pdf} /> {error}
@@ -285,7 +285,7 @@ export function BringPeople({
       <Doors>
         {alone && names}
         <Door
-          kind="grades"
+          kind="spreadsheet"
           title={t("A spreadsheet")}
           open={{ onClick: () => setMode("spreadsheet") }}
         />

@@ -89,7 +89,7 @@ export function NextCover({
           </>
         }
         ground={isWritten ? "next" : "unwritten"}
-        line={[when, !isWritten && t("Takes about 10 minutes")].filter(Boolean).join(". ")}
+        line={[when, !isWritten && t("Ready in about 10 minutes")].filter(Boolean).join(". ")}
         picture={picture ?? getSubjectPicture({ languages, subjectKey })}
         title={title}
       />

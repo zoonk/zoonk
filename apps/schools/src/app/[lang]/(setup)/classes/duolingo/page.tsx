@@ -1,4 +1,5 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { AddedLanguages } from "@/components/language/added-languages";
 import { AskToBring, BringLanguages } from "@/components/language/bring-languages";
 import { CheckLanguages } from "@/components/language/check-languages";
 import { languageOptions } from "@/components/language/language-options";
@@ -42,20 +43,32 @@ async function MoveClasses({ searchParams }: Pick<Props, "searchParams">) {
   const importId = isUuid(list) ? list : notFound();
   const seen = readyOrMissing(await getImport({ importId, schoolId: school.id }));
 
-  const facts = school.kind === "solo" ? await getFirstDay({ schoolId: school.id }) : null;
+  if (!seen?.duolingo) {
+    return notFound();
+  }
 
-  return seen?.duolingo ? (
+  if (seen.state === "saved") {
+    const facts = school.kind === "solo" ? await getFirstDay({ schoolId: school.id }) : null;
+
+    return (
+      <AddedLanguages
+        about={{ importId, schoolId: school.id }}
+        asksLogins={facts?.status === "ready" && facts.data.studentLogins === "ask"}
+        school={school}
+        seen={seen}
+      />
+    );
+  }
+
+  return (
     <CheckLanguages
-      asksLogins={facts?.status === "ready" && facts.data.studentLogins === "ask"}
       duolingo={seen.duolingo}
+      importId={importId}
       key={importId}
       languages={await languageOptions()}
       school={school}
-      importId={importId}
       seen={seen}
     />
-  ) : (
-    notFound()
   );
 }
 

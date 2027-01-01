@@ -8,7 +8,6 @@ import {
   ListRowDescription,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { GradeSelect, SEVERAL } from "../classes/grade-select";
@@ -22,16 +21,16 @@ import { useLocalName } from "./use-local-name";
 const NO_GRADES: readonly string[] = [];
 
 /** The grade of one class, or every grade of one that has several together. */
-function GradesField({
+export function GradesField({
   asking: { grades, isForLanguage, languages },
-  children,
+  id,
   name,
   onPick,
   picked,
 }: {
   asking: Pick<Asking, "grades" | "isForLanguage" | "languages">;
-  /** Under the grades of one that has several. */
-  children?: React.ReactNode;
+  /** For a label that shows over it. */
+  id?: string;
   name: string;
   /** `isWhole` when nothing else is left to pick. */
   onPick: (keys: string[], isWhole: boolean) => void;
@@ -47,6 +46,7 @@ function GradesField({
     <>
       <GradeSelect
         grades={options}
+        id={id}
         isForLanguage={isForLanguage}
         label={t("The grade of {name}", { name })}
         onPick={(value) => {
@@ -64,46 +64,9 @@ function GradesField({
             options={options}
             picked={picked}
           />
-          {children}
         </div>
       )}
     </>
-  );
-}
-
-/** A class's grade beside what else a list says of it, saved as it's picked. */
-export function ClassGrade({
-  asking,
-  classKey: key,
-  name,
-  saved = NO_GRADES,
-}: {
-  asking: Pick<Asking, "grades" | "isForLanguage" | "languages" | "onAnswer">;
-  classKey: string;
-  name: string;
-  saved?: readonly string[];
-}) {
-  const t = useExtracted();
-  const [picked, setPicked] = useState([...saved]);
-  const answer = (keys: string[]) => asking.onAnswer({ classes: { [key]: keys } });
-
-  return (
-    <GradesField
-      asking={asking}
-      name={name}
-      onPick={(keys, isWhole) => {
-        setPicked(keys);
-
-        if (isWhole) {
-          answer(keys);
-        }
-      }}
-      picked={picked}
-    >
-      <Button className="self-start" disabled={picked.length === 0} onClick={() => answer(picked)}>
-        {t("Continue")}
-      </Button>
-    </GradesField>
   );
 }
 

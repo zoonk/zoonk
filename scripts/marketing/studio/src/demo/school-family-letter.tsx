@@ -8,6 +8,7 @@ import { StepPage } from "@/components/setup/step-page";
 import { type FamilyWords } from "@zoonk/core/schools/messages/family-words/family-words";
 import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useExtracted } from "next-intl";
 import { TODAY, toId } from "./school-data";
 
 type School = { color: string; crestUrl: null; name: string };
@@ -79,6 +80,7 @@ export function PickTime({
   school: School;
   title: string;
 }) {
+  const t = useExtracted("schoolDemo");
   const language = useAppLocale();
 
   return (
@@ -102,6 +104,7 @@ export function PickTime({
             times={OFFERED.map((time, index) => ({
               how: "inPerson",
               id: toId(index),
+              place: t("Room 12"),
               startsAt: `${time}:00.000Z`,
             }))}
           />

@@ -236,7 +236,7 @@ export default async function TownsPage() {
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
-                message: "A list that was read: 412 students, and two questions.",
+                message: "A list that was read: 412 students in 18 classes.",
               })}
               at={[110, 50, 340, -4]}
               cut={530}

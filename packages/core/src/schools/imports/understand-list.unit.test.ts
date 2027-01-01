@@ -849,6 +849,17 @@ describe("a file made to do harm", () => {
 
     expect(performance.now() - started).toBeLessThan(5000);
   });
+
+  it("asks for the name of whoever has a made-up one beside their class", () => {
+    const { doubts } = understand({
+      code: "US-OR",
+      read: readListText("Name,Class\nAva Moss,6A\nBen Ito,6A\nSofia2007,6B\nPage 1 of 3,"),
+    });
+
+    expect(doubts.rows.map(({ name, problem }) => [name, problem])).toStrictEqual([
+      ["Sofia2007", "name"],
+    ]);
+  });
 });
 
 describe("languages", () => {

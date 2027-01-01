@@ -22,7 +22,7 @@ export async function StudentToday() {
     return null;
   }
 
-  const { day, events, goal, languages, today } = answer.data;
+  const { day, events, languages, today } = answer.data;
 
   const { catchUp, speaking, top } = day;
   const [first] = speaking;
@@ -49,7 +49,6 @@ export async function StudentToday() {
       hasLessons={Boolean(current?.school.hasLessons)}
       day={day}
       events={events}
-      goal={goal}
       language={language}
       languages={languages}
       me={me}

@@ -208,7 +208,7 @@ struct SchoolLessonAPI {
     let given = work.lesson
 
     do {
-      let finished = try await client.change(session) {
+      let answer = try await client.change(session) {
         try await $0.finishLesson(
           headers: .init(idempotencyKey: $1),
           body: .json(
@@ -217,14 +217,17 @@ struct SchoolLessonAPI {
               unplayableStepIds: completion.unplayableStepIDs.isEmpty
                 ? nil : completion.unplayableStepIDs,
               workId: completion.runID, lessonId: given.lessonID, version: given.version))
-        ).ok.body.json.data.finished
+        ).ok.body.json.data
       }
 
-      guard let finished else { return .incomplete }
+      guard let finished = answer.finished else { return .incomplete }
 
       return .completed(
         await after(
-          StudyMarks(right: finished.right, wrong: finished.wrong, waiting: finished.waiting),
+          LessonCompletionSummary(
+            marks: StudyMarks(
+              right: finished.right, wrong: finished.wrong, waiting: finished.waiting),
+            classShare: answer.goal?.value1.share),
           in: work, session))
     } catch APIError.notFound, APIError.unavailable {
       return .failed
@@ -235,10 +238,10 @@ struct SchoolLessonAPI {
 
   /// What comes after: the subject's next lesson or, after the last, the certificate. The lesson is
   /// saved either way, so a failure here only goes unsaid.
-  private func after(_ marks: StudyMarks, in work: GivenWork, _ session: AuthenticatedSession) async
-    -> LessonCompletionSummary
-  {
-    var summary = LessonCompletionSummary(marks: marks)
+  private func after(
+    _ finished: LessonCompletionSummary, in work: GivenWork, _ session: AuthenticatedSession
+  ) async -> LessonCompletionSummary {
+    var summary = finished
     guard let course = work.courseID else { return summary }
 
     do {

@@ -185,6 +185,12 @@ struct TodayLine: View {
       line(LocalizedStringResource("No classes today", table: "Today")) {
         Image(systemName: "calendar.badge.minus")
       }
+    case .notTaken:
+      line(
+        LocalizedStringResource(
+          "No attendance yet", table: "Today",
+          comment: "Classes whose attendance nobody took yet.")
+      ) { Image(systemName: "circle.dashed") }
     case .unknown, .unrecognized: EmptyView()
     }
   }

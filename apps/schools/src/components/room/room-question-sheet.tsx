@@ -77,7 +77,7 @@ export function RoomQuestionSheet({
                 )}
                 {!answer && hands && (
                   <CountPicker
-                    count={hands.counts[index] ?? null}
+                    count={hands.counts[index] ?? 0}
                     label={t("How many hands for {letter}?", { letter: choice.letter })}
                     most={hands.most}
                     onPick={(count) => hands.onCount({ count, place: index })}

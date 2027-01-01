@@ -1,5 +1,4 @@
 import SwiftUI
-import ZoonkSchoolsAPI
 
 /// What was done, and the subject's next lesson or, after its last, the course's certificate.
 struct SchoolLessonEnd: View {
@@ -25,14 +24,13 @@ struct SchoolLessonEnd: View {
       } else {
         StudyEnd(title: title) {
           if let marks = completion.summary?.marks { StudyEndMarks(marks: marks) }
-          // It moves with what they just did.
-          if let share = dependencies.today.student.value?.goal?.value1.share {
-            ClassGoalRoad(
-              share: share,
-              hasBuddies: dependencies.sessions.current?.who.isTeen != true
+          // A child who doesn't read yet has only what they can hear or know by its picture.
+          if !isHeard, let share = completion.summary?.classShare {
+            ClassGoal(
+              share: share, hasBuddies: dependencies.sessions.current?.who.isTeen != true
             )
-            .frame(maxWidth: 360)
-            .padding(.top, 16)
+            .frame(maxWidth: 384)
+            .padding(.top, 8)
           }
         } foot: {
           if let next = completion.summary?.next {
@@ -45,7 +43,6 @@ struct SchoolLessonEnd: View {
         }
       }
     }
-    .loads(dependencies.today.student, refreshable: false)
     .toolbar(removing: .title)
     .bottomBar(note: note) { actions }
     .onVisitEnd { opening.leave() }

@@ -14,7 +14,7 @@ import { Suspense } from "react";
 async function getTitle() {
   const t = await getExtracted();
 
-  return t({ description: "Courses teachers take for themselves.", message: "For you" });
+  return t({ description: "Courses teachers take for themselves.", message: "Training" });
 }
 
 export async function generateMetadata(): Promise<Metadata> {

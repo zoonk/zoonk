@@ -14,7 +14,20 @@ struct ClassGoalLine: View {
   }
 }
 
-/// That line alone, whose title VoiceOver says.
+/// That line under its title, where it's one thing among others.
+struct ClassGoal: View {
+  let share: Double
+  let hasBuddies: Bool
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      ClassGoalRoad.title(share).sectionTitleStyle()
+      ClassGoalRoad(share: share, hasBuddies: hasBuddies)
+    }
+  }
+}
+
+/// That line alone.
 struct ClassGoalRoad: View {
   /// The order the class's wall shows them in.
   static let team: [BuddyKind] = [.beep, .noodle, .zu, .otto]
@@ -43,8 +56,7 @@ struct ClassGoalRoad: View {
       Meter(value: share)
     }
     .accessibilityElement()
-    .accessibilityLabel(Self.title(share))
-    .accessibilityValue(
+    .accessibilityLabel(
       Text(
         "\(share, format: .share()) done", tableName: "Study",
         comment: "How much of a subject or a class's goal is done, such as “45% done”."))

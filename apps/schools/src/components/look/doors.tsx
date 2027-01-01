@@ -15,7 +15,7 @@ import { useExtracted } from "next-intl";
 import { CountMark } from "./count-mark";
 import { type PictureKind, getKindPicture } from "./kind-stickers";
 
-/** In rem, so a class's seven are one row beside the menu. */
+/** In rem, so a class's doors are one row beside the menu. */
 const LEAST = 9;
 
 function getColumns(fill: boolean): string {

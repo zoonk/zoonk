@@ -244,7 +244,6 @@ final class StudentStore {
     await talk.prepare()
     guard let owner = cache.session.current?.ownerID, var lines = talk.value else { return }
     lines.asked = nil
-    lines.helper = nil
     lines.helpers = []
     lines.isAnybodyThere = false
     kept.keep(lines, as: Self.lines(of: owner), of: owner)

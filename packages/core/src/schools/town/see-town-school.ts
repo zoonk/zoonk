@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
+import { takesAttendance } from "../attendance/takes-attendance";
 import { byClassName } from "../classes/class-order";
 import { getFullName } from "../day/shown-name";
 import { showAddress } from "../imports/read-contacts";
@@ -10,13 +11,7 @@ import { LEADER_ROLES } from "../roles/leaders";
 import { liveRole } from "../roles/role-rules";
 import { findSchoolPlace } from "../schools/school-place";
 import { countHere, countStudents, findLateStarts } from "./count-schools";
-import {
-  cameSchema,
-  hideFew,
-  showCame,
-  takesAttendance,
-  townSchoolSchema,
-} from "./list-town-schools";
+import { cameSchema, hideFew, showCame, townSchoolSchema } from "./list-town-schools";
 
 export const oneSchoolSchema = townSchoolSchema.omit({ start: true }).extend({
   asOf: z.iso.datetime(),

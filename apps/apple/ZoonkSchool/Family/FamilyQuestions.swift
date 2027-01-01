@@ -229,7 +229,7 @@ private struct MeetTogether: View {
             localized: "\(meeting.teacher), about \(meeting.child)", table: "Family",
             comment:
               "Who asks a family something: the first works at the school, and it's about the second, their child."
-          )
+          ), place: MeetingPlace(how: meeting.how.rawValue, place: meeting.place)
         )
       }
 
@@ -251,7 +251,10 @@ private struct MeetTogether: View {
                 Text(verbatim: one.time)
                   .typeStyle(.stepHeading.monospacedDigit())
                   .frame(minWidth: 80, alignment: .leading)
-                Text(verbatim: one.who).typeStyle(.stepHeading.weight(.regular))
+                VStack(alignment: .leading, spacing: 2) {
+                  Text(verbatim: one.who).typeStyle(.stepHeading.weight(.regular))
+                  MeetingPlaceLine(place: one.place).typeStyle(.body)
+                }
               }
               .fixedSize(horizontal: false, vertical: true)
               .accessibilityElement(children: .combine)

@@ -3,17 +3,12 @@
 import { type GiveTo, getShowLessonPath } from "@/lib/school-paths";
 import { type ToGive } from "@zoonk/core/schools/work/get-to-give";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { EyeIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { OpenLineButton, OpenLineLink } from "../look/open-line";
 import { TextPreview } from "../reading/text-preview";
 
 type What = NonNullable<ToGive["what"]>;
-
-const LOOK_CLASS = "bg-background";
 
 function WhatItAsks({ what }: { what: Exclude<What, { kind: "lesson" }> }) {
   return what.kind === "readAloud" ? (
@@ -35,31 +30,26 @@ function WhatItAsks({ what }: { what: Exclude<What, { kind: "lesson" }> }) {
   );
 }
 
-/** What's about to go out, on the corner of its picture, so nobody sends what they haven't seen. */
+/** What's about to go out, a press from being read, so nobody sends what they haven't seen. */
 export function LookFirst({
+  children,
   classId,
   classSubjectId,
   to,
   what,
 }: {
+  /** What it is, in a line: "Practice, 3 questions". */
+  children: string;
   classId: string;
   classSubjectId: string;
   to: GiveTo;
   what: What;
 }) {
-  const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
-
-  const words = t({
-    description: "[button] Shows a teacher the work they're about to give.",
-    message: "See it first",
-  });
 
   if (what.kind === "lesson") {
     return (
-      <LearnLink
-        aria-label={words}
-        className={buttonVariants({ className: LOOK_CLASS, size: "icon-lg", variant: "ghost" })}
+      <OpenLineLink
         href={getShowLessonPath({
           classId,
           from: "giving",
@@ -68,22 +58,16 @@ export function LookFirst({
           to,
         })}
       >
-        <EyeIcon aria-hidden="true" />
-      </LearnLink>
+        {children}
+      </OpenLineLink>
     );
   }
 
   return (
     <>
-      <Button
-        aria-haspopup="dialog"
-        aria-label={words}
-        className={LOOK_CLASS}
-        icon={<EyeIcon aria-hidden="true" />}
-        onClick={() => setIsOpen(true)}
-        size="icon-lg"
-        variant="ghost"
-      />
+      <OpenLineButton aria-haspopup="dialog" onClick={() => setIsOpen(true)}>
+        {children}
+      </OpenLineButton>
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup opensOnField={false}>
           <SheetHeader>

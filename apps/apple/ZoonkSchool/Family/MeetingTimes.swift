@@ -65,7 +65,9 @@ private struct BookedTime: View {
           Text(verbatim: SchoolDay.time(taken.startsAt, in: timeZone)).typeStyle(.pageTitle)
           Text(verbatim: SchoolDay.day(taken.startsAt, in: timeZone, inFull: true))
             .typeStyle(.reading)
-          way
+          MeetingPlaceLine(place: MeetingPlace(how: taken.how.rawValue, place: taken.place))
+            .typeStyle(.reading)
+            .foregroundStyle(.mutedForeground)
         }
         .fixedSize(horizontal: false, vertical: true)
       }
@@ -88,50 +90,70 @@ private struct BookedTime: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
-
-  @ViewBuilder private var way: some View {
-    let words = Label {
-      if let named = taken.place, taken.how != .video {
-        Text(verbatim: named)
-      } else {
-        Text(taken.how.words)
-      }
-    } icon: {
-      Image(systemName: taken.how.symbol)
-    }
-
-    if taken.how == .video, let link = taken.place.flatMap({ URL(string: $0) }),
-      link.scheme == "https"
-    {
-      Link(destination: link) { words.typeStyle(.reading).underline() }
-    } else {
-      words.typeStyle(.reading).foregroundStyle(.mutedForeground)
-    }
-  }
 }
 
-extension OfferedTimes.TakenPayload.HowPayload {
-  fileprivate var words: LocalizedStringResource {
-    switch self {
-    case .phone:
-      LocalizedStringResource("By phone", table: "Family", comment: "How a meeting happens.")
-    case .video:
-      LocalizedStringResource("By video", table: "Family", comment: "How a meeting happens.")
-    case .inPerson, .unrecognized:
-      LocalizedStringResource("At school", table: "Family", comment: "How a meeting happens.")
-    }
+/// How and where a talk happens, such as "At school, Room 12": whether to drive there, before anybody
+/// picks an hour.
+struct MeetingPlace: Hashable {
+  private enum Way: String { case inPerson, phone, video }
+
+  private let way: Way
+  private let place: String?
+
+  init(how: String, place: String?) {
+    way = Way(rawValue: how) ?? .inPerson
+    self.place = place.flatMap { $0.isEmpty ? nil : $0 }
+  }
+
+  /// Where a video opens, once it's booked.
+  fileprivate var link: URL? {
+    guard way == .video, let link = place.flatMap({ URL(string: $0) }), link.scheme == "https"
+    else { return nil }
+    return link
+  }
+
+  var words: String {
+    let how =
+      switch way {
+      case .phone:
+        String(localized: "By phone", table: "Family", comment: "How a meeting happens.")
+      case .video:
+        String(localized: "By video", table: "Family", comment: "How a meeting happens.")
+      case .inPerson:
+        String(localized: "At school", table: "Family", comment: "How a meeting happens.")
+      }
+
+    return [how, way == .video ? nil : place].compactMap(\.self).joined(separator: ", ")
   }
 
   fileprivate var symbol: String {
-    switch self {
+    switch way {
     case .phone: "phone"
     case .video: "video"
-    case .inPerson, .unrecognized: "mappin.and.ellipse"
+    case .inPerson: "mappin.and.ellipse"
     }
   }
 }
 
-/// The times still free, by day.
+struct MeetingPlaceLine: View {
+  let place: MeetingPlace
+
+  var body: some View {
+    let words = Label {
+      Text(verbatim: place.words)
+    } icon: {
+      Image(systemName: place.symbol)
+    }
+
+    if let link = place.link {
+      Link(destination: link) { words.underline() }
+    } else {
+      words
+    }
+  }
+}
+
+/// The times still free, by how and where they happen, and then by day.
 private struct TimePicking: View {
   @ScaledMetric(relativeTo: .body) private var least = 92.0
 
@@ -148,16 +170,9 @@ private struct TimePicking: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 28) {
-      ForEach(ways, id: \.self) { way in
-        // Whether there's a trip to make comes before any hour.
-        Label {
-          Text(way.words)
-        } icon: {
-          Image(systemName: way.symbol)
-        }
-        .typeStyle(.stepHeading)
-
-        ForEach(days(by: way), id: \.first?.id) { day($0) }
+      ForEach(places, id: \.self) { place in
+        MeetingPlaceLine(place: place).typeStyle(.stepHeading)
+        ForEach(days(at: place), id: \.first?.id) { day($0) }
       }
 
       BusyButton(isBusy: isBusy) {
@@ -174,22 +189,17 @@ private struct TimePicking: View {
     }
   }
 
-  private var ways: [OfferedTimes.TakenPayload.HowPayload] {
-    offered.times.reduce(into: []) { ways, time in
-      let way = Self.way(of: time)
-      if !ways.contains(way) { ways.append(way) }
+  /// Each way and room they offered, in the order of its first time.
+  private var places: [MeetingPlace] {
+    offered.times.reduce(into: []) { places, time in
+      let place = MeetingPlace(how: time.how.rawValue, place: time.place)
+      if !places.contains(place) { places.append(place) }
     }
   }
 
-  private static func way(
-    of time: OfferedTimes.TimesPayloadPayload
-  ) -> OfferedTimes.TakenPayload.HowPayload {
-    .init(rawValue: time.how.rawValue) ?? .inPerson
-  }
-
-  private func days(by way: OfferedTimes.TakenPayload.HowPayload) -> [[MeetingSlot]] {
+  private func days(at place: MeetingPlace) -> [[MeetingSlot]] {
     MeetingSlot.byDay(
-      offered.times.filter { Self.way(of: $0) == way }
+      offered.times.filter { MeetingPlace(how: $0.how.rawValue, place: $0.place) == place }
         .map { MeetingSlot(id: $0.id, startsAt: $0.startsAt) },
       timeZone: offered.timeZone)
   }

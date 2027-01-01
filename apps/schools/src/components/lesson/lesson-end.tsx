@@ -118,6 +118,8 @@ export function renderLessonEnd({
       cheer={<BuddyCheer />}
       completion={completion}
       finished={end?.finished}
+      // A child who doesn't read yet has only what they can hear or know by its picture.
+      goal={isHeard ? null : end?.goal}
       next={next}
       onRetry={onRetry}
       title={title}

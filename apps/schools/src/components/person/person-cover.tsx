@@ -1,6 +1,7 @@
 import { listGivePaths } from "@/components/student/list-give-paths";
 import { getPersonPartPath } from "@/lib/person-paths";
 import { getStudentLearning } from "@zoonk/core/schools/day/get-day";
+import { getContacts } from "@zoonk/core/schools/people/get-people";
 import { type SeenPerson, type SeenStudent } from "@zoonk/core/schools/people/see-person";
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
@@ -8,6 +9,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { getExtracted } from "next-intl/server";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
+import { NoAdult } from "./no-adult";
 
 /** The skill this student needs most that whoever is reading may give practice on. */
 async function findStuck({ personId, student }: { personId: string; student: SeenStudent }) {
@@ -29,6 +31,74 @@ async function findStuck({ personId, student }: { personId: string; student: See
   const href = skill && paths.get(skill.id);
 
   return href ? { href, name: skill.name } : null;
+}
+
+/** What lets a family that's on file hear from the school: an email, or a yes for somebody who has one. */
+async function findWayToHear({ areas, personId }: { areas: SchoolAreas; personId: string }) {
+  const contacts = await getContacts({ personId });
+  const adults = contacts.status === "ready" ? contacts.data.adults : [];
+  const [first, ...others] = adults;
+
+  const hasEmail = adults.some(({ contacts: own }) =>
+    own.some(({ channel, isStopped }) => channel === "email" && !isStopped),
+  );
+
+  if (hasEmail) {
+    const part = areas.custody === "change" ? "can" : "family";
+    return { href: getPersonPartPath({ part, personId }), isMissing: false };
+  }
+
+  return {
+    href:
+      first && others.length === 0
+        ? getPersonPartPath({ part: "contacts", personId: first.id })
+        : getPersonPartPath({ part: "family", personId }),
+    isMissing: true,
+  };
+}
+
+/** A student whose adults are on file, and none of whom the school can write to. */
+async function NobodyHears({ areas, personId }: { areas: SchoolAreas; personId: string }) {
+  const t = await getExtracted();
+  const way = areas.contacts === "change" ? await findWayToHear({ areas, personId }) : null;
+
+  return (
+    <CoverShelf>
+      <SchoolCover
+        actions={
+          way && (
+            <EnterLink href={way.href} size="lg">
+              {way.isMissing
+                ? t({
+                    description:
+                      "[button] Opens where an adult of a student's family gets an email to be written to.",
+                    message: "Add an email",
+                  })
+                : t({
+                    description:
+                      "[button] Opens where the school says which adults of a student get its messages.",
+                    message: "Choose who gets them",
+                  })}
+            </EnterLink>
+          )
+        }
+        ground="needed"
+        line={
+          !way &&
+          t({
+            description:
+              "To a teacher, when a student's adults are on file and none of them gets messages.",
+            message: "Ask the office to add an email",
+          })
+        }
+        picture={getKindPicture("message")}
+        title={t({
+          description: "Nobody in a student's family has a phone or an email the school can use.",
+          message: "Nobody at home gets messages",
+        })}
+      />
+    </CoverShelf>
+  );
 }
 
 /** The one thing to do for a student, when there is one: what stops the school from reaching home comes first. */
@@ -63,36 +133,22 @@ export async function PersonCover({
     );
   }
 
-  if (student.hears?.length === 0) {
+  if (student.hears?.length === 0 && !student.hasAdults) {
     return (
-      <CoverShelf>
-        <SchoolCover
-          actions={
-            areas.contacts === "change" && (
-              <EnterLink
-                href={getPersonPartPath({ ask: "add", part: "family", personId })}
-                size="lg"
-              >
-                {t("Add an adult")}
-              </EnterLink>
-            )
-          }
-          ground="needed"
-          line={
-            areas.contacts !== "change" &&
-            t({
-              description: "To a teacher, when nobody in a student's family gets messages.",
-              message: "Ask the office to add an adult",
-            })
-          }
-          picture={getKindPicture("message")}
-          title={t({
-            description: "Nobody in a student's family has a phone or an email the school can use.",
-            message: "Nobody at home gets messages",
-          })}
-        />
-      </CoverShelf>
+      <NoAdult
+        action={
+          areas.contacts === "change" && (
+            <EnterLink href={getPersonPartPath({ ask: "add", part: "family", personId })} size="lg">
+              {t("Add an adult")}
+            </EnterLink>
+          )
+        }
+      />
     );
+  }
+
+  if (student.hears?.length === 0) {
+    return <NobodyHears areas={areas} personId={personId} />;
   }
 
   const stuck = await findStuck({ personId, student });

@@ -242,7 +242,7 @@ export function ClassCover({
           })}
         </Line>
       }
-      note={isUnsent ? <SavedOnPhone /> : isToWrite && t("Takes about 10 minutes")}
+      note={isUnsent ? <SavedOnPhone /> : isToWrite && t("Ready in about 10 minutes")}
       title={title ?? name}
     />
   );
@@ -281,7 +281,7 @@ export function NextClassCover({
           })}
         </Line>
       }
-      note={lesson && !lesson.isWritten && t("Takes about 10 minutes")}
+      note={lesson && !lesson.isWritten && t("Ready in about 10 minutes")}
       picture={lesson?.picture ?? getSubjectPicture(coming)}
       title={lesson?.title ?? name}
     />
