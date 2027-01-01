@@ -320,7 +320,7 @@ private fun ClassHome(
                     PictureKind.TheirWork,
                     count = checks,
                     countLabel = stringResource(R.string.school_today_check_count, checks),
-                ) { navigator.open(ClassWorkPage(page)) }
+                ) { navigator.open(ClassWorkPage(page.copy(subjectId = subject?.id))) }
             }
             if (teaches && may.askRoom) {
                 Door(

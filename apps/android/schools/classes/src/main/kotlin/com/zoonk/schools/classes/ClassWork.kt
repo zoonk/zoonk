@@ -61,31 +61,27 @@ internal fun ClassWork(
     val web = rememberOpenSchoolPage()
     ResourcePage(page.name, resource, state, onBack = { navigator.back() }) { read ->
         PageColumn {
-            val subjects = read.subjects.filter { subject -> read.work.any { it.classSubjectId == subject.id } }
-            var chosen by rememberSaveable(page.classId) { mutableStateOf(page.subjectId) }
-            val filter = read.work.size > 12 && subjects.size > 1
-            val current = chosen?.takeIf { id -> filter && subjects.any { it.id == id } }
+            var chosen by rememberSaveable(page) { mutableStateOf(page.subjectId) }
+            val filter = read.work.size > 12 && read.subjects.size > 1
+            val subjectId = read.subjects.find { it.id == chosen }?.id
+            val current = subjectId.takeIf { filter }
+            val shown = read.work.filter { current == null || it.classSubjectId == current }
             val give = stringResource(if (read.hasLessons) R.string.school_class_give else R.string.school_class_new_test)
-            val subjectId = if (filter) current else page.subjectId
             val givePath = "classes/${page.classId}/give" + subjectId?.let { "?subject=$it" }.orEmpty()
             ThingHead(
                 stringResource(if (read.hasLessons) R.string.school_class_work else R.string.school_place_tests),
                 readout = {
-                    if (read.mayGive && read.work.isNotEmpty()) {
+                    if (read.mayGive && shown.isNotEmpty()) {
                         Button({ web(givePath) }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) }) { Text(give) }
                     }
                 },
             )
-            if (read.work.isEmpty()) {
-                SchoolCover(
-                    stringResource(if (read.hasLessons) R.string.school_class_nothing_given else R.string.school_class_no_tests),
-                    if (read.hasLessons) PictureKind.GiveWork else PictureKind.Test,
-                    actions = if (read.mayGive) ({ CoverButton(give) { web(givePath) } }) else null,
-                )
-                return@PageColumn
-            }
             if (filter) {
                 val language = currentLocale().language
+                val subjects =
+                    read.subjects.filter { subject ->
+                        subject.id == current || read.work.any { it.classSubjectId == subject.id }
+                    }
                 SubjectRow(
                     subjects.map { subject ->
                         RoadStop(
@@ -97,19 +93,25 @@ internal fun ClassWork(
                     current,
                 )
             }
-            val shown =
-                read.work
-                    .filter { current == null || it.classSubjectId == current }
-                    .sortedBy {
-                        when {
-                            it.toCheck > 0 -> 0
-                            it.allIn -> 2
-                            else -> 1
-                        }
+            if (shown.isEmpty()) {
+                SchoolCover(
+                    stringResource(if (read.hasLessons) R.string.school_class_nothing_given else R.string.school_class_no_tests),
+                    if (read.hasLessons) PictureKind.GiveWork else PictureKind.Test,
+                    actions = if (read.mayGive) ({ CoverButton(give) { web(givePath) } }) else null,
+                )
+                return@PageColumn
+            }
+            val ordered =
+                shown.sortedBy {
+                    when {
+                        it.toCheck > 0 -> 0
+                        it.allIn -> 2
+                        else -> 1
                     }
+                }
             key(current) {
                 Doors {
-                    FirstCards(shown) { work ->
+                    FirstCards(ordered) { work ->
                         val canRead = work.classSubjectId in gives && work.done < work.of
                         val paper = canRead && work.way == SeeClassWorkOutputWorkInner.Way.PAPER
                         val cards = canRead && work.way == SeeClassWorkOutputWorkInner.Way.CARDS

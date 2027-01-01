@@ -89,10 +89,12 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.android.R as ZoonkR
 
-internal fun SeePersonOutput.writeHome(personId: String): NewMessagePage? {
-    if (student.hears.isNullOrEmpty()) return null
-    val schoolClass = student.classes.firstOrNull() ?: return null
-    return NewMessagePage(schoolId, schoolClass.id, personId)
+internal fun SeePersonOutput.writeHome(
+    personId: String,
+    classId: String?,
+): NewMessagePage? {
+    if (classId == null || student.hears.isNullOrEmpty() || student.classes.none { it.id == classId }) return null
+    return NewMessagePage(schoolId, classId, personId)
 }
 
 /** How one student is doing, each part only for whoever may see it. What everyone must know comes first, and the family last. */
@@ -115,7 +117,7 @@ internal fun StudentScreen(
             ?.schools
             ?.firstOrNull { it.id == seen?.schoolId }
     val areas = here?.areas
-    val message = seen?.writeHome(page.personId)
+    val message = seen?.writeHome(page.personId, schoolClass?.id)
 
     ResourcePage(
         if (detail == null) schoolClass?.name.orEmpty() else page.name,

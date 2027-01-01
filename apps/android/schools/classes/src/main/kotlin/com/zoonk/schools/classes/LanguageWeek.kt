@@ -145,7 +145,7 @@ internal fun LanguageCover(
     }
     VisitOf(model.visit)
     ActOn(model.changed) { edit = false }
-    if (amount == 0 && report.canTeach) {
+    if (amount == 0 && asked.isEmpty() && report.own.isEmpty() && report.canTeach) {
         SchoolCover(
             stringResource(R.string.school_language_ask),
             PictureKind.Minutes,
@@ -158,10 +158,15 @@ internal fun LanguageCover(
             },
         )
     } else {
-        val weekly = pluralStringResource(R.plurals.school_language_weekly, amount, amount)
-        val ahead = amount > 0 && report.starts > week.from && week.students.none { it.target > 0 }
+        val weekly =
+            if (amount > 0) {
+                pluralStringResource(R.plurals.school_language_weekly, amount, amount)
+            } else {
+                stringResource(R.string.school_language_none)
+            }
+        val ahead = amount > 0 && report.starts > week.from && asked.isEmpty()
         SchoolCover(
-            week.done(if (amount > 0) weekly else stringResource(R.string.school_language_none)),
+            week.done(weekly),
             PictureKind.Minutes,
             ground = CoverGround.Language,
             line =
@@ -170,16 +175,12 @@ internal fun LanguageCover(
                 } else {
                     stringResource(R.string.school_language_current)
                 },
-            art =
-                if (asked.isEmpty()) {
-                    null
-                } else {
-                    { size ->
-                        GoalRing(asked.count { it.minutes >= it.target }.toFloat() / asked.size, size = size) {
-                            KindPicture(PictureKind.Minutes, size * 0.72f)
-                        }
-                    }
-                },
+            art = { size ->
+                val done = asked.count { it.minutes >= it.target }
+                GoalRing(done.toFloat() / asked.size.coerceAtLeast(1), size = size) {
+                    KindPicture(PictureKind.Minutes, size * 0.72f)
+                }
+            },
             chip = { if (report.canTeach) OutlinedButton({ edit = true }) { Text(weekly) } },
         ) { CoverButton(stringResource(R.string.school_class_week), onClick = open) }
     }
@@ -518,7 +519,7 @@ private fun StudentWeek(
         val message =
             if (minutes < student.target && previous == null) {
                 val person by remember(personId) { store.person(personId) }.collectShown()
-                person.value?.writeHome(personId)
+                person.value?.writeHome(personId, report.classId.toString())
             } else {
                 null
             }
