@@ -6,9 +6,11 @@ import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
+import { readDrawnDetail } from "../../courses/_utils/drawn-detail";
 import { NOT_FOUND } from "../_utils/not-found";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
+import { drawnTextSchema, toDrawnText } from "./drawn-text";
 import {
   SCREEN_PARTS_INCLUDE,
   lessonPracticeFields,
@@ -247,6 +249,7 @@ export const getLesson = defineCapability({
       }),
     ),
     ...lessonPracticeFields,
+    drawn: drawnTextSchema.nullable(),
     title: z.string(),
     version: z
       .int()
@@ -275,6 +278,7 @@ export const getLesson = defineCapability({
             ...(await readLessonPractice(actor, lessonId)),
             canDo: lesson.canDo,
             description: lesson.description,
+            drawn: toDrawnText(await readDrawnDetail(lesson.steps)),
             id: lesson.id,
             ideas: (readSavedLessonMap(lesson.summary)?.ideas ?? []).map(
               ({ about, label, text }) => ({ about: about ?? null, label: label ?? null, text }),

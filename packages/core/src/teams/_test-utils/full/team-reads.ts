@@ -1,9 +1,12 @@
 import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { MOST_FACES } from "../../results/see-progress";
 import { writeToPeople } from "../../results/write-to-people";
 import { get } from "../ask-teams";
 import { type TeamsWorld } from "../teams-world";
 import { leaveUnsigned } from "../unsigned-work";
+import { pickFaces } from "./fill-looks";
 import { startTypedList } from "./fill-people";
+import { findWritten } from "./fill-practice";
 import { fillTopics } from "./fill-topics";
 import { type FullRead } from "./full-read";
 
@@ -65,6 +68,55 @@ async function writeToNina(world: TeamsWorld) {
   return about;
 }
 
+/** Past what faces can show, so its teams are said. */
+async function fillHall(world: TeamsWorld): Promise<{ trainingId: string }> {
+  const { db: client, refunds } = world;
+  const { assignmentId, trainingId } = refunds;
+
+  const people = await client
+    .insert(tables.teamsPeople)
+    .values(
+      Array.from({ length: MOST_FACES }, (_, place) => ({
+        approvedAt: LONG_AGO,
+        email: `hall-${place}@finch.example`,
+        name: `Hall ${place}`,
+      })),
+    )
+    .returning();
+
+  await client
+    .insert(tables.teamsStays)
+    .values(people.map(({ id: personId }) => ({ fromDay: LONG_AGO, personId })));
+
+  await client
+    .insert(tables.teamsWorks)
+    .values(
+      people.map(({ id: personId }) => ({
+        assignmentId,
+        kind: "training" as const,
+        personId,
+        trainingId,
+      })),
+    );
+
+  // Whoever keeps it right picked a face, where the others have a photo.
+  await pickFaces(world, ["writer"]);
+  return { trainingId };
+}
+
+/** A day that's still ahead is the only one a reminder says. */
+async function waitForLater(world: TeamsWorld): Promise<{ trainingId: string }> {
+  const { trainingId } = world.refunds;
+
+  await world.db
+    .update(tables.teamsWorks)
+    .set({ dueOn: new Date("2099-01-08") })
+    .where(matching.teamsWorks({ doneOn: { isNull: true }, trainingId }));
+
+  await pickFaces(world, ["nina"]);
+  return { trainingId };
+}
+
 const nothing = async (world: TeamsWorld) => {
   await finishTogether(world);
   return {};
@@ -82,6 +134,7 @@ async function placeOfCida({ db }: TeamsWorld) {
 }
 
 export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
+  listToRemind: [inOwnWorld({ input: waitForLater })],
   readPeopleList: [inOwnWorld({ input: startTypedList })],
   seeHome: [inOwnWorld({ input: (world) => leaveUnsigned(world, ["nina"]).then(() => ({})) })],
   seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],
@@ -89,9 +142,11 @@ export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
   seeProgress: [
     inOwnWorld({ input: finishTogether }),
     inOwnWorld({ as: "leo", input: finishTogether }),
+    inOwnWorld({ input: fillHall }),
   ],
   seeResults: [inOwnWorld({ input: nothing })],
   seeTeamPractice: [inOwnWorld({ as: "leo", input: nothing })],
   seeTraining: [inOwnWorld({ input: finishTogether })],
+  seeWhoPracticed: [{ input: findWritten }],
   seeWritten: [{ as: "leo", input: writeToNina }],
 };

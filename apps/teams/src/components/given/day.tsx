@@ -50,35 +50,3 @@ export function useDateWords(today: Date) {
       year: getYear(daysBetween(today, new Date(isoDate))),
     });
 }
-
-export function Day({ day, today }: { day: Date; today: Date }) {
-  const words = useDayWords(today);
-  return <time dateTime={toIsoDay(day)}>{words(day)}</time>;
-}
-
-/** By when, for whoever has it, their lead and whoever runs the training. */
-function useDueWords(today: Date) {
-  const t = useExtracted();
-  const words = useDayWords(today);
-
-  return (day: Date, role: DateRole = "sentence"): string => {
-    const away = daysBetween(today, day);
-
-    return away === 0
-      ? t("Today")
-      : t({
-          description:
-            "The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.",
-          message: "By {day}",
-          values: { day: words(day, role) },
-        });
-  };
-}
-
-/** For the body of a row: a day goes under a course's name that would have less than half a phone beside it. */
-export const DAY_UNDER_CLASS = "*:first:basis-48";
-
-export function ByDay({ day, today }: { day: Date | null; today: Date }) {
-  const words = useDueWords(today);
-  return day && words(day);
-}

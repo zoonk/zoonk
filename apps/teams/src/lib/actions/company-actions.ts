@@ -7,6 +7,7 @@ import { sendLogo } from "@zoonk/core/teams/company/change-logo";
 import { approvePeople, declinePeople } from "@zoonk/core/teams/joining/answer-people";
 import {
   addPeopleFromList,
+  bringPeople,
   readPeopleFrom,
   undoPeopleFromList,
 } from "@zoonk/core/teams/joining/import-people";
@@ -213,6 +214,16 @@ export async function readListAction(company: Unchecked<string>, form: Unchecked
   }
 
   return readPeopleFrom({ company, list: await readSentList(form) });
+}
+
+const broughtSchema = z.object({
+  company: z.string(),
+  people: z.array(z.object({ email: z.string(), name: z.string() })),
+});
+
+export async function bringPeopleAction(sent: Unchecked<z.input<typeof broughtSchema>>) {
+  const { data } = broughtSchema.safeParse(sent);
+  return data ? bringPeople(data) : NOT_FOUND;
 }
 
 export async function addListAction(

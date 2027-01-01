@@ -3,7 +3,7 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatChapterLessons } from "../_utils/chapter-lessons";
-import { formatHouseWords } from "../_utils/house-words";
+import { type HouseWords, formatHouseWords } from "../_utils/house-words";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { formatLessonExams } from "../_utils/lesson-exams";
 import { formatLessonLens } from "../_utils/lesson-lens";
@@ -91,7 +91,6 @@ export type LessonBriefParams = Pick<
   | "country"
   | "courseTitle"
   | "exams"
-  | "houseWords"
   | "language"
   | "lessonCanDo"
   | "lessonDescription"
@@ -103,15 +102,18 @@ export type LessonBriefParams = Pick<
   | "readersKnow"
   | "skills"
   | "sources"
-  | "team"
 > &
   LessonKindParams & {
     analytics?: AiGenerationContext;
     fallbackModels?: readonly string[];
+    /** The words that company uses and avoids. */
+    houseWords?: HouseWords;
     libraryInput: boolean;
     model?: string;
     reasoning?: Reasoning;
     serviceTier?: ServiceTier;
+    /** The company whose own people the lesson is for; `material` is then what it wrote for them. */
+    team?: string;
     /** The tools a lesson can be practiced on, with what a learner does on each. */
     tools: readonly { description: string; id: string }[];
     useFallback?: boolean;

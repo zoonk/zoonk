@@ -44,7 +44,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
   // Nobody was asked to take it, so there's only who has a record.
-  await expect(page.getByText("1 person has a record")).toBeVisible();
+  await expect(page.getByText("1 of 1 person")).toBeVisible();
 
   await page.goto(`${required}/past`);
 
@@ -55,7 +55,9 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Add them" }).click();
 
-  await expect(page.getByText("2 have a record")).toBeVisible();
+  await page.getByRole("link", { name: /^Forklifts/u }).click();
+
+  await expect(page.getByText("2 of 2 people")).toBeVisible();
 
   await page.goto(`${required}/past`);
   await page.getByRole("link", { name: "Pasted list" }).click();
@@ -63,6 +65,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await expect(page.getByRole("button", { name: "Take this list back" })).toBeVisible();
 
   await page.goto(`${required}/inspector`);
+  await page.getByRole("link", { name: /^Forklifts/u }).click();
 
   await expect(page.getByRole("row", { name: /Maya Torres/u })).toBeVisible();
 
@@ -177,7 +180,8 @@ test("a law's course asks who gets it first, and then what it needs from the com
   await expect(sheet.getByRole("textbox", { name: "The AI tools" })).toBeVisible();
 
   await sheet.getByRole("button", { name: "Later" }).click();
-  await sheet.getByRole("button", { name: "Give it with a link for a group chat" }).click();
+  await sheet.getByRole("button", { exact: true, name: "More" }).click();
+  await sheet.getByRole("button", { name: "Get a link for your group chat" }).click();
 
   // The page behind it has no button to give it anymore, and the link is still there to copy.
   await expect(page.getByText("0 of 2 people")).toBeVisible();
@@ -194,29 +198,27 @@ test("a company finds the laws of its place by what its people do, and says late
 
   await page.goto(`/c/${address}/required/laws`);
 
-  await expect(page.getByRole("heading", { name: "Training laws in New York" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What does the law ask of you?" })).toBeVisible();
+
   await expect(page.getByRole("link", { name: shops })).toBeHidden();
 
-  await page.getByRole("button", { name: "What do your people do?" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Shops" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
-
-  await expect(page.getByRole("heading", { name: "Shops" })).toBeVisible();
-
+  await page.getByRole("button", { name: "Shops" }).click();
   await page.getByRole("button", { name: `Add ${shops}` }).click();
   await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
-  await page.getByRole("link", { name: `${shops} ` }).click();
-  await page.getByRole("button", { name: "Which is yours?" }).click();
 
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "50 or more people in shops" })
-    .click();
+  // Until it's on their list, its card opens the law and not their training.
+  await expect(page.getByRole("button", { name: `Add ${shops}` })).toHaveCount(0);
 
-  await expect(page.getByRole("button", { name: "50 or more people in shops" })).toBeVisible();
-  await expect(page.getByText("every 2 years", { exact: true })).toBeHidden();
+  await page.getByRole("link", { name: shops }).click();
+
+  // Until somebody says which one is theirs, the page asks it and gives no date.
+  const larger = page.getByRole("button", { name: "50 or more people in shops" });
+  await larger.click();
+
+  await expect(page.getByRole("heading", { name: "Which is yours?" })).toHaveCount(0);
 
   await page.reload();
 
-  await expect(page.getByRole("button", { name: "50 or more people in shops" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: shops })).toBeVisible();
+  await expect(larger).toHaveCount(0);
 });

@@ -17,7 +17,7 @@ export function LooseRow({
 }: {
   company: string;
   loose: Requirement["loose"][number];
-  required: Requirement;
+  required: Pick<Requirement, "id" | "title">;
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();

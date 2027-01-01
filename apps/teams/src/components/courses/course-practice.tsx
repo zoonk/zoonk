@@ -2,32 +2,22 @@
 
 import { useChange } from "@/components/use-change";
 import { setOpeningPracticeAction } from "@/lib/actions/training-actions";
-import { getSituationPath } from "@/lib/training-paths";
 import { type listSituations } from "@zoonk/core/practice/situations";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowLeading,
-  ListRowLinkWithAction,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { Button } from "@zoonk/ui/components/button";
 import {
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { ArrowLeftRightIcon, MessagesSquareIcon } from "lucide-react";
+import { MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { type z } from "zod";
-import { type SeenTraining } from "./course-draft";
-import { AddPartRow, PartMark, PickPartRow, TakeOutButton } from "./course-part";
+import { PickPartRow, TakeOutButton } from "./course-part";
 import { CourseSheet } from "./course-sheet";
+import { type SeenTraining } from "./seen-training";
 import { useCourseRefusals } from "./use-refusals";
 
 export type Situations = Pick<z.output<typeof listSituations.output>, "ready" | "yours">;
@@ -113,68 +103,5 @@ export function PracticeSheet({
         </DrawerFooter>
       )}
     </CourseSheet>
-  );
-}
-
-export function CoursePractice({
-  company,
-  situations,
-  training,
-}: {
-  company: string;
-  situations: Situations;
-  training: SeenTraining;
-}) {
-  const t = useExtracted();
-  const [isOpen, setIsOpen] = useState(false);
-  const { id: trainingId, situation, state } = training;
-
-  return (
-    <li>
-      {situation ? (
-        <ListRowLinkWithAction
-          action={
-            <Button
-              aria-label={t({
-                description: "A button. Picks another conversation for a course to open with.",
-                message: "Change the practice",
-              })}
-              edge="end"
-              icon={<ArrowLeftRightIcon aria-hidden="true" />}
-              onClick={() => setIsOpen(true)}
-              size="icon-sm"
-              variant="ghost"
-            />
-          }
-          href={getSituationPath({ company, situationId: situation.id, trainingId })}
-        >
-          <ListRowLeading>
-            <PartMark isRead={situation.isRead && state === "draft"}>
-              <MessagesSquareIcon aria-hidden="true" className="text-muted-foreground size-4" />
-            </PartMark>
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>{situation.title}</ListRowTitle>
-          </ListRowContent>
-          {!situation.isTested && <ListRowTrailing>{t("Draft")}</ListRowTrailing>}
-        </ListRowLinkWithAction>
-      ) : (
-        <AddPartRow
-          onClick={() => setIsOpen(true)}
-          title={t({
-            description: "Title of a sheet that picks the conversation a course opens with.",
-            message: "Start with a practice",
-          })}
-        />
-      )}
-      {isOpen && (
-        <PracticeSheet
-          company={company}
-          onClose={() => setIsOpen(false)}
-          situations={situations}
-          training={training}
-        />
-      )}
-    </li>
   );
 }

@@ -11,7 +11,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { AskForChange } from "../ask-for-change";
 import { canChange } from "../can-change";
-import { type SeenTraining } from "../course-draft";
+import { type SeenTraining } from "../seen-training";
 import { useCourseRefusals } from "../use-refusals";
 import { type WritingCost } from "../writing-price";
 
@@ -57,7 +57,7 @@ function useToRead({ company, training: { editions, id: trainingId, situation } 
 /** Whoever leads people goes on to who gets it. For anybody else, saying yes is all. */
 function ItsReady({
   company,
-  training: { editions, id: trainingId, lawGiving: law, title, today },
+  training: { editions, id: trainingId, lawGiving: law, picture, title, today },
 }: InCompany) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
@@ -72,7 +72,9 @@ function ItsReady({
     company,
     from: {
       take: (onReady) =>
-        approve(() => onReady({ law, minutes, thing: { kind: "training", trainingId }, title })),
+        approve(() =>
+          onReady({ law, minutes, picture, thing: { kind: "training", trainingId }, title }),
+        ),
     },
     today,
   });
@@ -98,7 +100,7 @@ export function DraftBar({
   const [first] = training.editions;
   const isWhole = isSettled && (first?.lessons.length ?? 0) > 0 && training.stage === "written";
 
-  const ask = canChange(training) && (
+  const ask = training.stage === "written" && canChange(training) && (
     <AskForChange company={company} cost={cost} trainingId={training.id} />
   );
 

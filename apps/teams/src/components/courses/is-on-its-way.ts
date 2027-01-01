@@ -1,4 +1,4 @@
-import { type SeenEdition } from "./course-draft";
+import { type SeenEdition } from "./seen-training";
 
 export type Writing = SeenEdition["lessons"][number]["writing"];
 

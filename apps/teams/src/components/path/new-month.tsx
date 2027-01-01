@@ -110,7 +110,10 @@ export function NewMonth({ company, onClose }: { company: string; onClose: () =>
                     setPressed(id);
 
                     change(() => makePathAction(company, from), {
-                      onReady: ({ pathId }) => router.push(getPathPath(company, pathId)),
+                      onReady: ({ pathId }) => {
+                        router.push(getPathPath(company, pathId));
+                        onClose();
+                      },
                       refusals,
                     });
                   },

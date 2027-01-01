@@ -160,9 +160,11 @@ export function SettlePoint({
       title={
         <>
           {earlierWords && (
-            <s className="text-muted-foreground font-normal">
-              <Said words={earlierWords} />{" "}
-            </s>
+            <>
+              <s className="text-muted-foreground font-normal">
+                <Said words={earlierWords} />
+              </s>{" "}
+            </>
           )}
           {!isGone && <Said words={words} />}
         </>

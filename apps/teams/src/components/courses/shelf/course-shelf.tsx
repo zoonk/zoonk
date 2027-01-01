@@ -2,6 +2,7 @@
 
 import { useCompany } from "@/components/app/company-context";
 import { useDayWords } from "@/components/given/day";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { getPathPath } from "@/lib/month-paths";
 import { getCoursePath, getProposalPath } from "@/lib/training-paths";
 import { CourseChip, CourseCover, CourseShelf } from "@zoonk/learn/_components/course-cover";
@@ -30,22 +31,33 @@ const ORDERS = { name: byName, nextDay: byNextDay } as const;
 
 type Order = keyof typeof ORDERS;
 
-function UnderCover({ today, under }: { today: Date; under: NonNullable<Under> }) {
-  const t = useExtracted();
+function NextDay({ day, today }: { day: Date; today: Date }) {
   const toDay = useDayWords(today);
+  return <span className="font-mono tabular-nums">{toDay(day)}</span>;
+}
+
+function UnderCover({ today, under }: { today: Date | null; under: NonNullable<Under> }) {
+  const t = useExtracted();
 
   switch (under.kind) {
     case "people":
       return (
         <>
           <PeopleMeter done={under.done} total={under.people} underWay={under.started} />
-          {under.dueOn && under.done < under.people && (
-            <span className="font-mono tabular-nums">{toDay(under.dueOn)}</span>
+          {today && under.dueOn && under.done < under.people && (
+            <NextDay day={under.dueOn} today={today} />
           )}
         </>
       );
     case "faces":
-      return <FaceStack count={under.people} most={3} people={under.faces} size={FACE_SIZE} />;
+      return (
+        <FaceStack
+          count={under.people}
+          most={3}
+          people={under.faces.map((person) => toFacePerson(person))}
+          size={FACE_SIZE}
+        />
+      );
     case "lessons":
       return t("{count, plural, one {# lesson} other {# lessons}}", { count: under.count });
     case "making":
@@ -106,7 +118,7 @@ function toHref(company: string, { id, kind }: OnShelf): string {
   return kind === "month" ? getPathPath(company, id) : getCoursePath({ company, trainingId: id });
 }
 
-function Cover({ company, item, today }: { company: string; item: OnShelf; today: Date }) {
+function Cover({ company, item, today }: { company: string; item: OnShelf; today: Date | null }) {
   const t = useExtracted();
   const color = useCompany()?.current.color;
   const words = useChipWords();
@@ -194,7 +206,8 @@ export function Shelf({
   company: string;
   items: readonly OnShelf[];
   tabs?: React.ReactNode;
-  today: Date;
+  /** Null for whoever leads nobody, who sees no days. */
+  today: Date | null;
 }) {
   const [order, setOrder] = useState<Order>("nextDay");
   const isMany = items.length > MANY;
@@ -207,7 +220,7 @@ export function Shelf({
           {isMany && <OrderMenu onChange={setOrder} order={order} />}
         </div>
       )}
-      <CourseShelf small={isMany}>
+      <CourseShelf size={isMany ? "small" : "large"}>
         {items.toSorted(ORDERS[order]).map((item) => (
           <Cover company={company} item={item} key={`${item.kind}:${item.id}`} today={today} />
         ))}

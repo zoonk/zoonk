@@ -1,3 +1,4 @@
+import { type LessonBriefParams } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
 import { db, sameAs } from "@zoonk/db";
@@ -25,7 +26,8 @@ import { loadSecondTakeWrongAnswers } from "../second-takes/second-take-wrong-an
 import { type CurriculumScope } from "./curriculum-scope";
 import { loadLessonSurroundings, outsideChapters } from "./lesson-surroundings";
 
-type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "useFallback">;
+type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "useFallback"> &
+  Pick<LessonBriefParams, "houseWords" | "team">;
 
 export type LessonSpecInputs = {
   /** A lesson of a company's page, which its people change line by line. */

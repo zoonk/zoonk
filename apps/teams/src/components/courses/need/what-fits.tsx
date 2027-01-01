@@ -18,6 +18,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { LanguageFlag } from "@zoonk/ui/components/language-flag";
 import { useExtracted } from "next-intl";
 import { useMemo } from "react";
+import { LessonsSection } from "../lessons-section";
 import { readCarriedFit } from "./carried-fit";
 
 type Shown = {
@@ -164,7 +165,7 @@ function FitCard({ fit: { ground, href, language, picture, title } }: { fit: Sho
         href={href}
       >
         {t({
-          description: "A button. Opens a course a company has already, beside its name.",
+          description: "[open-action] Opens a course a company has already, beside its name.",
           message: "Open",
         })}
         <span className="sr-only">{title}</span>
@@ -191,11 +192,11 @@ export function WhatFits({
   const [first] = shown;
 
   if (!first) {
-    return <div className="max-w-xl">{children}</div>;
+    return <LessonsSection>{children}</LessonsSection>;
   }
 
   return (
-    <div className="grid max-w-4xl items-start gap-8 lg:grid-cols-2">
+    <div className="grid items-start gap-9 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-x-10">
       <PageSection>
         <PageSectionTitle>
           {first.isTheirs

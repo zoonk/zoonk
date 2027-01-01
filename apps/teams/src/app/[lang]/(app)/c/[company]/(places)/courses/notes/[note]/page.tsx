@@ -4,7 +4,7 @@ import { TheirWords } from "@/components/notes/their-words";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getNote, getTraining } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getDraftPath, getLessonEditPath } from "@/lib/training-paths";
+import { getCoursePath, getLessonEditPath } from "@/lib/training-paths";
 import {
   ListGroup,
   ListRowContent,
@@ -73,7 +73,7 @@ async function Note({ params }: Pick<Props, "params">) {
       )}
       {course?.status === "ready" && (
         <ListGroup>
-          <ListRowLink href={getDraftPath({ company, trainingId: course.data.id })}>
+          <ListRowLink href={getCoursePath({ company, trainingId: course.data.id })}>
             <ListRowIcon>
               <BookOpenIcon />
             </ListRowIcon>
@@ -85,7 +85,7 @@ async function Note({ params }: Pick<Props, "params">) {
       )}
       {answer === null ? (
         <FreshVisit>
-          <NoteAnswer company={company} from={from} noteId={noteId} />
+          <NoteAnswer company={company} from={from} noteId={noteId} trainingId={trainingId} />
         </FreshVisit>
       ) : (
         <p>{t("You answered: {answer}", { answer })}</p>

@@ -3,7 +3,10 @@
 import { useCompany } from "@/components/app/company-context";
 import { useSheetHost } from "@/components/app/sheet-host";
 import { GiveMonthSheet } from "@/components/path/give-month";
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { CourseArt } from "@zoonk/learn/_components/course-cover";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { type Ground } from "@zoonk/learn/_components/ground";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
@@ -47,6 +50,14 @@ export function Give({
             "A button. Opens who gets a course, a conversation to practice or a language.",
           message: "Give it to…",
         });
+
+  if (isMain && size) {
+    return (
+      <Button busy={busy} disabled={disabled} onClick={press} size={size}>
+        {words}
+      </Button>
+    );
+  }
 
   return isMain ? (
     <EnterButton busy={busy} disabled={disabled} onClick={press}>
@@ -95,6 +106,7 @@ function GiveSheet({
   const [person] = from.people?.length === 1 ? from.people : [];
   const what = from.what ?? picked;
   const title = useSheetTitle({ from, what });
+  const color = useCompany()?.current.color;
 
   const settle = useEffectEvent((read: GiveChoices | null) => {
     setChoices(read);
@@ -114,7 +126,16 @@ function GiveSheet({
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup opensOnField={false}>
           <SheetHeader>
-            <DrawerTitle>{title}</DrawerTitle>
+            <div className="flex items-center gap-4">
+              {what && isCovered(what) && (
+                <CourseArt
+                  className="aspect-square w-14 shrink-0"
+                  ground={toGround(what, color)}
+                  picture={what.picture ?? findPicture(what, choices)}
+                />
+              )}
+              <DrawerTitle>{title}</DrawerTitle>
+            </div>
           </SheetHeader>
           {what ? (
             <GiveForm
@@ -158,6 +179,29 @@ function GiveSheet({
       )}
     </>
   );
+}
+
+/** A course and a practice have a picture. A task or a language is its words. */
+function isCovered({ thing }: NamedThing): boolean {
+  return thing.kind === "training" || thing.kind === "situation";
+}
+
+function toGround({ law, thing }: NamedThing, color: string | null | undefined): Ground {
+  if (thing.kind === "situation") {
+    return "conversation";
+  }
+
+  return law ? "neutral" : { company: color };
+}
+
+function findPicture({ thing }: NamedThing, choices: GiveChoices | null): LessonIcon | null {
+  const { situations = [], trainings = [] } = choices?.things ?? {};
+
+  const found =
+    (thing.kind === "training" && trainings.find(({ id }) => id === thing.trainingId)) ||
+    (thing.kind === "situation" && situations.find(({ id }) => id === thing.situationId));
+
+  return found ? found.picture : null;
 }
 
 function useSheetTitle({ from, what }: { from: GiveFrom; what: NamedThing | null }): string {

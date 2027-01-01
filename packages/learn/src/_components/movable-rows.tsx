@@ -14,7 +14,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { GripVerticalIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { ListGroup } from "./list-group";
 import { useDragInstructions, useRowSensors } from "./sortable-list-drag";
 
 const PART = "part:";
@@ -80,13 +79,18 @@ export function MovableRows({
   );
 }
 
-/** It takes a row at its end too, so an empty part can get its first. */
+/**
+ * A column of cards on a soft ground, with what adds one more at its foot. It takes a card at its end too, so an empty
+ * one can get its first.
+ */
 export function MovablePart({
+  add,
   children,
   ids,
   label,
   part,
 }: {
+  add?: React.ReactNode;
   children: React.ReactNode;
   ids: readonly string[];
   label: string;
@@ -96,19 +100,20 @@ export function MovablePart({
 
   return (
     <SortableContext items={[...ids]} strategy={verticalListSortingStrategy}>
-      <ListGroup>{children}</ListGroup>
       <div
         className={cn(
-          "h-3 rounded-md",
-          ids.length === 0 && "h-11 border border-dashed",
+          "bg-muted/60 flex flex-col gap-2 rounded-xl p-2 transition-colors",
           isOver && "bg-muted",
         )}
-        ref={setNodeRef}
-      />
+      >
+        <ul className="flex flex-col gap-2 empty:hidden">{children}</ul>
+        <div ref={setNodeRef}>{add}</div>
+      </div>
     </SortableContext>
   );
 }
 
+/** A card somebody drags by its grip, which shows as they reach for it. Whoever has no mouse moves it from what it opens. */
 export function MovableRow({
   children,
   id,
@@ -131,15 +136,15 @@ export function MovableRow({
   } = useSortable({ data: { label }, id });
 
   return (
-    <div
+    <li
       className={cn(
-        "bg-background relative flex items-center gap-1",
-        isDragging && "z-10 rounded-lg shadow-md",
+        "group bg-card ring-foreground/8 relative rounded-lg shadow-xs ring-1",
+        isDragging && "z-10 shadow-md",
       )}
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
     >
-      <div className="min-w-0 flex-1">{children}</div>
+      {children}
       <button
         {...attributes}
         {...listeners}
@@ -148,12 +153,12 @@ export function MovableRow({
           message: "Move {item}",
           values: { item: label },
         })}
-        className="text-muted-foreground/60 hover:text-foreground focus-visible:ring-ring/50 hit-area edge relative -me-(--edge-pull) flex size-(--control-size) shrink-0 cursor-grab touch-none items-center justify-center rounded-md outline-none [--control-size:--spacing(8)] focus-visible:ring-[3px] active:cursor-grabbing"
+        className="bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-1 inset-e-1 flex w-7 cursor-grab touch-none items-center justify-center rounded-md opacity-0 outline-none group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-[3px] active:cursor-grabbing pointer-coarse:hidden"
         ref={setActivatorNodeRef}
         type="button"
       >
         <GripVerticalIcon aria-hidden="true" className="size-4" />
       </button>
-    </div>
+    </li>
   );
 }

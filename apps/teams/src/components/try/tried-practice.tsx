@@ -1,13 +1,13 @@
 "use client";
 
-import { Goals, QuietLine } from "@/components/practice/practice-parts";
+import { PracticeFace } from "@/components/look/practice-face";
+import { GoalsToReach, QuietLine } from "@/components/practice/practice-parts";
 import { usePracticeAction } from "@/components/practice/use-practice-action";
 import { getTogetherPath } from "@/lib/try-paths";
 import { type SeenTry } from "@zoonk/core/teams/try/see-tried";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { EyeOffIcon } from "lucide-react";
@@ -48,11 +48,7 @@ export function TriedPractice({
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <section className="bg-foreground text-background dark:bg-card dark:text-card-foreground flex flex-col items-center gap-6 rounded-3xl p-6 text-center sm:p-9">
-        <PersonAvatar
-          className="size-20 [&_span]:bg-current/15 [&_span]:text-2xl! [&_span]:text-inherit"
-          person={{ name: person.name }}
-          size="default"
-        />
+        <PracticeFace person={person} size={112} />
         <div className="flex flex-col gap-2">
           <h2 className="text-2xl font-semibold tracking-tight text-balance">
             {t({
@@ -86,7 +82,7 @@ export function TriedPractice({
         )}
       </section>
       <div className="flex flex-col gap-7">
-        <Goals goals={goals.map((goal) => ({ goal }))} />
+        <GoalsToReach goals={goals} />
         <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>
           {t("Only you see this. {name} is an AI.", { name })}
         </QuietLine>

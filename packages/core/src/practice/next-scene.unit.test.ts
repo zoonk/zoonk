@@ -13,6 +13,11 @@ describe(pickNextScene, () => {
       expect(first.person.name).toBe(page.person.name);
       expect(new Set([first, second, third].map(({ person }) => person.name)).size).toBe(3);
       expect(second.hides).not.toBe(first.hides);
+      // Their own face, never the first one's.
+      expect([first, second].map(({ person }) => person.face)).toStrictEqual([
+        page.person.face,
+        undefined,
+      ]);
 
       const firstName = new RegExp(String.raw`\b${page.person.name.split(" ")[0]}\b`, "u");
 

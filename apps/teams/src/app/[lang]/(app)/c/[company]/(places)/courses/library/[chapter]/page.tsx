@@ -1,5 +1,7 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
-import { CourseChoice } from "@/components/library/course-choice";
+import { findPicture } from "@/components/library/find-picture";
+import { LibraryCourse } from "@/components/library/library-course";
+import { ThingHead } from "@/components/look/thing-head";
 import { getCompanyPath } from "@/lib/company-paths";
 import { LIBRARY_PATH, PART_PARAM } from "@/lib/library-paths";
 import { getMyPlace } from "@/lib/my-company";
@@ -68,14 +70,22 @@ async function Course({ params, searchParams }: Props) {
   const seen = readyOrMissing(answers.seen);
 
   return (
-    <PlaceChildPage back={back} title={seen.course.title}>
+    <PlaceChildPage
+      back={back}
+      header={
+        <ThingHead
+          ground="learn"
+          picture={seen.chapters.map((chapter) => findPicture(chapter)).find(Boolean) ?? null}
+          title={seen.course.title}
+        />
+      }
+    >
       <FreshVisit>
-        <CourseChoice
-          chapterId={chapterId}
+        <LibraryCourse
           company={address}
           cost={cost}
-          isChapter={asked[PART_PARAM] === "chapter"}
           mayGive={leadsPeople({ leads, role })}
+          opensOn={asked[PART_PARAM] === "chapter" ? chapterId : null}
           seen={seen}
         />
       </FreshVisit>

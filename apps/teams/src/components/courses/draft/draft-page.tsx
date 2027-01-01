@@ -1,7 +1,6 @@
-import { type SeenTraining } from "@/components/courses/course-draft";
 import { CourseMenu } from "@/components/courses/course-menu";
 import { NewLessons } from "@/components/courses/need/new-lessons";
-import { WhatFits } from "@/components/courses/need/what-fits";
+import { type SeenTraining } from "@/components/courses/seen-training";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getWhatFits } from "@/lib/my-library";
 import { getSituations } from "@/lib/my-practice";
@@ -23,7 +22,7 @@ async function getBack(company: string) {
 }
 
 /** Its lessons by name, and what's there already for the same need. Nothing is written yet. */
-async function NamedPage({ company, training }: OfDraft) {
+async function NamedPage({ color, company, training }: OfDraft & { color: string | null }) {
   const trainingId = training.id;
 
   const [back, cost, fits] = await Promise.all([
@@ -36,11 +35,9 @@ async function NamedPage({ company, training }: OfDraft) {
     <PlaceChildPage
       actions={<CourseMenu company={company} training={training} />}
       back={back}
-      title={training.title}
+      header={<DraftHead color={color} company={company} training={training} />}
     >
-      <WhatFits company={company} fits={fits} trainingId={trainingId}>
-        <NewLessons company={company} cost={cost} training={training} />
-      </WhatFits>
+      <NewLessons company={company} cost={cost} fits={fits} training={training} />
     </PlaceChildPage>
   );
 }
@@ -58,7 +55,7 @@ async function ReadPage({ color, company, training }: OfDraft & { color: string 
       : [],
   ]);
 
-  const items = listToSettle(training, points);
+  const items = listToSettle(training, { points });
   const pointIds = listToAdd(points).map(({ id }) => id);
 
   const toWrite =

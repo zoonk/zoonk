@@ -5,6 +5,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getDatabaseUrl, isLocalDevelopmentDatabase } from "../../db/src/local-database";
 import { findRequirement } from "../src/requirements/requirements";
 import { listLawLessons } from "../src/teams/required/_utils/law-lessons";
+import { checkDrawnLessons } from "../src/teams/required/lesson-files/check-drawn-lessons";
 import { checkLessonFile } from "../src/teams/required/lesson-files/check-lesson-file";
 import {
   type LessonFile,
@@ -61,7 +62,7 @@ function findCard({ card: id }: LessonFile) {
   return findRequirement(id);
 }
 
-function problemsOf(found: Read): string[] {
+async function problemsOf(found: Read): Promise<string[]> {
   if ("problems" in found) {
     return found.problems;
   }
@@ -74,7 +75,7 @@ function problemsOf(found: Read): string[] {
       ? []
       : [`its place is ${file.card}/${file.language}.json.`]),
     ...(card
-      ? checkLessonFile(file, card)
+      ? [...checkLessonFile(file, card), ...(await checkDrawnLessons(file))]
       : [`card: no course is called "${file.card}". See packages/core/src/requirements/cards.`]),
   ];
 }
@@ -88,7 +89,14 @@ function nameLessons(file: LessonFile) {
     ...file.lessons.map((lesson) => ({ lesson, name: named[lesson.lesson - 1] })),
     { lesson: file.questions, name: named.at(-1) },
   ].flatMap(({ lesson, name }) =>
-    name ? [{ identityKey: name.identityKey, ...toScreenList(lesson) }] : [],
+    name
+      ? [
+          {
+            identityKey: name.identityKey,
+            ...("drawn" in lesson ? { drawn: lesson.drawn } : toScreenList(lesson)),
+          },
+        ]
+      : [],
   );
 }
 
@@ -100,8 +108,10 @@ function pack(reads: readonly Read[]) {
   );
 }
 
-function check(reads: readonly Read[]): boolean {
-  const checked = reads.map((found) => ({ path: found.path, problems: problemsOf(found) }));
+async function check(reads: readonly Read[]): Promise<boolean> {
+  const checked = await Promise.all(
+    reads.map(async (found) => ({ path: found.path, problems: await problemsOf(found) })),
+  );
 
   for (const { path, problems } of checked) {
     process.stderr.write(
@@ -125,7 +135,7 @@ async function run(): Promise<boolean> {
   // pnpm runs a package's script in its own folder, and the path is from where it was typed.
   const reads = listFiles(resolve(process.env.INIT_CWD ?? ".", path)).map((file) => read(file));
 
-  if (!check(reads)) {
+  if (!(await check(reads))) {
     return false;
   }
 

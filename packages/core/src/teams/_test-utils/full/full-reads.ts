@@ -12,6 +12,7 @@ import { CLASS_READS } from "./class-reads";
 import { COMPANY_READS } from "./company-reads";
 import { DRAFT_READS } from "./draft-reads";
 import { startPast } from "./fill-people";
+import { findWritten } from "./fill-practice";
 import { type FullRead } from "./full-read";
 import { LANGUAGE_READS } from "./language-reads";
 import { LAW_READS } from "./law-reads";
@@ -71,6 +72,34 @@ async function startLesson(world: TeamsWorld): Promise<{ givenId: string; lesson
 async function addPhishing(world: TeamsWorld): Promise<void> {
   await writeOurTrainings(PHISHING);
   await get(world, { capability: addLaw, sent: { cardId: PHISHING } });
+}
+
+/** A draft for something the company has, or Zoonk does. */
+function needWhatIsThere(kind: "law" | "library" | "yours"): FullRead["input"] {
+  return async ({ db: client, draft, refunds }) => {
+    const { trainingId } = draft;
+
+    if (kind === "law") {
+      await writeOurTrainings(PHISHING);
+    }
+
+    const theirs = await client.query.teamsTrainings.findFirst({
+      where: { id: refunds.trainingId },
+    });
+
+    const titles = {
+      law: () => "Phishing",
+      library: async () => (await nameInLibrary()).words,
+      yours: () => `${foundRow(theirs).title}, at the counter`,
+    };
+
+    await client
+      .update(tables.teamsTrainings)
+      .set({ title: await titles[kind]() })
+      .where(matching.teamsTrainings({ id: trainingId }));
+
+    return { trainingId };
+  };
 }
 
 /** It opened to learn about phishing, and hasn't given anybody anything. */
@@ -138,6 +167,7 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
   ],
   seePractice: RUNS,
   seeSituation: [
+    { as: "nina", input: async (world) => ({ ...(await findWritten(world)), workId: null }) },
     {
       as: "nina",
       input: ({ practice }) => ({
@@ -153,7 +183,13 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
       }),
     },
   ],
+  seeSituationPage: [{ input: findWritten }],
   seeTraining: [{ input: ({ refunds }) => ({ trainingId: refunds.trainingId }) }],
+  seeWhatFits: [
+    { input: needWhatIsThere("yours"), isOwnWorld: true },
+    { input: needWhatIsThere("law"), isOwnWorld: true },
+    { input: needWhatIsThere("library"), isOwnWorld: true },
+  ],
 };
 
 const ALL = [

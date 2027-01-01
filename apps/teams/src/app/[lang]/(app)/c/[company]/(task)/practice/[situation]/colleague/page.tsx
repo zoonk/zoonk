@@ -1,5 +1,5 @@
-import { ColleagueChoice } from "@/components/practice/colleague-choice";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
+import { ColleagueChoice } from "@/components/practice/side-choice";
 import { getSituationToPractice } from "@/lib/my-practice";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -20,7 +20,6 @@ async function Choice(props: Props) {
       company={company}
       person={situation.withColleague}
       situationId={situationId}
-      title={situation.title}
       workId={workId}
     />
   );

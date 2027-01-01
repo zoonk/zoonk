@@ -21,6 +21,11 @@ import {
   placeAt,
 } from "./program/record-drawing";
 
+/** One that's only a practice's surprise isn't a case, and the note alone has to say what's there to name. */
+function noCase(id: string, cases: DrawnLesson["cases"]): string {
+  return `no case called ${id}: the cases are ${cases.map((one) => one.id).join(", ")}`;
+}
+
 function checkTold(
   { cases, first }: DrawnLesson,
   { drawing, notes }: { drawing: RecordedDrawing; notes: Notes },
@@ -70,7 +75,7 @@ function checkQuestion(
     fits(`${where}.text`, place.text, "place");
 
     if (!one) {
-      note(where, `no case called ${place.case}`);
+      note(where, noCase(place.case, cases));
     }
 
     if (!question.put.some((each) => each.at === index)) {
@@ -144,7 +149,7 @@ function checkMap({ cases, map }: DrawnLesson, { fits, note }: Notes): void {
     fits(`${where}.line`, line, "mapLine");
 
     if (!cases.some((one) => one.id === id)) {
-      note(where, `no case called ${id}`);
+      note(where, noCase(id, cases));
     }
   }
 }

@@ -8,29 +8,27 @@ import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { DutyRows } from "./duties";
 import { isInTheWay } from "./find-obstacle";
-import { listWaiting } from "./has-part";
+import { type listWaiting } from "./has-part";
 import { listOwn } from "./list-own";
 import { LooseRow } from "./loose-row";
 import { PaperRows } from "./paper-rows";
 import { PartSaid, PartToWrite } from "./part-rows";
-import { type PartRow, type Requirement } from "./part-words";
+import { type PartRow, type RequirementFacts } from "./part-words";
 import { TaskRow } from "./task-row";
 
 /** So many things done fold behind one line, and what's left is all in sight. */
 const FOLDED_FROM = 2;
 
-type OfTraining = { company: string; required: Requirement };
+type OfTraining = { company: string; required: RequirementFacts };
 
 /** A change of its law that isn't about one of the company's own lines. */
 function ChangeRow({ card, company, required }: OfTraining & { card: LawCard }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { changesOn, id, today } = required;
+  const { changesOn, id } = required;
   const change = changesOn && card.changes?.find(({ since }) => since === changesOn);
 
   if (!change || card.asks.some((ask) => ask.by === "company" && ask.since === changesOn)) {
@@ -39,13 +37,11 @@ function ChangeRow({ card, company, required }: OfTraining & { card: LawCard }) 
 
   return (
     <TaskRow
+      // Its words say from which day.
       chip={t({
         description:
-          "A label on something a company has to do by law, when the law asks it from a day still ahead. {day} is a date, such as Feb 18.",
-        message: "From {day}",
-        values: {
-          day: formatIsoDate({ isoDate: changesOn, locale, role: "row", today: toIsoDay(today) }),
-        },
+          "A label on a row about a law that changes, such as its dates or who it's for.",
+        message: "Changes",
       })}
       open={{ href: getRequirementPath(company, id, "/change") }}
       title={readWords(change.words, locale)}
@@ -129,16 +125,18 @@ export function YourPart({
   required,
   rows,
   runs,
+  waiting,
 }: OfTraining & {
   card: LawCard | null;
   /** Recording a class is a row here, and not the page's button. */
   recordsHere: boolean;
   rows: readonly PartRow[];
   runs: boolean;
+  /** Whose certificate waits to be signed on paper. */
+  waiting: ReturnType<typeof listWaiting>;
 }) {
   const t = useExtracted();
   const { changesOn, duties, id: trainingId, part, rules, takesClass } = required;
-  const waiting = listWaiting(required);
   const said = rows.filter(({ isMissing }) => !isMissing);
   const own = card ? listOwn(card, duties) : [];
   const ofPart = { company, part, trainingId };

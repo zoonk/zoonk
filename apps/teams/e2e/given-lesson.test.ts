@@ -98,7 +98,12 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
   await page.goto(`/c/${company}`);
   await page.getByRole("link", { name: worker }).click();
 
-  await expect(page.getByRole("img", { name: "Done" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: worker })).toBeVisible();
+
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Safe lifting" }).getByText("Done"),
+  ).toBeAttached();
+
   // How they answered is theirs.
   await expect(page.getByText(HEAVY.question)).toHaveCount(0);
 

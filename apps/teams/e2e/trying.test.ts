@@ -410,14 +410,12 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
 
   await expect(writer).toHaveURL(new RegExp(`/practice/situation/${situationId}`, "u"));
 
-  await expect(
-    writer.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
-  ).toBeVisible();
+  await expect(writer.getByRole("heading", { level: 1, name: "Diane" })).toBeVisible();
 
   await expect(writer.getByRole("button", { name: "Give it" })).toBeHidden();
 });
 
-test("a subject nobody wrote says so and what it costs, and pressing it asks nothing again", async ({
+test("a subject nobody wrote is named first, and says what writing it costs", async ({
   baseURL,
   context,
   page,
@@ -425,25 +423,22 @@ test("a subject nobody wrote says so and what it costs, and pressing it asks not
   const { address } = await openTheirs({ baseURL, context });
 
   await page.goto(`/c/${address}/courses`);
+  await page.getByRole("link", { name: "From Zoonk" }).click();
+  await page.getByRole("button", { name: "Excel for everyday work" }).click();
 
-  await expect(page.getByRole("heading", { name: "We can write these" })).toBeVisible();
-  await expect(page.getByText(/^About \$[\d.]+ a lesson$/u)).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/c/${address}/courses/[0-9a-f-]{36}$`, "u"));
 
-  await page.getByRole("link", { name: "Excel for everyday work" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Excel for everyday work" }),
+  ).toBeVisible();
 
-  await expect(page.getByRole("heading", { level: 1, name: "New course" })).toBeVisible();
+  await expect(page.getByText("Planning the lessons…")).toBeAttached();
 
-  await expect(page.getByRole("textbox", { name: "Our team needs" })).toHaveValue(
-    "Excel for everyday work",
-  );
+  // It waits on the shelf as a draft, and an address from before leads there.
+  await page.goto(`/c/${address}/courses/new`);
 
-  await expect(page.getByRole("button", { name: "Write it" })).toBeVisible();
-
-  await page.goto(`/c/${address}/courses/library`);
-  await page.getByRole("searchbox").fill("everyday zymurgy at work");
-
-  await expect(page.getByRole("link", { name: "Write a course of your own" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /chapter/u })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Excel for everyday work" })).toBeVisible();
+  await expect(page.getByText("Draft", { exact: true })).toBeVisible();
 });
 
 test("somebody with their own words writes a course by hand, and gives it", async ({
@@ -453,13 +448,15 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
 }) => {
   const { address } = await openTheirs({ baseURL, context });
 
-  await page.goto(`/c/${address}/courses/new`);
-  await page.getByRole("button", { name: "A blank one" }).click();
+  await page.goto(`/c/${address}/courses`);
+  await page.getByRole("button", { exact: true, name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Write one yourself" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill("Close the shop");
   await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { exact: true, name: "Add" }).click();
   await page.getByRole("button", { name: "A lesson" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill("Lock up");
-  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("dialog").getByRole("button", { exact: true, name: "Add" }).click();
   await page.getByRole("button", { name: "Explain something" }).click();
   await page.getByRole("button", { name: "Say it in a few short sentences" }).click();
   await page.keyboard.type("Lock the back door first. Then the front one.");
@@ -484,9 +481,13 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
   await expect(page.getByText("The lesson is updated")).toBeVisible();
 
   await page.getByRole("link", { name: "Back to Close the shop" }).click();
-  await page.getByRole("button", { name: "Give it to…" }).click();
+  await page.getByRole("button", { name: "It’s ready" }).click();
 
-  await expect(page.getByRole("dialog", { name: "Close the shop" })).toContainText("Beto Lima");
+  const give = page.getByRole("dialog", { name: "Close the shop" });
+  await give.getByRole("searchbox", { name: "Or somebody by name" }).fill("Beto");
+  await give.getByRole("button", { name: "Beto Lima" }).click();
+
+  await expect(give.getByRole("button", { name: "Give to 1 person" })).toBeVisible();
 });
 
 test("a visitor's lesson goes on where they were, and closing it comes back to its course", async ({

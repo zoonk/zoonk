@@ -112,12 +112,14 @@ export function listTopicLevels({
   return uniqueBy(levels, (level) => toLevelKey(level));
 }
 
-function isRecent({ checkedAt, now }: { checkedAt: string; now: Date }): boolean {
-  return now.getTime() - new Date(checkedAt).getTime() < RETRY_AFTER_DAYS * MS_PER_DAY;
+function isRecent({ checkedAt, now }: { checkedAt?: string | null; now: Date }): boolean {
+  return checkedAt
+    ? now.getTime() - new Date(checkedAt).getTime() < RETRY_AFTER_DAYS * MS_PER_DAY
+    : false;
 }
 
 /** The subjects whose topics nobody ranked: by this exam's own papers, or with `board` by its board's too. */
-export function listUnratedSubjects({
+function listUnratedSubjects({
   board = false,
   structure,
   topicFrequency,
@@ -138,7 +140,11 @@ export function listUnratedSubjects({
   });
 }
 
-export function needsTopicFrequency({
+/**
+ * The subjects to look up now: in this exam's own papers, and in what its board asks elsewhere. Each
+ * waits a month after its own last lookup, since an exam can have had one and never the other.
+ */
+export function listSubjectsToLookUp({
   now,
   structure,
   topicFrequency,
@@ -146,14 +152,15 @@ export function needsTopicFrequency({
   now: Date;
   structure: ExamStructure;
   topicFrequency: TopicFrequency;
-}): boolean {
-  const checkedAt = structure.pastTopicFrequency?.checkedAt;
+}): { board: Subject[]; own: Subject[] } {
+  const { boardCheckedAt, checkedAt } = structure.pastTopicFrequency ?? {};
 
-  if (checkedAt && isRecent({ checkedAt, now })) {
-    return false;
-  }
-
-  return listUnratedSubjects({ structure, topicFrequency }).length > 0;
+  return {
+    board: isRecent({ checkedAt: boardCheckedAt, now })
+      ? []
+      : listUnratedSubjects({ board: true, structure, topicFrequency }),
+    own: isRecent({ checkedAt, now }) ? [] : listUnratedSubjects({ structure, topicFrequency }),
+  };
 }
 
 export function getTopicFrequencySource({

@@ -1,4 +1,3 @@
-import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
 import { getCompanyPath } from "./company-paths";
 
 export function getPersonPath(company: string, personId: string): string {
@@ -12,28 +11,6 @@ export function getGroupPath(company: string, groupId: string): string {
 /** How a course goes, which isn't where somebody takes it. */
 export function getTrainingPath(company: string, trainingId: string): string {
   return getCompanyPath(company, `/courses/${trainingId}`);
-}
-
-export function getProgressPath({
-  about,
-  after,
-  company,
-  state,
-  trainingId,
-}: {
-  about?: "news";
-  after?: string;
-  company: string;
-  state?: WorkState;
-  trainingId: string;
-}): string {
-  const query = new URLSearchParams({
-    ...(about && { about }),
-    ...(state && { state }),
-    ...(after && { after }),
-  }).toString();
-
-  return `${getTrainingPath(company, trainingId)}/people${query ? `?${query}` : ""}`;
 }
 
 export const SHOWN_FROM_PARAM = "from";

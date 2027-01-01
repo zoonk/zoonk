@@ -8,6 +8,9 @@ export const FACE_BOX = 120;
 export const EYES = { left: 50, right: 70, top: 58.7 };
 export const EYE = { height: 2.9, width: 2.7 };
 export const MOOD_LINE = 3;
+/** While they speak, whatever their mood: their brows and eyes still say it. */
+export const OPEN_MOUTH = "M52.5 73.5Q60 71.5 67.5 73.5Q66.5 82 60 82T52.5 73.5z";
+export const MOUTH = "#8f2f2c";
 
 const PAPER = "#fffaf0";
 const LINE = 3.4;

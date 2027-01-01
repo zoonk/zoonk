@@ -6,18 +6,16 @@ import { describe, expect, it } from "vitest";
 import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { getLawPicture } from "../../requirements/law-pictures";
 import { lawCards } from "../../requirements/requirements";
-import { WORK_PICTURES } from "../../requirements/work-pictures";
 import { askLoosely } from "../_test-utils/ask-loosely";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeTraining } from "../trainings/change-training";
 import { readPictures } from "./read-pictures";
 
 describe(readPictures, () => {
-  it("names only pictures every lesson is offered, for each law, each kind of work and each ready practice", () => {
+  it("names only pictures every lesson is offered, for each law and each ready practice", () => {
     const named = [
       ...lawCards.map((card) => getLawPicture(card)),
       ...READY_SITUATIONS.map(({ picture }) => picture),
-      ...Object.values(WORK_PICTURES),
     ];
 
     expect(named.filter((name) => !LIBRARY_PICTURES.has(name))).toStrictEqual([]);

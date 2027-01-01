@@ -8,8 +8,8 @@ import {
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type SeenEdition, type SeenTraining } from "../course-draft";
 import { type Writing } from "../is-on-its-way";
+import { type SeenEdition, type SeenTraining } from "../seen-training";
 
 const STATES: Record<Writing, PictureState> = {
   asTheyGo: "ready",
@@ -20,8 +20,8 @@ const STATES: Record<Writing, PictureState> = {
   written: "ready",
 };
 
-/** Fewer than these would be cards as wide as the page. */
-const LEAST_TO_FILL = 3;
+/** From its names until people have it, a lesson keeps its size. */
+export const LESSONS_ACROSS = 4;
 
 type OfCourse = { company: string; trainingId: string };
 
@@ -105,12 +105,10 @@ export function LessonCards({
 
   const parts = chapters.length > 1 ? chapters : [{ id: null, title: null }];
 
-  const others = [situation, test, add].filter(Boolean).length;
-
   return parts.map(({ id, title }, place) => (
     <section className="flex flex-col gap-4" key={id}>
       {title && <h3 className="text-sm font-semibold">{title}</h3>}
-      <PictureCards fill={parts.length === 1 && taught.length + others >= LEAST_TO_FILL}>
+      <PictureCards most={LESSONS_ACROSS}>
         {place === 0 && situation && <PracticeCard situation={situation} {...ofCourse} />}
         {taught
           .filter(({ chapterId }) => id === null || chapterId === id)

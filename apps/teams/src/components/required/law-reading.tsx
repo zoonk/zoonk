@@ -29,6 +29,7 @@ import {
   ZapIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { Fragment } from "react";
 import { type z } from "zod";
 
 const ICONS: Record<RuleId, LucideIcon> = {
@@ -54,12 +55,15 @@ function Fact({
   name: string;
 }) {
   return (
-    <div className="flex gap-4 py-4 not-first:border-t">
-      <Icon aria-hidden="true" className="text-muted-foreground mt-0.5 size-5 shrink-0" />
-      <div className="flex min-w-0 flex-col gap-1">
-        <dt className="font-semibold">{name}</dt>
-        {children}
-      </div>
+    <div className="relative flex flex-col gap-1 py-4 ps-9 not-first:border-t">
+      <dt className="font-semibold">
+        <Icon
+          aria-hidden="true"
+          className="text-muted-foreground absolute inset-s-0 top-4.5 size-5"
+        />
+        {name}
+      </dt>
+      {children}
     </div>
   );
 }
@@ -143,7 +147,7 @@ export function LawFactList({
   return (
     <dl className="flex flex-col">
       {groups.map(({ id, place, rows, who }, index) => (
-        <div className="contents" key={id}>
+        <Fragment key={id}>
           <Fact
             icon={UsersIcon}
             name={t({
@@ -159,7 +163,7 @@ export function LawFactList({
           {rows.map((rule) => (
             <RuleFact key={rule.id} rule={rule} />
           ))}
-        </div>
+        </Fragment>
       ))}
       {all.map((rule) => (
         <RuleFact key={rule.id} rule={rule} />
