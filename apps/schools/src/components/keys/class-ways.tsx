@@ -10,6 +10,7 @@ import { StudentStack } from "../look/student-stack";
 import { ClassCode } from "./class-code";
 import { EmailSheet } from "./email-sheet";
 import { KeyStudents } from "./key-students";
+import { useStudentKeysTitle } from "./student-keys-title";
 import { type SeenClassKeys } from "./use-login-card";
 import { usePrintCards } from "./use-print-cards";
 
@@ -20,6 +21,7 @@ export function ClassWays({ classId, keys }: { classId: string; keys: SeenClassK
   const { print, sheet } = usePrintCards(keys);
   const [isEmailOpen, setIsEmailOpen] = useState(false);
   const { addsEmails, code, students } = keys;
+  const studentsTitle = useStudentKeysTitle(keys);
   const lockedOut = students.filter(({ isLockedOut }) => isLockedOut);
   const withEmail = students.filter(({ hasEmail }) => hasEmail);
 
@@ -54,11 +56,7 @@ export function ClassWays({ classId, keys }: { classId: string; keys: SeenClassK
               />
             }
             open={{ href: getStudentKeysPath(classId) }}
-            title={t({
-              description:
-                "Opens each student's own number and the pictures they log in with, which go with their class's code.",
-              message: "Their numbers and pictures",
-            })}
+            title={studentsTitle}
           />
         )}
         {needCards.size > 0 && (

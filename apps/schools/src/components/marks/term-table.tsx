@@ -17,6 +17,7 @@ import {
   type GradeStudent,
   getCellScale,
   getTermScale,
+  hasOnlyComments,
   hasOverall,
   isBySkill,
   toResult,
@@ -129,7 +130,7 @@ export function TermTable({
     words: Words;
   }) {
   const { may, scales } = grades;
-  const mayChangeColumns = may.changeMarks && !term.hasClosed && columns.length > 0;
+  const mayChangeColumns = may.changeMarks && !term.hasClosed && !hasOnlyComments(grades);
 
   const hasResult = hasOverall({ columns, grades, students, term });
 

@@ -13,7 +13,11 @@ export function GiveDraft({
   children,
   dueOn,
   forIds,
-}: React.PropsWithChildren<{ dueOn?: string | null; forIds: readonly string[] }>) {
+}: React.PropsWithChildren<{
+  dueOn?: string | null;
+  /** Whom the teacher picked. Left out, each thing on the page says whom it's for until they pick. */
+  forIds?: readonly string[];
+}>) {
   const [edited, setEdited] = useState<GiveTo | null>(null);
   const to = edited ?? { dueOn, personIds: forIds };
 

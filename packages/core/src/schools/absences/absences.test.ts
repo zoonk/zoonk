@@ -1193,7 +1193,12 @@ describe("an absence nobody explained", () => {
   });
 
   it("offers a family today to say why until their child is at school or the day is over", async () => {
+    // At six in the morning the school is quiet, and the day hasn't begun.
+    vi.setSystemTime(new Date(`${TODAY}T11:00:00Z`));
+
     await expect(readFirstDay()).resolves.toBe(TODAY);
+
+    vi.setSystemTime(new Date(`${TODAY}T15:00:00Z`));
 
     await sayAway("unexcused");
 

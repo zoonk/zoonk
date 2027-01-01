@@ -11,6 +11,19 @@ import { DayNow } from "./day-now";
 import { isTeen } from "./student-ages";
 import { TopicDoor } from "./topic-doors";
 
+/** A language's page opens on its practice, which is nowhere else, and what's due is the first card after it. */
+function putPracticeFirst(day: MySubjectPage["day"]): MySubjectPage["day"] {
+  const { due, tests, top } = day;
+
+  if (!top) {
+    return day;
+  }
+
+  return top.kind === "test"
+    ? { ...day, tests: [top, ...tests], top: null }
+    : { ...day, due: [top, ...due], top: null };
+}
+
 /** One subject of a student: what's now, where they are in its course, and what they already had. */
 export async function OwnSubject({
   day,
@@ -46,13 +59,12 @@ export async function OwnSubject({
             )}
           </>
         }
-        day={day}
+        day={speaking ? putPracticeFirst(day) : day}
         hasBegun={work.length > 0 || topics.some(({ place }) => place !== "ahead")}
         hasLessons={Boolean(current?.school.hasLessons)}
         isOlder={isTeen(me?.isStudent ? me.age : null)}
         isSubject
         language={
-          !day.top &&
           speaking && <LanguageStudent classSubjectId={subject.id} courseId={speaking.courseId} />
         }
         languages={languages}

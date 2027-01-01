@@ -1,8 +1,10 @@
 import "server-only";
 import { type MessageDelivery, type SchoolMessage } from "@zoonk/db";
 import { listAlarmTeam } from "../absences/raise-alarm";
+import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { liveRole } from "../roles/role-rules";
 import { toJson } from "../work/to-json";
 import { readLanguageOf } from "./read-message";
 import { writeMessage } from "./write-message";
@@ -19,8 +21,27 @@ async function findChild(db: SchoolsDb, childIds: readonly string[]): Promise<st
   return child?.mergedIntoId ?? child?.id ?? null;
 }
 
-/** Whom this family is talking with: whoever wrote to them, or whoever they wrote to. */
-async function listOtherSide({
+/** Without whoever doesn't work here anymore. Somebody who wrote from a town's office has no record in this school. */
+async function keepStaff({
+  db,
+  now,
+  personIds,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  personIds: readonly string[];
+}): Promise<string[]> {
+  const left = await db.query.schoolPeople.findMany({
+    columns: { id: true },
+    where: { NOT: { roles: liveRole(now) }, id: { in: [...personIds] } },
+  });
+
+  const gone = new Set(left.map(({ id }) => id));
+  return personIds.filter((id) => !gone.has(id));
+}
+
+/** Whom this family is talking with: whoever wrote to them, or whoever they wrote to. Nobody, once they left. */
+export async function listOtherSide({
   db,
   message,
   now,
@@ -33,11 +54,11 @@ async function listOtherSide({
 }): Promise<string[]> {
   if (message.fromFamily) {
     const copies = await db.query.messageDeliveries.findMany({ where: { messageId: message.id } });
-    return copies.map(({ personId }) => personId);
+    return keepStaff({ db, now, personIds: copies.map(({ personId }) => personId) });
   }
 
   if (message.senderId) {
-    return [message.senderId];
+    return keepStaff({ db, now, personIds: [message.senderId] });
   }
 
   // What the school's own rules sent is answered to the office.
@@ -66,6 +87,11 @@ export async function writeReply({
   words: string;
 }): Promise<void> {
   const to = await listOtherSide({ db, message, now, school });
+
+  if (to.length === 0) {
+    return refuse("nobodyToTell");
+  }
+
   const language = await readLanguageOf(db, { personId: adultId, school });
 
   await writeMessage({

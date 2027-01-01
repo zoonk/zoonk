@@ -35,11 +35,25 @@ function findFirstShown(messages: readonly SaidMessage[], waiting: Waiting): num
   return first > 1 ? first : 0;
 }
 
-function Write({ deliveryId, to }: { deliveryId: string; to: string }) {
+function Write({
+  deliveryId,
+  isFamily,
+  to,
+}: {
+  deliveryId: string;
+  isFamily: boolean;
+  to: string;
+}) {
   const t = useExtracted();
 
   const { change, pending } = useChange({
-    nobodyToTell: t("Nobody in this family gets messages now. The office can change that."),
+    nobodyToTell: isFamily
+      ? t({
+          description: "To a parent whose words weren't sent. {name} is a teacher who left.",
+          message: "{name} doesn’t work at this school anymore.",
+          values: { name: to },
+        })
+      : t("Nobody in this family gets messages now. The office can change that."),
   });
 
   const [words, setWords] = useState("");
@@ -79,6 +93,7 @@ function Write({ deliveryId, to }: { deliveryId: string; to: string }) {
 export function Talk({
   canWrite,
   id,
+  isFamily,
   messages,
   other,
   timeZone,
@@ -86,6 +101,7 @@ export function Talk({
 }: {
   canWrite: boolean;
   id: string;
+  isFamily: boolean;
   messages: readonly SaidMessage[];
   /** What to call the other person. */
   other: string;
@@ -135,7 +151,7 @@ export function Talk({
           />
         ))}
       </div>
-      {canWrite && <Write deliveryId={id} to={other} />}
+      {canWrite && <Write deliveryId={id} isFamily={isFamily} to={other} />}
       <KeptNote />
     </div>
   );

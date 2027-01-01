@@ -156,8 +156,12 @@ export function toResult({
   });
 }
 
+/** Few enough to be the ones who didn't hand it in, and not the ones whose grade comes next. */
+const FEW = 2;
+const MOST_PART = 4;
+
 /**
- * Students who owe a mark in a column a teacher fills by hand, and whom nobody asked for it yet. While most have none
+ * Students who owe a mark in a column a teacher fills by hand, and whom nobody asked for it yet. Until most have one
  * their teacher is still typing them, and would be asking for what's already on the desk.
  */
 export function findToAsk({
@@ -171,13 +175,12 @@ export function findToAsk({
     columns
       .filter(({ kind }) => kind === "byHand")
       .map((column) => {
-        const owing = students.filter(
-          ({ cells, hasLeft }) =>
-            !hasLeft && cells[column.id] && cells[column.id]?.state !== "notOwed",
-        );
+        const listIn = (state: "given" | "missing") =>
+          students.filter(({ cells, hasLeft }) => !hasLeft && cells[column.id]?.state === state);
 
-        const missing = owing.filter(({ cells }) => cells[column.id]?.state === "missing");
-        const isTyped = missing.length * 2 <= owing.length;
+        const [given, missing] = [listIn("given"), listIn("missing")];
+        const few = Math.max(FEW, (given.length + missing.length) / MOST_PART);
+        const isTyped = given.length > 0 && missing.length <= few;
 
         return {
           column,
@@ -191,6 +194,21 @@ export function findToAsk({
 /** What a child does is written in words there, and nothing is ever marked. */
 export function hasOnlyComments({ scales }: Pick<SeenGrades, "scales">): boolean {
   return Object.values(scales).every(({ kind }) => kind === "comment");
+}
+
+/** Whether a term has anything to grade, or a result it came with. What a teacher wrote about somebody is no grade. */
+export function hasGrades({
+  columns,
+  students,
+  term,
+}: {
+  columns: readonly GradeColumn[];
+  students: readonly GradeStudent[];
+  term: SeenGrades["terms"][number];
+}): boolean {
+  return (
+    columns.length > 0 || students.some(({ terms }) => typeof terms[term.key]?.value === "number")
+  );
 }
 
 export function hasOverall({
