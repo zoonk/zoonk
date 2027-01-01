@@ -10,7 +10,7 @@ In the owner's words, posts should sound like talking to people, "just showing s
 - **Short.** One idea per post. A follow-up gets its own post or reply.
 - **Positive.** Say what Zoonk does; never what others get wrong.
 - **Goals most people recognize:** a language before a move, the SAT, the ENEM, a career change. The app's own suggestions per language are the safe choice.
-- **The link goes in the post** as `zoonk.com`, on its own line at the end. An [engineering post](engineering-posts.md) has none.
+- **No link to Zoonk in the text:** no `zoonk.com`, no page of it and no "link in bio", since the profile already has it. The post ends on its own last sentence, never on one that leads to an address.
 
 ## Two voices
 
@@ -27,8 +27,6 @@ Good:
 > So we built it.
 >
 > "I want to speak Spanish before I move to Madrid" → a plan that starts from what I already know, three lessons at a time. Skip a day and nothing piles up.
->
-> zoonk.com
 
 Personal, first line says the problem, the example does the work, no adjective sells anything.
 
@@ -39,10 +37,8 @@ Personal, first line says the problem, the example does the work, no adjective s
 Zoonk's account in Portuguese: the opening names the release, the example is the one the app suggests in Portuguese.
 
 > We rebuilt Zoonk. You type what you're trying to learn, it tells you what to do today.
->
-> zoonk.com
 
-The two-line version, for when the clip does the talking.
+The short version, for when the clip does the talking.
 
 Not like this:
 
