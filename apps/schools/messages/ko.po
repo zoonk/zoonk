@@ -1146,7 +1146,7 @@ msgstr "읽을 것이 없어요"
 #: src/components/roles/use-area-names.ts
 msgctxt "yaMHMB"
 msgid "Results"
-msgstr "성적"
+msgstr "학습 결과"
 
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "oG3OD4"

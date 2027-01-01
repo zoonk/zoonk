@@ -1146,7 +1146,7 @@ msgstr "読むものはありません"
 #: src/components/roles/use-area-names.ts
 msgctxt "yaMHMB"
 msgid "Results"
-msgstr "成績"
+msgstr "学習状況"
 
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "oG3OD4"
