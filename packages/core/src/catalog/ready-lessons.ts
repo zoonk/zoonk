@@ -36,6 +36,13 @@ function toKind({ format }: Pick<Course, "format">): ReadyLesson["kind"] {
   return "learn";
 }
 
+/** The courses `toKind` gives a kind. */
+const OF_KIND: Record<ReadyLesson["kind"], Filter<"courses">> = {
+  exam: { format: "exam" },
+  language: { format: "language" },
+  learn: { format: { notIn: ["exam", "language"] } },
+};
+
 /** Finds too much: any written lesson of the course can match, and its row shows only the first. */
 function mayMatch(query: string): Filter<"courses"> {
   const normalizedTitle = { like: `%${escapeLike(query)}%` };
@@ -106,11 +113,13 @@ async function toReadyLessons({
 /** One page of courses in title order, after the cursor, leaving out the popular ones already shown. */
 async function loadReadyPage({
   cursor,
+  kind,
   language,
   leftOut,
   query,
 }: {
   cursor: string | null;
+  kind: ReadyLesson["kind"] | null;
   language: string;
   leftOut: readonly string[];
   query: string | null;
@@ -138,6 +147,7 @@ async function loadReadyPage({
       id: { notIn: [...leftOut] },
       language,
       visibility: "public",
+      ...(kind && OF_KIND[kind]),
       ...(query && { AND: [mayMatch(query)] }),
       ...(after && {
         OR: [
@@ -192,6 +202,7 @@ async function loadPlayablePage({
 async function loadReadyLessons({
   cursor,
   keep,
+  kind,
   language,
   query,
 }: Omit<ReadyLessonsQuery, "goalId"> & { keep: Keep }): Promise<ReadyLessonsPage> {
@@ -202,15 +213,15 @@ async function loadReadyLessons({
   const page = await loadPlayablePage({
     cursor: cursor ?? null,
     keep,
+    kind: kind ?? null,
     language: locale,
     leftOut: popular.map(({ course }) => course.id),
     query: words,
   });
 
-  return {
-    ...page,
-    lessons: cursor ? page.lessons : [...popular.filter((lesson) => keep(lesson)), ...page.lessons],
-  };
+  const opening = popular.filter((lesson) => keep(lesson) && (!kind || lesson.kind === kind));
+
+  return { ...page, lessons: cursor ? page.lessons : [...opening, ...page.lessons] };
 }
 
 export type ReadyLessonsResult =

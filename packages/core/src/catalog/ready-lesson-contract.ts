@@ -66,6 +66,10 @@ export const readyLessonsQuerySchema = z
         description:
           "One of the signed-in learner's goals: its own course, whose lesson 1 is written for it, is left out",
       }),
+    kind: z
+      .enum(READY_LESSON_KINDS)
+      .optional()
+      .meta({ description: "Only the lessons of courses this kind of goal follows" }),
     language: learnerLanguageSchema.meta({ description: "The learner's language" }),
     query: z
       .string()

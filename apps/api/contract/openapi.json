@@ -782,6 +782,20 @@
           },
           {
             "in": "query",
+            "name": "kind",
+            "schema": {
+              "description": "Only the lessons of courses this kind of goal follows",
+              "type": "string",
+              "enum": [
+                "language",
+                "exam",
+                "learn"
+              ]
+            },
+            "description": "Only the lessons of courses this kind of goal follows"
+          },
+          {
+            "in": "query",
             "name": "language",
             "schema": {
               "type": "string",
@@ -50548,12 +50562,19 @@
             },
             "description": "What the exam's subjects count in a plan, the most first, which is where it starts. A subject whose own count the notice leaves out takes an even part of its test's, or what past exams asked. Empty when that isn't known of every subject, or when they all count the same"
           },
+          "year": {
+            "nullable": true,
+            "description": "The year of the edition the notice is for, which says how old its pay and its subjects are; null when it doesn't say",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "jobs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExamPageJob"
             },
-            "description": "The jobs, phases or papers the exam is taken for, each with what its own notice says: up to 4 each start from a button of their own, and with more one start asks which. Beside them, the page's other fields say what all of them share, or null, and `parts` lists every one's under its name. Empty when the exam is one"
+            "description": "The jobs, phases or papers the exam is taken for, each with what its own notice says: two to 4 each start from a button of their own, the exam's one start is for a single one, and with more it asks which. Beside them, the page's other fields say what all of them share, or null, and `parts` lists every one's under its name. Empty when the exam is one"
           }
         },
         "required": [
@@ -50564,6 +50585,7 @@
           "parts",
           "pay",
           "worth",
+          "year",
           "jobs"
         ],
         "additionalProperties": false
@@ -50784,6 +50806,13 @@
             },
             "description": "What the exam's subjects count in a plan, the most first, which is where it starts. A subject whose own count the notice leaves out takes an even part of its test's, or what past exams asked. Empty when that isn't known of every subject, or when they all count the same"
           },
+          "year": {
+            "nullable": true,
+            "description": "The year of the edition the notice is for, which says how old its pay and its subjects are; null when it doesn't say",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "id": {
             "type": "string",
             "description": "The same in every language: a goal for this job has it as its `examJobId`"
@@ -50809,6 +50838,7 @@
           "parts",
           "pay",
           "worth",
+          "year",
           "id",
           "name",
           "questions"

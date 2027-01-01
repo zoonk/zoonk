@@ -14,6 +14,7 @@ import { HeroGoal } from "../hero-goal";
 import { getSwitchQuestion } from "../pages/shared-questions";
 import { Cast, DrawnCard, Piece } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
+import { TryLessons } from "../try-lessons";
 import { getUsualWords } from "../usual-words";
 
 /** "Hello" in the language the page's example learner is learning, never in the page's own. */
@@ -133,6 +134,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
     hero: <LanguageHero />,
     ideas: [
       {
+        below: <TryLessons kind="language" origin="/solutions/language-learning" />,
         feature: "short-lessons",
         headline: usual.conversation,
         lead: t(
