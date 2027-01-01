@@ -137,8 +137,8 @@ final class PasskeyPrompt: PasskeyPrompting {
   }
 }
 
-/// iOS gives its refusals one code, so only its words tell them apart. A report gets the words listed
-/// here and no others, which could name the account.
+/// iOS gives its refusals one code, so a report says what else tells them apart: iOS's words when
+/// they're listed here (others could name the account), and the device's state.
 enum PasskeyRefusal {
   private static let known = [
     // The device has no copy of the address's `apple-app-site-association`, which iOS gets from
@@ -149,10 +149,29 @@ enum PasskeyRefusal {
     "Request already in progress",
   ]
 
-  static func reason(for error: any Error) -> String? {
-    (error as NSError).localizedFailureReason.map { words in
+  @MainActor
+  static func reason(for error: any Error) -> String {
+    reason(
+      for: error, inGuidedAccess: UIAccessibility.isGuidedAccessEnabled,
+      hasPasscode: LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil))
+  }
+
+  static func reason(for error: any Error, inGuidedAccess: Bool, hasPasscode: Bool) -> String {
+    let error = error as NSError
+    // iOS gives no words when it can't open its own sheet, which comes after it checks the address.
+    let words = error.localizedFailureReason.map { words in
       known.first(where: words.contains) ?? "unrecognized"
     }
+    var parts = [words ?? "no reason given"]
+
+    for case let underlying as NSError in error.underlyingErrors {
+      parts.append("\(underlying.domain) \(underlying.code)")
+    }
+
+    if inGuidedAccess { parts.append("in Guided Access") }
+    if !hasPasscode { parts.append("no passcode") }
+
+    return parts.joined(separator: ", ")
   }
 }
 

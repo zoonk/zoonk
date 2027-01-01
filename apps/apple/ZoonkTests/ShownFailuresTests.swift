@@ -98,22 +98,32 @@ final class ShownFailuresTests: XCTestCase {
     XCTAssertEqual(failures.take().map(\.reason), ["missing goals"])
   }
 
-  func testARefusedPasskeySendsOnlyTheWordsWeKnow() {
-    let failures = FailedRequests()
-    func refuse(_ words: String?) -> FailedRequest? {
-      let error = NSError(
-        domain: "com.apple.AuthenticationServices.AuthorizationError", code: 1004,
-        userInfo: words.map { [NSLocalizedFailureReasonErrorKey: $0] } ?? [:])
-      failures.heard(.passkey, error, reason: PasskeyRefusal.reason(for: error))
-      return failures.take().first
+  func testARefusedPasskeyAlwaysSaysWhyInWordsWeKnow() {
+    func reason(
+      _ userInfo: [String: Any], inGuidedAccess: Bool = false, hasPasscode: Bool = true
+    ) -> String {
+      PasskeyRefusal.reason(
+        for: NSError(
+          domain: "com.apple.AuthenticationServices.AuthorizationError", code: 1004,
+          userInfo: userInfo),
+        inGuidedAccess: inGuidedAccess, hasPasscode: hasPasscode)
     }
+    let unknown = "ana@example.com has no passkey"
 
     XCTAssertEqual(
-      refuse(
-        "Unable to verify webcredentials association of T.com.zoonk with domain api.zoonk.com. Please try again in a few seconds."
-      )?.reason, "Unable to verify webcredentials association")
-    XCTAssertEqual(refuse("ana@example.com has no passkey")?.reason, "unrecognized")
-    XCTAssertNil(refuse(nil)?.reason)
+      reason([
+        NSLocalizedFailureReasonErrorKey:
+          "Unable to verify webcredentials association of T.com.zoonk with domain api.zoonk.com. Please try again in a few seconds."
+      ]), "Unable to verify webcredentials association")
+    XCTAssertEqual(reason([NSLocalizedFailureReasonErrorKey: unknown]), "unrecognized")
+    XCTAssertEqual(reason([:]), "no reason given")
+    XCTAssertEqual(
+      reason(
+        [
+          NSUnderlyingErrorKey: NSError(
+            domain: "AuthorizationError", code: 17, userInfo: [NSLocalizedDescriptionKey: unknown])
+        ], inGuidedAccess: true, hasPasscode: false),
+      "no reason given, AuthorizationError 17, in Guided Access, no passcode")
   }
 
   private func answer(
