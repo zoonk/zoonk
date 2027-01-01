@@ -15,9 +15,9 @@ const OPEN_FILES_GB = 6;
 const CALM_MB_PER_SECOND = 200;
 
 export type Reading = MemoryCounters & { at: number };
-export type Job = { startedAt: number; usualSeconds: number };
+export type Job = { gigabytes: number; startedAt: number };
 
-const memoryFor = (usualSeconds: number) =>
+export const memoryFor = (usualSeconds: number) =>
   usualSeconds <= QUICK_SECONDS ? QUICK_JOB_GB : LONG_JOB_GB;
 
 function compressedMbPerSecond(before: Reading, after: Reading): number {
@@ -27,16 +27,18 @@ function compressedMbPerSecond(before: Reading, after: Reading): number {
 
 export function fitsOneMore({
   before,
+  gigabytes,
+  growthGb,
   now,
   running,
   totalGb,
-  usualSeconds,
 }: {
   before: Reading;
+  gigabytes: number;
+  growthGb: () => number;
   now: Reading;
   running: Job[];
   totalGb: number;
-  usualSeconds: number;
 }): boolean {
   if (now.usedGb === undefined) {
     return false;
@@ -45,12 +47,14 @@ export function fitsOneMore({
   // As a job grows, its memory moves from what's still to come into what's in use.
   const stillToCome = running.reduce((total, job) => {
     const grown = Math.min(1, (now.at - job.startedAt) / GROWING_MS);
-    return total + memoryFor(job.usualSeconds) * (1 - grown);
+    return total + job.gigabytes * (1 - grown);
   }, 0);
 
+  const leftGb = totalGb - now.usedGb - OPEN_FILES_GB - stillToCome - gigabytes;
+
+  // Last, since measuring every stack costs more than the rest together.
   return (
-    totalGb - now.usedGb - OPEN_FILES_GB >= memoryFor(usualSeconds) + stillToCome &&
-    compressedMbPerSecond(before, now) < CALM_MB_PER_SECOND
+    leftGb >= 0 && compressedMbPerSecond(before, now) < CALM_MB_PER_SECOND && leftGb >= growthGb()
   );
 }
 
@@ -59,16 +63,18 @@ export function fitsOneMore({
  * it takes two readings to know how hard the machine is compressing. Only macOS says enough about its
  * memory, so anywhere else the answer stays no.
  */
-export function watchRoom(usualSeconds: number): (running: Job[]) => boolean {
+export function watchRoom(
+  gigabytes: number,
+): (others: { growthGb: () => number; running: Job[] }) => boolean {
   const state: { before?: Reading } = {};
 
-  return (running) => {
+  return ({ growthGb, running }) => {
     const { before } = state;
     const now: Reading = { ...readMemoryCounters(), at: Date.now() };
     state.before = now;
 
     return before
-      ? fitsOneMore({ before, now, running, totalGb: totalmem() / GIGABYTE, usualSeconds })
+      ? fitsOneMore({ before, gigabytes, growthGb, now, running, totalGb: totalmem() / GIGABYTE })
       : false;
   };
 }
