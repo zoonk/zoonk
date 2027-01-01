@@ -26,12 +26,13 @@ function CopyLesson({ lesson }: { lesson: PlayableLibraryLesson }) {
 
   return (
     <Button
-      className="text-muted-foreground -ms-2.5 self-start not-pointer-fine:hidden"
+      className="text-muted-foreground self-start not-pointer-fine:hidden"
+      edge="start"
+      icon={isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
       onClick={() => void copy(copyLessonMarkdown(lesson, toUrl))}
       size="sm"
       variant="ghost"
     >
-      {isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
       {isCopied
         ? t("Copied")
         : t({
@@ -68,14 +69,15 @@ export function WholeLesson({
             aria-label={hasName ? undefined : name}
             className={cn(
               "text-muted-foreground shrink-0",
-              hasName && "-ms-2.5 self-start whitespace-nowrap",
+              hasName && "self-start whitespace-nowrap",
             )}
+            edge={hasName ? "start" : undefined}
+            icon={<ScrollTextIcon aria-hidden="true" />}
             size={hasName ? "default" : "icon-bar"}
             variant="ghost"
           />
         }
       >
-        <ScrollTextIcon aria-hidden="true" />
         {hasName && name}
       </DrawerTrigger>
       <DrawerPopup
