@@ -61,6 +61,26 @@ async function markOffline({
   await page.getByRole("checkbox", { name: "Student 2" }).click();
 }
 
+/** Whether this device has the day of whoever used it last. */
+function hasKeptDay(page: Page): Promise<boolean> {
+  return page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const opening = indexedDB.open("zoonk-schools");
+
+        opening.addEventListener("success", () => {
+          const database = opening.result;
+          const found = database.transaction("kept").objectStore("kept").getKey("day");
+
+          found.addEventListener("success", () => {
+            database.close();
+            resolve(found.result !== undefined);
+          });
+        });
+      }),
+  );
+}
+
 /** Marks one student as away while nothing gets to the school, so it's on this device and nowhere else. */
 async function leaveUnsent({ classId, page }: { classId: string; page: Page }) {
   await page.route("**/api/attendance", (route) => route.abort());
@@ -184,6 +204,10 @@ test("another teacher logging out of a shared device neither sees nor sends what
   await leaveUnsent({ classId, page });
 
   // The device has the first teacher's day until the app says somebody else is signed in.
+  await expect.poll(() => hasKeptDay(page)).toBe(true);
+
+  // Their own page would go on trying to send it.
+  await page.goto("about:blank");
   await signInTeacher({ baseURL, context });
   await page.unroute("**/api/attendance");
   page.on("request", (request) => sent.push(new URL(request.url()).pathname));
