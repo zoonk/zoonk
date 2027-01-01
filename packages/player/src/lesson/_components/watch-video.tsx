@@ -60,11 +60,12 @@ export function WatchVideo({
         <ZoomDialogPopup className="dark text-foreground bg-black">
           <ZoomDialogHeader title={title} />
           <div className="flex min-h-0 flex-1 items-center justify-center pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
-            {/* oxlint-disable-next-line react/iframe-missing-sandbox -- Only the players `readVideoAddress` knows, which need their scripts and their own origin to play. */}
             <iframe
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
               allowFullScreen
               className="aspect-video max-h-full w-full max-w-[calc((100dvh-6rem)*16/9)] border-0"
+              // oxlint-disable-next-line react/iframe-missing-sandbox -- Only the players `readVideoAddress` knows, which need their scripts and their own origin to play. None can take the lesson's tab elsewhere.
+              sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts"
               src={url}
               title={title}
             />

@@ -165,6 +165,7 @@ private final class VideoPlayerPage: NSObject, WKNavigationDelegate, WKUIDelegat
   }
 
   func stop() {
+    isLoaded = false
     view.pauseAllMediaPlayback()
     view.loadHTMLString("", baseURL: nil)
   }
@@ -178,9 +179,13 @@ private final class VideoPlayerPage: NSObject, WKNavigationDelegate, WKUIDelegat
   func webView(
     _ webView: WKWebView, decidePolicyFor action: WKNavigationAction
   ) async -> WKNavigationActionPolicy {
-    guard action.navigationType == .linkActivated, action.targetFrame != nil else { return .allow }
-    openOutside(action.request.url)
-    return .cancel
+    if action.navigationType == .linkActivated, action.targetFrame != nil {
+      openOutside(action.request.url)
+      return .cancel
+    }
+
+    // Nothing takes the player's place once it's there.
+    return isLoaded && action.targetFrame?.isMainFrame == true ? .cancel : .allow
   }
 
   /// A link that asks for a window of its own.
