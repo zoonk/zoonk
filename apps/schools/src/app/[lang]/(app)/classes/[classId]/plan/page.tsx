@@ -59,10 +59,13 @@ async function Own({ schoolId, subjectId }: { schoolId: string; subjectId: strin
 /** A subject that follows no curriculum has its teacher's own lessons, and the way to one for whoever may pick it. */
 function WithNoCurriculum({
   hasLessons,
+  isMain,
   schoolId,
   subjectId,
 }: {
   hasLessons: boolean;
+  /** No cover is over it. */
+  isMain: boolean;
   schoolId: string;
   subjectId: string;
 }) {
@@ -74,7 +77,7 @@ function WithNoCurriculum({
         </Suspense>
       )}
       <Suspense fallback={null}>
-        <PickCurriculum schoolId={schoolId} />
+        <PickCurriculum isMain={isMain} schoolId={schoolId} />
       </Suspense>
     </>
   );
@@ -110,6 +113,7 @@ async function ClassPlan(props: Props) {
   const coming = ofTrack(plans.coming);
   // Whoever looks after the class and doesn't teach it has nothing to plan.
   const isTheirs = taught.some(({ id, isMine }) => isMine && id === track?.classSubjectId);
+  const hasCover = isTheirs && Boolean(next ?? free);
 
   return (
     <PlaceChildPage
@@ -135,7 +139,7 @@ async function ClassPlan(props: Props) {
           plans={plans}
         />
       )}
-      {track && isTheirs && (next ?? free) && (
+      {track && hasCover && (
         <NextCover
           hasLessons={hasLessons}
           languages={languages}
@@ -157,6 +161,7 @@ async function ClassPlan(props: Props) {
       {track && !year && (
         <WithNoCurriculum
           hasLessons={hasLessons}
+          isMain={!hasCover}
           schoolId={schoolId}
           subjectId={track.classSubjectId}
         />

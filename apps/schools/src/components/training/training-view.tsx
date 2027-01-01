@@ -6,9 +6,10 @@ import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { useExtracted } from "next-intl";
-import { Door, Doors } from "../look/doors";
+import { Door } from "../look/doors";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { CertificateRow } from "./certificate-row";
@@ -58,7 +59,7 @@ export function TrainingView({
       {others.length > 0 && (
         <PageSection>
           {begun && <PageSectionTitle>{t("More courses")}</PageSectionTitle>}
-          <Doors>
+          <PictureCards>
             {others.map((course) => (
               <Door
                 key={course.id}
@@ -73,7 +74,7 @@ export function TrainingView({
                     })}
               </Door>
             ))}
-          </Doors>
+          </PictureCards>
         </PageSection>
       )}
       {certificates.length > 0 && (

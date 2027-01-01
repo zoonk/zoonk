@@ -117,7 +117,12 @@ export function SchoolCover({
           )}
         </div>
         {note && (
-          <div className="text-muted-foreground mt-3 flex justify-center text-sm @min-[32rem]/cover:justify-start">
+          <div
+            className={cn(
+              "text-muted-foreground mt-3 flex text-sm",
+              actions && "justify-center @min-[32rem]/cover:justify-start",
+            )}
+          >
             {note}
           </div>
         )}
