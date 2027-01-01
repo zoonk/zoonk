@@ -40,7 +40,7 @@ private struct OwnWorkScreen: View {
         if let flow, let task = flow.task {
           HandInSections(
             work: work, task: task, flow: flow, isOpen: flow.isOpen && !isReading,
-            recorder: recorder, way: $way)
+            isAgain: isAgain, recorder: recorder, way: $way)
         }
       case .replied(let reply): RepliedSections(reply: reply)
       }
@@ -168,8 +168,11 @@ private struct HandInSections: View {
   let work: WorkToHandIn
   let task: HandInTask
   @Environment(SchoolSessions.self) private var sessions
+  @Environment(\.listScroll) private var scroll
   @Bindable var flow: HandInFlow
   let isOpen: Bool
+  /// They just pressed "Try again" or took it back.
+  let isAgain: Bool
   let recorder: VoiceRecorder
   @Binding var way: FileWay?
   @State private var isWriting = false
@@ -199,10 +202,16 @@ private struct HandInSections: View {
 
   var body: some View {
     if let reply = work.reply, task.state != .handedIn {
-      if !reply.words.isEmpty {
-        Section { TeacherReplyWords(words: reply.words, from: reply.from?.value1) }
+      Group {
+        if !reply.words.isEmpty {
+          Section { TeacherReplyWords(words: reply.words, from: reply.from?.value1) }
+        }
+        if !reply.points.isEmpty {
+          TextReply(reply: reply, prompt: isInReply ? work.prompt : "", isInBox: isOpen)
+        }
       }
-      if !reply.points.isEmpty { TextReply(reply: reply, prompt: isInReply ? work.prompt : "") }
+      // The box is under all of this, in a row the list hasn't made yet.
+      .onChange(of: isAgain) { withAnimation { scroll?.scrollTo(WrittenAnswer.row, anchor: .top) } }
     }
 
     // The parts of one page, a page's gap apart, rather than rows of one list.
@@ -246,7 +255,7 @@ private struct HandInSections: View {
 
   @ViewBuilder private var written: some View {
     if isOpen {
-      WrittenAnswer(flow: flow, startsHere: isWriting)
+      WrittenAnswer(flow: flow, startsHere: isWriting || isAgain)
     } else {
       Text(verbatim: task.text)
         .typeStyle(.reading)
@@ -273,9 +282,12 @@ private struct WithTeacher: View {
 }
 
 private struct WrittenAnswer: View {
+  static let row = "writtenAnswer"
+
   @Bindable var flow: HandInFlow
-  /// They just pressed "Write".
+  /// They just pressed "Write" or "Try again".
   let startsHere: Bool
+  @State private var hasStarted = false
   @State private var isFocused = false
 
   var body: some View {
@@ -291,7 +303,14 @@ private struct WrittenAnswer: View {
     )
     .environment(\.typeStyle, .reading)
     .fieldBorder(isFocused: isFocused)
-    .onAppear { if startsHere { isFocused = true } }
+    .id(Self.row)
+    .onAppear {
+      // Once: scrolled away and back, it's read, and the keyboard would come up over it.
+      if startsHere, !hasStarted {
+        hasStarted = true
+        isFocused = true
+      }
+    }
     .listBlock()
   }
 }

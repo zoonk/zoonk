@@ -3,8 +3,8 @@
 import { isDrawnBoard } from "../_utils/drawn-steps";
 import { isLanguageStep } from "../_utils/lesson-steps";
 import { DrawnBoardView } from "../drawn/drawn-board";
-import { isHeardStep } from "../heard/heard-step";
-import { HeardStepView } from "../heard/heard-step-view";
+import { heardParts } from "../heard/heard-parts";
+import { type HeardStep, isHeardStep } from "../heard/heard-step";
 import { ActivityStepView } from "./activity-step-view";
 import { CheckStepView } from "./check-step";
 import { ExerciseStepView } from "./exercise-step";
@@ -16,6 +16,11 @@ import { SummaryStepView } from "./summary-step";
 import { TypedAnswerStepView } from "./typed-answer-step";
 import { WorkedExampleStepView } from "./worked-example-step";
 
+function HeardView(props: LessonStepViewProps<HeardStep>) {
+  const { HeardStepView } = heardParts.useRequiredModule();
+  return <HeardStepView {...props} />;
+}
+
 export function LessonStepView(props: LessonStepViewProps) {
   const { step } = props;
 
@@ -24,7 +29,7 @@ export function LessonStepView(props: LessonStepViewProps) {
   }
 
   if (isHeardStep(step)) {
-    return <HeardStepView {...props} step={step} />;
+    return <HeardView {...props} step={step} />;
   }
 
   switch (step.kind) {

@@ -18,7 +18,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, subscriptions, users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { courses } from "./courses";
 import {
   academyCourseKind,
@@ -33,7 +33,6 @@ import {
   brandDocumentTopic,
   brandOpeningStatus,
   brandSiteState,
-  generationStatus,
   openingEmployment,
   openingPayPeriod,
   openingSection,
@@ -95,7 +94,6 @@ export const brandSites = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({ academyMailedAt: timestamp("academy_mailed_at", { precision: 3 }) }),
   },
   (t) => [
     foreignKey({
@@ -163,7 +161,6 @@ export const brandPages = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({ example: text() }),
   },
   (t) => [
     foreignKey({
@@ -345,13 +342,6 @@ export const brandProblems = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({
-      answerable: boolean(),
-      generatedAt: timestamp("generated_at", { precision: 3 }),
-      model: text(),
-      promptVersion: text("prompt_version"),
-      runId: text("run_id"),
-    }),
   },
   (t) => [
     foreignKey({
@@ -1104,12 +1094,6 @@ export const academyCourses = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({
-      askedId: uuid("asked_id"),
-      line: text(),
-      pictureAttempts: smallint("picture_attempts").default(0).notNull(),
-      plan: jsonb(),
-    }),
   },
   (t) => [
     foreignKey({
@@ -1138,30 +1122,3 @@ export const academyCourses = pgTable(
   ],
 );
 export type AcademyCourse = typeof academyCourses.$inferSelect;
-
-/** Unused. */
-export const academyWrites = pgTable(
-  "academy_writes",
-  {
-    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    language: varchar({ length: 10 }).notNull(),
-    productId: uuid("product_id").notNull(),
-    runId: text("run_id"),
-    status: generationStatus().default("pending").notNull(),
-    updatedAt: timestamp("updated_at", { precision: 3 })
-      .defaultNow()
-      .$defaultFn(appNow)
-      .notNull()
-      .$onUpdate(appNow),
-  },
-  (t) => [
-    primaryKey({ columns: [t.productId, t.language], name: "academy_writes_pkey" }),
-    foreignKey({
-      columns: [t.productId],
-      foreignColumns: [products.id],
-      name: "academy_writes_product_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("cascade"),
-  ],
-);

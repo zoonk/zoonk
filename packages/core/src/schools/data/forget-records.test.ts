@@ -18,6 +18,7 @@ import { seal, unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { isSealed } from "../history/shown-changes";
 import { sealContent } from "../imports/import-content";
+import { toNumberFields } from "../people/person-fields";
 import { readSkillLevels } from "../skills/read-skill-levels";
 import { sealWords } from "../work/own-words";
 import { deleteAsOwner } from "./as-owner";
@@ -338,7 +339,7 @@ async function writeFamily(world: SchoolWorld, word: string) {
             {
               name: null,
               rows: [
-                ["Moss, Ava", word],
+                ["Moss, Ava", word, "Hana Katz"],
                 ["Ito, Ben", "BENLINE"],
               ],
             },
@@ -565,19 +566,19 @@ describe("records whose time is over", () => {
     await expect(listSaid()).resolves.toStrictEqual([null, null]);
   });
 
-  it("keep an old message whole while its family's answer isn't old", async () => {
+  it("keep an old message whole while what its family sent isn't old", async () => {
     const { personId, schoolId } = world.home;
 
     await workInSchool(schoolId, async ({ db: database }) => {
       const old = { aboutId: personId, createdAt: DAY, language: "en" };
-
-      const answered = {
-        answer: { choice: "yes", words: null },
-        answeredAt: new Date("2030-12-01"),
-        personId,
-      };
+      const updatedAt = new Date("2030-12-01");
+      const answer = { choice: "yes", words: null };
+      const answered = { answer, answeredAt: updatedAt, personId, updatedAt };
+      // Another page leaves the hour they answered.
+      const withPage = { ...answered, answeredAt: DAY };
 
       await send(database, { ...old, copies: [answered], words: "ANSWEREDLATE" });
+      await send(database, { ...old, copies: [withPage], words: "ANOTHERPAGE" });
       await send(database, { ...old, copies: [{ personId }], words: "NEVERANSWERED" });
     });
 
@@ -586,6 +587,7 @@ describe("records whose time is over", () => {
     const left = await readEverything(schoolId);
 
     expect(left).toContain("ANSWEREDLATE");
+    expect(left).toContain("ANOTHERPAGE");
     expect(left).not.toContain("NEVERANSWERED");
   });
 
@@ -911,6 +913,30 @@ describe("records whose time is over", () => {
         .insert(tables.schoolMessages)
         .values({ aboutId: personId, language: "en", senderId: teacherId, words: "TEACHERWORD" });
 
+      // Another child the held one's adult heard about, whose name alone that talk needs.
+      const guardian = await database.query.guardians
+        .findFirst({ where: { childId: personId } })
+        .then(foundRow);
+
+      const cousin = await database
+        .insert(tables.schoolPeople)
+        .values({
+          givenName: "Cousinname",
+          homeAddress: seal("COUSINHOME"),
+          searchName: "cousinname",
+          ...toNumberFields([{ label: "ID", value: "COUSINNUMBER" }]),
+        })
+        .returning()
+        .then(foundRow);
+
+      await send(database, {
+        aboutId: cousin.id,
+        copies: [{ childIds: [cousin.id], personId: guardian.adultId }],
+        language: "en",
+        senderId: teacherId,
+        words: "COUSINWORD",
+      });
+
       // Somebody who went with the held child once.
       const earlier = await database
         .insert(tables.schoolPeople)
@@ -955,6 +981,9 @@ describe("records whose time is over", () => {
     expect(left).toContain("TEACHERWORD");
     expect(left).toContain("CLASSWORD");
     expect(left).toContain("EARLIERADULT");
+    expect(left).toContain("Cousinname");
+    expect(left).not.toContain("COUSINHOME");
+    expect(left).not.toContain("COUSINNUMBER");
     expect(left).not.toContain("OTHERFAMILY");
     expect(left).not.toContain("OTHERNAME");
     expect(left).not.toContain("FREEWORD");
@@ -963,6 +992,29 @@ describe("records whose time is over", () => {
     expect(
       [...blobs.keys()].filter((path) => path.startsWith("schools/")).toSorted(),
     ).toStrictEqual(theirs.toSorted());
+  });
+
+  it("of a held student stay in every table when the rest of a closed school goes", async () => {
+    const { enrollmentId, personId, schoolId } = world.home;
+    keepFiles(await writeLife(world.home, "HELDWORD"));
+    const { courseId, files } = await writeFamily(world, "HELDWORD");
+    keepFiles(files);
+
+    await world.as("principal", () => changeSchool(holdRecords, hold(personId)));
+    await endPlan([schoolId, world.townId], 121);
+    await tendClosedSchool({ schoolId });
+
+    const theirs = ["HELDWORD", courseId, enrollmentId];
+    const before = await listTablesSaying(schoolId, theirs);
+
+    expect(before).toStrictEqual(
+      expect.arrayContaining(["school_imports", "school_receipts", "works"]),
+    );
+
+    const later = new Date(Date.now() + 15 * MS_PER_DAY);
+
+    await expect(deleteClosedSchool(schoolId, { now: later })).resolves.toBe("stays");
+    await expect(listTablesSaying(schoolId, theirs)).resolves.toStrictEqual(before);
   });
 
   it("aren't deleted from a school whose next plan is agreed, and can be read until it starts", async () => {

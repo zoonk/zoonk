@@ -4774,6 +4774,7 @@ msgid "Companies that help us run it"
 msgstr "Empresas que ajudam a manter tudo funcionando"
 
 #: src/components/data/family-asks.tsx
+#: src/components/setup/use-import-change.ts
 msgctxt "GdT0az"
 msgid "These can’t be deleted yet. See why in Settings, under Students’ data."
 msgstr "Ainda não dá para excluir estes registros. Veja o motivo em Configurações, em Dados dos alunos."
@@ -6554,9 +6555,12 @@ msgctxt "r5enja"
 msgid "Download a day"
 msgstr "Baixar um dia"
 
+#. What a student's text says that its version before didn't, or said another way.
 #: src/components/history/history-rows.tsx
 #: src/components/plan/plan-screen.tsx
 #: src/components/plan/plan-steps.tsx
+#: src/components/writing/marked-text.tsx
+#: src/components/writing/read-text.tsx
 msgctxt "PLUzwy"
 msgid "Changed"
 msgstr "Alterado"

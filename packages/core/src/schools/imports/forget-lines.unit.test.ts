@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { forgetLines } from "./forget-lines";
+import { findTheirLines, forgetLines } from "./forget-lines";
 import { type ImportContent } from "./import-content";
 
 const OF_AVA = { ids: ["ava"], names: ["Ava Moss"] };
+const NOBODY = { ids: [], names: [] };
 
 function toList(rows: string[][], more: Partial<ImportContent> = {}): ImportContent {
   return {
@@ -23,7 +24,10 @@ describe("a list a student is forgotten in", () => {
     ["Roisin ONeil", "O'Neil, Róisín"],
     ["Ana-Clara Reis", "Reis, Ana Clara"],
   ])("loses the line of %s, written as %s", (name, written) => {
-    const { sheets } = forgetLines(toList([[written, "555 0101"]]), { ids: [], names: [name] });
+    const { sheets } = forgetLines(toList([[written, "555 0101"]]), {
+      held: NOBODY,
+      who: { ids: [], names: [name] },
+    });
 
     expect(sheets[0]?.rows).toStrictEqual([["", ""]]);
   });
@@ -43,7 +47,7 @@ describe("a list a student is forgotten in", () => {
           { homeAddress: "2 River St", id: "ben" },
         ],
       }),
-      { ids: ["ava"], names: ["Ava Moss", "Ana Reis"] },
+      { held: NOBODY, who: { ids: ["ava"], names: ["Ava Moss", "Ana Reis"] } },
     );
 
     expect(sheets[0]?.rows).toStrictEqual([rows[0], ["", ""], rows[2], rows[3]]);
@@ -59,7 +63,7 @@ describe("a list a student is forgotten in", () => {
         ],
         { lines: { ava: ["0.1"], ben: ["0.2"] } },
       ),
-      { ids: ["ava"], names: ["Ava Reed"] },
+      { held: NOBODY, who: { ids: ["ava"], names: ["Ava Reed"] } },
     );
 
     expect(sheets[0]?.rows).toStrictEqual([
@@ -75,7 +79,7 @@ describe("a list a student is forgotten in", () => {
       toList([["Mosss Avva", "555 0101"]], {
         answers: { classes: {}, rows: { "0.1": { name: "Ava Moss" } }, samePerson: {} },
       }),
-      OF_AVA,
+      { held: NOBODY, who: OF_AVA },
     );
 
     expect(sheets[0]?.rows).toStrictEqual([["", ""]]);
@@ -98,10 +102,67 @@ describe("a list a student is forgotten in", () => {
           { ...line, account: 2, name: "Ben Ito" },
         ],
       }),
-      OF_AVA,
+      { held: NOBODY, who: OF_AVA },
     );
 
     expect(duolingo?.map(({ name }) => name)).toStrictEqual(["", "", "Ben Ito"]);
     expect(answers.rows).toStrictEqual({ "duolingo.2": { name: "Benjamin Ito" } });
+  });
+
+  it("keeps the line of a student whose records are held, also when it names them", () => {
+    const rows = [
+      ["Ito, Ben", "sits with Ava Moss"],
+      ["Moss, Ava", "555 0101"],
+    ];
+
+    const { sheets } = forgetLines(toList(rows), {
+      held: { ids: ["ben"], names: ["Ben Ito"] },
+      who: OF_AVA,
+    });
+
+    expect(sheets[0]?.rows).toStrictEqual([rows[0], ["", ""]]);
+  });
+});
+
+describe(findTheirLines, () => {
+  it("leaves what a list says of one student, and nothing of anybody else", () => {
+    const list = toList(
+      [
+        ["Name", "Phone"],
+        ["Ava Moss", "555 0101"],
+        ["Ben Ito", "555 0102"],
+      ],
+      {
+        answers: {
+          classes: {},
+          rows: { "0.2": { birthDate: "2015-03-01" }, "0.3": { birthDate: "2015-04-01" } },
+          samePerson: {},
+        },
+        filled: [
+          { homeAddress: "1 River St", id: "ava" },
+          { homeAddress: "2 River St", id: "ben" },
+        ],
+        lines: { ava: ["0.2"], ben: ["0.3"] },
+      },
+    );
+
+    expect(findTheirLines(list, { ids: ["ava"], names: ["Ava Reed"] })).toMatchObject({
+      answers: { rows: { "0.2": { birthDate: "2015-03-01" } } },
+      filled: [{ homeAddress: "1 River St", id: "ava" }],
+      lines: { ava: ["0.2"] },
+      sheets: [
+        {
+          rows: [
+            ["", ""],
+            ["Ava Moss", "555 0101"],
+            ["", ""],
+          ],
+        },
+      ],
+    });
+  });
+
+  it("is nothing for somebody the list doesn't name", () => {
+    expect(findTheirLines(toList([["Ben Ito", "555 0102"]]), OF_AVA)).toBeNull();
   });
 });

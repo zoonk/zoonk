@@ -15,6 +15,7 @@ import { workInSchool } from "../access/work-in-school";
 import { subjectGradesSchema } from "../classes/class-shape";
 import { listClasses } from "../classes/list-classes";
 import { deleteAboutChild } from "../data/forget-child";
+import { holdRecords } from "../data/hold-records";
 import { changePerson } from "../people/change-person";
 import { changeCustody } from "../people/custody";
 import { seeContacts } from "../people/family";
@@ -28,16 +29,11 @@ import { listStudentEmails } from "./_test-utils/list-student-emails";
 import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
 import { bringList } from "./bring-list";
 import { forgetDueLists } from "./forget-list";
-import {
-  answerImport,
-  fillImport,
-  saveImport,
-  startImport,
-  undoImport,
-} from "./import-capabilities";
+import { answerImport, fillImport, saveImport, startImport } from "./import-capabilities";
 import { openContent } from "./import-content";
 import { type ListAnswers } from "./list-contract";
 import { seeImport } from "./see-import";
+import { undoImport } from "./undo-import";
 
 async function open(place: string, { confirmed = true } = {}) {
   const principal = await userFixture({ name: "Dana Cole" });
@@ -971,7 +967,79 @@ describe("each country's own list", () => {
   });
 });
 
+/** Somebody asked the school to keep a student's records, or everybody's. */
+function hold(schoolId: string, personId: string | null) {
+  return changeSchool(holdRecords, {
+    askedBy: "The county court",
+    personId,
+    schoolId,
+    until: new Date(Date.now() + 365 * MS_PER_DAY).toISOString().slice(0, 10),
+    why: "A case",
+  });
+}
+
+/** Past the days a list can be taken back in. */
+const later = () => new Date(Date.now() + 90 * MS_PER_DAY);
+
+async function readLists(schoolId: string) {
+  const lists = await workInSchool(schoolId, ({ db: client }) =>
+    client.query.schoolImports.findMany({
+      columns: { content: true, id: true },
+      orderBy: { id: "asc" },
+    }),
+  );
+
+  return lists ?? [];
+}
+
 describe("a list, later", () => {
+  it("stays, and can't be taken back, while everybody's records have to be kept", async () => {
+    const { schoolId } = await open("US");
+    const takenBack = await bring(schoolId, "Name,Class\nCy Moss,4A");
+    await changeSchool(saveImport, { importId: takenBack, schoolId });
+    await ready(changeSchool(undoImport, { importId: takenBack, schoolId }));
+    const importId = await bring(schoolId, "Name,Class\nAva Lind,3A");
+    await changeSchool(saveImport, { importId, schoolId });
+    const lists = await readLists(schoolId);
+
+    expect(lists).toHaveLength(2);
+
+    await ready(hold(schoolId, null));
+
+    await expect(changeSchool(undoImport, { importId, schoolId })).resolves.toMatchObject({
+      reason: "held",
+      status: "refused",
+    });
+
+    await forgetDueLists({ now: later() });
+
+    await expect(readLists(schoolId)).resolves.toStrictEqual(lists);
+  });
+
+  it("can't be taken back with a student on it whose records have to be kept, and later says only what it says of them", async () => {
+    const { schoolId } = await open("US");
+    const other = await bring(schoolId, "Name,Class\nCy Moss,4A");
+    await changeSchool(saveImport, { importId: other, schoolId });
+    const importId = await bring(schoolId, "Name,Class\nAva Lind,3A\nBen Ito,3A");
+    await changeSchool(saveImport, { importId, schoolId });
+    const { people } = await readSchool(schoolId);
+    const ava = people.find(({ givenName }) => givenName === "Ava");
+    await ready(hold(schoolId, ava?.id ?? ""));
+
+    await expect(changeSchool(undoImport, { importId, schoolId })).resolves.toMatchObject({
+      reason: "held",
+    });
+
+    await forgetDueLists({ now: later() });
+
+    const [left, ...others] = await readLists(schoolId);
+    const said = JSON.stringify(openContent(left?.content ?? ""));
+
+    expect(others).toStrictEqual([]);
+    expect(said).toContain("Ava Lind");
+    expect(said).not.toContain("Ben");
+  });
+
   it("is forgotten once it can't be undone, and the people it brought stay", async () => {
     const { schoolId } = await open("US");
     const importId = await bring(schoolId, "Name,Class\nAva Lind,3A");
