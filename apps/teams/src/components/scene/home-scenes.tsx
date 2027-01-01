@@ -8,7 +8,6 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DocumentPage } from "../look/document-page";
-import { READY_LOOKS } from "../look/face/ready-looks";
 import { MonthFlag, MonthRoad, MonthStop } from "../look/month-road";
 import { CoverPiece } from "./cover-piece";
 import { FacesPiece } from "./face-piece";
@@ -17,27 +16,13 @@ import { LawFourCard } from "./law-four-card";
 import { Lying } from "./lying";
 import { TeamFace } from "./scene-face";
 import { AnswerPiece, BubblePiece, TalkFacePiece } from "./talk-pieces";
-
-const DIANE = {
-  look: READY_LOOKS["sofa-arrived-torn"],
-  person: { age: 58, gender: "woman", name: "Diane Foster" },
-} as const;
+import { DIANE, useTornSofa } from "./torn-sofa";
 
 /** The color the made-up company chose. */
 const FINCH_GROUND = { company: "#1f6b52" } as const;
 
 /** A day of the made-up company's, in no year anybody reads. */
 const LAST_DAY = "2027-01-07";
-
-function useTornSofa(): string {
-  const t = useExtracted();
-
-  return t({
-    description:
-      "What an AI customer says first, in a practice call: a shop's driver delivered a sofa that's torn.",
-    message: "Your driver just left me a sofa with a ripped corner.",
-  });
-}
 
 /** Around the box: courses on one side, and on the other somebody waiting to be answered. */
 export function HeroScene() {
