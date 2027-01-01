@@ -38,6 +38,7 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeAlarmsOutput
 import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.data.PersonHere
+import com.zoonk.schools.ui.InBrowserIcon
 import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.rememberOpenSchoolPage
@@ -110,7 +111,9 @@ internal fun AlarmBars(open: Map<String, SeeAlarmsOutput>) {
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.titleSmall,
                     )
-                    Button(onClick = { web("$path?school=$schoolId") }) { Text(stringResource(R.string.school_alarm_find)) }
+                    Button({ web("$path?school=$schoolId") }, trailingIcon = { InBrowserIcon() }) {
+                        Text(stringResource(R.string.school_alarm_find))
+                    }
                 }
             }
         }

@@ -87,13 +87,16 @@ fun MeetingCover(
 
             plan != null && hasLessons -> {
                 val start = step == DayStep.Start && meeting.state == ClassState.PLANNED
-                CoverButton(stringResource(if (start) R.string.school_today_start_class else R.string.school_today_open_plan)) {
+                CoverButton(
+                    stringResource(if (start) R.string.school_today_start_class else R.string.school_today_open_plan),
+                    inBrowser = true,
+                ) {
                     openWeb(if (start) "plans/${plan.id}/teach" else "plans/${plan.id}")
                 }
             }
 
             hasLessons && meeting.classSubjectId != null -> {
-                CoverButton(stringResource(R.string.school_today_plan_it)) {
+                CoverButton(stringResource(R.string.school_today_plan_it), inBrowser = true) {
                     openWeb("classes/${meeting.classId}/plan?subject=${meeting.classSubjectId}")
                 }
             }

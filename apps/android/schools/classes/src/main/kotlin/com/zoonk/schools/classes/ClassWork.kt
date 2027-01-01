@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.format.currentLocale
@@ -29,6 +28,7 @@ import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.FirstRows
+import com.zoonk.schools.ui.InBrowserIcon
 import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PictureKind
@@ -46,7 +46,6 @@ import com.zoonk.schools.ui.showPastDay
 import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
-import com.zoonk.android.R as ZoonkR
 
 /** Of what doesn't wait for its teacher. */
 private const val MOST_OTHERS = 5
@@ -80,7 +79,7 @@ internal fun ClassWork(
                 stringResource(if (read.hasLessons) R.string.school_class_work else R.string.school_place_tests),
                 readout = {
                     if (read.mayGive && shown.isNotEmpty()) {
-                        Button({ web(givePath) }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) }) { Text(give) }
+                        Button({ web(givePath) }, trailingIcon = { InBrowserIcon() }) { Text(give) }
                     }
                 },
             )
@@ -105,7 +104,7 @@ internal fun ClassWork(
                 SchoolCover(
                     stringResource(if (read.hasLessons) R.string.school_class_nothing_given else R.string.school_class_no_tests),
                     if (read.hasLessons) PictureKind.GiveWork else PictureKind.Test,
-                    actions = if (read.mayGive) ({ CoverButton(give) { web(givePath) } }) else null,
+                    actions = if (read.mayGive) ({ CoverButton(give, inBrowser = true) { web(givePath) } }) else null,
                 )
                 return@PageColumn
             }

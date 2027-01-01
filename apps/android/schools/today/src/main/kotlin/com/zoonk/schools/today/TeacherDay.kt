@@ -250,6 +250,7 @@ internal fun TeacherDay(
                             factsLine(test.className, showRoundDays(test.firstDay, test.lastDay, test.today)),
                             action = stringResource(R.string.school_today_choose_how),
                             crest = schoolOf(test.schoolId),
+                            inBrowser = true,
                         ) { openWeb("tests/${test.assignmentId}") },
                     )
                 }
@@ -262,6 +263,7 @@ internal fun TeacherDay(
                             one?.kind?.pictureKind() ?: PictureKind.TheirWork,
                             if (one == null) work.className else "$many, ${work.className}",
                             one?.picture,
+                            inBrowser = work.assignmentId != null,
                         ) {
                             val assignment = work.assignmentId
                             if (assignment == null) {
@@ -279,6 +281,7 @@ internal fun TeacherDay(
                             test.title,
                             PictureKind.LoginCode,
                             stringResource(words, test.className),
+                            inBrowser = true,
                         ) { openWeb("tests/${test.assignmentId}") },
                     )
                 }
@@ -289,6 +292,7 @@ internal fun TeacherDay(
                             stringResource(R.string.school_today_joins, new.name, new.className),
                             PictureKind.School,
                             formatDate(starts, locale, DateStyle.Day, starts),
+                            inBrowser = true,
                         ) { openWeb("joining/${new.enrollmentId}") },
                     )
                 }
@@ -329,7 +333,7 @@ internal fun TeacherDay(
                 tag = schoolOf(next.schoolId)?.let { { SchoolCrest(it, isNamed = true) } },
             ) {
                 if (plan != null && today.schools.any { it.id == next.schoolId && it.hasLessons }) {
-                    CoverButton(stringResource(R.string.school_today_open_plan)) { openWeb("plans/${plan.id}") }
+                    CoverButton(stringResource(R.string.school_today_open_plan), inBrowser = true) { openWeb("plans/${plan.id}") }
                 } else {
                     CoverButton(stringResource(R.string.school_today_open_class)) {
                         navigator.open(ClassPage(next.classId, next.className, next.classSubjectId))
@@ -340,7 +344,11 @@ internal fun TeacherDay(
 
         promoted != null -> {
             SchoolCover(promoted.title, promoted.kind, line = promoted.line, picture = promoted.picture, art = promoted.art) {
-                CoverButton(promoted.action ?: stringResource(R.string.school_place_see_it), onClick = promoted.open)
+                CoverButton(
+                    promoted.action ?: stringResource(R.string.school_place_see_it),
+                    inBrowser = promoted.inBrowser,
+                    onClick = promoted.open,
+                )
             }
         }
 
@@ -349,7 +357,7 @@ internal fun TeacherDay(
                 SchoolCover(stringResource(R.string.school_today_no_classes), PictureKind.Nothing, ground = CoverGround.Calm)
             } else {
                 SchoolCover(stringResource(R.string.school_today_whole_school), PictureKind.School) {
-                    CoverButton(stringResource(R.string.school_today_whole_school)) { openWeb("today") }
+                    CoverButton(stringResource(R.string.school_today_whole_school), inBrowser = true) { openWeb("today") }
                 }
             }
         }

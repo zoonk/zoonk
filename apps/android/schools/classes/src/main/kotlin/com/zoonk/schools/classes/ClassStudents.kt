@@ -154,7 +154,7 @@ internal fun ClassStudents(
             ) {
                 if (seen.subjects.any { it.id == subjectId && it.mayGiveWork }) {
                     val action = if (group.hasPractice) R.string.school_class_practice else R.string.school_class_teach_again
-                    CoverButton(stringResource(action)) {
+                    CoverButton(stringResource(action), inBrowser = true) {
                         val path = if (group.hasPractice) "give" else "plan/skill"
                         val ids = group.personIds.joinToString(",")
                         web("classes/${seen.id}/$path?subject=$subjectId&skill=${group.skillId}&for=$ids")
@@ -183,7 +183,7 @@ internal fun EmptyClass(seen: SeeClassOutput) {
         art = { ClassCircle(seen.name, size = it) },
         actions =
             if (canAdd) {
-                { CoverButton(stringResource(R.string.school_class_add_students)) { web("classes/${seen.id}/students") } }
+                { CoverButton(stringResource(R.string.school_class_add_students), inBrowser = true) { web("classes/${seen.id}/students") } }
             } else {
                 null
             },

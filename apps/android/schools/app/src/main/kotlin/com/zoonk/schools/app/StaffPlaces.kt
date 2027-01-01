@@ -65,6 +65,7 @@ import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.FaceStack
 import com.zoonk.schools.ui.FoundStudent
+import com.zoonk.schools.ui.InBrowserIcon
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.MOST_SEARCH_LETTERS
 import com.zoonk.schools.ui.PageColumn
@@ -261,7 +262,7 @@ internal fun SchoolIndex(
             if (listOf("people", "contacts", "roles").any { school.areas[it] == SchoolAreaAction.CHANGE }) {
                 OutlinedButton({
                     web("people/add")
-                }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) }) { Text(stringResource(R.string.school_place_add)) }
+                }, trailingIcon = { InBrowserIcon() }) { Text(stringResource(R.string.school_place_add)) }
             }
         })
         FindField(stringResource(R.string.school_place_find)) { finding = true }
@@ -422,7 +423,9 @@ internal fun Bill(isAlone: Boolean) {
     val title = stringResource(R.string.school_place_bill)
     val open = { web("settings/contract") }
     if (isAlone) {
-        SchoolCover(title, PictureKind.Bill) { CoverButton(stringResource(R.string.school_place_see_it), onClick = open) }
+        SchoolCover(title, PictureKind.Bill) {
+            CoverButton(stringResource(R.string.school_place_see_it), inBrowser = true, onClick = open)
+        }
     } else {
         Doors { Door(title, PictureKind.Bill, inBrowser = true, onClick = open) }
     }

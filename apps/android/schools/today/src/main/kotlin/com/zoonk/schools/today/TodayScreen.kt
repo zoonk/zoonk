@@ -23,7 +23,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Skeleton
@@ -40,6 +39,7 @@ import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.DidNotLoad
+import com.zoonk.schools.ui.InBrowserIcon
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.rememberOpenSchoolPage
@@ -193,7 +193,7 @@ private fun OnlyFamilyDay(
 @Composable
 private fun NoSchool(modifier: Modifier) {
     val openSchoolPage = rememberOpenSchoolPage()
-    val outside: @Composable () -> Unit = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) }
+    val outside: @Composable () -> Unit = { InBrowserIcon() }
     StatusMessage(ZoonkR.drawable.ic_school, stringResource(R.string.school_none), description = null, modifier) {
         Button({ openSchoolPage("join") }, trailingIcon = outside, size = ButtonSize.Large) {
             Text(stringResource(R.string.school_none_code))

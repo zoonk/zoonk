@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -74,6 +75,12 @@ fun DayRow(
 @Composable
 fun OutsideMark() {
     MarkIcon(ZoonkR.drawable.ic_open_in_new, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** Says a button leaves for the browser, after its words. */
+@Composable
+fun InBrowserIcon() {
+    ButtonIcon(ZoonkR.drawable.ic_open_in_new)
 }
 
 @Composable

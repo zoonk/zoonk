@@ -284,6 +284,8 @@ data class WaitingThing(
     val crest: ShownSchool? = null,
     val classState: CircleState? = null,
     val action: String? = null,
+    /** What it opens is the school's website. */
+    val inBrowser: Boolean = false,
     val open: () -> Unit,
 )
 

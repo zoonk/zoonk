@@ -135,9 +135,12 @@ fun CoverButton(
     label: String,
     enabled: Boolean = true,
     busy: Boolean = false,
+    /** What it opens is the school's website. */
+    inBrowser: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Button(onClick, Modifier.fillMaxWidth(), enabled = enabled, busy = busy, size = ButtonSize.Large) {
+    val outside: (@Composable () -> Unit)? = if (inBrowser) ({ InBrowserIcon() }) else null
+    Button(onClick, Modifier.fillMaxWidth(), enabled = enabled, busy = busy, trailingIcon = outside, size = ButtonSize.Large) {
         Text(label, textAlign = TextAlign.Center)
     }
 }

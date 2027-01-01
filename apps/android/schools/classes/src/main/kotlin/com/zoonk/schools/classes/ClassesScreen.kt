@@ -156,7 +156,7 @@ private fun Classes(
         if (list.classes.isEmpty()) {
             if (add) {
                 SchoolCover(stringResource(R.string.school_classes_first), PictureKind.School) {
-                    CoverButton(stringResource(R.string.school_class_new)) { web("classes/new") }
+                    CoverButton(stringResource(R.string.school_class_new), inBrowser = true) { web("classes/new") }
                 }
             } else {
                 SchoolCover(stringResource(R.string.school_classes_none), PictureKind.Nothing, ground = CoverGround.Calm)

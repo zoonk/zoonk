@@ -151,7 +151,12 @@ internal fun StudentScreen(
             val canReach = areas?.get("contacts") == SchoolAreaAction.CHANGE
             val addAdult: (@Composable () -> Unit)? =
                 if (canReach) {
-                    { CoverButton(stringResource(R.string.school_student_add_adult)) { web("people/$id/family?ask=add") } }
+                    {
+                        CoverButton(
+                            stringResource(R.string.school_student_add_adult),
+                            inBrowser = true,
+                        ) { web("people/$id/family?ask=add") }
+                    }
                 } else {
                     null
                 }
@@ -222,7 +227,10 @@ internal fun StudentScreen(
                                 PictureKind.Message,
                                 ground = CoverGround.Needed,
                             ) {
-                                CoverButton(stringResource(R.string.school_student_choose_contacts)) { web("people/$id/family") }
+                                CoverButton(
+                                    stringResource(R.string.school_student_choose_contacts),
+                                    inBrowser = true,
+                                ) { web("people/$id/family") }
                             }
                         }
                     } else if (group != null && next != null) {
@@ -234,7 +242,7 @@ internal fun StudentScreen(
                             ground = CoverGround.Needed,
                             line = stringResource(R.string.school_student_learning),
                         ) {
-                            CoverButton(stringResource(R.string.school_student_find, student.name.short)) {
+                            CoverButton(stringResource(R.string.school_student_find, student.name.short), inBrowser = true) {
                                 web("classes/${group.id}/give?for=$id&skill=${skill.id}&subject=${subject.id}")
                             }
                         }
@@ -318,7 +326,12 @@ internal fun StudentScreen(
                             ground = CoverGround.Unwritten,
                             actions =
                                 if (group != null && group.hasLessons && group.may.giveWork) {
-                                    { CoverButton(stringResource(R.string.school_class_give)) { web("classes/${group.id}/give?for=$id") } }
+                                    {
+                                        CoverButton(
+                                            stringResource(R.string.school_class_give),
+                                            inBrowser = true,
+                                        ) { web("classes/${group.id}/give?for=$id") }
+                                    }
                                 } else {
                                     null
                                 },

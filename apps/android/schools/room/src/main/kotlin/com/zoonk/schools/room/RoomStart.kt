@@ -195,7 +195,7 @@ private fun NothingToAsk(room: RoomToAsk) {
     val topic = room.topic
     if (topic == null) {
         SchoolCover(stringResource(R.string.school_room_nothing), PictureKind.Plan, line = stringResource(R.string.school_room_appear)) {
-            CoverButton(stringResource(R.string.school_room_plans)) {
+            CoverButton(stringResource(R.string.school_room_plans), inBrowser = true) {
                 openSchoolPage("classes/${room.classId}/plan?subject=${room.classSubjectId}")
             }
         }
@@ -207,7 +207,7 @@ private fun NothingToAsk(room: RoomToAsk) {
             picture = topic.picture,
             ground = CoverGround.Unwritten,
         ) {
-            CoverButton(stringResource(R.string.school_room_make_plan)) {
+            CoverButton(stringResource(R.string.school_room_make_plan), inBrowser = true) {
                 openSchoolPage("library/${topic.id}/plan?class=${room.classSubjectId}")
             }
         }

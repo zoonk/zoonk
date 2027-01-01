@@ -267,7 +267,7 @@ private fun ClassHome(
             EmptyClass(seen)
         } else if (may.changeClass && seen.subjects.isEmpty()) {
             SchoolCover(stringResource(R.string.school_class_what, seen.name), PictureKind.Library) {
-                CoverButton(stringResource(R.string.school_class_add_subject)) { web("$path/subjects/add") }
+                CoverButton(stringResource(R.string.school_class_add_subject), inBrowser = true) { web("$path/subjects/add") }
             }
         } else if (subject?.isLanguage == true && (teaches || may.seeLearning)) {
             LanguageCover(subject.id, subject.name.readName(language, seen.languages), app.classes, navigator)
@@ -310,9 +310,9 @@ private fun ClassHome(
                     art = { SubjectPicture(subject.key, it, seen.languages, plan?.picture) },
                 ) {
                     if (plan != null) {
-                        CoverButton(stringResource(R.string.school_today_open_plan)) { web("plans/${plan.id}") }
+                        CoverButton(stringResource(R.string.school_today_open_plan), inBrowser = true) { web("plans/${plan.id}") }
                     } else {
-                        CoverButton(stringResource(R.string.school_today_plan_it)) { web("$path/plan$query") }
+                        CoverButton(stringResource(R.string.school_today_plan_it), inBrowser = true) { web("$path/plan$query") }
                     }
                 }
             }
