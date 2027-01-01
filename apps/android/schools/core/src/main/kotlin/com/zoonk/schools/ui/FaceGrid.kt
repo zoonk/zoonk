@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
@@ -152,7 +153,7 @@ fun FaceTile(
     onPress: () -> Unit,
     modifier: Modifier = Modifier,
     @DrawableRes mark: Int? = null,
-    @DrawableRes warning: Int? = null,
+    answered: Boolean? = null,
     personId: String = fullName,
     alerts: List<String> = emptyList(),
     opens: Boolean = false,
@@ -190,7 +191,7 @@ fun FaceTile(
                 Arrangement.spacedBy(4.dp),
                 Alignment.CenterHorizontally,
             ) {
-                PersonFace(personId, initials)
+                PersonFace(personId, initials, Modifier.alpha(if (answered == false) 0.38f else 1f))
                 Text(name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
                 line?.let { Text(it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
                 for (alert in alerts) {
@@ -200,10 +201,6 @@ fun FaceTile(
                 }
             }
             mark?.let { Corner(it, content, Modifier.align(Alignment.TopEnd)) }
-            warning?.let {
-                val tint = if (tone == FaceTone.Solid) MaterialTheme.zoonk.inverseWarningText else MaterialTheme.zoonk.warningText
-                Corner(it, tint, Modifier.align(Alignment.TopStart))
-            }
         }
     }
 }
