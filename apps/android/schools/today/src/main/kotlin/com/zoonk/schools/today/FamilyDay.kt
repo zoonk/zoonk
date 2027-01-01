@@ -1,5 +1,6 @@
 package com.zoonk.schools.today
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,25 +12,31 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListChildrenOutputInner
-import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
-import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.FamilyDay
-import com.zoonk.schools.ui.ComingDays
-import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.TodayMark
@@ -37,8 +44,8 @@ import com.zoonk.android.R as ZoonkR
 
 /** What a family's day opens and answers, which its own module draws. */
 class FamilyOnToday(
-    val question: @Composable (ListQuestionsOutputInner) -> Unit,
-    val meetings: @Composable (List<ListMeetingsTogetherOutputInner>) -> Unit,
+    val questions: @Composable (FamilyDay) -> Unit,
+    val onAway: (childId: String) -> Unit,
     val onOpenChild: (childId: String) -> Unit,
     /** All there is about a family's only child, with the questions Today asks already. */
     val child: @Composable (ListChildrenOutputInner, asked: Set<String>) -> Unit,
@@ -55,17 +62,47 @@ internal fun FamilyDay(
     on: FamilyOnToday,
     isOnly: Boolean,
 ) {
-    day.asked.forEach { question -> key(question.deliveryId) { on.question(question) } }
-    day.together
-        .groupBy { it.schoolId }
-        .values
-        .forEach { picks -> on.meetings(picks) }
+    on.questions(day)
+    val severalSchools = day.children.distinctBy { it.schoolId }.size > 1
+    val eligible = day.children.filter { it.nextClassDay != null }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    if (choosing && eligible.size > 1) {
+        TitledSheet(title = stringResource(R.string.school_family_who_away), onDismiss = { choosing = false }) {
+            Doors {
+                eligible.forEach { child ->
+                    Door(child.name, art = { PersonFace(child.id, child.initials, size = it) }) {
+                        choosing = false
+                        on.onAway(child.id)
+                    }
+                }
+            }
+        }
+    }
     val isOneChild = isOnly && day.children.size == 1
     day.children.forEach { child ->
         key(child.id) {
             val open = { on.onOpenChild(child.id) }
-            ChildSection(child, schools.firstOrNull { it.id == child.schoolId }, onOpen = open.takeUnless { isOneChild })
+            ChildSection(
+                child,
+                schools.firstOrNull { it.id == child.schoolId },
+                severalSchools || isOneChild,
+                onOpen = open.takeUnless { isOneChild },
+            )
             if (isOneChild) on.child(child, day.questions.map { it.deliveryId }.toSet())
+        }
+    }
+    if (!isOneChild && eligible.isNotEmpty()) {
+        OutlinedButton(
+            onClick = { if (eligible.size == 1) on.onAway(eligible.single().id) else choosing = !choosing },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                if (eligible.size == 1) {
+                    stringResource(R.string.school_family_name_away, eligible.single().name)
+                } else {
+                    stringResource(R.string.school_family_somebody_away)
+                },
+            )
         }
     }
 }
@@ -75,6 +112,7 @@ internal fun FamilyDay(
 private fun ChildSection(
     child: ListChildrenOutputInner,
     school: WhoAmIOutputSchoolsInner?,
+    showSchool: Boolean,
     /** Null where all there is about them is under it. */
     onOpen: (() -> Unit)?,
 ) {
@@ -84,20 +122,19 @@ private fun ChildSection(
                 Modifier.padding(vertical = 8.dp)
             } else {
                 Modifier
-                    .bleed(8.dp)
                     .clip(RoundedCornerShape(ZoonkRadius.xl))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f))
                     .clickable(role = Role.Button, onClick = onOpen)
-                    .padding(8.dp)
+                    .padding(16.dp)
             }
         Row(row.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-            Face(child.initials, size = 48.dp * glyphScale())
+            PersonFace(child.id, child.initials, size = 48.dp * glyphScale())
             Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
                 Text(child.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                SchoolLine(school?.let { ShownSchool(it.name, it.color, it.crestUrl) }, child.className)
+                TodayMark(child.today, school?.timeZone ?: "UTC")
+                if (showSchool) SchoolLine(school?.let { ShownSchool(it.name, it.color, it.crestUrl) }, child.className)
             }
-            TodayMark(child.today, school?.timeZone ?: "UTC")
             if (onOpen != null) MarkIcon(ZoonkR.drawable.ic_row_chevron, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        ComingDays(child)
     }
 }

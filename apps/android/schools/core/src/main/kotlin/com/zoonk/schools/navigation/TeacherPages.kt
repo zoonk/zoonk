@@ -20,6 +20,11 @@ data class ClassPage(
     val subjectId: String? = null,
 ) : SchoolPage
 
+@Serializable
+data class ClassWorkPage(
+    val page: ClassPage,
+) : SchoolPage
+
 /** One student, with [name] drawn at once. */
 @Serializable
 data class StudentPage(

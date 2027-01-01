@@ -69,6 +69,8 @@ import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.ui.CodeEntry
 import com.zoonk.schools.ui.CodeKind
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.KindPicture
+import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.relationName
@@ -170,9 +172,9 @@ private fun ColumnScope.Kept(
             ),
         )
     }
-    HowWeReachYou(details.family, model) { onAdd(Adding.Contact) }
     WhoPicksUp(details.family, model) { onAdd(Adding.Adult) }
     WhatWeKnow(details.family, model) { onAdd(Adding.Alert) }
+    HowWeReachYou(details.family, model) { onAdd(Adding.Contact) }
     AiChoice(details.ai, childName, model)
 }
 
@@ -381,6 +383,7 @@ private fun AiChoice(
     model: DetailsViewModel,
 ) {
     val label = stringResource(R.string.school_family_ai_may, childName)
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val saysNo = choice.isMine
     val words =
         listOfNotNull(
@@ -392,12 +395,16 @@ private fun AiChoice(
     Section(stringResource(R.string.school_family_ai), listOf(choice)) {
         ListRow(
             headline = { Text(label) },
-            leading = { QuietIcon(ZoonkR.drawable.ic_auto_awesome) },
-            supporting = listRowDescription(words),
+            leading = { KindPicture(PictureKind.Ai, 40.dp) },
+            onClick = { expanded = !expanded },
+            supporting = listRowDescription(words.takeIf { expanded || saysNo }),
             trailing = {
                 Switch(
                     checked = !saysNo,
-                    onCheckedChange = model::sayAi,
+                    onCheckedChange = {
+                        expanded = true
+                        model.sayAi(it)
+                    },
                     modifier = Modifier.semantics { contentDescription = label },
                     enabled = model.busy == null,
                 )

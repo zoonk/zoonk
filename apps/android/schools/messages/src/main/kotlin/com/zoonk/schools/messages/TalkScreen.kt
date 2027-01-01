@@ -44,9 +44,9 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -59,8 +59,11 @@ import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.TheirFiles
+import com.zoonk.schools.ui.ThingHead
 import com.zoonk.schools.ui.showSchoolMoment
+import com.zoonk.schools.ui.talkName
 import com.zoonk.schools.ui.writtenIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -112,7 +115,8 @@ private fun Talk(
     val said = talk.messages.filter { it.id != question?.id }
     // A question has its own place to write, under its answers.
     val canWrite = talk.canWrite && (question == null || !asked.hasOwnField(question))
-    val title = talk.other?.name ?: schoolName
+    val name = talk.other?.name ?: schoolName
+    val title = talkName(name, talk.children.firstOrNull()?.name, talk.other?.relation)
     val list = rememberLazyListState()
 
     // The newest is at the end, where they write.
@@ -124,7 +128,7 @@ private fun Talk(
         columnWidth = PAGE_WIDTH,
         bottomBar =
             if (canWrite) {
-                { WriteBar(model, title.substringBefore(' ')) }
+                { WriteBar(model, name.substringBefore(' ')) }
             } else {
                 null
             },
@@ -132,7 +136,11 @@ private fun Talk(
         ColumnList(PAGE_WIDTH, Modifier.padding(padding).consumeWindowInsets(padding).imePadding(), list, gap = 20.dp) {
             item(contentType = "title") {
                 val children = formatList(talk.children.map { it.name }, currentLocale()).takeIf { talk.children.isNotEmpty() }
-                PageHeader(title, listOfNotNull(children, talk.className).joinToString(", ").ifEmpty { null })
+                ThingHead(
+                    title,
+                    line = listOfNotNull(children, talk.className).factsLine().ifEmpty { null },
+                    art = talk.other?.let { other -> { size -> PersonFace(other.id, other.initials, size = size) } },
+                )
             }
             if (question != null) item(key = question.id, contentType = "question") { asked.content(question) }
             items(said, key = { it.id }, contentType = { "said" }) { Said(app, it, talk.timeZone) }

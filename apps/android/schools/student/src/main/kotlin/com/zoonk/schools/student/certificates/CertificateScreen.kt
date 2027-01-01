@@ -76,7 +76,7 @@ internal fun CertificateScreen(
     ReadPage(
         title,
         app.students.certificates,
-        onBack = { navigator.back() },
+        navigator = navigator,
         actions = {
             if (PrintHelper.systemSupportsPrint()) {
                 IconButton(

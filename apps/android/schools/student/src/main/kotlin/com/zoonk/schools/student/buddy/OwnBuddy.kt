@@ -24,6 +24,7 @@ internal val StudentBuddy.look: BuddyLook get() = schoolLook(BuddyKind.of(kind.v
 internal fun ownBuddy(): StudentBuddy? =
     LocalPeopleHere.current.current
         ?.who
+        ?.takeIf { (it.age ?: 18) < 18 }
         ?.buddy
 
 @Composable

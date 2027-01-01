@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +36,6 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +64,7 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.ROW_PICTURE_SIZE
 import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.StudyCover
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.busyClickable
@@ -76,7 +74,6 @@ import com.zoonk.android.ui.components.keyboardRing
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.zoonk
@@ -210,53 +207,17 @@ fun LearnCover(
     askedOften: Boolean = false,
     note: (@Composable () -> Unit)? = null,
 ) {
-    if (LocalCoverCard.current) {
-        // The words stand on the card's lower edge, so the action keeps its place whatever the name's length.
-        Box(
-            modifier.fillMaxWidth().clip(RoundedCornerShape(ZoonkRadius.xl)).heightIn(min = 224.dp),
-            contentAlignment = Alignment.BottomStart,
-        ) {
-            CoverArt(cover, Modifier.matchParentSize(), progress, size = 160.dp, width = CARD_ART, tilt = STICKER_TILT)
-            Column(
-                Modifier
-                    .padding(start = CARD_PADDING, top = CARD_PADDING, end = CARD_ART, bottom = CARD_PADDING)
-                    .widthIn(max = CARD_WORDS),
-            ) {
-                CoverWords(cover, isCard = true)
-                if (action != null) {
-                    Spacer(Modifier.height(20.dp))
-                    CoverActions(action, second, least = 192.dp)
-                }
-                note?.invoke()
-            }
-            if (askedOften) CoverTag(Modifier.align(Alignment.TopEnd).padding(12.dp))
-        }
-        return
-    }
-
-    val height =
-        with(LocalDensity.current) {
-            (
-                LocalWindowInfo.current.containerSize.height
-                    .toDp() * 0.18f
-            ).coerceIn(104.dp, 152.dp)
-        }
-    Column(modifier.fillMaxWidth()) {
-        Box {
-            CoverArt(
-                cover,
-                Modifier.bleed(pageMargin()).fillMaxWidth().height(height),
-                progress,
-                size = minOf(112.dp, height * 0.82f),
-                tilt = STICKER_TILT,
-            )
-            if (askedOften) CoverTag(Modifier.align(Alignment.TopEnd).padding(vertical = 12.dp))
-        }
-        Spacer(Modifier.height(16.dp))
-        CoverWords(cover, isCard = false)
+    val wide = LocalCoverCard.current
+    StudyCover(
+        wide = wide,
+        art = { place, size, width -> CoverArt(cover, place, progress, size, width, STICKER_TILT) },
+        modifier = modifier,
+        tag = if (askedOften) ({ CoverTag(it) }) else null,
+    ) {
+        CoverWords(cover, isCard = wide)
         if (action != null) {
-            Spacer(Modifier.height(14.dp))
-            CoverActions(action, second)
+            Spacer(Modifier.height(if (wide) 20.dp else 14.dp))
+            CoverActions(action, second, least = if (wide) 192.dp else null)
         }
         note?.invoke()
     }

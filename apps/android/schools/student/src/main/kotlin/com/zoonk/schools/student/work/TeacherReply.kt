@@ -39,18 +39,24 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.ReplyTeacher
 import com.zoonk.schools.api.models.SeeHandInOutputReadForInner
 import com.zoonk.schools.api.models.SeeHandInOutputReply
 import com.zoonk.schools.api.models.SeeHandInOutputReplyPointsInner
 import com.zoonk.schools.api.models.SeeOwnReplyOutput
 import com.zoonk.schools.api.models.TextToReadFirst
 import com.zoonk.schools.ui.DayRows
+import com.zoonk.schools.ui.PersonFace
+import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.well
 import com.zoonk.android.R as ZoonkR
 
 /** What a teacher wrote back, first on the page it's about. */
 @Composable
-internal fun TeacherWords(words: String) {
+internal fun TeacherWords(
+    words: String,
+    teacher: ReplyTeacher?,
+) {
     val label = stringResource(R.string.school_work_from_teacher)
     Row(
         Modifier
@@ -60,15 +66,22 @@ internal fun TeacherWords(words: String) {
             .semantics(mergeDescendants = true) { contentDescription = label },
         Arrangement.spacedBy(12.dp),
     ) {
-        MarkIcon(ZoonkR.drawable.ic_mail, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(words, style = MaterialTheme.typography.bodyLarge)
+        if (teacher != null) {
+            PersonFace(teacher.id, initialsOf(teacher.name))
+        } else {
+            MarkIcon(ZoonkR.drawable.ic_mail, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            teacher?.let { Text(it.name, style = MaterialTheme.typography.titleSmall) }
+            Text(words, style = MaterialTheme.typography.bodyLarge)
+        }
     }
 }
 
 /** A teacher's words about a lesson or practice, over the answers they read. */
 @Composable
 internal fun TeacherReply(reply: SeeOwnReplyOutput) {
-    TeacherWords(reply.words)
+    TeacherWords(reply.words, reply.from)
     if (reply.answers.isEmpty()) return
     DayRows(reply.answers) { answer ->
         ListRow(
@@ -135,15 +148,19 @@ internal fun ReadFor(points: List<SeeHandInOutputReadForInner>) {
 
 /** What a teacher made of a text, for the student who wrote it: what works first, beside their own words. */
 @Composable
-internal fun TextReply(reply: SeeHandInOutputReply) {
+internal fun TextReply(
+    reply: SeeHandInOutputReply,
+    prompt: String,
+    text: String,
+    showText: Boolean,
+) {
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     val press = { id: String -> openId = id.takeIf { it != openId } }
-    MarkedText(reply.text, reply.points, openId, press)
     Column {
         reply.points.forEachIndexed { index, point ->
             if (index > 0) HorizontalDivider()
             val pressed =
-                if (point.span == null) {
+                if (!showText || point.span == null) {
                     Modifier
                 } else {
                     Modifier.selectable(openId == point.id, role = Role.Button) { press(point.id) }
@@ -158,6 +175,11 @@ internal fun TextReply(reply: SeeHandInOutputReply) {
                 }
             }
         }
+    }
+    if (prompt.isNotEmpty()) Text(prompt, style = MaterialTheme.typography.titleMedium)
+    if (showText) {
+        val written = reply.text.ifEmpty { text }
+        if (written.isNotEmpty()) MarkedText(written, reply.points, openId, press)
     }
 }
 

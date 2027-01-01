@@ -1,8 +1,6 @@
 package com.zoonk.schools.attendance
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,12 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
@@ -54,39 +49,27 @@ private fun Choice(
     val roll = asked.content
     val mine = roll.input.marks.associate { it.enrollmentId.toString() to it.code }
     val other = theirs.marks.associate { it.enrollmentId.toString() to it.code }
-    var takesTheirs by rememberSaveable(asked.key) { mutableStateOf(emptyList<String>()) }
+    val differing = roll.names.filterKeys { mine[it] != other[it] }
     val them = theirs.takenBy ?: stringResource(R.string.school_attendance_someone)
-
-    Question(
-        stringResource(R.string.school_attendance_which),
-        asked.label,
-        canSave = true,
-        onDismiss = onDismiss,
-        onSave = {
-            val said = roll.names.keys.mapNotNull { id -> (if (id in takesTheirs) other[id] else mine[id])?.let { id to it } }
-            // Someone this phone never showed stays as they said.
-            onAnswer(asked, other.filterKeys { it !in roll.names } + said)
-        },
-    ) {
-        for ((id, name) in roll.names.filterKeys { mine[it] != other[it] }) {
-            val mark = roll.nameOf(mine[id])
-            val otherMark = roll.nameOf(other[id])
-            Person(name) {
-                Side(
-                    stringResource(R.string.school_attendance_you),
-                    mark,
-                    stringResource(R.string.school_attendance_as_you_said, name, mark),
-                    id !in takesTheirs,
-                ) { takesTheirs = takesTheirs - id }
-                Side(them, otherMark, stringResource(R.string.school_attendance_as_they_said, name, otherMark), id in takesTheirs) {
-                    takesTheirs = takesTheirs + id
-                }
-            }
+    AskOne(
+        asked,
+        differing,
+        onDismiss,
+        onAnswer,
+        other.filterKeys { it !in roll.names } + mine.filterKeys { it !in differing },
+    ) { id, choose ->
+        val name = differing.getValue(id)
+        val mark = roll.nameOf(mine[id])
+        val otherMark = roll.nameOf(other[id])
+        Side(stringResource(R.string.school_attendance_you), mark, stringResource(R.string.school_attendance_as_you_said, name, mark)) {
+            choose(mine[id])
+        }
+        Side(them, otherMark, stringResource(R.string.school_attendance_as_they_said, name, otherMark)) {
+            choose(other[id])
         }
     }
 }
 
-/** Students the class has and this phone's attendance says nothing about, each to say. */
 @Composable
 private fun Unseen(
     asked: Waiting<RollOnPhone>,
@@ -94,30 +77,42 @@ private fun Unseen(
     onAnswer: TellsWhoWasHere,
 ) {
     val roll = asked.content
-    val away = roll.codes.away?.key
-    // Each one's code, or nothing for one who's here.
-    var said by rememberSaveable(asked.key) { mutableStateOf(emptyMap<String, String>()) }
+    val before = roll.input.marks.associate { it.enrollmentId.toString() to it.code }
+    val names = roll.unseen.associate { it.enrollmentId to it.name }
+    AskOne(asked, names, onDismiss, onAnswer, before) { _, choose ->
+        for (code in listOf(null, roll.codes.away?.key)) {
+            OutlinedButton({ choose(code) }, Modifier.fillMaxWidth(), size = ButtonSize.Large) { Text(roll.nameOf(code)) }
+        }
+    }
+}
 
-    Question(
-        stringResource(R.string.school_attendance_unseen),
-        asked.label,
-        canSave = roll.unseen.all { it.enrollmentId in said },
-        onDismiss = onDismiss,
-        onSave = {
-            val before = roll.input.marks.associate { it.enrollmentId.toString() to it.code }
-            onAnswer(asked, before + said.filterValues(String::isNotEmpty))
-        },
-    ) {
-        for (student in roll.unseen) {
-            Person(student.name) {
-                for (code in listOf(null, away)) {
-                    val mark = roll.nameOf(code)
-                    SelectionChip(
-                        mark,
-                        said[student.enrollmentId] == code.orEmpty(),
-                        onClick = { said = said + (student.enrollmentId to code.orEmpty()) },
-                        Modifier.semantics { contentDescription = "${student.name}: $mark" },
-                    )
+@Composable
+private fun AskOne(
+    asked: Waiting<RollOnPhone>,
+    names: Map<String, String>,
+    onDismiss: () -> Unit,
+    onAnswer: TellsWhoWasHere,
+    unchanged: RollMarks,
+    choices: @Composable (String, (String?) -> Unit) -> Unit,
+) {
+    var answers by rememberSaveable(asked.key, asked.content.theirs?.revision, names) { mutableStateOf(emptyMap<String, String>()) }
+    val id = names.keys.firstOrNull { it !in answers }
+    val student = id?.let { names.getValue(it) }
+    val title = if (student == null) asked.label else stringResource(R.string.school_attendance_was_here, student)
+    val count = if (names.size > 1 && id != null) stringResource(R.string.school_attendance_missing, answers.size + 1, names.size) else null
+    TitledSheet(title, onDismiss, line = count) {
+        if (id == null) {
+            OutlinedButton(
+                { onAnswer(asked, unchanged) },
+                Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.school_attendance_save)) }
+        } else {
+            choices(id) { code ->
+                val picked = answers + (id to code.orEmpty())
+                if (picked.size == names.size) {
+                    onAnswer(asked, unchanged + picked.filterValues(String::isNotEmpty))
+                } else {
+                    answers = picked
                 }
             }
         }
@@ -129,53 +124,16 @@ private fun RollOnPhone.nameOf(code: String?): String =
     codes.of(code)?.label?.readName(currentLocale().language, languages) ?: stringResource(R.string.school_attendance_is_here)
 
 @Composable
-private fun Question(
-    title: String,
-    className: String,
-    canSave: Boolean,
-    onDismiss: () -> Unit,
-    onSave: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    TitledSheet(
-        title,
-        onDismiss,
-        line = className,
-        footer = {
-            Button(onSave, Modifier.fillMaxWidth(), enabled = canSave, size = ButtonSize.Large) {
-                Text(stringResource(R.string.school_attendance_save))
-            }
-        },
-    ) { content() }
-}
-
-@Composable
-private fun Person(
-    name: String,
-    choices: @Composable () -> Unit,
-) {
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.Bottom) {
-        Text(name, Modifier.weight(1f).align(Alignment.CenterVertically), style = MaterialTheme.typography.titleSmall)
-        choices()
-    }
-}
-
-/** Who said it, over what they said. */
-@Composable
 private fun Side(
     who: String,
     mark: String,
     said: String,
-    isPicked: Boolean,
     onPick: () -> Unit,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            who,
-            Modifier.clearAndSetSemantics {},
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelSmall,
-        )
-        SelectionChip(mark, isPicked, onPick, Modifier.semantics { contentDescription = said })
+    OutlinedButton(onPick, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+        Column(Modifier.clearAndSetSemantics { contentDescription = said }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(mark)
+            Text(who, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+        }
     }
 }

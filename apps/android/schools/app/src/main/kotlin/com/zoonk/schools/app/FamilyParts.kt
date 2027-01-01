@@ -5,8 +5,7 @@ import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.family.AboutChild
 import com.zoonk.schools.family.AskedQuestion
 import com.zoonk.schools.family.ChildPage
-import com.zoonk.schools.family.MeetingsTogether
-import com.zoonk.schools.family.QuestionCard
+import com.zoonk.schools.family.FamilyQuestions
 import com.zoonk.schools.family.ReportPage
 import com.zoonk.schools.family.isAsked
 import com.zoonk.schools.family.takesOwnWords
@@ -31,8 +30,8 @@ internal fun familyOnToday(
     app: SchoolsContainer,
     navigator: SchoolNavigator,
 ) = FamilyOnToday(
-    question = { QuestionCard(app, it, navigator::openTalk) },
-    meetings = { MeetingsTogether(app, it) },
+    questions = { FamilyQuestions(app, it, navigator::openTalk) },
+    onAway = { navigator.open(ChildPage(it, away = true)) },
     onOpenChild = { navigator.open(ChildPage(it)) },
     child = { child, asked -> AboutChild(app, child, asked, navigator, navigator::openTalk) },
 )

@@ -99,10 +99,10 @@ class SchoolsClientsTest {
         runBlocking {
             answer(
                 200,
-                """{"data":[{"className":"6A","coming":[{"day":"2026-12-25","kind":"closed","lessonId":null,"name":{"en":"Christmas","pt":"Natal"},
-                "opensOn":null,"title":null}],"id":"p","initials":"AM","languages":["en"],"name":"Ava","nextClassDay":"2026-12-28","saidAway":[],
+                """{"data":[{"classDays":[],"fullName":"Ava Moss","className":"6A","coming":[{"day":"2026-12-25","kind":"closed","lessonId":null,"name":{"en":"Christmas","pt":"Natal"},
+                "opensOn":null,"picture":null,"title":null}],"id":"p","initials":"AM","languages":["en"],"name":"Ava","nextClassDay":"2026-12-28","saidAway":[],
                 "schoolId":"s",
-                "today":{"at":"2026-12-24T11:04:00.000Z","day":"2026-12-24","state":"here"}}]}""",
+                "today":{"at":"2026-12-24T11:04:00.000Z","day":"2026-12-24","isOver":false,"state":"here"}}]}""",
             )
             val child = LiveTodayApi(api).children(AuthenticatedSession("", "token", "a", SessionKind.School)).single()
             assertEquals(
