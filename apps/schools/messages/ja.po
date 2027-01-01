@@ -19006,7 +19006,7 @@ msgstr "対象の生徒数"
 #: src/lib/workbook/report-columns.ts
 msgctxt "hZBx3d"
 msgid "How many students it was given to."
-msgstr "課題を出した生徒の数。"
+msgstr "この課題の対象になった生徒の数。"
 
 #. Over a column: how many activities students finished in all.
 #: src/lib/workbook/report-columns.ts
