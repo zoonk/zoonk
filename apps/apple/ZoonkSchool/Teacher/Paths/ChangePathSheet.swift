@@ -47,7 +47,7 @@ struct ChangePathSheet: View {
     let path = path
     let read = dependencies.teacher.paths.proposed[found]
 
-    DetailsSheet(title: Text(withSigns: path.goal.name), note: note) {
+    DetailsSheet(title: Text(withSigns: path.goal.name)) {
       Section {
         ForEach(path.stops) { stop in
           HStack(spacing: 12) {
@@ -62,6 +62,7 @@ struct ChangePathSheet: View {
             }
           }
         }
+        if let failure { failure }
       }
 
       if path.stops.count < ProposedPath.mostStops { additions(to: path, read) }
@@ -116,13 +117,14 @@ struct ChangePathSheet: View {
     change.run(stop.id, [last.id, stop.id]) { await store.add(stop, after: last.id, key: $0) }
   }
 
-  private var note: BarNote? {
+  private var failure: FailureLine? {
     if let problem = change.problem {
-      return BarNote(PathProblem.words(problem), reports: problem == .failed ? .line : nil)
+      return FailureLine(
+        message: PathProblem.words(problem), reports: problem == .failed ? .line : nil)
     }
     return wasOpened
-      ? BarNote(
-        LocalizedStringResource("Someone has opened it already", table: "Paths"), reports: nil)
-      : nil
+      ? FailureLine(
+        message: LocalizedStringResource("Someone has opened it already", table: "Paths"),
+        reports: nil) : nil
   }
 }

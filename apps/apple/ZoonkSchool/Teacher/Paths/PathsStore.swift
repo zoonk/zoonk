@@ -87,7 +87,8 @@ final class PathsStore {
           .init(
             classId: $1.classID, classSubjectId: $1.classSubjectID,
             personIds: $1.personIDs.isEmpty ? nil : $1.personIDs, skillId: $1.skillID))
-      ).ok.body.json.data
+      ).ok.body.json.data?.value1
+      guard let found else { return nil }
       return ProposedPaths(needsPlan: found.needsPlan, rows: try found.rows.map(ProposedPath.init))
     }
     questions = SchoolReads(client, cache, domains: []) {
@@ -102,7 +103,7 @@ final class PathsStore {
     skills = SchoolReads(client, cache, domains: [.students, .paths]) {
       try await $0.seeStudentSkill(
         body: .json(.init(personId: $1.personID, skillId: $1.skillID))
-      ).ok.body.json.data
+      ).ok.body.json.data?.value1
     }
   }
 
