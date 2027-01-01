@@ -1,9 +1,11 @@
+import { holdMicrophone } from "@zoonk/ui/lib/audio-session";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { press } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { tabTo } from "../_test-utils/keyboard";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { contentStep, explanationStep, languageStep, teachingStep } from "../preview/preview-steps";
@@ -127,6 +129,27 @@ describe("what a screen reader hears on each new screen", () => {
       await expect.poll(said).toBe("rent. aluguel.");
 
       expect(saidLanguages()).toStrictEqual(["en", "pt"]);
+    });
+  });
+
+  it("says nothing to a microphone that opened as the screen arrived", async () => {
+    await atViewport(DESKTOP, async () => {
+      open([
+        explanationStep({ text: "Electrons spread out.", title: "First idea" }),
+        explanationStep({ text: "They form a cloud.", title: "Second idea" }),
+      ]);
+
+      await tabTo(primary);
+      onTestFinished(holdMicrophone());
+      await press("Enter");
+
+      await expect.element(shownText("They form a cloud.")).toBeVisible();
+
+      await new Promise((resolve) => {
+        setTimeout(resolve, WELL_PAST_FOCUS_MS);
+      });
+
+      expect(said()).toBe("");
     });
   });
 

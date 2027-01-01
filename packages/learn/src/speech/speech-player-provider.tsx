@@ -42,10 +42,10 @@ type SpeechPlayer = {
   }) => Promise<PlaybackEnd>;
   /** A tile tap can interrupt a reading even while the clip is loading. */
   prepare: (input: { owner: PlaybackOwner; cancel: () => void }) => void;
-  /** Stops playback across all owners for a microphone, and whoever waits for quiet stays waiting. */
+  /** Stops playback across all owners. */
   silence: () => void;
   stop: (owner: PlaybackOwner) => void;
-  /** Resolves once nothing plays or loads: at once when nothing does, never when it was silenced. */
+  /** Resolves once nothing plays or loads: at once when nothing does. */
   whenQuiet: () => Promise<void>;
 };
 
@@ -227,10 +227,7 @@ function createSpeechPlayer(
     load,
     play,
     prepare,
-    silence: () => {
-      waiting = [];
-      stopCurrent();
-    },
+    silence: stopCurrent,
     stop,
     unlock,
     whenQuiet,

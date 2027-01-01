@@ -11,6 +11,7 @@ import { useTipLeads } from "@zoonk/learn/language/grammar-tip/use-tip-leads";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { isMicrophoneHeld } from "@zoonk/ui/lib/audio-session";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { Fragment, useEffect, useEffectEvent, useState } from "react";
@@ -57,14 +58,17 @@ export function useScreenArrival(visit: string): ScreenArrival {
   };
 }
 
-/** The screen's own sound is heard first. A verdict that came meanwhile matters more than these. */
+/**
+ * The screen's own sound is heard first. A verdict that came meanwhile matters more than these, and
+ * an open microphone would hear them.
+ */
 function useIsSaying({ isNew, onSaid }: ScreenArrival): boolean {
   const player = useSpeechPlayer();
   const { phase } = useLessonPlayer().state;
   const openedIn = useFirstValue(phase);
   const [isSaying, setIsSaying] = useState(false);
 
-  const start = useEffectEvent(() => setIsSaying(phase === openedIn));
+  const start = useEffectEvent(() => setIsSaying(phase === openedIn && !isMicrophoneHeld()));
 
   const end = useEffectEvent(() => {
     setIsSaying(false);
