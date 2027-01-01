@@ -56,7 +56,7 @@ export async function ProblemsSection() {
             width={590}
           >
             <Piece at={[196, 262, 376, 3]} name="planExam" phone={[92, 232, 252, 3]} />
-            <Cast at={[-28, 470, 258, -6]} layer={3} name="zu-think" phone={[-22, 330, 150, -6]} />
+            <Cast at={[-28, 470, 258, -6]} layer={3} name="zu-proud" phone={[-22, 330, 150, -6]} />
           </Poster>
           <Poster
             height={760}
@@ -129,7 +129,7 @@ export async function ProblemsSection() {
                 message: "I want to learn something new.",
               }),
             })}
-            tone="peach"
+            tone="sky"
             width={590}
           >
             <Piece at={[24, 262, 372, -3]} name="lessonWaves" phone={[10, 232, 252, -3]} />

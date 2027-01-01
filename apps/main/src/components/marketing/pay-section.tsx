@@ -9,7 +9,7 @@ import { type ComponentProps } from "react";
 import { DrawnCard } from "./poster-art";
 import { type ShownPay } from "./shown-pay";
 
-const PAY = { fontSize: "2.4em", fontWeight: 730, letterSpacing: "-0.06em" };
+const PAY = { fontSize: "2.4em", fontWeight: 730, letterSpacing: "-0.045em" };
 const OUR_SQUARE = { background: "var(--st-accent)", borderRadius: "20%" };
 
 const BLOCK_SHAPE = 2;
@@ -129,7 +129,11 @@ export async function PaySection({
     >
       {examHref ? (
         <Link className="st-more st-idea-link" href={examHref}>
-          {exam}
+          {t({
+            description:
+              "Link under an example of what an exam's job pays, to that exam's page. The exam's name is on the card beside it. In Portuguese such an exam is a “concurso”.",
+            message: "See this exam",
+          })}
           <ChevronRightIcon aria-hidden="true" />
         </Link>
       ) : (

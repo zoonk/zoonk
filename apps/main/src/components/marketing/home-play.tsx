@@ -4,10 +4,10 @@ import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { HomeLessons } from "./home-lessons";
 import { getFeatureNames } from "./marketing-names";
 import { PlayableTides } from "./playables/playable-tides";
 import { Cast } from "./poster-art";
+import { TryLessons } from "./try-lessons";
 
 /** Lessons are something you do, so this section is too: a real lesson's drawing that works. */
 export async function PlaySection() {
@@ -16,9 +16,9 @@ export async function PlaySection() {
   return (
     <Field tone="sky">
       <div className="st-wrap st-room-top">
-        {/* From the headline, so it stays clear of the line under it at any length. */}
+        {/* From the headline, so it stays clear of it at any length: beside it on a laptop, over it on a phone. */}
         <Scene height={0} phone={0} width={1440}>
-          <Cast at={[1000, 40, 270, 8]} name="zu-wow" phone={[240, -127, 140, 8]} />
+          <Cast at={[1000, 40, 270, 8]} name="zu-wow" phone={[258, -150, 122, 8]} />
         </Scene>
         <Headline>
           {t.rich({
@@ -43,7 +43,7 @@ export async function PlaySection() {
           <PlayableTides />
         </div>
       </div>
-      <HomeLessons />
+      <TryLessons origin="/" />
     </Field>
   );
 }

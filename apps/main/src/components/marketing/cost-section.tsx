@@ -39,6 +39,9 @@ const APP_ICON: CSSPropertiesWithVariables = {
 
 type StudyApp = { hue: number; icon: LucideIcon; name: string };
 
+/** The folder's first two rows. Our card lies over the third, where a name would show cut. */
+const NAMED_APPS = 6;
+
 async function getStudyApps(): Promise<StudyApp[]> {
   const t = await getExtracted("marketing");
 
@@ -130,7 +133,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
 function AppFolder({ apps }: { apps: readonly StudyApp[] }) {
   return (
     <ul className="grid gap-x-1.5 gap-y-4 p-6" style={FOLDER}>
-      {apps.map(({ hue, icon: Icon, name }) => (
+      {apps.map(({ hue, icon: Icon, name }, index) => (
         <li
           className="flex flex-col items-center gap-2 text-center text-[0.85em] leading-tight font-medium"
           key={name}
@@ -141,7 +144,7 @@ function AppFolder({ apps }: { apps: readonly StudyApp[] }) {
           >
             <Icon className="size-10" />
           </span>
-          {name}
+          {index < NAMED_APPS && name}
         </li>
       ))}
     </ul>
@@ -151,7 +154,7 @@ function AppFolder({ apps }: { apps: readonly StudyApp[] }) {
 /** The one app beside a folder of them: its icon, its price and the same jobs, in our color. */
 function OneApp({ apps }: { apps: readonly StudyApp[] }) {
   return (
-    <DrawnCard at={[205, 250, 390, 3]} layer={3} phone={[92, 196, 268, 3]} spoken>
+    <DrawnCard at={[146, 376, 420, 2]} layer={3} phone={[70, 244, 286, 2]} spoken>
       <div className="flex flex-col p-6">
         <p
           className="flex items-center gap-2.5 leading-tight font-semibold tracking-tight"
@@ -205,7 +208,7 @@ export async function CostSection({
       lead={t("One subscription covers every goal you have: the exam, the language, the next job.")}
       scene={
         <Scene height={860} phone={560}>
-          <Drawing at={[10, 50, 420, -5]} phone={[10, 16, 284, -5]}>
+          <Drawing at={[20, 40, 420, -4]} phone={[12, 14, 284, -4]}>
             <AppFolder apps={apps} />
           </Drawing>
           <OneApp apps={apps} />
