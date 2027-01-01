@@ -119,6 +119,41 @@ function RollNote({
   );
 }
 
+/** Everybody of the class: a press says who's away, and another that they're here. */
+function ClassFaces({
+  codeOf,
+  disabled,
+  onMark,
+  roll: { codes, languages, students },
+}: {
+  codeOf: (enrollmentId: string) => RollCode | null;
+  disabled: boolean;
+  onMark: (enrollmentId: string, code: RollCode | null) => void;
+  roll: Roll;
+}) {
+  const t = useExtracted();
+  const away = findCode(codes, "unexcused") ?? codes[0] ?? null;
+
+  return (
+    <FaceGrid label={t("Who’s away?")}>
+      {students.map((student) => {
+        const code = codeOf(student.enrollmentId);
+
+        return (
+          <AttendanceFace
+            code={code}
+            disabled={disabled}
+            key={student.enrollmentId}
+            languages={languages}
+            onPress={() => onMark(student.enrollmentId, code ? null : away)}
+            student={student}
+          />
+        );
+      })}
+    </FaceGrid>
+  );
+}
+
 /**
  * Everyone starts here, and a tap says who isn't. Nothing counts until "Done", which this phone keeps
  * first and then sends.
@@ -261,27 +296,12 @@ export function AttendanceScreen({
         })}
       />
       {isOpen ? (
-        <FaceGrid label={t("Who’s away?")}>
-          {students.map((student) => {
-            const code = codeOf(student.enrollmentId);
-
-            return (
-              <AttendanceFace
-                code={code}
-                disabled={!canChange || cards.seen !== null}
-                key={student.enrollmentId}
-                languages={languages}
-                onPress={() =>
-                  mark(
-                    student.enrollmentId,
-                    code ? null : (findCode(codes, "unexcused") ?? codes[0] ?? null),
-                  )
-                }
-                student={student}
-              />
-            );
-          })}
-        </FaceGrid>
+        <ClassFaces
+          codeOf={codeOf}
+          disabled={!canChange || cards.seen !== null}
+          onMark={mark}
+          roll={roll}
+        />
       ) : (
         <CoverShelf>
           <SchoolCover
