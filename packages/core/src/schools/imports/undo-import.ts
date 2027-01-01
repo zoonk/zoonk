@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { lockRecords, readHeld } from "../data/hold-records";
 import { holdYears } from "../years/saved-year";
-import { namesHeld } from "./forget-list";
+import { readHeldLines } from "./forget-list";
 import { WHOLE_SCHOOL_MS, count, importId, madeSchema, target } from "./import-capabilities";
 import { openContent } from "./import-content";
 import { UNDO_DAYS } from "./see-import";
@@ -19,12 +19,8 @@ export const undoImport = defineSchoolChange({
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ kept: count, removed: count }),
   run: async ({ db, may, now, school }, { importId: id }) => {
+    // Before the list, which forgetting a student takes after it too.
     await lockRecords(db, school.id);
-    const held = await readHeld(db, { now, schoolId: school.id });
-
-    if (held.everyone) {
-      return refuse("held");
-    }
 
     const [row] = (
       await db.execute<{ content: string; made: unknown; savedAt: Date }>(sql`
@@ -34,6 +30,13 @@ export const undoImport = defineSchoolChange({
 
     if (!row || now.getTime() > row.savedAt.getTime() + UNDO_DAYS * MS_PER_DAY) {
       return refuse("tooLate");
+    }
+
+    const held = await readHeld(db, { now, schoolId: school.id });
+
+    // Whoever it brought goes with their family and their class, so one it names stops all of it.
+    if (await readHeldLines(db, { content: row.content, held })) {
+      return refuse("held");
     }
 
     const { filled } = openContent(row.content);
@@ -70,15 +73,12 @@ export const undoImport = defineSchoolChange({
       return refuse("yearClosed");
     }
 
-    const output = await undoList({ db, filled, heldIds: held.ids, made, savedAt: row.savedAt });
-
-    // What a list says of somebody is a record too.
-    const isKept = await namesHeld(db, { content: row.content, held });
+    const output = await undoList({ db, filled, made, savedAt: row.savedAt });
 
     foundRow(
       await db
         .update(tables.schoolImports)
-        .set({ ...(!isKept && { content: "" }), state: "undone" })
+        .set({ content: "", state: "undone" })
         .where(eq(tables.schoolImports.id, id))
         .returning({ id: tables.schoolImports.id }),
     );

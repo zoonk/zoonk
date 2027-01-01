@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forgetLines } from "./forget-lines";
+import { findTheirLines, forgetLines } from "./forget-lines";
 import { type ImportContent } from "./import-content";
 
 const OF_AVA = { ids: ["ava"], names: ["Ava Moss"] };
@@ -103,5 +103,48 @@ describe("a list a student is forgotten in", () => {
 
     expect(duolingo?.map(({ name }) => name)).toStrictEqual(["", "", "Ben Ito"]);
     expect(answers.rows).toStrictEqual({ "duolingo.2": { name: "Benjamin Ito" } });
+  });
+});
+
+describe(findTheirLines, () => {
+  it("leaves what a list says of one student, and nothing of anybody else", () => {
+    const list = toList(
+      [
+        ["Name", "Phone"],
+        ["Ava Moss", "555 0101"],
+        ["Ben Ito", "555 0102"],
+      ],
+      {
+        answers: {
+          classes: {},
+          rows: { "0.2": { birthDate: "2015-03-01" }, "0.3": { birthDate: "2015-04-01" } },
+          samePerson: {},
+        },
+        filled: [
+          { homeAddress: "1 River St", id: "ava" },
+          { homeAddress: "2 River St", id: "ben" },
+        ],
+        lines: { ava: ["0.2"], ben: ["0.3"] },
+      },
+    );
+
+    expect(findTheirLines(list, { ids: ["ava"], names: ["Ava Reed"] })).toMatchObject({
+      answers: { rows: { "0.2": { birthDate: "2015-03-01" } } },
+      filled: [{ homeAddress: "1 River St", id: "ava" }],
+      lines: { ava: ["0.2"] },
+      sheets: [
+        {
+          rows: [
+            ["", ""],
+            ["Ava Moss", "555 0101"],
+            ["", ""],
+          ],
+        },
+      ],
+    });
+  });
+
+  it("is nothing for somebody the list doesn't name", () => {
+    expect(findTheirLines(toList([["Ben Ito", "555 0102"]]), OF_AVA)).toBeNull();
   });
 });

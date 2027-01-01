@@ -28,14 +28,10 @@ function findNames(names: readonly string[]): (text: string) => boolean {
   };
 }
 
-/**
- * A list without these people: every line they came from, that names one of them or that somebody said is theirs is
- * empty and stays where it was, since an answer finds its line by its number. The others keep theirs.
- */
-export function forgetLines(
-  { answers, duolingo, filled, lines, sheets, ...rest }: ImportContent,
-  { ids, names }: { ids: readonly string[]; names: readonly string[] },
-): ImportContent {
+type Who = { ids: readonly string[]; names: readonly string[] };
+
+/** The lines these people came from, that name one of them or that somebody said is theirs, by number. */
+function findLines({ answers, duolingo, lines, sheets }: ImportContent, { ids, names }: Who) {
   const isTheirs = findNames(names);
 
   const known = new Set([
@@ -43,21 +39,21 @@ export function forgetLines(
     ...Object.entries(answers.rows).flatMap(([id, { name = "" }]) => (isTheirs(name) ? [id] : [])),
   ]);
 
-  const isGone = (id: string, text: string) => known.has(id) || isTheirs(text);
+  const isFound = (id: string, text: string) => known.has(id) || isTheirs(text);
 
   // One account is one student, whatever each of their classes calls them.
   const accounts = new Set(
     duolingo?.flatMap(({ account, name }, index) =>
-      isGone(toRowId(index), name) ? [account] : [],
+      isFound(toRowId(index), name) ? [account] : [],
     ),
   );
 
-  const gone = new Set([
+  const rows = new Set([
     ...known,
-    ...sheets.flatMap(({ rows }, sheet) =>
-      rows.flatMap((row, index) => {
-        const id = `${sheet}.${index + 1}`;
-        return isGone(id, row.join(" ")) ? [id] : [];
+    ...sheets.flatMap((sheet, at) =>
+      sheet.rows.flatMap((row, index) => {
+        const id = `${at}.${index + 1}`;
+        return isFound(id, row.join(" ")) ? [id] : [];
       }),
     ),
     ...(duolingo ?? []).flatMap(({ account }, index) =>
@@ -65,18 +61,61 @@ export function forgetLines(
     ),
   ]);
 
+  return { accounts, rows };
+}
+
+function pick<Value>(
+  rows: Record<string, Value>,
+  keeps: (id: string) => boolean,
+): Record<string, Value> {
+  return Object.fromEntries(Object.entries(rows).filter(([id]) => keeps(id)));
+}
+
+/** Every other line is empty and stays where it was, since an answer finds its line by its number. */
+function cutList(
+  { answers, duolingo, filled, lines, sheets, ...rest }: ImportContent,
+  keeps: {
+    account: (account: number) => boolean;
+    person: (id: string) => boolean;
+    row: (id: string) => boolean;
+  },
+): ImportContent {
   return {
     ...rest,
-    answers: {
-      ...answers,
-      rows: Object.fromEntries(Object.entries(answers.rows).filter(([id]) => !gone.has(id))),
-    },
-    duolingo: duolingo?.map((line) => (accounts.has(line.account) ? { ...line, name: "" } : line)),
-    filled: filled.filter(({ id }) => !ids.includes(id)),
-    lines: lines && Object.fromEntries(Object.entries(lines).filter(([id]) => !ids.includes(id))),
+    answers: { ...answers, rows: pick(answers.rows, keeps.row) },
+    duolingo: duolingo?.map((line) => (keeps.account(line.account) ? line : { ...line, name: "" })),
+    filled: filled.filter(({ id }) => keeps.person(id)),
+    lines: lines && pick(lines, keeps.person),
     sheets: sheets.map(({ name, rows }, sheet) => ({
       name,
-      rows: rows.map((row, index) => (gone.has(`${sheet}.${index + 1}`) ? row.map(() => "") : row)),
+      rows: rows.map((row, index) =>
+        keeps.row(`${sheet}.${index + 1}`) ? row : row.map(() => ""),
+      ),
     })),
   };
+}
+
+/** A list without these people. The others keep their lines. */
+export function forgetLines(list: ImportContent, who: Who): ImportContent {
+  const { accounts, rows } = findLines(list, who);
+
+  return cutList(list, {
+    account: (account) => !accounts.has(account),
+    person: (id) => !who.ids.includes(id),
+    row: (id) => !rows.has(id),
+  });
+}
+
+/** What a list says of these people and nobody else. Null when it doesn't name them. */
+export function findTheirLines(list: ImportContent, who: Who): ImportContent | null {
+  const { accounts, rows } = findLines(list, who);
+  const isNamed = rows.size > 0 || list.filled.some(({ id }) => who.ids.includes(id));
+
+  return isNamed
+    ? cutList(list, {
+        account: (account) => accounts.has(account),
+        person: (id) => who.ids.includes(id),
+        row: (id) => rows.has(id),
+      })
+    : null;
 }
