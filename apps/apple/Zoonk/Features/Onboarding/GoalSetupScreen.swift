@@ -534,8 +534,12 @@ private struct GoalSteps: View {
   /// What the bar says of the answers on the screen shown: a save that didn't reach the server,
   /// with the way to send it again, or why this screen's answer wasn't taken.
   private var note: SetupNote? {
-    if startingOver.outcome == true || flow.answers.refusedHere != nil {
+    if startingOver.outcome == true {
       return .didntSave
+    }
+
+    if let refused = flow.answers.refusedHere {
+      return refused.refusal.helpLimit.map(SetupNote.limit) ?? .didntSave
     }
 
     guard flow.answers.queue.failed else {
@@ -664,6 +668,7 @@ private struct GoalSteps: View {
 struct SetupNote {
   private enum Kind {
     case refused
+    case limit(HelpLimit)
     case unsent(failures: Int, retry: () -> Void, report: () -> Void)
   }
 
@@ -671,6 +676,10 @@ struct SetupNote {
 
   static var didntSave: SetupNote {
     SetupNote(kind: .refused)
+  }
+
+  static func limit(_ limit: HelpLimit) -> SetupNote {
+    SetupNote(kind: .limit(limit))
   }
 
   static func unsent(failures: Int, retry: @escaping () -> Void, report: @escaping () -> Void)
@@ -683,6 +692,10 @@ struct SetupNote {
     switch kind {
     case .refused:
       BarNote(.didntSave)
+    case .limit(let limit):
+      BarNote {
+        LimitNotice(limit: limit)
+      }
     case .unsent(let failures, let retry, let report):
       BarNote {
         PracticeSaveError(failures: failures, onReport: report, retry: retry)

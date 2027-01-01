@@ -31389,7 +31389,7 @@
     },
     "/goals/{goalId}/onboarding/answers": {
       "post": {
-        "description": "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. An `examChoice` naming an option the goal's exam doesn't offer, such as one from the notice the goal read before research moved it to another, saves nothing, and the setup returned carries the exam's current `examChoices`. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
+        "description": "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. An `examChoice` naming an option the goal's exam doesn't offer, such as one from the notice the goal read before research moved it to another, saves nothing, and the setup returned carries the exam's current `examChoices`. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal. Changing an exam's country or job again can start research the learner's allowance pays for: a refusal is `USAGE_LIMIT_REACHED` with `details.limit`, `SIGN_UP_REQUIRED` or `SLOW_DOWN`, and the earlier answer stays.",
         "operationId": "answerOnboardingQuestion",
         "security": [
           {
@@ -31471,6 +31471,26 @@
               }
             }
           },
+          "402": {
+            "description": "Subscription required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Resource not found",
             "content": {
@@ -31483,6 +31503,16 @@
           },
           "422": {
             "description": "The answer cannot be applied to this goal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {

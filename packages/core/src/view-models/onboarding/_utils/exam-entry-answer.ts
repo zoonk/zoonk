@@ -1,6 +1,7 @@
 import { type Goal, type Plan, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type UsageDecision } from "../../../entitlements/contract";
 import { findUnpickedChoices, listExamChoiceViews } from "../../../exams/choices/exam-choice-views";
 import { type ExamChoice } from "../../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
@@ -184,8 +185,8 @@ async function hasOwnChoice(
 
 /**
  * The notice already read for what the learner says is theirs is linked with the answer itself, so
- * nothing looks for it again. Runs with the goal's plan locked. False when it's gone or another
- * country's: nothing is saved, and the steps ask again.
+ * nothing looks for it again. Runs with the goal's plan locked. Null when it's gone or another
+ * country's: nothing is saved, and the steps ask again. The caller rolls back a refused one.
  */
 export async function saveSaidEntry(
   tx: TransactionClient,
@@ -199,12 +200,12 @@ export async function saveSaidEntry(
     details: Record<string, unknown>;
     said: SaidEntry;
   },
-): Promise<boolean> {
+): Promise<UsageDecision | null> {
   await lockSourceBlueprint(tx, said.examBlueprintId);
   const reading = await findSharedReading(said.examBlueprintId, tx);
 
   if (!reading || isOtherCountryExam({ blueprint: reading, goal: current })) {
-    return false;
+    return null;
   }
 
   const goal = { ...current, details };
@@ -232,6 +233,5 @@ export async function saveSaidEntry(
       .returning({ id: tables.goals.id }),
   );
 
-  await oweExamIdentityResearch(tx, current);
-  return true;
+  return oweExamIdentityResearch(tx, current);
 }

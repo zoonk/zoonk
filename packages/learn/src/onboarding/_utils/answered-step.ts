@@ -3,6 +3,7 @@ import {
   type OnboardingStep,
   type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type HelpLimit } from "../../_components/help-limit-notice";
 import { type OnboardingAnswer } from "../onboarding-actions";
 
 /** An answer on its way to the server, in the order the learner gave it. */
@@ -18,7 +19,7 @@ export type AnswerQueue = {
   given: OnboardingAnswer[];
   nextId: number;
   /** Back on its question, holding the answers after it. */
-  refused: QueuedAnswer | null;
+  refused: (QueuedAnswer & { limit: HelpLimit | null }) | null;
   /** The answer out now; one at a time, the oldest first. */
   sending: number | null;
   /** An answer that decides what follows: its screen stays until it's saved. */
@@ -326,7 +327,15 @@ export function retryAnswers(state: FlowState): FlowState {
  * A refused answer leaves the queue and its question comes back; the answers after it wait until
  * that question is answered again.
  */
-export function refuseAnswer({ id, state }: { id: number; state: FlowState }): FlowState {
+export function refuseAnswer({
+  id,
+  limit,
+  state,
+}: {
+  id: number;
+  limit: HelpLimit | null;
+  state: FlowState;
+}): FlowState {
   const refused = state.queue.answers.find((answer) => answer.id === id);
 
   if (!refused) {
@@ -336,7 +345,7 @@ export function refuseAnswer({ id, state }: { id: number; state: FlowState }): F
   const queue: AnswerQueue = {
     ...state.queue,
     answers: state.queue.answers.filter((answer) => answer.id !== id),
-    refused,
+    refused: { ...refused, limit },
     sending: null,
     waitingOn: null,
   };
