@@ -25,7 +25,7 @@ struct FamilyUITests {
     try start("family")
     defer { app.terminate() }
     try openAva()
-    try press("Away or late")
+    try press("Say Ava is away or late")
     try press("Sick")
     try press("Tell the school")
     try find("The school knows")
@@ -54,10 +54,10 @@ struct FamilyUITests {
     let field = app.textViews["Your message"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
     // The cursor is there already.
-    field.type("Ava left her jacket in the classroom.")
+    field.type("Ava left a jacket in the classroom.")
     try press("Send")
     try find("The school keeps these messages.")
-    try find("Ava left her jacket in the classroom.")
+    try find("Ava left a jacket in the classroom.")
   }
 
   @Test func whatTheOfficeHasToAnswerCanBeTakenBack() throws {
@@ -104,13 +104,13 @@ struct FamilyUITests {
     try start("family", with: [lost], later: "2026-12-25T12:00:00Z")
     defer { app.terminate() }
     try openAva()
-    try find("Away or late")
+    try find("Say Ava is away or late")
     XCUIDevice.shared.press(.home)
     _ = app.wait(for: .runningBackground, timeout: 10)
     app.activate()
 
     try find("This page didn’t load")
-    #expect(!text("Away or late").exists)
+    #expect(!text("Say Ava is away or late").exists)
     app.navigationBars.buttons.firstMatch.tap()
     try find("Today")
     try find("This page didn’t load")

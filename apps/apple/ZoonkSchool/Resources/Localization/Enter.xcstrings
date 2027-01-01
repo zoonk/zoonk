@@ -64,7 +64,9 @@
     "That’s not me" : {},
     "The camera is off here. Turn it on, or use your class’s code." : {},
     "The code on your card" : {},
-    "The school’s" : {},
+    "The school’s" : {
+      "comment" : "[device] Whose device it is, beside “Mine”: one the school lends."
+    },
     "Too many tries. Try again in a minute." : {},
     "Tree" : {},
     "Turn on the camera" : {},

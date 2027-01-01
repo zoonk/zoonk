@@ -1,19 +1,18 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-extension FamilyQuestion: AskedOfFamily {}
-
 /// What a family is asked and answered on this visit, kept over the list its rows come and go in.
 @MainActor
 @Observable
 final class FamilyAnswers {
-  private(set) var queue = AskedQueue<FamilyQuestion>()
+  private(set) var queue = AskedQueue<FamilyQuestion>(
+    id: \.deliveryId, isMissing: { $0.kind == "absence" })
   fileprivate let booking = OneChange()
   @ObservationIgnored private var flows: [String: AnswerFlow] = [:]
 
   var questions: [FamilyQuestion] { queue.questions }
 
-  func take(_ asked: [FamilyQuestion]) { queue.take(asked) }
+  func take(_ day: FamilyToday) { queue.take(day.asked, talks: day.together.count) }
 
   fileprivate func answer(_ question: FamilyQuestion, _ choice: String?) {
     queue.answer(question.deliveryId, choice)
@@ -38,8 +37,10 @@ final class FamilyAnswers {
 extension View {
   /// The page keeps `answers` and ends them with its visit.
   func asksFamily(_ answers: FamilyAnswers, _ family: Resource<FamilyToday>) -> some View {
-    onChange(of: family.value?.asked, initial: true) { _, asked in answers.take(asked ?? []) }
-      .onVisitEnd { answers.leave() }
+    onChange(of: family.value, initial: true) { _, day in
+      if let day { answers.take(day) }
+    }
+    .onVisitEnd { answers.leave() }
   }
 }
 
@@ -111,7 +112,7 @@ private struct Question: View {
     QuestionPanel(
       asker: .init(
         words: asker, face: from.map { FacePerson(id: $0.id, initials: $0.initials) },
-        crest: school.map { SchoolCrest($0) }),
+        crest: school.map { SchoolCrest($0) }, open: from == nil ? nil : open),
       ground: question.kind == "absence" ? .needed : .asks, question: asked.question,
       more: asked.more, language: question.language, writtenIn: question.language,
       heard: isAnsweredHere ? question.choices.map(\.label) : []
@@ -136,21 +137,7 @@ private struct Question: View {
 
         if let problem = flow.problem { FailureLine(message: problem.words) }
 
-        HStack(spacing: 16) {
-          if let from {
-            Button(action: open) {
-              Text(
-                "Write to \(from.name.split(separator: " ").first.map(String.init) ?? from.name)",
-                tableName: "Family",
-                comment:
-                  "Under a question from a teacher: opens the message, to write back instead of picking an answer."
-              )
-            }
-            .buttonStyle(.ghost.onEdge(.leading))
-          }
-          Spacer(minLength: 0)
-          pager
-        }
+        pager.frame(maxWidth: .infinity, alignment: .trailing)
       }
       .frame(maxWidth: 576, alignment: .leading)
     }

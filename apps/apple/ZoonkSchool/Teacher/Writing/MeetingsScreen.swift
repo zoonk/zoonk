@@ -207,7 +207,7 @@ private struct MeetingWeek: View {
         if isPicked {
           Image(systemName: "checkmark").foregroundStyle(Color(.background))
         } else if !here.isEmpty, coming.isEmpty {
-          Image(systemName: "checkmark").foregroundStyle(.successText)
+          Image(systemName: "envelope").foregroundStyle(.successText)
         } else {
           FlowLayout(spacing: 2, rowAlignment: .center) {
             ForEach(coming, id: \.id) { one in

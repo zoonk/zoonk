@@ -122,8 +122,11 @@ struct LanguageWeekSection: View {
           comment:
             "How many students, of how many in the class, did what they were asked this week.")
         : weekly,
-      line: isAhead
-        ? LanguageStarts.words(report, week) : String(localized: "This week", table: "Teacher"),
+      // Until somebody has minutes to do, the title says how many they'll be.
+      line: progress.of > 0
+        ? weekly
+        : isAhead
+          ? LanguageStarts.words(report, week) : String(localized: "This week", table: "Teacher"),
       ground: .language
     ) {
       Button {
@@ -134,23 +137,15 @@ struct LanguageWeekSection: View {
           comment: "[button] Opens how many minutes each student did.")
       }
       .buttonStyle(.mainAction)
-    } chip: {
-      if report.canTeach {
-        Button(action: openMinutes) {
-          HStack(spacing: 6) {
-            Text(verbatim: weekly)
-            Image(systemName: "chevron.down").typeStyle(.meta)
-          }
-        }
-        .buttonStyle(.outline)
-        .onCover()
-      }
     } note: {
-      if wasSaved, report.starts > week.from {
+      // The line says it itself while nobody has any.
+      if wasSaved, report.starts > week.from, progress.of > 0 {
         LanguageStarts(report: report, week: week)
-          .announcesStatus(LanguageStarts.words(report, week))
       }
     }
+    .pickingLine(report.canTeach ? openMinutes : nil)
+    .announcesStatus(
+      wasSaved && report.starts > week.from ? LanguageStarts.words(report, week) : nil)
   }
 
   private func openMinutes() {
@@ -300,7 +295,7 @@ private struct LanguageStudentScreen: View {
             Label {
               Text(
                 "Start \(student.name.short) somewhere else", tableName: "Teacher",
-                comment: "[button] Moves a student to another part of a language course.")
+                comment: "Moves a student to another part of a language course.")
             } icon: {
               Image(systemName: "mappin")
             }
@@ -415,10 +410,12 @@ private struct PracticeDays: View {
 
     HStack(alignment: .bottom, spacing: 8) {
       ForEach(days, id: \.date) { day in
+        let minutes =
+          (1..<60).contains(day.seconds)
+          ? String(localized: "<1", table: "Teacher") : "\(day.seconds / 60)"
+
         VStack(spacing: 8) {
-          if day.seconds > 0 {
-            Text(verbatim: day.seconds < 60 ? "<1" : "\(day.seconds / 60)").typeStyle(.data)
-          }
+          if day.seconds > 0 { Text(verbatim: minutes).typeStyle(.data) }
           RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
             .fill(day.seconds > 0 ? Color(.foreground) : .muted)
             .frame(height: day.seconds > 0 ? max(4, 72 * Double(day.seconds) / Double(most)) : 4)
@@ -429,13 +426,8 @@ private struct PracticeDays: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: PlanDate.weekdayName(day.date)))
-        .accessibilityValue(
-          day.seconds > 0 && day.seconds < 60
-            ? Text(
-              "less than one minute", tableName: "Teacher",
-              comment: "VoiceOver: how long a student practiced on one day.")
-            : Text(verbatim: LanguageWords.minutes(day.seconds / 60)))
+        .accessibilityLabel(
+          Text("\(PlanDate.weekdayName(day.date)), \(minutes) min", tableName: "Teacher"))
       }
     }
     .frame(maxWidth: 384)
@@ -476,7 +468,9 @@ private struct LanguageStartSheet: View {
     let read = store.places[place]
 
     DetailsSheet(
-      title: Text("Start \(name) somewhere else", tableName: "Teacher"),
+      title: Text(
+        "Start \(name) somewhere else", tableName: "Teacher",
+        comment: "Moves a student to another part of a language course."),
       note: change.problem.map { _ in BarNote(AmountTiles.notSaved) }
     ) {
       Section {

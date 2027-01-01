@@ -1405,6 +1405,12 @@
       }
     },
     {
+      "operation": "listTalks",
+      "body": {
+        "data": []
+      }
+    },
+    {
       "operation": "listClasses",
       "sent": { "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360" },
       "body": {
@@ -1811,7 +1817,7 @@
               "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec"
             },
             {
-              "alerts": ["Peanuts. His pen is in the office, top drawer."],
+              "alerts": ["Peanuts. The pen is in the office, top drawer."],
               "enrollmentId": "bfc9e8b1-206a-7a06-8584-5d96f484504e",
               "name": { "full": "Ben Ito", "initials": "BI", "kept": "Ben", "short": "Ben" },
               "number": 2,
@@ -1839,7 +1845,7 @@
               "personId": "c9514b01-a3b4-7974-8e3e-f1e13b90dfc6"
             },
             {
-              "alerts": ["Peanuts. Her pen is in the office."],
+              "alerts": ["Peanuts. The pen is in the office."],
               "enrollmentId": "346e5940-9d8a-75e8-88d0-9dc37a89ef28",
               "name": { "full": "Ava Moss", "initials": "AM", "kept": "Ava", "short": "Ava" },
               "number": 1,

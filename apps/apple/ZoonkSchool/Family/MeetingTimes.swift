@@ -46,6 +46,7 @@ struct MeetingTimes: View {
                   comment:
                     "[button] A family has a time for a meeting and was looking at the others: goes back to the one they have."
                 )
+                .multilineTextAlignment(.leading)
               }
               .buttonStyle(.ghost.onEdge(.leading))
               .controlSize(.large)

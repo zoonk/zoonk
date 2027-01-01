@@ -176,6 +176,8 @@ struct Cover<Face: View, Tag: View, Chip: View, Fields: View, Actions: View, Not
   var lineMark: AnyView?
   /// What the line names has more behind it.
   var openLine: (() -> Void)?
+  /// What a press on the line does: opens what it names, or picks another.
+  var lineSymbol = "chevron.forward"
   /// A phone keeps two lines for it, so the action under it holds its place from one cover to the next.
   var keepsLineRoom = true
   /// Why the last press didn't go through, under the buttons it was made on.
@@ -286,7 +288,7 @@ struct Cover<Face: View, Tag: View, Chip: View, Fields: View, Actions: View, Not
       Button(action: openLine) {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
           lineText(wide: wide)
-          Image(systemName: "chevron.forward")
+          Image(systemName: lineSymbol)
             .typeStyle(.meta.weight(.semibold))
             .foregroundStyle(.mutedForeground)
             .accessibilityHidden(true)

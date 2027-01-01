@@ -4,61 +4,51 @@ import ZoonkCore
 import ZoonkSchoolCore
 
 @MainActor
-struct CoveredChangeTests {
+final class CoveredChangeTests {
+  private var ended: [String] = []
+
   /// A word is answered, help opens before the school says how it went, and the school goes on to the
   /// next word. The same for the last one, which opens a lesson.
   @Test func whatCameBackUnderAnotherPageIsThereWhenTheyReturn() async throws {
-    let change = OneChange()
-    let school = Held()
-    var ended: [String] = []
-    change.run("answer", "word") { _ in
-      await school.answer()
-    } then: {
-      ended.append($0)
+    try await answer(.done(.done("next word"))) { change in
+      change.isCovered = false
+      #expect(ended == ["next word"])
     }
-
-    change.isCovered = true
-    try await eventually { school.isAsked }
-    school.say(.done(.done("next word")))
-    try await eventually { change.running == nil }
-    #expect(ended.isEmpty)
-
-    change.isCovered = false
-    #expect(ended == ["next word"])
   }
 
   @Test func whatDidntSaveIsSaidWhenTheyReturn() async throws {
-    let change = OneChange()
-    let school = Held()
-    change.run("answer", "word") { _ in await school.answer() }
-
-    change.isCovered = true
-    try await eventually { school.isAsked }
-    school.say(.failed(.network))
-    try await eventually { change.running == nil }
-    #expect(change.problem == nil)
-
-    change.isCovered = false
-    #expect(change.problem == .failed)
+    try await answer(.failed(.network)) { change in
+      change.isCovered = false
+      #expect(change.problem == .failed)
+    }
   }
 
   @Test func nothingOpensOncePeopleLeft() async throws {
+    try await answer(.done(.done("next word"))) { change in
+      change.leave()
+      change.isCovered = false
+      #expect(ended.isEmpty)
+    }
+  }
+
+  /// The school answers while another page stands over theirs, where nothing shows yet.
+  private func answer(
+    _ answer: MutationResult<SchoolAnswer<String>>, then next: (OneChange) -> Void
+  ) async throws {
     let change = OneChange()
     let school = Held()
-    var ended: [String] = []
     change.run("answer", "word") { _ in
       await school.answer()
     } then: {
-      ended.append($0)
+      self.ended.append($0)
     }
 
     change.isCovered = true
     try await eventually { school.isAsked }
-    school.say(.done(.done("next word")))
+    school.say(answer)
     try await eventually { change.running == nil }
-    change.leave()
-    change.isCovered = false
-    #expect(ended.isEmpty)
+    #expect(ended.isEmpty && change.problem == nil)
+    next(change)
   }
 }
 

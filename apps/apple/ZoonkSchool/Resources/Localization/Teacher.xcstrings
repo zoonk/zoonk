@@ -144,7 +144,9 @@
     },
     "Already read" : {},
     "Another day" : {},
-    "Answer %lld" : {},
+    "Answer %lld" : {
+      "comment" : "[answer-option] One of the answers families choose from."
+    },
     "Ask more" : {
       "comment" : "[button] Asks a class more questions."
     },
@@ -211,7 +213,9 @@
     "New message" : {
       "comment" : "[button] Writes to families."
     },
-    "Next question" : {},
+    "Next question" : {
+      "comment" : "[quiz] On a button. Goes to the next question."
+    },
     "No adult gets messages" : {},
     "No class this day" : {},
     "No students yet" : {
@@ -244,7 +248,9 @@
     "Question %lld: which one is it?" : {
       "comment" : "One row of a paper test the camera couldn't be sure of."
     },
-    "Questions" : {},
+    "Questions" : {
+      "comment" : "[question-label] The questions a class is answering."
+    },
     "Read" : {
       "comment" : "[message-read] A family opened a message."
     },
@@ -447,7 +453,7 @@
     },
     "Tests" : {},
     "Work" : {
-      "comment" : "How a student does in what they were given."
+      "comment" : "[class-work] How a student does in what they were given."
     },
     "%@, answered" : {
       "comment" : "A student has answered. The variable is the student."
@@ -740,7 +746,7 @@
     },
     "Another amount" : {},
     "Ask the class" : {
-      "comment" : "[button] A teacher asks questions to a whole class at once."
+      "comment" : "On a button. A teacher asks questions to a whole class at once."
     },
     "Ask the office to add an adult" : {
       "comment" : "To a teacher, when nobody in a student's family gets messages."
@@ -755,7 +761,7 @@
       "comment" : "Under a class's time."
     },
     "Back" : {
-      "comment" : "[button] Goes back to the page before."
+      "comment" : "Goes back to the page before."
     },
     "Both" : {
       "comment" : "[button] A student marked two answers to one question and meant both."
@@ -834,7 +840,7 @@
       "comment" : "Students the school has no parent or other adult for."
     },
     "No notes yet" : {
-      "comment" : "Nobody wrote a note about a student yet."
+      "comment" : "[about-student] Nobody wrote a note about a student yet."
     },
     "No tests yet" : {},
     "No weekly goal" : {},
@@ -871,7 +877,7 @@
       }
     },
     "Not yet" : {
-      "comment" : "How many families haven't answered a message."
+      "comment" : "[not-answered] How many families haven't answered a message."
     },
     "Notes" : {
       "comment" : "What a student's teachers wrote about them."
@@ -967,16 +973,18 @@
     "Send to the whole school" : {
       "comment" : "[button] Sends a message to every family of a school."
     },
-    "Show everyone the answer" : {},
+    "Show everyone the answer" : {
+      "comment" : "[button] Puts the right answer on the class's big screen."
+    },
     "Skip this one" : {},
     "Start %@ somewhere else" : {
-      "comment" : "[button] Moves a student to another part of a language course."
+      "comment" : "Moves a student to another part of a language course."
     },
     "Still learning" : {
       "comment" : "Over the name of a skill a student doesn't know yet."
     },
     "Stop" : {
-      "comment" : "[button] A class stops having minutes to practice each week."
+      "comment" : "On a button. A class stops having minutes to practice each week."
     },
     "Stuck on: %@" : {
       "comment" : "What some students of a class can't do yet. The variable is the skill's name."

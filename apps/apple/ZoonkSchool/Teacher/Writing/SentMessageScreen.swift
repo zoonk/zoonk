@@ -199,7 +199,8 @@ private struct SentPage: View {
     }
 
     let notYet = Text(
-      "Not yet", tableName: "Teacher", comment: "How many families haven't answered a message.")
+      "Not yet", tableName: "Teacher",
+      comment: "[not-answered] How many families haven't answered a message.")
     let asked =
       sent.choices.map { (label: Text(verbatim: $0.label), count: tally($0.key)) }
       + (sent.kind == "file"
