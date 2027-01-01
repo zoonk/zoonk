@@ -6,7 +6,7 @@ import { type SchoolsDb, besideSchools } from "../access/in-schools";
 import { mustBeAbleToAsk, onSchool, toSpace } from "./ask-admission";
 import { closeAdmission, holdSpace } from "./close-admission";
 import { inviteColleague, letterSchema } from "./invite-colleague";
-import { readOpenAdmission } from "./open-admission";
+import { readLastAdmission, readOpenAdmission } from "./open-admission";
 
 /** The request a colleague hasn't answered yet. */
 async function readWaiting(db: SchoolsDb) {
@@ -16,6 +16,18 @@ async function readWaiting(db: SchoolsDb) {
   return open?.acceptedAt && !open.colleagueSaidYesAt && email && id && name
     ? { colleague: { email, id, name }, open }
     : refuse("changed");
+}
+
+/** That one, or the last one when whoever got the letter said it isn't them. */
+async function readUnanswered(db: SchoolsDb) {
+  const last = await readLastAdmission(db);
+
+  return last?.colleagueSaidNoAt
+    ? { asked: last, colleagueName: last.colleagueName }
+    : readWaiting(db).then(({ colleague, open }) => ({
+        asked: open,
+        colleagueName: colleague.name,
+      }));
 }
 
 /** The same letter once more, for a colleague who can't find it or whose link is over. */
@@ -37,7 +49,7 @@ export const writeColleagueAgain = defineSchoolChange({
   target: toSpace,
 });
 
-/** Somebody else than the colleague who didn't answer. What was proved stays, and the teacher agrees again. */
+/** Somebody else than the colleague who didn't answer, or isn't them. What was proved stays, and the teacher agrees again. */
 export const askAnotherColleague = defineSchoolChange({
   alsoChanges: ["people", "roles"],
   area: "settings",
@@ -46,32 +58,36 @@ export const askAnotherColleague = defineSchoolChange({
   output: z.object({}),
   run: async ({ actor, db, now, school }) => {
     mustBeAbleToAsk(school);
-    const { colleague, open } = await readWaiting(db);
+    const { asked, colleagueName } = await readUnanswered(db);
 
     await besideSchools(db, async (tx) => {
       await holdSpace(tx, school.id);
 
-      await closeAdmission(tx, {
-        actor: { name: open.acceptedByName ?? "", personId: actor.personId, role: actor.role },
-        admissionId: open.id,
-        by: "teacherTookBack",
-        now,
-        schoolId: school.id,
-      });
+      if (!asked.colleagueSaidNoAt) {
+        await closeAdmission(tx, {
+          actor: { name: asked.acceptedByName ?? "", personId: actor.personId, role: actor.role },
+          admissionId: asked.id,
+          by: "teacherTookBack",
+          now,
+          schoolId: school.id,
+        });
+      }
 
+      // Another tab may have asked already, and there's one open at a time.
       await tx
         .insert(tables.schoolAdmissions)
         .values({
           askedById: actor.personId,
-          email: open.email,
-          officialSchoolId: open.officialSchoolId,
+          email: asked.email,
+          officialSchoolId: asked.officialSchoolId,
           schoolId: school.id,
-          schoolName: open.schoolName,
-          schoolTown: open.schoolTown,
-        });
+          schoolName: asked.schoolName,
+          schoolTown: asked.schoolTown,
+        })
+        .onConflictDoNothing();
     });
 
-    return { after: { colleague: null }, before: { colleague: colleague.name }, output: {} };
+    return { after: { colleague: null }, before: { colleague: colleagueName }, output: {} };
   },
   target: toSpace,
 });

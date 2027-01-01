@@ -6,7 +6,7 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool } from "../_test-utils/term-marks";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { seeRecipients } from "../messages/find-recipients";
-import { addGuardian } from "../people/family";
+import { addGuardian } from "../people/custody";
 import { seePerson } from "../people/see-person";
 import { countFamiliesLeft, seeClassFamilies } from "./class-families";
 import { inviteFamilies } from "./invite";

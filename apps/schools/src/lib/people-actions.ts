@@ -5,18 +5,17 @@ import { dropLateChange, keepLateChange } from "@zoonk/core/schools/late/late-ch
 import { changeStudentGrade } from "@zoonk/core/schools/people/change-grade";
 import { addStudent, changePerson } from "@zoonk/core/schools/people/change-person";
 import {
-  leaveSchool,
-  moveStudent,
-  undoEnrollmentChange,
-} from "@zoonk/core/schools/people/enrollments";
-import {
-  addContact,
   addGuardian,
   changeCustody,
   removeGuardian,
   seeCustody,
-  stopContact,
-} from "@zoonk/core/schools/people/family";
+} from "@zoonk/core/schools/people/custody";
+import {
+  leaveSchool,
+  moveStudent,
+  undoEnrollmentChange,
+} from "@zoonk/core/schools/people/enrollments";
+import { addContact, stopContact } from "@zoonk/core/schools/people/family";
 import { getPeople } from "@zoonk/core/schools/people/get-people";
 import {
   removeHealthNote,

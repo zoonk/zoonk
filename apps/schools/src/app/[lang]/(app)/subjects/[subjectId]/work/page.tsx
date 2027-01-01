@@ -2,6 +2,7 @@ import { ListPage } from "@/components/app/list-page";
 import { StudentChildPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { Doors } from "@/components/look/doors";
+import { FirstCards } from "@/components/look/first-ones";
 import { ItemDoor } from "@/components/student-app/item-door";
 import { getOwnDonePath, getSubjectPath } from "@/lib/own-subject-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -40,20 +41,22 @@ async function HandedIn({ params }: Props) {
       title={t({ description: "What a student handed in, in one subject.", message: "Your work" })}
     >
       <Doors>
-        {work.map((item) => (
-          <ItemDoor
-            item={item}
-            key={item.key}
-            languages={languages}
-            state={item.isAgain ? undefined : "done"}
-          >
-            {item.isAgain &&
-              t({
-                description: "Takes a test they already handed in once more.",
-                message: "Try again",
-              })}
-          </ItemDoor>
-        ))}
+        <FirstCards
+          cards={work.map((item) => (
+            <ItemDoor
+              item={item}
+              key={item.key}
+              languages={languages}
+              state={item.isAgain ? undefined : "done"}
+            >
+              {item.isAgain &&
+                t({
+                  description: "Takes a test they already handed in once more.",
+                  message: "Try again",
+                })}
+            </ItemDoor>
+          ))}
+        />
       </Doors>
     </StudentChildPage>
   );

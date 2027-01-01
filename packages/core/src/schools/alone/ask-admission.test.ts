@@ -398,7 +398,14 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     await signIn();
 
     await expect(askSchool(seeAdmission, { schoolId })).resolves.toMatchObject({
-      data: { lastEnded: "colleagueSaidNo", state: "filling" },
+      data: { colleague: { name: "Rita Bloom" }, state: "saidNo" },
+    });
+
+    // Only the colleague is asked for again, even from two tabs at once.
+    await Promise.all([1, 2].map(() => changeSchool(askAnotherColleague, { schoolId })));
+
+    await expect(askSchool(seeAdmission, { schoolId })).resolves.toMatchObject({
+      data: { colleague: null, email: expect.any(String), place: {}, state: "filling" },
     });
   });
 

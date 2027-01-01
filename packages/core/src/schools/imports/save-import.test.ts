@@ -5,6 +5,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
 import { type z } from "zod";
 import { signInToSchool } from "../_test-utils/sign-in";
+import { ready } from "../_test-utils/test-school";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { unseal } from "../access/seal";
@@ -12,8 +13,10 @@ import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { subjectGradesSchema } from "../classes/class-shape";
 import { changePerson } from "../people/change-person";
+import { changeCustody } from "../people/custody";
 import { seeContacts } from "../people/family";
 import { saveHomeAddress } from "../people/home-address";
+import { joinPeople } from "../people/join-people";
 import { seePerson } from "../people/see-person";
 import { openSchool } from "../schools/open-school";
 import { bring } from "./_test-utils/bring";
@@ -461,6 +464,57 @@ describe("bringing a school's people", () => {
     });
 
     expect(adultIds).toStrictEqual([keptId]);
+  });
+
+  it("never gives back what somebody took from an adult, on a joined record and with a new phone", async () => {
+    const save = async (list: string) => {
+      const importId = await bring(schoolId, list);
+      await ready(changeSchool(saveImport, { importId, schoolId }));
+    };
+
+    const readLinks = () =>
+      inSchools({ read: [schoolId] }, (client) =>
+        client.query.guardians.findMany({
+          columns: { adultId: true, maySee: true },
+          with: { child: { columns: { givenName: true, id: true } } },
+        }),
+      );
+
+    await save("Nome,Turma,Nome do pai,Telefone do pai\nAna B. Lima,6A,Rui Lima,(11) 98765-4321");
+
+    const [link] = await readLinks();
+    const { adultId = "", child } = link ?? {};
+    const otherId = child?.id ?? "";
+
+    await ready(
+      changeSchool(changeCustody, { adultId, change: { maySee: false }, personId: otherId }),
+    );
+
+    await save("Nome,Turma,Data de nascimento\nAna Lima,6A,12/03/2015");
+
+    const { id: personId } = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.schoolPeople
+        .findFirst({ where: { givenName: "Ana", id: { ne: otherId } } })
+        .then(foundRow),
+    );
+
+    await ready(changeSchool(joinPeople, { otherId, personId }));
+
+    await save(
+      [
+        "Nome,Turma,Data de nascimento,Nome do pai,Telefone do pai",
+        "Ana Lima,6A,12/03/2015,Rui Lima,(11) 91234-5678",
+      ].join("\n"),
+    );
+
+    await expect(readLinks()).resolves.toMatchObject([{ adultId, maySee: false }]);
+
+    // The page somebody still has open on the record that was joined changes the same adult.
+    await ready(
+      changeSchool(changeCustody, { adultId, change: { mayPickUp: true }, personId: otherId }),
+    );
+
+    await expect(readLinks()).resolves.toHaveLength(1);
   });
 
   it("is closed to a teacher of the school", async () => {

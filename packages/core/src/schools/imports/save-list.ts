@@ -1,7 +1,9 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { isUuid } from "@zoonk/utils/uuid";
+import { refuse } from "../access/define-school-capability";
 import { nameSubjects } from "../classes/own-subjects";
+import { holdPeople } from "../people/enroll";
 import { isForGrownUps } from "../places/grown-ups";
 import { followRoundsAgain } from "../rounds/follow-round";
 import { type Filled } from "./import-content";
@@ -30,13 +32,18 @@ export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made:
   const { can, db, keepsRecords, list, place, schoolId, year } = saving;
   const adults = keepsRecords && can.custody ? list.adults : [];
   const listed = list.students.map(({ id }) => id);
+  const hereIds = [...listed, ...list.staff.map(({ id }) => id)].filter((id) => isUuid(id));
+  await holdPeople(db, hereIds);
 
   const known = await db.query.schoolPeople.findMany({
-    columns: { id: true },
-    where: {
-      id: { in: [...listed, ...list.staff.map(({ id }) => id)].filter((id) => isUuid(id)) },
-    },
+    columns: { id: true, mergedIntoId: true },
+    where: { id: { in: hereIds } },
   });
+
+  // Two records were joined since the list was read. Read again, it finds the one they're kept under.
+  if (known.some(({ mergedIntoId }) => mergedIntoId)) {
+    return refuse("joinedSince");
+  }
 
   const isKnown = new Set(known.map(({ id }) => id));
   const newStaff = list.staff.filter(({ id }) => !isKnown.has(id));
