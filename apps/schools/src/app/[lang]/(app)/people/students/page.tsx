@@ -1,12 +1,9 @@
 import { StudentTiles } from "@/components/look/student-tiles";
-import { ClassRow, pickClass } from "@/components/school/class-row";
+import { ClassRow } from "@/components/school/class-row";
 import { PeoplePage } from "@/components/school/people-page";
+import { readClassPeople } from "@/components/school/read-class-people";
 import { type CurrentSchool } from "@/lib/current-school";
-import { readId } from "@/lib/read-query";
-import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentPath } from "@/lib/school-paths";
-import { getClasses } from "@zoonk/core/schools/classes/get-classes";
-import { getPeople } from "@zoonk/core/schools/people/get-people";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -19,23 +16,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Students") };
 }
 
-/** One class of a school at a time, so 1,800 students are never one list. */
+/** Each student of one class, by their face. */
 async function Students({
   school: { id: schoolId },
   searchParams,
 }: Pick<CurrentSchool, "school"> & Pick<Props, "searchParams">) {
-  const [t, params, classes] = await Promise.all([
+  const [t, { data, people, picked }] = await Promise.all([
     getExtracted(),
-    searchParams,
-    getClasses({ schoolId }),
+    readClassPeople({ kind: "students", schoolId, searchParams }),
   ]);
-
-  const data = readyOrMissing(classes);
-  const picked = pickClass({ data, id: readId(params.class) });
-
-  const { people } = readyOrMissing(
-    await getPeople({ classId: picked?.id, kind: "students", query: "", schoolId, skip: 0 }),
-  );
 
   return (
     <>
