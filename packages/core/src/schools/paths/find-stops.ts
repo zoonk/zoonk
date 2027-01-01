@@ -79,7 +79,7 @@ function pickLesson({
 }
 
 /** Null where nothing teaches the skill and there's no official topic to have a lesson written from. */
-export function findLessonStop({
+function findLessonStop({
   library,
   readers,
   skillId,
@@ -130,7 +130,7 @@ export function findLessonStop({
 }
 
 /** Practice on one skill alone. What a lesson of the same path asks isn't asked again. */
-export function findPracticeStop({
+function findPracticeStop({
   answered,
   besideLessonIds,
   library,

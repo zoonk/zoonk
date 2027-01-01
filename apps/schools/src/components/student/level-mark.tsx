@@ -4,7 +4,7 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** What each level is called, for a screen reader and wherever it has no mark beside it. */
-export function useLevelNames(): Record<SkillLevel, string> {
+function useLevelNames(): Record<SkillLevel, string> {
   const t = useExtracted();
 
   return {

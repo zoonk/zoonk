@@ -6,7 +6,7 @@ import { isWorkDone } from "../work/work-decision";
 import { ON_A_PATH, readPathPlace } from "./path-shape";
 
 /** One activity of a path that's given. */
-export type PathStop = Pick<Assignment, "lessonId" | "title"> & {
+type PathStop = Pick<Assignment, "lessonId" | "title"> & {
   assignmentId: string;
   isDone: boolean;
   /** Its student began it, so it can't be taken out. */

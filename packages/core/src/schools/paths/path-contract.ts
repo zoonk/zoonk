@@ -26,7 +26,7 @@ export const stopsToGiveSchema = z.array(stopToGiveSchema).min(1).max(MOST_STOPS
 /** `making`: somebody asked for it, and it's here in minutes. `missing`: nobody wrote it. */
 const STOP_STATES = ["making", "missing", "ready"] as const;
 
-export const foundStopSchema = z
+const foundStopSchema = z
   .object({
     /** The official topic whose lessons would be written. Null for anything else. */
     itemId: z.string().nullable(),
