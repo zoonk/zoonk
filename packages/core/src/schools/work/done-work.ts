@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, type SQL, sql } from "@zoonk/db";
+import { type Filter, type SQL, sql, type tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { isTryOver } from "../tests/test-clock";
 
@@ -31,4 +31,35 @@ export async function listRunOut({
 export function whereDone(runOut: readonly string[]): SQL {
   return sql`((work.state <> 'started' OR work.id = ANY (${sql.param([...runOut])}::uuid[]))
     AND NOT COALESCE((work.decision->>'again')::boolean, FALSE))`;
+}
+
+/**
+ * When a student ended a piece of work, for a query that picks or sorts assignments by it. Null while `findWorkState`
+ * would say they haven't: of a test only the latest try counts, and of anything else the one they ended last stands
+ * while they have another go by themselves. `runOut` comes from `listRunOut`.
+ */
+export function whenDone({
+  assignment: { id, kind },
+  enrollmentId,
+  runOut,
+}: {
+  assignment: Pick<typeof tables.assignments, "id" | "kind">;
+  enrollmentId: string;
+  runOut: readonly string[];
+}): SQL<Date | null> {
+  const own = sql`work.assignment_id = ${id} AND work.enrollment_id = ${enrollmentId}::uuid`;
+
+  return sql`(
+    SELECT COALESCE(ended.finished_at, ended.updated_at, latest.finished_at, latest.updated_at)
+    FROM (SELECT * FROM works work WHERE ${own} ORDER BY try DESC LIMIT 1) latest
+      LEFT JOIN (
+        SELECT * FROM works work WHERE ${own} AND state <> 'started' ORDER BY try DESC LIMIT 1
+      ) ended ON ${kind} <> 'test' AND NOT COALESCE((ended.decision->>'again')::boolean, FALSE)
+    WHERE ended.id IS NOT NULL OR CASE WHEN ${kind} = 'test'
+      THEN latest.state <> 'started' OR latest.id = ANY (${sql.param([...runOut])}::uuid[])
+      ELSE latest.state = 'handedIn' OR EXISTS (
+        SELECT FROM works work JOIN work_answers answer ON answer.work_id = work.id
+        WHERE ${own} AND answer.verdict = 'waiting'
+      ) END
+  )`;
 }

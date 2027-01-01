@@ -1,5 +1,5 @@
 import "server-only";
-import { type Assignment, sql } from "@zoonk/db";
+import { type Assignment, and, eq, matching, sql, tables } from "@zoonk/db";
 import { type AssignmentKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -16,6 +16,7 @@ import { mayReadResults } from "../tests/may-read-results";
 import { countAsked } from "../tests/own-questions";
 import { readTestRules } from "../tests/test-rules";
 import { assignmentKindSchema } from "../work/assignment-kind";
+import { listRunOut, whenDone } from "../work/done-work";
 import { WORK_STATE_FIELDS, findWorkState, toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
 import { findLatestTry, findReadTry } from "../work/work-decision";
@@ -112,6 +113,15 @@ function countQuestions({
     : content.questions.length;
 }
 
+/** How many answers of a try were right the first time. */
+const RIGHT_ANSWERS = {
+  right: ({ id }: Pick<typeof tables.works, "id">) => {
+    const { round, verdict, workId } = tables.workAnswers;
+    const isRight = and(eq(workId, id), eq(round, 1), eq(verdict, "right"));
+    return sql<number>`(SELECT count(*)::int FROM ${tables.workAnswers} WHERE ${isRight})`;
+  },
+} as const;
+
 type Reading = {
   db: SchoolsDb;
   enrollmentId: string;
@@ -121,6 +131,36 @@ type Reading = {
   timeZone: string;
 };
 
+/** The newest pieces they ended, by id. Nothing of one that's left out is read. */
+async function listNewestDone({
+  db,
+  enrollmentId,
+  now,
+  subjects,
+}: Pick<Reading, "db" | "enrollmentId" | "now" | "subjects">): Promise<string[]> {
+  const runOut = await listRunOut({ db, now, where: { works: { enrollmentId } } });
+  const { assignments } = tables;
+
+  const isTheirs = matching.assignments({
+    // Words of a language they went over by themselves, and how a child writes, are no work of theirs.
+    NOT: {
+      OR: [{ kind: "writing" }, { kind: "lesson", lessonId: { isNull: true } }],
+      givenById: { isNull: true },
+    },
+    classSubjectId: { in: subjects.map(({ id }) => id) },
+    works: { enrollmentId },
+  });
+
+  const { rows } = await db.execute<{ id: string }>(sql`
+    SELECT id FROM (
+      SELECT ${assignments.id}, ${whenDone({ assignment: assignments, enrollmentId, runOut })} AS at
+      FROM ${assignments} WHERE ${isTheirs}
+    ) done
+    WHERE at IS NOT NULL ORDER BY at DESC, id DESC LIMIT ${MOST_DONE}`);
+
+  return rows.map(({ id }) => id);
+}
+
 async function listDone({
   db,
   enrollmentId,
@@ -129,65 +169,54 @@ async function listDone({
   teaches,
   timeZone,
 }: Reading): Promise<DoneWork[]> {
+  const ids = await listNewestDone({ db, enrollmentId, now, subjects });
+
   const given = await db.query.assignments.findMany({
     columns: { content: false },
     extras: QUESTIONS,
-    where: {
-      // Words of a language they went over by themselves, and how a child writes, are no work of theirs.
-      NOT: {
-        OR: [{ kind: "writing" }, { kind: "lesson", lessonId: { isNull: true } }],
-        givenById: { isNull: true },
-      },
-      classSubjectId: { in: subjects.map(({ id }) => id) },
-      works: { enrollmentId },
-    },
+    where: { id: { in: ids } },
     with: {
       works: {
         ...WORK_STATE_FIELDS,
         columns: { ...WORK_STATE_FIELDS.columns, finishedAt: true, updatedAt: true, variant: true },
+        extras: { ...WORK_STATE_FIELDS.extras, ...RIGHT_ANSWERS },
         where: { enrollmentId },
-        with: { answers: { columns: { verdict: true }, where: { round: 1 } } },
       },
     },
   });
 
-  return given
-    .flatMap(({ questions, works: tries, ...asked }) => {
-      const state = findWorkState({ asked, now, tries });
-      const isTest = asked.kind === "test";
-      const read = isTest ? findLatestTry(tries) : findReadTry(tries);
+  const byId = new Map(given.map((one) => [one.id, one]));
+  const newest = ids.flatMap((id) => byId.get(id) ?? []);
 
-      if (!read || (state !== "done" && state !== "toCheck")) {
-        return [];
-      }
+  return newest.flatMap(({ questions, works: tries, ...asked }) => {
+    const state = findWorkState({ asked, now, tries });
+    const isTest = asked.kind === "test";
+    const read = isTest ? findLatestTry(tries) : findReadTry(tries);
 
-      const seesTests = subjects.some((one) => one.id === asked.classSubjectId && one.seesTests);
+    if (!read) {
+      return [];
+    }
 
-      const mayRead =
-        !isTest || (seesTests && mayReadResults({ now, teaches, test: asked, timeZone }));
+    const seesTests = subjects.some((one) => one.id === asked.classSubjectId && one.seesTests);
 
-      const endedAt = read.finishedAt ?? read.updatedAt;
-      const of = countQuestions({ given: { ...asked, questions }, variant: read.variant });
-      const hasMarks = WITH_MARKS.has(asked.kind) && mayRead && state === "done" && of > 0;
+    const mayRead =
+      !isTest || (seesTests && mayReadResults({ now, teaches, test: asked, timeZone }));
 
-      return [
-        {
-          assignmentId: asked.id,
-          doneOn: toSchoolDay(endedAt, timeZone),
-          endedAt,
-          kind: asked.kind,
-          lessonId: asked.lessonId,
-          marks: hasMarks
-            ? { of, right: read.answers.filter(({ verdict }) => verdict === "right").length }
-            : null,
-          picture: null,
-          title: asked.title ?? "",
-        },
-      ];
-    })
-    .toSorted((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
-    .slice(0, MOST_DONE)
-    .map(({ endedAt: _endedAt, ...done }) => done);
+    const of = countQuestions({ given: { ...asked, questions }, variant: read.variant });
+    const hasMarks = WITH_MARKS.has(asked.kind) && mayRead && state === "done" && of > 0;
+
+    return [
+      {
+        assignmentId: asked.id,
+        doneOn: toSchoolDay(read.finishedAt ?? read.updatedAt, timeZone),
+        kind: asked.kind,
+        lessonId: asked.lessonId,
+        marks: hasMarks ? { of, right: read.right } : null,
+        picture: null,
+        title: asked.title ?? "",
+      },
+    ];
+  });
 }
 
 /** What a student did, and the path they're on with how far along it they are. */
