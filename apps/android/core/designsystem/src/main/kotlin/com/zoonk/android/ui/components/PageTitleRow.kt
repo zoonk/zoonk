@@ -105,7 +105,7 @@ fun PageHeader(
     supporting: AnnotatedString?,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PageTitleRow(title)
         if (supporting != null) {
             ReadingText(supporting, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)

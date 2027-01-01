@@ -79,6 +79,16 @@ jobs:
         working-directory: scripts/deploy
         run: bundle exec fastlane ios needed
 
+  # Beside the upload, so testers get the build at once. apps-submit.yml refuses one whose tests didn't pass.
+  ios-tests:
+    needs: ios-needed
+    if: needs.ios-needed.outputs.needed == 'true'
+    permissions:
+      # Restoring main's Swift packages reads its artifacts.
+      actions: read
+      contents: read
+    uses: ./.github/workflows/apple-tests.yml
+
   ios:
     needs: [version, ios-needed]
     if: needs.ios-needed.outputs.needed == 'true'

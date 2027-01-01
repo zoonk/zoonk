@@ -18,6 +18,7 @@ import { useStopFocus } from "../_utils/use-stop-focus";
 import { getStopKind } from "../session/set-stops";
 import { useSessionAction } from "../session/use-session-action";
 import { useGoalSwitchPending } from "../shell/use-goal-switch";
+import { FrequencyChip } from "../syllabus/frequency-chip";
 import { useHome } from "./home-context";
 import { useCoverWords } from "./use-cover-words";
 
@@ -42,9 +43,12 @@ function useStartLabel({ kind, status }: GoalStop): string {
       });
 }
 
-/** What takes a while, or what the learner may not want now, can be passed over from here. */
+/**
+ * What takes a while, what the learner may not want now, and a topic they've shown they know can be
+ * passed over from here.
+ */
 function offersSkip(stop: GoalStop): boolean {
-  return stop.canSkip && (isLongStop(stop) || stop.kind === "review");
+  return stop.canSkip && (isLongStop(stop) || stop.kind === "review" || Boolean(stop.canSkipTopic));
 }
 
 /**
@@ -56,7 +60,7 @@ const LINE_CLASS =
 
 function StopCover({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
-  const { actions, rereading } = useHome();
+  const { actions, learn, rereading } = useHome();
   const label = useStartLabel(stop);
   const focus = useStopFocus();
   const switching = useGoalSwitchPending();
@@ -70,7 +74,7 @@ function StopCover({ stop }: { stop: GoalStop }) {
 
   const skip = useSessionAction({
     action: async () => {
-      const saved = await actions.skip(stop);
+      const saved = await actions.skip(stop, stop.canSkipTopic ? "topic" : undefined);
       setSkipped(saved);
       return saved;
     },
@@ -96,6 +100,7 @@ function StopCover({ stop }: { stop: GoalStop }) {
       }
       share={stop.status === "active" ? stop.answeredShare : 0}
       subject={getSubject(stop)}
+      tag={stop.kind === "lesson" && learn.stage?.askedOften && <FrequencyChip frequency="high" />}
       title={words.title}
     >
       {(offersSkip(stop) || (stop.canSkip && start.failed)) && (
@@ -107,7 +112,13 @@ function StopCover({ stop }: { stop: GoalStop }) {
           size="lg"
           variant="outline"
         >
-          {t("Skip")}
+          {stop.canSkipTopic
+            ? t({
+                description:
+                  "Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan.",
+                message: "Skip topic",
+              })
+            : t("Skip")}
         </Button>
       )}
 

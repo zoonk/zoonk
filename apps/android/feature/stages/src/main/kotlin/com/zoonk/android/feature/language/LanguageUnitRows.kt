@@ -17,7 +17,7 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.glyphScale
-import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 
@@ -26,7 +26,7 @@ import com.zoonk.android.ui.format.formatList
 internal fun CanDoMark(done: Boolean) {
     val ring = MaterialTheme.colorScheme.onSurface.copy(alpha = RING_ALPHA)
 
-    Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(rowMarkSize()), contentAlignment = Alignment.Center) {
         if (done) {
             DoneMark()
         } else {

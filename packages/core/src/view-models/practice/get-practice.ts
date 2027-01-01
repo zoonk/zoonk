@@ -118,6 +118,7 @@ export async function getPractice({ goalId }: PracticeInput = {}): Promise<Pract
   return {
     practice: {
       calls: calls === null ? null : { count: calls },
+      ...(goal?.kind === "exam" && { exam: true }),
       goalId: goal?.id ?? null,
       lessons,
       mindMaps: { count: mindMaps },

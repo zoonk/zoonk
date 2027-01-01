@@ -3,7 +3,7 @@ import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { type MockTurn, type PlanSettings, type PlanState } from "../../plans/path/plan-state";
-import { NO_MOCK_DAYS } from "./due-long-task";
+import { REST_DAYS } from "./due-long-task";
 import { loadPaperDays } from "./long-task-size";
 
 /** Mocks dated and not yet started that a plan keeps at once: a week of them. */
@@ -79,7 +79,7 @@ export async function loadTurnStates({
   const byId = new Map(blocks.map((block) => [block.id, block]));
   const day = toIsoDate(today);
   const left = getDaysToExam({ targetDate, today });
-  const resting = left !== null && left <= NO_MOCK_DAYS;
+  const resting = left !== null && left <= REST_DAYS;
 
   return turns.map((turn) => {
     const block = turn.blockId ? byId.get(turn.blockId) : undefined;
@@ -153,7 +153,7 @@ export async function checkMockTurns({
 
   const tooClose = turns.some((turn) => {
     const left = getDaysToExam({ targetDate, today: fromIsoDate(turn.from) });
-    return left !== null && left <= NO_MOCK_DAYS;
+    return left !== null && left <= REST_DAYS;
   });
 
   if (tooClose) {
@@ -190,5 +190,5 @@ export function canDeferTurn({
   today: Date;
 }): boolean {
   const left = getDaysToExam({ targetDate: goal.targetDate, today: addDays(today, 1) });
-  return left === null || left > NO_MOCK_DAYS;
+  return left === null || left > REST_DAYS;
 }

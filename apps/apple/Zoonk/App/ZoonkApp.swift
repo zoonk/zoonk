@@ -14,7 +14,7 @@ struct ZoonkApp: App {
   #endif
 
   init() {
-    #if targetEnvironment(simulator)
+    #if targetEnvironment(simulator) || targetEnvironment(macCatalyst)
       limitStackToPhone()
     #endif
     shownFailures = ErrorReporting.start()

@@ -14,9 +14,11 @@ import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { FIGHT_LEDGER_KINDS } from "../../checkpoints/_utils/checkpoint-results";
+import { answersWritingTask } from "../../exams/essays/_utils/writing-task-basis";
 import { loadAnswerPerItem } from "../../learner/_utils/answer-per-item";
 import { getSkillOwners } from "../../learner/_utils/goal-skill-graph";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
+import { loadWrittenSamples } from "../../learner/facts/written-samples";
 import { isFadingRetrievability } from "../../learner/mastery-state";
 import { FULL_REVIEW_LEDGER_KIND } from "../../sessions/_utils/block-events";
 import {
@@ -25,6 +27,7 @@ import {
   type PreparationTestKind,
   type UnseenAnswer,
 } from "../preparation-math";
+import { type WrittenTest, getWrittenShare } from "../written-preparation";
 import { type MeasuredSkill } from "./load-measured-skills";
 import { loadPreparationFacts } from "./preparation-facts";
 
@@ -207,6 +210,52 @@ async function loadTests({
   };
 }
 
+type Facts = Awaited<ReturnType<typeof loadPreparationFacts>>;
+type Weights = Awaited<Facts["weights"]>;
+
+/** No lesson teaches a written test, so how ready the learner is for it comes from what they wrote. */
+async function loadWrittenTests({
+  db: client,
+  facts: { goalId, measured, userId, writtenIds },
+  weights: { importance, writtenTests = new Map() },
+}: {
+  db: TransactionClient;
+  facts: Pick<Facts, "goalId" | "measured" | "userId" | "writtenIds">;
+  weights: Pick<Weights, "importance" | "writtenTests">;
+}): Promise<WrittenTest[]> {
+  if (writtenTests.size === 0) {
+    return [];
+  }
+
+  const samples = await loadWrittenSamples({ scope: { goalId }, tx: client, userId });
+  const drafts = samples.filter(({ answer }) => answer.conditions.version === "firstDraft");
+
+  return [...writtenTests].flatMap(([section, tasks]) => {
+    const own = measured.filter(
+      (skill) => writtenIds.has(skill.skillId) && skill.section === section,
+    );
+
+    // One the learner took out of their plan isn't measured.
+    return own.length === 0
+      ? []
+      : [
+          {
+            importance: own.reduce((sum, { skillId }) => sum + (importance.get(skillId) ?? 1), 0),
+            section,
+            tasks: tasks.map((task) => ({
+              answers: drafts
+                .filter(({ prompt }) => answersWritingTask({ prompt, task }))
+                .map(({ answer, answeredAt }) => ({
+                  answeredAt,
+                  share: getWrittenShare(answer.grade),
+                })),
+              points: task.count * (task.points ?? 1),
+            })),
+          },
+        ];
+  });
+}
+
 /** `db` is a transaction when the measure must see that transaction's own answers and credit. */
 export async function readPreparationInputs({
   db: client = db,
@@ -214,22 +263,24 @@ export async function readPreparationInputs({
   now,
 }: {
   db?: TransactionClient;
-  facts: Awaited<ReturnType<typeof loadPreparationFacts>>;
+  facts: Facts;
   now: Date;
 }) {
-  const { goalId, measured, picks, plan, testKind, userId } = facts;
+  const { goalId, picks, plan, testKind, userId, writtenIds } = facts;
+  const measured = facts.measured.filter((skill) => !writtenIds.has(skill.skillId));
   const evidenceIds = [...new Set(measured.flatMap((skill) => skill.memberSkillIds))];
 
   const owners = getSkillOwners(
     measured.map((skill) => ({ id: skill.skillId, memberSkillIds: skill.memberSkillIds })),
   );
 
-  const [learnerSkills, firstAnswers, answers, tests, weights] = await Promise.all([
+  const [learnerSkills, firstAnswers, answers, tests, weights, writtenTests] = await Promise.all([
     client.query.learnerSkills.findMany({ where: { skillId: { in: [...evidenceIds] }, userId } }),
     loadFirstAnswers({ db: client, skillIds: evidenceIds, userId }),
     loadUnseenAnswers({ db: client, owners, skillIds: evidenceIds, userId }),
     loadTests({ db: client, goalId, kind: testKind, userId }),
     facts.weights,
+    facts.weights.then((loaded) => loadWrittenTests({ db: client, facts, weights: loaded })),
   ]);
 
   const skills = measured.map((skill) =>
@@ -257,6 +308,7 @@ export async function readPreparationInputs({
     sectionWeights: weights.sectionWeights,
     skills,
     testKind,
+    writtenTests,
   };
 }
 

@@ -12,7 +12,8 @@ protocol StudyAPIClient: Sendable {
   /// `afterWriting` once the run the last start named has ended, so it starts with what there is.
   func startStop(token: String, request: StopPlace, afterWriting: Bool) async throws -> StopStart
   func deferMock(token: String, request: StopPlace, day: Int?) async throws -> GoalNext
-  func skipStop(token: String, request: StopPlace) async throws -> StopSkip
+  /// With `topic`, everything left on the stop's topic leaves the plan, as known.
+  func skipStop(token: String, request: StopPlace, topic: Bool) async throws -> StopSkip
   /// Only on the learner's tap, since it outlines the goal's next lessons with AI.
   func prepareNext(token: String, goalID: String) async throws -> GoalNext
   /// Ends once the run writing a stop's questions or prompt has, whether or not it wrote them all.
@@ -123,8 +124,8 @@ struct StudyAPI: StudyAPIClient {
         path: .init(goalId: request.goalID),
         body: .json(
           .init(
-            stopKey: request.stopKey,
-            timeZone: TimeZone.current.identifier, afterWriting: afterWriting ? true : nil)))
+            afterWriting: afterWriting ? true : nil, stopKey: request.stopKey,
+            timeZone: TimeZone.current.identifier)))
       {
       case .ok(let response):
         switch try response.body.json {
@@ -190,12 +191,13 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
-  func skipStop(token: String, request: StopPlace) async throws -> StopSkip {
+  func skipStop(token: String, request: StopPlace, topic: Bool) async throws -> StopSkip {
     try await clients.perform(token: token) { client in
       switch try await client.skipGoalStop(
         path: .init(goalId: request.goalID),
         body: .json(
           .init(
+            scope: topic ? .topic : nil,
             stopKey: request.stopKey,
             timeZone: TimeZone.current.identifier)))
       {

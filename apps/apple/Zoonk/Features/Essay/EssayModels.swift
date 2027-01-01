@@ -1,5 +1,6 @@
 import Foundation
 
+/// A written test's question as the exam words it, with how many there are of it.
 struct WrittenTaskFact: Hashable, Decodable, Sendable {
   var count: Int
   var description: String
@@ -48,6 +49,8 @@ struct WritingPrompt: Hashable, Decodable, Sendable {
     }
   }
 
+  /// How long the exam asks the answer to be; nil when it doesn't say.
+  var answerLength: WritingLength?
   var charactersPerLine: Int
   var criteria: [Criterion]
   var keySource: KeySource
@@ -65,6 +68,18 @@ struct WritingPrompt: Hashable, Decodable, Sendable {
   var points: Double?
   var taskKey: String
   var title: String
+}
+
+/// The length an exam asks of an answer, with one end or both.
+struct WritingLength: Hashable, OmittableAPIContent, Sendable {
+  enum Unit: String, Decodable, Sendable {
+    case lines
+    case words
+  }
+
+  var max: Int?
+  var min: Int?
+  var unit: Unit
 }
 
 /// How long the task takes: the notice's clock, an estimate, the learner's own pace, or practice

@@ -56,9 +56,10 @@ import java.util.UUID
 internal fun writtenSubject(
     practice: WrittenPractice?,
     subject: PathSyllabusSubject,
-): WrittenPracticeSubjectsInner? =
-    practice?.subjects?.firstOrNull { it.points.name == subject.writtenPart }
-        ?: practice?.subjects?.firstOrNull { it.points.name in subject.areas }
+): WrittenPracticeSubjectsInner? = practice?.subjects?.firstOrNull { it.points.name == subject.writtenPart }
+
+/** No lesson teaches it: only writing moves its preparation, and there's nothing to draw a map of. */
+internal fun PathSyllabusSubject.isOnlyWritten(written: WrittenPracticeSubjectsInner?): Boolean = written != null && lessonsTotal == 0L
 
 /** A written part's page: where the learner stands in points, how the answers move, and each answer. */
 internal fun LazyListScope.subjectWritten(
@@ -67,7 +68,9 @@ internal fun LazyListScope.subjectWritten(
     /** Where the learner stands leads the list, unless the aside beside it shows it. */
     standing: Boolean = true,
 ) {
-    if (standing) item(key = "written-points", contentType = "written-points") { WrittenStanding(written) }
+    if (standing && written.points.range != null) {
+        item(key = "written-points", contentType = "written-points") { WrittenStanding(written) }
+    }
 
     if (written.trend.isNotEmpty()) {
         sectionTitle(key = "written-trend-title", title = { stringResource(R.string.goalcontent_written_progress) })
@@ -155,55 +158,21 @@ private fun VersionScores(
     Text(shown("$first → $after"), Modifier.semantics { contentDescription = spoken }, style = style)
 }
 
-/**
- * Whether the part can be estimated in points. A server from before `scale` says so by having
- * measured something in points; otherwise answers are graded by level.
- */
-private fun WrittenPracticeSubjectsInner.inPoints(): Boolean =
-    when (scale) {
-        WrittenPracticeSubjectsInner.Scale.POINTS -> true
-
-        WrittenPracticeSubjectsInner.Scale.LEVELS -> false
-
-        // A server from before `scale`, or a scale this version doesn't know.
-        else -> points.range != null || answers.any { it.range != null }
-    }
-
 /** "Minimum to pass: 50 of 100", or its share of the points. */
 @Composable
-private fun minimumLine(points: WrittenPartPoints): String? {
+internal fun minimumLine(points: WrittenPartPoints): String? {
     val minimum = points.readableMinimum() ?: return null
     return minimumLine(minimum.value, minimum.unit == WrittenPartPointsMinimum.Unit.PERCENT, points.max)
 }
 
-/**
- * Where the learner stands on the written part: its estimated points, its own minimum and each
- * question's share of them; or, while no points estimate exists for it, how its answers are graded.
- */
+/** Once an answer was graded in points: the part's estimated points, its own minimum and each question's share of them. */
 @Composable
 internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
     val points = written.points
+    val range = points.range ?: return
     val minimumLine = minimumLine(points)
-
-    if (!written.inPoints()) {
-        Column(
-            Modifier.padding(horizontal = PAGE_PADDING).padding(top = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                stringResource(R.string.goalcontent_written_levels),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            minimumLine?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
-        }
-        return
-    }
-
     val max = points.max
-    val range = points.range
     val decimals = (points.decimals ?: written.decimals)?.toInt() ?: 0
-    val share = points.readableMinimum()?.let { minimumShare(it.unit == WrittenPartPointsMinimum.Unit.PERCENT, it.value, max) }
 
     Column(
         Modifier.padding(horizontal = PAGE_PADDING).padding(top = 20.dp),
@@ -215,32 +184,15 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            if (range != null) {
-                PointsReadout(range.low, range.high, max, decimals = decimals)
-            } else {
-                Text(stringResource(R.string.essay_not_measured), style = MaterialTheme.typography.titleLarge)
-            }
-            max?.let { RangeMeter(range?.low, range?.high, it, minimumShare = share) }
+            PointsReadout(range.low, range.high, max, decimals = decimals)
+            max?.let { RangeMeter(range.low, range.high, it, minimumShare = points.minimumShare()) }
             val hasVerdict = points.standing == WrittenPartPoints.Standing.MET || points.standing == WrittenPartPoints.Standing.UNMEASURED
             when {
-                range != null && hasVerdict && points.minimumPoints() != null -> {
-                    WrittenStandingLine(points)
-                }
-
-                minimumLine != null && range != null -> {
-                    MinimumLegend(minimumLine)
-                }
-
-                minimumLine != null -> {
-                    Text(
-                        minimumLine,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+                hasVerdict && points.minimumPoints() != null -> WrittenStandingLine(points)
+                minimumLine != null -> MinimumLegend(minimumLine)
             }
         }
-        // One question is the part itself, and with none measured the headline already says so.
+        // One question is the part itself.
         if (points.tasks.size > 1 && points.tasks.any { it.range != null }) {
             Column {
                 points.tasks.forEachIndexed { index, task ->

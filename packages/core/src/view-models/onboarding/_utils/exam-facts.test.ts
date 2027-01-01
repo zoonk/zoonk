@@ -137,7 +137,10 @@ describe(listExamLookups, () => {
     ]);
   });
 
-  it("waits for the country of an exam each country runs its own way, and carries the one the learner gave", () => {
+  it.each([
+    { countryDependent: true, examName: "Private pilot licence" },
+    { countryDependent: false, examName: "Banco Central", examTarget: "position" as const },
+  ])("waits to know whose or which job's $examName it is", (goal) => {
     expect(
       listExamLookups({
         language: "en",
@@ -145,23 +148,22 @@ describe(listExamLookups, () => {
         understanding: {
           goals: [
             {
-              countryDependent: true,
-              examName: "Private pilot licence",
               kind: "exam",
-              subject: "flying",
+              subject: goal.examName,
               subjectIsDiscipline: false,
-              title: "Fly",
+              title: goal.examName,
+              ...goal,
             },
           ],
           route: "goals",
         },
-        words: "get my private pilot licence",
+        words: `pass the ${goal.examName}`,
       }),
     ).toStrictEqual([null]);
 
     expect(
-      lookupFor({ contentCountry: "CA", countryDependent: true, examName: "PPL" }).exam.country,
-    ).toBe("CA");
+      lookupFor({ ...goal, contentCountry: "CA", targetPosition: "Officer" }).exam,
+    ).toMatchObject({ country: "CA", role: "Officer" });
   });
 
   it("has nothing to look up for goals that name no exam", () => {

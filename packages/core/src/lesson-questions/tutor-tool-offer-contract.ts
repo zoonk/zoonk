@@ -119,7 +119,7 @@ export const tutorToolOfferSchema = z
           .nullable()
           .meta({
             description:
-              "About how many lessons apart the plan practices it; null for `finalWeeks`, which follows the exam's date",
+              "About how many lessons apart the plan practices it; null for `finalWeeks`, which waits until close to the exam",
           }),
         subject: z
           .string()

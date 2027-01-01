@@ -21,6 +21,7 @@ fun FrequencyChip(modifier: Modifier = Modifier) {
             modifier
                 .background(MaterialTheme.zoonk.warning.copy(alpha = CHIP_TINT_ALPHA), MaterialTheme.shapes.chip)
                 .padding(horizontal = 6.dp, vertical = 2.dp),
+        color = MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
     )

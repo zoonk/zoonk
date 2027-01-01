@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,8 +45,8 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LoadMoreFooter
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.PreviewKind
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
@@ -170,12 +169,12 @@ internal fun CompletedLessons(
 
         months.forEach { (month, lessons) ->
             item(key = "month-$month", contentType = "month") {
-                Column {
-                    SectionHeader(
-                        formatDate(month, locale, DateStyle.MonthName, today).replaceFirstChar { it.titlecase(locale) },
-                        Modifier.padding(bottom = 8.dp),
-                        detail = formatNumber(lessons.size.toDouble(), locale),
-                    )
+                PageSection(
+                    formatDate(month, locale, DateStyle.MonthName, today).replaceFirstChar {
+                        it.titlecase(locale)
+                    },
+                    detail = formatNumber(lessons.size.toDouble(), locale),
+                ) {
                     lessons.forEachIndexed { index, lesson ->
                         val saved = states.isSaved(lesson.lessonId, lesson.saved)
                         LessonRow(lesson, first = index == 0, tones, saved, saves, onOpen)
@@ -221,8 +220,7 @@ internal fun CompletedLessons(
 
     DetailPage(
         aside = {
-            Column {
-                SectionHeader(groupsTitle, Modifier.padding(bottom = 8.dp))
+            PageSection(groupsTitle) {
                 FilterList(tabs, groupsTitle, onSelect = { group = it }, Modifier.bleed(LIST_ITEM_INSET))
             }
         },

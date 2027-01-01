@@ -1182,7 +1182,7 @@ private struct LessonWaitAlternative: View {
   }
 
   private var content: some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: sectionTitleGap) {
       SectionTitle(
         Text(
           "Ready to start now", tableName: "Player",

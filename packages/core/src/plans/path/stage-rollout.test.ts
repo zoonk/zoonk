@@ -31,8 +31,8 @@ const CHAPTERS = ["Contracts", "Property", "Torts", "Evidence", "Appeals", "Ethi
 );
 
 /** A path saved before stages got short, with the ids the migration gave them. */
-async function savedWithLongStages() {
-  const fixture = await pathGoalFixture({ chapters: CHAPTERS, goal: { kind: "exam" } });
+async function savedWithLongStages(goalKind: "exam" | "learn" = "learn") {
+  const fixture = await pathGoalFixture({ chapters: CHAPTERS, goal: { kind: goalKind } });
   const { plan } = fixture;
 
   await db.delete(tables.planItems).where(eq(tables.planItems.planId, plan.id));
@@ -135,6 +135,26 @@ describe("a path saved before stages got short", () => {
         [2, 4],
       ],
     });
+  });
+
+  it("keeps the stage an exam's learner is in and the topic of the next, and opens every topic after it with a short one", async () => {
+    freezeClock(PATH_NOW);
+    const { goal, items, plan } = await savedWithLongStages("exam");
+    await settleItems({ ids: [pick(items, 0).id] });
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    const stages = (await readShape(goal.id)).flatMap((group) => group.stages);
+    const lessons = (await listItems(plan.id)).filter(({ kind }) => kind === "lesson");
+    const topics = lessons.slice(0, 4 + 6 * 2).map(({ skillId }) => skillId);
+
+    expect(stages.slice(0, 2)).toStrictEqual([
+      [3, 4],
+      [4, 2],
+    ]);
+
+    expect(stages.slice(2, 8).map(([, size]) => size)).toStrictEqual([2, 2, 2, 2, 2, 2]);
+    expect(new Set(topics).size).toBe(CHAPTERS.length);
   });
 
   it("keeps a won fight and a begun group where they are, and cuts the rest again once", async () => {

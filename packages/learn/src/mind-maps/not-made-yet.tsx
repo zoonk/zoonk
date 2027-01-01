@@ -289,7 +289,7 @@ export function NotMadeYet({
   );
 
   return (
-    <PageSection aria-labelledby={titleId} className="gap-3" data-slot="maps-not-made">
+    <PageSection aria-labelledby={titleId} data-slot="maps-not-made">
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>
           {t({

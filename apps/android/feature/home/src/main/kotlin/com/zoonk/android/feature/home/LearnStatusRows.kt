@@ -44,6 +44,7 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.RowPicture
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.bleed
@@ -71,7 +72,7 @@ internal fun LearnMissions(
     } else if (missions.isNotEmpty()) {
         if (full) {
             val locale = currentLocale()
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(SECTION_TITLE_GAP)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Buddy(aside.buddy, Modifier.size(20.dp), crop = BuddyCrop.Face)
                     SectionHeader(
@@ -187,7 +188,6 @@ private fun LimitRow(
                 headline = { Text(label) },
                 modifier = Modifier.bleed(LIST_ITEM_INSET),
                 onClick = open,
-                leadingIsGlyph = false,
                 leading = { RowPicture { PlaceMark(R.drawable.ic_lock) } },
                 meta = { if (back == null) AllowanceLeft(shown) else AllowanceLeft(shown, back) },
             )
@@ -226,7 +226,6 @@ internal fun QuietRow(
     ListRow(
         headline = { Text(if (mistakes) stringResource(R.string.search_practice_mistakes) else stopTitle(stop)) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        leadingIsGlyph = false,
         leading = {
             RowPicture {
                 KindMark(if (mistakes) LearnKind.Mistakes else LearnKind.Review)

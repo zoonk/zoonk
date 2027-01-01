@@ -175,13 +175,13 @@ function getUnansweredQuestions(
     return [];
   }
 
-  const missing = getMissingQuestions({
-    details,
-    kind: goal.kind,
-    targetDate: goal.targetDate ? toIsoDate(goal.targetDate) : null,
-  });
+  const asked = { details, kind: goal.kind };
+  const targetDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
+  const missing = getMissingQuestions({ ...asked, targetDate });
 
-  return goal.questionsLaterAt ? missing.filter((question) => !isPlanQuestion(question)) : missing;
+  return goal.questionsLaterAt
+    ? missing.filter((step) => !isPlanQuestion({ goal: asked, step }))
+    : missing;
 }
 
 export type ReferenceSyllabusNeed = "needed" | "notNeeded";

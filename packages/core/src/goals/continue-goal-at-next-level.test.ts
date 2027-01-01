@@ -16,7 +16,7 @@ import { findGoalClarifications } from "./find-goal-clarifications";
 import { startGoalAudienceBuild } from "./goal-audience-build";
 import { startCoursePath } from "./start-course-goal";
 
-const SAVED_PATH = { inputsKey: "stages:2:saved" };
+const SAVED_PATH = { inputsKey: "stages:3:saved" };
 
 async function setup(options: Omit<Parameters<typeof courseGoalFixture>[0], "userId"> = {}) {
   const user = await userFixture();

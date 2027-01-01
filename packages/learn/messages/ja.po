@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
+#: src/_components/already-known-words.ts
+msgctxt "mDyVr-"
+msgid ", already known"
+msgstr "、すでに知っていた"
+
 #: src/_components/answer-option.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
@@ -1034,6 +1040,7 @@ msgstr "前の画面へ"
 #: src/_components/question-actions.tsx
 #: src/_components/verdict-bar.tsx
 #: src/onboarding/steps/date-step.tsx
+#: src/onboarding/steps/question-steps.tsx
 msgctxt "SSV3oa"
 msgid "I don’t know yet"
 msgstr "まだわからない"
@@ -1068,6 +1075,12 @@ msgctxt "X-GQaA"
 msgid "Call, after Stage {number, number}"
 msgstr "フェーズ{number, number}の後に会話"
 
+#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
+#: src/_components/road-marks.tsx
+msgctxt "PGkxOB"
+msgid "Stage {number, number}, {title}"
+msgstr "フェーズ{number, number}「{title}」"
+
 #. Read aloud for a finished stage on the line of a plan's numbered stages.
 #: src/_components/road-marks.tsx
 msgctxt "NbgomZ"
@@ -1079,12 +1092,6 @@ msgstr "フェーズ{number, number}「{title}」、完了"
 msgctxt "QVhEwS"
 msgid "Stage {number, number}, {title}, you are here"
 msgstr "フェーズ{number, number}「{title}」、ここ"
-
-#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
-#: src/_components/road-marks.tsx
-msgctxt "PGkxOB"
-msgid "Stage {number, number}, {title}"
-msgstr "フェーズ{number, number}「{title}」"
 
 #: src/_components/road.tsx
 #: src/_components/week-days-row.tsx
@@ -1366,12 +1373,6 @@ msgstr "「わかったつもりか？答えで見せてみろ。」"
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "準備しています…"
-
-#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
-#: src/_components/stop-row.tsx
-msgctxt "mDyVr-"
-msgid ", already known"
-msgstr "、すでに知っていた"
 
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
@@ -2915,7 +2916,9 @@ msgctxt "cZn6U5"
 msgid "Chapter summary"
 msgstr "章のまとめ"
 
+#. Labels the topics an exam subject tests.
 #: src/chapter/chapter-screen.tsx
+#: src/syllabus/subject-more.tsx
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "トピック"
@@ -3428,11 +3431,11 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "別の目標を始めるにはサブスクリプションが必要です"
 
-#. Describes when essay practice comes in the learner's plan.
+#. On a card that opens an exam's written test: the learner can write an answer to it whenever they want.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "zVDbmM"
-msgid "Practiced in the final weeks before the exam, each draft graded."
-msgstr "試験直前の数週間に小論文を練習し、書くたびに採点を受けられます。"
+msgctxt "av-qNp"
+msgid "Write one any time, each draft graded."
+msgstr "いつでも書けて、下書きは毎回採点されます。"
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
@@ -3764,7 +3767,7 @@ msgstr "まだ保存されていません。この端末に保存されていま
 
 #: src/essay/essay-word-count.tsx
 #: src/skill-test/skill-test-writing.tsx
-#: src/writing/writing-editor.tsx
+#: src/writing/use-writing-length.ts
 msgctxt "-8LNI4"
 msgid "{count, plural, one {# word} other {# words}}"
 msgstr "{count, plural, other {#語}}"
@@ -4126,7 +4129,6 @@ msgid "New mock exam"
 msgstr "新しい模試"
 
 #: src/exam/exam-screen.tsx
-#: src/stages/stages-menu.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "試験について"
@@ -4902,6 +4904,12 @@ msgctxt "YYrJ_0"
 msgid "We couldn’t open the next step. Try again."
 msgstr "次のステップに進めませんでした。もう一度試してください。"
 
+#. Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan.
+#: src/home/home-cover.tsx
+msgctxt "gjoo3m"
+msgid "Skip topic"
+msgstr "トピックをスキップ"
+
 #: src/home/home-cover.tsx
 msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
@@ -5012,6 +5020,12 @@ msgstr "間違えた問題を練習する"
 msgctxt "bNTu-z"
 msgid "Back to Stage {number, number}"
 msgstr "フェーズ{number, number}に戻る"
+
+#: src/home/home-picked-stage.tsx
+#: src/stages/skipped-sheet.tsx
+msgctxt "j_N7U9"
+msgid "Add back"
+msgstr "戻す"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
@@ -7392,11 +7406,6 @@ msgctxt "S5KIez"
 msgid "Change your plan"
 msgstr "学習計画を変更する"
 
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "svZf3i"
-msgid "Write an essay"
-msgstr "小論文を書く"
-
 #. The learner preparing themselves for an exam.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/entry/material-intent.tsx
@@ -8434,12 +8443,12 @@ msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before}から上がりました"
 
-#. The exam preparation readout. {percent} is like "14%".
+#. How ready the learner is for their exam, in the words of "Your preparation". {percent} is like "14%".
 #: src/mock/mock-result-preparation.tsx
 #: src/syllabus/subject-readouts.tsx
-msgctxt "e6gkxX"
-msgid "{percent} study progress"
-msgstr "{percent}の学習進捗"
+msgctxt "QlCPhj"
+msgid "{percent} prepared"
+msgstr "準備状況：{percent}"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -8906,14 +8915,14 @@ msgid "get ready for the SAT, speak Spanish…"
 msgstr "共通テストに備える、英語を話せるようになる…"
 
 #: src/onboarding/entry/goal-entry.tsx
-msgctxt "ng8fsM"
-msgid "Start a goal"
-msgstr "目標を始める"
-
-#: src/onboarding/entry/goal-entry.tsx
 msgctxt "eMGSGz"
 msgid "Your plan starts from the plan someone shared with you."
 msgstr "学習計画は、共有してもらった学習計画をもとに作成されます。"
+
+#: src/onboarding/entry/goal-entry.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "目標を始める"
 
 #. An example goal on the start page. Each language names the main exam its own students take, not the SAT: in Brazilian Portuguese “Passar no Enem”.
 #: src/onboarding/entry/goal-examples.tsx
@@ -9691,10 +9700,9 @@ msgid "This tells me where your lessons should start."
 msgstr "これをもとに、レッスンを始めるレベルを決めます。"
 
 #: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "m-5-7M"
-msgid "Your target"
-msgstr "目標"
+msgctxt "fNCdIV"
+msgid "This tells me what your plan should aim for."
+msgstr "これをもとに、学習計画の目標を決めます。"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
@@ -9707,10 +9715,9 @@ msgid "Which course and score are you aiming for?"
 msgstr "志望する学科と目標スコアは何ですか？"
 
 #: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "U6qGuO"
-msgid "Position"
-msgstr "職種"
+msgctxt "8-DHYl"
+msgid "Each position has its own exam, so I need yours to build your plan."
+msgstr "職種ごとに試験が異なるため、学習計画を作成するには希望する職種が必要です。"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "y2y8ZK"
@@ -10051,6 +10058,11 @@ msgid "The role you want"
 msgstr "希望する職種"
 
 #: src/onboarding/understood/use-understood-rows.ts
+msgctxt "U6qGuO"
+msgid "Position"
+msgstr "職種"
+
+#: src/onboarding/understood/use-understood-rows.ts
 msgctxt "AkCxS_"
 msgid "Reason"
 msgstr "理由"
@@ -10067,9 +10079,16 @@ msgid "Your role"
 msgstr "仕事での役割"
 
 #: src/onboarding/use-step-label.ts
+#: src/practice/practice-screen.tsx
+#: src/stages/stages-menu.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "試験"
+
+#: src/onboarding/use-step-label.ts
+msgctxt "m-5-7M"
+msgid "Your target"
+msgstr "目標"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "mvfEjE"
@@ -10997,24 +11016,24 @@ msgid "{skipped} {back}"
 msgstr "{skipped} {back}"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fa16Cj"
-msgid "Writing practice half as often as recommended from now on."
-msgstr "これからは、推奨される頻度の半分で小論文を練習します。"
+msgctxt "dsxchF"
+msgid "Writing practice now and then from now on."
+msgstr "今後はときどき小論文の練習をします。"
 
 #: src/plan/written-cadence.tsx
-msgctxt "NCZM_0"
-msgid "Writing practice only in the final weeks from now on."
-msgstr "今後は最後の数週間だけライティングの練習をします。"
+msgctxt "YrKy_6"
+msgid "Writing practice only close to the exam from now on."
+msgstr "今後は試験が近い時期だけ小論文の練習をします。"
 
 #: src/plan/written-cadence.tsx
-msgctxt "xdpnTA"
-msgid "Writing practice as often as recommended from now on."
-msgstr "これからは、推奨される頻度で小論文を練習します。"
+msgctxt "tlozrQ"
+msgid "Writing practice more often from now on."
+msgstr "今後は小論文の練習が増えます。"
 
 #: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "最後の数週間だけ"
+msgctxt "3MCdup"
+msgid "Close to the exam"
+msgstr "試験が近い時期"
 
 #: src/plan/written-cadence.tsx
 msgctxt "wheoaZ"
@@ -11025,11 +11044,6 @@ msgstr "{count, plural, other {#レッスンごと}}"
 msgctxt "u6mbz4"
 msgid "When to practice writing"
 msgstr "ライティングを練習するタイミング"
-
-#: src/plan/written-cadence.tsx
-msgctxt "MFdiEM"
-msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
-msgstr "{count, plural, other {#レッスンごと（おすすめ）}}"
 
 #: src/preparation/exam-score.tsx
 #: src/syllabus/subject-written-standing.tsx
@@ -12767,6 +12781,7 @@ msgstr "書く"
 
 #. Beside “Write”, before a test: how long the text has to be.
 #: src/skill-test/skill-test-start.tsx
+#: src/writing/use-writing-length.ts
 msgctxt "s95Pa5"
 msgid "At least {count, plural, one {# word} other {# words}}"
 msgstr "最低{count, plural, other {#語}}"
@@ -13033,11 +13048,6 @@ msgctxt "planSkippedLessons"
 msgid "Skipped lessons"
 msgstr "スキップしたレッスン"
 
-#: src/stages/skipped-sheet.tsx
-msgctxt "j_N7U9"
-msgid "Add back"
-msgstr "戻す"
-
 #. [stages-filter] The first choice over a plan's stages, before its subjects: the stages of every subject.
 #: src/stages/stage-filters.tsx
 msgctxt "allSubjectsStages"
@@ -13170,12 +13180,6 @@ msgctxt "skippedLessonsLabel"
 msgid "Skipped"
 msgstr "スキップ"
 
-#: src/syllabus/subject-aside.tsx
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "z50pCl"
-msgid "Grading"
-msgstr "採点"
-
 #: src/syllabus/subject-chapters.tsx
 msgctxt "JeoRv8"
 msgid "{count, plural, one {# chapter done} other {# chapters done}}"
@@ -13207,6 +13211,12 @@ msgstr "問題で問われる力"
 msgctxt "p-qIho"
 msgid "See all {count, number}"
 msgstr "全{count, number}件を見る"
+
+#. Labels an exam subject's questions that are answered in writing.
+#: src/syllabus/subject-more.tsx
+msgctxt "vyxb2C"
+msgid "Written questions"
+msgstr "記述式の問題"
 
 #: src/syllabus/subject-more.tsx
 msgctxt "GnLmWB"
@@ -13260,6 +13270,12 @@ msgstr "{correct, number}問正解（全{answered, number}問）"
 msgctxt "BZdkSg"
 msgid "From your material"
 msgstr "資料から"
+
+#. How many questions of an exam's written test are answered in writing, not by picking an option.
+#: src/syllabus/subject-screen.tsx
+msgctxt "tS321p"
+msgid "{count, plural, one {# written question} other {# written questions}}"
+msgstr "{count, plural, other {記述式#問}}"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "W40WkX"
@@ -13355,11 +13371,6 @@ msgctxt "gpLNCB"
 msgid "After feedback"
 msgstr "フィードバック後"
 
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "Dsi9ji"
-msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
-msgstr "このテストは段階別に採点されます。現時点では推定スコアを確認できません。"
-
 #. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
 #: src/syllabus/syllabus-section.tsx
@@ -13381,6 +13392,18 @@ msgstr "{course}（{institution}）では{parts}の配点の比重が大きい�
 msgctxt "qCmEbu"
 msgid "{course} at {institution} counts every part of the exam the same. Weights from <link>{publisher}</link>."
 msgstr "{course}（{institution}）では、試験の各パートを同じ比重で評価します。配点の比重は<link>{publisher}</link>の情報に基づきます。"
+
+#. Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "7GQT3i"
+msgid "Your preparation: {share}"
+msgstr "準備状況：{share}"
+
+#. Title over an exam's subjects, each with a bar as long as the share of the exam it counts for.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "FRqGeg"
+msgid "What each subject is worth"
+msgstr "科目ごとの配点"
 
 #. Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules".
 #: src/syllabus/topic-note.tsx
@@ -13567,6 +13590,51 @@ msgctxt "1OFkqD"
 msgid "<big>{score}</big> of {max}"
 msgstr "<big>{score}</big>/{max}"
 
+#: src/writing/use-writing-length.ts
+msgctxt "9rSpr-"
+msgid "{lines} lines"
+msgstr "{lines}行"
+
+#: src/writing/use-writing-length.ts
+msgctxt "RoJKwJ"
+msgid "{words} words"
+msgstr "{words}語"
+
+#: src/writing/use-writing-length.ts
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, other {最大#行}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "i9I8kJ"
+msgid "{words, plural, one {Up to # word} other {Up to # words}}"
+msgstr "{words, plural, other {最大#語}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "iqA2SS"
+msgid "At least {count, plural, one {# line} other {# lines}}"
+msgstr "少なくとも{count, plural, other {#行}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "gPyDLV"
+msgid "{count, plural, one {about # line} other {about # lines}}"
+msgstr "{count, plural, other {約#行}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "DrJEx1"
+msgid "{used} of {words} words"
+msgstr "{words}語中{used}語"
+
+#: src/writing/use-writing-length.ts
+msgctxt "a2NxUG"
+msgid "0 of {lines} lines"
+msgstr "0/{lines}行"
+
+#: src/writing/use-writing-length.ts
+msgctxt "sKcJTn"
+msgid "about {used} of {lines} lines"
+msgstr "全{lines}行のうち約{used}行"
+
 #. Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices.
 #: src/writing/writing-choice.tsx
 msgctxt "roeX78"
@@ -13591,17 +13659,6 @@ msgstr "{groups}を選ぶ"
 msgctxt "kgOBET"
 msgid "Question"
 msgstr "問題"
-
-#: src/writing/writing-closing-rows.tsx
-msgctxt "gPyDLV"
-msgid "{count, plural, one {about # line} other {about # lines}}"
-msgstr "{count, plural, other {約#行}}"
-
-#: src/writing/writing-closing-rows.tsx
-#: src/writing/writing-editor.tsx
-msgctxt "sKcJTn"
-msgid "about {used} of {lines} lines"
-msgstr "全{lines}行のうち約{used}行"
 
 #: src/writing/writing-closing-rows.tsx
 msgctxt "HMhKqo"
@@ -13667,11 +13724,6 @@ msgstr "前回の回答より良くなっています"
 msgctxt "1w1sUa"
 msgid "For full marks"
 msgstr "満点を取るには"
-
-#: src/writing/writing-editor.tsx
-msgctxt "a2NxUG"
-msgid "0 of {lines} lines"
-msgstr "0/{lines}行"
 
 #. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
 #: src/writing/writing-editor.tsx
@@ -13776,11 +13828,6 @@ msgstr "明日また利用できます：今日はこれ以上採点できませ
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "{date}にまた利用できます：今日はこれ以上採点できません"
-
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, other {最大#行}}"
 
 #: src/writing/writing-question.tsx
 msgctxt "wHT3hs"

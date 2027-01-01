@@ -43,8 +43,8 @@ import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ChartTooltip
 import com.zoonk.android.ui.components.ChartTooltipArea
 import com.zoonk.android.ui.components.GoalRing
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -94,9 +94,7 @@ internal fun PatternChart(
     val perRow = if (drawing == PatternDrawing.Rings && isLargeText()) RINGS_PER_ROW else columns.size
     val rows = columns.chunked(perRow)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(title, detail = detail)
-
+    PageSection(title, modifier, detail = detail, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ChartTooltipArea(
             tooltip =
                 active?.let {

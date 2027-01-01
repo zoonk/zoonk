@@ -5,10 +5,11 @@ import { BusyIcon } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { useAlreadyKnownWords } from "./already-known-words";
 import { coverSize, coverSquare } from "./cover-size";
 import { type LearnKind } from "./kind-tile";
 import { ListRow, ListRowContent, ListRowLink, ListRowTitle, ListRowTrailing } from "./list-group";
-import { DoneMark } from "./status-mark";
+import { DoneMark, StatusMark } from "./status-mark";
 import { StepStartRow } from "./step-open-failed";
 import { StopPicture } from "./stop-picture";
 import { type StopOpen } from "./stop-row";
@@ -121,11 +122,27 @@ function LessonRow({
   );
 }
 
-/** One lesson of a stage: waiting as a line drawing, learned in color with a check. */
+function OverMark({ known }: { known: boolean }) {
+  const t = useExtracted();
+  const alreadyKnown = useAlreadyKnownWords();
+
+  return (
+    <>
+      {known ? <StatusMark status="skipped" /> : <DoneMark />}
+      <span className="sr-only">{known ? alreadyKnown : t("Done")}</span>
+    </>
+  );
+}
+
+/**
+ * One lesson of a stage: waiting as a line drawing, learned in color with a check. One the learner
+ * already knew stays a drawing, passed over.
+ */
 export function StageLesson({
   detail,
   done = false,
   kind = "lesson",
+  known = false,
   open,
   picture,
   title,
@@ -134,18 +151,15 @@ export function StageLesson({
   detail?: string;
   done?: boolean;
   kind?: LearnKind;
+  /** Done without being studied. */
+  known?: boolean;
   /** Left out, the row can't be pressed. */
   open?: StopOpen;
   picture: LessonIcon | null;
   title: string;
 }) {
-  const t = useExtracted();
-
   const end = done ? (
-    <>
-      <DoneMark />
-      <span className="sr-only">{t("Done")}</span>
-    </>
+    <OverMark known={known} />
   ) : (
     detail && <ListRowTrailing>{detail}</ListRowTrailing>
   );
@@ -155,7 +169,7 @@ export function StageLesson({
       <LessonRow end={end} open={open}>
         <PictureRoom>
           <StopPicture
-            drawn={!done}
+            drawn={!done || known}
             kind={kind}
             picture={picture}
             size={PICTURE_SIZE}

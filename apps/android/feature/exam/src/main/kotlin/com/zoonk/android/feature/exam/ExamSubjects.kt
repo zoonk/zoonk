@@ -18,7 +18,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
@@ -32,14 +32,13 @@ internal fun ExamSubjects(exam: ExamView) {
     if (trends.isEmpty()) return
     val locale = currentLocale()
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(
-            stringResource(R.string.exam_by_subject),
-            detail =
-                stringResource(R.string.exam_mocks_right_answers).takeIf {
-                    exam.mocks.isNotEmpty() && exam.mocks.all { it.scoring == ExamMockSummary.Scoring.NET }
-                },
-        )
+    PageSection(
+        stringResource(R.string.exam_by_subject),
+        detail =
+            stringResource(R.string.exam_mocks_right_answers).takeIf {
+                exam.mocks.isNotEmpty() && exam.mocks.all { it.scoring == ExamMockSummary.Scoring.NET }
+            },
+    ) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             trends.forEachIndexed { index, trend ->
                 if (index > 0) ListDivider()

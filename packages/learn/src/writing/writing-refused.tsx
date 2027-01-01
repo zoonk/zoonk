@@ -11,7 +11,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { PageSectionTitle } from "../_components/page";
+import { PageSection, PageSectionTitle } from "../_components/page";
 import { StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { TaskActions } from "../_components/task-layout";
 import { useFormatDuration } from "../_utils/time-format";
@@ -27,7 +27,7 @@ function TomorrowTaskList({ task }: { task: TomorrowTask }) {
   const writingTitle = useWritingTaskTitle();
 
   return (
-    <section className="flex flex-col gap-2">
+    <PageSection>
       <PageSectionTitle>{t("Left for tomorrow")}</PageSectionTitle>
       <ListGroup>
         <ListRow>
@@ -44,7 +44,7 @@ function TomorrowTaskList({ task }: { task: TomorrowTask }) {
           )}
         </ListRow>
       </ListGroup>
-    </section>
+    </PageSection>
   );
 }
 

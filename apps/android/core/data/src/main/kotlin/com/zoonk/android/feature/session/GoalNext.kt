@@ -41,6 +41,7 @@ data class PathStop(
     val fullPaper: Boolean = false,
     val paper: GoalStopPaper? = null,
     val canSkip: Boolean = false,
+    val canSkipTopic: Boolean = false,
     /** The lesson cap that holds it: a lesson the learner hasn't started, once their lesson starts are used up. */
     val hold: Limit.Reached? = null,
     val writing: Boolean = false,
@@ -271,6 +272,7 @@ fun GoalStop.toPathStop(): PathStop? {
         fullPaper = fullPaper,
         paper = paper,
         canSkip = canSkip,
+        canSkipTopic = canSkipTopic == true,
         hold = hold?.limit?.reached(),
         writing = wait == GoalStop.Wait.WRITING,
         blockId = blockId,

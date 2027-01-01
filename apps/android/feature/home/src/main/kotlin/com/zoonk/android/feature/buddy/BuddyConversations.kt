@@ -36,6 +36,7 @@ import com.zoonk.android.ui.components.ListRowPlus
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -71,7 +72,7 @@ internal fun BuddyConversationsPane(
         item(key = "title", contentType = "title") {
             SectionHeader(
                 stringResource(R.string.buddy_page_conversations),
-                Modifier.padding(horizontal = LIST_ITEM_INSET).padding(bottom = 8.dp),
+                Modifier.padding(horizontal = LIST_ITEM_INSET).padding(bottom = SECTION_TITLE_GAP),
             )
         }
         conversationRows(rows, taps)

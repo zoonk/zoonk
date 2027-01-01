@@ -50,7 +50,9 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowPlus
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.ProductMark
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
@@ -324,7 +326,7 @@ private fun Told(
     val shown = suggestions.filter { it.key in offered.orEmpty() && InterestKind.of(it.verb.value) != null }
     if (shown.isEmpty()) return
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(SECTION_TITLE_GAP)) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

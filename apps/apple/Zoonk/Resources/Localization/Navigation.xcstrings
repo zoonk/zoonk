@@ -241,6 +241,9 @@
     },
     "Your plan and progress come with you." : {
       "comment" : "Under the title: what a guest had before keeps going once they create an account"
+    },
+    "Hide keyboard" : {
+      "comment" : "Spoken label of the button that closes the on-screen keyboard"
     }
   },
   "version" : "1.0"

@@ -319,10 +319,7 @@ struct OnboardingMissionsSheet: View {
           HStack(spacing: 12) {
             Text("\(mission.done) of \(mission.total)", tableName: "DesignSystem")
 
-            Image(systemName: "chevron.down")
-              .typeStyle(.meta)
-              .foregroundStyle(.mutedForeground)
-              .accessibilityHidden(true)
+            DisclosureChevron(foldIsOpen: false)
           }
         }
       }

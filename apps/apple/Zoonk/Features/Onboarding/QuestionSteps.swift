@@ -8,7 +8,7 @@ struct QuestionStep: View {
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let subject: String
-  /// The goal can't be planned without it: no Skip, and the buddy says why.
+  /// The plan waits for it: no Skip, unless it's the exam's job, which a learner may not know yet.
   var isRequired = false
   let onAnswer: ([String: Any]) -> Void
 
@@ -16,7 +16,7 @@ struct QuestionStep: View {
 
   var body: some View {
     question
-      .environment(\.isRequiredStep, isRequired)
+      .environment(\.isRequiredStep, isRequired && step != .target)
   }
 
   @ViewBuilder
@@ -772,16 +772,12 @@ private struct TextQuestion: View {
 
   var body: some View {
     QuestionForm {
-      StepHeader(
-        subject: subject, title: title,
-        says: Text(
-          "This tells me what your plan should aim for.", tableName: "Onboarding",
-          comment: "The buddy, under the question of the learner's target, such as a score"))
+      StepHeader(subject: subject, title: title, says: reason)
 
       Section {
         LabeledField(
-          label: label, prompt: prompt, text: $text, limit: onboardingAnswerLimit,
-          focusesOnAppear: true
+          label: title, prompt: prompt, text: $text, limit: onboardingAnswerLimit,
+          hideLabel: true, focusesOnAppear: true
         ) {
           if !trimmed(text).isEmpty {
             onAnswer(answer(trimmed(text)))
@@ -791,11 +787,34 @@ private struct TextQuestion: View {
       .locksWhileSaving()
 
     } buttons: {
-      StepButtons(canContinue: !trimmed(text).isEmpty) {
+      StepButtons(
+        canContinue: !trimmed(text).isEmpty,
+        skipLabel: kind == .position
+          ? Text(
+            "I don’t know yet", tableName: "Onboarding",
+            comment:
+              "Answers a setup question, such as the exam's date: the learner doesn't know yet")
+          : nil,
+        skipIcon: kind == .position ? .skip : nil
+      ) {
         onAnswer(answer(trimmed(text)))
       } onSkip: {
         onAnswer(answer(nil))
       }
+    }
+  }
+
+  private var reason: Text {
+    switch kind {
+    case .admission, .score:
+      Text(
+        "This tells me what your plan should aim for.", tableName: "Onboarding",
+        comment: "The buddy, under the question of the learner's target, such as a score")
+    case .position:
+      Text(
+        "Each position has its own exam, so I need yours to build your plan.",
+        tableName: "Onboarding",
+        comment: "The buddy, under the question of which position a civil service exam is for")
     }
   }
 
@@ -817,17 +836,6 @@ private struct TextQuestion: View {
       Text(
         "What score do you need?", tableName: "Onboarding",
         comment: "Onboarding question for an exam goal")
-    }
-  }
-
-  private var label: Text {
-    switch kind {
-    case .admission, .score:
-      Text(
-        "Your target", tableName: "Onboarding",
-        comment: "Box for the course and score the learner aims for on the exam")
-    case .position:
-      Text("Position", tableName: "Onboarding", comment: "Box for the position an exam is for")
     }
   }
 
@@ -953,7 +961,8 @@ private struct DateQuestion: View {
             ? Text("Not booked yet", tableName: "Onboarding")
             : Text(
               "I don’t know yet", tableName: "Onboarding",
-              comment: "Answers the exam date question: the learner doesn't know the date yet"),
+              comment:
+                "Answers a setup question, such as the exam's date: the learner doesn't know yet"),
           skipIcon: .skip
         ) {
           let targetDate: Any = if let date { isoDay(date) } else { NSNull() }

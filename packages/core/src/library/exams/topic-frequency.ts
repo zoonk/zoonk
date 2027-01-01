@@ -7,7 +7,13 @@ import { toStems, toTopicKey } from "./topic-key";
 
 type Subject = ExamStructure["subjects"][number];
 
-export type TopicLevel = { level: TopicFrequency[number]["level"]; subject: string; topic: string };
+export type TopicLevel = {
+  level: TopicFrequency[number]["level"];
+  /** What the exam's board asks in its other exams, where nobody counted this one's papers. */
+  scope?: "board";
+  subject: string;
+  topic: string;
+};
 
 export type TopicFrequencySource = { basis: string; title: string | null; url: string };
 
@@ -66,6 +72,11 @@ function toLevelKey(level: Pick<TopicLevel, "subject" | "topic">): string {
   return `${normalizeString(level.subject)}|${toTopicKey(level.topic)}`;
 }
 
+/** The levels this exam's own papers or notice gave, which are the ones a screen may show. */
+export function listOwnTopicLevels(input: Parameters<typeof listTopicLevels>[0]): TopicLevel[] {
+  return listTopicLevels(input).filter((level) => !level.scope);
+}
+
 export function listTopicLevels({
   structure,
   topicFrequency,
@@ -73,32 +84,52 @@ export function listTopicLevels({
   structure: ExamStructure;
   topicFrequency: TopicFrequency;
 }): TopicLevel[] {
-  const lookedUp = (structure.pastTopicFrequency?.subjects ?? []).flatMap(({ name, topics }) =>
-    topics.map(({ level, topic }) => ({ level, subject: name, topic })),
+  const subjects = structure.pastTopicFrequency?.subjects ?? [];
+
+  // This exam's own papers say more about it than its board's other exams, so they come first.
+  const lookedUp = [
+    ...subjects.filter((subject) => !subject.scope),
+    ...subjects.filter((subject) => subject.scope),
+  ].flatMap(({ name, scope, topics }) =>
+    topics.map(({ level, topic }): TopicLevel => ({
+      level,
+      ...(scope && { scope }),
+      subject: name,
+      topic,
+    })),
   );
 
-  const levels = [...topicFrequency, ...lookedUp].flatMap((entry) => {
+  const levels = [...topicFrequency, ...lookedUp].flatMap((entry: TopicLevel): TopicLevel[] => {
+    const { level, scope } = entry;
     const subject = findSubject({ name: entry.subject, structure });
     const topic = subject ? findTopic({ subject, topic: entry.topic }) : null;
 
-    return subject && topic ? [{ level: entry.level, subject: subject.name, topic }] : [];
+    return subject && topic
+      ? [{ level, ...(scope && { scope }), subject: subject.name, topic }]
+      : [];
   });
 
   return uniqueBy(levels, (level) => toLevelKey(level));
 }
 
-function isRecent({ checkedAt, now }: { checkedAt: string; now: Date }): boolean {
-  return now.getTime() - new Date(checkedAt).getTime() < RETRY_AFTER_DAYS * MS_PER_DAY;
+function isRecent({ checkedAt, now }: { checkedAt?: string | null; now: Date }): boolean {
+  return checkedAt
+    ? now.getTime() - new Date(checkedAt).getTime() < RETRY_AFTER_DAYS * MS_PER_DAY
+    : false;
 }
 
-export function listUnratedSubjects({
+/** The subjects whose topics nobody ranked: by this exam's own papers, or with `board` by its board's too. */
+function listUnratedSubjects({
+  board = false,
   structure,
   topicFrequency,
 }: {
+  board?: boolean;
   structure: ExamStructure;
   topicFrequency: TopicFrequency;
 }): Subject[] {
-  const levels = listTopicLevels({ structure, topicFrequency });
+  const listLevels = board ? listTopicLevels : listOwnTopicLevels;
+  const levels = listLevels({ structure, topicFrequency });
 
   return structure.subjects.filter((subject) => {
     const rated = levels.filter((level) => level.subject === subject.name).length;
@@ -109,7 +140,11 @@ export function listUnratedSubjects({
   });
 }
 
-export function needsTopicFrequency({
+/**
+ * The subjects to look up now: in this exam's own papers, and in what its board asks elsewhere. Each
+ * waits a month after its own last lookup, since an exam can have had one and never the other.
+ */
+export function listSubjectsToLookUp({
   now,
   structure,
   topicFrequency,
@@ -117,14 +152,15 @@ export function needsTopicFrequency({
   now: Date;
   structure: ExamStructure;
   topicFrequency: TopicFrequency;
-}): boolean {
-  const checkedAt = structure.pastTopicFrequency?.checkedAt;
+}): { board: Subject[]; own: Subject[] } {
+  const { boardCheckedAt, checkedAt } = structure.pastTopicFrequency ?? {};
 
-  if (checkedAt && isRecent({ checkedAt, now })) {
-    return false;
-  }
-
-  return listUnratedSubjects({ structure, topicFrequency }).length > 0;
+  return {
+    board: isRecent({ checkedAt: boardCheckedAt, now })
+      ? []
+      : listUnratedSubjects({ board: true, structure, topicFrequency }),
+    own: isRecent({ checkedAt, now }) ? [] : listUnratedSubjects({ structure, topicFrequency }),
+  };
 }
 
 export function getTopicFrequencySource({
@@ -135,7 +171,7 @@ export function getTopicFrequencySource({
   subject: Pick<Subject, "name">;
 }): TopicFrequencySource | null {
   const found = structure.pastTopicFrequency?.subjects.find(
-    (entry) => findSubject({ name: entry.name, structure })?.name === subject.name,
+    (entry) => !entry.scope && findSubject({ name: entry.name, structure })?.name === subject.name,
   );
 
   return found && found.topics.length > 0

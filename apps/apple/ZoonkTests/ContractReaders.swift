@@ -89,7 +89,7 @@ let contractReaders: [String: ContractReader] = [
   "prepareGoalNext": { try await StudyAPI(clients: $0).prepareNext(token: "t", goalID: "1") },
   "skipGoalStop": {
     try await StudyAPI(clients: $0).skipStop(
-      token: "t", request: StopPlace(goalID: "1", stopKey: "1"))
+      token: "t", request: StopPlace(goalID: "1", stopKey: "1"), topic: false)
   },
   "startGoalStop": {
     try await StudyAPI(clients: $0).startStop(

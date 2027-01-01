@@ -67,8 +67,8 @@ import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.QuietAction
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.readOnlyFieldState
@@ -382,8 +382,9 @@ internal enum class TextQuestion { Admission, Position, Score }
 
 private data class TextQuestionCopy(
     @StringRes val title: Int,
-    @StringRes val label: Int,
     @StringRes val placeholder: Int?,
+    @StringRes val why: Int = R.string.onboarding_why_target,
+    @StringRes val skipLabel: Int? = null,
 )
 
 @Composable
@@ -401,12 +402,11 @@ internal fun ColumnScope.TextStep(
             ),
         )
     }
-    val (title, label, placeholder) =
+    val (title, placeholder, why, skipLabel) =
         when (question) {
             TextQuestion.Admission -> {
                 TextQuestionCopy(
                     R.string.onboarding_admission_title,
-                    R.string.onboarding_target_label,
                     R.string.onboarding_admission_placeholder,
                 )
             }
@@ -414,15 +414,15 @@ internal fun ColumnScope.TextStep(
             TextQuestion.Position -> {
                 TextQuestionCopy(
                     R.string.onboarding_position_title,
-                    R.string.onboarding_position_label,
                     placeholder = null,
+                    why = R.string.onboarding_why_position,
+                    skipLabel = R.string.onboarding_dont_know_yet,
                 )
             }
 
             TextQuestion.Score -> {
                 TextQuestionCopy(
                     R.string.onboarding_score_title,
-                    R.string.onboarding_target_label,
                     R.string.onboarding_score_placeholder,
                 )
             }
@@ -434,11 +434,14 @@ internal fun ColumnScope.TextStep(
         pending = pending,
         onContinue = { answer(words.values[0].trim()) },
         onSkip = { answer(null) },
+        skipLabel = skipLabel?.let { stringResource(it) },
+        why = stringResource(why),
     ) { continueStep ->
         AnswerField(
-            stringResource(label),
+            stringResource(title),
             placeholder?.let { stringResource(it) },
             words.fields[0],
+            hideLabel = true,
             onDone = { if (words.values[0].isNotBlank() && !pending) continueStep() },
         )
     }
@@ -551,7 +554,7 @@ internal fun ColumnScope.DateStep(
         onContinue = { answer(picked) },
         canContinue = !passed,
         onSkip = { answer(null) },
-        skipLabel = stringResource(if (booked) R.string.onboarding_date_not_booked else R.string.onboarding_date_dont_know),
+        skipLabel = stringResource(if (booked) R.string.onboarding_date_not_booked else R.string.onboarding_dont_know_yet),
     ) {
         val shown = picked?.let { formatDate(it, currentLocale(), DateStyle.LongYear) }.orEmpty()
         val label = stringResource(R.string.onboarding_date_label)
@@ -721,8 +724,7 @@ internal fun ColumnScope.ExamChoiceStep(
                 choice.options.map { option ->
                     Choice(option.name, option.shortName ?: option.name)
                 }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (asked == null) SectionHeader(examChoiceQuestion(choice))
+            PageSection(if (asked == null) examChoiceQuestion(choice) else null, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 UnavailableChoice(choice)
                 if (choice.take > 1) {
                     ExamPickLimit(choice)

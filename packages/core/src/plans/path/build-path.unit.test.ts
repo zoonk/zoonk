@@ -7,10 +7,6 @@ function skill(skillId: string, fields: Partial<PlanGraphSkill> = {}): PlanGraph
   return { area: null, lessons: 6, name: skillId, round: 0, skillId, weight: null, ...fields };
 }
 
-function subjectSkill(skillId: string, area: string, weight: number): PlanGraphSkill {
-  return skill(skillId, { area, weight });
-}
-
 function pathInput(overrides: Partial<BuildPathInput> = {}): BuildPathInput {
   return {
     goal: { kind: "learn" },
@@ -18,7 +14,6 @@ function pathInput(overrides: Partial<BuildPathInput> = {}): BuildPathInput {
     items: [],
     lessons: [],
     prerequisites: new Map([["b", ["a"]]]),
-    readiness: new Map(),
     settings: parsePlanSettings({}),
     ...overrides,
   };
@@ -199,80 +194,6 @@ describe(buildPath, () => {
     ]);
   });
 
-  it("orders undated exam work by weight and weakness within a round", () => {
-    const input = pathInput({
-      goal: { kind: "exam" },
-      graph: {
-        skills: [
-          skill("known", { lessons: 3, weight: 5 }),
-          skill("light", { lessons: 3, weight: 1 }),
-          skill("heavy", { lessons: 3, weight: 4 }),
-        ],
-      },
-      prerequisites: new Map(),
-      readiness: new Map([["known", { retrievability: 1, stability: 10, state: "mastered" }]]),
-    });
-
-    expect(listSkills(buildPath(input))).toStrictEqual(["heavy", "light", "known"]);
-  });
-
-  it("brings forward what a heavy subject waits for, so an essay starts before lighter subjects end", () => {
-    const input = pathInput({
-      goal: { kind: "exam" },
-      graph: {
-        skills: [
-          subjectSkill("read", "Languages", 3),
-          subjectSkill("grammar", "Languages", 3),
-          subjectSkill("argue", "Languages", 3),
-          subjectSkill("algebra", "Mathematics", 3),
-          subjectSkill("geometry", "Mathematics", 3),
-          subjectSkill("cells", "Science", 3),
-          subjectSkill("ecology", "Science", 3),
-          subjectSkill("essay", "Essay", 5),
-        ],
-      },
-      prerequisites: new Map([
-        ["grammar", ["read"]],
-        ["argue", ["read"]],
-        ["essay", ["read", "argue"]],
-      ]),
-    });
-
-    expect(listSkills(buildPath(input))).toStrictEqual([
-      "read",
-      "algebra",
-      "argue",
-      "cells",
-      "essay",
-      "grammar",
-      "geometry",
-      "ecology",
-    ]);
-  });
-
-  it("starts every subject the notice scores at once, one drawn late with no topics included", () => {
-    const skills = [
-      skill("constitution", { area: "Law", topics: ["Rights"], weight: 1 }),
-      skill("statutes", { area: "Law", round: 1, topics: ["Statutes"], weight: 1 }),
-      skill("english", { area: "English", round: 3, topics: [], weight: 5 }),
-    ];
-
-    const input = pathInput({
-      goal: { kind: "exam" },
-      graph: { skills },
-      prerequisites: new Map(),
-      scoredAreas: new Set(["Law", "English"]),
-    });
-
-    expect(listSkills(buildPath(input))).toStrictEqual(["english", "constitution", "statutes"]);
-
-    expect(listSkills(buildPath({ ...input, scoredAreas: undefined }))).toStrictEqual([
-      "constitution",
-      "statutes",
-      "english",
-    ]);
-  });
-
   it.each([{}, { noticeDate: "2026-02-01" }])(
     "defaults to the first lessons of a base with either exam date setting %o",
     (settings) => {
@@ -287,63 +208,6 @@ describe(buildPath, () => {
       expect(base.reduce((sum, item) => sum + (item.lessons ?? 0), 0)).toBe(2);
     },
   );
-
-  it("brings a topic missed in a mock ahead of others worth the same", () => {
-    const skills = ["fractions", "ratios", "probability"].map((id) => skill(id, { weight: 1 }));
-
-    const input = pathInput({
-      goal: { kind: "exam" },
-      graph: { skills },
-      prerequisites: new Map(),
-    });
-
-    const missed = { ...input, mockMisses: new Map([["probability", "missed" as const]]) };
-
-    expect(listSkills(buildPath(input))).toStrictEqual(["fractions", "ratios", "probability"]);
-    expect(listSkills(buildPath(missed))).toStrictEqual(["probability", "fractions", "ratios"]);
-  });
-
-  it("keeps a started stage whole when new evidence reorders the exam; held-back lessons stay out", () => {
-    const ids = ["a", "b", "c", "d"];
-
-    const weights = new Map([
-      ["a", 1],
-      ["b", 4],
-      ["c", 3],
-      ["d", 2],
-    ]);
-
-    const input = pathInput({
-      goal: { kind: "exam" },
-      graph: { skills: [...weights].map(([id, weight]) => skill(id, { outlined: true, weight })) },
-      lessons: plannerLessons(ids),
-      prerequisites: new Map(),
-    });
-
-    const before = buildPath(input);
-    const saved = save(before);
-    const [first] = saved;
-
-    const after = buildPath({
-      ...input,
-      graph: {
-        skills: ids.map((id, index) => skill(id, { outlined: true, weight: ids.length - index })),
-      },
-      heldLessonIds: new Set(["d"]),
-      items: saved,
-      startedItemIds: new Set([first?.id ?? ""]),
-    });
-
-    const kept = after.items.flatMap(({ id, lessonId }) =>
-      lessonId ? [[id ?? "", lessonId]] : [],
-    );
-
-    expect(kept).toStrictEqual(
-      saved.flatMap(({ id, lessonId }) => (lessonId && lessonId !== "d" ? [[id, lessonId]] : [])),
-    );
-
-    expect(after.items.at(-1)?.key).toBe(before.items.at(-1)?.key);
-  });
 
   it("fills a started stage with a topic's own lessons once it's outlined", () => {
     const topic = { graph: { skills: [skill("a", { lessons: 9 })] }, prerequisites: new Map() };

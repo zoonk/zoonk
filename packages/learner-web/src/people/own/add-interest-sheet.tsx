@@ -111,7 +111,7 @@ function Told({
   }
 
   return (
-    <PageSection className="gap-1">
+    <PageSection>
       <PageSectionHeader>
         <PageSectionTitle>
           {t({
