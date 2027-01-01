@@ -26,7 +26,7 @@ async function NamedPage({ color, company, training }: OfDraft & { color: string
 
   const [back, cost, fits] = await Promise.all([
     getBack(company),
-    getWritingCost(company).then(readyOrMissing),
+    getWritingCost({ company, trainingId }).then(readyOrMissing),
     getWhatFits({ company, trainingId }).then(readyOrMissing),
   ]);
 

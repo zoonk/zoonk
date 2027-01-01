@@ -54,9 +54,16 @@ export async function getCourseChanges({ company, trainingId }: OfTraining) {
   return askTeams(seeCourseChanges, { company, input: { trainingId } });
 }
 
-export async function getWritingCost(company: string) {
+/** With `trainingId`, what it costs to write in that one. */
+export async function getWritingCost({
+  company,
+  trainingId,
+}: {
+  company: string;
+  trainingId?: string;
+}) {
   "use cache: private";
-  return askTeams(seeWritingCost, { company, input: {} });
+  return askTeams(seeWritingCost, { company, input: { trainingId } });
 }
 
 export async function getDocuments(company: string) {

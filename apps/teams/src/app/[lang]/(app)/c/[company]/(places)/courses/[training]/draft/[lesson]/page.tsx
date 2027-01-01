@@ -26,7 +26,7 @@ async function readLesson({ params }: Pick<Props, "params">) {
   const [{ answer, organizationId }, training, cost] = await Promise.all([
     getEditedLesson({ company, lessonId }),
     getTraining({ company, trainingId }),
-    getWritingCost(company),
+    getWritingCost({ company, trainingId }),
   ]);
 
   if (answer.status !== "ready") {

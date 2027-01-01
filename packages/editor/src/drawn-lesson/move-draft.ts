@@ -1,5 +1,6 @@
 import { type DrawnDetail } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { listBookWords } from "@zoonk/core/library/drawings/drawing-words";
+import { canGoWithout } from "@zoonk/core/library/drawings/what-can-go";
 import { type DraftLesson, type DrawnDraft } from "./drawn-draft";
 
 type Screen = DraftLesson["screens"][number];
@@ -92,13 +93,15 @@ export function moveDraft(
 
   const to = toDraftLesson(detail);
   const words = new Set(listBookWords(detail.drawing));
-  const drops = new Set(detail.screens.flatMap(({ drop }) => drop ?? []));
 
-  const dropped = draft.dropped.flatMap((drop) => {
+  const found = draft.dropped.flatMap((drop) => {
     const screen = from.screens.find((one) => toPlace(one) === drop);
     const now = screen && findSameScreen(screen, from, to);
-    return now && drops.has(toPlace(now)) ? [toPlace(now)] : [];
+    return now ? [toPlace(now)] : [];
   });
+
+  // Somebody else took some out too, and a few have to stay.
+  const dropped = found.filter((_, index) => canGoWithout(detail.needs, found.slice(0, index + 1)));
 
   const said = Object.entries(draft.said).flatMap(([at, edit]) => {
     const screen = from.screens.find((one) => one.some((line) => line.at === at));

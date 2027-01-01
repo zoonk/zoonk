@@ -13,13 +13,14 @@ import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type GiveChoices, openGiveAction } from "./give-actions";
 import { GiveForm } from "./give-form";
 import { GiveWhat } from "./give-what";
 import { type GiveFrom, type NamedThing } from "./giving";
-import { useOpenByAddress } from "./use-open-by-address";
+import { type AskedByAddress, useOpenByAddress } from "./use-open-by-address";
 
 type Given = { company: string; from: GiveFrom; onGiven?: () => void; today: Date };
 
@@ -40,7 +41,7 @@ export function Give({
 }) {
   const t = useExtracted();
   const { openOn, press } = useGive(given);
-  useOpenByAddress(({ hasPaid }) => openOn({ hasPaid }), opensByAddress);
+  useOpenByAddress(openOn, opensByAddress);
 
   const { group, people } = given.from;
 
@@ -78,8 +79,10 @@ export function Give({
 
 type Reading = ReturnType<typeof readChoices>;
 
-async function readChoices(company: string): Promise<GiveChoices | null> {
-  const { data: answer } = await safeAsync(() => openGiveAction({ company }));
+async function readChoices(company: string, to: readonly string[]): Promise<GiveChoices | null> {
+  const personIds = to.filter((id) => uuidSchema().safeParse(id).success);
+  const { data: answer } = await safeAsync(() => openGiveAction({ company, personIds }));
+
   return answer?.status === "ready" ? answer.data : null;
 }
 
@@ -89,17 +92,16 @@ export function useGive({ from, ...given }: Given) {
   const openOn = ({
     hasPaid = false,
     made = null,
-  }: {
-    hasPaid?: boolean;
-    made?: NamedThing | null;
-  }) =>
+    to = [],
+  }: Partial<AskedByAddress> & { made?: NamedThing | null }) =>
     show(
       <GiveSheet
         {...given}
         from={from}
         hasPaid={hasPaid}
         made={made}
-        reading={readChoices(given.company)}
+        reading={readChoices(given.company, to)}
+        to={to}
       />,
     );
 
@@ -113,6 +115,7 @@ function GiveSheet({
   made,
   onGiven,
   reading,
+  to,
   today,
 }: Given & {
   /** They come back from paying, which may not be saved yet. */
@@ -120,6 +123,8 @@ function GiveSheet({
   /** What `from.take` made. */
   made: NamedThing | null;
   reading: Reading;
+  /** Whom they picked before they left to pay. */
+  to: readonly string[];
 }) {
   const { isOpen, read: choices, setIsOpen, setRead: setChoices } = useSheetReading(reading);
   const [picked, setPicked] = useState<NamedThing | null>(made);
@@ -145,7 +150,13 @@ function GiveSheet({
               <DrawerTitle>{title}</DrawerTitle>
             </div>
           </SheetHeader>
-          {hasPaid && <AfterPaying choices={choices} company={company} onRead={setChoices} />}
+          {hasPaid && (
+            <AfterPaying
+              choices={choices}
+              onRead={() => void readChoices(company, to).then(setChoices)}
+              company={company}
+            />
+          )}
           {what ? (
             <GiveForm
               choices={choices}
@@ -156,6 +167,7 @@ function GiveSheet({
                 setIsOpen(false);
                 onGiven?.();
               }}
+              to={to}
               today={today}
               what={what}
             />
@@ -198,15 +210,12 @@ function AfterPaying({
 }: {
   choices: GiveChoices | null;
   company: string;
-  onRead: (choices: GiveChoices | null) => void;
+  onRead: () => void;
 }) {
   return (
     choices?.offer?.isPaying === false && (
       <DrawerContent className="pt-2 pb-6">
-        <ConfirmingPayment
-          company={company}
-          onSaved={() => void readChoices(company).then(onRead)}
-        />
+        <ConfirmingPayment company={company} onSaved={onRead} />
       </DrawerContent>
     )
   );

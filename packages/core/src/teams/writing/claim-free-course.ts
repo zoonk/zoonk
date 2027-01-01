@@ -3,6 +3,9 @@ import { type TransactionClient, asc, eq, sql, tables } from "@zoonk/db";
 import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 
+/** A free course's first lessons, and what's written again in it. */
+export const MAX_FREE_LESSONS = 12;
+
 type FreeCourse = { organizationId: string; trainingId: string };
 
 /** Another language of a free course is another course to write, so only its first one is free. */

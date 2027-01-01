@@ -29,7 +29,7 @@ async function Languages({ params }: Pick<Props, "params">) {
   const [title, training, cost] = await Promise.all([
     getTitle(),
     getTraining({ company, trainingId }).then(readyOrMissing),
-    getWritingCost(company).then(readyOrMissing),
+    getWritingCost({ company }).then(readyOrMissing),
   ]);
 
   return (

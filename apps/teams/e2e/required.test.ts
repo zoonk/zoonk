@@ -192,6 +192,40 @@ test("a law's course asks who gets it first, and then what it needs from the com
   await expect(sheet.getByText(/\/j\//u)).toBeVisible();
 });
 
+test("whoever left to pay for a law's course comes back to the same people on its own page", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await writeOurCourse("us-ai-at-work");
+  const address = await openOwnCompany({ baseURL, context });
+
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address } }),
+  );
+
+  const [training, carla] = await Promise.all([
+    db
+      .insert(tables.teamsTrainings)
+      .values({ cardId: "us-ai-at-work", organizationId, title: "AI at work" })
+      .returning()
+      .then(foundRow),
+    db.query.teamsPeople
+      .findFirst({ where: { name: "Carla Mendes", organizationId } })
+      .then(foundRow),
+  ]);
+
+  // Where the payment page sends them, as the sheet they left asked it to.
+  await page.goto(`/c/${address}/courses/${training.id}?give=1&to=${carla.id}&paid=1`);
+
+  await expect(page).toHaveURL(new RegExp(`/required/${training.id}$`, "u"));
+
+  const sheet = page.getByRole("dialog");
+
+  await expect(sheet.getByText("Carla Mendes")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Next, 3 questions" })).toBeEnabled();
+});
+
 test("a company finds the laws of its place by what its people do, and says later which dates are its own", async ({
   baseURL,
   context,

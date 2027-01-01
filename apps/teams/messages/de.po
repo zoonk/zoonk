@@ -4192,12 +4192,12 @@ msgctxt "k2VQGH"
 msgid "A course from a file of yours"
 msgstr "Ein Kurs aus deiner Datei"
 
-#. [more-things] How many more wait for somebody than the list shows: courses, tasks and questions, not people.
+#. [more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.
 #: src/components/home/home-days.tsx
 #: src/components/home/queue.tsx
 msgctxt "moreThings"
 msgid "{count, number} more"
-msgstr "{count, number} mehr"
+msgstr "{count, number} weitere"
 
 #. Beside a large number on the first page of whoever runs a company's training: how many of its people learned something in the last seven days. The whole reads “9 of 14 learned this week”.
 #: src/components/home/home-days.tsx
@@ -4284,12 +4284,6 @@ msgctxt "BwmLVN"
 msgid "Saved lessons"
 msgstr "Gespeicherte Lektionen"
 
-#. The box over a list of people.
-#: src/components/home/team-grid.tsx
-msgctxt "3mX6wB"
-msgid "Find somebody"
-msgstr "Person suchen"
-
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
 #: src/components/home/team-grid.tsx
@@ -4299,6 +4293,12 @@ msgstr "Person suchen"
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "{count, number} weitere"
+
+#. The box over a list of people.
+#: src/components/home/team-grid.tsx
+msgctxt "3mX6wB"
+msgid "Find somebody"
+msgstr "Person suchen"
 
 #. Under a course or a practice an AI made for a company. {tool} is that AI, such as Claude.
 #: src/components/home/use-course-items.tsx

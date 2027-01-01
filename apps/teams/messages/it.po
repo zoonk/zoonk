@@ -4192,7 +4192,7 @@ msgctxt "k2VQGH"
 msgid "A course from a file of yours"
 msgstr "Un corso da un tuo file"
 
-#. [more-things] How many more wait for somebody than the list shows: courses, tasks and questions, not people.
+#. [more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.
 #: src/components/home/home-days.tsx
 #: src/components/home/queue.tsx
 msgctxt "moreThings"
@@ -4284,12 +4284,6 @@ msgctxt "BwmLVN"
 msgid "Saved lessons"
 msgstr "Lezioni salvate"
 
-#. The box over a list of people.
-#: src/components/home/team-grid.tsx
-msgctxt "3mX6wB"
-msgid "Find somebody"
-msgstr "Cerca una persona"
-
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
 #: src/components/home/team-grid.tsx
@@ -4299,6 +4293,12 @@ msgstr "Cerca una persona"
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "Ancora {count, number}"
+
+#. The box over a list of people.
+#: src/components/home/team-grid.tsx
+msgctxt "3mX6wB"
+msgid "Find somebody"
+msgstr "Cerca una persona"
 
 #. Under a course or a practice an AI made for a company. {tool} is that AI, such as Claude.
 #: src/components/home/use-course-items.tsx

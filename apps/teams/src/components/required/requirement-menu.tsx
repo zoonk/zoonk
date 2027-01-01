@@ -2,6 +2,7 @@
 
 import { useTakeOff } from "@/components/courses/take-off";
 import { useGive } from "@/components/give/give";
+import { useOpenByAddress } from "@/components/give/use-open-by-address";
 import { MoreMenu } from "@/components/more-menu";
 import { getReadyLawPath, getRequiredPath } from "@/lib/required-paths";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -39,6 +40,7 @@ export function RequirementMenu({
   const t = useExtracted();
   const { cardId, id: trainingId, isOwnCourse } = course;
   const give = useGive({ company, from: from ?? {}, today });
+  useOpenByAddress(give.openOn, from !== undefined);
   const takeOff = useTakeOff({ back: getRequiredPath(company), company, course });
   const change = useChangeCourse({ company, isOwnCourse, trainingId });
   const schedule = useSchedule({ company, picked, schedules, trainingId });

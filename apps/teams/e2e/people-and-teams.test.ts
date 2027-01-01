@@ -213,7 +213,7 @@ test("somebody taken out by mistake is back in one press, with their course wher
 
   await expect(page.getByRole("searchbox", { name: "Name or email" })).toHaveValue(worker);
 
-  await page.getByRole("button", { name: `Let back in: ${worker}` }).click();
+  await page.getByRole("button", { name: `Let back in ${worker}` }).click();
 
   await expect(page.getByText(`${worker} is back`)).toBeVisible();
 });

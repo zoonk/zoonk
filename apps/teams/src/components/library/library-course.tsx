@@ -1,5 +1,6 @@
 "use client";
 
+import { useCompany } from "@/components/app/company-context";
 import { PlanButton } from "@/components/billing/plan-button";
 import { LESSONS_ACROSS } from "@/components/courses/draft/lesson-cards";
 import { LessonsSection } from "@/components/courses/lessons-section";
@@ -57,13 +58,26 @@ function findPart(
 
 /** Null when they're all written. */
 function useToWrite(chapters: readonly Chapter[], cost: WritingCost): string | null {
-  const toPrice = useWritingPrice(cost);
+  // Nothing of ours is ever somebody's one free course.
+  const toPrice = useWritingPrice({ ...cost, kind: "company" });
 
   const count = chapters
     .flatMap(({ lessons }) => lessons)
     .filter(({ isWritten }) => !isWritten).length;
 
   return count > 0 ? toPrice(count, { asTheyGo: chapters.length > 1 }) : null;
+}
+
+/** Whoever belongs to more than one company sees which of them pays, since a phone's page doesn't name it. */
+function PayingCompany() {
+  const mine = useCompany();
+
+  return (
+    mine &&
+    mine.companies.length > 1 && (
+      <span className="text-foreground me-2 font-medium">{mine.current.name}</span>
+    )
+  );
 }
 
 /** Gives the whole course, or a part of it. It's the company's own from then on. */
@@ -149,7 +163,16 @@ function PartSheet({ onClose, part, ...shown }: InCompany & { onClose: () => voi
               ))}
           </ListGroup>
         </DrawerContent>
-        <DrawerFooter note={price && <p className="text-muted-foreground text-sm">{price}</p>}>
+        <DrawerFooter
+          note={
+            price && (
+              <p className="text-muted-foreground text-sm">
+                <PayingCompany />
+                {price}
+              </p>
+            )
+          }
+        >
           <TakeIt part={part} {...shown} />
         </DrawerFooter>
       </DrawerPopup>
@@ -203,7 +226,16 @@ export function LibraryCourse({
       {part && chapters.length > 1 && (
         <PartSheet onClose={() => setPicked(null)} part={part} {...shown} />
       )}
-      <BottomBar note={price}>
+      <BottomBar
+        note={
+          price && (
+            <>
+              <PayingCompany />
+              {price}
+            </>
+          )
+        }
+      >
         <BottomBarActions>
           <TakeIt {...shown} />
         </BottomBarActions>
