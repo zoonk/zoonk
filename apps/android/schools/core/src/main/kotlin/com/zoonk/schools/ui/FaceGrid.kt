@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -52,6 +53,7 @@ import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.schools.R
 import kotlin.math.cos
 import kotlin.math.sin
 import com.zoonk.android.R as ZoonkR
@@ -124,15 +126,21 @@ fun FacesPicture(
     FaceStack(people, minOf(edge, 200.dp / (1f + last * (1f - OVERLAP))))
 }
 
+/** The first [most] of these people, overlapped, and when it [countsRest] how many more there are. */
 @Composable
 fun FaceStack(
     people: List<SchoolPerson>,
     edge: Dp,
+    most: Int = ON_CARD.size,
+    countsRest: Boolean = false,
 ) {
-    val outline = MaterialTheme.colorScheme.surface
+    val outline = Modifier.border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
     Row(Modifier.wrapContentWidth(unbounded = true), Arrangement.spacedBy(edge * -OVERLAP)) {
-        for (person in people.take(ON_CARD.size)) {
-            PersonFace(person.id, initialsOf(person.name), Modifier.border(2.dp, outline, CircleShape), edge)
+        for (person in people.take(most)) {
+            PersonFace(person.id, initialsOf(person.name), outline, edge)
+        }
+        if (countsRest && people.size > most) {
+            Face("+${people.size - most}", outline, edge, contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -146,22 +154,36 @@ fun FaceGrid(
     content: @Composable () -> Unit,
 ) = SchoolGrid(74.dp, 6.dp, modifier, content)
 
+/** How far along their learning path a student is, and whether what it was for still asks for a hand once it's done. */
+data class PathShare(
+    val done: Long,
+    val of: Long,
+    val stillNeeds: Boolean,
+)
+
 @Composable
 fun StudentFaces(
     students: List<SchoolPerson>,
     numbers: List<Long> = emptyList(),
+    /** By person. Whoever is on none has no ring. */
+    paths: Map<String, PathShare> = emptyMap(),
     onClick: (SchoolPerson) -> Unit,
 ) {
     FaceGrid {
         students.forEachIndexed { index, student ->
             val number = numbers.getOrNull(index)
+            val path = paths[student.id]
+            val walked = path?.let { stringResource(R.string.school_path_share, it.done, it.of) }
+            val needs = if (path?.stillNeeds == true) stringResource(R.string.school_path_still_needs) else null
             FaceResult(
                 student.id,
                 initialsOf(student.name),
                 name = listOfNotNull(number, student.short).joinToString("  "),
-                description = (listOfNotNull(number, student.name) + student.alerts).joinToString(),
+                description = (listOfNotNull(number, student.name, walked, needs) + student.alerts).joinToString(),
                 line = null,
-                share = null,
+                share = path?.let { it.done.toFloat() / it.of.coerceAtLeast(1) },
+                keepsRing = true,
+                needed = path?.stillNeeds == true,
                 alerts = student.alerts,
             ) { onClick(student) }
         }
@@ -320,10 +342,17 @@ fun ProgressFace(
     initials: String,
     share: Float?,
     size: Dp,
+    /** A whole ring when it's full, where a check would say there's nothing left to do for them. */
+    keepsRing: Boolean = false,
+    /** Somebody who needs whoever is looking, as an amber dot. */
+    needed: Boolean = false,
 ) {
     val face = size * 0.82f
-    if (share != null && share < 1f) {
-        GoalRing(share, size = size) { PersonFace(personId, initials, size = face) }
+    if (share != null && (keepsRing || share < 1f)) {
+        GoalRing(share, size = size) {
+            PersonFace(personId, initials, size = face)
+            if (needed) NeededDot(face * 0.2f, Modifier.align(Alignment.TopEnd).padding((size - face) / 2))
+        }
     } else {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             PersonFace(personId, initials, size = face)
@@ -333,6 +362,18 @@ fun ProgressFace(
 }
 
 @Composable
+private fun NeededDot(
+    size: Dp,
+    modifier: Modifier,
+) = Box(
+    modifier
+        .background(MaterialTheme.colorScheme.surface, CircleShape)
+        .padding(2.dp)
+        .size(size)
+        .background(MaterialTheme.zoonk.warning, CircleShape),
+)
+
+@Composable
 fun FaceResult(
     personId: String,
     initials: String,
@@ -340,6 +381,8 @@ fun FaceResult(
     description: String,
     line: String?,
     share: Float?,
+    keepsRing: Boolean = false,
+    needed: Boolean = false,
     alerts: List<String> = emptyList(),
     onClick: () -> Unit,
 ) {
@@ -352,7 +395,7 @@ fun FaceResult(
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ProgressFace(personId, initials, share, FACE_ROOM)
+        ProgressFace(personId, initials, share, FACE_ROOM, keepsRing, needed)
         Text(name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
         line?.let {
             Text(

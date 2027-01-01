@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- [heading] The learning paths of a class's students: a few activities each. -->
+    <string name="school_paths">Paths</string>
+    <!-- How many of the activities of a learning path are done. -->
+    <string name="school_path_share" tools:ignore="PluralsCandidate">%1$d of %2$d done</string>
+    <!-- Said by a screen reader of a student who finished a learning path and still can't do what it was for. -->
+    <string name="school_path_still_needs">still needs a hand</string>
+    <!-- Under the names of some students of a class: how many skills they need help with. -->
+    <plurals name="school_path_skills_needed">
+        <item quantity="one">Need a hand with %1$d skill</item>
+        <item quantity="other">Need a hand with %1$d skills</item>
+    </plurals>
+    <!-- [heading] The skills some students of a class need help with. -->
+    <string name="school_path_need_a_hand">Need a hand</string>
+    <!-- [button] Opens the learning paths some students could be given, to look at first. -->
+    <string name="school_path_see_all">See the paths</string>
+    <!-- [button] Opens the learning path a student could be given, to look at first. -->
+    <string name="school_path_see">See the path</string>
+    <!-- [button] Opens a learning path to change it. %1$s is the skill it's for. -->
+    <string name="school_path_change_goal">Change %1$s</string>
+    <!-- No student of a class needs a learning path now. -->
+    <string name="school_path_nobody_needs">Nobody needs a path now</string>
+    <!-- [button] Gives some students of a class their learning paths. -->
+    <plurals name="school_path_give">
+        <item quantity="one">Give it to %1$d student</item>
+        <item quantity="other">Give them to %1$d students</item>
+    </plurals>
+    <!-- [button] Gives the learning paths that have all of their activities, and leaves the others for later. -->
+    <plurals name="school_path_give_ready">
+        <item quantity="one" tools:ignore="ImpliedQuantity">Give the one that’s ready</item>
+        <item quantity="other">Give the %1$d that are ready</item>
+    </plurals>
+    <!-- [button] Has the lessons and questions some learning paths are missing written. -->
+    <plurals name="school_path_make">
+        <item quantity="one">Make %1$d activity</item>
+        <item quantity="other">Make %1$d activities</item>
+    </plurals>
+    <!-- Activities nobody wrote wait until the school picks a plan. -->
+    <string name="school_path_waits_for_plan">What isn’t made yet waits for your school’s plan</string>
+    <!-- Some activities are being written. They show up by themselves. -->
+    <string name="school_path_minutes">Being made. It takes a few minutes.</string>
+    <!-- Learning paths were just given to some students of a class. -->
+    <plurals name="school_path_given">
+        <item quantity="one">%1$d student has a path</item>
+        <item quantity="other">%1$d students have a path</item>
+    </plurals>
+    <!-- Learning paths were just given to some students of a class. -->
+    <string name="school_path_had">They already have a path</string>
+    <string name="school_path_nobody">Someone you picked isn’t in the class anymore</string>
+    <!-- An activity of a learning path was taken away before it could be given. -->
+    <string name="school_path_not_there">Something here isn’t there anymore. Look again.</string>
+    <!-- A learning path has as many activities as one may have. -->
+    <string name="school_path_full">That’s as long as a path gets</string>
+    <string name="school_path_too_old">This is for older students</string>
+    <string name="school_path_year_closed">This year is closed</string>
+    <string name="school_path_opened_already">Someone has opened it already</string>
+    <string name="school_path_lesson">Lesson</string>
+    <!-- [class-exercises] A few questions a teacher gives a class. -->
+    <string name="school_path_practice">Practice</string>
+    <!-- Said by a screen reader after an activity nobody has written. -->
+    <string name="school_path_not_made">Not made yet</string>
+    <!-- A lesson that isn't ready yet. -->
+    <string name="school_path_being_made">Being made</string>
+    <!-- Under an activity nobody has written. %1$s is a lesson or a practice. -->
+    <string name="school_path_kind_not_made">%1$s, not made yet</string>
+    <!-- Under a lesson of a learning path. -->
+    <string name="school_path_lesson_minutes">Lesson, %1$d min</string>
+    <!-- [class-exercises] Under the practice about to be given. -->
+    <plurals name="school_path_practice_questions">
+        <item quantity="one">Practice, %1$d question</item>
+        <item quantity="other">Practice, %1$d questions</item>
+    </plurals>
+    <!-- [button] Puts an activity on a learning path. %1$s is its name. -->
+    <string name="school_path_add">Add %1$s</string>
+    <!-- Takes an activity out of a learning path. %1$s is its name. -->
+    <string name="school_path_take_out">Take out %1$s</string>
+    <!-- [heading] Activities a teacher could put on a student's learning path. -->
+    <string name="school_path_add_activity">Add an activity</string>
+    <!-- [heading] Other skills some students could work on in place of this one. -->
+    <string name="school_path_something_else">Work on something else</string>
+    <!-- [button] Gives one student of a few a learning path apart from the others, to change by itself. -->
+    <string name="school_path_own">Own path</string>
+    <!-- [button] Leaves a few students out of the learning paths a teacher is about to give. -->
+    <string name="school_path_drop">Don’t give this one</string>
+    <!-- Opens a student's learning path to take something out or add to it. -->
+    <string name="school_path_change">Change</string>
+    <!-- What a student's learning path was made from: a test and the questions they missed. %2$s is a list such as 2 and 5. -->
+    <plurals name="school_path_missed_in">
+        <item quantity="one">%1$s, question %2$s</item>
+        <item quantity="other">%1$s, questions %2$s</item>
+    </plurals>
+    <!-- What asked a question and when, such as “March test, Mar 12”. -->
+    <string name="school_path_work_day">%1$s, %2$s</string>
+    <!-- How many of a few questions a student got right. -->
+    <string name="school_path_right" tools:ignore="PluralsCandidate">%1$d of %2$d right</string>
+    <!-- [answer-status] A question answered right. -->
+    <string name="school_path_answer_right">Right</string>
+    <!-- [answer-status] A question answered wrong. -->
+    <string name="school_path_answer_wrong">Wrong</string>
+    <!-- [button] Gives a student activities on one skill, in their learning path. -->
+    <string name="school_path_put_on">Put on the path</string>
+    <!-- [skill-level] A student got most of the last questions on a skill wrong. -->
+    <string name="school_level_needs_hand">Needs a hand</string>
+    <!-- [skill-level] A student got about half of the last questions on a skill right. -->
+    <string name="school_level_getting_there">Getting there</string>
+    <!-- [skill-level] A student got most of the last questions on a skill right. -->
+    <string name="school_level_knows">Knows it</string>
+    <!-- [heading] The lessons, exercises and tests a student did, the newest first. -->
+    <string name="school_student_did">What they did</string>
+</resources>

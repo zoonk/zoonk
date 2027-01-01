@@ -4,6 +4,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.classes.paths.PathsPage
+import com.zoonk.schools.classes.paths.PathsScreen
 import com.zoonk.schools.navigation.ClassDestination
 import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.ClassWorkPage
@@ -39,5 +41,7 @@ fun EntryProviderScope<NavKey>.classesEntries(
     entry<ClassWorkPage> { ClassWork(it.page, app, navigator) }
     entry<ClassPage> { ClassScreen(it, app, navigator) }
     entry<StudentDetail> { StudentScreen(it.page, app, viewModel { NoteViewModel(app.classes) }, navigator, onOpenTalk, it.part) }
+    entry<PathsPage> { PathsScreen(it, app, navigator) }
+    entry<SkillPage> { SkillScreen(it, app, navigator) }
     entry<StudentPage> { StudentScreen(it, app, viewModel { NoteViewModel(app.classes) }, navigator, onOpenTalk) }
 }

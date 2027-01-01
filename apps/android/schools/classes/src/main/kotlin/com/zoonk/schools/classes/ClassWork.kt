@@ -1,5 +1,6 @@
 package com.zoonk.schools.classes
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -9,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -16,7 +19,9 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AssignmentKind
@@ -73,12 +78,19 @@ internal fun ClassWork(
             val subjectId = read.subjects.find { it.id == chosen }?.id
             val current = subjectId.takeIf { filter }
             val shown = read.work.filter { current == null || it.classSubjectId == current }
+            val onPaths =
+                read.paths
+                    .filter { current == null || it.classSubjectId == current }
+                    .flatMap { it.personIds }
+                    .distinct()
+                    .size
+            val hasWork = shown.isNotEmpty() || onPaths > 0
             val give = stringResource(if (read.hasLessons) R.string.school_class_give else R.string.school_class_new_test)
             val givePath = "classes/${page.classId}/give" + subjectId?.let { "?subject=$it" }.orEmpty()
             ThingHead(
                 stringResource(if (read.hasLessons) R.string.school_class_work else R.string.school_place_tests),
                 readout = {
-                    if (read.mayGive && shown.isNotEmpty()) {
+                    if (read.mayGive && hasWork) {
                         Button({ web(givePath) }, trailingIcon = { InBrowserIcon() }) { Text(give) }
                     }
                 },
@@ -100,7 +112,7 @@ internal fun ClassWork(
                     current,
                 )
             }
-            if (shown.isEmpty()) {
+            if (!hasWork) {
                 SchoolCover(
                     stringResource(if (read.hasLessons) R.string.school_class_nothing_given else R.string.school_class_no_tests),
                     if (read.hasLessons) PictureKind.GiveWork else PictureKind.Test,
@@ -110,25 +122,28 @@ internal fun ClassWork(
             }
             val waiting = shown.filter { it.toCheck > 0 }
             val today = read.today.toJavaLocalDate()
-            key(current) {
-                // All that waits for its teacher, then the newest of the rest.
-                FirstRows(waiting + shown.filter { it.toCheck == 0L }, most = waiting.size + MOST_OTHERS) { work ->
-                    val canRead = work.classSubjectId in gives && work.done < work.of
-                    val paper = canRead && work.way == SeeClassWorkOutputWorkInner.Way.PAPER
-                    val cards = canRead && work.way == SeeClassWorkOutputWorkInner.Way.CARDS
-                    val line =
-                        when {
-                            paper -> stringResource(R.string.school_tests_read)
-                            cards -> stringResource(R.string.school_tests_ask_cards)
-                            work.toCheck > 0 -> stringResource(R.string.school_today_check_count, work.toCheck)
-                            else -> work.day(today)
-                        }
-                    GivenRow(work, line, isForTeacher = paper || cards || work.toCheck > 0) {
-                        when {
-                            paper -> navigator.open(PilePage(work.id, work.title))
-                            cards -> navigator.open(RoomPage(page.classId, page.name, work.classSubjectId, work.id))
-                            work.kind == AssignmentKind.TEST -> web("tests/${work.id}")
-                            else -> web("given/${work.id}")
+            Column {
+                if (onPaths > 0) PathsRow(onPaths) { navigator.open(StudentsPage(page)) }
+                key(current) {
+                    // All that waits for its teacher, then the newest of the rest.
+                    FirstRows(waiting + shown.filter { it.toCheck == 0L }, most = waiting.size + MOST_OTHERS) { work ->
+                        val canRead = work.classSubjectId in gives && work.done < work.of
+                        val paper = canRead && work.way == SeeClassWorkOutputWorkInner.Way.PAPER
+                        val cards = canRead && work.way == SeeClassWorkOutputWorkInner.Way.CARDS
+                        val line =
+                            when {
+                                paper -> stringResource(R.string.school_tests_read)
+                                cards -> stringResource(R.string.school_tests_ask_cards)
+                                work.toCheck > 0 -> stringResource(R.string.school_today_check_count, work.toCheck)
+                                else -> work.day(today)
+                            }
+                        GivenRow(work, line, isForTeacher = paper || cards || work.toCheck > 0) {
+                            when {
+                                paper -> navigator.open(PilePage(work.id, work.title))
+                                cards -> navigator.open(RoomPage(page.classId, page.name, work.classSubjectId, work.id))
+                                work.kind == AssignmentKind.TEST -> web("tests/${work.id}")
+                                else -> web("given/${work.id}")
+                            }
                         }
                     }
                 }
@@ -136,6 +151,19 @@ internal fun ClassWork(
         }
     }
 }
+
+/** All the paths of its students, as one row: seven students' activities would be twenty. */
+@Composable
+private fun PathsRow(
+    students: Int,
+    onOpen: () -> Unit,
+) = ListRow(
+    headline = { Text(stringResource(R.string.school_paths)) },
+    modifier = Modifier.bleed(LIST_ITEM_INSET),
+    onClick = onOpen,
+    leading = { KindPicture(PictureKind.Goal, 44.dp) },
+    supporting = { Text(pluralStringResource(R.plurals.school_classes_students, students, students)) },
+)
 
 /** What a class was given: how many did it, or a check once it's over. */
 @Composable

@@ -16,6 +16,8 @@ import com.zoonk.schools.api.models.OpenNextLessonInput
 import com.zoonk.schools.api.models.PickBuddyInput
 import com.zoonk.schools.api.models.SeeCertificatesInput
 import com.zoonk.schools.api.models.SeeCertificatesOutput
+import com.zoonk.schools.api.models.SeeNextStopInput
+import com.zoonk.schools.api.models.SeeNextStopOutput
 import com.zoonk.schools.api.models.SeeOwnTestInput
 import com.zoonk.schools.api.models.SeeOwnTestOutput
 import com.zoonk.schools.api.models.SeeSharedMarksInput
@@ -54,6 +56,11 @@ class StudentStore(
             api.ask(session) { marks.seeOwnTest(SeeOwnTestInput(id.id(), session!!.person)) }.data ?: notThere()
         }
 
+    private val nextStops =
+        cache.keyed<String, SeeNextStopOutput>(Audience.SignedIn, work) { session, id ->
+            api.ask(session) { learning.seeNextStop(SeeNextStopInput(id.id())) }.data
+        }
+
     val subjects: Resource<OpenMySubjectsOutput> =
         cache.resource(Audience.SignedIn, work) { api.ask(it) { tasks.openMySubjects(NOTHING_SENT) }.data }
 
@@ -76,6 +83,9 @@ class StudentStore(
 
     /** By the subject's id in their class. */
     fun subject(id: String): Resource<OpenMySubjectOutput> = subjectPages[id]
+
+    /** What comes after an activity of their path. Empty for work that's on none. */
+    fun nextStop(assignmentId: String): Resource<SeeNextStopOutput> = nextStops[assignmentId]
 
     fun testResult(assignmentId: String): Resource<SeeOwnTestOutput> = testResults[assignmentId]
 

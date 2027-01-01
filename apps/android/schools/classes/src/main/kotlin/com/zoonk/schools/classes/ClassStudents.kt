@@ -1,8 +1,5 @@
 package com.zoonk.schools.classes
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,24 +11,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.ClassNeed
 import com.zoonk.schools.api.models.SeeClassLearningOutput
+import com.zoonk.schools.api.models.SeeClassLearningOutputGroupsInner
 import com.zoonk.schools.api.models.SeeClassOutput
 import com.zoonk.schools.api.models.SeeClassOutputTaughtInner
+import com.zoonk.schools.api.models.SeeClassPathsOutput
 import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.classes.paths.PathsPage
+import com.zoonk.schools.data.PathsAsked
 import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
@@ -43,6 +42,7 @@ import com.zoonk.schools.ui.FacesPicture
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.Pager
+import com.zoonk.schools.ui.PathShare
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolPerson
@@ -85,15 +85,33 @@ internal fun Taught(
 
 internal fun SeeClassOutput.people() = students.map { SchoolPerson(it.personId, it.name.full, it.name.short, it.alerts) }
 
-/** A class can share a mistake. Past these, the rest are a number. */
-private const val MOST_NAMED = 4
-
 @Composable
-private fun nameStudents(names: List<String>): String {
-    val more = names.size - MOST_NAMED
+private fun nameStudents(
+    names: List<String>,
+    most: Int,
+): String {
+    val more = names.size - most
     val rest = if (more > 0) listOf(pluralStringResource(R.plurals.school_class_more_students, more, more)) else emptyList()
-    return formatList(names.take(MOST_NAMED) + rest, currentLocale())
+    return formatList(names.take(most) + rest, currentLocale())
 }
+
+/** Who needs a hand and how far along everybody's path is. Nothing for whoever doesn't see what students learn. */
+@Composable
+internal fun rememberPaths(
+    seen: SeeClassOutput,
+    app: SchoolsContainer,
+): SeeClassPathsOutput? {
+    if (!seen.hasLessons || !seen.may.seeLearning) return null
+    val state by remember(seen.id) { app.paths.ofClass(seen.id) }.collectShown()
+    return state.value
+}
+
+/** Students who are stuck on the same thing in one subject. */
+private class StuckGroup(
+    val subjectId: String,
+    val group: SeeClassLearningOutputGroupsInner,
+    val skill: String,
+)
 
 @Composable
 internal fun ClassStudents(
@@ -106,69 +124,167 @@ internal fun ClassStudents(
         return
     }
     val learned = rememberLearned(seen, app)
+    val paths = rememberPaths(seen, app)
     val groups =
         learned.entries
             .flatMap { (id, learning) ->
-                learning.groups.map { id to it }
-            }.sortedByDescending { it.second.personIds.size }
-    val students = seen.people()
-    val web = rememberOpenSchoolPage()
-    var index by rememberSaveable(seen.id) { mutableIntStateOf(0) }
-    PageColumn {
-        if (groups.isNotEmpty()) {
-            val current = index.coerceAtMost(groups.lastIndex)
-            val (subjectId, group) = groups[current]
-            val skill = learned.getValue(subjectId).skills.firstOrNull { it.id == group.skillId }
-            val choice = group.choice
-            val people = students.filter { it.id in group.personIds }
-            val stuck = skill?.let { stringResource(R.string.school_class_stuck, it.name) }
-            var answer by rememberSaveable(subjectId, group.skillId) { mutableStateOf(false) }
-            if (choice != null && answer) {
-                TitledSheet(choice.question, onDismiss = { answer = false }) {
-                    Text(
-                        stringResource(R.string.school_class_they_said),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                learning.groups.map { group ->
+                    StuckGroup(
+                        id,
+                        group,
+                        learning.skills
+                            .find { it.id == group.skillId }
+                            ?.name
+                            .orEmpty(),
                     )
-                    Text(choice.picked, style = MaterialTheme.typography.headlineSmall)
-                    choice.misconception?.let { Text(it, Modifier.padding(top = 12.dp)) }
                 }
-            }
-            SchoolCover(
-                nameStudents(people.map { it.short }),
-                PictureKind.Practice,
-                ground = CoverGround.Needed,
-                art = { FacesPicture(people, it, onCover = true) },
-                line = if (choice == null) stuck else null,
-                chip = {
-                    if (choice != null && stuck != null) {
-                        Row(
-                            Modifier.clickable(role = Role.Button) { answer = true }.heightIn(min = 48.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(stuck, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            ListRowChevron()
-                        }
-                    }
-                    Pager(current + 1, groups.size) { index = (current + 1) % groups.size }
-                },
-            ) {
-                if (seen.subjects.any { it.id == subjectId && it.mayGiveWork }) {
-                    val action = if (group.hasPractice) R.string.school_class_practice else R.string.school_class_teach_again
-                    CoverButton(stringResource(action), inBrowser = true) {
-                        val path = if (group.hasPractice) "give" else "plan/skill"
-                        val ids = group.personIds.joinToString(",")
-                        web("classes/${seen.id}/$path?subject=$subjectId&skill=${group.skillId}&for=$ids")
-                    }
-                } else if (seen.may.askRoom) {
-                    CoverButton(stringResource(R.string.school_class_practice_together)) {
-                        navigator.open(RoomPage(seen.id, seen.name, subjectId, skillId = group.skillId))
-                    }
-                }
-            }
-        }
+            }.sortedByDescending { it.group.personIds.size }
+    val students = seen.people()
+    PageColumn {
+        StuckCovers(seen, paths?.needs.orEmpty(), groups, students, navigator)
         val numbers = seen.students.mapNotNull { it.number }
         val numbered = numbers.size == students.size && numbers == numbers.sorted()
-        StudentFaces(students, if (numbered) numbers else emptyList()) { navigator.open(StudentPage(it.id, it.name)) }
+        StudentFaces(
+            students,
+            if (numbered) numbers else emptyList(),
+            paths?.paths.orEmpty().associate { it.personId to PathShare(it.done, it.of, it.stillNeeds) },
+        ) { navigator.open(StudentPage(it.id, it.name)) }
+    }
+}
+
+/** Past this nobody gets to the end of them, and the largest come first. */
+private const val MOST_COVERS = 3
+private const val MOST_NEEDING = 3
+private const val MOST_STUCK = 4
+
+/**
+ * Who needs something from their teacher, one thing at a time: the students with no path yet first, then each mistake several made
+ * alike. Going to the next does nothing about this one.
+ */
+@Composable
+private fun StuckCovers(
+    seen: SeeClassOutput,
+    /** Empty for whoever may not give them a path. */
+    needs: List<ClassNeed>,
+    groups: List<StuckGroup>,
+    students: List<SchoolPerson>,
+    navigator: SchoolNavigator,
+) {
+    var index by rememberSaveable(seen.id) { mutableIntStateOf(0) }
+    val own = if (needs.isEmpty()) 0 else 1
+    // A path is what helps somebody who only needs a hand, so a group is what they all got wrong the same way.
+    val shown = groups.filter { it.group.choice != null || !seen.may.giveWork }.take(MOST_COVERS - own)
+    val of = shown.size + own
+    if (of == 0) return
+    val current = index % of
+    val pager: @Composable () -> Unit = { Pager(current + 1, of) { index = (current + 1) % of } }
+    val stuck = shown.getOrNull(current - own)
+    if (stuck == null) {
+        NeedsCover(seen.id, needs, students, navigator, pager)
+    } else {
+        key(stuck.subjectId, stuck.group.skillId) { StuckCover(seen, stuck, students, navigator, pager) }
+    }
+}
+
+/** Who needs a hand and has no path yet, and the paths they'd be given. */
+@Composable
+private fun NeedsCover(
+    classId: String,
+    needs: List<ClassNeed>,
+    students: List<SchoolPerson>,
+    navigator: SchoolNavigator,
+    pager: @Composable () -> Unit,
+) {
+    val ids = needs.flatMap { it.personIds }.toSet()
+    val who = students.filter { it.id in ids }
+    var listed by rememberSaveable { mutableStateOf(false) }
+    SchoolCover(
+        nameStudents(who.map { it.short }, MOST_NEEDING),
+        PictureKind.Goal,
+        line = pluralStringResource(R.plurals.school_path_skills_needed, needs.size, needs.size),
+        onLine = { listed = true },
+        ground = CoverGround.Needed,
+        art = { FacesPicture(who, it, onCover = true) },
+        chip = pager,
+    ) {
+        CoverButton(stringResource(R.string.school_path_see_all)) { navigator.open(PathsPage(PathsAsked(classId))) }
+    }
+    if (listed) {
+        TitledSheet(stringResource(R.string.school_path_need_a_hand), onDismiss = { listed = false }) {
+            DayRows(needs) { need ->
+                ListRow(
+                    headline = { Text(need.name) },
+                    onClick = {
+                        listed = false
+                        navigator.open(PathsPage(PathsAsked(classId, skillId = need.skillId)))
+                    },
+                    meta = {
+                        val count = need.personIds.size
+                        Text(
+                            pluralStringResource(R.plurals.school_classes_students, count, count),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** What some of them are stuck on. Where they all said the same wrong thing, a press shows what they were asked. */
+@Composable
+private fun StuckCover(
+    seen: SeeClassOutput,
+    stuck: StuckGroup,
+    students: List<SchoolPerson>,
+    navigator: SchoolNavigator,
+    pager: @Composable () -> Unit,
+) {
+    val web = rememberOpenSchoolPage()
+    val group = stuck.group
+    val choice = group.choice
+    val people = students.filter { it.id in group.personIds }
+    var answer by rememberSaveable { mutableStateOf(false) }
+    val help: (@Composable () -> Unit)? =
+        when {
+            seen.may.giveWork -> {
+                {
+                    CoverButton(stringResource(R.string.school_class_teach_again), inBrowser = true) {
+                        val ids = group.personIds.joinToString(",")
+                        web("classes/${seen.id}/plan/skill?subject=${stuck.subjectId}&skill=${group.skillId}&for=$ids")
+                    }
+                }
+            }
+
+            // Whoever stands in for their teacher gives nothing to take home, and can ask it again in class.
+            seen.may.askRoom -> {
+                {
+                    CoverButton(stringResource(R.string.school_class_practice_together)) {
+                        navigator.open(RoomPage(seen.id, seen.name, stuck.subjectId, skillId = group.skillId))
+                    }
+                }
+            }
+
+            else -> {
+                null
+            }
+        }
+    SchoolCover(
+        nameStudents(people.map { it.short }, MOST_STUCK),
+        PictureKind.Practice,
+        line = stringResource(R.string.school_class_stuck, stuck.skill),
+        onLine = if (choice == null) null else ({ answer = true }),
+        ground = CoverGround.Needed,
+        art = { FacesPicture(people, it, onCover = true) },
+        chip = pager,
+        actions = help,
+    )
+    if (choice != null && answer) {
+        TitledSheet(choice.question, onDismiss = { answer = false }) {
+            Text(stringResource(R.string.school_class_they_said), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(choice.picked, style = MaterialTheme.typography.headlineSmall)
+            choice.misconception?.let { Text(it, Modifier.padding(top = 12.dp)) }
+        }
     }
 }
 

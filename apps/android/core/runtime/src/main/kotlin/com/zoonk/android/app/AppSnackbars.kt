@@ -1,5 +1,7 @@
 package com.zoonk.android.app
 
+import android.content.res.Resources
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -21,7 +23,7 @@ import kotlinx.coroutines.flow.update
  */
 class AppSnackbars {
     private class Due(
-        @param:StringRes val message: Int,
+        val message: (Resources) -> String,
         @param:StringRes val action: Int? = null,
         val result: CompletableDeferred<SnackbarResult>? = null,
     )
@@ -30,7 +32,13 @@ class AppSnackbars {
 
     fun show(
         @StringRes message: Int,
-    ) = queue.update { it + Due(message) }
+    ) = queue.update { due -> due + Due({ it.getString(message) }) }
+
+    /** The same, for words that count something. */
+    fun show(
+        @PluralsRes message: Int,
+        count: Int,
+    ) = queue.update { due -> due + Due({ it.getQuantityString(message, count, count) }) }
 
     /** A screen owns this message. Leaving it or replacing the offer withdraws even a queued action. */
     suspend fun showForResult(
@@ -38,7 +46,7 @@ class AppSnackbars {
         @StringRes action: Int?,
     ): SnackbarResult {
         val result = CompletableDeferred<SnackbarResult>()
-        val due = Due(message, action, result)
+        val due = Due({ it.getString(message) }, action, result)
         queue.update { it + due }
         try {
             return result.await()
@@ -49,14 +57,14 @@ class AppSnackbars {
 
     suspend fun showIn(
         host: SnackbarHostState,
-        text: (Int) -> String,
+        resources: Resources,
     ) {
         queue.map { it.firstOrNull() }.distinctUntilChanged().collectLatest { next ->
             if (next == null) return@collectLatest
             val result =
                 host.showSnackbar(
-                    message = text(next.message),
-                    actionLabel = next.action?.let(text),
+                    message = next.message(resources),
+                    actionLabel = next.action?.let(resources::getString),
                     duration = if (next.action == null) SnackbarDuration.Short else SnackbarDuration.Long,
                 )
             queue.update { it - next }
@@ -71,7 +79,7 @@ fun rememberWindowSnackbars(snackbars: AppSnackbars): SnackbarHostState {
     val host = remember { SnackbarHostState() }
     val resources = LocalResources.current
 
-    LaunchedEffect(snackbars, host) { snackbars.showIn(host, resources::getString) }
+    LaunchedEffect(snackbars, host) { snackbars.showIn(host, resources) }
 
     return host
 }
