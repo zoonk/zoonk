@@ -408,8 +408,11 @@ private val ACTIVITY_SHADES = listOf(0.25f, 0.45f, 0.7f, 1f)
 private const val FULL_ENERGY = 100.0
 private const val ENERGY_TENTHS = 10
 
-/** One for every tenth, so a few weeks of study show as a slope, then the solid one for a full day alone. */
-private val ENERGY_SHADES = List(ENERGY_TENTHS) { 0.1f + 0.075f * it } + 1f
+/**
+ * One for every tenth, so a few weeks of study show as a slope, then the solid one for a full day alone. They start at
+ * Activity's lightest: any paler and a learner's first week fades into the page.
+ */
+private val ENERGY_SHADES = List(ENERGY_TENTHS) { 0.25f + 0.06f * it } + 1f
 
 private val ENERGY_LEGEND_SHADES = listOf(0, 3, 5, 8, ENERGY_TENTHS).map(ENERGY_SHADES::get)
 

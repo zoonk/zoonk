@@ -33,8 +33,7 @@ describe(getEnergyData, () => {
     const result = await getEnergyData();
 
     expect(result?.currentEnergy).toBe(0);
-    expect(result?.days.slice(0, -1).every((day) => day.energy === null)).toBe(true);
-    expect(result?.days.at(-1)?.energy).toBe(0);
+    expect(result?.days.every((day) => day.energy === null)).toBe(true);
   });
 
   it("returns current Energy when historical daily rows are unavailable", async () => {

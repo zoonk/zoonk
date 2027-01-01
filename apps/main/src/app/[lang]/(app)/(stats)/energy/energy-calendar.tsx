@@ -9,22 +9,12 @@ const TITLE_ID = "energy-history-title";
 
 const TENTH = MAX_ENERGY / 10;
 
-/** One for every tenth, so a few weeks of study show as a slope, then the solid one for a full day alone. */
-const SHADES = [
-  "10%",
-  "17.5%",
-  "25%",
-  "32.5%",
-  "40%",
-  "47.5%",
-  "55%",
-  "62.5%",
-  "70%",
-  "77.5%",
-  "100%",
-];
-
-const LEGEND_SHADES = ["10%", "32.5%", "47.5%", "70%", "100%"];
+/**
+ * One for every tenth, so a few weeks of study show as a slope, then the solid one for a full day
+ * alone. They start at Activity's lightest: any paler and a learner's first week fades into the page.
+ */
+const SHADES = ["25%", "31%", "37%", "43%", "49%", "55%", "61%", "67%", "73%", "79%", "100%"];
+const LEGEND_SHADES = ["25%", "43%", "55%", "73%", "100%"];
 
 export async function EnergyCalendar({ days }: { days: EnergyDay[] }) {
   const [t, format, locale] = await Promise.all([getExtracted(), getFormatter(), getAppLocale()]);

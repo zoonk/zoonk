@@ -50,9 +50,10 @@ private struct EnergyCalendar: View {
   let days: [EnergyProgressDay]
 
   /// A shade for every tenth, so a few weeks of study show as a slope, then the solid one for a full
-  /// day alone.
+  /// day alone. They start at Activity's lightest: any paler and a learner's first week fades into
+  /// the page.
   private static let shades =
-    [Color.surface3] + (0..<10).map { Color.energy.opacity(0.1 + 0.075 * Double($0)) }
+    [Color.surface3] + (0..<10).map { Color.energy.opacity(0.25 + 0.06 * Double($0)) }
     + [Color.energy]
 
   private static let legendShades = [1, 4, 6, 9, 11].map { shades[$0] }

@@ -2,10 +2,11 @@ import "server-only";
 import { getContributionCalendarDateRangeFromEndDate } from "@zoonk/utils/contribution-calendar";
 import { readLifetimeDailyProgress } from "./_utils/daily-progress-rows";
 import { getProgressSession } from "./_utils/progress-cache";
-import { type EnergyData, MIN_ENERGY, projectPersistedEnergy } from "./energy";
+import { type EnergyData, projectPersistedEnergy } from "./energy";
 import { buildEnergyData } from "./energy-queries";
 import { getRequestProgressDateContext } from "./get-request-date-context";
 import { getUserProgress } from "./get-user-progress";
+import { hasUserLearningProgress } from "./user-progress";
 
 /** Returns a 53-week visible timeline plus lifetime insights; null without a session. */
 export async function getEnergyData(): Promise<EnergyData | null> {
@@ -27,7 +28,7 @@ export async function getEnergyData(): Promise<EnergyData | null> {
     readLifetimeDailyProgress(session.user.id),
   ]);
 
-  const projection = progress
+  const projection = hasUserLearningProgress(progress)
     ? projectPersistedEnergy({
         persistedEnergy: progress,
         targetDate: dateContext.currentDate,
@@ -35,9 +36,5 @@ export async function getEnergyData(): Promise<EnergyData | null> {
       })
     : null;
 
-  return buildEnergyData({
-    ...dateRange,
-    currentEnergy: projection?.currentEnergy ?? MIN_ENERGY,
-    rows,
-  });
+  return buildEnergyData({ ...dateRange, currentEnergy: projection?.currentEnergy ?? null, rows });
 }

@@ -3,7 +3,13 @@ import {
   getContributionCalendarDates,
 } from "@zoonk/utils/contribution-calendar";
 import { projectEnergyTimeline } from "./_utils/energy-timeline";
-import { type EnergyCursor, type EnergyData, type EnergyDay, MAX_ENERGY } from "./energy";
+import {
+  type EnergyCursor,
+  type EnergyData,
+  type EnergyDay,
+  MAX_ENERGY,
+  MIN_ENERGY,
+} from "./energy";
 
 /** Today hasn't ended, so it has the learner's current Energy, studied yet or not. */
 function buildEnergyDays({
@@ -12,16 +18,17 @@ function buildEnergyDays({
   projectedDays,
   startDate,
 }: {
-  currentEnergy: number;
+  currentEnergy: number | null;
   endDate: Date;
   projectedDays: EnergyCursor[];
   startDate: Date;
 }): EnergyDay[] {
-  const energyByDate = new Map(
-    [...projectedDays, { date: endDate, energyAtEnd: currentEnergy }].map(
+  const energyByDate = new Map<string, number | null>([
+    ...projectedDays.map(
       (day) => [getContributionCalendarDateKey(day.date), day.energyAtEnd] as const,
     ),
-  );
+    [getContributionCalendarDateKey(endDate), currentEnergy],
+  ]);
 
   return getContributionCalendarDates({ endDate, startDate }).map((date) => ({
     date,
@@ -40,7 +47,8 @@ export function buildEnergyData({
   rows,
   startDate,
 }: {
-  currentEnergy: number;
+  /** None before the learner's first activity. */
+  currentEnergy: number | null;
   endDate: Date;
   rows: EnergyCursor[];
   startDate: Date;
@@ -52,7 +60,7 @@ export function buildEnergyData({
   });
 
   return {
-    currentEnergy,
+    currentEnergy: currentEnergy ?? MIN_ENERGY,
     days: buildEnergyDays({
       currentEnergy,
       endDate,
