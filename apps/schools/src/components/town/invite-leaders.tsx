@@ -1,122 +1,22 @@
 "use client";
 
-import { addTownSchoolsAction, inviteTownLeadersAction } from "@/lib/town-actions";
+import { addTownSchoolsAction } from "@/lib/town-actions";
 import { SCHOOLS_PATH } from "@/lib/town-paths";
 import { useChange } from "@/lib/use-change";
-import { showCode } from "@zoonk/core/schools/keys/key-code";
 import { type TownInvited } from "@zoonk/core/schools/town/invite-leaders";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type CardSchool } from "@zoonk/print/print-cards";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
-import { chunk } from "@zoonk/utils/chunk";
-import { MailIcon, PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { CardsToPrint } from "../invite/invitation-cards";
-import { EMAIL } from "../invite/invite-staff";
 import { Pager } from "../look/pager";
 import { ThingHead } from "../look/thing-head";
+import { InviteBar, LeaderCodes } from "./invite-bar";
 import { LeaderForm, LeaderRow, type WaitingSchool } from "./leader-row";
 import { type TypedLeader, readPastedLeaders } from "./pasted-leaders";
-
-/** As many as the server takes in a few seconds, so a town of hundreds sees them go. */
-const AT_ONCE = 20;
-
-/** As many lines as a short message holds. */
-const MOST_NAMED = 3;
-
-const NOBODY: TypedLeader = { email: "", name: "" };
-
-/** Who the office chose already. Somebody who only says they work there is theirs to choose. */
-function toKnown({ invited }: WaitingSchool): TypedLeader {
-  return invited ? { email: invited.email ?? "", name: invited.name } : NOBODY;
-}
-
-type Sending = { email: string | null; isAgain?: boolean; name: string; schoolId: string };
-
-/** The ones to send now: filled in, and not only what was already sent. */
-function toSend({
-  again,
-  leader: { email, name },
-  school,
-}: {
-  /** Even when nothing changed, for one that somebody says never came. */
-  again: boolean;
-  leader: TypedLeader;
-  school: WaitingSchool;
-}): Sending[] {
-  const address = email.trim();
-  const known = toKnown(school);
-  const isSame = known.name === name.trim() && known.email === address;
-  const isSent = Boolean(school.invited?.until) && isSame && !again;
-
-  return !name.trim() || isSent || (address && !EMAIL.test(address))
-    ? []
-    : [{ email: address || null, isAgain: again, name: name.trim(), schoolId: school.id }];
-}
-
-/** Whoever was invited with no address has only their code. Asked for again, it's the same one. */
-function toPrint({ id, invited }: WaitingSchool): Sending[] {
-  return invited?.until && !invited.email
-    ? [{ email: null, name: invited.name, schoolId: id }]
-    : [];
-}
-
-/** A few at a time. What was sent stays sent when a later one fails, and sending them all again emails only the rest. */
-async function sendInTurns({
-  onSent,
-  people,
-}: {
-  onSent: (count: number) => void;
-  people: readonly Sending[];
-}) {
-  const invited: TownInvited[] = [];
-  const skipped: string[] = [];
-  onSent(0);
-
-  for (const leaders of chunk(people, AT_ONCE)) {
-    // oxlint-disable-next-line no-await-in-loop -- One after another, so what was sent can be counted.
-    const answer = await inviteTownLeadersAction(leaders);
-
-    if (answer.status !== "ready") {
-      return answer;
-    }
-
-    invited.push(...answer.data.invited);
-    skipped.push(...answer.data.skipped);
-    onSent(invited.length);
-  }
-
-  return { data: { invited, skipped }, status: "ready" as const };
-}
-
-/** Says which pasted lines are of no school here, for the office to type in. */
-function useSayUnplaced() {
-  const t = useExtracted();
-
-  return (unplaced: readonly string[]) => {
-    if (unplaced.length > 0) {
-      showErrorToast(
-        t({
-          description:
-            "After somebody pasted principals from a spreadsheet: these lines are of no school on this page.",
-          message:
-            "{count, plural, one {We couldn’t tell which school this is for: {lines}} other {We couldn’t tell which schools these # are for: {lines}}}",
-          values: {
-            count: unplaced.length,
-            lines: [
-              ...unplaced.slice(0, MOST_NAMED),
-              ...(unplaced.length > MOST_NAMED ? ["…"] : []),
-            ].join(" · "),
-          },
-        }),
-      );
-    }
-  };
-}
+import { type Sending, sendInTurns, toKnown, toPrint, toSend } from "./send-leaders";
+import { useSayInvited, useSayUnplaced } from "./use-invite-words";
 
 /** Nobody was invited to it, nor is anybody deciding if it's the town's. */
 const isOpen = ({ invited, isAsked }: WaitingSchool) => !invited && !isAsked;
@@ -139,6 +39,7 @@ export function InviteLeaders({
 }) {
   const t = useExtracted();
   const router = useRouter();
+  const sayInvited = useSayInvited();
   const sayUnplaced = useSayUnplaced();
   const [typed, setTyped] = useState<ReadonlyMap<string, TypedLeader>>(new Map());
   const [isTable, setIsTable] = useState(false);
@@ -175,30 +76,8 @@ export function InviteLeaders({
     change(() => sendAll(ready), {
       onDone: ({ invited, skipped }) => {
         const emailed = invited.filter(({ sent }) => sent === "emailed").length;
-        const failed = invited.filter(({ sent }) => sent === "failed");
 
-        if (failed.length > 0) {
-          showErrorToast(
-            t("We couldn’t email {names}. Try again.", {
-              names: failed.map(({ name }) => name).join(", "),
-            }),
-          );
-        } else if (skipped.length > 0) {
-          showErrorToast(
-            t(
-              "{count, plural, one {# school already has somebody. They invite the rest.} other {# schools already have somebody. They invite the rest.}}",
-              { count: skipped.length },
-            ),
-          );
-        } else if (emailed > 0) {
-          showSuccessToast(
-            t("{count, plural, one {# invitation sent} other {# invitations sent}}", {
-              count: emailed,
-            }),
-          );
-        }
-
-        if (failed.length > 0 || skipped.length > 0) {
+        if (!sayInvited({ emailed, invited, skipped })) {
           return;
         }
 
@@ -291,62 +170,16 @@ export function InviteLeaders({
           </div>
         )
       )}
-      <BottomBar>
-        <BottomBarActions
-          secondary={
-            onPaper.length > 0 && (
-              <Button
-                disabled={pending}
-                icon={<PrinterIcon aria-hidden="true" />}
-                onClick={print}
-                size="xl"
-                type="button"
-                variant="outline"
-              >
-                {t("{count, plural, one {Print # code} other {Print # codes}}", {
-                  count: onPaper.length,
-                })}
-              </Button>
-            )
-          }
-        >
-          <Button
-            busy={pending}
-            disabled={ready.length === 0}
-            icon={<MailIcon aria-hidden="true" />}
-            onClick={invite}
-            size="xl"
-            type="button"
-          >
-            {pending && ready.length > AT_ONCE
-              ? t("{sent, number} of {all, number}", { all: ready.length, sent: sentSoFar })
-              : t("{count, plural, =0 {Invite} one {Invite # person} other {Invite # people}}", {
-                  // One school on the page says whom by itself.
-                  count: isTable || ready.length > 1 ? ready.length : 0,
-                })}
-          </Button>
-        </BottomBarActions>
-      </BottomBar>
-      <CardsToPrint
-        cards={
-          printing?.flatMap(({ name, paper, school }) =>
-            paper
-              ? [
-                  {
-                    address: `${new URL(paper.scans).host}/join`,
-                    code: showCode(paper.code),
-                    detail: school.name,
-                    name,
-                    scans: paper.scans,
-                  },
-                ]
-              : [],
-          ) ?? null
-        }
-        onDone={() => setPrinting(null)}
-        school={town}
-        title={t("Your code to join. Cut along the lines.")}
+      <InviteBar
+        isOne={!isTable && ready.length < 2}
+        onInvite={invite}
+        onPrint={print}
+        pending={pending}
+        sentSoFar={sentSoFar}
+        toInvite={ready.length}
+        toPrint={onPaper.length}
       />
+      <LeaderCodes invited={printing} onDone={() => setPrinting(null)} town={town} />
     </>
   );
 }
