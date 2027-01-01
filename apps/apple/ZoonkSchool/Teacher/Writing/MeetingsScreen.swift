@@ -330,7 +330,8 @@ private struct OfferTimes: View {
     Text(
       "Other hours", tableName: "Teacher",
       comment:
-        "[button] A day and hours a teacher can meet families in, which the week on the page doesn't show. It's also the title of what it opens.")
+        "[button] A day and hours a teacher can meet families in, which the week on the page doesn't show. It's also the title of what it opens."
+    )
   }
 
   init(schoolID: String, hours: Set<WeekHour>?, today: String, offered: @escaping () -> Void) {
