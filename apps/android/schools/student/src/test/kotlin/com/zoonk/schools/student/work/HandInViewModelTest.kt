@@ -39,6 +39,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -78,7 +79,7 @@ private class FakeOwnWork : OwnWorkApi {
 
     fun task(text: String = this.text): SeeHandInOutput =
         ApiJson.decodeFromString(
-            """{"today":"2026-09-14","accepts":["text"],"files":[],"isYearOpen":true,"prompt":"","readFor":null,"reply":null,
+            """{"accepts":["text"],"files":[],"isYearOpen":true,"prompt":"","readFor":null,"reply":null,
                 "state":"${if (isHandedIn) "handedIn" else "open"}","languages":["en"],"subjectKey":"science",
                 "subjectName":{"en":"Science"},"text":${JsonPrimitive(
                 text,
@@ -197,6 +198,24 @@ class HandInViewModelTest {
         Snapshot.sendApplyNotifications()
         advanceTimeBy(wait)
     }
+
+    @Test
+    fun `a returned page waits for another try before it can go back to the teacher`() =
+        phone { open ->
+            val model = open(OLD)
+            val reply = api.task(OLD).copy(
+                reply = ApiJson.decodeFromString("""{"again":true,"from":null,"points":[],"text":"Rain","words":"Which day?"}"""),
+            )
+            model.take(reply)
+            assertTrue(model.readingReply)
+            assertFalse(model.mayHandIn)
+            model.tryAgain()
+            model.take(reply)
+            assertTrue(model.mayHandIn)
+            assertEquals(OLD, model.text.text.toString())
+            model.take(reply.copy(reply = reply.reply?.copy(words = "And where?")))
+            assertTrue(model.readingReply)
+        }
 
     @Test
     fun `a page left open joins what they wrote on another device since`() =
