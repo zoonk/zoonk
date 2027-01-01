@@ -3,6 +3,7 @@ package com.zoonk.android.ui.code
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -11,11 +12,14 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -51,6 +56,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -78,6 +85,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -161,12 +169,12 @@ fun codeColors(): CodeColors =
 
 /**
  * Where a wrapped line of code reads best when it splits (main's `code-breaks`): before a `.`, after
- * an opening bracket or a comma, never inside an empty pair (`()`).
+ * an opening bracket or a comma, never inside an empty pair (`()`) or `...`.
  */
 internal fun breaksBetween(
     before: Char,
     after: Char,
-): Boolean = after == '.' || (before in OPENERS && after !in CLOSERS)
+): Boolean = (after == '.' && before != '.') || (before in OPENERS && after !in CLOSERS)
 
 private fun AnnotatedString.Builder.appendBreakPoint() {
     withStyle(BREAK_POINT_STYLE) { append(BREAK_POINT) }
@@ -678,7 +686,8 @@ fun CodeFrame(
 
 /**
  * A program with its lines numbered (main's `CodeListing`), which is off for a part of a file, whose lines have other numbers
- * there. `language` is a fence's name for it, or null. The lines in [marked] are what matters in it.
+ * there. `language` is a fence's name for it, or null. The lines in [marked] are what matters in it, and with [folds] a long file's
+ * lines far from them wait behind a row that opens them where they are.
  */
 @Composable
 fun CodeListing(
@@ -692,6 +701,7 @@ fun CodeListing(
     stopPerLine: Boolean = false,
     marked: List<IntRange> = emptyList(),
     isNumbered: Boolean = true,
+    folds: Boolean = false,
     top: Dp = PANEL_PADDING_Y,
     /** What the first line's end leaves free, under a button. */
     firstLineEnd: Dp = 0.dp,
@@ -701,10 +711,17 @@ fun CodeListing(
     val column = codeColumnWidth(MaterialTheme.zoonkType.code)
     val spoken = rememberSpokenCode()
     val deepest = lines.maxOfOrNull(::indentOf) ?: 0
+    var opened by rememberSaveable(code, marked.toString()) { mutableStateOf(emptyList<Int>()) }
+    val folded = if (folds) listFolds(lines.size, marked).filter { it.first !in opened } else emptyList()
 
     CodeFrame(label, modifier, variant, stopPerLine = stopPerLine, top = top) { wraps ->
         lines.forEachIndexed { index, tokens ->
             val number = index + 1
+            val fold = folded.find { number in it }
+            if (fold != null) {
+                if (number == fold.first) FoldedLines(fold.count(), onOpen = { opened = opened + number })
+                return@forEachIndexed
+            }
             CodeLine(
                 number.takeIf { isNumbered },
                 digits,
@@ -725,6 +742,35 @@ fun CodeListing(
         }
     }
 }
+
+/** Stays in view while the code scrolls sideways, as the numbers do. */
+@Composable
+private fun FoldedLines(
+    count: Int,
+    onOpen: () -> Unit,
+) {
+    val scroll = LocalCodeScroll.current
+    Row(
+        Modifier
+            .then(if (scroll == null) Modifier else Modifier.graphicsLayer { translationX = scroll.state.value.toFloat() })
+            .clip(RoundedCornerShape(ZoonkRadius.md))
+            .clickable(role = Role.Button, onClick = onOpen)
+            .heightIn(min = FOLD_HEIGHT)
+            .padding(end = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        Icon(painterResource(R.drawable.ic_unfold_more), contentDescription = null, Modifier.size(18.dp * glyphScale()), tint = muted)
+        Text(
+            pluralStringResource(R.plurals.richtext_code_folded, count, count),
+            color = muted,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+private val FOLD_HEIGHT = 48.dp
 
 /**
  * Code inside something the learner presses or reads in one line, such as an answer option (main's

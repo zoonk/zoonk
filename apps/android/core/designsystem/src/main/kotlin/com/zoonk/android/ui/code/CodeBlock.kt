@@ -119,6 +119,8 @@ fun CodeBlock(
                         isNumbered = !hasGap && !(title != null && code.firstOrNull()?.isWhitespace() == true),
                         top = top,
                         firstLineEnd = firstLineEnd,
+                        // What can be copied is there to be used, so what it's about comes first.
+                        folds = canCopy,
                     )
                 } else {
                     Terminal(
