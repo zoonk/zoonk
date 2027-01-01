@@ -69,7 +69,7 @@ export function ProofFilters({
   return (
     <div
       aria-busy={pending}
-      className="flex flex-wrap gap-2 *:max-w-full *:first:min-w-[min(100%,10rem)] *:first:flex-1 sm:*:first:flex-none"
+      className="flex flex-wrap items-start gap-2 *:max-w-full *:first:min-w-[min(100%,10rem)] *:first:flex-1 sm:*:first:flex-none"
     >
       <NativeSelect
         aria-label={t({
