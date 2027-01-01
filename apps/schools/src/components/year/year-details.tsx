@@ -3,9 +3,9 @@
 import { DetailRow } from "@/components/app/detail-row";
 import {
   ListGroup,
-  ListRowLink,
-  ListRowIcon,
   ListRowContent,
+  ListRowIcon,
+  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -14,11 +14,11 @@ import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { formatIsoDateRange } from "@zoonk/utils/date-format";
-import { CalendarRangeIcon, CalendarOffIcon, ClockIcon } from "lucide-react";
+import { CalendarOffIcon, CalendarRangeIcon, ClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { CycleRow, SplitRow } from "./year-choices";
-import { DatesSheet, DayLengthSheet, type DayLength } from "./year-sheets";
+import { DatesSheet, type DayLength, DayLengthSheet } from "./year-sheets";
 import { type YearView } from "./year-view";
 
 type Open = "dates" | "dayLength" | null;

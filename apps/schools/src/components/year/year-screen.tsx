@@ -14,11 +14,13 @@ export function YearScreen({
 }) {
   const { calendars, cycle, ends, id, isEnding, name, openClasses, splits, starts, state, terms } =
     year;
+
   const daysOff = new Set(
     calendars.flatMap(({ days }) =>
       days.filter(({ kind }) => kind === "holiday" || kind === "no-class").map(({ date }) => date),
     ),
   );
+
   const lengths = calendars.flatMap(({ counts, for: reach, minutesADay, name: group }) =>
     minutesADay !== null && counts.some(({ unit }) => unit === "hours" || unit === "minutes")
       ? [{ for: reach, minutes: minutesADay, name: group }]

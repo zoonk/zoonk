@@ -118,10 +118,12 @@ export function DayLengthSheet({ lengths, onClose, year }: SheetProps & { length
   }
 
   const { for: reach, minutes } = length;
+
   const { hours, rest } = edited ?? {
     hours: String(Math.floor(minutes / MINUTES_PER_HOUR)),
     rest: String(minutes % MINUTES_PER_HOUR),
   };
+
   const total = Number(hours) * MINUTES_PER_HOUR + Number(rest);
 
   return (

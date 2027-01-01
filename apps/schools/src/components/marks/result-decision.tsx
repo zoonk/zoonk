@@ -23,6 +23,37 @@ import { useShownNote } from "./use-shown-note";
 type Scope = { classId: string } | { classSubjectId: string; termKey: string };
 type When = SeenGrades["nextSharing"];
 
+function useResultChange(cancel: () => void) {
+  const router = useRouter();
+  const t = useExtracted();
+
+  const refresh = () => {
+    cancel();
+    router.refresh();
+  };
+
+  return useChange(
+    {
+      alreadySeen: t("Students can already see it."),
+      changedMeanwhile: t("The time changed. Check the new time before sharing."),
+      missing: t("Some grades, comments or attendance are still missing."),
+      notClosed: t("Close it first."),
+      notYet: t("This opens in the last week."),
+      testOpen: t("Somebody is still taking a test."),
+      toDecide: t("Some students still need a decision."),
+    },
+    {
+      onRefused: {
+        alreadySeen: refresh,
+        changedMeanwhile: refresh,
+        missing: refresh,
+        notClosed: refresh,
+        testOpen: refresh,
+      },
+    },
+  );
+}
+
 export function ResultDecision({
   enterGrades,
   sharesWithFamilies,
@@ -45,36 +76,11 @@ export function ResultDecision({
   timeZone: string;
 }) {
   const t = useExtracted();
-  const router = useRouter();
   const sayShown = useShownNote(timeZone, sharesWithFamilies);
   const [review, setReview] = useState<"close" | When | null>(null);
   const cancel = () => setReview(null);
 
-  const refresh = () => {
-    cancel();
-    router.refresh();
-  };
-
-  const { change, pending } = useChange(
-    {
-      alreadySeen: t("Students can already see it."),
-      changedMeanwhile: t("The time changed. Check the new time before sharing."),
-      missing: t("Some grades, comments or attendance are still missing."),
-      notClosed: t("Close it first."),
-      notYet: t("This opens in the last week."),
-      testOpen: t("Somebody is still taking a test."),
-      toDecide: t("Some students still need a decision."),
-    },
-    {
-      onRefused: {
-        alreadySeen: refresh,
-        changedMeanwhile: refresh,
-        missing: refresh,
-        notClosed: refresh,
-        testOpen: refresh,
-      },
-    },
-  );
+  const { change, pending } = useResultChange(cancel);
 
   if (shown && closed) {
     return (
