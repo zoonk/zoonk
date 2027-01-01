@@ -10,6 +10,7 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
@@ -227,10 +228,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
         </PageSection>
       )}
       <AiToolSwitches onSave={save} schoolId={schoolId} settings={shown} />
-      <details>
-        <summary className="text-muted-foreground cursor-pointer py-2 text-sm font-medium">
-          {t("Why?")}
-        </summary>
+      <QuietDisclosure label={t("Why?")}>
         <div className="flex flex-col gap-5 pt-4">
           {shown.law && (
             <a className="text-sm underline" href={shown.law} rel="noreferrer" target="_blank">
@@ -239,7 +237,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
           )}
           <AiNever />
         </div>
-      </details>
+      </QuietDisclosure>
     </div>
   );
 }

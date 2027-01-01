@@ -1,8 +1,11 @@
 "use client";
 
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { getClassWorkPath, getGivenPath, getStudentPath } from "@/lib/school-paths";
 import { type ClassReports } from "@zoonk/core/schools/marks/get-marks";
 import { pickScale } from "@zoonk/core/schools/marks/kind-scale";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import {
   ListGroup,
   ListRow,
@@ -13,6 +16,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -79,23 +83,35 @@ function useFactRow(reports: ClassReports, student: Student): (fact: Fact) => Fa
 }
 
 /** What the term's record says of a student, beside what's written about them. Each opens where it's from. */
-export function ReportFacts({ reports, student }: { reports: ClassReports; student: Student }) {
+export function ReportFacts({
+  onlyFacts,
+  reports,
+  student,
+}: {
+  onlyFacts: boolean;
+  reports: ClassReports;
+  student: Student;
+}) {
   const t = useExtracted();
   const toRow = useFactRow(reports, student);
 
   if (student.facts.length === 0) {
-    return null;
+    return onlyFacts ? (
+      <CoverShelf>
+        <SchoolCover ground="calm" picture={getKindPicture("grades")} title={t("No grades yet")} />
+      </CoverShelf>
+    ) : null;
   }
 
   const rows = student.facts.map((fact) => ({ ...toRow(fact), id: fact.id }));
   const hasLinks = rows.some(({ href }) => href);
 
   return (
-    <details key={student.enrollmentId}>
-      <summary className="text-muted-foreground cursor-pointer py-2 text-sm">
-        {t("What {name} did", { name: student.name.short })}
-      </summary>
-
+    <QuietDisclosure
+      defaultOpen={onlyFacts}
+      key={student.enrollmentId}
+      label={t("What {name} did", { name: student.name.short })}
+    >
       <ListGroup>
         {rows.map(({ end, href, icon: Icon, id, title }) => {
           const inside = (
@@ -122,6 +138,6 @@ export function ReportFacts({ reports, student }: { reports: ClassReports; stude
           );
         })}
       </ListGroup>
-    </details>
+    </QuietDisclosure>
   );
 }
