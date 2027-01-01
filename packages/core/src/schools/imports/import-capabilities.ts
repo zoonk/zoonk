@@ -5,6 +5,7 @@ import { z } from "zod";
 import { readAdultLanguages } from "../../library/courses/load-language-path";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { isLetInAlone } from "../access/lets-in";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { findSchoolPlace } from "../schools/school-place";
@@ -46,6 +47,7 @@ export const startImport = defineSchoolChange({
   name: "startImport",
   output: z.object({
     importId: z.string(),
+    keepsEmails: z.boolean(),
     keepsRecords: z.boolean(),
     place: z.string(),
     settings: z.custom<SchoolFacts["settings"]["place"]>((value) => typeof value === "object"),
@@ -65,6 +67,7 @@ export const startImport = defineSchoolChange({
       before: null,
       output: {
         importId: row.id,
+        keepsEmails: isLetInAlone(school),
         keepsRecords: school.keepsRecords,
         place: school.place,
         settings: school.settings.place,
@@ -92,6 +95,7 @@ export const fillImport = defineSchoolChange({
   run: async ({ db, school }, { chosen, duolingo, importId: id, leftOut, sheets }) => {
     const kept = keepNeeded({
       chosen,
+      keepsEmails: isLetInAlone(school),
       keepsRecords: school.keepsRecords,
       place: findSchoolPlace(school),
       sheets,
@@ -232,17 +236,24 @@ export const saveImport = defineSchoolChange({
           : undefined,
       keepsRecords: school.keepsRecords,
       list,
+      now,
       place,
+      school,
       schoolId: school.id,
       today: getSchoolDay({ now, timeZone: school.timeZone }),
       year,
     });
 
+    // What a teacher alone kept until somebody said whose it is: a younger student's, or a family's.
+    const { sheets } = isLetInAlone(school)
+      ? keepNeeded({ ...content, keepsEmails: false, keepsRecords: false, place })
+      : content;
+
     foundRow(
       await db
         .update(tables.schoolImports)
         .set({
-          content: sealContent({ ...content, filled }),
+          content: sealContent({ ...content, filled, sheets }),
           made,
           savedAt: new Date(),
           state: "saved",

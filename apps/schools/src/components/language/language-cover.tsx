@@ -84,7 +84,7 @@ export function LanguageCover({
               })}
             </Button>
           }
-          fields={<AmountTiles minutes={minutes} onPick={setMinutes} />}
+          fields={<AmountTiles className={ON_COVER_CLASS} minutes={minutes} onPick={setMinutes} />}
           ground="language"
           note={
             <Button onClick={() => setIsOpen(true)} size="sm" variant="ghost">
@@ -124,7 +124,7 @@ export function LanguageCover({
           )
         }
         ground="language"
-        line={isAhead ? t("From {date}", { date: format(starts) }) : undefined}
+        line={isAhead ? t("From {date}", { date: format(starts) }) : t("This week")}
         title={
           count > 0
             ? t("{done} of {count} did it", { count: String(count), done: String(done) })

@@ -80,7 +80,7 @@ export async function bringList({
     return read;
   }
 
-  const { importId, keepsRecords, settings } = started.data;
+  const { importId, keepsEmails, keepsRecords, settings } = started.data;
   const place = findPlace({ changes: settings, code: started.data.place });
   const duolingo = readDuolingo(read.sheets, "weeks" in source ? source.weeks : 0);
 
@@ -111,7 +111,7 @@ export async function bringList({
     duolingo: duolingo?.classes,
     importId,
     schoolId,
-    ...keepNeeded({ chosen, keepsRecords, place, sheets }),
+    ...keepNeeded({ chosen, keepsEmails, keepsRecords, place, sheets }),
   });
 
   return filled.status === "ready" ? { importId, status: "ready" } : filled;

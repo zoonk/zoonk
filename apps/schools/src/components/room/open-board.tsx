@@ -69,8 +69,7 @@ export function OpenBoard({
                 {t("The big screen needs the internet. Your questions don’t.")}
               </p>
             ) : (
-              // Only a browser knows its address, and the server draws this page too.
-              isOpen && <TheirScreen address={`${globalThis.location.host}/board`} code={code} />
+              <TheirScreen code={code} />
             )}
             {onHere && (
               <Button

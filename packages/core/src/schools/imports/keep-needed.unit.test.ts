@@ -29,7 +29,13 @@ async function keep({
     throw new Error(`The list is ${read.status}`);
   }
 
-  const kept = keepNeeded({ chosen: {}, keepsRecords, place, sheets: read.sheets });
+  const kept = keepNeeded({
+    chosen: {},
+    keepsEmails: false,
+    keepsRecords,
+    place,
+    sheets: read.sheets,
+  });
 
   const understand = (sheets: typeof read.sheets) =>
     understandList({ answers: NO_ANSWERS, place, sheets, today });

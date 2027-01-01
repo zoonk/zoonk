@@ -166,6 +166,7 @@ export function TalkList({ schoolId }: { schoolId: string }) {
       </div>
       {planned && (
         <PlanSheet
+          languages={languages}
           onClose={() => setPlannedKey(null)}
           onEnd={() => end(planned)}
           onNotice={

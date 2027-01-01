@@ -1,6 +1,5 @@
 "use client";
 
-import { ON_COVER_CLASS } from "@/components/look/school-cover";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -10,9 +9,12 @@ const AMOUNTS = [10, DEFAULT_MINUTES, 30];
 
 /** How long a class practices each week, as three numbers to press. */
 export function AmountTiles({
+  className,
   minutes,
   onPick,
 }: {
+  /** Each number's ground, by what's behind it. */
+  className: string;
   minutes: number;
   onPick: (minutes: number) => void;
 }) {
@@ -28,8 +30,8 @@ export function AmountTiles({
       {AMOUNTS.map((amount) => (
         <RadioGroupOption
           className={cn(
-            ON_COVER_CLASS,
             "has-aria-checked:bg-primary has-aria-checked:text-primary-foreground has-focus-visible:ring-ring/50 flex h-20 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl has-focus-visible:ring-[3px]",
+            className,
           )}
           key={amount}
         >

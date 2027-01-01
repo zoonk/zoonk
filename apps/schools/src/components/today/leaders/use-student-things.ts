@@ -10,7 +10,6 @@ import { type Drawn, draw } from "./draw-thing";
 /** What's about students: who asked for this person, who's away, and who can't get in. */
 export function useStudentThings() {
   const t = useExtracted();
-  const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
 
   const ask = ({ asks, schoolId }: PrivateCount): Drawn[] =>
     asks === 0
@@ -79,7 +78,7 @@ export function useStudentThings() {
   const guessedAt = ({ guessedAt: classes }: WaitingSchool): Drawn[] =>
     classes.map(({ classId, className }) =>
       draw({
-        action: open,
+        action: t({ description: "[button] Opens who it is about.", message: "See who" }),
         href: getClassKeysPath(classId),
         line: className,
         picture: "loginCode",
@@ -90,7 +89,14 @@ export function useStudentThings() {
   const lockedOut = ({ lockedOut: students }: WaitingSchool): Drawn[] =>
     [...Map.groupBy(students, ({ classId }) => classId)].map(([classId, own]) =>
       draw({
-        action: open,
+        action:
+          own.length === 1
+            ? t({
+                description: "[button] Opens how a student logs in, to let them in again.",
+                message: "Help {name}",
+                values: { name: own[0]?.name ?? "" },
+              })
+            : t({ description: "[button] Opens who it is about.", message: "See who" }),
         href: getClassKeysPath(classId),
         line: own[0]?.className,
         picture: "loginCard",
