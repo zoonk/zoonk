@@ -3,6 +3,7 @@ import { listGradeNames } from "../places/read-grades";
 import { type TableColumn, findTables } from "./find-tables";
 import { type HeadingMeaning } from "./heading-words";
 import { type ListAnswers } from "./list-contract";
+import { readEmails } from "./read-contacts";
 import { type ListSheet } from "./read-list";
 import { readPersonName } from "./read-person-name";
 import { saysTheyLeft } from "./role-words";
@@ -62,6 +63,7 @@ function keepCell({
   firstNames,
   keepsRecords,
   language,
+  ownEmails,
   table,
 }: {
   cell: string;
@@ -69,6 +71,8 @@ function keepCell({
   firstNames: ReadonlySet<string>;
   keepsRecords: boolean;
   language: string;
+  /** Null where no email is kept. `others` are in a column that isn't the student's, such as a parent's. */
+  ownEmails: { others: ReadonlySet<string> } | null;
   table: SettledTable;
 }): string {
   const what = column?.meaning?.what;
@@ -79,6 +83,13 @@ function keepCell({
 
   if (keepsRecords || table.isStaff || PRACTICE.has(what)) {
     return cell;
+  }
+
+  // The email alone: a phone beside it in one cell is their family's.
+  if (ownEmails && what === "email" && column.meaning.of === "person") {
+    return readEmails(cell)
+      .flatMap(({ address }) => (ownEmails.others.has(address) ? [] : [address]))
+      .join(" ");
   }
 
   const isKept = column.meaning.of === "person" || column.meaning.of === "teacher";
@@ -96,18 +107,32 @@ function keepCell({
     : shorten({ firstNames, isFamilyFirst: what === "nameFamilyFirst", language, text: cell });
 }
 
+/** Every email the list has outside the columns about the person of each line. */
+function readOthersEmails(tables: readonly SettledTable[]): Set<string> {
+  return new Set(
+    tables.flatMap(({ columns, rows }) =>
+      columns
+        .filter(({ meaning }) => meaning?.of !== "person")
+        .flatMap(({ index }) => rows.flatMap(({ cells }) => readEmails(cells[index] ?? "")))
+        .map(({ address }) => address),
+    ),
+  );
+}
+
 /**
  * The list with only what the school may keep and we use, each thing where it was, so it reads the same.
  * Everything else is gone before the first save: a religion, a blood type, and in a practice space every
- * family name, birth date, phone and parent.
+ * family name, birth date, phone and parent. A teacher alone whose students may log in keeps the students' emails too.
  */
 export function keepNeeded({
   chosen,
+  keepsEmails,
   keepsRecords,
   place,
   sheets,
 }: {
   chosen: ChosenColumns;
+  keepsEmails: boolean;
   keepsRecords: boolean;
   place: Place;
   sheets: ListSheet[];
@@ -120,6 +145,7 @@ export function keepNeeded({
   );
 
   const firstNames = readFirstNames(tables);
+  const ownEmails = keepsEmails ? { others: readOthersEmails(tables) } : null;
 
   const people = new Map(
     tables.flatMap((table) => table.rows.map(({ id }) => [id, table] as const)),
@@ -143,6 +169,7 @@ export function keepNeeded({
                 firstNames,
                 keepsRecords,
                 language,
+                ownEmails,
                 table,
               }),
             )

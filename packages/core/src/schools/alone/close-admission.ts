@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, eq, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { type SchoolsDb, setUpNewSchool } from "../access/in-schools";
 import { toSchoolTarget } from "../access/targets";
 import { writeSchoolHistory } from "../history/write-history";
@@ -21,10 +21,10 @@ export async function endStudentSessions(tx: TransactionClient, schoolId: string
     .where(matching.schoolSessions({ kind: "student", schoolId }));
 }
 
-/** Their link opens nothing, and they answer nobody there. */
+/** Their link opens nothing, and they answer nobody there. All of them, or all but one, or one. */
 export async function endColleagues(
   client: SchoolsDb,
-  { exceptId, now }: { exceptId: string | null; now: Date },
+  { exceptId, now, onlyId }: { exceptId?: string | null; now: Date; onlyId?: string },
 ): Promise<void> {
   const colleagues = await client.query.schoolRoles.findMany({
     columns: { id: true, personId: true },
@@ -32,6 +32,7 @@ export async function endColleagues(
       ...liveRole(now),
       role: COLLEAGUE_ROLE,
       ...(exceptId && { personId: { ne: exceptId } }),
+      ...(onlyId && { personId: onlyId }),
     },
   });
 
@@ -48,6 +49,31 @@ export async function endColleagues(
     // oxlint-disable-next-line no-await-in-loop -- See above.
     await client.delete(tables.schoolLogins).where(eq(tables.schoolLogins.personId, personId));
   }
+}
+
+/** The teacher answers by themselves, for whoever asked before. */
+export async function leaveTeacherAnswering(
+  tx: TransactionClient,
+  schoolId: string,
+): Promise<void> {
+  const school = await tx.query.schools
+    .findFirst({ columns: { settings: true }, where: { id: schoolId } })
+    .then(foundRow);
+
+  const { helpers, ...settings } = readSchoolSettings(school.settings);
+  const [teacherId] = helpers;
+
+  await tx
+    .update(tables.schools)
+    .set({ settings: { ...settings, helpers: teacherId ? [teacherId] : [] } })
+    .where(eq(tables.schools.id, schoolId));
+}
+
+/** A list nobody finished may still hold students' emails, which only a space whose students log in keeps. */
+async function eraseUnfinishedLists(client: SchoolsDb): Promise<void> {
+  await client
+    .delete(tables.schoolImports)
+    .where(matching.schoolImports({ state: { in: ["asking", "reading"] } }));
 }
 
 export type ClosedBy = "colleagueLeft" | "colleagueSaidNo" | "teacherTookBack" | "zoonkStopped";
@@ -84,17 +110,20 @@ export async function closeAdmission(
     })
     .where(eq(tables.schoolAdmissions.id, admissionId));
 
-  const [school] = await tx
+  const { rowCount: wereIn } = await tx
     .update(tables.schools)
     .set({ admitsStudentsAt: null })
-    .where(eq(tables.schools.id, schoolId))
-    .returning({ settings: tables.schools.settings });
+    .where(matching.schools({ admitsStudentsAt: { isNotNull: true }, id: schoolId }));
 
   await endStudentSessions(tx, schoolId);
 
   await setUpNewSchool({ id: schoolId, tx }, async (client) => {
+    if (wereIn) {
+      await eraseUnfinishedLists(client);
+    }
+
     if (by !== "zoonkStopped") {
-      await endColleagues(client, { exceptId: null, now });
+      await endColleagues(client, { now });
     }
 
     await writeSchoolHistory({
@@ -111,13 +140,7 @@ export async function closeAdmission(
     });
   });
 
-  if (by !== "zoonkStopped" && school) {
-    const { helpers, ...settings } = readSchoolSettings(school.settings);
-    const [teacherId] = helpers;
-
-    await tx
-      .update(tables.schools)
-      .set({ settings: { ...settings, helpers: teacherId ? [teacherId] : [] } })
-      .where(eq(tables.schools.id, schoolId));
+  if (by !== "zoonkStopped") {
+    await leaveTeacherAnswering(tx, schoolId);
   }
 }

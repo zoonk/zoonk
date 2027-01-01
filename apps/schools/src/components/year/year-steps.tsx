@@ -1,24 +1,20 @@
 "use client";
 
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { ON_COVER_CLASS, SchoolCover } from "@/components/look/school-cover";
 import { getPapersPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { closeYearAction, dropDraftAction, openYearAction } from "@/lib/year-actions";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import {
   ListGroup,
   ListRowContent,
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import {
-  NoticeCard,
-  NoticeCardActions,
-  NoticeCardContent,
-  NoticeCardDescription,
-  NoticeCardTitle,
-} from "@zoonk/learn/_components/notice-card";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   AlertDialog,
@@ -30,62 +26,79 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
-import { Button } from "@zoonk/ui/components/button";
-import { formatIsoDateRange } from "@zoonk/utils/date-format";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type YearView } from "./year-view";
 
 type Year = Pick<YearView, "ends" | "id" | "name" | "openClasses" | "starts" | "state">;
 
-/** The classes whose marks somebody still has to close, each a tap from where that's done. */
-function OpenClasses({ classes }: { classes: Year["openClasses"] }) {
-  const t = useExtracted();
-
+function OpenClasses({ openClasses }: Pick<Year, "openClasses">) {
   return (
-    classes.length > 0 && (
-      <PageSection className="max-w-column">
-        <PageSectionTitle>
-          {t({
-            description: "Over what a class still misses before its school year can be closed.",
-            message: "Before the year closes",
-          })}
-        </PageSectionTitle>
-        <ListGroup>
-          {classes.map(({ id, name }) => (
-            <ListRowLink href={`${getPapersPath(id)}?show=print`} key={id}>
-              <ListRowContent>
-                <ListRowTitle>{name}</ListRowTitle>
-              </ListRowContent>
-            </ListRowLink>
-          ))}
-        </ListGroup>
-      </PageSection>
-    )
+    <ListGroup>
+      {openClasses.map(({ id: classId, name: className }) => (
+        <ListRowLink href={`${getPapersPath(classId)}?show=print`} key={classId}>
+          <ListRowContent>
+            <ListRowTitle>{className}</ListRowTitle>
+          </ListRowContent>
+        </ListRowLink>
+      ))}
+    </ListGroup>
   );
 }
 
-function CloseYear({ year: { ends, id, name, starts } }: { year: Year }) {
+function CloseYear({ year: { id, name, openClasses } }: { year: Year }) {
   const t = useExtracted();
-  const locale = useAppLocale();
-  const today = useIsoToday();
   const { change, pending } = useChange();
-  const [asking, setAsking] = useState(false);
+  const [step, setStep] = useState<"classes" | "confirm" | null>(null);
+  const label = t({ description: "Ends a school year for good.", message: "Close the year" });
+  const close = () => setStep(null);
 
   return (
-    <NoticeCard>
-      <NoticeCardContent>
-        <NoticeCardTitle>{t("{year} is over", { year: name })}</NoticeCardTitle>
-        <NoticeCardDescription>
-          {formatIsoDateRange({ end: ends, locale, start: starts, today })}
-        </NoticeCardDescription>
-        <NoticeCardActions>
-          <Button onClick={() => setAsking(true)} size="sm" variant="outline">
-            {t({ description: "Ends a school year for good.", message: "Close the year" })}
-          </Button>
-        </NoticeCardActions>
-      </NoticeCardContent>
-      <AlertDialog onOpenChange={setAsking} open={asking}>
+    <>
+      <Button
+        aria-haspopup="dialog"
+        size="lg"
+        onClick={() => setStep(openClasses.length > 0 ? "classes" : "confirm")}
+      >
+        {label}
+      </Button>
+      {step === "classes" && (
+        <Drawer open onOpenChange={(open) => !open && close()}>
+          <DrawerPopup>
+            <SheetHeader>
+              <DrawerTitle>
+                {t({
+                  description:
+                    "Over what a class still misses before its school year can be closed.",
+                  message: "Before the year closes",
+                })}
+              </DrawerTitle>
+            </SheetHeader>
+            <DrawerContent className="pt-2">
+              <OpenClasses openClasses={openClasses} />
+            </DrawerContent>
+            <DrawerFooter>
+              <Button
+                size="lg"
+                variant="outline"
+                aria-haspopup="dialog"
+                onClick={() => setStep("confirm")}
+              >
+                {t("Close anyway")}
+              </Button>
+            </DrawerFooter>
+          </DrawerPopup>
+        </Drawer>
+      )}
+      <AlertDialog onOpenChange={(open) => !open && close()} open={step === "confirm"}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Close {year}?", { year: name })}</AlertDialogTitle>
@@ -100,14 +113,14 @@ function CloseYear({ year: { ends, id, name, starts } }: { year: Year }) {
             <AlertDialogAction
               busy={pending}
               enter="off"
-              onClick={() => change(() => closeYearAction(id), { onDone: () => setAsking(false) })}
+              onClick={() => change(() => closeYearAction(id), { onDone: close })}
             >
-              {t({ description: "Ends a school year for good.", message: "Close the year" })}
+              {label}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </NoticeCard>
+    </>
   );
 }
 
@@ -118,17 +131,16 @@ function DraftYear({ year: { id, name } }: { year: Year }) {
   const { change: drop, pending: dropping } = useChange();
 
   return (
-    <NoticeCard>
-      <NoticeCardContent>
-        <NoticeCardTitle>
-          {t({
-            description: "On a school year being prepared: teachers and students don't see it yet.",
-            message: "Only the office sees {year} until you open it",
-            values: { year: name },
-          })}
-        </NoticeCardTitle>
-        <NoticeCardActions>
-          <Button busy={pending} onClick={() => change(() => openYearAction(id))} size="sm">
+    <SchoolCover
+      picture={getKindPicture("plan")}
+      title={t({
+        description: "On a school year being prepared: teachers and students don't see it yet.",
+        message: "Only the office sees {year} until you open it",
+        values: { year: name },
+      })}
+      actions={
+        <>
+          <Button busy={pending} onClick={() => change(() => openYearAction(id))} size="lg">
             {t({
               description:
                 "Turns a school year that was being prepared into the one everyone uses.",
@@ -143,7 +155,8 @@ function DraftYear({ year: { id, name } }: { year: Year }) {
                 why: { inUse: t("Someone already planned a class in it, so it stays.") },
               })
             }
-            size="sm"
+            size="lg"
+            className={ON_COVER_CLASS}
             variant="outline"
           >
             {t({
@@ -151,45 +164,68 @@ function DraftYear({ year: { id, name } }: { year: Year }) {
               message: "Start over",
             })}
           </Button>
-        </NoticeCardActions>
-      </NoticeCardContent>
-    </NoticeCard>
+        </>
+      }
+    />
   );
 }
 
-/** What this year is waiting for: to open, or to close once it's over. */
-export function YearStep({ canClose, year }: { canClose: boolean; year: Year }) {
+export function YearStep({
+  canClose,
+  canPrepare,
+  year,
+}: {
+  canClose: boolean;
+  canPrepare: boolean;
+  year: Year;
+}) {
   const today = useIsoToday();
-
-  if (year.state === "draft") {
-    return <DraftYear year={year} />;
-  }
-
-  return (
-    canClose &&
-    year.state === "open" &&
-    year.ends < today && (
-      <>
-        <CloseYear year={year} />
-        <OpenClasses classes={year.openClasses} />
-      </>
-    )
-  );
-}
-
-export function NextYearLink({ yearId }: { yearId: string }) {
   const t = useExtracted();
 
+  if (year.state === "draft") {
+    return (
+      <CoverShelf>
+        <DraftYear year={year} />
+      </CoverShelf>
+    );
+  }
+
+  const over = canClose && year.state === "open" && year.ends < today;
+
+  if (!over && !canPrepare) {
+    return null;
+  }
+
+  const firstYear = year.starts.split("-", 1)[0];
+
+  const next =
+    firstYear === year.ends.split("-", 1)[0]
+      ? t("Get {year} ready", { year: String(Number(firstYear) + 1) })
+      : t("Get next year ready");
+
   return (
-    <PageSection className="max-w-column">
-      <PageSectionTitle>{t("Next year")}</PageSectionTitle>
-      <ListGroup>
-        <ListRowLink href={`/settings/year/next?from=${yearId}`}>
-          <ListRowContent>
-            <ListRowTitle>{t("Move everyone up and get it ready")}</ListRowTitle>
-          </ListRowContent>
-        </ListRowLink>
-      </ListGroup>
-    </PageSection>
+    <CoverShelf>
+      <SchoolCover
+        picture={getKindPicture("plan")}
+        title={over ? t("{year} is over", { year: year.name }) : t("Next year")}
+        actions={
+          <>
+            {over && <CloseYear year={year} />}
+            {canPrepare && (
+              <LearnLink
+                className={buttonVariants({
+                  className: over ? ON_COVER_CLASS : undefined,
+                  size: "lg",
+                  variant: over ? "outline" : "default",
+                })}
+                href={`/settings/year/next?from=${year.id}`}
+              >
+                {next}
+              </LearnLink>
+            )}
+          </>
+        }
+      />
+    </CoverShelf>
   );
 }

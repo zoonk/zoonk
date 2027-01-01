@@ -3,10 +3,12 @@ import { type FoundItem } from "@zoonk/core/schools/library/find-in-library";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { getKindPicture } from "../look/kind-stickers";
 
+const openItem = (itemId: string): string => getItemPath({ itemId });
+
 /** Topics that were found, each with the classes it can go to, or its grade where they're of several. */
 export function FoundItems({
   gradeNames,
-  hrefOf = (itemId) => getItemPath({ itemId }),
+  hrefOf = openItem,
   items,
 }: {
   /** By grade key, for results of more than one. */

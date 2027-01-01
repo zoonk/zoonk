@@ -8,6 +8,9 @@ import { type Grant, HELPER_ROLE } from "../access/grants";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
 import { toClassTarget } from "../access/targets";
+import { workInSchool } from "../access/work-in-school";
+import { COLLEAGUE_ROLE } from "../alone/close-admission";
+import { readTeacherAlone } from "../alone/open-admission";
 import { hasLessons } from "../plans/school-plan";
 import { getSchoolRole } from "../roles/role-list";
 import { hasFamilies } from "./has-families";
@@ -79,6 +82,23 @@ function toMyPlace(school: SchoolFacts, grants: readonly Grant[]): MyPlace {
   };
 }
 
+/** A colleague answers for a teacher, and maybe for two, so each space is called by its teacher there. */
+async function nameForColleague<School extends MySchool>(
+  school: School,
+  grants: readonly Grant[],
+): Promise<School> {
+  const isColleague = grants.some(
+    (grant) =>
+      grant.audience === "staff" && grant.role === COLLEAGUE_ROLE && grant.schoolId === school.id,
+  );
+
+  const teacher = isColleague
+    ? await workInSchool(school.id, ({ db }) => readTeacherAlone(db))
+    : null;
+
+  return teacher ? { ...school, name: teacher.name } : school;
+}
+
 /**
  * The schools this person is in, by name, and the one they had open last. Null when nobody is signed in, and
  * for a student whose class isn't theirs anymore: what let them in opens nothing, so they start again.
@@ -108,10 +128,15 @@ export async function getMySchools(): Promise<MySchools | null> {
     }),
   );
 
-  const mine = schools
-    .filter(({ id }) => own.has(id) && reached.has(id))
-    .map((school) => ({ ...toMySchool(school), ...toMyPlace(school, grants) }))
-    .toSorted((a, b) => a.name.localeCompare(b.name));
+  const named = await Promise.all(
+    schools
+      .filter(({ id }) => own.has(id) && reached.has(id))
+      .map((school) =>
+        nameForColleague({ ...toMySchool(school), ...toMyPlace(school, grants) }, grants),
+      ),
+  );
+
+  const mine = named.toSorted((a, b) => a.name.localeCompare(b.name));
 
   if (caller.kind === "student" && mine.length === 0) {
     return null;
@@ -124,7 +149,9 @@ export async function getMySchools(): Promise<MySchools | null> {
   const left = isOpen ? undefined : (opened ?? onlyLeft);
 
   return {
-    current: isOpen ? toMySchool(opened) : (mine[0] ?? null),
+    current: isOpen
+      ? (mine.find(({ id }) => id === opened.id) ?? toMySchool(opened))
+      : (mine[0] ?? null),
     kind: caller.kind,
     left: left ? { name: left.name } : null,
     schools: mine,

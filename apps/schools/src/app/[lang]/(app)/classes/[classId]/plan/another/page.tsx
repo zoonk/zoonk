@@ -18,6 +18,7 @@ import { findInLibrary } from "@zoonk/core/schools/library/find-in-library";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getEmptyTime } from "@zoonk/core/schools/teaching/plan-item";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -36,6 +37,37 @@ export async function generateMetadata(): Promise<Metadata> {
       message: "Another topic",
     }),
   };
+}
+
+/** What the class's year doesn't have: it goes back to an earlier grade's topic all the time. */
+async function OtherGrades({
+  hrefOf,
+  inYear,
+  school: { id: schoolId, place },
+  subjectKey,
+  typed,
+}: {
+  hrefOf: (itemId: string) => string;
+  inYear: readonly string[];
+  school: { id: string; place: string };
+  subjectKey: string;
+  typed: string;
+}) {
+  const [language, found] = await Promise.all([
+    getAppLocale(),
+    findInLibrary({ place, schoolId, subjectKey, typed }),
+  ]);
+
+  const known = new Set(inYear);
+
+  const items =
+    found.status === "ready" ? found.data.filter(({ id }) => !known.has(id)).slice(0, MOST) : [];
+
+  return (
+    items.length > 0 && (
+      <FoundItems gradeNames={getGradeNames({ language, place })} hrefOf={hrefOf} items={items} />
+    )
+  );
 }
 
 /** What a class does on one of its times: a topic of its year, or whatever its teacher types. */
@@ -75,6 +107,7 @@ async function AnotherTopic(props: Props) {
   const year = plans.year.find((one) => one.track === track);
   const all = year?.units.flatMap(({ items }) => items) ?? [];
   const words = normalizeString(find).split(" ");
+  const school = plans.schools.find(({ id }) => id === schoolId);
 
   const shown = all
     .filter(({ code, isTaught, sessionId, title }) =>
@@ -83,19 +116,6 @@ async function AnotherTopic(props: Props) {
         : !isTaught && sessionId === null,
     )
     .slice(0, MOST);
-
-  const inYear = new Set(all.map(({ id }) => id));
-
-  // A class goes back to an earlier grade's topic all the time.
-  const school = plans.schools.find(({ id }) => id === schoolId);
-
-  const found =
-    find && school?.hasLessons
-      ? await findInLibrary({ place: school.place, schoolId, subjectKey, typed: find })
-      : null;
-
-  const others =
-    found?.status === "ready" ? found.data.filter(({ id }) => !inYear.has(id)).slice(0, MOST) : [];
 
   return (
     <PlaceChildPage
@@ -150,11 +170,13 @@ async function AnotherTopic(props: Props) {
             ]}
           />
         )}
-        {school && others.length > 0 && (
-          <FoundItems
-            gradeNames={getGradeNames({ language, place: school.place })}
+        {find && school?.hasLessons && (
+          <OtherGrades
             hrefOf={(itemId) => getNewPlanPath({ ...at, itemId })}
-            items={others}
+            inYear={all.map(({ id }) => id)}
+            school={school}
+            subjectKey={subjectKey}
+            typed={find}
           />
         )}
         {find && (

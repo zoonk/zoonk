@@ -1,3 +1,4 @@
+import { NothingPlanned } from "@/components/class-plan/nothing-planned";
 import { PlannedCards } from "@/components/class-plan/planned-cards";
 import { LibraryListPage } from "@/components/library/library-list-page";
 import { nameClasses } from "@/components/library/own-library";
@@ -24,7 +25,11 @@ async function Plans() {
   const taught = past.filter(({ plan }) => plan.itemIds.length > 0).slice(0, MOST_PAST);
 
   if (coming.length + taught.length === 0) {
-    return <p className="text-muted-foreground text-base">{t("Nothing planned yet")}</p>;
+    return (
+      <NothingPlanned href="/classes">
+        {t({ description: "[button] Opens the classes, to plan one.", message: "Pick a class" })}
+      </NothingPlanned>
+    );
   }
 
   return (

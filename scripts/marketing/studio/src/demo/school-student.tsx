@@ -7,6 +7,7 @@ import { StudentDay } from "@/components/student-app/student-day";
 import { type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
+import { toPicture } from "./lesson-picture";
 import { SchoolApp, SchoolRoot } from "./school-app";
 import { CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./school-data";
 
@@ -33,20 +34,32 @@ export function PicturePassword() {
 
 const LESSON_MINUTES = 12;
 
-function StudentScreen({ day, goal }: Pick<ComponentProps<typeof StudentDay>, "day" | "goal">) {
+export function StudentScreen({
+  day,
+  goal,
+  language: speaking = null,
+}: Pick<ComponentProps<typeof StudentDay>, "day" | "goal"> & {
+  /** What's now, when it's a language. */
+  language?: React.ReactNode;
+}) {
   const t = useExtracted("schoolDemo");
   const { language } = useSchoolPlace();
   const { student } = useCast();
 
   return (
     <SchoolApp at="/today" who="student">
-      <SchoolRoot who="student" person={{ buddy: BUDDY, name: student }} title={t("Today")}>
+      <SchoolRoot
+        hidesTitleOnPhone
+        who="student"
+        person={{ buddy: BUDDY, name: student }}
+        title={t("Today")}
+      >
         <StudentDay
           day={day}
           events={[]}
           goal={goal}
           hasLessons
-          language={null}
+          language={speaking}
           languages={[language]}
           me={ME}
           today={TODAY}
@@ -127,6 +140,7 @@ export function StudentToday() {
           kind: "lesson",
           minutes: LESSON_MINUTES,
           of: "math",
+          picture: toPicture("paint-roller"),
           title: t("Paint that matches"),
         }),
       }}

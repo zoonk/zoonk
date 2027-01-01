@@ -54,7 +54,7 @@ test("a principal finds the class that didn't take attendance, and then who nobo
 
   await expect(main.getByText("2 of 3 here")).toBeVisible();
 
-  await main.getByRole("link", { exact: true, name: "Open" }).click();
+  await main.getByRole("link", { name: "Find out" }).click();
 
   await expect(page).toHaveURL(/\/absences\//u);
   await expect(main.getByText("Student 2").first()).toBeVisible();

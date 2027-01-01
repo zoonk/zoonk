@@ -4,24 +4,52 @@ import { matching, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { type SchoolsDb } from "../access/in-schools";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
-import { dropSharedEmails, isChildsEmail, listSharedEmails } from "../people/student-emails";
+import {
+  MOST_EMAILS,
+  dropSharedEmails,
+  isChildsEmail,
+  listMayHaveEmail,
+  listSharedEmails,
+  listStaffAddresses,
+} from "../people/student-emails";
 import { type Ids, type Saving, pickMade } from "./saving";
 
-/** What each student logs in with. One who has an email keeps it, and one that's another student's is left out. */
+/**
+ * What each student logs in with. One who has an email keeps it, and one that's another student's is left out, as is
+ * whatever typing it on the student's page would refuse.
+ */
 export async function saveEmails({
   ids,
-  saving: { db, keepsRecords, list },
+  saving: { db, list, now, school },
 }: {
   ids: Ids;
   saving: Saving;
 }): Promise<string[]> {
-  if (!keepsRecords) {
-    return [];
-  }
+  const listed = list.students
+    .filter(({ emails }) => emails.length > 0)
+    .map(({ emails, id }) => ({ emails, personId: ids.get(id) ?? id }));
 
-  const said = list.students.flatMap(({ emails, id }) =>
-    emails.map((address) => ({ address, personId: ids.get(id) ?? id })),
-  );
+  const may = await listMayHaveEmail({
+    db,
+    now,
+    personIds: listed.map(({ personId }) => personId),
+    school,
+  });
+
+  const taken = await listStaffAddresses({
+    addresses: listed.flatMap(({ emails }) => emails),
+    db,
+    school,
+  });
+
+  const said = listed
+    .filter(({ personId }) => may.has(personId))
+    .flatMap(({ emails, personId }) =>
+      emails
+        .filter((address) => !taken.has(address))
+        .slice(0, MOST_EMAILS)
+        .map((address) => ({ address, personId })),
+    );
 
   const personIds = said.map(({ personId }) => personId);
 

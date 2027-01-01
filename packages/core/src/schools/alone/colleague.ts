@@ -1,6 +1,7 @@
 import "server-only";
 import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { after } from "next/server";
 import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -14,8 +15,16 @@ import { findInvitation } from "../invitations/find-invitation";
 import { joinSchool } from "../invitations/join-school";
 import { findAccountId } from "../invitations/read-accounts-outside";
 import { isForGrownUps } from "../places/grown-ups";
-import { COLLEAGUE_ROLE, closeAdmission, holdSpace } from "./close-admission";
+import { liveRole } from "../roles/role-rules";
+import {
+  COLLEAGUE_ROLE,
+  closeAdmission,
+  endColleagues,
+  holdSpace,
+  leaveTeacherAnswering,
+} from "./close-admission";
 import { type OwnAdmission, readAdmissionOf, readOpenAdmission } from "./open-admission";
+import { tellTeacher } from "./tell-teacher";
 import { tellTeam } from "./tell-team";
 
 type Named = { admission: OwnAdmission; colleagueId: string; mailbox: string; schoolId: string };
@@ -228,7 +237,9 @@ export async function sayNotMe(
   const { colleagueId, schoolId } = named;
 
   const closed = await answerHeld(named, async ({ admission, db }) => {
-    const by = admission.colleagueSaidYesAt ? "colleagueLeft" : "colleagueSaidNo";
+    const by = admission.colleagueSaidYesAt
+      ? ("colleagueLeft" as const)
+      : ("colleagueSaidNo" as const);
 
     await besideSchools(db, (tx) =>
       closeAdmission(tx, {
@@ -265,36 +276,57 @@ export async function sayNotMe(
         }),
   });
 
+  await tellTeacher({ news: closed.by, schoolId });
   return { status: "stopped" };
 }
 
-/** The same from inside, for a colleague who's logged in and doesn't want to answer anymore. */
+/**
+ * The same from inside, for a colleague who's logged in and doesn't want to answer anymore. After our team stopped the
+ * teacher there's nothing left to close, and they still may leave.
+ */
 export const stopAnswering = defineSchoolChange({
   alsoChanges: ["keys", "people", "roles", "settings"],
   area: "asks",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "stopAnswering",
-  output: z.object({}),
+  output: z.object({ isClosed: z.boolean() }),
   run: async ({ actor, db: client, now, school }) => {
-    const open = await readOpenAdmission(client);
+    const job = await client.query.schoolRoles.findFirst({
+      columns: { id: true },
+      where: { ...liveRole(now), personId: actor.personId, role: COLLEAGUE_ROLE },
+    });
 
-    if (!open || open.colleagueId !== actor.personId) {
+    if (!job) {
       return refuse("notYours");
     }
 
-    await besideSchools(client, async (tx) => {
-      await holdSpace(tx, school.id);
+    await besideSchools(client, (tx) => holdSpace(tx, school.id));
 
-      await closeAdmission(tx, {
-        actor: { name: open.colleagueName ?? "", personId: actor.personId, role: COLLEAGUE_ROLE },
-        admissionId: open.id,
-        by: "colleagueLeft",
-        now,
-        schoolId: school.id,
-      });
-    });
+    // Read with this school's rights alone: beside them, it could be another teacher's.
+    const open = await readOpenAdmission(client);
+    const isClosed = open?.colleagueId === actor.personId;
 
-    return { after: { answers: false }, before: null, output: {} };
+    if (isClosed) {
+      await besideSchools(client, (tx) =>
+        closeAdmission(tx, {
+          actor: { name: open.colleagueName ?? "", personId: actor.personId, role: COLLEAGUE_ROLE },
+          admissionId: open.id,
+          by: "colleagueLeft",
+          now,
+          schoolId: school.id,
+        }),
+      );
+    } else {
+      await besideSchools(client, (tx) => leaveTeacherAnswering(tx, school.id));
+      await endColleagues(client, { now, onlyId: actor.personId });
+    }
+
+    return { after: { answers: false }, before: null, output: { isClosed } };
+  },
+  starts: ({ output: { isClosed } }, { schoolId }) => {
+    if (isClosed) {
+      after(() => tellTeacher({ news: "colleagueLeft", schoolId }));
+    }
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });

@@ -290,6 +290,17 @@ export const BRAZIL: PlaceFile = {
       readOn: READ_ON,
       url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm",
     },
+    // The law asks for a parent's word under 12. From there any basis of its art. 7 or 11 will do, with the student's best
+    // interest first. What we weighed for it: a first name, their work and what their teacher writes of the class, with no
+    // ads, no AI that reads what they write, a colleague and our team behind each teacher, and all of it erased on request.
+    teacherAlone: {
+      from: 13,
+      source: {
+        at: "Enunciado CD/ANPD nº 1, 22/5/2023; Lei 13.709/2018, art. 14",
+        readOn: "2026-12-31",
+        url: "https://www.gov.br/anpd/pt-br/assuntos/deliberacoes-do-conselho-diretor-1/cds-ano-2023/cd-11-2023-votos.pdf",
+      },
+    },
   },
   reportCard: {
     every: "term",

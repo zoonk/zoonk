@@ -1,20 +1,33 @@
 import { sendLetter } from "./email-parts";
+import { showTyped } from "./school-emails";
 import { getTranslation } from "./translations/get-translations";
 
 type ToTeam = { email: string; language: string; school: string; url: string };
 
 // One line and one button. What it's about waits behind the sign-in: an inbox may be open on a shared screen.
 
-/** To whoever a school named to answer when a student needs a person. It names no student. */
-export async function sendSchoolAsk({ email, language, school, url }: ToTeam): Promise<void> {
+type ToHelper = ToTeam & {
+  /** The teacher whose students they are, where no school is behind them. */
+  teacher: { isThem: boolean; name: string } | null;
+};
+
+/** To whoever a school or a teacher alone named to answer when a student needs a person. It names no student. */
+export async function sendSchoolAsk({
+  email,
+  language,
+  school,
+  teacher,
+  url,
+}: ToHelper): Promise<void> {
   const t = await getTranslation(language);
+  const introAlone = teacher?.isThem ? t.teacherAskOwnIntro : t.teacherAskIntro;
 
   await sendLetter({
     action: { label: t.schoolAskAction, url },
     email,
-    intro: t.schoolAskIntro,
+    intro: teacher ? introAlone : t.schoolAskIntro,
     subject: t.schoolAskSubject,
-    values: { school },
+    values: { person: teacher ? showTyped(teacher.name) : "", school },
   });
 }
 

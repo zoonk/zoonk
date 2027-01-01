@@ -37,14 +37,14 @@ async function SignInIdea() {
     <IdeaField
       headline={t.rich({
         description:
-          "How students log in: children with pictures or a card, older ones with their email, and nobody with a password. <em> marks the part on its own line.",
+          "How students log in: with pictures, a card or an email of their own, and nobody with a password. <em> marks the part on its own line.",
         message: "Easy to get in. <em>At any age.</em>",
         values: { em },
       })}
       lead={t({
         description: "Under “Easy to get in. At any age.”",
         message:
-          "Children tap their pictures or show a printed card. Older students can use their own email. Nobody has a password to forget.",
+          "With a printed card, with pictures they tap, or with an email of their own. Nobody has a password to forget.",
       })}
       scene={
         <Scene height={760} phone={540}>
@@ -83,14 +83,14 @@ async function GoalIdea() {
           "Every right answer moves everyone closer. There’s no ranking, and nobody sees who did what.",
       })}
       scene={
-        <Scene height={600} phone={420}>
+        <Scene height={510} phone={330}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "A student’s work done for the day, and the class close to its goal.",
             })}
             at={[110, 60, 380, -4]}
-            cut={430}
+            cut={385}
             name="goal"
             phone={[50, 20, 290, -4]}
           />
@@ -146,14 +146,14 @@ export default async function StudentsPage() {
           message: "The class’s lesson comes first, then what’s due and when the tests are.",
         })}
         scene={
-          <Scene height={800} phone={560}>
+          <Scene height={660} phone={440}>
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
                 message: "A student’s day: a math lesson, homework and a test.",
               })}
               at={[110, 60, 380, 4]}
-              cut={612}
+              cut={508}
               eager
               name="student"
               phone={[50, 20, 290, 4]}

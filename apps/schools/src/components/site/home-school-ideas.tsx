@@ -5,35 +5,14 @@ import { em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Cast, Piece } from "./pieces";
-import { AiScene, ReportScene } from "./scenes";
-
-export async function FamiliesIdea() {
-  const t = await getExtracted();
-
-  return (
-    <IdeaField
-      flip
-      headline={t.rich({
-        description:
-          "Families hear from the school without installing anything. <em> marks the part on its own line.",
-        message: "Families know. <em>No app needed.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “Families know. No app needed.”",
-        message: "Reports arrive in the language they read. A grandmother can listen to hers.",
-      })}
-      scene={<ReportScene />}
-      tone="mint"
-    />
-  );
-}
+import { AiScene } from "./scenes";
 
 export async function PrincipalIdea() {
   const t = await getExtracted();
 
   return (
     <IdeaField
+      flip
       headline={t.rich({
         description:
           "What a principal gets when they open the app in the morning. <em> marks the part on its own line.",
@@ -53,7 +32,7 @@ export async function PrincipalIdea() {
               message: "A principal’s morning: a family to call, then what’s waiting.",
             })}
             at={[100, 60, 380, -4]}
-            cut={625}
+            cut={640}
             name="principal"
             phone={[50, 20, 290, -4]}
           />
@@ -64,17 +43,11 @@ export async function PrincipalIdea() {
   );
 }
 
-/** `flip` puts the picture first on a computer, as every second idea of a page does. */
-export async function ListIdea({
-  flip = false,
-  tone,
-}: Pick<React.ComponentProps<typeof IdeaField>, "flip" | "tone">) {
+export async function ListIdea({ tone }: Pick<React.ComponentProps<typeof IdeaField>, "tone">) {
   const t = await getExtracted();
-  const left = flip ? 60 : 100;
 
   return (
     <IdeaField
-      flip={flip}
       headline={t.rich({
         description:
           "A school gives us its list of students in any file. <em> marks the part on its own line.",
@@ -93,17 +66,12 @@ export async function ListIdea({
               description: "Describes a picture for people who can't see it.",
               message: "A list that was read: 412 students, and two questions.",
             })}
-            at={[left + 30, 50, 340, 4]}
-            cut={520}
+            at={[130, 50, 340, 4]}
+            cut={530}
             name="list"
             phone={[90, 10, 250, 4]}
           />
-          <Cast
-            at={[left + 400, 400, 150, 6]}
-            layer={4}
-            name="zu-think"
-            phone={[14, 330, 96, -6]}
-          />
+          <Cast at={[500, 400, 150, 6]} layer={4} name="zu-think" phone={[14, 330, 96, -6]} />
         </Scene>
       }
       tone={tone}

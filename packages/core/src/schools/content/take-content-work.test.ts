@@ -250,8 +250,10 @@ describe("content schools need", () => {
     expect(row).toMatchObject({ minutes: 50, subjectKey: "math" });
   });
 
-  it("writes an earlier grade's topic for the class that goes back to it, in that grade's own course", async () => {
-    const { classSubjectId, itemIds, school } = await openClass();
+  it("writes an earlier grade's topic for a class that follows nothing, in that grade's own course", async () => {
+    const { itemIds } = await curriculumOf();
+    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
+    const classSubjectId = school.subjectId("6A", "math");
     const [itemId = ""] = itemIds;
 
     await changeSharedLibrary((client) =>
@@ -265,7 +267,12 @@ describe("content schools need", () => {
 
     await planAndClaim(school, { classSubjectId, itemId });
 
-    await expect(readRows([itemId])).resolves.toMatchObject([{ gradeKey: "4" }]);
+    const rows = await readRows([itemId]);
+
+    expect(Object.fromEntries(rows.map(({ gradeKey, piece }) => [piece, gradeKey]))).toStrictEqual({
+      classPlan: "4",
+      lessons: "4",
+    });
   });
 
   it("says why there's nothing to give yet, and never promises what nobody will write", async () => {

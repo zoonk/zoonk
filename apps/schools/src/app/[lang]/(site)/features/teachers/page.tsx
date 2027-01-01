@@ -1,3 +1,4 @@
+import { LanguageIdea } from "@/components/site/language-idea";
 import { showsCards } from "@/components/site/own-place";
 import { PersonPosters } from "@/components/site/person-posters";
 import { Piece } from "@/components/site/pieces";
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t({
       description: "The page for teachers in search results.",
       message:
-        "Type a curriculum code and get a lesson plan, an activity, a worksheet and a quick check. Take attendance in taps and grade paper tests with your phone.",
+        "Type a curriculum code and get a lesson plan, an activity, a worksheet and a quick check. Take attendance in taps, grade paper tests with your phone and teach a language.",
     }),
     href: "/features/teachers",
     title: t({
@@ -86,7 +87,7 @@ async function AttendanceIdea() {
     <IdeaField
       headline={t.rich({
         description:
-          "Attendance starts with everyone as here, so a teacher taps only the ones who are missing. Keep the number. <em> marks the part on its own line.",
+          "Attendance starts with everyone as here, so a teacher taps only the ones who are away. Keep the number. <em> marks the part on its own line.",
         message: "24 students. <em>Two taps.</em>",
         values: { em },
       })}
@@ -109,10 +110,10 @@ async function AttendanceIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "Taking attendance by tapping who is missing.",
+              message: "Taking attendance by tapping who’s away.",
             })}
             at={[110, 60, 380, -4]}
-            cut={645}
+            cut={640}
             name="attendance"
             phone={[50, 20, 290, -4]}
           />
@@ -146,7 +147,7 @@ async function PaperIdea() {
   );
 }
 
-async function WritingIdea() {
+async function GiveIdea() {
   const t = await getExtracted();
 
   return (
@@ -154,25 +155,26 @@ async function WritingIdea() {
       flip
       headline={t.rich({
         description:
-          "A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.",
-        message: "Something to write. <em>Ready to give.</em>",
+          "A teacher gives a class something to do in two presses: what it is, then the button that sends it. <em> marks the part on its own line.",
+        message: "Give work <em>in two taps.</em>",
         values: { em },
       })}
       lead={t({
-        description: "Under “Something to write. Ready to give.”",
+        description: "Under “Give work in two taps.”",
         message:
-          "A story, a letter, news or a poem: what to ask, what to read first and a sheet to print.",
+          "A lesson, a test, something to write or something to hand in. Who it’s for and the day are already filled in, so you only change what’s different.",
       })}
       scene={
-        <Scene height={670} phone={470}>
+        <Scene height={650} phone={440}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A writing task with a short text to read before it.",
+              message:
+                "What a class can do next: a lesson, a test, writing or something to hand in.",
             })}
             at={[110, 60, 380, -4]}
-            cut={510}
-            name="writing"
+            cut={522}
+            name="give"
             phone={[50, 20, 290, -4]}
           />
         </Scene>
@@ -194,17 +196,17 @@ export default async function TeachersPage() {
             "Type a curriculum code or a topic. Get the whole class, minute by minute, and change any part of it.",
         })}
         scene={
-          <Scene height={820} phone={580}>
+          <Scene height={660} phone={440}>
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
                 message: "A class planned minute by minute, ready to print.",
               })}
-              at={[110, 60, 380, 4]}
-              cut={680}
+              at={[80, 60, 440, 4]}
+              cut={455}
               eager
               name="plan"
-              phone={[50, 20, 290, 4]}
+              phone={[30, 20, 330, 4]}
             />
           </Scene>
         }
@@ -222,8 +224,9 @@ export default async function TeachersPage() {
       <AttendanceIdea />
       <PaperIdea />
       <RecordIdea tone="sky" />
-      <WritingIdea />
-      <ExamIdea tone="mint" />
+      <GiveIdea />
+      <LanguageIdea tone="mint" />
+      <ExamIdea flip tone="blue" />
       <PersonPosters except="/features/teachers" />
     </SitePage>
   );

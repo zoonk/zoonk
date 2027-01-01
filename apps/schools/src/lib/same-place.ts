@@ -21,6 +21,7 @@ const OPENS: Record<string, (areas: SchoolAreas) => boolean> = {
   "/settings/talk": canChangeRules,
   "/settings/tools": canChangeRules,
   "/settings/year": canKeepClasses,
+  "/settings/year/days": canKeepClasses,
 };
 
 /** `/people/<id>` is one school's person, so in another school the closest place is `/people`. */

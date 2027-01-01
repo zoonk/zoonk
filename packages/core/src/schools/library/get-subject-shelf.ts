@@ -121,8 +121,8 @@ function findNearestGrade({
   gradeKeys: readonly string[];
   wanted: readonly string[];
 }): string | undefined {
-  const before = all.slice(0, Math.max(0, all.indexOf(first)));
-  return gradeKeys.findLast((key) => before.includes(key)) ?? gradeKeys[0];
+  const before = new Set(all.slice(0, Math.max(0, all.indexOf(first))));
+  return gradeKeys.findLast((key) => before.has(key)) ?? gradeKeys[0];
 }
 
 /** One subject's year for a grade, by unit: what's written, and what their own classes had. */

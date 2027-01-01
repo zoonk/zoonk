@@ -16,9 +16,7 @@ import { StepWords } from "./step-words";
 import { TeachStep } from "./teach-step";
 
 const SECOND_MS = 1000;
-/** The server draws a step with all of its time, since only the browser knows when it came up. */
-const toSeconds = () =>
-  typeof globalThis.window === "undefined" ? 0 : Math.floor(Date.now() / SECOND_MS);
+const toSeconds = () => Math.floor(Date.now() / SECOND_MS);
 
 /** Giving a planned class one step at a time, and then whether it got through it and what goes home. */
 export function TeachClass({

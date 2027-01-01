@@ -9,7 +9,7 @@ import { readEmails } from "../imports/read-contacts";
 import { listWholePerson } from "./person-ids";
 
 /** The university's and their own, and one more. */
-const MOST_EMAILS = 3;
+export const MOST_EMAILS = 3;
 const MAX_TYPED = 600;
 
 /** A student's own emails, on their record or on another that turned out to be theirs. */
@@ -88,37 +88,56 @@ export async function isChildsEmail(
   return count > 0;
 }
 
-/** Whether an email of their own may be kept: a teacher alone keeps none of a student who may not log in. */
-export async function mayHaveEmail({
+type Asked = { db: SchoolsDb; now: Date; personIds: readonly string[]; school: SchoolFacts };
+
+/** Whose email may be kept: a teacher alone keeps none of a student who may not log in. */
+export async function listMayHaveEmail({
   db,
   now,
   personIds,
   school,
-}: {
-  db: SchoolsDb;
-  now: Date;
-  personIds: readonly string[];
-  school: SchoolFacts;
-}): Promise<boolean> {
+}: Asked): Promise<ReadonlySet<string>> {
   if (!isLetInAlone(school)) {
-    return school.keepsRecords;
+    return new Set(school.keepsRecords ? personIds : []);
   }
 
-  const mayBeIn = await db.query.enrollments.findFirst({
-    columns: { id: true },
+  const mayBeIn = await db.query.enrollments.findMany({
+    columns: { personId: true },
     where: { AND: [mayBeInOn({ now, schools: [school] })], personId: { in: [...personIds] } },
   });
 
-  return mayBeIn !== undefined;
+  return new Set(mayBeIn.map(({ personId }) => personId));
 }
 
-async function isStaffAddress(db: SchoolsDb, addresses: readonly string[]): Promise<boolean> {
-  const count = await db.$count(
-    tables.contacts,
-    matching.contacts({ address: { in: [...addresses] }, person: { roles: true } }),
-  );
+/** The same of one student, by every record that turned out to be theirs. */
+export async function mayHaveEmail(asked: Asked): Promise<boolean> {
+  const may = await listMayHaveEmail(asked);
+  return may.size > 0;
+}
 
-  return count > 0;
+/**
+ * Of these addresses, the ones of whoever answers with a teacher alone: a colleague is never one of the students under
+ * that name. At a school somebody may work and study.
+ */
+export async function listStaffAddresses({
+  addresses,
+  db,
+  school,
+}: {
+  addresses: readonly string[];
+  db: SchoolsDb;
+  school: SchoolFacts;
+}): Promise<ReadonlySet<string>> {
+  if (!isLetInAlone(school)) {
+    return new Set();
+  }
+
+  const contacts = await db.query.contacts.findMany({
+    columns: { address: true },
+    where: { address: { in: [...addresses] }, person: { roles: true } },
+  });
+
+  return new Set(contacts.map(({ address }) => address));
 }
 
 /**
@@ -144,8 +163,7 @@ export const saveStudentEmails = defineSchoolChange({
 
     const addresses = readEmails(typed).map(({ address }) => address);
 
-    // Whoever answers beside the teacher is a colleague, and never one of the students under that name.
-    if (isLetInAlone(school) && (await isStaffAddress(db, addresses))) {
+    if ((await listStaffAddresses({ addresses, db, school })).size > 0) {
       return refuse("familyEmail");
     }
 

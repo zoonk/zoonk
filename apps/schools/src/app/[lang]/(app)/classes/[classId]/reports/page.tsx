@@ -1,6 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
-import { SubjectTabs } from "@/components/class/subject-tabs";
+import { MarkedSubjects } from "@/components/marks/marked-subjects";
 import { ReportCards } from "@/components/marks/report-cards";
 import { ReportsScreen } from "@/components/marks/reports-screen";
 import { getMarkedSubjects } from "@/lib/marked-subject";
@@ -52,11 +52,12 @@ async function Reports({ params, searchParams }: Props) {
         words={words ?? notFound()}
       >
         {marked.length > 1 && (
-          <SubjectTabs
+          <MarkedSubjects
+            classId={classId}
             current={subject.id}
             languages={seen.languages}
             subjects={marked}
-            toPath={(subjectId) => getReportsPath({ classId, subjectId, termKey })}
+            page="reports"
           />
         )}
       </ReportCards>

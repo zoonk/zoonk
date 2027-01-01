@@ -138,11 +138,6 @@ export function ReportsScreen({
   /** What's typed and not kept yet, for whoever the teacher left half written. */
   const [typedOf, setTypedOf] = useState<ReadonlyMap<string, string>>(new Map());
   const student = students[index];
-  const typed = (student && typedOf.get(student.enrollmentId)) ?? null;
-  const draft = student && stateOf(student.enrollmentId);
-  const text = typed ?? draft?.text ?? "";
-  const isWriting = draft?.state === "writing";
-  const onlyFacts = !mayWrite && !isWriting && text.trim() === "";
   const isEveryoneDone = students.every(({ enrollmentId }) => isDone(enrollmentId));
 
   const back = {
@@ -171,6 +166,11 @@ export function ReportsScreen({
   }
 
   const { enrollmentId } = student;
+  const typed = typedOf.get(enrollmentId) ?? null;
+  const draft = stateOf(enrollmentId);
+  const text = typed ?? draft?.text ?? "";
+  const isWriting = draft?.state === "writing";
+  const onlyFacts = !mayWrite && !isWriting && text.trim() === "";
   const isKept = draft?.state === "done" && typed === null;
 
   const looksRight = () => {

@@ -30,6 +30,7 @@ export const MARKDOWN_SITE: MarkdownSite = {
         { path: "/features/students" },
         { path: "/features/families" },
         { path: "/features/principals" },
+        { path: "/duolingo-for-schools" },
         { facts: getPriceFacts, path: "/pricing" },
         { path: "/towns" },
         { path: "/safety" },

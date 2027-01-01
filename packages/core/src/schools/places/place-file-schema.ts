@@ -137,7 +137,7 @@ export const placeFileSchema = schoolChangesSchema.extend({
         .strictObject({ from: z.int().min(YOUNGEST_ALONE), source: sourceSchema })
         .optional()
         .describe(
-          "From what age a student may be let in by a teacher alone, once our team approved that teacher. Set only where the law clearly allows it with no parent and no school. Read live, and without it nobody asks",
+          "From what age a student may be let in by a teacher alone, once our team approved that teacher. Set only where the law clearly allows it with no parent and no school. A university needs none. Read live, and without it nobody asks",
         ),
     })
     .optional()

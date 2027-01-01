@@ -6,7 +6,7 @@ import { type ComponentProps } from "react";
 import { nameOfficialExams } from "./own-place";
 import { Piece } from "./pieces";
 
-type Look = Pick<ComponentProps<typeof IdeaField>, "tone">;
+type Look = Pick<ComponentProps<typeof IdeaField>, "flip" | "tone">;
 
 /** The exams students sit where this is read. Nothing where we have none. */
 export async function ExamIdea(look: Look) {
@@ -33,14 +33,14 @@ export async function ExamIdea(look: Look) {
         values: { exams },
       })}
       scene={
-        <Scene height={560} phone={400}>
+        <Scene height={790} phone={545}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "Choosing a test for a class, with the official exam ready to give.",
             })}
             at={[110, 60, 380, 4]}
-            cut={400}
+            cut={650}
             name="exams"
             phone={[50, 20, 290, 4]}
           />
