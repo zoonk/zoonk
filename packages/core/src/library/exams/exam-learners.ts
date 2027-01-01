@@ -109,17 +109,20 @@ export async function hasActiveProductGoals(productId: string): Promise<boolean>
 /**
  * Also takes the options of the notice's choices that the learner's stated position or answers
  * name. Returns false without linking a notice of another country than the one the learner gave, or
- * one found for a job they have since corrected.
+ * one found for a job they have since corrected or picked another instead of.
  */
 export async function linkGoalToExamBlueprint({
   examBlueprintId,
   goalId,
   job,
+  replaces,
 }: {
   examBlueprintId: string;
   goalId: string;
   /** The job the exam was looked for, when it was looked for one. */
   job?: string | null;
+  /** The notice the goal was on when the search for this one began. */
+  replaces?: string | null;
 }): Promise<boolean> {
   const goal = await db.query.goals.findFirst({ columns: { userId: true }, where: { id: goalId } });
 
@@ -143,7 +146,10 @@ export async function linkGoalToExamBlueprint({
         !current ||
         !blueprint ||
         isOtherCountryExam({ blueprint, goal: current }) ||
-        (job !== undefined && readExamJob(current) !== job)
+        (job !== undefined && readExamJob(current) !== job) ||
+        (replaces !== undefined &&
+          current.examBlueprintId !== null &&
+          ![examBlueprintId, replaces].includes(current.examBlueprintId))
       ) {
         return unchanged(false);
       }

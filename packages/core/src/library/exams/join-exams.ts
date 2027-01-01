@@ -63,33 +63,42 @@ async function moveReading(
         .where(eq(tables.examBlueprints.id, reading.id)));
 }
 
-/** One page a language stays, the surviving exam's, and the other leads to it. */
+/** One page a language stays, one people can open before one they can't, and the other leads to it. */
 async function movePages(
   tx: TransactionClient,
   { fromId, intoId }: { fromId: string; intoId: string },
 ): Promise<void> {
   const pages = await tx.query.courses.findMany({
-    columns: { examId: true, id: true, language: true },
+    columns: { examId: true, id: true, isPublished: true, language: true },
     where: { examId: { in: [fromId, intoId] } },
   });
 
-  for (const { id, language } of pages.filter((page) => page.examId === fromId)) {
-    const kept = pages.find((page) => page.examId === intoId && page.language === language);
+  for (const page of pages.filter(({ examId }) => examId === fromId)) {
+    const twin = pages.find(
+      ({ examId, language }) => examId === intoId && language === page.language,
+    );
+
+    const stays = !twin || (page.isPublished && !twin.isPublished);
+    const [kept, retired] = stays ? [page, twin] : [twin, page];
+
+    if (retired) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
+      await tx
+        .update(tables.courses)
+        .set({ examId: null, listedAsId: kept.id })
+        .where(matching.courses({ OR: [{ id: retired.id }, { listedAsId: retired.id }] }));
+    }
 
     // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-    await (kept
-      ? tx
-          .update(tables.courses)
-          .set({ examId: null, listedAsId: kept.id })
-          .where(matching.courses({ OR: [{ id }, { listedAsId: id }] }))
-      : tx.update(tables.courses).set({ examId: intoId }).where(eq(tables.courses.id, id)));
+    await tx.update(tables.courses).set({ examId: intoId }).where(eq(tables.courses.id, kept.id));
   }
 }
 
 /**
  * One transaction that changes which readings two exams have. `goals` are the ones whose plan it
  * changes: theirs lock first, as a learner's own writes do, then the exams. Every cached read that
- * shows either exam, its pages or those goals is out of date after it.
+ * shows either exam, its pages or those goals is out of date after it. Null, with nothing written,
+ * when another write merged one of them, or moved what `write` was asked for, in the meantime.
  */
 async function writeExams({
   examIds,
@@ -98,8 +107,9 @@ async function writeExams({
 }: {
   examIds: [string, string];
   goals: Filter<"goals">;
-  write: (tx: TransactionClient) => Promise<void>;
-}): Promise<{ learners: number }> {
+  /** False when what it was asked to change isn't there anymore. */
+  write: (tx: TransactionClient) => Promise<boolean>;
+}): Promise<{ learners: number } | null> {
   const [pages, learners] = await Promise.all([
     db.query.courses.findMany({
       columns: { id: true, slug: true },
@@ -108,17 +118,23 @@ async function writeExams({
     db.query.goals.findMany({ columns: { userId: true }, where: goals }),
   ]);
 
-  await db.transaction(async (tx) => {
+  const written = await db.transaction(async (tx) => {
     const plans = await tx.query.plans.findMany({ columns: { id: true }, where: { goal: goals } });
     await markPlansChanged(tx, { planIds: plans.map((plan) => plan.id) });
 
     for (const examId of examIds.toSorted()) {
       // oxlint-disable-next-line no-await-in-loop -- Every write locks the two in the same order.
-      await lockExam(tx, examId);
+      if ((await lockExam(tx, examId)).id !== examId) {
+        return false;
+      }
     }
 
-    await write(tx);
+    return write(tx);
   });
+
+  if (!written) {
+    return null;
+  }
 
   const userIds = [...new Set(learners.map(({ userId }) => userId))];
   const readings = await loadReadings(examIds, db);
@@ -144,7 +160,7 @@ export function joinExams({
 }: {
   fromId: string;
   intoId: string;
-}): Promise<{ learners: number }> {
+}): Promise<{ learners: number } | null> {
   return writeExams({
     examIds: [fromId, intoId],
     goals: { examId: fromId },
@@ -167,6 +183,7 @@ export function joinExams({
         .where(matching.exams({ OR: [{ id: fromId }, { mergedIntoId: fromId }] }));
 
       await oweExamPageWords(tx, intoId);
+      return true;
     },
   });
 }
@@ -178,13 +195,20 @@ export function joinExamJobs({
 }: {
   from: ExamReading;
   into: ExamReading;
-}): Promise<{ learners: number }> {
+}): Promise<{ learners: number } | null> {
   return writeExams({
     examIds: [from.examId, into.examId],
     goals: { examBlueprintId: from.id },
     write: async (tx) => {
+      const readings = await loadReadings([into.examId], tx);
+
+      if (![from, into].every(({ id }) => readings.some((reading) => reading.id === id))) {
+        return false;
+      }
+
       await joinReadings(tx, { from, into });
       await oweExamPageWords(tx, into.examId);
+      return true;
     },
   });
 }
@@ -196,15 +220,23 @@ export function moveExamJob({
 }: {
   exam: Pick<Exam, "id">;
   reading: ExamReading;
-}): Promise<{ learners: number }> {
+}): Promise<{ learners: number } | null> {
   return writeExams({
     examIds: [reading.examId, exam.id],
     goals: { examBlueprintId: reading.id },
     write: async (tx) => {
-      const others = await loadReadings([exam.id], tx);
-      await moveReading(tx, { examId: exam.id, others, reading });
+      const readings = await loadReadings([reading.examId, exam.id], tx);
+      const siblings = readings.filter(({ examId }) => examId === reading.examId);
+
+      // The exam's last one leaves nothing behind for its page: merging the exam moves that too.
+      if (siblings.length < 2 || !siblings.some(({ id }) => id === reading.id)) {
+        return false;
+      }
+
+      await moveReading(tx, { examId: exam.id, others: readings, reading });
       await oweExamPageWords(tx, reading.examId);
       await oweExamPageWords(tx, exam.id);
+      return true;
     },
   });
 }

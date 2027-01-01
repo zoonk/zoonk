@@ -103,8 +103,10 @@ async function finishExam({
   // Linking saves the options the learner named, so the exam has their language's names first.
   await ensureExamWords({ ...words, wait: "learner" });
 
+  const { examBlueprintId: replaces, id: goalId, job } = goal;
+
   // Refused when the learner has since said it's another country's exam, or another job's.
-  if (!(await linkGoalToBlueprintStep({ examBlueprintId, goalId: goal.id, job: goal.job }))) {
+  if (!(await linkGoalToBlueprintStep({ examBlueprintId, goalId, job, replaces }))) {
     return { reason: "noOfficialSource", status: "needsUpload" };
   }
 

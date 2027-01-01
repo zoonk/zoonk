@@ -87,11 +87,13 @@ export async function readGoalRebuildRequest({
 }
 
 async function oweRebuild({
+  admitted,
   audience,
   otherChanges,
   db: client,
   goal,
 }: {
+  admitted?: true;
   audience?: GoalAudienceChoice;
   otherChanges: boolean;
   db: TransactionClient;
@@ -102,6 +104,7 @@ async function oweRebuild({
     followUps: [
       {
         input: {
+          ...(admitted && { admitted }),
           ...(audience && { audience, ...(otherChanges && { otherChanges: true as const }) }),
           goalId: goal.id,
         },
@@ -113,15 +116,18 @@ async function oweRebuild({
 }
 
 export async function oweGoalCurriculumRebuild({
+  admitted,
   db: client,
   goal,
 }: {
+  /** The learner didn't ask for it, such as when staff merge two notices, so it costs them nothing. */
+  admitted?: true;
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
 }): Promise<void> {
   const pending = await readGoalRebuildRequest({ db: client, goal });
 
-  await oweRebuild({ audience: pending?.audience, db: client, goal, otherChanges: true });
+  await oweRebuild({ admitted, audience: pending?.audience, db: client, goal, otherChanges: true });
 }
 
 /** Runs under the learner lock. Clearing the audience keeps rebuilds owed for other changes. */

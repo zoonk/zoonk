@@ -6,7 +6,7 @@ import { joinExams } from "./join-exams";
 
 /**
  * Internal workflow bridge. Two names with no word in common can be one exam's, and its notice tells:
- * an exam nothing was read for yet becomes another name for the one its notice was already read for.
+ * an exam with no other notice than this one becomes another name for one the notice was read for.
  * Null when it's an exam of its own.
  */
 export async function joinExamOfNotice({
@@ -18,7 +18,10 @@ export async function joinExamOfNotice({
 }): Promise<Exam | null> {
   const [exam, notice] = await Promise.all([
     db.query.exams
-      .findFirst({ where: { id: examId }, with: { readings: { columns: { id: true }, limit: 1 } } })
+      .findFirst({
+        where: { id: examId },
+        with: { readings: { columns: {}, with: { source: { columns: { contentHash: true } } } } },
+      })
       .then(foundRow),
     db.query.sources.findFirst({ columns: { contentHash: true }, where: { id: sourceId } }),
   ]);
@@ -27,11 +30,16 @@ export async function joinExamOfNotice({
     return findExam(examId);
   }
 
+  const isOnlyOfNotice = exam.readings.every(
+    ({ source }) => source?.contentHash === notice?.contentHash,
+  );
+
   const others =
-    notice && !exam.ownerId && exam.readings.length === 0
+    notice && !exam.ownerId && isOnlyOfNotice
       ? await db.query.exams.findMany({
           columns: { country: true, id: true, name: true },
           where: {
+            id: { ne: examId },
             readings: { source: { contentHash: notice.contentHash } },
             visibility: "public",
           },
@@ -51,6 +59,7 @@ export async function joinExamOfNotice({
     return null;
   }
 
+  // Another run that saw both at once may join them the other way first, which leaves one all the same.
   await joinExams({ fromId: exam.id, intoId: match.id });
-  return findExam(match.id);
+  return findExam(exam.id);
 }

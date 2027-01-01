@@ -91,6 +91,29 @@ export async function findNamedReadingStep({
   return reading?.id ?? null;
 }
 
+/**
+ * Two runs can read one notice at the same moment for an exam each named its own way, so a new
+ * reading looks for the other's. The reading that stays when the two exams became one and this
+ * reading went with it; null when it's still the exam's own.
+ */
+export async function joinSavedExamStep({
+  examBlueprintId,
+  identity: { examId, language, role },
+  sourceId,
+}: {
+  examBlueprintId: string;
+  identity: ExamIdentity;
+  sourceId: string;
+}): Promise<string | null> {
+  "use step";
+
+  const exam = await joinExamOfNotice({ examId, sourceId });
+
+  return exam && !(await findSharedReading(examBlueprintId))
+    ? ((await findExamJob({ exam, languages: [language], role }))?.id ?? null)
+    : null;
+}
+
 /** The lookup of an exam nothing was read for, once its notice is known. */
 export async function findExamOfNoticeStep({
   lookup,

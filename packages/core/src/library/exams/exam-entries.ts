@@ -25,9 +25,12 @@ function listPickedEntries(reading: LearnerExamBlueprint): ExamEntry[] {
       (group.options.every(({ name }) => jobs.has(name)) || isRequiredChoice({ group, structure })),
   );
 
+  const shortNames = new Set(choice?.options.map(({ name, shortName }) => shortName ?? name));
+  const areShortNamesTold = shortNames.size === choice?.options.length;
+
   return choice
     ? choice.options.map(({ name, shortName }) => ({
-        name: shortName ?? name,
+        name: (areShortNamesTold && shortName) || name,
         pick: { group: choice.name, subjects: [name] },
         reading,
       }))

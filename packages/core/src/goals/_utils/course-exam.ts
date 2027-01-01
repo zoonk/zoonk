@@ -26,6 +26,25 @@ export function findNamedEntry({
   return exam.entries.find((entry) => entry.name === job) ?? null;
 }
 
+/** An entry by its names in the goal's language, which its plan keeps the pick by; null when its notice there is another. */
+export async function translateEntry({
+  entry,
+  exam,
+  language,
+}: {
+  entry: ExamEntry;
+  exam: ExamWithEntries;
+  language: string;
+}): Promise<ExamEntry | null> {
+  const translated = await loadExamEntries({ examId: exam.id, language });
+
+  const listOfNotice = ({ entries }: ExamWithEntries) =>
+    entries.filter(({ reading }) => reading.roleKey === entry.reading.roleKey);
+
+  const named = translated && listOfNotice(translated)[listOfNotice(exam).indexOf(entry)];
+  return named && (!entry.pick || named.reading.id === entry.reading.id) ? named : null;
+}
+
 /** What a start with no name is for: all the exam's one notice says. Null when several were read, so the app asks. */
 export function findOnlyEntry({ entries, name, readings }: ExamWithEntries): ExamEntry | null {
   const [reading, ...others] = readings;

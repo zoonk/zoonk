@@ -1,24 +1,21 @@
 import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type NoticeReading } from "@zoonk/core/library/exams/notice-reading";
-import { isContradiction } from "@zoonk/core/library/exams/reading-check";
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
 import { prepareNoticeGraphRepairStep, repairNoticePlanStep } from "../goals/steps/notice-steps";
 import { forEachNoticeGoal } from "./notice-goals";
 import { publishWithExamWords } from "./publish-exam-words";
+import { type NewReading, type NoticeInput, readNotice } from "./read-notice";
 import { readDomainSharesStep } from "./steps/domain-shares-step";
 import { ensureExamWords, listExamWordLanguagesStep } from "./steps/exam-words-steps";
-import { extractBlueprint } from "./steps/extract-blueprint-step";
-import { findNamedReadingStep } from "./steps/find-exam-step";
+import { joinSavedExamStep } from "./steps/find-exam-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
 import { refreshFollowerSummariesStep } from "./steps/link-goal-step";
-import { readNoticeRolesStep } from "./steps/notice-roles-step";
 import { readPartNumbersStep } from "./steps/part-numbers-step";
 import {
   saveBlueprintStep,
-  setAsideNoticeStep,
   setAsideReadingStep,
   writeNoticeStep,
 } from "./steps/save-blueprint-step";
@@ -104,106 +101,89 @@ export async function updateExamNoticePlans({
   });
 }
 
-async function extractBlueprintWithCorrections(input: Parameters<typeof extractBlueprint>[0]) {
-  const first = await extractBlueprint(input);
+async function readShares(
+  input: Parameters<typeof readDomainSharesStep>[0],
+): Promise<Parameters<typeof readDomainSharesStep>[0]["reading"]> {
+  // Shares only refine the plan, so a reading whose share read fails is saved without them.
+  const withShares = await readDomainSharesStep(input).catch(async (error: unknown) => {
+    await reportFromWorkflow("Reading an exam's domain shares failed", { error });
+    return input.reading;
+  });
 
-  const contradiction =
-    first.wholeExamSubjects ?? first.problems?.find((problem) => isContradiction(problem));
-
-  const isCorrected = input.corrections?.some((problem) => isContradiction(problem));
-
-  // A reading whose counts contradict the exam's is worth one more reading told what they are,
-  // since a planner would teach every version or specialty as compulsory.
-  return contradiction && !isCorrected
-    ? extractBlueprint({ ...input, corrections: first.problems ?? [contradiction] })
-    : first;
+  // A subject's numbers per part only refine its share, so a reading whose read of them fails after
+  // its retries is saved without them, with the failure on record.
+  return readPartNumbersStep({ ...input, reading: withShares }).catch(async (error: unknown) => {
+    await reportFromWorkflow("Reading an exam's numbers per part failed", { error });
+    return withShares;
+  });
 }
 
-/** Refusing a notice leaves its learners without their exam, so a second model has to agree. */
-async function findRoleInNotice(input: Parameters<typeof readNoticeRolesStep>[0]) {
-  const first = await readNoticeRolesStep(input);
-  return first.asked.length > 0 ? first : readNoticeRolesStep({ ...input, confirm: true });
-}
-
-type NoticeInput = {
-  identity: ExamIdentity;
-  input: Omit<Parameters<typeof extractBlueprint>[0], "exam">;
-  isNew: boolean;
-};
-
-/** Nobody said which of the notice's jobs the exam is for, so its reading doesn't wait to hear them. */
-async function readWholeNotice({ identity, input, isNew }: NoticeInput) {
-  const exam = formatExamName(identity);
-
-  const [reading, found] = await Promise.all([
-    extractBlueprintWithCorrections({ ...input, exam }),
-    // They only say what the exam's page is for, so a reading is saved without them.
-    readNoticeRolesStep({ ...input, exam, role: null }).catch(async (error: unknown) => {
-      await reportFromWorkflow("Reading the jobs of an exam's notice failed", { error });
-      return null;
-    }),
-  ]);
-
-  return {
-    identity: isNew && found ? { ...identity, role: found.role } : identity,
-    reading,
-    roles: found?.roles ?? [],
-  };
-}
-
-/**
- * Null when the notice doesn't have the exam's role: asked for it anyway, the reading takes the
- * closest one's subjects as its own. A new reading goes by the notice's name for the role, never the
- * learner's words, and the exam may have been read for it under that name already.
- */
-async function readNoticeForRole({
-  identity,
-  input,
+/** Null when staff merged the job into another while its notice was read. */
+async function publishReading({
+  board,
+  documents,
+  exceptGoalId,
+  force,
   isNew,
   notDownloaded,
-  role,
-}: NoticeInput & { notDownloaded: readonly string[]; role: string }) {
-  const found = await findRoleInNotice({ ...input, exam: identity.name, role });
+  noticed: { identity, reading, roles },
+  noticeId,
+}: {
+  board: string | null;
+  documents: Pick<NoticeInput["input"], "analytics" | "background" | "shared" | "sourceIds">;
+  exceptGoalId: string | null;
+  force: boolean;
+  isNew: boolean;
+  notDownloaded: string[];
+  noticed: NewReading;
+  noticeId: string;
+}): Promise<NoticeOutcome | null> {
+  const { analytics, background, shared } = documents;
+  const complete = await readShares({ ...documents, exam: formatExamName(identity), reading });
 
-  if (found.asked.length === 0) {
-    // A part that couldn't be downloaded may have the role, so the next check looks again.
-    if (found.sourceHash && notDownloaded.length === 0) {
-      await setAsideNoticeStep({ identity, sourceHash: found.sourceHash });
-    }
+  const notice = await writeNoticeStep({ analytics, identity, reading: complete });
 
+  const saved = await publishWithExamWords(
+    (deferred) =>
+      saveBlueprintStep({
+        board,
+        check: shared && reading.problems ? { problems: reading.problems } : null,
+        deferred,
+        identity,
+        isNew,
+        notDownloaded,
+        notice,
+        reading: complete,
+        reread: force,
+        roles,
+        sourceId: noticeId,
+      }),
+    analytics,
+    background ? "later" : "learner",
+  );
+
+  if (!saved) {
     return null;
   }
 
-  const named = isNew ? { ...identity, role: found.role } : identity;
-  const known = named.role === role ? null : await findNamedReadingStep(named);
+  const { examBlueprintId } = saved;
 
-  if (known) {
-    return { known };
+  const joined =
+    isNew && shared
+      ? await joinSavedExamStep({ examBlueprintId, identity, sourceId: noticeId })
+      : null;
+
+  if (joined) {
+    return { examBlueprintId: joined, saved: null };
   }
 
-  return {
-    identity: named,
-    reading: await extractBlueprintWithCorrections({ ...input, exam: formatExamName(named) }),
-    roles: found.roles,
-  };
-}
+  await refreshFollowerSummariesStep(examBlueprintId);
 
-/** A learner's own upload is read for whatever role they gave: asked for the notice, they'd bring it back. */
-async function readNotice(notice: NoticeInput & { notDownloaded: readonly string[] }) {
-  const { identity, input } = notice;
-  const { ownerId, role } = identity;
-
-  if (ownerId) {
-    const exam = formatExamName(identity);
-
-    return {
-      identity,
-      reading: await extractBlueprintWithCorrections({ ...input, exam }),
-      roles: [],
-    };
+  if (background || !shared) {
+    await reconcileReadExamBlueprint({ analytics, exceptGoalId, saved, shared });
   }
 
-  return role ? readNoticeForRole({ ...notice, role }) : readWholeNotice(notice);
+  return { examBlueprintId, saved };
 }
 
 /**
@@ -279,8 +259,7 @@ export async function readExamBlueprint({
     return { examBlueprintId: noticed.known, saved: null };
   }
 
-  const { identity, reading, roles } = noticed;
-  const read = { ...documents, exam: formatExamName(identity) };
+  const { identity, reading } = noticed;
 
   if (reading.wholeExamSubjects) {
     await setAsideReadingStep({ identity, problem: reading.wholeExamSubjects, reading });
@@ -291,48 +270,14 @@ export async function readExamBlueprint({
     return null;
   }
 
-  // Shares only refine the plan, so a reading whose share read fails is saved without them.
-  const withShares = await readDomainSharesStep({ ...read, reading }).catch(
-    async (error: unknown) => {
-      await reportFromWorkflow("Reading an exam's domain shares failed", { error });
-      return reading;
-    },
-  );
-
-  // A subject's numbers per part only refine its share, so a reading whose read of them fails after
-  // its retries is saved without them, with the failure on record.
-  const withPartNumbers = await readPartNumbersStep({ ...read, reading: withShares }).catch(
-    async (error: unknown) => {
-      await reportFromWorkflow("Reading an exam's numbers per part failed", { error });
-      return withShares;
-    },
-  );
-
-  const notice = await writeNoticeStep({ analytics, identity, reading: withPartNumbers });
-
-  const saved = await publishWithExamWords(
-    (deferred) =>
-      saveBlueprintStep({
-        board,
-        check: shared && reading.problems ? { problems: reading.problems } : null,
-        deferred,
-        identity,
-        notDownloaded,
-        notice,
-        reading: withPartNumbers,
-        reread: force,
-        roles,
-        sourceId: noticeId,
-      }),
-    analytics,
-    background ? "later" : "learner",
-  );
-
-  await refreshFollowerSummariesStep(saved.examBlueprintId);
-
-  if (background || !shared) {
-    await reconcileReadExamBlueprint({ analytics, exceptGoalId, saved, shared });
-  }
-
-  return { examBlueprintId: saved.examBlueprintId, saved };
+  return publishReading({
+    board,
+    documents,
+    exceptGoalId,
+    force,
+    isNew,
+    notDownloaded,
+    noticeId,
+    noticed,
+  });
 }

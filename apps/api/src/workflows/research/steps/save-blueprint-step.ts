@@ -10,6 +10,7 @@ import { setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading"
 import {
   type BlueprintNotice,
   saveExamBlueprint,
+  updateExamBlueprint,
 } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { recordReusePolicy } from "@zoonk/core/library/sources/record-reuse-policy";
@@ -56,6 +57,7 @@ export async function saveBlueprintStep({
   board,
   check,
   identity,
+  isNew,
   notDownloaded,
   notice,
   reading: unchecked,
@@ -67,6 +69,7 @@ export async function saveBlueprintStep({
   board: string | null;
   check: ReadingCheckInput | null;
   identity: ExamIdentity;
+  isNew: boolean;
   notDownloaded: string[];
   notice: BlueprintNotice | null;
   reading: BlueprintReading;
@@ -80,7 +83,9 @@ export async function saveBlueprintStep({
   return checkedExamPublication(async () => {
     const reading = completeReading({ check, identity, reading: unchecked, roles });
 
-    const saved = await saveExamBlueprint({
+    const save = isNew ? saveExamBlueprint : updateExamBlueprint;
+
+    const saved = await save({
       board,
       content: reading.content,
       deferred,
@@ -90,6 +95,10 @@ export async function saveBlueprintStep({
       provenance: reading.provenance,
       sourceId,
     });
+
+    if (!saved) {
+      return null;
+    }
 
     if (reading.reusePolicy) {
       await recordReusePolicy(reading.reusePolicy);

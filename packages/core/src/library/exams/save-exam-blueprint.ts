@@ -242,10 +242,11 @@ async function keepNoticeUntilExam({
     .where(matching.sources({ id: sourceId, kind: { ne: "upload" } }));
 }
 
-/** The exam's reading for this job, phase or paper, stored now unless another run just did. */
+/** The exam's reading for this job, phase or paper, stored now unless another run just did, or null. */
 function findOrCreateReading(
   input: SaveExamBlueprintInput,
-): Promise<{ created: boolean; reading: ExamReading }> {
+  { creates }: { creates: boolean },
+): Promise<{ created: boolean; reading: ExamReading } | null> {
   const { identity } = input;
 
   return db.transaction(async (tx) => {
@@ -254,6 +255,10 @@ function findOrCreateReading(
 
     if (stored) {
       return { created: false, reading: stored };
+    }
+
+    if (!creates) {
+      return null;
     }
 
     const row = foundRow(
@@ -283,10 +288,19 @@ function findOrCreateReading(
 }
 
 /** A notice read from an upload that was merged into a shared copy meanwhile is saved as that copy. */
-export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<SavedExamBlueprint> {
+async function saveReading(
+  sent: SaveExamBlueprintInput,
+  options: { creates: boolean },
+): Promise<SavedExamBlueprint | null> {
   const [sourceId = sent.sourceId] = await followSourceRedirects([sent.sourceId]);
   const input = { ...sent, sourceId };
-  const { created, reading } = await findOrCreateReading(input);
+  const found = await findOrCreateReading(input, options);
+
+  if (!found) {
+    return null;
+  }
+
+  const { created, reading } = found;
 
   const saved = created
     ? { blueprint: reading, changes: [], created: true, movesExamDays: false, noticeId: null }
@@ -300,4 +314,15 @@ export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<S
   ]);
 
   return saved;
+}
+
+export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<SavedExamBlueprint> {
+  return foundRow((await saveReading(sent, { creates: true })) ?? undefined);
+}
+
+/** A stored reading's notice, read again. Null when the reading was merged into another meanwhile. */
+export function updateExamBlueprint(
+  sent: SaveExamBlueprintInput,
+): Promise<SavedExamBlueprint | null> {
+  return saveReading(sent, { creates: false });
 }

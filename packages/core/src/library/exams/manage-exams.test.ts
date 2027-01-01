@@ -3,16 +3,24 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
+import { toReadingIdentity } from "./exam-identity";
+import { joinExams } from "./join-exams";
+import { lockExam } from "./lock-exam";
 import {
   type ExamWriteResult,
   mergeExamForAdmin,
   mergeExamJobForAdmin,
   moveExamJobForAdmin,
 } from "./manage-exams";
+import { updateExamBlueprint } from "./save-exam-blueprint";
 
 /** Signs staff in and runs their write, approved with their passkey as Admin does. */
 async function asStaff<Input>(
@@ -83,7 +91,8 @@ async function readStudy({
     examId: study.examId,
     lessonIds: finished.map(({ lessonId }) => lessonId),
     notices: [study, question, sitting, reported].map(({ examBlueprintId }) => examBlueprintId),
-    rebuilds: owed !== undefined,
+    // One the learner didn't ask for takes nothing from their allowance.
+    rebuilds: isJsonObject(owed?.input) && owed.input.admitted === true,
   };
 }
 
@@ -144,8 +153,38 @@ describe(mergeExamForAdmin, () => {
   });
 });
 
+describe(joinExams, () => {
+  it("leaves one exam when two writes merge a pair into each other at once", async () => {
+    const exams = await Promise.all([
+      examBlueprintFixture({ role: "Clerk" }),
+      examBlueprintFixture({ role: "Analyst" }),
+    ]);
+
+    const [first = "", second = ""] = exams.map(({ examId }) => examId).toSorted();
+    const gate = holdLock({ lock: (tx) => lockExam(tx, first) });
+    const holder = await gate.pid;
+
+    const merges = Promise.all([
+      joinExams({ fromId: first, intoId: second }),
+      joinExams({ fromId: second, intoId: first }),
+    ]);
+
+    await waitForBlockedStatement(holder, /FROM exams WHERE id/u, 2).finally(() => gate.release());
+    await gate.done;
+
+    expect((await merges).filter(Boolean)).toHaveLength(1);
+
+    await expect(
+      db.query.exams.findMany({
+        where: { id: { in: [first, second] }, mergedIntoId: { isNull: true } },
+      }),
+    ).resolves.toHaveLength(1);
+  });
+});
+
 describe(mergeExamJobForAdmin, () => {
   it("joins a job read under two names, never jobs of two exams", async () => {
+    const source = await sourceFixture();
     const auditor = await examBlueprintFixture({ role: "Auditor" });
 
     const [analyst, elsewhere] = await Promise.all([
@@ -167,6 +206,16 @@ describe(mergeExamJobForAdmin, () => {
       notices: [auditor.id, auditor.id, auditor.id, auditor.id],
       rebuilds: true,
     });
+
+    // A check that was reading its notice meanwhile doesn't bring it back.
+    await expect(
+      updateExamBlueprint({
+        content: EMPTY_BLUEPRINT_CONTENT,
+        identity: toReadingIdentity(analyst),
+        provenance: generatedProvenance({ generatedAt: new Date() }),
+        sourceId: source.id,
+      }),
+    ).resolves.toBeNull();
   });
 });
 

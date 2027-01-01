@@ -14,10 +14,18 @@ export type ExamWriteResult =
   | { examId: string; learners: number; status: "done" }
   | { status: "forbidden" | "invalid" | "notFound" | "unauthorized" };
 
-/** A learner's own exam is never staff's to merge. */
+/**
+ * A learner's own exam is never staff's to merge, and one merged since staff approved this write is
+ * another exam than the one they saw.
+ */
 async function findSharedExam(examId: string): Promise<Exam | null> {
   const exam = isUuid(examId) ? await findExam(examId) : null;
-  return exam?.visibility === "public" ? exam : null;
+  return exam?.id === examId && exam.visibility === "public" ? exam : null;
+}
+
+/** A write another one got ahead of changed nothing, so staff look again. */
+function toWriteResult(examId: string, written: { learners: number } | null): ExamWriteResult {
+  return written ? { ...written, examId, status: "done" } : { status: "notFound" };
 }
 
 async function findJob(examBlueprintId: string) {
@@ -42,11 +50,7 @@ export async function mergeExamForAdmin({ approval, ...ids }: Merge): Promise<Ex
 
   return from.id === into.id
     ? { status: "invalid" }
-    : {
-        ...(await joinExams({ fromId: from.id, intoId: into.id })),
-        examId: into.id,
-        status: "done",
-      };
+    : toWriteResult(into.id, await joinExams({ fromId: from.id, intoId: into.id }));
 }
 
 /** One job, phase or paper read twice: the learners of `fromId` study `intoId` from now on. */
@@ -65,7 +69,7 @@ export async function mergeExamJobForAdmin({ approval, ...ids }: Merge): Promise
 
   return from.id === into.id || from.examId !== into.examId
     ? { status: "invalid" }
-    : { ...(await joinExamJobs({ from, into })), examId: into.examId, status: "done" };
+    : toWriteResult(into.examId, await joinExamJobs({ from, into }));
 }
 
 /** A job, phase or paper read for the wrong exam, which goes to another one, or to a new one by `name`. */
@@ -115,5 +119,5 @@ export async function moveExamJobForAdmin({
 
   return into.id === examId
     ? { status: "invalid" }
-    : { ...(await moveExamJob({ exam: into, reading })), examId: into.id, status: "done" };
+    : toWriteResult(into.id, await moveExamJob({ exam: into, reading }));
 }

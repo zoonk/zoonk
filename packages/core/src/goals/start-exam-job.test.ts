@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { blueprintStructure, subject } from "../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../library/exams/blueprint-contract";
+import { linkGoalToExamBlueprint } from "../library/exams/exam-learners";
 import { loadResearchGoal } from "../library/sources/plan-research";
 import { readOnboarding } from "../view-models/_test-utils/read-onboarding";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
@@ -136,7 +137,19 @@ describe("starting one of an exam's jobs from its page", () => {
       .set({ graph: { skills: plannedSkills([skill]) } })
       .where(eq(tables.plans.goalId, goal.id));
 
+    const research = foundRow((await loadResearchGoal(goal.id)) ?? undefined);
+
     await pick(goal.id, { group: name, subjects: ["Auditor"] });
+
+    // The research the first pick started is over only now, and theirs is the other job.
+    await expect(
+      linkGoalToExamBlueprint({
+        examBlueprintId: readings[0]?.id ?? "",
+        goalId: goal.id,
+        job: research.job,
+        replaces: research.examBlueprintId,
+      }),
+    ).resolves.toBe(false);
 
     // Only the auditor's own choice is left, so it's asked alone.
     const moved = await readOnboarding(goal.id);

@@ -8,7 +8,12 @@ import { instrumentIdSchema } from "../library/instruments/play-contract";
 import { publishInstrumentCourse } from "../library/instruments/publish-instrument-course";
 import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { getLearnerSession } from "../users/get-session";
-import { findNamedEntry, findOnlyEntry, loadCourseExam } from "./_utils/course-exam";
+import {
+  findNamedEntry,
+  findOnlyEntry,
+  loadCourseExam,
+  translateEntry,
+} from "./_utils/course-exam";
 import { type ResolvedStart, toCourseGoalDraft, toExamGoalDraft } from "./_utils/course-goal-draft";
 import { loadCourseOutline } from "./_utils/course-outline";
 import { type CourseGoalOrigin, type ExamPageOrigin } from "./_utils/create-goal-records";
@@ -263,9 +268,13 @@ async function startExam({
   userId: string;
 }): Promise<CoursePathStartResult> {
   const found = findNamedEntry({ exam, job: input.job });
-  // An option's name is the page's, which a goal in another language doesn't say it by.
-  const isForeign = start.decision.kind === "learnerLanguage";
-  const named = found && isForeign ? { ...found, pick: null } : found;
+  const { decision } = start;
+
+  const named =
+    found && decision.kind === "learnerLanguage"
+      ? await translateEntry({ entry: found, exam, language: decision.language })
+      : found;
+
   const entry = named ?? findOnlyEntry(exam);
 
   const started = await createStartedGoal({
