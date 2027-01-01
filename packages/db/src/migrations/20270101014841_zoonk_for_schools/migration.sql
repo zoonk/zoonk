@@ -9,7 +9,7 @@ CREATE TYPE "AttendanceMeaning" AS ENUM('excused', 'late', 'notExpected', 'prese
 CREATE TYPE "ClassSessionState" AS ENUM('planned', 'taught', 'skipped');
 CREATE TYPE "ContactChannel" AS ENUM('email', 'text', 'whatsapp', 'call');
 CREATE TYPE "ContentPayer" AS ENUM('contract', 'trial', 'zoonk');
-CREATE TYPE "ContentPiece" AS ENUM('classPlan', 'lessons', 'ownLesson', 'topicLesson', 'writingTask');
+CREATE TYPE "ContentPiece" AS ENUM('classPlan', 'lessons', 'languageLesson', 'ownLesson', 'topicLesson', 'writingTask');
 CREATE TYPE "ContentStage" AS ENUM('children', 'firstReaders', 'youngTeens');
 CREATE TYPE "ContentWritingState" AS ENUM('writing', 'written', 'stopped');
 CREATE TYPE "ContractPriceUnit" AS ENUM('everyone', 'personMonth');
@@ -216,6 +216,7 @@ CREATE TABLE "class_subjects" (
 	"meets" jsonb DEFAULT '[]' NOT NULL,
 	"grades" jsonb DEFAULT '[]' NOT NULL,
 	"may_go_ahead" boolean DEFAULT false NOT NULL,
+	"weekly" jsonb DEFAULT '[]' NOT NULL,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
@@ -307,6 +308,7 @@ CREATE TABLE "curriculum_items" (
 	"covers" text[] DEFAULT '{}'::text[] NOT NULL,
 	"text" text NOT NULL,
 	"short_title" text,
+	"picture" text,
 	"kind" text NOT NULL,
 	"parent_id" uuid,
 	"position" integer NOT NULL,
@@ -534,6 +536,32 @@ CREATE TABLE "round_tests" (
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
 ALTER TABLE "round_tests" ENABLE ROW LEVEL SECURITY;
+CREATE TABLE "school_admissions" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
+	"asked_by_id" uuid NOT NULL,
+	"official_school_id" uuid,
+	"school_name" text NOT NULL,
+	"school_town" text,
+	"email" text,
+	"colleague_name" text,
+	"colleague_email" text,
+	"colleague_id" uuid,
+	"version" text,
+	"accepted_at" timestamp(3),
+	"accepted_by_name" text,
+	"colleague_said_yes_at" timestamp(3),
+	"colleague_said_no_at" timestamp(3),
+	"approved_at" timestamp(3),
+	"refused_at" timestamp(3),
+	"stopped_at" timestamp(3),
+	"checked_by_id" uuid,
+	"check_note" text,
+	"created_at" timestamp(3) DEFAULT now() NOT NULL,
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL,
+	CONSTRAINT "school_admissions_approved_check" CHECK (((approved_at IS NULL) OR ((email IS NOT NULL) AND (accepted_at IS NOT NULL) AND (colleague_said_yes_at IS NOT NULL) AND (colleague_said_no_at IS NULL) AND (refused_at IS NULL))))
+);
+ALTER TABLE "school_admissions" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "school_agreements" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
@@ -780,6 +808,7 @@ CREATE TABLE "schools" (
 	"time_zone" text NOT NULL,
 	"settings" jsonb DEFAULT '{}' NOT NULL,
 	"confirmed_at" timestamp(3),
+	"admits_students_at" timestamp(3),
 	"join_asked_at" timestamp(3),
 	"join_asked_by_id" uuid,
 	"days_after_town_at" timestamp(3),
@@ -787,9 +816,23 @@ CREATE TABLE "schools" (
 	"monthly_use" jsonb DEFAULT '[]' NOT NULL,
 	"ai_stop" jsonb,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
-	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL,
+	CONSTRAINT "schools_admits_students_check" CHECK (((admits_students_at IS NULL) OR (kind = 'solo')))
 );
 ALTER TABLE "schools" ENABLE ROW LEVEL SECURITY;
+CREATE TABLE "student_courses" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
+	"person_id" uuid NOT NULL,
+	"course_id" uuid NOT NULL,
+	"chapter_id" uuid,
+	"level" "CefrLevel",
+	"check" jsonb,
+	"moved_by_id" uuid,
+	"created_at" timestamp(3) DEFAULT now() NOT NULL,
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+);
+ALTER TABLE "student_courses" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "student_emails" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
@@ -799,6 +842,21 @@ CREATE TABLE "student_emails" (
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
 ALTER TABLE "student_emails" ENABLE ROW LEVEL SECURITY;
+CREATE TABLE "student_words" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
+	"person_id" uuid NOT NULL,
+	"word_id" uuid NOT NULL,
+	"text" text NOT NULL,
+	"language" varchar(10) NOT NULL,
+	"learned_at" timestamp(3) DEFAULT now() NOT NULL,
+	"stage" smallint DEFAULT 0 NOT NULL,
+	"due_on" date,
+	"recalled_on" date,
+	"created_at" timestamp(3) DEFAULT now() NOT NULL,
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+);
+ALTER TABLE "student_words" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "teaching_plans" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
@@ -1016,6 +1074,8 @@ CREATE INDEX "record_holds_school_id_until_idx" ON "record_holds" ("school_id","
 CREATE INDEX "result_tallies_school_id_month_idx" ON "result_tallies" ("school_id","month");
 CREATE INDEX "result_tallies_school_id_round_test_id_idx" ON "result_tallies" ("school_id","round_test_id");
 CREATE UNIQUE INDEX "round_tests_round_id_grade_key_subject_key_key" ON "round_tests" ("round_id","grade_key","subject_key");
+CREATE UNIQUE INDEX "school_admissions_open_key" ON "school_admissions" ("school_id") WHERE ((colleague_said_no_at IS NULL) AND (refused_at IS NULL) AND (stopped_at IS NULL));
+CREATE INDEX "school_admissions_school_id_idx" ON "school_admissions" ("school_id");
 CREATE UNIQUE INDEX "school_agreements_school_id_version_key" ON "school_agreements" ("school_id","version");
 CREATE INDEX "school_agreements_waiting_idx" ON "school_agreements" ("created_at") WHERE ((checked_at IS NULL) AND (refused_at IS NULL));
 CREATE UNIQUE INDEX "school_classes_school_id_id_key" ON "school_classes" ("school_id","id");
@@ -1072,9 +1132,12 @@ CREATE UNIQUE INDEX "school_years_school_id_name_key" ON "school_years" ("school
 CREATE UNIQUE INDEX "schools_confirmed_official_school_key" ON "schools" ("official_school_id") WHERE (confirmed_at IS NOT NULL);
 CREATE INDEX "schools_official_school_id_idx" ON "schools" ("official_school_id");
 CREATE INDEX "schools_parent_id_idx" ON "schools" ("parent_id");
+CREATE UNIQUE INDEX "student_courses_person_id_course_id_key" ON "student_courses" ("person_id","course_id");
 CREATE UNIQUE INDEX "student_emails_address_school_id_key" ON "student_emails" ("address","school_id");
 CREATE INDEX "student_emails_person_id_idx" ON "student_emails" ("person_id");
 CREATE UNIQUE INDEX "student_emails_school_id_id_key" ON "student_emails" ("school_id","id");
+CREATE UNIQUE INDEX "student_words_person_id_word_id_key" ON "student_words" ("person_id","word_id");
+CREATE INDEX "student_words_person_id_language_due_on_idx" ON "student_words" ("person_id","language","due_on");
 CREATE INDEX "teaching_plans_item_ids_idx" ON "teaching_plans" USING gin ("item_ids");
 CREATE UNIQUE INDEX "teaching_plans_version_key" ON "teaching_plans" ("school_id","items_key","stage","language","version") NULLS NOT DISTINCT;
 CREATE INDEX "term_results_class_id_idx" ON "term_results" ("class_id");
@@ -1127,6 +1190,8 @@ ALTER TABLE "person_notes" ADD CONSTRAINT "person_notes_school_id_person_id_fkey
 ALTER TABLE "record_holds" ADD CONSTRAINT "record_holds_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "record_holds" ADD CONSTRAINT "record_holds_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "round_tests" ADD CONSTRAINT "round_tests_school_id_round_id_fkey" FOREIGN KEY ("school_id","round_id") REFERENCES "test_rounds"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "school_admissions" ADD CONSTRAINT "school_admissions_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "school_admissions" ADD CONSTRAINT "school_admissions_official_school_id_fkey" FOREIGN KEY ("official_school_id") REFERENCES "official_schools"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "school_agreements" ADD CONSTRAINT "school_agreements_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "school_classes" ADD CONSTRAINT "school_classes_school_id_year_id_fkey" FOREIGN KEY ("school_id","year_id") REFERENCES "school_years"("school_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "school_consents" ADD CONSTRAINT "school_consents_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -1161,7 +1226,9 @@ ALTER TABLE "school_town_asks" ADD CONSTRAINT "school_town_asks_town_id_fkey" FO
 ALTER TABLE "school_years" ADD CONSTRAINT "school_years_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "schools" ADD CONSTRAINT "schools_official_school_id_fkey" FOREIGN KEY ("official_school_id") REFERENCES "official_schools"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "schools" ADD CONSTRAINT "schools_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "schools"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "student_courses" ADD CONSTRAINT "student_courses_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "student_emails" ADD CONSTRAINT "student_emails_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "student_words" ADD CONSTRAINT "student_words_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "term_results" ADD CONSTRAINT "term_results_school_id_class_id_class_subject_id_fkey" FOREIGN KEY ("school_id","class_id","class_subject_id") REFERENCES "class_subjects"("school_id","class_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "term_results" ADD CONSTRAINT "term_results_school_id_class_id_enrollment_id_fkey" FOREIGN KEY ("school_id","class_id","enrollment_id") REFERENCES "enrollments"("school_id","class_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "test_rounds" ADD CONSTRAINT "test_rounds_school_id_before_id_fkey" FOREIGN KEY ("school_id","before_id") REFERENCES "test_rounds"("school_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -1234,6 +1301,8 @@ SELECT protect_school_table('school_roles');
 SELECT protect_school_table('guardians');
 SELECT protect_school_table('contacts');
 SELECT protect_school_table('student_emails');
+SELECT protect_school_table('student_courses');
+SELECT protect_school_table('student_words');
 SELECT protect_school_table('school_consents');
 SELECT protect_school_table('person_notes');
 SELECT protect_school_table('school_imports');
@@ -1315,9 +1384,31 @@ GRANT SELECT (id, school_id, version, accepted_at, accepted_by_id, accepted_by_n
   INSERT (school_id, version, accepted_at, accepted_by_id, accepted_by_name, accepted_as, created_at, updated_at)
   ON school_agreements TO zoonk_schools;
 
+-- A teacher alone asks for their students to be let in. They write only what they say, and only until they agree. Their
+-- address once a code proved it, the colleague's own answer and ours are the ordinary connection's, so no change of the
+-- teacher's can make one up.
+CREATE POLICY school_read ON school_admissions FOR SELECT TO zoonk_schools
+  USING (school_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[]));
+CREATE POLICY school_insert ON school_admissions FOR INSERT TO zoonk_schools
+  WITH CHECK (school_id = (SELECT current_setting('app.school_id')::uuid)
+    AND EXISTS (SELECT 1 FROM schools own WHERE own.id = school_id AND own.kind = 'solo'));
+CREATE POLICY school_update ON school_admissions FOR UPDATE TO zoonk_schools
+  USING (school_id = (SELECT current_setting('app.school_id')::uuid) AND accepted_at IS NULL)
+  WITH CHECK (school_id = (SELECT current_setting('app.school_id')::uuid));
+GRANT SELECT (id, school_id, asked_by_id, official_school_id, school_name, school_town, email, colleague_name, colleague_email,
+    colleague_id, version, accepted_at, accepted_by_name, colleague_said_yes_at, colleague_said_no_at, approved_at,
+    refused_at, stopped_at, created_at, updated_at),
+  INSERT (school_id, asked_by_id, official_school_id, school_name, school_town, created_at, updated_at),
+  UPDATE (official_school_id, school_name, school_town, colleague_name, colleague_email, colleague_id, version,
+    accepted_at, accepted_by_name, updated_at)
+  ON school_admissions TO zoonk_schools;
+
 -- Until we know who answers for a school, and have read its place's privacy law, it's a practice space:
 -- first names or numbers, and no birth date, official number, photo, family, health note or way for a child
 -- to sign in, added or changed. `inSchools` says which it is, so no way in can forget to ask.
+--
+-- A teacher alone whom our team approved lets their own students in: their keys, their sessions and their own emails.
+-- `app.admits_students` opens those three and nothing else.
 SET ROLE zoonk_schools_owner;
 
 CREATE POLICY school_records ON school_people AS RESTRICTIVE FOR INSERT TO zoonk_schools
@@ -1341,19 +1432,22 @@ CREATE POLICY school_records_update ON contacts AS RESTRICTIVE FOR UPDATE TO zoo
   WITH CHECK ((SELECT current_setting('app.keeps_records')) = 'on'
     OR EXISTS (SELECT 1 FROM school_roles WHERE school_roles.person_id = contacts.person_id));
 
--- A practice space has no way for a student to sign in.
 CREATE POLICY school_records ON student_emails AS RESTRICTIVE FOR INSERT TO zoonk_schools
-  WITH CHECK ((SELECT current_setting('app.keeps_records')) = 'on');
+  WITH CHECK ((SELECT current_setting('app.keeps_records')) = 'on'
+    OR (SELECT current_setting('app.admits_students', true)) = 'on');
 
 RESET ROLE;
 
 -- It holds no child's key. A board's opens what's on a wall, and names nobody.
 CREATE POLICY school_records ON school_keys AS RESTRICTIVE FOR INSERT TO zoonk_schools
-  WITH CHECK (kind IN ('board', 'invitation') OR (SELECT current_setting('app.keeps_records')) = 'on');
+  WITH CHECK (kind IN ('board', 'invitation') OR (SELECT current_setting('app.keeps_records')) = 'on'
+    OR (kind IN ('classCode', 'card', 'pictures') AND (SELECT current_setting('app.admits_students', true)) = 'on'));
 CREATE POLICY school_records_update ON school_keys AS RESTRICTIVE FOR UPDATE TO zoonk_schools USING (TRUE)
-  WITH CHECK (kind IN ('board', 'invitation') OR (SELECT current_setting('app.keeps_records')) = 'on');
+  WITH CHECK (kind IN ('board', 'invitation') OR (SELECT current_setting('app.keeps_records')) = 'on'
+    OR (kind IN ('classCode', 'card', 'pictures') AND (SELECT current_setting('app.admits_students', true)) = 'on'));
 CREATE POLICY school_records ON school_sessions AS RESTRICTIVE FOR INSERT TO zoonk_schools
-  WITH CHECK ((SELECT current_setting('app.keeps_records')) = 'on');
+  WITH CHECK ((SELECT current_setting('app.keeps_records')) = 'on'
+    OR (kind = 'student' AND (SELECT current_setting('app.admits_students', true)) = 'on'));
 
 SET ROLE zoonk_schools_owner;
 
