@@ -35,7 +35,6 @@ import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.ClassWorkPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.CircleState
-import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.DayRoad
@@ -200,7 +199,7 @@ internal fun TeacherDay(
                         other.className,
                         line = other.plans.firstOrNull()?.title,
                         crest = schoolOf(other.schoolId),
-                        art = { ClassCircle(other.className, size = it, isNamed = true) },
+                        classState = CircleState.Now,
                     ) { open(other) },
                 )
             }
@@ -220,10 +219,10 @@ internal fun TeacherDay(
                 val whenDue = if (date == here) showNearDay(date, here) else showPastDay(date, here, locale)
                 add(
                     WaitingThing(
-                        stringResource(R.string.school_today_take_attendance),
-                        line = listOf(roll.className, whenDue).joinToString(),
+                        roll.className,
+                        line = factsLine(stringResource(R.string.school_today_take_attendance), whenDue),
                         crest = schoolOf(roll.schoolId),
-                        art = { ClassCircle(roll.className, size = it, state = CircleState.Untaken, isNamed = true) },
+                        classState = CircleState.Untaken,
                     ) {
                         navigator.open(AttendancePage(roll.classId, roll.day.toString(), roll.slot))
                     },

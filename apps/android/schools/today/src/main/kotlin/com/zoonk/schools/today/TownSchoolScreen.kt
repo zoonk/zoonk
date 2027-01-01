@@ -6,43 +6,53 @@ import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.OpenTownSchoolOutput
-import com.zoonk.schools.api.models.OpenTownSchoolOutputClassesInner
 import com.zoonk.schools.api.models.OpenTownSchoolOutputLeadersInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.SchoolPage
+import com.zoonk.schools.ui.CircleState
+import com.zoonk.schools.ui.ClassCircle
+import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.DayRow
 import com.zoonk.schools.ui.DayRows
-import com.zoonk.schools.ui.DaySection
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.PageColumn
-import com.zoonk.schools.ui.PersonFace
+import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ResourcePage
-import com.zoonk.schools.ui.initialsOf
-import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.SchoolCover
+import com.zoonk.schools.ui.SchoolCrest
+import com.zoonk.schools.ui.ShownSchool
+import com.zoonk.schools.ui.ThingHead
 import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import kotlinx.serialization.Serializable
@@ -63,7 +73,7 @@ fun EntryProviderScope<NavKey>.townEntries(
     entry<TownSchoolPage> { page ->
         val school = remember(page.schoolId) { app.today.townSchool(page.schoolId) }
         val state by school.collectShown()
-        ResourcePage(page.name, school, state, onBack = { navigator.back() }) { TownSchoolParts(it) }
+        ResourcePage(stringResource(R.string.school_town_schools), school, state, onBack = { navigator.back() }) { TownSchoolParts(it) }
     }
 }
 
@@ -72,9 +82,39 @@ fun EntryProviderScope<NavKey>.townEntries(
 private fun TownSchoolParts(school: OpenTownSchoolOutput) {
     val openSchoolPage = rememberOpenSchoolPage()
     PageColumn(gap = 28.dp) {
-        school.leaders?.let { Leaders(it) }
+        val leaders = school.leaders
+        val first = leaders?.firstOrNull()
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ThingHead(
+                school.name,
+                line =
+                    when {
+                        first != null -> first.line()
+                        leaders != null -> stringResource(R.string.school_town_no_principal)
+                        else -> null
+                    },
+                art = { SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = it) },
+            )
+            for (leader in leaders.orEmpty()) {
+                if (leader != first) Text(leader.line())
+                Reach(leader)
+            }
+        }
         Classes(school)
-        DaySection(stringResource(R.string.school_today_tests), school.tests) { TestRow(it) }
+        if (school.tests.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionHeader(stringResource(R.string.school_today_tests))
+                Doors {
+                    for (test in school.tests) {
+                        Door(
+                            test.title,
+                            PictureKind.Test,
+                            line = pluralStringResource(R.plurals.school_town_took, test.of.toInt(), test.done, test.of),
+                        ) { openSchoolPage("results/rounds/${test.roundId}") }
+                    }
+                }
+            }
+        }
         val links: List<@Composable () -> Unit> =
             buildList {
                 if (school.hasResults) add { ResultsRow { openSchoolPage("schools/${school.id}") } }
@@ -95,44 +135,43 @@ private fun TrainingRow(minutes: Long) {
 }
 
 @Composable
-private fun Leaders(leaders: List<OpenTownSchoolOutputLeadersInner>) {
-    if (leaders.isEmpty()) return NeedLine(stringResource(R.string.school_town_no_principal))
+private fun OpenTownSchoolOutputLeadersInner.line() =
+    factsLine(name, phoneShown, if (isIn) null else stringResource(R.string.school_town_not_in))
+
+@Composable
+private fun Reach(leader: OpenTownSchoolOutputLeadersInner) {
     val context = LocalContext.current
-    DayRows(leaders) { leader ->
-        ListRow(
-            headline = { Text(leader.name) },
-            leading = { PersonFace(leader.id, initialsOf(leader.name)) },
-            supporting = {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.school_role_principal))
-                    if (!leader.isIn) NeedLine(stringResource(R.string.school_town_not_in))
-                }
-            },
-            trailing = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    leader.phone?.let {
-                        Reach(ZoonkR.drawable.ic_call, stringResource(R.string.school_town_call, leader.name)) {
-                            context.reach(Intent.ACTION_DIAL, "tel:$it")
-                        }
-                    }
-                    leader.email?.let {
-                        Reach(ZoonkR.drawable.ic_mail, stringResource(R.string.school_town_email, leader.name)) {
-                            context.reach(Intent.ACTION_SENDTO, "mailto:$it")
-                        }
-                    }
-                }
-            },
-        )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        leader.phone?.let { phone ->
+            ContactButton(stringResource(R.string.school_town_call, leader.name), ZoonkR.drawable.ic_call) {
+                context.reach(Intent.ACTION_DIAL, "tel:$phone")
+            }
+        }
+        leader.email?.let { email ->
+            val label = stringResource(R.string.school_town_email, leader.name)
+            ContactButton(
+                stringResource(R.string.school_town_write),
+                ZoonkR.drawable.ic_mail,
+                Modifier.semantics { contentDescription = label },
+                primary = leader.phone == null,
+            ) { context.reach(Intent.ACTION_SENDTO, "mailto:$email") }
+        }
     }
 }
 
 @Composable
-private fun Reach(
+private fun ContactButton(
+    text: String,
     @DrawableRes icon: Int,
-    label: String,
+    modifier: Modifier = Modifier,
+    primary: Boolean = true,
     onClick: () -> Unit,
 ) {
-    OutlinedIconButton(onClick) { Icon(painterResource(icon), contentDescription = label, Modifier.size(18.dp)) }
+    if (primary) {
+        Button(onClick, modifier, leadingIcon = { ButtonIcon(icon) }) { Text(text) }
+    } else {
+        OutlinedButton(onClick, modifier, leadingIcon = { ButtonIcon(icon) }) { Text(text) }
+    }
 }
 
 /** In the phone's own dialer or mail, which they still press. */
@@ -152,31 +191,50 @@ private fun Classes(school: OpenTownSchoolOutput) {
     val now by rememberNow()
     val order = remember(school) { school.grades.map { it.key } }
     val classes = remember(school) { school.classes.sortedBy { order.indexOf(it.gradeKeys.firstOrNull()) } }
-    val counted = school.counted.toInt()
-
+    val late = school.lateAt?.let { it.toJavaInstant() <= now } == true
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        school.here?.let { HereToday(it, pluralStringResource(R.plurals.school_town_classes_counted, counted, counted)) }
-        if (school.here == null && school.lateAt?.let { it.toJavaInstant() <= now } == true) {
-            NeedLine(stringResource(R.string.school_town_attendance_missing))
-        }
+        HereHeading(
+            stringResource(R.string.school_place_classes),
+            school.here,
+            if (late) stringResource(R.string.school_student_no_days) else null,
+            partial =
+                classes.any {
+                    it.here ==
+                        null
+                },
+        )
         if (classes.isEmpty()) {
-            NeedLine(stringResource(R.string.school_town_no_students))
+            SchoolCover(stringResource(R.string.school_town_no_students), PictureKind.LoginCard, ground = CoverGround.Calm)
         } else {
-            DayRows(classes) { ClassRow(it, school) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                for (one in classes) {
+                    Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
+                        ClassCircle(
+                            one.name,
+                            size = 72.dp,
+                            state =
+                                if (one.here == null &&
+                                    late
+                                ) {
+                                    CircleState.Untaken
+                                } else {
+                                    CircleState.Plain
+                                },
+                        )
+                        val came = one.here
+                        if (came !=
+                            null
+                        ) {
+                            CameToday(came)
+                        } else {
+                            Text(
+                                one.students?.toString() ?: stringResource(R.string.school_town_few_students),
+                                style = MaterialTheme.zoonkType.data,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
-}
-
-@Composable
-private fun ClassRow(
-    one: OpenTownSchoolOutputClassesInner,
-    school: OpenTownSchoolOutput,
-) {
-    val language = currentLocale().language
-    val grades = school.grades.filter { it.key in one.gradeKeys }.joinToString { it.name.readName(language, school.languages) }
-    ListRow(
-        headline = { Text(one.name) },
-        supporting = { Text(factsLine(grades, one.students?.let { sayStudents(it) })) },
-        meta = one.here?.let { { CameToday(it) } },
-    )
 }

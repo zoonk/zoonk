@@ -116,7 +116,8 @@ private fun ClassMenu(
     val may = seen.may
     val names = seen.taught.filter { it.teachers != null }
     val other = seen.taught.none { it.isMine }
-    if (!may.writeFamilies && !may.seeAttendance && !may.changeClass && !may.seeKeys && names.isEmpty() &&
+    val print = !other && may.seePapers && seen.students.isNotEmpty()
+    if (!print && !may.writeFamilies && !may.seeAttendance && !may.changeClass && !may.seeKeys && names.isEmpty() &&
         !(other && (may.askRoom || may.giveWork))
     ) {
         return
@@ -150,6 +151,7 @@ private fun ClassMenu(
                 ) { navigator.open(AttendancePage(seen.id)) }
             }
             if (may.writeFamilies) Option(R.string.school_writing_to_families) { navigator.open(NewMessagePage(seen.schoolId, seen.id)) }
+            if (print) Option(R.string.school_class_print) { web("classes/${seen.id}/papers") }
             if (may.seeKeys) Option(R.string.school_class_login) { web("classes/${seen.id}/keys") }
             if (names.isNotEmpty()) Option(R.string.school_class_teachers) { teachers = true }
             if (may.changeClass) {
@@ -318,7 +320,7 @@ private fun ClassHome(
                     PictureKind.TheirWork,
                     count = checks,
                     countLabel = stringResource(R.string.school_today_check_count, checks),
-                ) { navigator.open(ClassWorkPage(page)) }
+                ) { navigator.open(ClassWorkPage(page.copy(subjectId = subject?.id))) }
             }
             if (teaches && may.askRoom) {
                 Door(
@@ -332,9 +334,7 @@ private fun ClassHome(
                     web("$path/grades" + query.takeIf { subject?.maySeeMarks == true }.orEmpty())
                 }
             }
-            if (may.seePapers &&
-                students.isNotEmpty()
-            ) {
+            if (!teaches && may.seePapers && students.isNotEmpty()) {
                 Door(stringResource(R.string.school_class_papers), PictureKind.Papers) { web("$path/papers") }
             }
         }

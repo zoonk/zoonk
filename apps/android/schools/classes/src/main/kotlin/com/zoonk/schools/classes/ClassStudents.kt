@@ -24,7 +24,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
-import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
@@ -39,7 +38,7 @@ import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
-import com.zoonk.schools.ui.DaySection
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.FaceStack
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
@@ -47,10 +46,10 @@ import com.zoonk.schools.ui.Pager
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolPerson
-import com.zoonk.schools.ui.StudentTiles
+import com.zoonk.schools.ui.StudentFaces
+import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberOpenSchoolPage
-import com.zoonk.schools.ui.schoolSubject
 
 /** How the class is doing in each subject this person sees, by the subject, once each is read. */
 @Composable
@@ -75,10 +74,10 @@ internal fun Taught(
     languages: List<String>,
 ) {
     val language = currentLocale().language
-    DaySection(stringResource(R.string.school_class_subjects), subjects) { subject ->
+    DayRows(subjects) { subject ->
         ListRow(
             headline = { Text(subject.name.readName(language, languages)) },
-            leading = { SubjectGlyph(schoolSubject(subject.key)) },
+            leading = { SubjectPicture(subject.key, 40.dp, languages) },
             supporting = { Text(subject.teachers.orEmpty()) },
         )
     }
@@ -154,8 +153,11 @@ internal fun ClassStudents(
                 },
             ) {
                 if (seen.subjects.any { it.id == subjectId && it.mayGiveWork }) {
-                    CoverButton(stringResource(R.string.school_class_practice)) {
-                        web("classes/${seen.id}/give?for=${group.personIds.joinToString(",")}&skill=${group.skillId}&subject=$subjectId")
+                    val action = if (group.hasPractice) R.string.school_class_practice else R.string.school_class_teach_again
+                    CoverButton(stringResource(action)) {
+                        val path = if (group.hasPractice) "give" else "plan/skill"
+                        val ids = group.personIds.joinToString(",")
+                        web("classes/${seen.id}/$path?subject=$subjectId&skill=${group.skillId}&for=$ids")
                     }
                 } else if (seen.may.askRoom) {
                     CoverButton(stringResource(R.string.school_class_practice_together)) {
@@ -166,13 +168,7 @@ internal fun ClassStudents(
         }
         val numbers = seen.students.mapNotNull { it.number }
         val numbered = numbers.size == students.size && numbers == numbers.sorted()
-        val roster =
-            if (numbered) {
-                students.mapIndexed { i, student -> student.copy(short = "${numbers[i]}  ${student.short}") }
-            } else {
-                students
-            }
-        StudentTiles(roster) { navigator.open(StudentPage(it.id, it.name)) }
+        StudentFaces(students, if (numbered) numbers else emptyList()) { navigator.open(StudentPage(it.id, it.name)) }
     }
 }
 

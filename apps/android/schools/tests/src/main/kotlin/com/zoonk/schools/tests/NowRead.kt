@@ -35,7 +35,7 @@ import com.zoonk.schools.R
 import com.zoonk.schools.paper.GrayImage
 import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.SchoolPerson
-import com.zoonk.schools.ui.StudentTiles
+import com.zoonk.schools.ui.StudentFaces
 import com.zoonk.schools.ui.ThingHead
 
 private const val LETTERS = "ABCDEF"
@@ -163,7 +163,7 @@ private fun AskOwner(
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         nameStrip?.let { Paper(it, stringResource(R.string.school_tests_top)) }
         ThingHead(stringResource(R.string.school_tests_whose))
-        StudentTiles(students.map { SchoolPerson(it.personId, it.name.full, it.name.short) }) {
+        StudentFaces(students.map { SchoolPerson(it.personId, it.name.full, it.name.short) }) {
             model.onOwner(students.first { owner -> owner.personId == it.id }.enrollmentId)
         }
         TextButton(onClick = model::onForget, edge = ButtonEdge.Start) { Text(stringResource(R.string.school_tests_skip)) }

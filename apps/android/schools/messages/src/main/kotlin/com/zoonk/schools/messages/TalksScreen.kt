@@ -23,8 +23,6 @@ import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTalksOutputInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
@@ -32,6 +30,7 @@ import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.TalkRow
@@ -55,9 +54,9 @@ fun TalksScreen(
     TabRootScaffold { padding ->
         PullToRefreshBox(isRefreshing && state.hasContent, refresh, Modifier.padding(padding).fillMaxSize()) {
             if (state == LoadState.Empty) {
-                Column(Modifier.centeredColumn(PAGE_WIDTH).padding(pagePadding())) {
+                PageColumn(gap = 16.dp) {
                     PageTitleRow(stringResource(R.string.school_messages), verticalAlignment = Alignment.CenterVertically) { actions() }
-                    SchoolCover(stringResource(R.string.school_messages_none), PictureKind.Message, ground = CoverGround.Calm)
+                    SchoolCover(stringResource(R.string.school_messages_none), PictureKind.Message, ground = CoverGround.Unwritten)
                 }
                 return@PullToRefreshBox
             }

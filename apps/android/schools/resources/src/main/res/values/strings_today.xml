@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="school_today_waiting">Waiting for you</string>
     <string name="school_today_take_attendance">Take attendance</string>
     <!-- Opens the class's own page. -->
@@ -8,11 +8,6 @@
     <string name="school_today_open_plan">See the plan</string>
     <!-- [button] A teacher starts giving a class. -->
     <string name="school_today_start_class">Start class</string>
-    <!-- How many classes finished a test, of all that have it. -->
-    <plurals name="school_today_classes_done">
-        <item quantity="one">%1$d of %2$d class</item>
-        <item quantity="other">%1$d of %2$d classes</item>
-    </plurals>
     <!-- To whoever made a test: a teacher says the answer key of one of its questions is wrong. -->
     <string name="school_today_key_to_check">Answer key to check</string>
     <string name="school_today_no_internet">No internet</string>
@@ -73,4 +68,8 @@
     <string name="school_town_see">See the school</string>
     <string name="school_town_fine">Every school is fine</string>
     <string name="school_town_today">No classes today</string>
+    <string name="school_today_accounted">Everybody’s accounted for</string>
+    <string name="school_today_accounted_so_far">Everybody’s accounted for so far</string>
+    <string name="school_today_roll" tools:ignore="PluralsCandidate">%1$d here, %2$d away</string>
+    <string name="school_today_here_so_far" tools:ignore="PluralsCandidate">%1$d of %2$d here so far</string>
 </resources>

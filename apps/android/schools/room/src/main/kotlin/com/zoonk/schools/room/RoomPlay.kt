@@ -92,7 +92,8 @@ private fun QuestionView(
     val here = run.room.students.count { !it.isAway }
     TaskScaffold(
         onClose = onClose,
-        title = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
+        title = { Text(stringResource(R.string.school_class_ask)) },
+        actions = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { main ->
@@ -167,13 +168,12 @@ internal fun CountPicker(
     onPick: (Int) -> Unit,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    val said = if (count == null) label else "$label: $count"
+    val number = (count ?: 0).toString()
+    val action = Modifier.semantics { contentDescription = "$label: $number" }
     if (count == null) {
-        IconButton(onClick = { isOpen = true }, Modifier.semantics { contentDescription = said }) {
-            Icon(painterResource(ZoonkR.drawable.ic_back_hand), contentDescription = null)
-        }
+        OutlinedButton({ isOpen = true }, action, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) { Text(number) }
     } else {
-        Button(onClick = { isOpen = true }, Modifier.semantics { contentDescription = said }) { Text(count.toString()) }
+        Button({ isOpen = true }, action, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) { Text(number) }
     }
     if (!isOpen) return
     TitledSheet(label, onDismiss = { isOpen = false }) {
@@ -212,7 +212,8 @@ private fun CardsView(
 
     TaskScaffold(
         onClose = onBack,
-        title = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
+        title = { Text(stringResource(R.string.school_class_ask)) },
+        actions = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { main ->
