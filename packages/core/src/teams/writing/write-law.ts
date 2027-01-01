@@ -1,105 +1,99 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
-import { inTurn } from "../../_utils/in-turn";
 import { findRequirement } from "../../requirements/requirements";
-import { everyCompanyDb, systemDb } from "../access/system-db";
+import { systemDb } from "../access/system-db";
 import { giveWhatWaited } from "../giving/give-what-waited";
+import { type Brief, changeBrief, readBrief } from "../trainings/brief";
 import { planLawTest } from "../trainings/course-test";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
-import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { lockTraining } from "../trainings/lock-training";
-import { closeWork } from "./course-work";
-import { TAKEN_AS_IT_IS } from "./law-courses";
+import { type GivesLaw, listWhoGivesLaw } from "./settle-laws";
 
-export type LawCourseToWrite = { courseId: string; organizationId: string; trainingId: string };
+type OurCourse = { organizationId: string; trainingId: string };
 
-/** `waits`: it's said from the first language, which isn't whole. */
-export type LeftOfLaw = "lessons" | "nothing" | "test" | "waits";
+export type LawToWrite = OurCourse & { courseId: string; requestId: string };
 
-async function planNext(
-  tx: TransactionClient,
-  { courseId, organizationId, trainingId }: LawCourseToWrite,
-): Promise<LeftOfLaw> {
-  const training = await lockTraining(tx, { organizationId, trainingId });
-  const [first] = training?.editions ?? [];
-  const card = training?.cardId ? findRequirement(training.cardId) : null;
-  const course = await findTeachableCourse(tx, { courseId, organizationId });
+async function takeNext(tx: TransactionClient, ours: OurCourse): Promise<LawToWrite | null> {
+  const training = await lockTraining(tx, ours);
+  const { going } = readBrief(training?.brief);
 
-  if (!first || !card || !course) {
-    return "waits";
+  const [next] = (training?.editions ?? []).flatMap(({ courseId, readyAt }) =>
+    readyAt === null ? (going.find(({ work }) => work === courseId) ?? []) : [],
+  );
+
+  if (!next) {
+    return null;
   }
 
-  const isSaidAgain = first.courseId !== courseId;
-  const unwritten = course.lessons.filter(({ isWritten }) => !isWritten);
+  const since = new Date().toISOString();
 
-  if (isSaidAgain && first.readyAt === null) {
-    return "waits";
-  }
-
-  if (unwritten.length === 0) {
-    return "nothing";
-  }
-
-  const hasLessonsLeft = unwritten.some(({ isTest }) => !isTest);
-
-  // Its questions are about what its lessons say, which the first language has said already.
-  if (isSaidAgain || !hasLessonsLeft) {
-    await planLawTest(tx, { card, course });
-  }
-
-  return hasLessonsLeft ? "lessons" : "test";
-}
-
-/** Internal workflow bridge: what's next of a law's course, with its questions planned once its lessons are there. */
-export function planNextOfLaw(course: LawCourseToWrite): Promise<LeftOfLaw> {
-  return db.transaction((tx) => planNext(tx, course));
-}
-
-/** Internal workflow bridge, whichever way its run ended. */
-export async function closeLaw({
-  by,
-  courseIds,
-  organizationId,
-}: {
-  by: string;
-  courseIds: readonly string[];
-  organizationId: string;
-}): Promise<void> {
-  await inTurn(courseIds, (courseId) => closeWork({ by, courseId, organizationId }));
-}
-
-export type WaitsForLaw = { organizationId: string; trainingId: string };
-
-/** Internal workflow bridge: every company that gives this course of ours, once one of its languages is whole. */
-export async function listWhoGivesLaw({
-  organizationId,
-  trainingId,
-}: Pick<LawCourseToWrite, "organizationId" | "trainingId">): Promise<WaitsForLaw[]> {
-  const training = await systemDb(db, organizationId).query.teamsTrainings.findFirst({
-    where: { editions: { readyAt: { isNotNull: true } }, id: trainingId },
-    with: { editions: EDITIONS_IN_ORDER },
+  await changeBrief(tx, {
+    ...ours,
+    change: (brief): Partial<Brief> => ({
+      going: brief.going.map((ask) => (ask.work === next.work ? { ...ask, since } : ask)),
+    }),
   });
 
-  const given = training?.cardId
-    ? await everyCompanyDb(db).query.teamsTrainings.findMany({
-        columns: { id: true, organizationId: true },
-        orderBy: { id: "asc" },
-        where: {
-          ...TAKEN_AS_IT_IS,
-          assignments: { kind: "training", stoppedAt: { isNull: true } },
-          cardId: training.cardId,
-          state: "ready",
-        },
-      })
-    : [];
+  return { ...ours, courseId: next.work, requestId: next.by };
+}
 
-  return given.map(({ id, organizationId: companyId }) => ({
-    organizationId: companyId,
-    trainingId: id,
-  }));
+/**
+ * Internal workflow bridge: the next language somebody wants, the one it's made in first. It may have waited long for
+ * its turn, so it starts to count as somebody's work now. Null once there's none.
+ */
+export function takeNextOfLaw(ours: OurCourse): Promise<LawToWrite | null> {
+  return db.transaction((tx) => takeNext(tx, ours));
+}
+
+/**
+ * Internal workflow bridge. Its last questions are about what its lessons say, so the first language has them planned
+ * once its lessons are there. Any other says again what's written already, and has them from the start.
+ */
+export async function planTestOfLaw({
+  courseId,
+  organizationId,
+  trainingId,
+}: LawToWrite): Promise<void> {
+  await db.transaction(async (tx) => {
+    const training = await lockTraining(tx, { organizationId, trainingId });
+    const card = training?.cardId ? findRequirement(training.cardId) : null;
+    const course = await findTeachableCourse(tx, { courseId, organizationId });
+    const isSaidAgain = training?.editions[0]?.courseId !== courseId;
+    const left = course?.lessons.filter(({ isWritten }) => !isWritten) ?? [];
+    const asksNow = isSaidAgain || left.every(({ isTest }) => isTest);
+
+    if (card && course && left.length > 0 && asksNow) {
+      await planLawTest(tx, { card, course });
+    }
+  });
+}
+
+/** Internal workflow bridge. */
+export async function listWhoWaitsForLaw({
+  organizationId,
+  trainingId,
+}: OurCourse): Promise<GivesLaw[]> {
+  const training = await systemDb(db, organizationId).query.teamsTrainings.findFirst({
+    where: { id: trainingId },
+  });
+
+  return listWhoGivesLaw(db, training?.cardId ?? null);
 }
 
 /** Internal workflow bridge. Run twice, it gives and writes once. */
-export function giveLaw(waits: WaitsForLaw): Promise<void> {
-  return giveWhatWaited(waits);
+export function giveLaw(company: GivesLaw): Promise<void> {
+  return giveWhatWaited(company);
+}
+
+/** Internal workflow bridge, whichever way its run ended. */
+export async function endGivingLaw({
+  requestId,
+  ...ours
+}: OurCourse & { requestId: string }): Promise<void> {
+  await db.transaction((tx) =>
+    changeBrief(tx, {
+      ...ours,
+      change: ({ going }) => ({ going: going.filter(({ by }) => by !== requestId) }),
+    }),
+  );
 }

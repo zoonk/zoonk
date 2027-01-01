@@ -7,6 +7,7 @@ import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { inTurn } from "../../_utils/in-turn";
 import { matching } from "../access/matching";
 import { everyCompanyDb, systemDb } from "../access/system-db";
+import { giveEach } from "../giving/give-and-tell";
 import { findWhoAnswers } from "../joining/_utils/people-who-answer";
 import { hasLateLanguage } from "../languages/language-on-its-way";
 import { oweMessages } from "../messages/owe-message";
@@ -20,7 +21,6 @@ import { isTheirTurn } from "../work/_utils/list-needs";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { GIVE_LOT } from "../work/give-lot";
-import { giveMissing } from "../work/give-missing";
 
 /** Before anybody starts, so what's new is there with their coffee. */
 const DAY_STARTS_AT = 4;
@@ -119,25 +119,8 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
   );
 }
 
-export async function renew({
-  now,
-  organizationId,
-  personIds,
-}: OneCompany & { personIds: string[] }): Promise<void> {
-  await db.transaction(async (tx) => {
-    const works = await giveMissing(tx, { now, organizationId, personIds });
-
-    await Promise.all(
-      [...Map.groupBy(works, ({ assignmentId }) => assignmentId)].map(([about, given]) =>
-        oweMessages(tx, {
-          about,
-          kind: "given",
-          notBefore: now,
-          personIds: given.map(({ personId }) => personId),
-        }),
-      ),
-    );
-  });
+export async function renew(company: OneCompany & { personIds: string[] }): Promise<void> {
+  await db.transaction((tx) => giveEach(tx, company));
 }
 
 type Teaching = { dueOn: Date; personId: string; trainingId: string };

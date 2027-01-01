@@ -22,10 +22,12 @@ type Given = {
   cardId: string;
   company: string;
   course: OurCourse;
-  /** The company gave it and waits for it, so each lesson says whether it's there. */
-  isOnItsWay?: boolean;
+  /** The company waits for what isn't there, so each lesson says whether it is. */
+  isGiven?: boolean;
   /** The law's own, for a lesson whose picture isn't in the library. */
   picture: LessonIcon | null;
+  /** On the company's list, so a lesson somebody tries leads back to it. */
+  trainingId?: string;
 };
 
 /** In a lesson's corner until it's there, over nothing else, so the card stays as it is once it is. */
@@ -51,15 +53,18 @@ function Lessons({
   cardId,
   company,
   course: { lessons },
-  isOnItsWay = false,
+  isGiven = false,
   picture: lawPicture,
+  trainingId,
 }: Given) {
   return lessons.map((lesson, index) => (
     <PictureCard
       key={lesson.title}
-      mark={isOnItsWay && !lesson.isWritten && <ComingMark lesson={lesson} />}
+      mark={isGiven && !lesson.isWritten && <ComingMark lesson={lesson} />}
       open={
-        lesson.id ? { href: getLawLessonPath({ cardId, company, place: index + 1 }) } : undefined
+        lesson.id
+          ? { href: getLawLessonPath({ cardId, company, place: index + 1, trainingId }) }
+          : undefined
       }
       picture={lesson.picture ?? lawPicture}
       state={lesson.picture || lesson.id ? "ready" : "waiting"}
@@ -101,7 +106,7 @@ export function LawLessons({
           <Lessons {...given} />
         </PictureCards>
       )}
-      {given.isOnItsWay && isGoing && (
+      {given.isGiven && isGoing && (
         <>
           <p className="sr-only" role="status">
             {t("Getting ready…")}

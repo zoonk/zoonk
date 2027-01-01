@@ -1,4 +1,5 @@
 import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { getCompanyPath } from "./company-paths";
 
 /** The list of old records whoever adds its people comes back to. */
@@ -77,17 +78,34 @@ export function isPickedLaw(query: Record<string, string[] | string | undefined>
   return query[PICKED_PARAM] !== undefined;
 }
 
+const TRAINING_PARAM = "training";
+
 /** `place` counts from 1, and is the same in every language the course is in. */
 export function getLawLessonPath({
   cardId,
   company,
   place,
+  trainingId,
 }: {
   cardId: string;
   company: string;
   place: number;
+  trainingId?: string;
 }): string {
-  return `${getReadyLawPath(company, cardId)}/lessons/${place}`;
+  const path = `${getReadyLawPath(company, cardId)}/lessons/${place}`;
+  return trainingId ? `${path}?${TRAINING_PARAM}=${trainingId}` : path;
+}
+
+/**
+ * Where a lesson somebody tried leads back to: its course on the company's list, whose page is the one they have of it,
+ * or its law while it's on none. Whoever leads a team or writes courses has no page for a law.
+ */
+export function getLawLessonExit(
+  { cardId, company }: { cardId: string; company: string },
+  query: Record<string, string[] | string | undefined>,
+): string {
+  const { success, data } = uuidSchema().safeParse(query[TRAINING_PARAM]);
+  return success ? getCompanyPath(company, `/courses/${data}`) : getReadyLawPath(company, cardId);
 }
 
 /** Where a law's page has the press that writes the company's words in another language. */

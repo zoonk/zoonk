@@ -2,6 +2,7 @@ import { type TeamsJob, getTeamsJobTurn } from "@zoonk/core/teams/jobs";
 import { waitForRunToken } from "../_shared/run-token";
 import { checkCourse } from "./check-course";
 import { finishWaiting } from "./finish-waiting";
+import { giveLaw } from "./give-law";
 import { giveToAll } from "./give-to-all";
 import { movePeopleOfList } from "./move-people";
 import { nameCourse } from "./name-course";
@@ -31,6 +32,8 @@ export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
     case "sendMessages":
       await sendDueMessages(job.organizationId);
       return undefined;
+    case "giveLaw":
+      return giveLaw(job);
     case "giveToAll":
       return giveToAll(job);
     case "checkCourse":

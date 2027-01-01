@@ -1,16 +1,19 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { cacheTag } from "next/cache";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type LawCard, type Requirement } from "../../requirements/requirement-contract";
 import { findRequirement } from "../../requirements/requirements";
+import { getTeamsTag } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
 import { readLawLessonPictures } from "../pictures/law-lesson-pictures";
-import { type Brief, isGoing, readBrief } from "../trainings/brief";
+import { GIVE_WORK, isGoing, readBrief } from "../trainings/brief";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { EDITIONS_IN_ORDER } from "../trainings/in-order";
+import { hasFailed, pickEditions } from "../writing/law-courses";
 import { listLawLessons } from "./_utils/law-lessons";
 
 const lessonSchema = z.object({
@@ -30,7 +33,7 @@ export const ourCourseSchema = z.object({
   /** Each language somebody asked for that isn't there, and that nobody works on. */
   failedLanguages: z.array(z.string()),
   hasFailed: z.boolean(),
-  /** Our run is at work: writing one of its languages, or giving a whole one to whoever waits. */
+  /** Our run is at work: writing one of the languages the reader's company has, or giving it to whoever waits. */
   isGoing: z.boolean(),
   /** What its lessons are in: the reader's, or the first one it's whole in. */
   language: z.string(),
@@ -53,34 +56,13 @@ async function findOurs(tx: TransactionClient, cardId: string) {
   return training ?? null;
 }
 
-type Ours = NonNullable<Awaited<ReturnType<typeof findOurs>>>;
+/** For a page that keeps what it read: it reads again once one of our courses opens. */
+export async function tagOurCourses(): Promise<void> {
+  const organizationId = await findOurCompany();
 
-/** One nobody asked for has every lesson as its outline left it. */
-async function listFailedLanguages(
-  tx: TransactionClient,
-  { brief, editions }: { brief: Brief; editions: Ours["editions"] },
-): Promise<string[]> {
-  const left = editions.filter(
-    ({ courseId, readyAt }) => readyAt === null && !isGoing(brief, courseId),
-  );
-
-  const begun =
-    left.length === 0
-      ? []
-      : await tx.query.chapters.findMany({
-          columns: { homeCourseId: true },
-          where: {
-            homeCourseId: { in: left.map(({ courseId }) => courseId) },
-            homeLessons: { contentStatus: { ne: "pending" } },
-          },
-        });
-
-  const asked = new Set([
-    ...brief.asked.map(({ courseId }) => courseId),
-    ...begun.map(({ homeCourseId }) => homeCourseId),
-  ]);
-
-  return left.filter(({ courseId }) => asked.has(courseId)).map(({ language }) => language);
+  if (organizationId) {
+    cacheTag(getTeamsTag(organizationId));
+  }
 }
 
 /** By its card alone, before our daily round has outlined it. */
@@ -111,7 +93,16 @@ function readFromCard(
  * picture is its card's, whatever its writer drew. Reading it starts nothing. Null for a law we have no lessons on.
  */
 export async function readOurCourse(
-  { cardId, locale }: { cardId: LawCard["id"]; locale: string },
+  {
+    cardId,
+    languages,
+    locale,
+  }: {
+    cardId: LawCard["id"];
+    /** The company's, which waits for no other. Left out, all it has. */
+    languages?: readonly string[];
+    locale: string;
+  },
   tx: TransactionClient = db,
 ): Promise<OurCourse | null> {
   const card = findRequirement(cardId);
@@ -138,28 +129,31 @@ export async function readOurCourse(
   const shown = editions.find(({ language }) => language === locale) ?? first;
   const brief = readBrief(training.brief);
 
-  const [[made, named], failedLanguages] = await Promise.all([
-    Promise.all(
-      [first, shown].map(({ courseId }) => findTeachableCourse(tx, { courseId, organizationId })),
-    ),
-    listFailedLanguages(tx, { brief, editions: training.editions }),
-  ]);
+  const [made, named] = await Promise.all(
+    [first, shown].map(({ courseId }) => findTeachableCourse(tx, { courseId, organizationId })),
+  );
 
+  const failed = training.editions.filter((edition) => hasFailed(brief, edition));
   const isAtWork = training.editions.some(({ courseId }) => isGoing(brief, courseId));
-  const hasFailed = !isWhole && !isAtWork && failedLanguages.length > 0;
+  const isLost = !isWhole && !isAtWork && failed.length > 0;
   const unwritten = isAtWork ? "writing" : "waiting";
+
+  const awaited =
+    isWhole && languages ? pickEditions(training.editions, languages) : training.editions;
 
   return {
     course: isWhole ? "written" : unwritten,
-    failedLanguages,
-    hasFailed,
-    isGoing: isAtWork,
+    failedLanguages: failed.map(({ language }) => language),
+    hasFailed: isLost,
+    isGoing: [GIVE_WORK, ...awaited.map(({ courseId }) => courseId)].some((work) =>
+      isGoing(brief, work),
+    ),
     language: shown.language,
     lessons: (made?.lessons ?? []).map(({ id, isWritten, minutes, title }, place) => {
       const said = named?.lessons[place];
 
       return {
-        hasFailed: hasFailed && !isWritten,
+        hasFailed: isLost && !isWritten,
         id: isWhole ? (said?.id ?? id) : null,
         isWritten,
         minutes,

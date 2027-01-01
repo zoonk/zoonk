@@ -15,7 +15,7 @@ import {
   revalidateCourseContent,
 } from "../../cache/revalidate-course-content";
 import { brandTeamTag } from "../../cache/tags";
-import { openSentTrainings } from "../../teams/required/open-written-laws";
+import { settleLaws } from "../../teams/writing/settle-laws";
 import { contentFixChangesSchema } from "../contract";
 import { applyApprovedFix, applyFixesTogether } from "./apply-approved-fix";
 import { getFixCacheTags } from "./apply-content-fix";
@@ -122,8 +122,8 @@ async function applyInOrder({
 }
 
 /** What it applied stays when this fails: the day's round opens the same courses. */
-async function openOurCourses(deciderId: string): Promise<void> {
-  const { error } = await safeAsync(() => openSentTrainings(deciderId));
+async function openOurCourses(): Promise<void> {
+  const { error } = await safeAsync(() => settleLaws());
 
   if (error) {
     reportFailure("A course whose lessons are all written couldn't open", { error });
@@ -163,7 +163,7 @@ export async function applyApprovedBatch({
   if (scope.kind === "company") {
     revalidateCacheTags([brandTeamTag(scope.organizationId)]);
   } else if (units.some(({ kind }) => kind === "lesson")) {
-    await openOurCourses(deciderId);
+    await openOurCourses();
   }
 
   return {

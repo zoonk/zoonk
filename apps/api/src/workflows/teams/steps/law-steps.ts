@@ -1,32 +1,39 @@
-import { openWrittenLaws } from "@zoonk/core/teams/required/open-written-laws";
+import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
+import { settleLaws } from "@zoonk/core/teams/writing/settle-laws";
 import {
-  closeLaw,
+  endGivingLaw,
   giveLaw,
-  listWhoGivesLaw,
-  planNextOfLaw,
+  listWhoWaitsForLaw,
+  planTestOfLaw,
+  takeNextOfLaw,
 } from "@zoonk/core/teams/writing/write-law";
 
-export async function planNextOfLawStep(course: Parameters<typeof planNextOfLaw>[0]) {
+export async function takeNextOfLawStep(course: Parameters<typeof takeNextOfLaw>[0]) {
   "use step";
-  return planNextOfLaw(course);
+  return takeNextOfLaw(course);
 }
 
-export async function openWrittenLawsStep(organizationId: string) {
+export async function planTestOfLawStep(course: Parameters<typeof planTestOfLaw>[0]) {
   "use step";
-  return openWrittenLaws(organizationId);
+  return planTestOfLaw(course);
 }
 
-export async function closeLawStep(ask: Parameters<typeof closeLaw>[0]) {
+export async function settleLawsAfterStep(courseId: string) {
   "use step";
-  return closeLaw(ask);
+  return collectCourseContentTags(() => settleLaws(courseId));
 }
 
-export async function listWhoGivesLawStep(course: Parameters<typeof listWhoGivesLaw>[0]) {
+export async function listWhoWaitsForLawStep(course: Parameters<typeof listWhoWaitsForLaw>[0]) {
   "use step";
-  return listWhoGivesLaw(course);
+  return listWhoWaitsForLaw(course);
 }
 
 export async function giveLawStep(company: Parameters<typeof giveLaw>[0]) {
   "use step";
   return giveLaw(company);
+}
+
+export async function endGivingLawStep(course: Parameters<typeof endGivingLaw>[0]) {
+  "use step";
+  return endGivingLaw(course);
 }

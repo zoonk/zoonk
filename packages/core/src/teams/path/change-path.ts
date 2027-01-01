@@ -114,6 +114,18 @@ async function dropTasks(db: SystemDb, row: SavedRow): Promise<void> {
     );
 }
 
+/** Without a plan nobody writes it, and nobody would ask for it again once there is one. */
+async function askForRow(
+  tx: TransactionClient,
+  { row, ...asking }: { now: Date; organizationId: string; row: SavedRow; userId: string },
+): Promise<void> {
+  const asked = await askForLaws(tx, { ...asking, trainingIds: listLearned([row.thing]) });
+
+  if (asked === "noPlan") {
+    refuse("noPlan");
+  }
+}
+
 type RowChange = Exclude<z.output<typeof changeSchema>, { kind: "title" }>;
 
 async function changeRow(
@@ -147,7 +159,7 @@ async function changeRow(
     .filter(({ assignmentOf }) => row && !assignmentOf.has(row.id))
     .map(({ giving }) => giving);
 
-  const [saved] = row ? await giveRows(db, { givings: missing, pathId, rows: [row] }) : [];
+  const [saved] = row ? await giveRows(db, { givings: missing, pathId, rows: [row], today }) : [];
 
   const next =
     saved && change.kind === "row"
@@ -170,6 +182,10 @@ async function changeRow(
 
   const personIds = await holdWhoHasIt(tx, { organizationId, pathId, today });
 
+  if (row && missing.length > 0) {
+    await askForRow(tx, { now, organizationId, row, userId });
+  }
+
   if (kept) {
     await moveRow(tx, { ...kept, organizationId, today });
   } else if (old) {
@@ -177,10 +193,6 @@ async function changeRow(
   }
 
   await bringUpToDate(tx, { now, organizationId, personIds });
-
-  if (row && missing.length > 0) {
-    await askForLaws(tx, { now, organizationId, trainingIds: listLearned([row.thing]), userId });
-  }
 }
 
 /**

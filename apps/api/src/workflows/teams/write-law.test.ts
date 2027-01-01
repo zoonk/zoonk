@@ -2,8 +2,10 @@ import { SPENT_ON } from "@zoonk/ai/provenance/ai-generation-event";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
+import { inTurn } from "../../../../../packages/core/src/_utils/in-turn";
 import { giveEveryone } from "../../../../../packages/core/src/teams/_test-utils/give-everyone";
 import {
+  listLawGivings,
   listLawJobs,
   outlineLaw,
   readOurs,
@@ -28,7 +30,11 @@ function everyLessonIsWritten({ fails }: { fails?: string } = {}): Writing[] {
 
       await db
         .update(tables.lessons)
-        .set({ contentStatus: writing.lessonId === fails ? "failed" : "completed" })
+        .set(
+          writing.lessonId === fails
+            ? { contentStatus: "failed", setAsideAt: new Date() }
+            : { contentStatus: "completed" },
+        )
         .where(eq(tables.lessons.id, writing.lessonId));
     }
 
@@ -36,6 +42,12 @@ function everyLessonIsWritten({ fails }: { fails?: string } = {}): Writing[] {
   });
 
   return asked;
+}
+
+/** What the company that asked last had owed, then what its end owes whoever waited. */
+async function runWhatIsOwed(cardId: string): Promise<void> {
+  await teamsJobWorkflow(foundRow((await listLawJobs(cardId)).at(-1)));
+  await inTurn(await listLawGivings(cardId), (job) => teamsJobWorkflow(job));
 }
 
 async function giveTo(cardId: string, languages: string[]) {
@@ -82,7 +94,7 @@ describe("writing a law's course", () => {
     const { countWorks } = await giveTo(CARD, ["en", "es"]);
     const asked = everyLessonIsWritten();
 
-    await teamsJobWorkflow(foundRow((await listLawJobs(CARD))[0]));
+    await runWhatIsOwed(CARD);
 
     const { brief, courses } = await readOurs(CARD);
     const [english, spanish] = courses.map(({ lessons }) => lessons.map(({ id }) => id));
@@ -105,6 +117,19 @@ describe("writing a law's course", () => {
     await expect(countWorks()).resolves.toBe(10);
   });
 
+  it("tries each lesson once, the questions of a language that's said again included", async () => {
+    const CARD = "us-phishing-cards";
+    await outlineLaw(CARD);
+    await giveTo(CARD, ["en", "es"]);
+    const { courses } = await readOurs(CARD);
+    const failed = courses[1]?.lessons.find(({ isTest }) => isTest)?.id;
+    const asked = everyLessonIsWritten({ fails: failed });
+
+    await runWhatIsOwed(CARD);
+
+    expect(asked.filter(({ lessonId }) => lessonId === failed)).toHaveLength(1);
+  });
+
   it("stops at a lesson that failed, asks no question about it, and leaves the next ask only what's missing", async () => {
     const CARD = "us-ai-at-work";
     await outlineLaw(CARD);
@@ -115,7 +140,7 @@ describe("writing a law's course", () => {
     const test = lessons.find(({ isTest }) => isTest)?.id;
     const first = everyLessonIsWritten({ fails: failed });
 
-    await teamsJobWorkflow(foundRow((await listLawJobs(CARD))[0]));
+    await runWhatIsOwed(CARD);
 
     expect(first.map(({ lessonId }) => lessonId)).not.toContain(test);
 
@@ -129,7 +154,7 @@ describe("writing a law's course", () => {
     // Another company gives it, and it's whole for both.
     const other = await giveTo(CARD, ["en"]);
     const again = everyLessonIsWritten();
-    await teamsJobWorkflow(foundRow((await listLawJobs(CARD)).at(-1)));
+    await runWhatIsOwed(CARD);
 
     expect(again.map(({ lessonId }) => lessonId)).toStrictEqual([failed, test]);
 

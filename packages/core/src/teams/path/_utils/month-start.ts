@@ -102,18 +102,25 @@ function findDelay(
 
 /**
  * Null when it isn't for now: its day went by before they had it, or they aren't there yet and it isn't what
- * makes their place ready.
+ * makes their place ready. What they'd have had by then, but for a course nobody had written or their days away, is due
+ * the day they're told of it.
  */
 export function findRowDay(
   { day, pathId }: Pick<MonthRow, "day" | "pathId">,
   {
+    cameOn,
+    givenOn,
     held,
-    person: { stay, workingDays: days },
+    person: { back, stay, toldOn, workingDays: days },
     start,
     today,
   }: {
+    /** Until when its course may have been missing. Null for what was there from the start. */
+    cameOn: Date | null;
+    /** When it was put in the month. */
+    givenOn: Date;
     held: Parameters<typeof findDelay>[0];
-    person: Pick<NewPerson, "stay" | "workingDays">;
+    person: Pick<NewPerson, "back" | "stay" | "workingDays"> & { toldOn: Date };
     start: Date;
     today: Date;
   },
@@ -124,6 +131,13 @@ export function findRowDay(
 
   const delay = findDelay(held, { day, days, pathId, start });
   const due = addWorkingDays(toDate(day, { days, start }), delay, days);
-  const isOver = latest(due, start) < today;
-  return isOver ? null : latest(due, today);
+  const last = latest(due, start);
+
+  if (last >= today) {
+    return latest(due, today);
+  }
+
+  const wasMissing = cameOn !== null && last <= cameOn;
+  const wasAway = back !== null && last >= back.awayFrom;
+  return givenOn <= last && (wasMissing || wasAway) ? toldOn : null;
 }

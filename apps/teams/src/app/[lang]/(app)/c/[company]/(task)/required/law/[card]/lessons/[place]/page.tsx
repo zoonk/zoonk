@@ -1,6 +1,6 @@
 import { checkTriedAnswerAction } from "@/components/try/try-actions";
 import { missing } from "@/lib/ready-or-missing";
-import { getReadyLawPath } from "@/lib/required-paths";
+import { getLawLessonExit } from "@/lib/required-paths";
 import { readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { openTriedLesson } from "@zoonk/core/teams/try/try-lesson";
 import { LessonPreview } from "@zoonk/editor/preview/lesson-preview";
@@ -18,8 +18,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Try it") };
 }
 
-async function Lesson({ params }: Pick<Props, "params">) {
-  const [{ card, company, place }, locale] = await Promise.all([params, getAppLocale()]);
+async function Lesson({ params, searchParams }: Props) {
+  const [{ card, company, place }, query, locale] = await Promise.all([
+    params,
+    searchParams,
+    getAppLocale(),
+  ]);
+
   const ours = await readOurCourse({ cardId: card, locale });
   const lessonId = ours?.lessons[Number(place) - 1]?.id;
   const preview = lessonId ? await openTriedLesson(lessonId) : null;
@@ -27,17 +32,17 @@ async function Lesson({ params }: Pick<Props, "params">) {
   return (
     <LessonPreview
       check={checkTriedAnswerAction}
-      exitHref={getReadyLawPath(company, card)}
+      exitHref={getLawLessonExit({ cardId: card, company }, query)}
       isHelp
       preview={preview ?? (await missing())}
     />
   );
 }
 
-export default function LawLessonPage({ params }: Props) {
+export default function LawLessonPage(props: Props) {
   return (
     <Suspense fallback={<LessonPlayerSkeleton />}>
-      <Lesson params={params} />
+      <Lesson {...props} />
     </Suspense>
   );
 }

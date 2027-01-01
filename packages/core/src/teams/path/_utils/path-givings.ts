@@ -114,7 +114,14 @@ async function giveRow(
     pathId,
     row,
     rule,
-  }: { giving: Giving; pathId: string; row: SavedRow; rule: Awaited<ReturnType<typeof readRule>> },
+    today: datedOn,
+  }: {
+    giving: Giving;
+    pathId: string;
+    row: SavedRow;
+    rule: Awaited<ReturnType<typeof readRule>>;
+    today: Date;
+  },
 ): Promise<SavedRow["given"][number]> {
   const { createdAt, forEveryone, from, givenById, groupIds, personIds, whoeverJoins } = giving;
 
@@ -125,6 +132,7 @@ async function giveRow(
         ...toColumns(row.thing),
         ...rule,
         createdAt,
+        datedOn,
         forEveryone,
         givenById,
         pathId,
@@ -147,7 +155,11 @@ async function giveRow(
 
 export async function giveRows(
   db: SystemDb,
-  { givings, pathId, rows }: { givings: readonly Giving[]; pathId: string; rows: SavedRow[] },
+  {
+    givings,
+    rows,
+    ...month
+  }: { givings: readonly Giving[]; pathId: string; rows: SavedRow[]; today: Date },
 ): Promise<SavedRow[]> {
   return Promise.all(
     rows.map(async (row) => {
@@ -163,7 +175,7 @@ export async function giveRows(
           : { everyMonths: null, isRoundPicked: false, lawGroup: null };
 
       const made = await Promise.all(
-        givings.map((giving) => giveRow(db, { giving, pathId, row, rule })),
+        givings.map((giving) => giveRow(db, { ...month, giving, row, rule })),
       );
 
       return { ...row, given: [...given, ...made] };

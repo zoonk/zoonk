@@ -12,6 +12,7 @@ export function LawBody({
   picture,
   taught,
   title,
+  trainingId,
   ...law
 }: SeenLaw & {
   /** What a person has to settle about it first. */
@@ -20,6 +21,8 @@ export function LawBody({
   picture: LessonIcon | null;
   taught: WayTaught;
   title: string;
+  /** On the company's list. */
+  trainingId?: string;
 }) {
   const { card, course, rules } = law;
 
@@ -29,7 +32,13 @@ export function LawBody({
         <LawHead card={card} picture={picture} rules={rules} taught={taught} title={title} />
         {children}
         {course && (
-          <LawLessons cardId={card.id} company={company} course={course} picture={picture} />
+          <LawLessons
+            cardId={card.id}
+            company={company}
+            course={course}
+            picture={picture}
+            trainingId={trainingId}
+          />
         )}
       </div>
       <LawFour {...law} />

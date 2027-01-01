@@ -69,6 +69,7 @@ async function planPeople(
     redatedId = null,
     rescheduledId = null,
     returned,
+    tx,
   }: {
     company: PlannedCompany;
     /** As if they came in this minute, to say what waits for somebody who isn't there yet. */
@@ -78,6 +79,7 @@ async function planPeople(
     redatedId?: string | null;
     rescheduledId?: string | null;
     returned?: Returned;
+    tx: TransactionClient;
   },
 ) {
   const { timeZone, workingHours } = company;
@@ -88,6 +90,7 @@ async function planPeople(
     company,
     groupIds: [...new Set(people.flatMap(({ groups }) => groups.map(({ groupId }) => groupId)))],
     personIds: people.map(({ id }) => id),
+    tx,
   });
 
   const rows = await readGivenRows(
@@ -206,6 +209,7 @@ export async function giveMissing(
     redatedId,
     rescheduledId,
     returned,
+    tx,
   });
 
   await db
@@ -262,6 +266,7 @@ export async function findWhatWaits(
     isArriving: true,
     now,
     personIds: [...personIds],
+    tx,
   });
 
   // Somebody on the list before their first day may have something already.

@@ -9,10 +9,18 @@ import { type OurCourse, readOurCourse } from "../read-our-course";
 /** Our course on a law a company took as we wrote it. Null for its own copy, and for a law we don't teach whole. */
 export async function readOursTaken(
   { card, reader }: ReadLaw,
-  { locale, training }: { locale: string; training: { editions: readonly unknown[] } },
+  {
+    company: { languages },
+    locale,
+    training,
+  }: {
+    company: Pick<TeamsCompany, "languages">;
+    locale: string;
+    training: { editions: readonly unknown[] };
+  },
 ): Promise<OurCourse | null> {
   return training.editions.length === 0 && isTaughtHere(card, reader)
-    ? readOurCourse({ cardId: card.id, locale })
+    ? readOurCourse({ cardId: card.id, languages, locale })
     : null;
 }
 
@@ -39,6 +47,9 @@ export async function findWithoutTheirs(
   const failed = ours?.course === "written" ? ours.failedLanguages : [];
   const languages = failed.filter((language) => company.languages.includes(language));
 
+  const [main = null] = company.languages;
+  const readsMain = main !== null && languages.includes(main);
+
   const works =
     languages.length === 0
       ? []
@@ -47,7 +58,13 @@ export async function findWithoutTheirs(
           orderBy: { personId: "asc" },
           where: {
             doneOn: { isNull: true },
-            person: { language: { in: languages }, leftOn: { isNull: true } },
+            person: {
+              OR: [
+                { language: { in: languages } },
+                ...(readsMain ? [{ language: { isNull: true } } as const] : []),
+              ],
+              leftOn: { isNull: true },
+            },
             trainingId,
           },
           with: { person: { columns: { id: true, language: true, name: true } } },
@@ -56,7 +73,7 @@ export async function findWithoutTheirs(
   const [most] = languages
     .map((language) => ({
       language,
-      them: works.flatMap(({ person }) => (person.language === language ? [person] : [])),
+      them: works.flatMap(({ person }) => ((person.language ?? main) === language ? [person] : [])),
     }))
     .toSorted((one, other) => other.them.length - one.them.length);
 

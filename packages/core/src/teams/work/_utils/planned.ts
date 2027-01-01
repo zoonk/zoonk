@@ -20,6 +20,8 @@ export type PlannedAssignment = Pick<
   | "trainingId"
   | "whoeverJoins"
 > & {
+  /** Of a course in a first month: until when somebody may have waited for it. Null for one that was always there. */
+  cameOn: Date | null;
   /** When its day was picked, or that same day when nobody changed it. */
   datedOn: Date;
   givenOn: Date;

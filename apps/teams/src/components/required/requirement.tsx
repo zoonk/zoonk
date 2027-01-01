@@ -37,7 +37,7 @@ export function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
 }
 
 /** It was given, and nobody has it: its course is being written, or is whole and about to reach them. */
-export function isOnItsWay({ all, isGiven, ours }: Requirement): boolean {
+function isOnItsWay({ all, isGiven, ours }: Requirement): boolean {
   return isGiven && ours !== null && (ours.course !== "written" || (ours.isGoing && all === 0));
 }
 

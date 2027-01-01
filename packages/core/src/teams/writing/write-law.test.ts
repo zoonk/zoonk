@@ -5,9 +5,23 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { findRequirement } from "../../requirements/requirements";
 import { ask, get } from "../_test-utils/ask-teams";
-import { listLawJobs, outlineLaw, readOurs, runLaw, setLesson } from "../_test-utils/law-jobs";
-import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { give } from "../giving/give";
+import {
+  giveOwedLaw,
+  listLawJobs,
+  outlineLaw,
+  readOurs,
+  runLaw,
+  setLesson,
+} from "../_test-utils/law-jobs";
+import {
+  BRAZIL,
+  EVERYBODY,
+  companyWith,
+  countTold,
+  giveIt,
+  listWorks,
+  readAsks,
+} from "../_test-utils/law-world";
 import { listGiveable } from "../giving/list-giveable";
 import { previewGiving } from "../giving/preview-giving";
 import { findLanguagePair } from "../languages/language-pair";
@@ -16,76 +30,19 @@ import { seeLessonToCome } from "../lessons/see-lesson-to-come";
 import { askForLesson } from "../lessons/write-ahead";
 import { givePath } from "../path/give-path";
 import { makePath } from "../path/make-path";
-import { addLaw } from "../required/add-law";
 import { readLawList } from "../required/list-laws";
-import { openSentTrainings } from "../required/open-written-laws";
 import { readOurCourse } from "../required/read-our-course";
 import { readRequired } from "../required/read-required";
 import { seeLaw } from "../required/see-law";
+import { readBrief } from "../trainings/brief";
 import { writeWhatFailed } from "../trainings/write-again";
 import { openTriedLesson } from "../try/try-lesson";
-
-/** Who works at the made-up company, without whoever left or waits to come in. */
-const EVERYBODY = 10;
-
-type Place = { country?: string; languages?: string[]; region?: string };
-
-/** A company with the law on its list, in order, and nobody given it. */
-async function companyWith(cardId: string, place: Place = {}) {
-  const world = await makeTeamsWorld();
-
-  if (Object.keys(place).length > 0) {
-    await world.db.update(tables.teamsCompanies).set(place);
-  }
-
-  const { id: trainingId } = await get(world, { capability: addLaw, sent: { cardId } });
-
-  // What a law wants of the company first is another test's.
-  await world.db
-    .update(tables.teamsTrainings)
-    .set({ state: "ready" })
-    .where(eq(tables.teamsTrainings.id, trainingId));
-
-  return { trainingId, world };
-}
-
-type With = Awaited<ReturnType<typeof companyWith>>;
-
-function giveIt({ trainingId, world }: With, sent: Record<string, unknown> = {}) {
-  return get(world, {
-    capability: give,
-    sent: {
-      by: null,
-      to: { kind: "everyone" },
-      what: { kind: "training", trainingId },
-      whoeverJoins: true,
-      ...sent,
-    },
-  });
-}
-
-function listWorks({ trainingId, world }: With, personId?: string) {
-  return world.db.query.teamsWorks.findMany({
-    columns: { dueOn: true, id: true, personId: true },
-    where: { trainingId, ...(personId && { personId }) },
-  });
-}
-
-function countTold(world: TeamsWorld) {
-  return world.db.$count(tables.teamsMessages, matching.teamsMessages({ kind: "given" }));
-}
-
-async function readAsks(cardId: string) {
-  const ours = await readOurCourse({ cardId, locale: "en" });
-  return { course: ours?.course, jobs: (await listLawJobs(cardId)).length };
-}
+import { settleLaws } from "./settle-laws";
 
 /** Which file each lesson's picture is, but for the questions at the end. */
 function readFiles(lessons: readonly { picture: { url: string } | null }[]) {
   return lessons.slice(0, -1).map(({ picture }) => picture?.url.split("/").at(-1));
 }
-
-const BRAZIL = { country: "BR", languages: ["pt"], region: undefined };
 
 describe("a law's course nobody wrote yet", () => {
   it("is offered like any other, and only giving it has it written", async () => {
@@ -291,6 +248,13 @@ describe("a law's course nobody wrote yet", () => {
   });
 });
 
+/** The languages somebody asked for that are still to come. */
+async function readWanted(cardId: string) {
+  const { brief, courses } = await readOurs(cardId);
+  const going = new Set(readBrief(brief).going.map(({ work }) => work));
+  return courses.flatMap(({ courseId, language }) => (going.has(courseId) ? [language] : []));
+}
+
 describe("the languages of a law's course", () => {
   it("are the company's, its first one made from the law, and a later company has only its own added", async () => {
     const CARD = "us-phishing-cards";
@@ -298,23 +262,12 @@ describe("the languages of a law's course", () => {
     const spanish = await companyWith(CARD, { languages: ["es"] });
     await giveIt(spanish);
 
-    const readLanguages = async (jobs: readonly { courseIds: string[] }[]) => {
-      const { courses } = await readOurs(CARD);
-      const languageOf = new Map(courses.map(({ courseId, language }) => [courseId, language]));
-      return jobs.map(({ courseIds }) => courseIds.map((id) => languageOf.get(id)));
-    };
+    await expect(readWanted(CARD)).resolves.toStrictEqual(["es"]);
 
-    const first = await listLawJobs(CARD);
+    await runLaw(foundRow((await listLawJobs(CARD))[0]));
+    await giveIt(await companyWith(CARD, { languages: ["en", "es"] }));
 
-    await expect(readLanguages(first)).resolves.toStrictEqual([["es"]]);
-
-    await runLaw(foundRow(first[0]));
-
-    const english = await companyWith(CARD, { languages: ["en", "es"] });
-    await giveIt(english);
-    const jobs = await listLawJobs(CARD);
-
-    await expect(readLanguages(jobs)).resolves.toStrictEqual([["es"], ["en"]]);
+    await expect(readWanted(CARD)).resolves.toStrictEqual(["en"]);
 
     const { courses, id: trainingId, organizationId } = await readOurs(CARD);
     const inEnglish = foundRow(courses.find(({ language }) => language === "en"));
@@ -338,27 +291,26 @@ describe("the languages of a law's course", () => {
       .where(eq(tables.teamsPeople.id, carla.id));
 
     await giveIt(company);
-    const job = foundRow((await listLawJobs(CARD))[0]);
 
-    expect(job.courseIds).toHaveLength(2);
+    await expect(readWanted(CARD)).resolves.toStrictEqual(["en", "es"]);
 
-    // The first language alone, while the other is on its way.
-    const { courses, organizationId } = await readOurs(CARD);
-
-    await Promise.all(
-      (courses[0]?.lessons ?? []).map(({ id }) => setLesson(id, { contentStatus: "completed" })),
-    );
-
-    await runLaw({ ...job, courseIds: job.courseIds.slice(0, 1), requestId: crypto.randomUUID() });
-
-    await expect(listWorks(company, nina.id)).resolves.toHaveLength(1);
-    await expect(listWorks(company, carla.id)).resolves.toStrictEqual([]);
-
+    const { courses } = await readOurs(CARD);
     const taught = courses[1]?.lessons.find(({ isTest }) => !isTest);
-    await runLaw({ ...job, organizationId }, { fails: [taught?.title ?? ""] });
+    const countTheirs = async (id: string) => (await listWorks(company, id)).length;
+    const seenAsOpened: number[][] = [];
+
+    await runLaw(foundRow((await listLawJobs(CARD))[0]), {
+      fails: [taught?.title ?? ""],
+      whenOpen: async () => {
+        seenAsOpened.push([await countTheirs(nina.id), await countTheirs(carla.id)]);
+      },
+    });
 
     // It failed, so they have the one that's there instead of waiting for nobody, and whoever runs it hears whose.
-    await expect(listWorks(company, carla.id)).resolves.toHaveLength(1);
+    expect(seenAsOpened).toStrictEqual([
+      [1, 0],
+      [1, 1],
+    ]);
 
     const seen = () => {
       const sent = { trainingId: company.trainingId };
@@ -385,6 +337,12 @@ describe("a law's lesson that couldn't be written", () => {
     await outlineLaw(CARD);
     const company = await companyWith(CARD, BRAZIL);
     const { trainingId, world } = company;
+
+    // Nothing was asked for, so nothing failed.
+    await get(world, { as: "writer", capability: writeWhatFailed, sent: { trainingId } });
+
+    await expect(listLawJobs(CARD)).resolves.toStrictEqual([]);
+
     await giveIt(company);
 
     const failed = (await readOurs(CARD)).courses[0]?.lessons[1]?.title ?? "";
@@ -403,18 +361,19 @@ describe("a law's lesson that couldn't be written", () => {
     ]);
 
     const again = () => ask(world, { capability: writeWhatFailed, sent: { trainingId } });
+    const countTries = async () => readBrief((await readOurs(CARD)).brief).asked.length;
 
     await expect(again()).resolves.toMatchObject({ status: "ready" });
     // Pressed twice, it's the same one.
     await expect(again()).resolves.toMatchObject({ status: "ready" });
-    await expect(listLawJobs(CARD)).resolves.toHaveLength(2);
+    await expect(countTries()).resolves.toBe(2);
 
     await runLaw(foundRow((await listLawJobs(CARD)).at(-1)), { fails: [failed] });
     await again();
     await runLaw(foundRow((await listLawJobs(CARD)).at(-1)), { fails: [failed] });
 
     await expect(again()).resolves.toStrictEqual({ reason: "tooMany", status: "refused" });
-    await expect(listLawJobs(CARD)).resolves.toHaveLength(3);
+    await expect(countTries()).resolves.toBe(3);
 
     // Giving it is never refused for that: they get it once it's there.
     await expect(giveIt(await companyWith(CARD, BRAZIL))).resolves.toMatchObject({
@@ -546,12 +505,8 @@ describe("a law's course our staff sent", () => {
         }),
       );
 
-    await openSentTrainings(company.world.people.maya.userId);
-    const [, sent] = await listLawJobs(CARD);
-
-    expect(sent).toMatchObject({ courseIds: [] });
-
-    await runLaw(foundRow(sent));
+    await settleLaws();
+    await giveOwedLaw(CARD);
 
     await expect(listWorks(company)).resolves.toHaveLength(EVERYBODY);
   });

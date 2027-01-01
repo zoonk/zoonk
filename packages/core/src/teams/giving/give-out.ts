@@ -3,10 +3,10 @@ import { type TransactionClient, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
-import { oweMessages } from "../messages/owe-message";
 import { findReachedPeople } from "../work/find-reached-people";
 import { GIVE_LOT } from "../work/give-lot";
-import { giveMissing } from "../work/give-missing";
+import { askForLaws } from "../writing/ask-for-law";
+import { giveEach } from "./give-and-tell";
 
 type OneLot = {
   assignmentId: string;
@@ -29,20 +29,12 @@ export async function giveLot(
     personIds,
   }: OneLot,
 ): Promise<void> {
-  const works = await giveMissing(tx, {
+  await giveEach(tx, {
     now,
     organizationId,
     personIds,
     redatedId: isRedated ? assignmentId : undefined,
     rescheduledId: isRescheduled ? assignmentId : undefined,
-  });
-
-  const got = works.filter((work) => work.assignmentId === assignmentId);
-
-  await oweMessages(tx, {
-    about: assignmentId,
-    kind: "given",
-    personIds: got.map(({ personId }) => personId),
   });
 }
 
@@ -69,11 +61,21 @@ export async function giveOut(
     isRescheduled,
     now,
     organizationId,
+    trainingId,
     userId,
-  }: Omit<OneLot, "personIds"> & { userId: string },
+  }: Omit<OneLot, "personIds"> & {
+    /** Just given, so a law's course nobody wrote yet is asked for. */
+    trainingId?: string;
+    userId: string;
+  },
 ): Promise<{ isGoing: boolean; people: number }> {
   const lots = await listLots(tx, { assignmentId, organizationId });
   const people = lots.flat().length;
+
+  if (trainingId) {
+    const personIds = lots.length > 1 ? [] : lots.flat();
+    await askForLaws(tx, { now, organizationId, personIds, trainingIds: [trainingId], userId });
+  }
 
   if (lots.length > 1) {
     await oweFollowUps({
@@ -103,11 +105,6 @@ export async function giveOut(
 }
 
 type InCompany = { organizationId: string };
-
-/** A lead's own door would count only their team. */
-export function countWhoWorksThere(tx: TransactionClient, { organizationId }: InCompany) {
-  return systemDb(tx, organizationId).countThere();
-}
 
 export function countTargets(
   tx: TransactionClient,

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
-import { askForLawAgain } from "../writing/ask-for-law";
+import { askForLaws } from "../writing/ask-for-law";
 import { findStuck } from "../writing/find-stuck";
 import { findPayer, requestNaming, requestWriting } from "../writing/request-writing";
 import { listWaitingLessons } from "../writing/waiting-lessons";
@@ -87,7 +87,17 @@ export const writeWhatFailed = defineTeamsChange({
 
     // A law's course is ours to write, whoever asks.
     if (cardId && editions.length === 0) {
-      const again = await askForLawAgain(tx, { now, organizationId, trainingId, userId });
+      const again = await askForLaws(tx, {
+        isAgain: true,
+        now,
+        organizationId,
+        trainingIds: [trainingId],
+        userId,
+      });
+
+      if (again === "nothing") {
+        return { after: null, before: null, isRepeat: true, output: { lessons: 0 } };
+      }
 
       return again === "owed"
         ? { aboutId: trainingId, after: { again: true }, before: null, output: { lessons: 0 } }

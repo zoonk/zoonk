@@ -3,13 +3,7 @@ import { LessonsSection } from "@/components/courses/lessons-section";
 import { type SeenTraining } from "@/components/courses/seen-training";
 import { LawLessons } from "@/components/required/law-lessons";
 import { type Requirement } from "@/components/required/part-words";
-import {
-  RequirementView,
-  canGive,
-  getGiveFrom,
-  isOnItsWay,
-  isTaughtHere,
-} from "@/components/required/requirement";
+import { RequirementView, canGive, getGiveFrom } from "@/components/required/requirement";
 import { RequirementMenu } from "@/components/required/requirement-menu";
 import { readShownPeople } from "@/components/required/training-people";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -59,7 +53,7 @@ function WhatItTeaches({
   own: SeenTraining | null;
   required: Requirement;
 }) {
-  const { cardId, ours, picture } = required;
+  const { cardId, id, isGiven, ours, picture } = required;
 
   if (own) {
     return (
@@ -76,9 +70,10 @@ function WhatItTeaches({
         cardId={cardId}
         company={company}
         course={ours}
-        isOnItsWay={isOnItsWay(required)}
+        isGiven={isGiven}
         isRow
         picture={picture}
+        trainingId={id}
       />
     )
   );
@@ -134,7 +129,7 @@ async function RequirementFrame({ params, searchParams }: Props) {
               company={address}
               course={{ id, isOwnCourse, title }}
               give={isGiven && canGive(required) ? getGiveFrom(required) : undefined}
-              hasLessons={isReady && isTaughtHere(required)}
+              hasLessons={isReady && (isOwnCourse || required.ours?.course === "written")}
               picked={lawSchedule}
               schedules={schedules.map((schedule) => ({
                 id: schedule.id,
