@@ -10,6 +10,10 @@ const BEHIND =
 const IN_FRONT =
   "top-[6.4em] inset-x-[1em] bottom-[1em] @min-[34em]/stage:inset-y-[1.5em] @min-[34em]/stage:inset-s-[47%] @min-[34em]/stage:inset-e-[1.5em]";
 
+/** It waits for what turns into it to be in place, or a name would show twice on the way. */
+const TURNED_INTO =
+  "w-[calc(100%-2em)] max-w-[23em] justify-self-center [animation-delay:var(--transition-duration-base)]";
+
 /**
  * A moment of studying, drawn twice: what a learner knows from elsewhere in the middle, and ours as the
  * card their press brings in. The words beside it say the same, so it has no name of its own.
@@ -34,7 +38,7 @@ export function Stage({
         className={cn(
           "duration-settle transition-[translate,scale,opacity] ease-out",
           LIFTED,
-          card && (becomes ? "opacity-0" : BEHIND),
+          card && (becomes ? "opacity-0 motion-safe:delay-(--transition-duration-base)" : BEHIND),
         )}
       >
         {children}
@@ -45,7 +49,7 @@ export function Stage({
           className={cn(
             "bg-card text-card-foreground animate-settle absolute flex flex-col justify-center overflow-hidden rounded-[1.1em] shadow-[0_0.5em_2em_#00000024] [--settle-from:0.94] dark:shadow-[0_0.5em_2em_#00000066]",
             LIFTED,
-            becomes ? "w-[calc(100%-2em)] max-w-[23em] justify-self-center" : IN_FRONT,
+            becomes ? TURNED_INTO : IN_FRONT,
           )}
           data-slot="stage-card"
         >
