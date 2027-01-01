@@ -23,6 +23,7 @@ import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.steps.GuessOptions
 import com.zoonk.android.feature.player.steps.LessonStepVisual
 import com.zoonk.android.feature.player.steps.ProductPicture
+import com.zoonk.android.feature.player.steps.ProductPlace
 import com.zoonk.android.feature.player.steps.QuestionText
 import com.zoonk.android.feature.player.steps.UnsupportedStepView
 import com.zoonk.android.feature.player.steps.WaysCompared
@@ -32,6 +33,7 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.WordsAndFigures
 import com.zoonk.android.ui.richtext.splitAtFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.PlayableLibraryStepExplanationContentPlace
 
 /** What of a screen a page has: all of it, or one side of where two pages meet. */
 internal enum class CompanyStepPart(
@@ -51,17 +53,17 @@ internal val LessonStep.figures: WordsAndFigures?
         (content as? StepContent.Explanation)
             ?.content
             ?.takeIf {
-                image == null && it.visual == null && it.compare == null
+                image == null && it.visual == null && it.compare == null && it.place == null
             }?.let { splitAtFigures(it.text) }
 
 /**
- * What to do stands before what it's done with: code, a table or a computer's own screen, which needs the wider side. A phone's
- * screen stands before its words.
+ * What to do stands before what it's done with: code, a table, a place drawn from its names or a computer's own screen, which
+ * needs the wider side. A phone's screen stands before its words.
  */
 internal val LessonStep.isWordsFirst: Boolean
     get() {
         val said = (content as? StepContent.Explanation)?.content ?: return false
-        return image?.let { it.shownRatio(said) > 1f } ?: (figures != null)
+        return image?.let { it.shownRatio(said) > 1f } ?: (said.place != null || figures != null)
     }
 
 internal class CompanyStepView(
@@ -123,9 +125,14 @@ private fun Explained(
     val image = step.image
     val figures = remember(step) { step.figures }
     val compare = content.compare
+    val place = content.place
     when {
         image != null -> {
             PicturedLine(image, content, content.text, part, view, step.isWordsFirst, onPress, link)
+        }
+
+        place != null -> {
+            PlacedLine(place, content.text, part, view, link)
         }
 
         figures != null && part != CompanyStepPart.Whole -> {
@@ -156,8 +163,12 @@ private fun Explained(
 @Composable
 private fun Linked(
     link: @Composable () -> Unit,
+    isCentered: Boolean = false,
     content: @Composable () -> Unit,
-) = Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+) = Column(
+    verticalArrangement = Arrangement.spacedBy(20.dp),
+    horizontalAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start,
+) {
     content()
     link()
 }
@@ -204,7 +215,7 @@ private fun PicturedLine(
             // A phone's screenshot is narrower than a tablet's column, so its line stands under it.
             val align = if (view.isWide) TextAlign.Center else TextAlign.Start
             Layout(
-                contents = listOf(picture, { Linked(link) { Line(line, textAlign = align) } }),
+                contents = listOf(picture, { Linked(link, isCentered = view.isWide) { Line(line, textAlign = align) } }),
             ) { (pictures, lines), constraints ->
                 val loose = constraints.copy(minWidth = 0, minHeight = 0)
                 val words = lines.single().measure(loose)
@@ -216,6 +227,28 @@ private fun PicturedLine(
                     words.placeRelative(if (view.isWide) (constraints.maxWidth - words.width) / 2 else 0, shown.height + gap)
                 }
             }
+        }
+    }
+}
+
+/** A place drawn from its names stands where a picture does, as tall as what it says needs. */
+@Composable
+private fun PlacedLine(
+    place: PlayableLibraryStepExplanationContentPlace,
+    line: String,
+    part: CompanyStepPart,
+    view: CompanyStepView,
+    link: @Composable () -> Unit,
+) {
+    val isCentered = view.isWide && part == CompanyStepPart.Whole
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(LINE_GAP),
+        horizontalAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start,
+    ) {
+        if (part.hasSecond) ProductPlace(place, isWide = view.isWide, room = view.room)
+        if (part.hasFirst) {
+            Linked(link, isCentered) { Line(line, textAlign = if (isCentered) TextAlign.Center else TextAlign.Start) }
         }
     }
 }

@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -139,9 +141,9 @@ private val CourseProgress.action: Int
 private fun CourseHeader(
     course: CompanyCourse,
     progress: CourseProgress,
-) = Column(Modifier.widthIn(max = BRAND_COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     PageTitleRow(course.title)
-    course.line?.let { ReadingText(it, style = MaterialTheme.typography.bodyLarge) }
+    course.line?.let { ReadingText(it, Modifier.widthIn(max = BRAND_COLUMN_WIDTH), style = MaterialTheme.typography.bodyLarge) }
     CourseMeter(progress, Modifier.padding(top = 4.dp))
 }
 
@@ -198,7 +200,9 @@ private fun LessonLine(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.widthIn(min = 24.dp * glyphScale()), contentAlignment = Alignment.CenterEnd) {
-            if (isFinished) FinishedMark() else RowNumber(number)
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                if (isFinished) FinishedMark() else RowNumber(number)
+            }
         }
         Text(title, Modifier.weight(1f), style = if (isNext) style.copy(fontWeight = FontWeight.SemiBold) else style)
     }

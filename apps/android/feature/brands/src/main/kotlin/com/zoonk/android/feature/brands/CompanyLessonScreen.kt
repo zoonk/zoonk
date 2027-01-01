@@ -260,7 +260,9 @@ private fun LessonActions(
         LessonMove.Leave -> {
             if (model.lesson.course.isCourse && model.lesson.next != null) {
                 model.action?.let { OutlinedButton(goToProduct) { Text(it.label) } }
-                Button(goNext, modifier, trailingIcon = enterHint()) { Text(nextLessonWords(model.lesson)) }
+                Button(goNext, modifier, trailingIcon = enterHint()) {
+                    Text(nextLessonWords(model.lesson), textAlign = TextAlign.Center)
+                }
             } else {
                 NextLessonButton(model.lesson, goNext, modifier)
             }
@@ -295,7 +297,7 @@ private fun NextLessonButton(
     lesson: PageLesson,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-) = OutlinedButton(onClick, modifier) { Text(nextLessonWords(lesson)) }
+) = OutlinedButton(onClick, modifier) { Text(nextLessonWords(lesson), textAlign = TextAlign.Center) }
 
 @Composable
 private fun nextLessonWords(lesson: PageLesson): String =
