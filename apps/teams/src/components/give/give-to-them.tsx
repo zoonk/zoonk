@@ -160,7 +160,7 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
   };
 
   if (link) {
-    return <GiveLink offer={choices?.offer ?? null} path={link} />;
+    return <GiveLink offer={choices?.offer ?? null} path={link} what={what} />;
   }
 
   return (

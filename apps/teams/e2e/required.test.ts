@@ -182,7 +182,7 @@ test("a law's course asks who gets it first, and then what it needs from the com
 
   // The page behind it has no button to give it anymore, and the link is still there to copy.
   await expect(page.getByText("0 of 2 people")).toBeVisible();
-  await expect(sheet.getByRole("textbox", { name: "Link" })).toHaveValue(/\/j\//u);
+  await expect(sheet.getByText(/\/j\//u)).toBeVisible();
 });
 
 test("a company finds the laws of its place by what its people do, and says later which dates are its own", async ({

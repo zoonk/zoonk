@@ -1,37 +1,50 @@
 "use client";
 
-import { useMoney } from "@/components/billing/use-money";
+import { countOnPlan } from "@/components/billing/count-on-plan";
+import { StartPaying } from "@/components/billing/start-paying";
+import { useAddedPrice, useTeamPrice } from "@/components/billing/use-price";
 import { useQuestionsFirst } from "@/components/required/use-questions-first";
 import { useChange } from "@/components/use-change";
+import { type Offer } from "@/lib/billing";
+import { getGivePath } from "@/lib/give-paths";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type GiveChoices, bringPeopleAction } from "./give-actions";
+import { bringPeopleAction } from "./give-actions";
 import { GiveFooter } from "./give-footer";
 import { GiveLink } from "./give-link";
 import { type FormProps, LinkButton } from "./give-parts";
 import { GiveWhen } from "./give-when";
-import { getProposedDay, toGiving } from "./giving";
+import { type Thing, getProposedDay, toGiving } from "./giving";
 import { type NewName, NewNames, listWritten, toNewName } from "./new-names";
 import { PickLawGroup } from "./pick-law-group";
 import { getLawDueIn, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
 import { getToldOn } from "./use-preview";
 
-/** What new people add to the bill each month. Null where a contract says it, or for whoever doesn't answer for the bill. */
-function useAddedPrice(choices: GiveChoices | null, people: number): string | null {
+/** What they add to the bill, or what all of them cost where there's no plan yet. Null with a contract. */
+function usePrice(offer: Offer | null, people: number): string | null {
   const t = useExtracted();
-  const offer = choices?.offer ?? null;
-  const money = useMoney(offer?.currency ?? "usd");
+  const added = useAddedPrice(offer, people);
+  const whole = useTeamPrice(offer, people + 1);
 
-  return offer && !offer.isContract && people > 0
-    ? t({
+  if (offer?.isPaying === false) {
+    return people > 0 ? whole : null;
+  }
+
+  return added === null
+    ? null
+    : t({
         description:
           "Beside a button that gives a course to people who aren't at the company yet: what they add to its bill. {price} is a price, such as $10.",
         message: "{price} more a month",
-        values: { price: money((offer.cardCents ?? offer.personCents) * people) },
-      })
-    : null;
+        values: { price: added },
+      });
+}
+
+/** Where they come back to from paying. A language has no page of its own here, so its bill opens. */
+function toPage(thing: Thing): string | undefined {
+  return thing.kind === "training" || thing.kind === "situation" ? getGivePath(thing) : undefined;
 }
 
 /** For a company with nobody else in it: whoever it's for comes in with it. */
@@ -42,7 +55,11 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
   const bringing = useChange();
   const { askFirst, left, question } = useQuestionsFirst(company, from.first);
 
-  const { giveByLink, giveIt, link, pending } = useGiveIt({
+  const offer = choices?.offer ?? null;
+  const needsPlan = offer?.isPaying === false;
+  const [isPaying, setIsPaying] = useState(false);
+
+  const { giveIt, link, pending, sendToChat } = useGiveIt({
     arriving: 0,
     company,
     onDone,
@@ -51,7 +68,7 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
   });
 
   const written = listWritten(names);
-  const price = useAddedPrice(choices, written.length);
+  const price = usePrice(offer, written.length);
   const toldOn = getToldOn({ choices, preview: null, today });
   const when = draft.when ?? { day: getProposedDay(toldOn), kind: "day" };
   const giving = toGiving(draft, { from, thing, when });
@@ -62,13 +79,20 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
       () =>
         bringPeopleAction({ company, people: written.map(({ email, name }) => ({ email, name })) }),
       {
+        // With no plan they wait, and come in the moment it starts.
         onReady: ({ personIds }) =>
-          giveIt({ ...giving, to: { groupIds: [], kind: "some", personIds }, whoeverJoins: false }),
+          needsPlan
+            ? setIsPaying(true)
+            : giveIt({
+                ...giving,
+                to: { groupIds: [], kind: "some", personIds },
+                whoeverJoins: false,
+              }),
       },
     );
 
   if (link) {
-    return <GiveLink offer={choices?.offer ?? null} path={link} />;
+    return <GiveLink offer={offer} path={link} what={what} />;
   }
 
   return (
@@ -92,9 +116,7 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
         />
         <LinkButton
           busy={pending}
-          onClick={() =>
-            askFirst(() => giveByLink({ ...giving, to: { kind: "everyone" }, whoeverJoins: true }))
-          }
+          onClick={() => askFirst(() => (needsPlan ? setIsPaying(true) : sendToChat(giving)))}
         />
       </DrawerContent>
       <GiveFooter
@@ -116,6 +138,16 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
         whoeverJoins={false}
       />
       {question}
+      {offer && (
+        <StartPaying
+          company={company}
+          offer={offer}
+          onOpenChange={setIsPaying}
+          open={isPaying}
+          page={toPage(thing)}
+          people={countOnPlan(offer, written.length)}
+        />
+      )}
     </>
   );
 }

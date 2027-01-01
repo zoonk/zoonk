@@ -166,7 +166,6 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
-  seeChat: { can: RUN, input: () => ({}) },
   seeClosing: { can: RUN, input: () => ({}) },
   seeDayOne: { can: RUN, input: () => ({}) },
   seeDaysAhead: { can: RUN, input: () => ({}) },

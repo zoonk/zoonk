@@ -60,6 +60,9 @@ export type Draft = {
   whoeverJoins: boolean;
 };
 
+/** How many people one link for a group chat lets in. Whoever runs the company still says yes to each. */
+export const LINK_PEOPLE = 200;
+
 const FRIDAY = 5;
 const WEEK = 7;
 const PROPOSED_DAYS = 14;

@@ -145,6 +145,7 @@ function GiveIt({
       company={company}
       from={{ what: { law, picture, thing: { kind: "training", trainingId }, title } }}
       isMain={isMain}
+      opensByAddress
       size="bar"
       today={today}
     />

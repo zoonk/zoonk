@@ -14,9 +14,7 @@ import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { seeWritingCost } from "@zoonk/core/teams/trainings/see-writing-cost";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
-
-/** How many people one link for a group chat lets in. Whoever runs the company still says yes to each. */
-const LINK_PEOPLE = 200;
+import { LINK_PEOPLE } from "./giving";
 
 const companySchema = z.object({ company: z.string() });
 const givingSchema = sentTo(give);

@@ -203,21 +203,28 @@ test("an owner answers a customer first, then has it in their group chat and see
     page.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
   ).toBeVisible();
 
-  await page.getByRole("textbox", { name: "How many people, counting you?" }).fill("3");
+  // Who gets it is open already, for somebody who came to give it.
+  const give = page.getByRole("dialog", { name: "The sofa arrived torn" });
+  await give.getByRole("textbox", { name: "Name" }).fill("Beto Lima");
+  await give.getByRole("textbox", { name: "Work email" }).fill("beto@ipe.example");
 
-  await expect(page.getByText("3 people, counting you: $15 a month")).toBeVisible();
+  await expect(give.getByText("2 people, counting you: $10 a month")).toBeVisible();
 
-  await page.getByRole("button", { name: "Bring your team in" }).click();
+  await give.getByRole("button", { name: "Get a link for your group chat" }).click();
   const price = page.getByRole("dialog", { name: "Bring your team in" });
 
-  await expect(price.getByText("$15 a month")).toBeVisible();
+  await expect(price.getByText("$10 a month")).toBeVisible();
   await expect(price.getByRole("switch", { name: "Practice by chat" })).toBeChecked();
   await expect(price.getByRole("button", { name: "Add a card" })).toBeVisible();
 
   await startPaying(company);
   await page.reload();
-  await page.getByRole("button", { name: "Make the link" }).click();
-  const message = await page.getByText(/\/j\//u).innerText();
+  await page.getByRole("button", { name: "Give it" }).click();
+  await give.getByRole("button", { name: "Get a link for your group chat" }).click();
+
+  await expect(give.getByText("$5 for each person, each month")).toBeVisible();
+
+  const message = await give.getByText(/\/j\//u).innerText();
   const link = /https?:\/\/\S+/u.exec(message)?.[0] ?? "";
 
   const phones = await Promise.all([
@@ -225,7 +232,8 @@ test("an owner answers a customer first, then has it in their group chat and see
     browser.newContext({ viewport: PHONE }),
   ]);
 
-  await page.getByRole("link", { name: "Done" }).click();
+  const here = new URL(page.url()).pathname.split("/")[2] ?? "";
+  await page.goto(`/c/${here}/people?link=1`);
 
   await expect(page.getByText("Whoever opens your link shows up here")).toBeVisible();
 
@@ -398,11 +406,12 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
     db.$count(tables.teamsAssignments, eq(tables.teamsAssignments.organizationId, organizationId)),
   ).resolves.toBe(0);
 
-  // The page for a group chat leads there too, from an old tab or an address somebody kept.
+  // An address from before leads there too, with who gets it open.
   const situationId = new URL(page.url()).pathname.split("/").at(-1);
   await page.goto(`/c/${address}/send?situation=${situationId}`);
 
   await expect(page).toHaveURL(new RegExp(`/practice/situation/${situationId}`, "u"));
+  await expect(page.getByRole("dialog", { name: "The sofa arrived torn" })).toBeVisible();
 
   const writer = await writing.newPage();
   await writer.goto(tried);
