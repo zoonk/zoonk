@@ -68,6 +68,14 @@ function undatedEdition({
   };
 }
 
+/** A notice whose sitting was on `date`, beside the later sittings its organizer announced. */
+function withCalendar({ date, sittings }: { date: string; sittings: string[] }): ExamEdition {
+  return {
+    ...edition({ days: [{ date }], year: Number(date.slice(0, "YYYY".length)) }),
+    expectedFrom: { dates: sittings.map((day) => exam(day)) },
+  };
+}
+
 function datesOf(result: ReturnType<typeof getExamEditionDays>) {
   return result.days.map((day) => day.date);
 }
@@ -446,12 +454,10 @@ describe(getExamEditionDays, () => {
   });
 
   it("takes the organizer's next sittings over a year after the notice's own, once those passed", () => {
-    const notice = edition({ days: [{ date: "2026-12-13" }], year: 2026 });
-
-    const announced = {
-      ...notice,
-      expectedFrom: { dates: [exam("2027-03-14"), exam("2027-07-04"), exam("2027-10-03")] },
-    };
+    const announced = withCalendar({
+      date: "2026-12-13",
+      sittings: ["2027-03-14", "2027-07-04", "2027-10-03"],
+    });
 
     const read = (input: { examYear: number | null; from: string }) => {
       const { days, estimated } = getExamEditionDays({
@@ -475,11 +481,8 @@ describe(getExamEditionDays, () => {
   });
 
   it("gives the year's next announced sitting once the one the notice is for passed", () => {
-    const notice = edition({ days: [{ date: "2027-03-14" }], year: 2027 });
-    const calendar = { dates: [exam("2027-03-14"), exam("2027-07-04")] };
-
     const { days, estimated } = getExamEditionDays({
-      edition: { ...notice, expectedFrom: calendar },
+      edition: withCalendar({ date: "2027-03-14", sittings: ["2027-03-14", "2027-07-04"] }),
       examYear: 2027,
       from: "2027-04-01",
       sittingDays: 1,
@@ -487,6 +490,18 @@ describe(getExamEditionDays, () => {
 
     expect(days.map((day) => day.date)).toContain("2027-07-04");
     expect(estimated).toBe(true);
+  });
+
+  it("moves past the learner's own day once it's behind, even in a later year", () => {
+    const { days } = getExamEditionDays({
+      edition: withCalendar({ date: "2026-12-13", sittings: ["2027-03-14", "2027-07-04"] }),
+      examYear: null,
+      from: "2028-01-02",
+      goalDate: "2027-03-14",
+      sittingDays: 1,
+    });
+
+    expect(days.map((day) => day.date)).toStrictEqual(["2028-03-12", "2028-07-02"]);
   });
 
   it("keeps test dates days apart as sittings of their own, as their calendar says", () => {
@@ -510,11 +525,8 @@ describe(getExamEditionDays, () => {
   });
 
   it("estimates from the notice's own days when the other timetable found is older", () => {
-    const notice = edition({ days: [{ date: "2026-12-13" }], year: 2026 });
-    const found = { ...notice, expectedFrom: { dates: [exam("2025-06-08")] } };
-
     const { days } = getExamEditionDays({
-      edition: found,
+      edition: withCalendar({ date: "2026-12-13", sittings: ["2025-06-08"] }),
       examYear: null,
       from: "2027-01-02",
       sittingDays: 1,

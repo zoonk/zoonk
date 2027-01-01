@@ -298,7 +298,7 @@ function getEditionDays({
     ({ date, kind }) => kind === "exam" && days.every((day) => day.date < date),
   );
 
-  if (goalDate && isNearer({ date: goalDate, than: days, to: later })) {
+  if (goalDate && goalDate >= from && isNearer({ date: goalDate, than: days, to: later })) {
     return getExpectedDays({ ...grouping, basis, examYear: yearOf(goalDate), from });
   }
 
