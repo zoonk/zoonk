@@ -89,7 +89,8 @@ export function HeardActionBar({
             id={LESSON_PRIMARY_ID}
             onClick={(event) => pressKeepingFocus(event, onPress)}
           >
-            <Icon aria-hidden="true" className="size-7" strokeWidth={2.5} />
+            {/* Larger than a word, in the height of one, so the two buttons of the bar match. */}
+            <Icon aria-hidden="true" className="-my-1 size-7" strokeWidth={2.5} />
           </QuestionMainAction>
         </LessonStepActions>
       </TaskActionBar>
