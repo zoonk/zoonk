@@ -7,6 +7,8 @@ import { stubVercelEnvironment } from "./stub-vercel-environment.mts";
 
 type Call = { url: URL; body: Record<string, unknown>; method: string };
 
+const EVERY_APP = PROJECTS.map(({ app }) => app).join(", ");
+
 beforeEach(() => {
   stubVercelEnvironment();
   vi.stubEnv("GH_TOKEN", "test-github-token");
@@ -169,7 +171,40 @@ describe(deploy, () => {
     expect(asked).toBe(2);
   });
 
+  it("builds only the apps a preview was asked for, and names no address for the others", async () => {
+    vi.stubEnv("PREVIEW_APPS", "main, people");
+    const submissions = new Map<unknown, Call>();
+
+    intercept((call) => {
+      if (call.method === "POST" && call.url.pathname === "/v13/deployments") {
+        submissions.set(call.body.project, call);
+        return { id: String(call.body.project) };
+      }
+
+      return {
+        deployments: [],
+        readyState: "READY",
+        slug: "zoonk",
+        state: "open",
+        url: "preview.vercel.app",
+      };
+    });
+
+    await deploy("preview");
+
+    expect(new Set(submissions.keys())).toStrictEqual(
+      new Set(["api-project", "main-project", "people-project"]),
+    );
+
+    const env = submissions.get("api-project")?.body.env;
+
+    expect(env).toHaveProperty("PEOPLE_APP_URL", "https://zoonk-people-pr-42-zoonk.vercel.app");
+    expect(env).not.toHaveProperty("ADMIN_APP_URL");
+    expect(env).not.toHaveProperty("SITES_APP_URL");
+  });
+
   it("starts every preview build at once, pointing each app at the others' PR addresses", async () => {
+    vi.stubEnv("PREVIEW_APPS", EVERY_APP);
     vi.stubEnv("DEPLOY_REF", `cw/${"a-branch-name-long-enough-for-vercel-to-shorten-".repeat(2)}`);
     const submissions: Call[] = [];
     const aliases: Call[] = [];
@@ -276,6 +311,7 @@ describe(deploy, () => {
   });
 
   it("cancels a preview that Vercel made production, before it can go live", async () => {
+    vi.stubEnv("PREVIEW_APPS", "brands");
     const canceled: string[] = [];
 
     intercept((call) => {
@@ -398,7 +434,7 @@ describe(deploy, () => {
 
 describe("preview course cache access", () => {
   it("gives a preview's apps one cache secret for every redeploy, and its API main's bypass", async () => {
-    vi.stubEnv("PREVIEW_BLOG", "true");
+    vi.stubEnv("PREVIEW_APPS", `${EVERY_APP}, blog`);
     vi.stubEnv("NEWSLETTER_SIGNUP_SECRET", "run-secret");
     const submissions = new Map<string, Call>();
 

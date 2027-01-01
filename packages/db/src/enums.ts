@@ -339,12 +339,10 @@ export const FollowUpKind = {
   writeBrandCourse: "writeBrandCourse",
   rewriteLessons: "rewriteLessons",
   readJobsPage: "readJobsPage",
-  /** Unused: a company's courses are never written on their own. */
-  writeAcademy: "writeAcademy",
-  draftCompanyLesson: "draftCompanyLesson",
   /** Any job of a company that trains its people, named in its input. */
   teams: "teams",
   removeFiles: "removeFiles",
+  draftCompanyLesson: "draftCompanyLesson",
 } as const;
 export type FollowUpKind = (typeof FollowUpKind)[keyof typeof FollowUpKind];
 

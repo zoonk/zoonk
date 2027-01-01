@@ -11,6 +11,7 @@ import {
   getProject,
 } from "./app-env.mts";
 import { PROJECTS, getBuildEnv, requiredEnv } from "./config.mts";
+import { getPreviewApps } from "./preview-apps.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
 
 /**
@@ -336,24 +337,35 @@ async function promote(deployments: { id: string; project: Project }[]): Promise
   process.stdout.write("Every production app now serves this release\n");
 }
 
+/** A release and staging deploy every app; a preview only those somebody asked to open. */
+function getProjectsToDeploy(target: Target): Project[] {
+  const asked = target === "preview" ? getPreviewApps() : null;
+  return PROJECTS.filter(({ app }) => asked?.includes(app) ?? true);
+}
+
 export async function deploy(target: Target): Promise<void> {
+  const projects = getProjectsToDeploy(target);
+
   const [teamSlug, access] = await Promise.all([
     target === "preview" ? getTeamSlug() : "",
     target === "preview" ? getPreviewAccess() : null,
   ]);
 
+  const getUrlOf = (app: Project["app"]) =>
+    projects.some((project) => project.app === app) ? getAppUrl({ app, target, teamSlug }) : null;
+
   const urls = {
-    adminAppUrl: getAppUrl({ app: "admin", target, teamSlug }),
+    adminAppUrl: getUrlOf("admin"),
     apiUrl: getAppUrl({ app: "api", target, teamSlug }),
     mainAppUrl: getAppUrl({ app: "main", target, teamSlug }),
-    peopleAppUrl: getAppUrl({ app: "people", target, teamSlug }),
-    sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
-    teamsAppUrl: getAppUrl({ app: "teams", target, teamSlug }),
+    peopleAppUrl: getUrlOf("people"),
+    sitesAppUrl: getUrlOf("sites"),
+    teamsAppUrl: getUrlOf("teams"),
   };
 
   const deployments = await finishAll({
     failure: `${target} deployment(s) failed`,
-    tasks: PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
+    tasks: projects.map((project) => deployApp({ access, project, target, teamSlug, urls })),
   });
 
   if (target === "production") {

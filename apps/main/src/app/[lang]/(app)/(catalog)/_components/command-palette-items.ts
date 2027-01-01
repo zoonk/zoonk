@@ -20,7 +20,7 @@ import {
 import { type BrandPaletteItem, type ProductPaletteItem } from "./command-palette-brand-items";
 import { type ChapterPaletteItem, type CoursePaletteItem } from "./command-palette-catalog-items";
 
-/** `/page` is one the proxy answers, so Next's route list doesn't have it. */
+/** `/page` is a rewrite's (`page-routes.ts`), so Next's route list doesn't have it. */
 type PaletteRoute =
   | AppRoute<Exclude<ReturnType<typeof getMenu>["url"], typeof MENU_URLS.page>>
   | typeof MENU_URLS.page;

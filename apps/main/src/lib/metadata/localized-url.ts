@@ -11,13 +11,17 @@ export function getLocalizedUrl({ href, language }: { href: string; language: st
   return new URL(pathname, SITE_URL).toString();
 }
 
-/** For a page about the product, which is in every language and has its Markdown for AI agents. */
-export function getLocalizedAlternates({ href, language }: { href: string; language: string }) {
-  const alternates = getPageAlternates({
+/** A page's address, and the same page in every language. */
+export function getLanguageAlternates({ href, language }: { href: string; language: string }) {
+  return getPageAlternates({
     at: (locale) => getLocalizedUrl({ href, language: locale }),
     locale: getSupportedLocaleFromLanguage(language),
     locales: SUPPORTED_LOCALES,
   });
+}
 
+/** For a page about the product: its address, the same page in every language and its Markdown for AI agents. */
+export function getLocalizedAlternates({ href, language }: { href: string; language: string }) {
+  const alternates = getLanguageAlternates({ href, language });
   return { ...alternates, types: getMarkdownAlternate(alternates.canonical) };
 }

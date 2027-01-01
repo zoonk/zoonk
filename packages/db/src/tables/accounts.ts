@@ -8,14 +8,13 @@ import {
   index,
   integer,
   pgTable,
-  smallint,
   text,
   timestamp,
   uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { subscriptionProvider } from "./enums";
 
 export const users = pgTable(
@@ -214,10 +213,6 @@ export const organizations = pgTable(
     slug: text().notNull(),
     stripeCustomerId: text("stripe_customer_id"),
     website: text(),
-    ...unused({
-      topicAttempts: smallint("topic_attempts").default(0).notNull(),
-      topicsOwedAt: timestamp("topics_owed_at", { precision: 3 }).defaultNow(),
-    }),
   },
   (t) => [
     uniqueIndex("organizations_domain_key").on(t.domain),

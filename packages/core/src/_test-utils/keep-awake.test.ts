@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { keepAwakeUntilIdle } from "../../../db/src/keep-awake";
 import { createDatabasePool } from "../../../db/src/pool";
 
-const IDLE_MS = 2000;
+const IDLE_MS = 25;
+const WARM_MS = 2500;
 const CLOSING_MS = 100;
 const ACQUISITION_LIMIT_MS = 10_000;
 
@@ -160,6 +161,27 @@ describe(keepAwakeUntilIdle, () => {
 
     await vi.advanceTimersByTimeAsync(CLOSING_MS);
 
+    expect(request.isHeld()).toBe(false);
+  });
+
+  it("holds a signed-in person's request for as long as their connection stays open", async () => {
+    vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
+    const request = openRequest();
+
+    // Who is signed in is known only once the session's own read has given its connection back.
+    await request.run(async () => {
+      await pool.query("SELECT 1");
+      pool.keepWarm();
+    });
+
+    await vi.advanceTimersByTimeAsync(WARM_MS - 1);
+
+    expect(pool.totalCount).toBe(1);
+    expect(request.isHeld()).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(CLOSING_MS + 1);
+
+    expect(pool.totalCount).toBe(0);
     expect(request.isHeld()).toBe(false);
   });
 

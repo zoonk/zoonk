@@ -1,7 +1,6 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { openShop } from "./_test-utils/shop";
 
-/** Signed in, these pages skip the proxy, and `next.config.ts` decides their language. */
 test("a company's page opens in the language somebody picked, or else their browser's", async ({
   baseURL,
   browser,
@@ -24,14 +23,6 @@ test("a company's page opens in the language somebody picked, or else their brow
   await portuguese.goto(`/pt/c/${company}/nothing-here`);
 
   await expect(portuguese.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
-
-  // English comes first here, and Spanish weighs more.
-  const weighted = await worker.request.get(`/c/${company}`, {
-    headers: { "accept-language": "en;q=0.5,es;q=1" },
-    maxRedirects: 0,
-  });
-
-  expect(weighted.headers().location).toMatch(new RegExp(`/es/c/${company}$`, "u"));
 
   await worker.addCookies([{ name: "ZOONK_LOCALE", url: baseURL ?? "", value: "es" }]);
   await english.goto(`/c/${company}/courses/certificates?from=mail`);

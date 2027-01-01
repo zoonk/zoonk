@@ -1,5 +1,13 @@
 import "server-only";
-import { type Filter, type TeamsLink, db, desc, foundRow, tables } from "@zoonk/db";
+import {
+  type Filter,
+  type TeamsLink,
+  db,
+  desc,
+  foundRow,
+  keepDatabaseWarm,
+  tables,
+} from "@zoonk/db";
 import { dropNullCharacters } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { io } from "next/cache";
@@ -251,6 +259,8 @@ export async function readInspectorVisit({
     return null;
   }
 
+  // They go from page to page.
+  keepDatabaseWarm();
   const client = companyDb(db, { organizationId, personId: makerId, reach: { kind: "everyone" } });
 
   const file = await readFile(client, {

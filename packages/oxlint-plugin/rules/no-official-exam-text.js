@@ -9,7 +9,7 @@ const RAW_READERS = new Set([
 ]);
 
 /** The columns that hold the documents' own words; the learner reader translates them. */
-const TEXT_COLUMNS = new Set(["edition", "name", "role", "structure", "topicFrequency"]);
+const TEXT_COLUMNS = new Set(["edition", "role", "structure", "topicFrequency"]);
 
 /** Work on the exam as written: research, freshness, staff, tools, seeds and tests. */
 const OFFICIAL_WORK =

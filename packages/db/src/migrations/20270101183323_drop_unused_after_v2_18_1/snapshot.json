@@ -1,0 +1,444 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5f87b385-ae89-47e3-a216-0278bc6c813f",
+  "prevIds": ["6fcdae53-1be1-4c11-a7ec-ac6b3a546c28", "3e81616f-eb42-4cab-83a5-f3453634a35d"],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "product_use_words"],
+      "writes": [
+        "s|fk|public.product_use_words.product_use_words_use_id_fkey",
+        "n|fk|public.product_use_words.product_use_words_use_id_fkey",
+        "e|fk|public.product_use_words.product_use_words_use_id_fkey",
+        "n|con|public.product_use_words.product_use_words_use_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product_use_words",
+        "n|sch|public",
+        "e|col|public.product_use_words.use_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "academy_writes"],
+      "writes": [
+        "s|tbl|public.academy_writes",
+        "n|tbl|public.academy_writes",
+        "e|tbl|public.academy_writes",
+        "n|rel|public.academy_writes",
+        "n|type|public.academy_writes"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "product_use_words"],
+      "writes": [
+        "s|tbl|public.product_use_words",
+        "n|tbl|public.product_use_words",
+        "e|tbl|public.product_use_words",
+        "n|rel|public.product_use_words",
+        "n|type|public.product_use_words"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "product_uses"],
+      "writes": [
+        "s|tbl|public.product_uses",
+        "n|tbl|public.product_uses",
+        "e|tbl|public.product_uses",
+        "n|rel|public.product_uses",
+        "n|type|public.product_uses"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": ["enum", "public", "FollowUpKind"],
+      "writes": [
+        "s|enum|public.FollowUpKind",
+        "n|enum|public.FollowUpKind",
+        "e|enum|public.FollowUpKind",
+        "n|type|public.FollowUpKind",
+        "s|colprop|public.follow_ups.kind.type",
+        "s|colprop|public.follow_ups.kind.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.follow_ups",
+        "n|sch|public",
+        "n|col|public.follow_ups.kind"
+      ],
+      "sqlHash": "421c5e6b323e0fbb"
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "academy_courses", "line"],
+      "writes": [
+        "s|col|public.academy_courses.line",
+        "n|col|public.academy_courses.line",
+        "e|col|public.academy_courses.line"
+      ],
+      "reads": ["n|tbl|public.academy_courses", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "academy_courses", "plan"],
+      "writes": [
+        "s|col|public.academy_courses.plan",
+        "n|col|public.academy_courses.plan",
+        "e|col|public.academy_courses.plan"
+      ],
+      "reads": ["n|tbl|public.academy_courses", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "academy_courses", "asked_id"],
+      "writes": [
+        "s|col|public.academy_courses.asked_id",
+        "n|col|public.academy_courses.asked_id",
+        "e|col|public.academy_courses.asked_id"
+      ],
+      "reads": ["n|tbl|public.academy_courses", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "academy_courses", "picture_attempts"],
+      "writes": [
+        "s|col|public.academy_courses.picture_attempts",
+        "n|col|public.academy_courses.picture_attempts",
+        "e|col|public.academy_courses.picture_attempts"
+      ],
+      "reads": ["n|tbl|public.academy_courses", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_pages", "example"],
+      "writes": [
+        "s|col|public.brand_pages.example",
+        "n|col|public.brand_pages.example",
+        "e|col|public.brand_pages.example"
+      ],
+      "reads": ["n|tbl|public.brand_pages", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_problems", "answerable"],
+      "writes": [
+        "s|col|public.brand_problems.answerable",
+        "n|col|public.brand_problems.answerable",
+        "e|col|public.brand_problems.answerable"
+      ],
+      "reads": ["n|tbl|public.brand_problems", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_problems", "model"],
+      "writes": [
+        "s|col|public.brand_problems.model",
+        "n|col|public.brand_problems.model",
+        "e|col|public.brand_problems.model"
+      ],
+      "reads": ["n|tbl|public.brand_problems", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_problems", "prompt_version"],
+      "writes": [
+        "s|col|public.brand_problems.prompt_version",
+        "n|col|public.brand_problems.prompt_version",
+        "e|col|public.brand_problems.prompt_version"
+      ],
+      "reads": ["n|tbl|public.brand_problems", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_problems", "run_id"],
+      "writes": [
+        "s|col|public.brand_problems.run_id",
+        "n|col|public.brand_problems.run_id",
+        "e|col|public.brand_problems.run_id"
+      ],
+      "reads": ["n|tbl|public.brand_problems", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_problems", "generated_at"],
+      "writes": [
+        "s|col|public.brand_problems.generated_at",
+        "n|col|public.brand_problems.generated_at",
+        "e|col|public.brand_problems.generated_at"
+      ],
+      "reads": ["n|tbl|public.brand_problems", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_sites", "academy_mailed_at"],
+      "writes": [
+        "s|col|public.brand_sites.academy_mailed_at",
+        "n|col|public.brand_sites.academy_mailed_at",
+        "e|col|public.brand_sites.academy_mailed_at"
+      ],
+      "reads": ["n|tbl|public.brand_sites", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "onboarding_drafts", "reader_language"],
+      "writes": [
+        "s|col|public.onboarding_drafts.reader_language",
+        "n|col|public.onboarding_drafts.reader_language",
+        "e|col|public.onboarding_drafts.reader_language"
+      ],
+      "reads": ["n|tbl|public.onboarding_drafts", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "onboarding_drafts", "brand_hold_id"],
+      "writes": [
+        "s|col|public.onboarding_drafts.brand_hold_id",
+        "n|col|public.onboarding_drafts.brand_hold_id",
+        "e|col|public.onboarding_drafts.brand_hold_id"
+      ],
+      "reads": ["n|tbl|public.onboarding_drafts", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "exam_blueprints", "identity_key"],
+      "writes": [
+        "s|col|public.exam_blueprints.identity_key",
+        "n|col|public.exam_blueprints.identity_key",
+        "e|col|public.exam_blueprints.identity_key"
+      ],
+      "reads": ["n|tbl|public.exam_blueprints", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "exam_blueprints", "name"],
+      "writes": [
+        "s|col|public.exam_blueprints.name",
+        "n|col|public.exam_blueprints.name",
+        "e|col|public.exam_blueprints.name"
+      ],
+      "reads": ["n|tbl|public.exam_blueprints", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "exam_blueprints", "country"],
+      "writes": [
+        "s|col|public.exam_blueprints.country",
+        "n|col|public.exam_blueprints.country",
+        "e|col|public.exam_blueprints.country"
+      ],
+      "reads": ["n|tbl|public.exam_blueprints", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "courses", "exam_blueprint_id"],
+      "writes": [
+        "s|col|public.courses.exam_blueprint_id",
+        "n|col|public.courses.exam_blueprint_id",
+        "e|col|public.courses.exam_blueprint_id"
+      ],
+      "reads": ["n|tbl|public.courses", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "organizations", "topic_attempts"],
+      "writes": [
+        "s|col|public.organizations.topic_attempts",
+        "n|col|public.organizations.topic_attempts",
+        "e|col|public.organizations.topic_attempts"
+      ],
+      "reads": ["n|tbl|public.organizations", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "organizations", "topics_owed_at"],
+      "writes": [
+        "s|col|public.organizations.topics_owed_at",
+        "n|col|public.organizations.topics_owed_at",
+        "e|col|public.organizations.topics_owed_at"
+      ],
+      "reads": ["n|tbl|public.organizations", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "product_words", "about"],
+      "writes": [
+        "s|col|public.product_words.about",
+        "n|col|public.product_words.about",
+        "e|col|public.product_words.about"
+      ],
+      "reads": ["n|tbl|public.product_words", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "products", "word_attempts"],
+      "writes": [
+        "s|col|public.products.word_attempts",
+        "n|col|public.products.word_attempts",
+        "e|col|public.products.word_attempts"
+      ],
+      "reads": ["n|tbl|public.products", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "products", "words_owed_at"],
+      "writes": [
+        "s|col|public.products.words_owed_at",
+        "n|col|public.products.words_owed_at",
+        "e|col|public.products.words_owed_at"
+      ],
+      "reads": ["n|tbl|public.products", "n|sch|public"]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "public", "courses"],
+      "writes": [
+        "s|ck|public.courses.courses_exam_page_has_exam",
+        "n|ck|public.courses.courses_exam_page_has_exam",
+        "e|ck|public.courses.courses_exam_page_has_exam",
+        "n|con|public.courses.courses_exam_page_has_exam"
+      ],
+      "reads": [
+        "n|tbl|public.courses",
+        "n|sch|public",
+        "n|col|public.courses.format",
+        "n|col|public.courses.exam_id",
+        "n|col|public.courses.listed_as_id"
+      ]
+    }
+  ],
+  "deltas": [
+    { "op": "drop", "key": "tables\u0000[\"public\",\"academy_writes\"]" },
+    { "op": "drop", "key": "tables\u0000[\"public\",\"product_use_words\"]" },
+    { "op": "drop", "key": "tables\u0000[\"public\",\"product_uses\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_courses\",\"line\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_courses\",\"plan\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_courses\",\"asked_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_writes\",\"product_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_writes\",\"language\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_writes\",\"status\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_writes\",\"run_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_writes\",\"created_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_writes\",\"updated_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_pages\",\"example\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_problems\",\"answerable\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_problems\",\"model\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_problems\",\"prompt_version\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_problems\",\"run_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_problems\",\"generated_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_sites\",\"academy_mailed_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"onboarding_drafts\",\"reader_language\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"onboarding_drafts\",\"brand_hold_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"exam_blueprints\",\"identity_key\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"exam_blueprints\",\"name\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"exam_blueprints\",\"country\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"courses\",\"exam_blueprint_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"organizations\",\"topic_attempts\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"organizations\",\"topics_owed_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"academy_courses\",\"picture_attempts\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"product_use_words\",\"language\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"product_use_words\",\"line\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"product_use_words\",\"title\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"product_use_words\",\"use_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"product_uses\",\"id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"product_uses\",\"position\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"product_uses\",\"product_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"product_uses\",\"topic_id\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"product_words\",\"about\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"products\",\"word_attempts\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"products\",\"words_owed_at\"]" },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"product_uses_product_id_position_idx\"]" },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"product_uses_topic_id_idx\"]" },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"academy_writes\",\"academy_writes_product_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"product_use_words\",\"product_use_words_use_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"product_uses\",\"product_uses_product_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"product_uses\",\"product_uses_topic_id_fkey\"]"
+    },
+    { "op": "drop", "key": "pks\u0000[\"public\",\"academy_writes\",\"academy_writes_pkey\"]" },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"product_use_words\",\"product_use_words_pkey\"]"
+    },
+    { "op": "drop", "key": "pks\u0000[\"public\",\"product_uses\",\"product_uses_pkey\"]" },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"FollowUpKind\"]",
+      "set": {
+        "values": [
+          "place_exam_skills",
+          "refresh_path",
+          "prepare_goal",
+          "prepare_goal_lessons",
+          "judge_goal_audience",
+          "prepare_mock_supply",
+          "prepare_placement_items",
+          "prepare_level_test_bank",
+          "replenish_level_test_checks",
+          "rebuild_goal_curriculum",
+          "write_lesson",
+          "write_second_take",
+          "classify_mistake_cause",
+          "find_mistake_pattern",
+          "suggest_profile_tools",
+          "draw_tutor_figure",
+          "remember_onboarding",
+          "check_fact_sensitivity",
+          "voice_word",
+          "check_speech_clip",
+          "grade_mock_essays",
+          "write_speaking_paper",
+          "review_alphabet_lesson",
+          "check_upload_visibility",
+          "read_upload",
+          "answer_research_upload",
+          "end_web_plus_beside_store",
+          "ask_to_cancel_second_store_plus",
+          "settle_session_day",
+          "settle_test_out_plans",
+          "expire_person_page",
+          "find_role_brands",
+          "keep_google_photo",
+          "make_chapter_mind_map",
+          "make_mind_map",
+          "prepare_content_fix_media",
+          "voice_content_fix",
+          "write_sentence_orders",
+          "update_lessons_showing",
+          "catch_up_mock_replan",
+          "settle_mock",
+          "research_goal",
+          "repair_exam_graph_plans",
+          "read_brand_document",
+          "write_brand_course",
+          "rewrite_lessons",
+          "read_jobs_page",
+          "draft_company_lesson"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"courses\",\"courses_exam_page_has_exam\"]",
+      "set": {
+        "value": "CASE WHEN format = 'exam'::\"CourseFormat\" THEN exam_id IS NOT NULL OR listed_as_id IS NOT NULL ELSE exam_id IS NULL END"
+      }
+    }
+  ]
+}
