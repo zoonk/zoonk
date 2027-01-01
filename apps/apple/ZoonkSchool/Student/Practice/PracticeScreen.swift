@@ -74,6 +74,7 @@ private struct PlayedPractice: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
   @State private var isExplaining = false
+  @State private var cantListen = false
 
   let practice: SchoolPractice
   @Bindable var run: SchoolPracticeRun
@@ -86,21 +87,45 @@ private struct PlayedPractice: View {
     practice.questions.indices.contains(run.index) ? practice.questions[run.index] : nil
   }
 
+  /// For a child who doesn't read yet: marks in place of words.
+  private var isHeard: Bool { practice.questions.contains { $0.heard != nil } }
+
+  private var heard: HeardQuestion? {
+    question.flatMap { question in
+      question.heard.map { heard in
+        HeardQuestion(
+          question: question, heard: heard,
+          picked: (feedback?.answer ?? run.draft)?.picks.first,
+          outcome: feedback.map {
+            HeardOutcome(
+              isCorrect: $0.feedback.isCorrect, rightIndex: $0.feedback.correctAnswer?.picks.first,
+              reason: $0.feedback.explanation ?? "")
+          },
+          isLocked: !run.acceptsAnswer, cantListen: $cantListen, pick: { run.draft = .choice($0) })
+      }
+    }
+  }
+
   var body: some View {
-    StudyTask(title: practice.title, signing: signing) {
+    StudyTask(
+      title: isHeard ? nil : practice.title, titleName: practice.title, signing: signing
+    ) {
       if case .finished(let marks) = run.phase {
         StudyEnd(title: practice.title) { StudyEndMarks(marks: marks) }
           .toolbar(removing: .title)
           .bottomBar {
             BarLines(spacing: 8) {
               if marks.wrong > 0 {
-                Button(action: onAgain) { Text(tryAgain) }
-                  .buttonStyle(.outline)
+                Button(action: onAgain) {
+                  StudyLabel(
+                    words: Text(tryAgain), mark: "arrow.counterclockwise", isHeard: isHeard)
+                }
+                .buttonStyle(.outline)
               }
               Button {
                 dismiss()
               } label: {
-                DoneLabel()
+                StudyLabel(words: DoneLabel.words, mark: "house", isHeard: isHeard)
               }
               .buttonStyle(.mainAction)
               .keyboardShortcut(.defaultAction)
@@ -108,6 +133,8 @@ private struct PlayedPractice: View {
           }
       } else {
         questions
+          .toolbar(removing: isHeard ? .title : nil)
+          .saysQuestions(practice.questions, current: question, cantListen: cantListen)
       }
     }
     .signed(signing, words: words)
@@ -128,13 +155,11 @@ private struct PlayedPractice: View {
   private var questions: some View {
     PracticeTaskLayout(
       reading: question?.reading ?? .init(), segments: segments, index: run.index, note: note,
-      band: checked.map { checked in
-        BarBand(checked, explain: checked.explains() ? { isExplaining = true } : nil) {
-          EmptyView()
-        }
-      }
+      band: band, centersContent: heard != nil
     ) {
-      if let question {
+      if let heard {
+        heard.stimulus
+      } else if let question {
         asked(question).stimulus
       } else {
         Text(
@@ -145,14 +170,34 @@ private struct PlayedPractice: View {
         .accessibilityAddTraits(.isHeader)
       }
     } response: {
-      if let question { asked(question).response }
+      if let heard {
+        heard.response
+      } else if let question {
+        asked(question).response
+      }
     } actions: {
       actions
     }
     .practiceFlow(focus, question: question)
     .environment(\.answerArrives, true)
-    .answerSounds(answer: run.draft, verdict: checked.flatMap(\.verdict.sound))
+    // A heard answer's pick says its name.
+    .answerSounds(
+      answer: heard == nil ? run.draft : nil, verdict: checked.flatMap(\.verdict.sound)
+    )
     .announcesStatus(checked?.announcement)
+  }
+
+  private var band: BarBand? {
+    checked.map { checked in
+      // The voice says it and the answers show it, so only the bar's color is left to add.
+      if heard != nil {
+        return BarBand(tone: checked.verdict.tone, arrives: true) { Color.clear.frame(height: 0) }
+      }
+
+      return BarBand(checked, explain: checked.explains() ? { isExplaining = true } : nil) {
+        EmptyView()
+      }
+    }
   }
 
   private func asked(_ question: PracticeQuestion) -> PracticeQuestionView {
@@ -205,23 +250,27 @@ private struct PlayedPractice: View {
     switch run.phase {
     case .finished: EmptyView()
     case .alreadyAnswered:
-      PracticeMainButton(title: continueTitle) { Task { await onReread() } }
-        .practiceFocus(.next)
+      PracticeMainButton(title: continueTitle, mark: mark("arrow.right")) {
+        Task { await onReread() }
+      }
+      .practiceFocus(.next)
     case .finishFailed:
-      PracticeMainButton(title: tryAgain) { Task { await run.finish() } }
-        .practiceFocus(.finish)
+      PracticeMainButton(title: tryAgain, mark: mark("arrow.counterclockwise")) {
+        Task { await run.finish() }
+      }
+      .practiceFocus(.finish)
     case .finishing, .finishReady:
       PracticeMainButton(
         title: LocalizedStringResource(
           "Finish", table: "Practice",
           comment: "[finish-button] Finishes a block opened with every answer in."),
-        isBusy: isFinishing
+        mark: mark("checkmark"), isBusy: isFinishing
       ) {
         Task { await run.finish() }
       }
       .practiceFocus(.finish)
     case .checked:
-      PracticeMainButton(title: continueTitle, action: next)
+      PracticeMainButton(title: continueTitle, mark: mark("arrow.right"), action: next)
         .practiceFocus(.next)
     case .answering, .answerFailed, .checking:
       check
@@ -243,6 +292,7 @@ private struct PlayedPractice: View {
         title: hasFailed
           ? tryAgain
           : isAutomatic ? continueTitle : LocalizedStringResource("Check", table: "Practice"),
+        mark: mark(hasFailed ? "arrow.counterclockwise" : "checkmark"),
         isBusy: isChecking,
         isDisabled: !hasFailed
           && (isAutomatic || !run.acceptsAnswer || run.draft?.complete == nil)
@@ -258,6 +308,8 @@ private struct PlayedPractice: View {
       .practiceFocus(.check)
     }
   }
+
+  private func mark(_ symbol: String) -> String? { isHeard ? symbol : nil }
 
   private func next() {
     isExplaining = false

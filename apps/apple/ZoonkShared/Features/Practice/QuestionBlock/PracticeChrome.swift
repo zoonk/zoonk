@@ -40,6 +40,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
     isResult: Bool = false, isSpread: Bool = true, reading: SpreadReading = .init(),
     segments: [TaskSegment]? = nil, index: Int = 0,
     note: BarNote? = nil, band: BarBand? = nil, fillsHeight: Bool = false,
+    centersContent: Bool = false,
     @ViewBuilder stimulus: @escaping () -> Stimulus,
     @ViewBuilder response: @escaping () -> Response,
     @ViewBuilder actions: @escaping () -> Actions
@@ -50,6 +51,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       band: band, fillsHeight: fillsHeight, stimulus: stimulus, response: response,
       actions: actions)
     self.reading = reading
+    self.centersContent = centersContent
   }
 
   fileprivate init(
@@ -396,13 +398,19 @@ extension View {
 struct PracticeMainButton: View {
   @Environment(\.practiceFocus) private var focus
   let title: LocalizedStringResource
+  /// Shown in the title's place to a child who doesn't read yet.
+  var mark: String?
   var isBusy = false
   var isDisabled = false
   let action: () -> Void
 
   var body: some View {
     BusyButton(isBusy: isBusy, action: action) {
-      TaskActionLabel(title: title)
+      if let mark {
+        Image(systemName: mark).typeStyle(.section).accessibilityLabel(Text(title))
+      } else {
+        TaskActionLabel(title: title)
+      }
     }
     .buttonStyle(.mainAction)
     .disabled(isDisabled && !isBusy)
