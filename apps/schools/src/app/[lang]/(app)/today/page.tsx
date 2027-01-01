@@ -81,25 +81,24 @@ async function WeekLink({ at }: { at: "bar" | "title" }) {
   );
 }
 
-/** A parent who doesn't also work at a school. */
-async function isOnlyFamily(): Promise<boolean> {
-  const mine = await getMySchools();
+/** Whoever only pays for the school has their own children first, as a parent who doesn't work at one does. */
+async function readWhoseDay() {
+  const [mine, current] = await Promise.all([getMySchools(), getCurrentSchool()]);
+  const isParent = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
+  const onlyPays = current !== null && onlySeesMoney(current.areas);
+  const worksAtSchool = mine?.schools.some(({ roles }) => roles.length > 0) ?? false;
 
-  return mine !== null && mine.kind !== "student" && mine.schools.some(({ isFamily }) => isFamily)
-    ? !mine.schools.some(({ roles }) => roles.length > 0)
-    : false;
+  return {
+    isFamilyDay: mine?.kind !== "student" && isParent && (onlyPays || !worksAtSchool),
+    isParent,
+    onlyPays,
+  };
 }
 
 /** On a phone it's the bar at the bottom. */
 async function AwayLink() {
-  return (await isOnlyFamily()) && <FamilyAwayLink />;
-}
-
-/** Somebody's own children go to one of their schools. */
-async function hasFamily(): Promise<boolean> {
-  const mine = await getMySchools();
-
-  return mine?.schools.some(({ isFamily }) => isFamily) ?? false;
+  const { isFamilyDay } = await readWhoseDay();
+  return isFamilyDay && <FamilyAwayLink />;
 }
 
 /**
@@ -107,17 +106,13 @@ async function hasFamily(): Promise<boolean> {
  * their picture starts at the top.
  */
 async function TodayTitle() {
-  const [t, current, me] = await Promise.all([getExtracted(), getCurrentSchool(), getMyName()]);
+  const [t, whose, me] = await Promise.all([getExtracted(), readWhoseDay(), getMyName()]);
 
   if (me?.isStudent && isYoung(me.age)) {
     return <span className="sr-only">{t("Today")}</span>;
   }
 
-  return current && onlySeesMoney(current.areas) && !(await hasFamily()) ? (
-    <PlanWords />
-  ) : (
-    t("Today")
-  );
+  return whose.onlyPays && !whose.isFamilyDay ? <PlanWords /> : t("Today");
 }
 
 async function PlanWords() {
@@ -132,28 +127,24 @@ async function Today() {
     return <StudentToday />;
   }
 
-  if (await isOnlyFamily()) {
-    return (
-      <>
-        <FamilyDay isOnly />
-        <FamilyAwayBar />
-      </>
-    );
-  }
+  const [current, { isFamilyDay, isParent, onlyPays }] = await Promise.all([
+    getCurrentSchool(),
+    readWhoseDay(),
+  ]);
 
-  const [current, isParent] = await Promise.all([getCurrentSchool(), hasFamily()]);
-
-  // Their own child comes before what the school pays.
-  if (isParent && current && onlySeesMoney(current.areas)) {
+  if (isFamilyDay) {
     return (
       <div className="flex flex-col gap-12">
-        <FamilyDay isOnly={false} />
-        <PageSection>
-          <PageSectionTitle>
-            <PlanWords />
-          </PageSectionTitle>
-          <StaffToday mine={mine} />
-        </PageSection>
+        <FamilyDay isOnly />
+        {onlyPays && (
+          <PageSection>
+            <PageSectionTitle>
+              <PlanWords />
+            </PageSectionTitle>
+            <StaffToday mine={mine} />
+          </PageSection>
+        )}
+        <FamilyAwayBar />
       </div>
     );
   }

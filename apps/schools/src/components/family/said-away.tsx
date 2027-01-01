@@ -21,20 +21,16 @@ import { useExtracted } from "next-intl";
 /** The days a child won't come or comes later, until they pass or somebody takes them back. */
 export function SaidAway({
   days,
-  isStaff = false,
   personId,
   today,
 }: {
   days: SaidAwayDays;
-  /** Whoever wrote it down at the school, who knows that the school knows. */
-  isStaff?: boolean;
   personId: string;
   today: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { change, pending } = useChange();
-  const known = isStaff ? t("Won’t be at school") : t("The school knows");
 
   const later = t({
     description: "A family said their child comes later.",
@@ -54,7 +50,7 @@ export function SaidAway({
                 ? formatIsoDate({ isoDate: startsOn, locale, today, weekday: true })
                 : formatIsoDateRange({ end: endsOn, locale, start: startsOn, today })}
             </ListRowTitle>
-            <ListRowDescription>{comesLater ? later : known}</ListRowDescription>
+            <ListRowDescription>{comesLater ? later : t("Won’t be at school")}</ListRowDescription>
           </ListRowContent>
           {canTakeBack && (
             <ListRowTrailing>

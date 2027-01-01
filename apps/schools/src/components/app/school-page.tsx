@@ -22,13 +22,13 @@ async function BarStart() {
   );
 }
 
-async function BarEnd({ action }: { action: React.ReactNode }) {
+async function BarEnd({ action, hasField }: { action: React.ReactNode; hasField: boolean }) {
   const mine = await getMySchools();
 
   return (
     <>
       {action}
-      <BarSearch />
+      {!hasField && <BarSearch />}
       {mine?.kind === "student" ? <OwnHand /> : <SchoolBarAccount />}
     </>
   );
@@ -38,16 +38,19 @@ async function BarEnd({ action }: { action: React.ReactNode }) {
 export function SchoolRootPage({
   action,
   barAction,
+  hasField = false,
   ...props
 }: Omit<React.ComponentProps<typeof PlaceRootPage>, "account" | "identity"> & {
   /** On a phone, beside the glass. */
   barAction?: React.ReactNode;
+  /** The page has the search's own field on a phone, so its bar has no glass. */
+  hasField?: boolean;
 }) {
   return (
     <PlaceRootPage
       account={
         <Suspense fallback={<PlaceBarAccountSkeleton />}>
-          <BarEnd action={barAction} />
+          <BarEnd action={barAction} hasField={hasField} />
         </Suspense>
       }
       action={

@@ -5854,7 +5854,7 @@ msgstr "{points} / {all}"
 #: src/components/family/said-away.tsx
 msgctxt "yS5T5w"
 msgid "Won’t be at school"
-msgstr "Okula gelemeyecek"
+msgstr "Okula gelmeyecek"
 
 #: src/components/family/said-away.tsx
 msgctxt "DnYDk5"

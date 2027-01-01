@@ -93,6 +93,7 @@ export default async function SchoolPage() {
           <Add />
         </Suspense>
       }
+      hasField
       title={await getTitle()}
     >
       <Suspense fallback={<Skeleton className="h-48 rounded-xl" />}>

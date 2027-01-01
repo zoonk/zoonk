@@ -1,18 +1,27 @@
-import { FaceStack } from "@zoonk/learn/_components/person-face";
+import { type FacePerson, FaceStack } from "@zoonk/learn/_components/person-face";
 
-/** The first few of these students in a card's picture. Who or how many they are is written beside it. */
+/** By how many there are. Together they're wider than another card's picture, so each can be read. */
+const SIZES = ["88cqw", "68cqw", "54cqw"] as const;
+
+/** The first few of these people in a card's picture, and never a row's. Who or how many they are is beside it. */
+export function PeopleStack({ people }: { people: readonly FacePerson[] }) {
+  const shown = people.slice(0, SIZES.length);
+
+  return (
+    <span className="flex w-full justify-center">
+      <FaceStack isNamed people={shown} size={SIZES[shown.length - 1]} />
+    </span>
+  );
+}
+
 export function StudentStack({
-  most = 3,
-  size = "40cqw",
   students,
 }: {
-  most?: number;
-  size?: `${number}cqw`;
   students: readonly { name: { full: string }; personId: string }[];
 }) {
-  const people = students
-    .slice(0, most)
-    .map(({ name, personId }) => ({ id: personId, name: name.full }));
-
-  return <FaceStack isNamed most={most} people={people} size={size} />;
+  return (
+    <PeopleStack
+      people={students.map(({ name, personId }) => ({ id: personId, name: name.full }))}
+    />
+  );
 }

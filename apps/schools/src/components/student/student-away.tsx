@@ -30,6 +30,6 @@ export async function SaidAwayDays({ personId }: { personId: string }) {
   const answer = await getSaidAway({ personId });
 
   return answer.status === "ready" && answer.data.days.length > 0 ? (
-    <SaidAway days={answer.data.days} isStaff personId={personId} today={answer.data.today} />
+    <SaidAway days={answer.data.days} personId={personId} today={answer.data.today} />
   ) : null;
 }

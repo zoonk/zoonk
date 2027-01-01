@@ -5854,7 +5854,7 @@ msgstr "{points} sur {all}"
 #: src/components/family/said-away.tsx
 msgctxt "yS5T5w"
 msgid "Won’t be at school"
-msgstr "Prévenir d’une absence"
+msgstr "Ne viendra pas à l’école"
 
 #: src/components/family/said-away.tsx
 msgctxt "DnYDk5"
