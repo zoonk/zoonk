@@ -1123,7 +1123,7 @@
               "told": null
             },
             {
-              "alerts": ["Peanuts. Her pen is in the office."],
+              "alerts": ["Peanuts. The pen is in the office."],
               "code": null,
               "enrollmentId": "346e5940-9d8a-75e8-88d0-9dc37a89ef28",
               "found": null,
