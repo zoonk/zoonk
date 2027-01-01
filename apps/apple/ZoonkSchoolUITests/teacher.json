@@ -2007,6 +2007,11 @@
       }
     },
     {
+      "operation": "seeClassPaths",
+      "sent": { "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08" },
+      "body": { "data": { "needs": [], "paths": [] } }
+    },
+    {
       "operation": "findPeople",
       "sent": { "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360", "typed": "Ava" },
       "body": {
