@@ -35,7 +35,7 @@ function Unit({ language, name, topics }: ShelfUnit & { language?: string }) {
         <PageSectionHeader>
           <PageSectionTitle>{name && <span lang={language}>{name}</span>}</PageSectionTitle>
           {shown.length < topics.length && (
-            <Button onClick={() => setIsWhole(true)} size="sm" variant="ghost">
+            <Button edge="end" onClick={() => setIsWhole(true)} size="sm" variant="ghost">
               {t({
                 description:
                   "On a button. Shows every topic of a unit. {count} is how many there are.",
