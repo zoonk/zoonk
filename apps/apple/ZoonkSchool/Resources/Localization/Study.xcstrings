@@ -4,12 +4,6 @@
     "%@ done" : {
       "comment" : "How much of a subject or a class's goal is done, such as “45% done”."
     },
-    "%@ is coming to find you" : {
-      "comment" : "To a student who asked for a person. The name is an adult's at school."
-    },
-    "%@ know" : {
-      "comment" : "To a student who asked for a person: the adults at school who know now."
-    },
     "%@ knows" : {
       "comment" : "To a student who asked for a person: the one adult at school who knows now."
     },
@@ -90,13 +84,9 @@
     "×%@" : {
       "comment" : "How many times one mark counts in the average, such as ×2."
     },
-    "Add a file" : {},
     "Add a photo" : {},
     "An answer in %@ couldn’t be saved." : {
       "comment" : "The label is a test's title. Its time had ended when the answer arrived."
-    },
-    "Ask %@ to find me" : {
-      "comment" : "[button] A student asks an adult at school to come and talk. The name is the adult's."
     },
     "Average" : {
       "comment" : "What a list of marks adds up to."
@@ -110,7 +100,6 @@
     "Certificate of completion" : {
       "comment" : "The kind of document, above the learner's name on a certificate."
     },
-    "Certificates" : {},
     "Change it" : {
       "comment" : "Takes back something already handed in, to change it."
     },
@@ -129,10 +118,6 @@
     "File %lld" : {
       "comment" : "For VoiceOver: something handed in, by its number."
     },
-    "Finished" : {
-      "comment" : "A lesson or a test the student has finished."
-    },
-    "From your teacher" : {},
     "Hand in" : {
       "comment" : "Gives finished work to the teacher."
     },
@@ -145,9 +130,6 @@
       "comment" : "[button] A child is done reading aloud."
     },
     "It didn’t open. Check the connection and try again." : {},
-    "Need to talk?" : {
-      "comment" : "Where a student asks for a person at school to talk to, with no reason asked."
-    },
     "Next" : {
       "comment" : "[navigation-action] Goes to the next question.\n[navigation-action] The lesson a student does next."
     },
@@ -171,9 +153,6 @@
     },
     "Photo %lld" : {
       "comment" : "For VoiceOver: something handed in, by its number."
-    },
-    "Photo of my page" : {
-      "comment" : "[button] A student wrote on paper and takes a photo of the page."
     },
     "Print" : {
       "comment" : "Prints this page."
@@ -203,7 +182,6 @@
     "Reading your page…" : {
       "comment" : "A photo of a handwritten page is being turned into text."
     },
-    "Record your voice" : {},
     "Recording %lld" : {
       "comment" : "For VoiceOver: something handed in, by its number."
     },
@@ -216,9 +194,6 @@
     },
     "See how it went" : {
       "comment" : "[own-test] Opens a student's own results in a test."
-    },
-    "See why" : {
-      "comment" : "Opens a test a student took, with why each answer is right."
     },
     "Start" : {
       "comment" : "[start-button] Begins a lesson, a practice or a task."
@@ -262,7 +237,6 @@
     "What your teacher looks for" : {
       "comment" : "Opens, for a student writing a text, what their teacher will look at in it."
     },
-    "While you were away" : {},
     "words a minute" : {
       "comment" : "Under a number: how fast a child reads."
     },
@@ -282,7 +256,6 @@
     },
     "Your certificate" : {},
     "Your certificate is ready" : {},
-    "Your class isn’t there yet" : {},
     "Your teacher has it" : {
       "comment" : "A student handed something in and their teacher has it now."
     },
@@ -294,7 +267,112 @@
       "comment" : "On a young student's page, in place of how their year ended, when they repeat the grade or have more to do."
     },
     "%lld files is the most" : {},
-    "That file is too big. The most is %lld MB." : {}
+    "That file is too big. The most is %lld MB." : {},
+    "%@ is coming" : {
+      "comment" : "To a student who asked for a person. The name is an adult's at school."
+    },
+    "%lld min" : {
+      "comment" : "How many minutes a student practiced a language this week."
+    },
+    "%lld of %lld done" : {
+      "comment" : "Said by a screen reader after a topic's name: how many of its lessons.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld done"
+          }
+        }
+      }
+    },
+    "%lld of %lld min" : {
+      "comment" : "How many minutes a student practiced a language this week, of what their class does in one, such as “12 of 20 min”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld min"
+          }
+        }
+      }
+    },
+    "Ask %@ to come" : {
+      "comment" : "[button] A student asks an adult at school to come and talk. %@ is the adult."
+    },
+    "Ask an adult to come" : {
+      "comment" : "Read aloud on a picture of a raised hand: where a child asks for an adult at school, with no reason asked."
+    },
+    "Ask somebody at school" : {
+      "comment" : "[button] At night, under a country's help line: asks an adult of the school, who hears of it and comes on the next school day."
+    },
+    "Call now" : {
+      "comment" : "[button] Calls a phone number."
+    },
+    "Certificate" : {
+      "comment" : "Under a course a student finished."
+    },
+    "Comes later" : {
+      "comment" : "Said by a screen reader after the name of a lesson a student hasn't reached yet."
+    },
+    "Earlier" : {
+      "comment" : "Above the topics a student already had in a subject."
+    },
+    "File" : {
+      "comment" : "[noun] A student picks a file from their device to hand it in."
+    },
+    "Find where to start" : {
+      "comment" : "On a button. A short check of how much of a language a student knows already."
+    },
+    "I don’t know" : {
+      "comment" : "On a button. An answer to a question."
+    },
+    "I know some %@" : {
+      "comment" : "On a button. A student says they know some of a language, and takes a short check. %@ is the language."
+    },
+    "Photo" : {
+      "comment" : "[noun] A student takes a photo of what they did to hand it in."
+    },
+    "Practice again" : {
+      "comment" : "On a button. Opens a lesson of a language once more, while the next one isn't written."
+    },
+    "Review words" : {
+      "comment" : "On a button. Goes over the words of a language that come back today."
+    },
+    "See it" : {
+      "comment" : "[button] Opens work that came back from their teacher, with what the teacher wrote."
+    },
+    "Talk to somebody" : {
+      "comment" : "Where a grown-up student asks for a person at their college to talk to, with no reason asked."
+    },
+    "Tell a grown-up near you" : {
+      "comment" : "To a student who asked for an adult some minutes ago, when nobody has answered yet."
+    },
+    "Term" : {
+      "comment" : "Names the field where a student picks which term's grades to see."
+    },
+    "Voice" : {
+      "comment" : "[noun] A student records their voice to hand it in."
+    },
+    "What you missed" : {
+      "comment" : "What a class did on the days a student wasn't at school."
+    },
+    "Where do you start?" : {
+      "comment" : "Over a short check of how much of a language a student knows already."
+    },
+    "Who do you want to talk to?" : {
+      "comment" : "Asks a student which of two adults at school should come. Their faces are under it."
+    },
+    "Write" : {
+      "comment" : "A student writes their answer here to hand it in."
+    },
+    "Your first lesson is on its way" : {
+      "comment" : "A language's first lesson is being written."
+    },
+    "Your last answers couldn’t be saved." : {},
+    "Your teacher wrote" : {},
+    "Your work" : {
+      "comment" : "What a student handed in, in one subject."
+    }
   },
   "version" : "1.0"
 }

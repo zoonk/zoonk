@@ -42,6 +42,18 @@
           }
         }
       }
+    },
+    "chapterMarkSkipped" : {
+      "comment" : "[item-status] Spoken on a chapter the learner already knew, before its title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skipped"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

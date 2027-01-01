@@ -73,9 +73,6 @@
     "Type the code we sent to %@" : {},
     "Type your code" : {},
     "Umbrella" : {},
-    "Use my card" : {},
-    "Use my class’s code" : {},
-    "Use my email" : {},
     "We can’t send a code to that phone. Type your email." : {},
     "What the camera sees" : {},
     "What’s the code on your card?" : {},
@@ -98,7 +95,11 @@
     "Your school isn’t using Zoonk right now. Ask your teacher." : {},
     "Log out and open it" : {},
     "This code opens another page. If it’s yours too, ask the school to join both." : {},
-    "You’re already here as %@" : {}
+    "You’re already here as %@" : {},
+    "I have a card" : {},
+    "I have a class code" : {},
+    "I have an invitation" : {},
+    "I use my email" : {}
   },
   "version" : "1.0"
 }

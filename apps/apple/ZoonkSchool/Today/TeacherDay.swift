@@ -317,7 +317,7 @@ private struct OpenClassButton: View {
     Button {
       router.open(ClassPage(classID: classID, name: name))
     } label: {
-      Text("Open the class", tableName: "Today", comment: "[button] Opens the class's own page.")
+      Text("Open the class", tableName: "Today", comment: "Opens the class's own page.")
     }
     .buttonStyle(.mainAction)
   }

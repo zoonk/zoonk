@@ -19,7 +19,7 @@ struct HereChip: View {
           Text(
             "\(taken.here) of \(taken.of) here", tableName: "Look",
             comment:
-              "[button] How many students are here, of how many in the class. Opens attendance.")
+              "How many students are here, of how many in the class. Opens attendance.")
         } else {
           Text("Attendance", tableName: "Look")
         }

@@ -1,17 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld in %@" : {
-      "comment" : "A message went to the families of some students of one class, such as 7B.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld in %2$@"
-          }
-        }
-      }
-    },
     "All of %@" : {
       "comment" : "A message went to every family of one class, such as 7B."
     },
@@ -46,6 +35,136 @@
     "Write to %@" : {},
     "You:" : {
       "comment" : "Before the last message of a conversation in a list, when the reader wrote it."
+    },
+    "%@, %@’s aunt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s aunt"
+          }
+        }
+      }
+    },
+    "%@, %@’s father" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s father"
+          }
+        }
+      }
+    },
+    "%@, %@’s grandfather" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s grandfather"
+          }
+        }
+      }
+    },
+    "%@, %@’s grandmother" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s grandmother"
+          }
+        }
+      }
+    },
+    "%@, %@’s guardian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s guardian"
+          }
+        }
+      }
+    },
+    "%@, %@’s mother" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s mother"
+          }
+        }
+      }
+    },
+    "%@, %@’s teacher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s teacher"
+          }
+        }
+      }
+    },
+    "%@, %@’s uncle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s uncle"
+          }
+        }
+      }
+    },
+    "%@, about %@" : {
+      "comment" : "Who somebody is, or who a conversation is with: somebody at the school who isn't their teacher, and the student it's about.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, about %2$@"
+          }
+        }
+      }
+    },
+    "%lld earlier" : {
+      "comment" : "[button] Over the last messages of a conversation: shows the ones before them."
+    },
+    "%lld families in %@" : {
+      "comment" : "A message went to the families of some students of one class, such as 7B.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%#@families@ in %2$@"
+          },
+          "substitutions" : {
+            "families" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg family"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg families"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Write" : {
+      "comment" : "On the page of messages: writes to families, and for a family, to somebody at school."
     }
   },
   "version" : "1.0"

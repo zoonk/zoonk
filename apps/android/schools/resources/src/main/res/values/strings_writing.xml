@@ -98,7 +98,7 @@
     <string name="school_meetings_when">When can you meet families?</string>
     <string name="school_meetings_previous">Previous week</string>
     <string name="school_meetings_next">Next week</string>
-    <!-- [button] Opens other hours to meet families. -->
+    <!-- Opens other hours to meet families. -->
     <string name="school_meetings_other">Other hours</string>
     <!-- [button] Goes on with the hours a teacher picked to meet families. -->
     <plurals name="school_meetings_hours">

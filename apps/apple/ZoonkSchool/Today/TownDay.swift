@@ -401,7 +401,7 @@ func hereWords(_ here: Int, of: Int, isSoFar: Bool) -> String {
   !isSoFar
     ? String(
       localized: "\(here) of \(of) here", table: "Look",
-      comment: "[button] How many students are here, of how many in the class. Opens attendance.")
+      comment: "How many students are here, of how many in the class. Opens attendance.")
     : String(
       localized: "\(here) of \(of) here so far", table: "Look",
       comment:

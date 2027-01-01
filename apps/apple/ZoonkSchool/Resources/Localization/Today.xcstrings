@@ -2,6 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ joins %@" : {
+      "comment" : "The first is a new student and the second the class.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22,13 +23,143 @@
         }
       }
     },
-    "%lld of %lld classes" : {
-      "comment" : "How many classes finished a test, of all that have it.",
+    "%lld of %lld students counted so far" : {
+      "comment" : "On a school of a town, while only some of its classes took attendance: how many of its students they have.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld of %#@total@"
+            "value" : "%1$lld of %#@total@ counted so far"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg student"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg students"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add a school" : {
+      "comment" : "Starts setting up the person's own school."
+    },
+    "All done" : {
+      "comment" : "On a student's Today when nothing is left to do."
+    },
+    "Answer key to check" : {
+      "comment" : "To whoever made a test: a teacher says the answer key of one of its questions is wrong."
+    },
+    "Attendance not taken" : {},
+    "Call %@" : {
+      "comment" : "[phone] Opens the phone's own dialer on a principal's number."
+    },
+    "Choose how" : {
+      "comment" : "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."
+    },
+    "Email %@" : {},
+    "Fewer than 5 students" : {},
+    "For next class" : {
+      "comment" : "What a teacher writes at the end of a class for whoever gives the next one."
+    },
+    "Hasn’t given “%@”" : {
+      "comment" : "[school-need] None of a school's classes began a test its town gave them. The title is the town's own."
+    },
+    "Hasn’t signed in yet" : {
+      "comment" : "Of a school's principal who was invited and never came in."
+    },
+    "I have a code" : {},
+    "No classes coming up" : {},
+    "No classes today" : {},
+    "No internet" : {},
+    "No principal yet" : {
+      "comment" : "A school whose town never invited who runs it."
+    },
+    "No school by that name" : {},
+    "No students yet" : {
+      "comment" : "[school-need] A school that brought no list of its students yet."
+    },
+    "Nobody signed in yet" : {
+      "comment" : "[school-need] Nobody who works at this school ever signed in."
+    },
+    "Nothing coming up" : {
+      "comment" : "On a student's Today when no test or school event is near."
+    },
+    "Open" : {
+      "comment" : "[open-action] Opens what waits for someone."
+    },
+    "Open the class" : {
+      "comment" : "Opens the class's own page."
+    },
+    "Results" : {
+      "comment" : "How the whole school is doing."
+    },
+    "School name" : {},
+    "Schools" : {},
+    "Take attendance" : {},
+    "That didn’t save. Try again." : {},
+    "That photo can’t be used. Take it again." : {},
+    "Try again" : {
+      "comment" : "Takes a test they already handed in once more."
+    },
+    "Waiting for you" : {},
+    "With your teacher" : {
+      "comment" : "A test a student missed, which only their teacher can give them."
+    },
+    "You’re not in a school yet" : {},
+    "Week" : {
+      "comment" : "A teacher's classes of one week."
+    },
+    "Classes" : {
+      "comment" : "The groups of students a school teaches."
+    },
+    "%@, %@ at %@" : {
+      "comment" : "[date-and-time] A class with the day and the time it's next, such as “7B, Monday at 9:00”. The day is written for the middle of a line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@ at %3$@"
+          }
+        }
+      }
+    },
+    "%lld away, and nobody knows why" : {
+      "comment" : "Children who aren't at school, whom nobody explained yet."
+    },
+    "%lld here, %lld away" : {
+      "comment" : "How many students are at school today and how many aren't.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld here, %2$lld away"
+          }
+        }
+      }
+    },
+    "%lld of %lld classes took it" : {
+      "comment" : "How many classes took a test, of all that have it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %#@total@ took it"
           },
           "substitutions" : {
             "total" : {
@@ -55,59 +186,8 @@
         }
       }
     },
-    "%lld of %lld students counted so far" : {
-      "comment" : "On a school of a town, while only some of its classes took attendance: how many of its students they have.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld students counted so far"
-          }
-        }
-      }
-    },
-    "A question in “%@” has a wrong answer key, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A question in “%1$@” has a wrong answer key, %2$@"
-          }
-        }
-      }
-    },
-    "Add a school" : {
-      "comment" : "Starts setting up the person's own school."
-    },
-    "All" : {
-      "comment" : "[town-schools-filter] Every school of a town, beside only those that need its office."
-    },
-    "All done" : {},
-    "Answer key to check" : {
-      "comment" : "To whoever made a test: a teacher says the answer key of one of its questions is wrong."
-    },
-    "At school" : {},
-    "Attendance" : {},
-    "Attendance not taken" : {},
-    "Call %@" : {
-      "comment" : "[phone] Opens the phone's own dialer on a principal's number."
-    },
-    "Came in late" : {},
-    "Choose how" : {
-      "comment" : "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."
-    },
-    "Email %@" : {},
-    "Fewer than 5 students" : {},
-    "For next class" : {},
-    "From your teacher" : {},
-    "Hasn’t given “%@”" : {
-      "comment" : "[school-need] None of a school's classes began a test its town gave them. The title is the town's own."
-    },
-    "Hasn’t signed in yet" : {
-      "comment" : "Of a school's principal who was invited and never came in."
-    },
-    "here, in the %lld classes counted so far" : {
-      "comment" : "Under how many students are at school. Not every class has said yet.",
+    "%lld schools to look at" : {
+      "comment" : "Shows only the schools that need something from their town's office.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -115,13 +195,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "here, in the one class counted so far"
+                  "value" : "%lld school to look at"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "here, in the %lld classes counted so far"
+                  "value" : "%lld schools to look at"
                 }
               }
             }
@@ -129,123 +209,95 @@
         }
       }
     },
-    "here, in the %lld schools counted so far" : {
-      "comment" : "Under how many of a town's students are at school. Not every school has said yet.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "here, in the one school counted so far"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "here, in the %lld schools counted so far"
-                }
-              }
-            }
-          }
-        }
-      }
+    "%lld to check" : {
+      "comment" : "How much of what students handed in waits for their teacher to read it."
     },
-    "How did it go?" : {},
-    "I have a code" : {},
-    "Later today" : {},
-    "Next lessons" : {},
-    "No class today" : {},
-    "No classes coming up" : {},
-    "No classes today" : {},
-    "No internet" : {},
-    "No principal yet" : {
-      "comment" : "A school whose town never invited who runs it."
+    "Did %@ have class?" : {
+      "comment" : "Asked to a teacher at the end of a class that had nothing planned."
     },
-    "No school by that name" : {},
-    "No students yet" : {
-      "comment" : "[school-need] A school that brought no list of its students yet."
+    "Did you finish?" : {
+      "comment" : "Asked to a teacher at the end of a class, about what was planned for it."
     },
-    "Nobody signed in yet" : {
-      "comment" : "[school-need] Nobody who works at this school ever signed in."
+    "Email" : {
+      "comment" : "An empty box for an email address."
     },
-    "Not at school" : {},
-    "Not known yet" : {},
-    "Nothing coming up" : {
-      "comment" : "On a student's Today when no test or school event is near."
+    "Every school is fine" : {
+      "comment" : "A town's office: every school took attendance and none needs a call."
     },
-    "Open" : {
-      "comment" : "[open-action] Opens what waits for someone."
+    "Everybody’s accounted for" : {
+      "comment" : "Over the day of a school when every child who's away was explained."
     },
-    "Open the class" : {
-      "comment" : "Opens the class's own page."
+    "Everybody’s accounted for so far" : {
+      "comment" : "Over the day of a school when every child who's away was explained, while some class has taken no attendance."
     },
-    "Principal" : {
-      "comment" : "A job at a school."
+    "Find out" : {
+      "comment" : "[button] Under “Where is Omar?”: opens what's known of a child nobody has heard from."
     },
-    "Results" : {
-      "comment" : "How the whole school is doing."
-    },
-    "Same time as another class" : {},
-    "Save" : {},
-    "School name" : {},
-    "Schools" : {},
-    "Students’ work to read" : {},
-    "Take attendance" : {},
-    "Teacher training, last 12 months" : {
+    "Last 12 months" : {
       "comment" : "The courses a school's teachers took, and for how long."
     },
-    "Tests" : {},
-    "That didn’t save. Try again." : {},
-    "That photo can’t be used. Take it again." : {},
-    "To do" : {},
-    "To look at" : {
-      "comment" : "Only the schools that need something from their town's office."
+    "No" : {
+      "comment" : "[pass-option] An answer to a question on the screen."
     },
-    "Try again" : {},
-    "Waiting for you" : {},
-    "We corrected a question in “%@”, %@" : {
+    "No attendance yet" : {
+      "comment" : "Classes whose attendance nobody took yet."
+    },
+    "Not all of it" : {
+      "comment" : "[button] There's more of the class's topic to teach."
+    },
+    "Note" : {
+      "comment" : "[button] Opens where a teacher writes a note."
+    },
+    "Note or photo" : {
+      "comment" : "[button] Opens where a teacher writes a note or takes photos of the board."
+    },
+    "Nothing waiting for you" : {},
+    "roadNow" : {
+      "comment" : "Under the class that's on.",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "We corrected a question in “%1$@”, %2$@"
+            "value" : "now"
           }
         }
       }
     },
-    "We didn’t finish" : {
-      "comment" : "The class happened and there's more of its topic to teach."
-    },
-    "We had class" : {},
-    "With your teacher" : {},
-    "You’re not in a school yet" : {},
-    "Also waiting" : {},
-    "Attendance for %@" : {
-      "comment" : "Attendance nobody took yet. The variable is written for the middle of a line, such as “today” or “Friday 25”."
-    },
-    "From last class:" : {
-      "comment" : "Before what a teacher wrote at the end of the last class, for whoever gives this one."
-    },
-    "Open the plan" : {
+    "See the plan" : {
       "comment" : "[button] Opens the plan of a class."
     },
-    "Start the class" : {
+    "See the school" : {
+      "comment" : "[button] Opens one school of a town, for the town's office."
+    },
+    "See who" : {
+      "comment" : "[button] Opens who isn't at school."
+    },
+    "Start class" : {
       "comment" : "[button] A teacher starts giving a class."
     },
-    "Week" : {
-      "comment" : "A teacher's classes of one week."
+    "Teacher training" : {},
+    "There was no class" : {
+      "comment" : "[button] A class of the timetable that didn't happen that day."
     },
-    "Class or student" : {},
-    "Classes" : {
-      "comment" : "The groups of students a school teaches."
+    "We corrected a question, %@" : {
+      "comment" : "Under a test: one question had a wrong answer key, and every student got its point. The variable is the class."
     },
-    "Nobody by that name" : {},
-    "Not here" : {
-      "comment" : "Students who aren't at school today."
+    "Where are %@?" : {
+      "comment" : "Several children aren't at school and their families didn't know. Nobody knows where they are."
     },
-    "The whole school" : {}
+    "Where is %@?" : {
+      "comment" : "A child isn't at school and the family didn't know. Nobody knows where they are."
+    },
+    "Wrong answer key, %@" : {
+      "comment" : "Under a test of a closed term: the answer key of one question is wrong, and somebody has to decide. The variable is the class."
+    },
+    "Yes" : {
+      "comment" : "[pass-option] An answer to a question on the screen."
+    },
+    "Your teacher checked it" : {
+      "comment" : "On a student's Today, under work of theirs that came back from their teacher."
+    }
   },
   "version" : "1.0"
 }

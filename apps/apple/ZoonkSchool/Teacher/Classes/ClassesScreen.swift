@@ -225,7 +225,7 @@ private struct SchoolClassList: View {
     let here = own?.came.map {
       String(
         localized: "\($0.here) of \($0.of) here", table: "Look",
-        comment: "[button] How many students are here, of how many in the class. Opens attendance.")
+        comment: "How many students are here, of how many in the class. Opens attendance.")
     }
 
     return ClassCard(

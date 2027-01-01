@@ -1,7 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Days at school" : {},
     "Helped someone" : {},
     "Hurt someone" : {},
     "Left the room" : {},
@@ -22,17 +21,6 @@
     "The page they wrote" : {
       "comment" : "For VoiceOver: a photo of the page a child wrote on."
     },
-    "%@ at %@" : {
-      "comment" : "[date-and-time] A day and the time a class starts, such as Thursday at 9:00.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ at %2$@"
-          }
-        }
-      }
-    },
     "Came in late" : {},
     "Here every day" : {
       "comment" : "On a student's page, when they came every day of this term, and on time."
@@ -42,6 +30,9 @@
     },
     "Was away" : {
       "comment" : "Beside a day: a student didn't come to school then."
+    },
+    "Days away" : {
+      "comment" : "Opens the days a student was away or late."
     }
   },
   "version" : "1.0"
