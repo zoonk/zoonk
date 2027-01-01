@@ -44,6 +44,7 @@ internal fun CourseEnd(
     header: @Composable RowScope.() -> Unit,
     done: @Composable () -> Unit,
     heard: Boolean,
+    goal: @Composable () -> Unit,
     onOpen: () -> Unit,
 ) {
     EndPage(
@@ -58,6 +59,7 @@ internal fun CourseEnd(
             }
         },
     ) {
+        goal()
         DrawnCertificate(certificate.name, certificate.title, certificate.completedOn.toJavaLocalDate())
     }
 }

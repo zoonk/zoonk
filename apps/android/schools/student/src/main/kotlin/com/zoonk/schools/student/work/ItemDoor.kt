@@ -16,9 +16,7 @@ import com.zoonk.schools.ui.SubjectPicture
 internal fun DayItem.Picture(
     size: Dp,
     languages: List<String>,
-    letter: Boolean = false,
 ) {
-    if (letter) return KindPicture(PictureKind.Message, size)
     val fallback =
         when (kind) {
             AssignmentKind.PRACTICE -> PictureKind.Practice
@@ -37,7 +35,6 @@ internal fun ItemDoor(
     languages: List<String>,
     opener: ItemOpener,
     line: String? = null,
-    letter: Boolean = false,
     done: Boolean = false,
 ) {
     Door(
@@ -47,7 +44,7 @@ internal fun ItemDoor(
             if (opener.isOpening(item)) {
                 CircularProgressIndicator(Modifier.size(it / 2))
             } else {
-                item.Picture(it, languages, letter)
+                item.Picture(it, languages)
             }
         },
         done = done,

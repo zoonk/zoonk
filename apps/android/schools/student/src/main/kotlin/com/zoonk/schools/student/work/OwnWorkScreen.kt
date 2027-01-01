@@ -167,24 +167,26 @@ private fun HandIn(
 ) {
     val isOpen = model.isOpen
     val reply = task.reply
-    // Once it's checked point by point, the reply already shows the text.
-    val isInReply = !isOpen && task.state != State.HANDED_IN && !reply?.points.isNullOrEmpty()
+    val marked = reply?.takeIf { task.state != State.HANDED_IN && it.points.isNotEmpty() }
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         if (reply != null && task.state != State.HANDED_IN) {
             if (reply.words.isNotEmpty()) TeacherWords(reply.words, reply.from)
-            if (reply.points.isNotEmpty()) TextReply(reply)
         }
         if (isOpen) {
             task.dueOn?.let {
                 Text(showNearDay(it.toJavaLocalDate(), task.today.toJavaLocalDate()), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (task.prompt.isNotEmpty()) Text(task.prompt, style = MaterialTheme.typography.bodyLarge)
+        if (marked != null) {
+            TextReply(marked, task.prompt, task.text, showText = !isOpen)
+        } else if (task.prompt.isNotEmpty()) {
+            Text(task.prompt, style = MaterialTheme.typography.bodyLarge)
+        }
         if (task.texts.isNotEmpty()) TextsFirst(task.texts, startsOpen = isOpen && task.text.isEmpty())
         if (isOpen) task.readFor?.takeIf { it.isNotEmpty() }?.let { ReadFor(it) }
         var writing by rememberSaveable { mutableStateOf(false) }
-        val takesText = SeeHandInOutput.Accepts.TEXT in task.accepts && !isInReply
+        val takesText = SeeHandInOutput.Accepts.TEXT in task.accepts && (marked == null || isOpen)
         val offerWrite = isOpen && takesText && task.accepts.size > 1 && task.readFor == null && !writing && model.text.text.isEmpty()
         WorkFiles(task, model, app, if (offerWrite) ({ writing = true }) else null)
         if (takesText && !offerWrite) {

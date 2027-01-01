@@ -84,6 +84,7 @@ internal fun StudyEnd(
     navigator: SchoolNavigator,
     onClose: () -> Unit,
     header: @Composable RowScope.() -> Unit = {},
+    goal: @Composable () -> Unit = {},
     next: NextLesson? = null,
     actions: @Composable (main: Modifier) -> Unit = { main ->
         Button(onClick = onClose, modifier = main) { Text(stringResource(ZoonkR.string.player_done)) }
@@ -91,6 +92,7 @@ internal fun StudyEnd(
 ) {
     EndPage(title, navigator, onClose, header, actions) {
         AnswerMarks(finished)
+        goal()
         if (next != null) {
             Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
                 KindPicture(PictureKind.Lesson, picture = next.picture)
