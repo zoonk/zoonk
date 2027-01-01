@@ -1,5 +1,5 @@
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
+import { daysBetween, latest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type DateRole, formatIsoDate, formatWeekdayName } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 
@@ -8,8 +8,8 @@ const DAYS_BY_NAME = 7;
 /** Nearer than this, a day says its year only by being near: Jan 2, on the last days of December. */
 const DAYS_WITHOUT_YEAR = 180;
 
-function getYear(away: number): "never" | undefined {
-  return Math.abs(away) < DAYS_WITHOUT_YEAR ? "never" : undefined;
+function getYear(away: number): "always" | "never" {
+  return Math.abs(away) < DAYS_WITHOUT_YEAR ? "never" : "always";
 }
 
 export function useDayWords(today: Date) {
@@ -20,7 +20,9 @@ export function useDayWords(today: Date) {
     const away = daysBetween(today, day);
 
     if (away === 0) {
-      return t("Today");
+      return role === "sentence"
+        ? t({ description: "Inside a sentence, such as “by today”.", message: "today" })
+        : t("Today");
     }
 
     if (away > 0 && away < DAYS_BY_NAME) {
@@ -36,6 +38,12 @@ export function useDayWords(today: Date) {
       year: getYear(away),
     });
   };
+}
+
+/** The day something is for. One that passed is for today: nothing here says somebody is late. */
+export function useDueWords(today: Date) {
+  const words = useDayWords(today);
+  return (day: Date, role?: DateRole): string => words(latest(day, today), role);
 }
 
 export function useDateWords(today: Date) {

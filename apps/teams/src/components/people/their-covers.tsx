@@ -1,6 +1,6 @@
 "use client";
 
-import { useDayWords } from "@/components/given/day";
+import { useDayWords, useDueWords } from "@/components/given/day";
 import { getShownPath } from "@/lib/lead-paths";
 import { CourseCover, CourseShelf } from "@zoonk/learn/_components/course-cover";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -44,12 +44,6 @@ function DoneCovers({
       </span>
     </WorkCover>
   ));
-}
-
-/** What passed its day is for today: nothing here says somebody is late. */
-function useDueWords(today: Date) {
-  const words = useDayWords(today);
-  return (day: Date) => words(day < today ? today : day);
 }
 
 /** What they picked to show whoever leads them, gone once its days are over. */

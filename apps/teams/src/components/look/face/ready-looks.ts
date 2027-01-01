@@ -1,5 +1,8 @@
 import { type PracticeFaceName } from "@zoonk/core/practice/practice-person";
-import { type FaceLook } from "./face-look";
+import { type FaceLook, type HairStyle } from "./face-look";
+
+/** Hair none of the faces somebody at work can pick has (`PICKED_FACES`), so no customer looks like a colleague. */
+type CustomerHair = Extract<HairStyle, "bob" | "buzz" | "curls" | "ponytail" | "quiff" | "waves">;
 
 /** Whoever is in one of our own practices, by its id (`person.face`): the same face in every language. */
 export const READY_LOOKS = {
@@ -16,8 +19,8 @@ export const READY_LOOKS = {
     age: "young",
     clothes: "crew",
     clothesColor: "violet",
-    hair: "bun",
-    hairColor: "black",
+    hair: "ponytail",
+    hairColor: "darkBrown",
     skin: "tan",
   },
   "no-to-a-raise": {
@@ -25,7 +28,7 @@ export const READY_LOOKS = {
     beard: "full",
     clothes: "shirt",
     clothesColor: "blue",
-    hair: "crop",
+    hair: "buzz",
     hairColor: "black",
     skin: "brown",
   },
@@ -33,26 +36,26 @@ export const READY_LOOKS = {
     age: "young",
     clothes: "crew",
     clothesColor: "teal",
-    hair: "sidePart",
+    hair: "quiff",
     hairColor: "brown",
     shape: "long",
     skin: "fair",
   },
   "sofa-arrived-torn": {
     age: "old",
-    clothes: "crew",
+    clothes: "vNeck",
     clothesColor: "coral",
-    glasses: "round",
-    hair: "setWaves",
-    hairColor: "silver",
+    hair: "bob",
+    hairColor: "gray",
+    shape: "long",
     skin: "fair",
   },
   "strangers-address": {
     age: "middle",
     clothes: "turtleneck",
     clothesColor: "green",
-    hair: "longCurls",
-    hairColor: "red",
+    hair: "waves",
+    hairColor: "blond",
     shape: "round",
     skin: "light",
   },
@@ -61,7 +64,7 @@ export const READY_LOOKS = {
     clothes: "hoodie",
     clothesColor: "amber",
     earrings: true,
-    hair: "braids",
+    hair: "curls",
     hairColor: "black",
     skin: "dark",
   },
@@ -76,4 +79,4 @@ export const READY_LOOKS = {
     shape: "round",
     skin: "olive",
   },
-} as const satisfies Readonly<Record<PracticeFaceName, FaceLook>>;
+} as const satisfies Readonly<Record<PracticeFaceName, FaceLook & { hair: CustomerHair }>>;

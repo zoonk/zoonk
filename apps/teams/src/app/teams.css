@@ -345,6 +345,13 @@
 .teams-law-scene {
   position: relative;
   display: grid;
+
+  @media (width >= 64rem) {
+    [data-flip] > & {
+      order: -1;
+    }
+  }
+
   padding-block: calc(40 * var(--u)) calc(110 * var(--u));
 
   & > .teams-law-day {

@@ -3,7 +3,7 @@ import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
-import { useDayWords } from "./day";
+import { useDueWords } from "./day";
 
 const FACE_SIZE = 22;
 
@@ -14,7 +14,7 @@ export function GivenLine({
   today,
 }: Pick<TodayItem, "dueOn" | "givenBy"> & { today: Date }) {
   const t = useExtracted();
-  const toDay = useDayWords(today);
+  const toDay = useDueWords(today);
 
   if (!givenBy) {
     return (
@@ -29,7 +29,7 @@ export function GivenLine({
   }
 
   const name = getFirstName(givenBy.name);
-  const isToday = dueOn !== null && Number(dueOn) === Number(today);
+  const isToday = dueOn !== null && dueOn <= today;
 
   return (
     <span className="inline-flex items-center gap-2">

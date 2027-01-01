@@ -1548,9 +1548,9 @@ msgstr "Aggiungi una carta"
 
 #. A message from whoever runs training to the company's owner, already written and theirs to change. {name} is the owner. {price} is for everybody for a month.
 #: src/components/billing/start-paying.tsx
-msgctxt "Xh3Y_-"
-msgid "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month, plus new lessons and practice."
-msgstr "Ciao {name}. Vorrei far entrare il team. Contando me, {count, plural, one {è # persona} many {sono # di persone} other {sono # persone}}: {price} al mese, più nuove lezioni ed esercitazioni."
+msgctxt "Kx5Kd-"
+msgid "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month. New lessons and practice cost extra."
+msgstr "Ciao {name}. Vorrei coinvolgere il team. Contando anche me, {count, plural, one {# persona} other {# persone}}: {price} al mese. Le nuove lezioni e le esercitazioni si pagano a parte."
 
 #: src/components/billing/start-paying.tsx
 msgctxt "Bts1JN"
@@ -1590,9 +1590,9 @@ msgstr "{from} – {to}"
 
 #. Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.
 #: src/components/billing/use-price.ts
-msgctxt "XMarxk"
-msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
-msgstr "{count, plural, one {# persona} many {# di persone} other {# persone}}, te compreso: {price} al mese, più le nuove lezioni e le esercitazioni."
+msgctxt "gbJ97U"
+msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month. New lessons and practice cost extra."
+msgstr "{count, plural, one {# persona} other {# persone}}, contando anche te: {price} al mese. Le nuove lezioni e le esercitazioni si pagano a parte."
 
 #. On a company's Plan and bills page, for somebody who works there and isn't its owner. The names of whoever to ask are under it.
 #: src/components/billing/who-sees-bills.tsx
@@ -2414,6 +2414,12 @@ msgctxt "jRo-mJ"
 msgid "Keep the lesson"
 msgstr "Mantieni la lezione"
 
+#. A button. A document says something else now, and the course goes on with what it said before.
+#: src/components/courses/draft/settle-point.tsx
+msgctxt "xveQAM"
+msgid "Keep the old rule"
+msgstr "Mantieni la vecchia regola"
+
 #. A button. Something a document says stays out of a course, on purpose.
 #. A choice for a training on a list: it isn't added.
 #: src/components/courses/draft/settle-point.tsx
@@ -2431,6 +2437,18 @@ msgstr "Escludi"
 msgctxt "8owE4V"
 msgid "Add it"
 msgstr "Aggiungi"
+
+#. A button. Has a lesson written again with what its document says now.
+#: src/components/courses/draft/settle-point.tsx
+msgctxt "-JBw-b"
+msgid "Change it"
+msgstr "Modifica"
+
+#. A button. Has a lesson written again with what its document says now. {title} is the lesson.
+#: src/components/courses/draft/settle-point.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr "Modifica “{title}”"
 
 #. A button. Has a lesson written again with something the document says. {title} is the lesson.
 #: src/components/courses/draft/settle-point.tsx
@@ -3814,6 +3832,12 @@ msgctxt "4UEUtQ"
 msgid "An inspector can read this too."
 msgstr "Può leggerlo anche un ispettore."
 
+#. Inside a sentence, such as “by today”.
+#: src/components/given/day.tsx
+msgctxt "kkpP2k"
+msgid "today"
+msgstr "oggi"
+
 #: src/components/given/day.tsx
 #: src/components/home/home-days.tsx
 msgctxt "zWgbGg"
@@ -3827,7 +3851,6 @@ msgstr "{done, number} su {total, number}"
 
 #. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
 #: src/components/given/given-line.tsx
-#: src/components/practice/given-cover.tsx
 #: src/components/required/training-person.tsx
 msgctxt "A7P3Er"
 msgid "By {day}"
@@ -4181,6 +4204,7 @@ msgstr "Un corso da un tuo file"
 #. [more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.
 #: src/components/home/home-days.tsx
 #: src/components/home/queue.tsx
+#: src/components/settings/what-they-see.tsx
 msgctxt "moreThings"
 msgid "{count, number} more"
 msgstr "Ancora {count, number}"
@@ -4287,6 +4311,18 @@ msgstr "{name} conferma quando è fatto"
 msgctxt "Tv-_2u"
 msgid "Excused"
 msgstr "Esonero"
+
+#. On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is a day such as “Friday” or “January 13”.
+#: src/components/home/use-given-items.tsx
+msgctxt "LSsyc9"
+msgid "Yours, by {day}"
+msgstr "Per te, scadenza: {day}"
+
+#. [their-own] On a card of somebody who runs training or leads a team: this course is theirs to take, on no given day.
+#: src/components/home/use-given-items.tsx
+msgctxt "theirOwnCourse"
+msgid "Yours"
+msgstr "Per te"
 
 #. Under a conversation somebody practiced days ago. Another made-up person has the same problem.
 #: src/components/home/use-other-items.tsx
@@ -7342,12 +7378,6 @@ msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, number} da aggiungere"
 
-#. A label beside somebody new at a company. {day} is a weekday or a date, such as Thursday or Jan 15.
-#: src/components/people/everyone.tsx
-msgctxt "Wq0GYZ"
-msgid "Starts {day}"
-msgstr "Inizio: {day}"
-
 #. A label beside somebody of a company who never logged in.
 #: src/components/people/everyone.tsx
 msgctxt "qJje_s"
@@ -8250,6 +8280,12 @@ msgctxt "RjOLpc"
 msgid "starts {day}"
 msgstr "inizia il {day}"
 
+#. A label beside somebody new at a company. {day} is a weekday or a date, such as Thursday or Jan 15.
+#: src/components/people/use-starts-words.ts
+msgctxt "Wq0GYZ"
+msgid "Starts {day}"
+msgstr "Inizio: {day}"
+
 #. Names a list of everybody a message goes to.
 #: src/components/people/who-gets-it.tsx
 msgctxt "IoIa8-"
@@ -8569,18 +8605,6 @@ msgstr "Abbiamo finito"
 msgctxt "NLk8Jm"
 msgid "Working out who you’ll talk to…"
 msgstr "Stiamo decidendo con chi parlerai…"
-
-#. Under what somebody to practice with says: who gave it, and the day it's for. {name} is a colleague and {day} a day such as “Friday” or “January 7”.
-#: src/components/practice/given-cover.tsx
-msgctxt "jkm7N-"
-msgid "From {name}, by {day}"
-msgstr "Da {name}, scadenza: {day}"
-
-#. [sent-by] Under what somebody to practice with says: the colleague who gave it, such as Leo.
-#: src/components/practice/given-cover.tsx
-msgctxt "6ERahF"
-msgid "From {name}"
-msgstr "Da {name}"
 
 #. Already typed after “Our team needs” in the box that makes a course. {title} is a conversation people practiced, such as The sofa arrived torn, and {goal} what most of them don't do, such as Find out what she needs.
 #: src/components/practice/hard-for-team.tsx
@@ -9269,9 +9293,9 @@ msgstr "Meno di {price}"
 
 #. Beside a price in large type, such as $5.
 #: src/components/prices.tsx
-msgctxt "TdS9Ed"
-msgid "a month for each person, plus new lessons and practice"
-msgstr "al mese per ogni persona, più nuove lezioni e allenamento"
+msgctxt "G2_Ms7"
+msgid "a month for each person. New lessons and practice cost extra"
+msgstr "al mese per persona. Le nuove lezioni e le esercitazioni si pagano a parte"
 
 #. On the prices, what a company gets.
 #: src/components/prices.tsx
@@ -11719,9 +11743,9 @@ msgstr "Esempi"
 
 #. Under the box. {price} is a price, such as $5.
 #: src/components/team-box.tsx
-msgctxt "QvT_R_"
-msgid "Start free with Zoonk, no account needed. With your team, {price} a month for each person, plus new lessons and practice."
-msgstr "Inizia gratis con Zoonk, senza account. Con il tuo team, {price} al mese per persona, più le nuove lezioni e la pratica."
+msgctxt "v0Vg03"
+msgid "Start free with Zoonk, no account needed. With your team, {price} a month for each person. New lessons and practice cost extra."
+msgstr "Inizia gratis con Zoonk, senza bisogno di un account. Con il tuo team, {price} al mese per persona. Le nuove lezioni e le esercitazioni si pagano a parte."
 
 #. Something a team needs, ending “Our team needs …” and going on from it. Keep the words “hard feedback” together.
 #: src/components/try/ask-need.tsx

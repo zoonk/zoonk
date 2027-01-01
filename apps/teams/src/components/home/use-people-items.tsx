@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { useDueWords } from "@/components/given/day";
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { useJoinWords } from "@/components/people/use-join-words";
@@ -113,7 +113,7 @@ type EntryOf<Kind extends QueueEntry["kind"]> = Extract<QueueEntry, { kind: Kind
 
 export function useNewPersonItem({ company, ground, today }: OnHome) {
   const t = useExtracted();
-  const toDay = useDayWords(today);
+  const toDay = useDueWords(today);
   const toDone = useDoneWords();
 
   return ({

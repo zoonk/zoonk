@@ -10,7 +10,6 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -46,7 +45,6 @@ export function RoleRows({
           >
             <ListRowContent>
               <ListRowTitle>{words[role].name}</ListRowTitle>
-              <ListRowDescription>{words[role].can}</ListRowDescription>
             </ListRowContent>
             <FaceStack
               className="shrink-0 self-center"

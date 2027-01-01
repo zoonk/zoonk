@@ -63,9 +63,13 @@ async function readPeople({ params, searchParams }: Props) {
   return { address, lists: readyOrMissing(lists), people, search };
 }
 
+const readWhatWaits = ({ company, params }: Pick<Props, "params"> & { company: string }) =>
+  Promise.all([getWaitingPeople(company), getOffer(params)]);
+
 /** What waits for whoever runs it, a person before a bill. */
-async function WhatWaits({ company, params }: Pick<Props, "params"> & { company: string }) {
-  const [waiting, offer] = await Promise.all([getWaitingPeople(company), getOffer(params)]);
+async function WhatWaits(props: Pick<Props, "params"> & { company: string }) {
+  const { company } = props;
+  const [waiting, offer] = await readWhatWaits(props);
 
   return waiting.length > 0 ? (
     <WaitingCard company={company} people={waiting} />
@@ -150,12 +154,14 @@ async function People(props: Props) {
 /** With the list and never before it: whichever came first would hold back the other. */
 async function Bar(props: Props) {
   const { address, lists, people } = await readPeople(props);
+  const [waiting, offer] = await readWhatWaits({ company: address, params: props.params });
   const list = lists.find(({ added, state }) => added > 0 && state === "added");
 
   return (
     <PeopleBar
       company={address}
       hasSeveral={people.total > 1}
+      isWaitedFor={waiting.length + offer.waiting > 0}
       list={list ?? null}
       openedOn={people.openedOn}
       today={people.today}

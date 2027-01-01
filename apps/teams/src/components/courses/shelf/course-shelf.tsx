@@ -1,7 +1,7 @@
 "use client";
 
 import { useCompany } from "@/components/app/company-context";
-import { useDayWords } from "@/components/given/day";
+import { useDueWords } from "@/components/given/day";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { getPathPath } from "@/lib/month-paths";
 import { getCoursePath, getProposalPath } from "@/lib/training-paths";
@@ -32,7 +32,7 @@ const ORDERS = { name: byName, nextDay: byNextDay } as const;
 type Order = keyof typeof ORDERS;
 
 function NextDay({ day, today }: { day: Date; today: Date }) {
-  const toDay = useDayWords(today);
+  const toDay = useDueWords(today);
   return <span className="font-mono tabular-nums">{toDay(day)}</span>;
 }
 

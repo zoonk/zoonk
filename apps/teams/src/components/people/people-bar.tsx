@@ -36,6 +36,7 @@ function listMonths({ openedOn, today }: { openedOn: Date; today: Date }): strin
 export function PeopleBar({
   company,
   hasSeveral,
+  isWaitedFor,
   list,
   openedOn,
   today,
@@ -43,6 +44,8 @@ export function PeopleBar({
   company: string;
   /** Enough people to pick some of them. */
   hasSeveral: boolean;
+  /** Somebody waits for an answer right under it, which is what the page asks for. */
+  isWaitedFor: boolean;
   /** The last one somebody added, while it can be taken back. */
   list: AddedList | null;
   openedOn: Date;
@@ -56,7 +59,7 @@ export function PeopleBar({
   return (
     <div className="flex items-center gap-2">
       <LearnLink
-        className={buttonVariants({ size: "bar" })}
+        className={buttonVariants({ size: "bar", variant: isWaitedFor ? "outline" : "default" })}
         href={getCompanyPath(company, "/people/add")}
       >
         <PlusIcon aria-hidden="true" data-icon="inline-start" />

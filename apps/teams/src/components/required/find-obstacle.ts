@@ -10,7 +10,12 @@ import { type PartRow, type Requirement } from "./part-words";
 export const FACES = 3;
 
 export type Obstacle =
-  | { gap: WordsGap; kind: "language"; reader: WordsGap["readers"][number] }
+  | {
+      faces: readonly Requirement["missing"][number][];
+      gap: WordsGap;
+      kind: "language";
+      reader: WordsGap["readers"][number];
+    }
   | { country: string; kind: "state" }
   | { kind: "part"; rows: readonly [PartRow, ...PartRow[]] }
   | { kind: "place"; notForHere: NonNullable<Requirement["notForHere"]> }
@@ -75,9 +80,10 @@ export function findObstacle({
   // The card shows the first of them, and they can be thousands.
   return gap && reader
     ? {
+        faces: required.missing.filter(({ id }) => reader.ids.includes(id)).slice(0, FACES),
         gap: { ...gap, readers: [] },
         kind: "language",
-        reader: { ...reader, ids: reader.ids.slice(0, FACES) },
+        reader: { ...reader, ids: [] },
       }
     : null;
 }

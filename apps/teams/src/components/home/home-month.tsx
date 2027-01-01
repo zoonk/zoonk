@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { useDayWords, useDueWords } from "@/components/given/day";
 import { MonthFlag, MonthRoad, MonthStop } from "@/components/look/month-road";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { findNextStop } from "@zoonk/core/teams/today/find-next-stop";
@@ -23,6 +23,7 @@ function toStopState(item: Month["items"][number], next: Month["items"][number] 
 export function HomeMonth({ month, today }: { month: Month; today: Date }) {
   const t = useExtracted();
   const toDay = useDayWords(today);
+  const toDue = useDueWords(today);
   const { items } = month;
   const next = findNextStop(month);
   const last = items.at(-1)?.dueOn;
@@ -33,7 +34,9 @@ export function HomeMonth({ month, today }: { month: Month; today: Date }) {
         {items.map((item) => (
           <MonthStop
             art={item.who && <PersonFace isNamed person={toFacePerson(item.who)} size="72%" />}
-            day={item.dueOn ? toDay(item.dueOn) : undefined}
+            day={
+              (item.doneOn && toDay(item.doneOn)) ?? (item.dueOn ? toDue(item.dueOn) : undefined)
+            }
             key={item.workId}
             picture={item.picture ?? (item.kind === "learn" ? null : getSticker("sticky note"))}
             state={toStopState(item, next)}
@@ -41,7 +44,7 @@ export function HomeMonth({ month, today }: { month: Month; today: Date }) {
           />
         ))}
         <MonthFlag
-          day={last ? toDay(last) : undefined}
+          day={last ? toDue(last) : undefined}
           isReached={items.every(({ doneOn }) => doneOn !== null)}
           title={t({
             description:

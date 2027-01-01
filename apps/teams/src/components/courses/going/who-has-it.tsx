@@ -1,6 +1,6 @@
 "use client";
 
-import { useDayWords } from "@/components/given/day";
+import { useDayWords, useDueWords } from "@/components/given/day";
 import { TeamBars, useTeamName } from "@/components/look/team-bars";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { getPersonPath } from "@/lib/lead-paths";
@@ -19,17 +19,18 @@ export function PeopleFaces({
   who: NonNullable<SeenProgress["who"]>;
 }) {
   const toDay = useDayWords(today);
+  const toDue = useDueWords(today);
   const names = toShortNames(who);
 
   return (
     <FaceWall>
       {who.map((person) => {
         const { doneOn, dueOn, id, state } = person;
-        const day = state === "done" ? doneOn : dueOn;
+        const day = state === "done" ? doneOn && toDay(doneOn) : dueOn && toDue(dueOn);
 
         return (
           <FaceWallPerson
-            detail={day && toDay(day)}
+            detail={day}
             key={id}
             label={names.get(id)}
             open={{ href: getPersonPath(company, id) }}

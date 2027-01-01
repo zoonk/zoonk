@@ -9,6 +9,7 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
+import { PeopleMeter } from "@zoonk/learn/_components/people-meter";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -21,12 +22,20 @@ import { DoneDuties, Missing, NoRecords } from "./proof-document";
 type Kept = InspectorFile["trainings"][number];
 type Training = { id: string; picture: LessonIcon | null; title: string };
 
+const listMissing = ({ missing }: Kept) => missing.filter(({ excused }) => !excused);
+
+/** People, so somebody with a record of each year counts once. */
+function KeptMeter({ kept }: { kept: Kept }) {
+  const done = new Set(kept.records.map(({ name }) => name)).size;
+  return <PeopleMeter done={done} total={done + listMissing(kept).length} />;
+}
+
 function useKeptWords() {
   const t = useExtracted();
 
   return {
-    countMissing: ({ missing }: Kept): string => {
-      const count = missing.filter(({ excused }) => !excused).length;
+    countMissing: (kept: Kept): string => {
+      const count = listMissing(kept).length;
 
       return count > 0
         ? t({
@@ -79,7 +88,10 @@ function KeptTrainings({
             }
             title={title}
           >
-            {[countRecords(one), countMissing(one)].filter(Boolean).join(", ")}
+            <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+              <KeptMeter kept={one} />
+              {[countRecords(one), countMissing(one)].filter(Boolean).join(", ")}
+            </span>
           </PictureRow>
         );
       })}

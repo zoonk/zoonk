@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { useDueWords } from "@/components/given/day";
 import { getClassPath, getRequiredPath, getRequirementPath } from "@/lib/required-paths";
 import { type DecisionOf } from "@zoonk/core/teams/results/decision-contract";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
@@ -11,7 +11,7 @@ import { type QueueItem } from "./queue-item";
 export function useRequiredItems({ company, today }: OnHome) {
   const t = useExtracted();
   const format = useFormatter();
-  const toDay = useDayWords(today);
+  const toDay = useDueWords(today);
 
   return {
     class: ({ dueOn, id, picture, title }: DecisionOf<"class">): QueueItem => {
