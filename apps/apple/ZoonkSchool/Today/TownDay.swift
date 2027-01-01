@@ -76,7 +76,7 @@ struct TownDay: View {
 
 extension Art {
   /// A school's mark where a picture goes.
-  static func crest(name: String, color: String, url: String?) -> Art {
+  static func crest(name: String, color: String?, url: String?) -> Art {
     .drawing { side in
       AnyView(
         SchoolCrest(name: name, color: color, url: url.flatMap(URL.init), size: side * 0.86))
