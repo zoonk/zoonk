@@ -143,14 +143,17 @@ describe("one term of a class", () => {
   it("is a file with each student's own, for whoever gives the class work", async () => {
     const seen = await report();
 
-    const file = await ready(
-      takeClassReport({
-        classId: place().classId,
-        language: "en",
-        subjectId: null,
-        termKey: seen?.termKey ?? "",
-      }),
-    );
+    const asked = {
+      classId: place().classId,
+      language: "en",
+      subjectId: null,
+      termKey: seen?.termKey ?? "",
+    };
+
+    await expect(takeClassReport(asked)).resolves.toStrictEqual({ status: "secondStepNeeded" });
+
+    await school.signInAgain();
+    const file = await ready(takeClassReport(asked));
 
     expect(file).toMatchObject({
       activities: [{ isDone: true, of: 4, right: 4, student: "Ana Cole" }],

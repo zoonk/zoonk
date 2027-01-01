@@ -34,11 +34,14 @@ export const exportClassReport = defineSchoolChange({
   inClosedYear: true,
   input: askedClassReportSchema,
   name: "exportClassReport",
+  // It has every student by name, as what the office takes out does.
+  needsSecondStep: () => true,
   output: z.object({
     schoolId: z.string(),
     schoolName: z.string(),
-    seesSkills: z.boolean(),
-    /** The class's subjects that are theirs. */
+    /** Of these, the ones whose students' skills they may see. */
+    skillsOfIds: z.array(z.string()),
+    /** The class's subjects that are theirs to give work in. */
     subjectIds: z.array(z.string()),
     takenOn: z.string(),
     teaches: z.boolean(),
@@ -46,7 +49,8 @@ export const exportClassReport = defineSchoolChange({
   run: async ({ actor, db, may, now, school, teaches }, { classId, subjectId, termKey }) => {
     const { personId } = actor;
     const inArea = await readTheirAreas({ classId, db, now, personId, school });
-    const isTheirs = inArea({ area: "work" });
+    const isTheirs = inArea({ action: "change", area: "work" });
+    const seesSkillsOf = inArea({ area: "learning" });
     const subjects = await db.query.classSubjects.findMany({ where: { classId } });
 
     const subjectIds = subjects
@@ -63,7 +67,7 @@ export const exportClassReport = defineSchoolChange({
       output: {
         schoolId: school.id,
         schoolName: school.name,
-        seesSkills: may("see", "learning"),
+        skillsOfIds: subjectIds.filter((id) => seesSkillsOf(id)),
         subjectIds,
         takenOn: getIsoDay({ now, timeZone: school.timeZone }),
         teaches,
@@ -102,7 +106,7 @@ export async function takeClassReport({
     return answer;
   }
 
-  const { schoolId, schoolName, seesSkills, subjectIds, takenOn, teaches } = answer.data;
+  const { schoolId, schoolName, skillsOfIds, subjectIds, takenOn, teaches } = answer.data;
 
   const term = await workInSchool(schoolId, ({ db, school }) =>
     readClassTerm({
@@ -111,7 +115,7 @@ export async function takeClassReport({
       isTheirs: (id) => subjectIds.includes(id),
       now: new Date(),
       school,
-      seesSkills,
+      seesSkillsOf: (id) => skillsOfIds.includes(id),
       subjectId: asked.subjectId,
       teaches,
       termKey: asked.termKey,

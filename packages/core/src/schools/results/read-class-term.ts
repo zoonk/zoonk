@@ -98,7 +98,7 @@ export async function readClassTerm({
   isTheirs,
   now,
   school,
-  seesSkills,
+  seesSkillsOf,
   subjectId,
   teaches,
   termKey,
@@ -110,7 +110,8 @@ export async function readClassTerm({
   isTheirs: (classSubjectId: string) => boolean;
   now: Date;
   school: SchoolFacts;
-  seesSkills: boolean;
+  /** Whether they may see what students know in one of them. */
+  seesSkillsOf: (classSubjectId: string) => boolean;
   /** One of the class's subjects. Every one of theirs when it's left out. */
   subjectId: string | null;
   teaches: boolean;
@@ -187,9 +188,13 @@ export async function readClassTerm({
   const { after, from } = getTermSpan({ term, timeZone });
   const personIds = students.map(({ personId }) => personId);
 
-  const skills = seesSkills
-    ? await listAskedSkills({ after, classSubjectIds: asked, db, from, personIds })
-    : [];
+  const skills = await listAskedSkills({
+    after,
+    classSubjectIds: asked.filter((id) => seesSkillsOf(id)),
+    db,
+    from,
+    personIds,
+  });
 
   const standings = await readSkillLevels({
     db,

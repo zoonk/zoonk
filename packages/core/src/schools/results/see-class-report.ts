@@ -172,7 +172,7 @@ export const seeClassReport = defineSchoolRead({
   input: askedSchema,
   name: "seeClassReport",
   output: reportSchema.nullable(),
-  run: async ({ actor, db, may, now, school, teaches }, { classId, subjectId, termKey }) => {
+  run: async ({ actor, db, now, school, teaches }, { classId, subjectId, termKey }) => {
     const { personId } = actor;
     const inArea = await readTheirAreas({ classId, db, now, personId, school });
 
@@ -182,7 +182,7 @@ export const seeClassReport = defineSchoolRead({
       isTheirs: inArea({ area: "work" }),
       now,
       school,
-      seesSkills: may("see", "learning"),
+      seesSkillsOf: inArea({ area: "learning" }),
       subjectId,
       teaches,
       termKey,
@@ -258,7 +258,7 @@ export const seeReportSkill = defineSchoolRead({
       isTheirs: inArea({ area: "learning" }),
       now,
       school,
-      seesSkills: true,
+      seesSkillsOf: inArea({ area: "learning" }),
       subjectId,
       teaches,
       termKey,

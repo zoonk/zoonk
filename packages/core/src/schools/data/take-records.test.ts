@@ -1,12 +1,15 @@
 import { foundRow, tables } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it } from "vitest";
 import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
+import { addAnswers } from "../_test-utils/add-answers";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { seal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
+import { describeFiles } from "./describe-tables";
 import { NOT_RECORDS, RECORD_TABLES } from "./record-tables";
 import { type Records, takeRecords } from "./take-records";
 
@@ -37,10 +40,12 @@ async function open(take: () => ReturnType<typeof takeRecords>): Promise<Records
 }
 
 describe("taking a school's records out", () => {
+  let skill: Awaited<ReturnType<typeof skillFixture>>;
   let world: SchoolWorld;
 
   beforeAll(async () => {
     world = await makeSchoolWorld();
+    skill = await skillFixture();
     keepBlobStoreInMemory();
     const { classId, classSubjectId, enrollmentId, personId, schoolId } = world.home;
 
@@ -57,6 +62,15 @@ describe("taking a school's records out", () => {
           personId,
         })),
       );
+
+      await addAnswers(db, {
+        answers: "R",
+        classId,
+        classSubjectId,
+        enrollmentId,
+        personId,
+        skillId: skill.id,
+      });
 
       await db.insert(tables.concerns).values({ personId, seen: {}, why: "askedForPerson" });
 
@@ -136,6 +150,18 @@ describe("taking a school's records out", () => {
 
     for (const words of ["Cried after lunch", "Only for you", "askedForPerson", "Ava Moss"]) {
       expect(written).toContain(words);
+    }
+
+    // An id says nothing to whoever opens the answers.
+    expect(dataTables.at(-1)?.rows).toContainEqual([skill.id, skill.name, ""]);
+
+    // What the guide says of each file is what's in it, column by column.
+    const guide = new Map(
+      describeFiles().map(({ columns, name }) => [name, columns.map((column) => column.name)]),
+    );
+
+    for (const { header, name } of dataTables) {
+      expect(header.toSorted()).toStrictEqual(guide.get(name)?.toSorted());
     }
 
     // Nothing of the school that has nothing to do with this one.

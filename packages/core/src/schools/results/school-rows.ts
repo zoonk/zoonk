@@ -162,7 +162,7 @@ export async function* readClasses({
         isTheirs: () => true,
         now,
         school,
-        seesSkills: !withScores,
+        seesSkillsOf: () => !withScores,
         subjectId: null,
         teaches: false,
         termKey,
