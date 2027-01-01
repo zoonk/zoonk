@@ -194,9 +194,12 @@ function PlayedLesson({
 }
 
 /** Where this device left it, once the page is the device's: the server's HTML opens on the first screen. */
-function useLeftPlace(lessonId: string): LessonPlace | null {
+function LeftLesson(props: CompanyLessonPlayerProps) {
+  const lessonId = props.lesson.id;
   const isMounted = useIsMounted();
-  return useMemo(() => (isMounted ? readLeftLesson(lessonId) : null), [isMounted, lessonId]);
+  const place = useMemo(() => (isMounted ? readLeftLesson(lessonId) : null), [isMounted, lessonId]);
+
+  return <PlayedLesson key={place?.stepId} {...props} place={place} />;
 }
 
 /**
@@ -205,13 +208,12 @@ function useLeftPlace(lessonId: string): LessonPlace | null {
  */
 export function CompanyLessonPlayer(props: CompanyLessonPlayerProps) {
   const { bfcacheId } = useRouter();
-  const place = useLeftPlace(props.lesson.id);
 
   return (
     <LearnerProvider>
       <UntrackedLearnProvider>
         <VisitChoicesProvider>
-          <PlayedLesson key={`${bfcacheId}:${place?.stepId ?? ""}`} {...props} place={place} />
+          <LeftLesson key={bfcacheId} {...props} />
         </VisitChoicesProvider>
       </UntrackedLearnProvider>
     </LearnerProvider>

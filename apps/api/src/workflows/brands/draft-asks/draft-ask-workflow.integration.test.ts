@@ -97,6 +97,7 @@ const codeScreen = (shows: { code: number; lines?: string }[], line = "Run it.")
   fixes: [],
   line,
   link: null,
+  name: "Run it",
   shows: shows.map(({ code, lines = "" }) => ({
     code,
     file: "",
@@ -249,6 +250,7 @@ describe("a lesson our AI drafts for a company", () => {
 
     const shown = {
       link: null,
+      name: "Share it",
       part: null,
       picture: 1,
       press,

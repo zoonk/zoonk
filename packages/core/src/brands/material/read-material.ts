@@ -35,6 +35,22 @@ const COMMAND = /^\s*(?:\$ )?(?:[A-Z_][A-Z\d_]*=\S*\s+)*[\w./~@-]+(?:\s|$)/u;
 const SETTING = /^\s*[A-Z_][A-Z\d_]*=/u;
 const COMMENTED_FILE = /^\s*#\s*(?<file>\S*\.\S+)\s*$/u;
 
+/** `Email: ana@example.com`, over the next field of a form and what goes in it. */
+const FIELD = /^\p{L}[\p{L} ]{1,24}: \S/u;
+const MOST_FIELDS = 6;
+
+/** What goes in several fields is copied one by one, so it isn't a block someone copies whole. */
+function isFieldList({ code, kind }: Pick<MaterialBlock, "code" | "kind">): boolean {
+  const lines = code.trim().split("\n");
+
+  return (
+    kind === "text" &&
+    lines.length > 1 &&
+    lines.length <= MOST_FIELDS &&
+    lines.every((line) => FIELD.test(line))
+  );
+}
+
 type Fence = { code: string; end: number; language: string; marked: LineRange[]; title: string };
 
 function findClosing(lines: readonly string[], { fence, from }: { fence: string; from: number }) {
@@ -237,8 +253,13 @@ function readPieces(text: string): Read[] {
         ? toBlocks(fence, { isOptional, kind, words: said.join("\n") })
         : [];
 
-      endWords();
-      pieces.push(...found.map((block) => ({ block })));
+      if (found.some((block) => isFieldList(block))) {
+        said.push(fence.code);
+      } else {
+        endWords();
+        pieces.push(...found.map((block) => ({ block })));
+      }
+
       kind = found.at(-1)?.kind ?? kind;
       index = fence.end;
     } else {

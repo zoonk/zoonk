@@ -70,7 +70,7 @@ export function CopyWholeCode({ code, isFile }: { code: string; isFile: boolean 
 
   return (
     <Button
-      className="text-muted-foreground font-sans"
+      className="text-muted-foreground shrink-0 font-sans"
       data-slot="copy-all-code"
       onClick={() => void copy(code)}
       size="sm"

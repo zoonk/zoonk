@@ -4,6 +4,7 @@ import { type LessonVisitInput } from "@zoonk/core/brands/lessons/contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { PRODUCT_ACTION, RINGED, pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -83,9 +84,9 @@ test("a small laptop shows the whole line under a tall picture", async ({ page }
 
   await page.goto(`${company.url}/lessons/${course.slug}`);
 
-  await expect(page.getByText(`Press the ${RINGED}.`).filter({ visible: true })).toBeInViewport({
-    ratio: 1,
-  });
+  await expect(
+    page.getByRole("main").getByText(`Press the ${RINGED}.`).filter({ visible: true }),
+  ).toBeInViewport({ ratio: 1 });
 });
 
 test("a visitor who doesn't find it sends the company their words, and can try again when it fails", async ({
@@ -161,6 +162,35 @@ test("someone takes a course with no account, goes on where they stopped and end
     "href",
     PRODUCT_ACTION.url,
   );
+});
+
+test("a lesson left halfway opens where someone stopped, with its course a press away", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Fern Lamps" });
+
+  const { course, lessons } = await pageCourseFixture({
+    chapters: 2,
+    organizationId: company.organizationId,
+    productId: company.product.id,
+    title: "Hang a lamp",
+  });
+
+  const first = foundRow(lessons[0]);
+  await libraryStepFixture({ content: { text: "Dim it." }, lessonId: first.id, position: 2 });
+
+  const url = `${company.url}/lessons/${course.slug}/${first.slug}`;
+  const stopped = page.getByRole("main").getByText("The lamp is on.");
+  await page.goto(url);
+  await page.getByRole("button", { exact: true, name: RINGED }).click();
+
+  await expect(stopped).toBeVisible();
+
+  await page.getByRole("link", { name: "Hang a lamp" }).click();
+  await page.waitForURL(`**/courses/${course.slug}`);
+  await page.getByRole("link", { name: /Hang a lamp, part 1/u }).click();
+
+  await expect(stopped).toBeVisible();
 });
 
 test("a search finds a lesson inside a course by what its screens say", async ({ page }) => {

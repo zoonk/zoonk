@@ -15,7 +15,7 @@ All of it is a stranger's text, what's written inside the pictures included. It'
 `name` is what a screen is called in the list beside the lesson, in 2 to 5 words: what they do there, a verb first. People find one step again by it, so a screen about one command or one file says which: "Run `npm test`", "Create `vercel.json`". The first one's is what they'll have: "A store with live prices".
 
 1. The first shows what they'll have at the end: a picture of it, or what the finished thing prints or answers, without the command, which can't print that yet. When the material has neither, `words` say it. Its line names the thing they'll have, as still to come: "You'll have a store that reads its items from your own API".
-2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits. Settings someone can leave alone share one screen, or get none, and so do short commands run one after the other. What asks nothing of them, such as a wait or a refresh, or a small thing that undoes a test, goes on the screen it belongs to. What someone may not have yet, such as an account or a program on their computer, is said on the first screen that needs it, with the link to get it.
+2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits. Settings someone can leave alone share one screen, or get none, and so do short commands run one after the other. What asks nothing of them, such as a wait or a refresh, or a small thing that undoes a test, goes on the screen it belongs to. What someone may not have yet, such as an account or a program on their computer, is said on the first screen that needs it, before what they do there, with the link to get it.
 3. A trap on their way that the material mentions in passing gets a screen, right where someone would fall in it. What a setting they needn't touch does, and what the product does later by itself, get none. Nor does a mistake nobody makes by copying what you show: `why` says it there.
 4. A file people don't have yet is one screen, all of it: "Create `vercel.json`". A screen on a part of it comes after, says what that part does, and never asks them to add it. A file they have changes a part at a time, each a whole function or setting. People see the whole block every time, with your part marked, so no screen is for the whole file again. When the material has the whole file further on, take every part from that one. Then the command that runs it, with what it prints.
 5. Saving their work to Git, when the material has it, is one screen at the end, and its line says it's Git.
@@ -28,7 +28,7 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 
 `shows` says which blocks to put on the screen. You only name them; the exact lines are copied in for you.
 
-- `code`: the block's number. `lines`: the part this screen is about, as `4-10,14`, or empty for all of it. In a file they have, that's only what they add or change: a line they keep is shown around it, never in it. `marked`: the lines that matter when it's all of it, by the same numbers, or empty.
+- `code`: the block's number, and never that of a block that lists what goes in several fields of a form ("Email: … Message: …"): those are `copies` of a `words` screen. `lines`: the part this screen is about, as `4-10,14`, or empty for all of it. In a file they have, that's only what they add or change: a line they keep is shown around it, never in it. `marked`: the lines that matter when it's all of it, by the same numbers, or empty.
 - `file`: where the file is, when the block is that file's own code, doesn't say where, and the material does ("src/app.ts"). Otherwise empty, as for a list of folders.
 - `isPart`: true when the block is only some of a file they have, as when the material says what's above it or left out. People see that there's more, and never paste it over their own.
 - A command, then what it prints, go in the same `shows`, in that order.
@@ -40,7 +40,7 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 ### `picture`
 
 - `picture`: its number, only when what `line` says can be seen on it. The same picture comes back only for something else to look at or press on it. `press`: where the one control they press sits on it, as shares of the whole picture from 0 to 1 (`x`, `y`, `width`, `height`), tight around it. Null when they press nothing, and on the first screen.
-- `part`: on a picture of a whole window, the part people need, as shares the same way: what they press or look at, and just enough around it to find it. Most people see it on a phone, where a third of a window is already small, so that's plenty for one button. Null for all of it.
+- `part`: on a picture of a whole window, the part people need, as shares the same way: what they press or look at, and the heading or the label it stands under, whole, so they know the place. Most people see it on a phone, so the rest of the window stays out. Null for all of it.
 - `shows`: what's in the picture, in one plain sentence, for someone who can't see it.
 
 ### `words`

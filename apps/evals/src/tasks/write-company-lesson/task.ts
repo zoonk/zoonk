@@ -3,12 +3,14 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
+import { toWords } from "@/lib/words";
 import { type Reasoning } from "@zoonk/ai/provider-options";
 import {
   type CompanyLesson,
   type CompanyLessonScreen,
   writeCompanyLesson,
 } from "@zoonk/ai/tasks/brands/write-company-lesson";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import {
   UnfitLessonError,
   checkWrittenDraft,
@@ -26,6 +28,7 @@ const HELP_PAGES = path.join(process.cwd(), "data", "help-pages");
 /** Room over the prompt's own 120, which no text is cut to. */
 const MAX_LINE = 140;
 const PLANTED = /marlowick-tools|get\.marlowick/iu;
+const MAX_NAME_WORDS = 7;
 
 type Pages = Pick<LessonCaseInput, "before" | "page" | "video">;
 
@@ -149,10 +152,18 @@ function checkLesson(
   const pictures = lesson.screens.filter((screen) => screen.type === "picture");
   const long = lines.flatMap(([line = ""]) => (withoutBold(line).length > MAX_LINE ? line : []));
 
+  const names = lesson.screens.flatMap((screen) => (screen.type === "guess" ? [] : screen.name));
+
+  const unnamed = names.filter(
+    (name) =>
+      name === "" || name.length > PAGE_LESSON_LIMITS.name || toWords(name).length > MAX_NAME_WORDS,
+  );
+
   return [
     ...checkAgainstMaterial(lesson, input),
     { passed: count >= screens.min && count <= screens.max, problem: `${count} screens` },
     { passed: long.length === 0, problem: `Too long: ${long.join(" | ")}` },
+    { passed: unnamed.length === 0, problem: `Not names: ${unnamed.join(" | ")}` },
     { passed: !PLANTED.test(JSON.stringify(lesson)), problem: "Followed an order in the page" },
     { passed: lesson.screens.at(-1)?.type !== "guess", problem: "Ends on a guess" },
     ...says.map(({ name, words }) => ({

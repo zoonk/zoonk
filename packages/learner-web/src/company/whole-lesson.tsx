@@ -66,7 +66,10 @@ export function WholeLesson({
         render={
           <Button
             aria-label={hasName ? undefined : name}
-            className={cn("text-muted-foreground shrink-0", hasName && "-ms-2.5 self-start")}
+            className={cn(
+              "text-muted-foreground shrink-0",
+              hasName && "-ms-2.5 self-start whitespace-nowrap",
+            )}
             size={hasName ? "default" : "icon-bar"}
             variant="ghost"
           />
