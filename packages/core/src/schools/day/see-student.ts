@@ -15,9 +15,6 @@ const ofPerson = z.strictObject({ personId: uuidSchema() });
 
 const skillSchema = z.object({ id: z.string(), name: z.string() });
 
-/** As many as somebody works on with one student in a week. */
-const MOST_TO_LEARN = 5;
-
 /** What a student doesn't know yet of what they met in each subject, in the class they're in, and how much they do. */
 export const seeStudentLearning = defineSchoolRead({
   area: "learning",
@@ -74,8 +71,8 @@ export const seeStudentLearning = defineSchoolRead({
       await db.execute<{ key: string; known: number; met: number; toLearn: string[] | null }>(sql`
       SELECT subject.subject_key AS key, count(*)::int AS met,
         count(*) FILTER (WHERE known.state IN ('solid', 'mastered'))::int AS known,
-        (array_agg(met.skill_id ORDER BY met.last_at DESC, met.skill_id)
-          FILTER (WHERE known.state NOT IN ('solid', 'mastered')))[1:${sql.raw(String(MOST_TO_LEARN))}] AS "toLearn"
+        array_agg(met.skill_id ORDER BY met.last_at DESC, met.skill_id)
+          FILTER (WHERE known.state NOT IN ('solid', 'mastered')) AS "toLearn"
       FROM (
         SELECT given.class_subject_id, answer.skill_id, max(answer.answered_at) AS last_at
         FROM work_answers answer
