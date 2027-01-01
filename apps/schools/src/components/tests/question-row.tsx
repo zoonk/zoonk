@@ -34,7 +34,10 @@ export function QuestionRow({
 
   const words = (
     <span className="flex min-w-0 flex-1 flex-col gap-x-6 gap-y-0.5 sm:flex-row sm:justify-between">
-      <span className={cn("leading-6 wrap-anywhere", isOpen && "font-medium")} lang={language}>
+      <span
+        className={cn("leading-6 text-pretty wrap-anywhere", isOpen && "font-medium")}
+        lang={language}
+      >
         <ItemLine locale={language} text={text} />
       </span>
       {detail && (

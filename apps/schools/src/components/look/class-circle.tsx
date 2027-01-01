@@ -121,7 +121,7 @@ export function ClassCircle({
         {state === "done" && <CheckBadge />}
         {crest && (
           <SchoolCrest
-            className="ring-background absolute inset-s-[-6%] bottom-[-6%] size-[36%] min-h-4 min-w-4 ring-2"
+            className="ring-background absolute inset-s-0 bottom-[-6%] size-[36%] min-h-4 min-w-4 ring-2"
             school={crest}
           />
         )}

@@ -142,7 +142,7 @@ function CellBody({
       )}
       {crest && (
         <SchoolCrest
-          className="absolute -inset-s-1 -top-1 size-4 lg:inset-s-1 lg:top-1"
+          className="absolute inset-s-0 -top-1 size-4 lg:inset-s-1 lg:top-1"
           school={crest}
         />
       )}

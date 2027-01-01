@@ -12,6 +12,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import { MissingGrade } from "./missing-grade";
@@ -189,7 +190,7 @@ export function ReportCards({
   const name = (one: Term) => readName({ language, languages, name: one.name });
   const subject = readName({ language, languages, name: grades.subjectName });
   // A class that exists for one subject often has its name.
-  const line = [...new Set([className, subject])].join(" · ");
+  const about = [...new Set([className, subject])];
 
   return (
     <PlaceChildPage
@@ -200,7 +201,7 @@ export function ReportCards({
           : { href: getPapersPath(classId), label: t("Papers") }
       }
       title={t("Report cards")}
-      subtitle={children ? className : line}
+      subtitle={children ? className : <FactSegments facts={about} />}
       actions={
         <ReportActions
           grades={grades}
@@ -225,7 +226,7 @@ export function ReportCards({
           <TermAction
             grades={grades}
             term={term}
-            subject={[line, name(term)].join(" · ")}
+            subject={[...about, name(term)].join(" · ")}
             words={words}
             gradesHref={review.isStarted ? null : gradesHref}
             openGaps={first ? () => setPicked(gapId(first)) : null}
