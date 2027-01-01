@@ -654,6 +654,38 @@ describe("bringing people from a list", () => {
     ]);
   });
 
+  it("keeps both of two emails typed for a list at once", async () => {
+    const world = await makeTeamsWorld();
+
+    const listId = await world.as("maya", () =>
+      readPeopleText({ company: world.address, text: "Name,Email\nAda Bell,\nBo Lin," }),
+    );
+
+    const open = holdLock({
+      lock: (tx) =>
+        tx.execute(sql`SELECT 1 FROM teams_imports WHERE id = ${listId}::uuid FOR UPDATE`),
+    });
+
+    const holder = await open.pid;
+
+    const typed = Promise.all(
+      ["ada@finch.example", "bo@finch.example"].map((email, row) =>
+        get(world, {
+          capability: writeListEmails,
+          sent: { emails: { [String(row)]: email }, listId },
+        }),
+      ),
+    );
+
+    await waitForBlockedStatement(holder, /teams_imports/u, 2);
+    open.release();
+    await Promise.all([open.done, typed]);
+
+    const plan = await world.as("maya", () => getPeopleList({ company: world.address, listId }));
+
+    expect(plan).toMatchObject({ data: { needEmail: [] }, status: "ready" });
+  });
+
   it("adds a messy 1,200 a lot at a time, once each when a lot dies halfway, and undoes them from the middle", async () => {
     const world = await makeTeamsWorld();
     await givePlan(world);

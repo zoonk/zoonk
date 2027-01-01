@@ -1,4 +1,4 @@
-import { foundRow } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -62,7 +62,13 @@ export const writeListEmails = defineTeamsChange({
   needs: "runs",
   output: z.object({ id: uuidSchema() }),
   reach: "people",
-  run: async ({ actor, db }, { emails, listId }) => {
+  run: async ({ actor, db, now }, { emails, listId }) => {
+    // Written to before it's read, so two corrections at once take turns and each starts from the other's.
+    await db
+      .update(tables.teamsImports)
+      .set({ updatedAt: now })
+      .where(eq(tables.teamsImports.id, listId));
+
     const { dropped } = await readListToAdd(db, { actor, listId });
 
     const listed = dropped.listed.map((person) => {
