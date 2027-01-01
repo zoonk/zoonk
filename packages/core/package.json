@@ -1397,6 +1397,7 @@
     "./schools/imports/list-contract": "./src/schools/imports/list-contract.ts",
     "./schools/imports/read-list": "./src/schools/imports/read-list.ts",
     "./schools/imports/see-import": "./src/schools/imports/see-import.ts",
+    "./schools/imports/undo-import": "./src/schools/imports/undo-import.ts",
     "./schools/invitations/class-families": "./src/schools/invitations/class-families.ts",
     "./schools/invitations/email-invitations": "./src/schools/invitations/email-invitations.ts",
     "./schools/invitations/get-join-asks": "./src/schools/invitations/get-join-asks.ts",

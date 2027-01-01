@@ -29,16 +29,11 @@ import { listStudentEmails } from "./_test-utils/list-student-emails";
 import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
 import { bringList } from "./bring-list";
 import { forgetDueLists } from "./forget-list";
-import {
-  answerImport,
-  fillImport,
-  saveImport,
-  startImport,
-  undoImport,
-} from "./import-capabilities";
+import { answerImport, fillImport, saveImport, startImport } from "./import-capabilities";
 import { openContent } from "./import-content";
 import { type ListAnswers } from "./list-contract";
 import { seeImport } from "./see-import";
+import { undoImport } from "./undo-import";
 
 async function open(place: string, { confirmed = true } = {}) {
   const principal = await userFixture({ name: "Dana Cole" });
