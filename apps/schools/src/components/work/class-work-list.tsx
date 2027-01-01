@@ -33,7 +33,7 @@ function HowMany({ given: { done, of } }: { given: Given }) {
   const t = useExtracted();
 
   return (
-    <span className="text-muted-foreground text-sm whitespace-nowrap tabular-nums">
+    <span className="text-muted-foreground text-xs whitespace-nowrap tabular-nums @max-[32rem]/cover:text-sm">
       {t({
         description: "How many students did something, of everybody it's for.",
         message: "{count, number} of {of, number}",
