@@ -364,6 +364,12 @@ let contractReaders: [String: ContractReader] = [
   "getBrandProduct": {
     try await BrandsAPI(clients: $0).product(slug: "1", brandSlug: "1", language: "en")
   },
+  "getCompanyCourse": {
+    try await BrandsAPI(clients: $0).course(slug: "1", brandSlug: "1", language: "en")
+  },
+  "listCompanyLessonWords": {
+    try await BrandsAPI(clients: $0).lessonWords(slug: "1", language: "en")
+  },
   "getCompanyLesson": {
     try await BrandsAPI(clients: $0).lesson(
       at: CompanyLessonPlace(brandSlug: "1", courseSlug: "1"), language: "en")

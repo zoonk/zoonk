@@ -21,8 +21,10 @@ struct CompanyLessonScreen: View {
           CompanyLessonPlayer(play: store.play(lesson)) { place = $0 }
             .id(lesson.id)
         case .failed(.notFound), .empty:
-          // It left the page, which shows what the company has instead.
-          PageLoading().onAppear { router.open(.brand(slug: place.brandSlug)) }
+          // It left: its address opens its course, or what the company has instead.
+          PageLoading().onAppear {
+            router.open(.companyCourse(slug: place.courseSlug, brandSlug: place.brandSlug))
+          }
         case .failed:
           BrandPageFailure { await lesson.refresh() }
         case .idle, .loading:
@@ -41,6 +43,7 @@ struct CompanyLessonScreen: View {
 
 private struct CompanyLessonPlayer: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.activityRenderers) private var renderers
   @Environment(\.imageLoader) private var images
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.stacksContent) private var isStacked
@@ -52,6 +55,7 @@ private struct CompanyLessonPlayer: View {
   @State private var visibleAnswer: String?
   @State private var presses = 0
   @State private var barHeight: CGFloat = 0
+  @State private var isExplaining = false
 
   let openNext: (CompanyLessonPlace) -> Void
 
@@ -67,13 +71,16 @@ private struct CompanyLessonPlayer: View {
       let space = PaneSpace(proxy)
       // Side by side only at a fold or in a short window: a tall one keeps the picture's line right
       // under it, as main's does.
-      let panes = space.panes(
-        primaryShare: 0.5, stacked: isStacked,
-        window: CGSize(width: windowWidth, height: windowHeight))
+      let window = CGSize(width: windowWidth, height: windowHeight)
+      let panes = space.panes(primaryShare: 0.5, stacked: isStacked, window: window)
+      // Code keeps the room its lines need, and its words a phone's.
+      let beside = space.panes(
+        primaryShare: max(2.0 / 7, PaneSpace.minimumPane / max(space.width, 1)), stacked: isStacked,
+        window: window, reading: .page)
 
       if let panes {
         // The bar stands under the words, so the picture has the window's height.
-        screens(in: proxy, height: proxy.size.height, panes: panes)
+        screens(in: proxy, height: proxy.size.height, panes: panes, beside: nil)
           .overlay(alignment: .trailing) {
             Color.clear
               .bottomBar(band: band) { actions }
@@ -84,7 +91,8 @@ private struct CompanyLessonPlayer: View {
       } else {
         GeometryReader { room in
           screens(
-            in: proxy, height: room.size.height, panes: nil, lonePageInset: space.lonePageInset)
+            in: proxy, height: room.size.height, panes: nil, beside: beside,
+            lonePageInset: space.lonePageInset)
         }
         .bottomBar(band: band) { actions }
       }
@@ -95,12 +103,14 @@ private struct CompanyLessonPlayer: View {
       TaskSegments(
         segments: .parts(lesson.steps.count, current: play.index),
         label: Text("Lesson progress", tableName: "Player"),
-        value: Text(Double(play.index) / Double(lesson.steps.count), format: .share()))
+        value: Text(Double(play.index) / Double(lesson.steps.count), format: .share())),
+      isShown: play.step != nil
     )
     .sensoryFeedback(.impact(weight: .light), trigger: presses)
     .sensoryFeedback(.selection, trigger: play.step.flatMap(play.pick(on:))) { _, pick in
       pick != nil
     }
+    .presentsSheet(isPresented: $isExplaining) { explanation }
     .onChange(of: play.index) { AccessibilityNotification.ScreenChanged().post() }
     .onChange(of: shown) { _, shown in
       if let shown { announce(shown) }
@@ -114,7 +124,8 @@ private struct CompanyLessonPlayer: View {
 
   /// Its screens in a row, as wide as the window, so one never shows beside another.
   private func screens(
-    in window: GeometryProxy, height: CGFloat, panes: PaneSpace.Panes?, lonePageInset: CGFloat = 0
+    in window: GeometryProxy, height: CGFloat, panes: PaneSpace.Panes?, beside: PaneSpace.Panes?,
+    lonePageInset: CGFloat = 0
   ) -> some View {
     let sides = window.safeAreaInsets
 
@@ -123,7 +134,7 @@ private struct CompanyLessonPlayer: View {
         ForEach(0..<play.screenCount, id: \.self) { index in
           CompanyLessonPage(
             play: play, step: play.step(at: index), isInView: index == play.index, panes: panes,
-            height: height, barHeight: panes == nil ? 0 : barHeight
+            beside: beside, height: height, barHeight: panes == nil ? 0 : barHeight
           ) {
             presses += 1
             play.goOn()
@@ -157,8 +168,7 @@ private struct CompanyLessonPlayer: View {
 
   private var shown: ShownVerdict? {
     guard let step = play.step, let result = play.result(of: step) else { return nil }
-    return ShownVerdict(
-      step: step, answer: play.pick(on: step).map { .hookGuess(optionId: $0) }, result: result)
+    return ShownVerdict(step: step, answer: play.answer(on: step), result: result)
   }
 
   private var band: BarBand? {
@@ -166,7 +176,39 @@ private struct CompanyLessonPlayer: View {
       BarBand(tone: shown.tone, arrives: true) {
         LessonBarVerdict(
           shown: shown, language: lesson.course.language,
-          visibleAnswer: visibleAnswer ?? pictureAnswer(shown))
+          visibleAnswer: visibleAnswer ?? pictureAnswer(shown),
+          explain: explains(shown) ? { isExplaining = true } : nil)
+      }
+    }
+  }
+
+  private func explains(_ shown: ShownVerdict) -> Bool {
+    shown.explains(
+      language: lesson.course.language, answersOnCanvas: false,
+      boardMisses: LessonExplainView.boardSays(
+        shown, renderers: renderers, work: play.work(on: shown.step)),
+      hasRecap: false, canExplainAnswer: false)
+  }
+
+  private func closeExplanation() { isExplaining = false }
+
+  @ViewBuilder private var explanation: some View {
+    if let shown {
+      VerdictExplainSheet(close: closeExplanation) {
+        LessonExplainView(shown: shown, store: nil, recap: nil)
+          .environment(play.work(on: shown.step))
+      } bar: {
+        StepBackButton(
+          label: Text("Previous screen", tableName: "Player"), action: closeExplanation)
+        Button {
+          closeExplanation()
+          play.goOn()
+        } label: {
+          TaskActionLabel(title: LocalizedStringResource("Continue", table: "Player"))
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+        .barMainAction()
       }
     }
   }
@@ -178,24 +220,29 @@ private struct CompanyLessonPlayer: View {
   }
 
   @ViewBuilder private var actions: some View {
-    if case .explanation(let content) = play.step?.content, let action = content.action {
-      back
+    back
+    if !play.isAtEnd {
+      goOn
+    } else if let action = play.closingAction, !leadsOn {
       next.buttonStyle(.outline)
       ProductActionButton(action: action, pressed: play.openedProduct)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
         .barMainAction()
-    } else if play.isAtEnd {
-      back
+    } else {
+      if let action = play.closingAction {
+        ProductActionButton(action: action, pressed: play.openedProduct)
+          .buttonStyle(.outline)
+      }
       next
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
         .barMainAction()
-    } else {
-      back
-      goOn
     }
   }
+
+  /// A course goes on before it leads anywhere else.
+  private var leadsOn: Bool { lesson.course.isCourse && lesson.next != nil }
 
   private var back: some View {
     StepBackButton(label: Text("Previous screen", tableName: "Player")) { play.goBack() }
@@ -203,12 +250,16 @@ private struct CompanyLessonPlayer: View {
   }
 
   @ViewBuilder private var goOn: some View {
-    if play.asksGuess {
+    if play.asks {
       Button {
-        play.seeAnswer()
+        play.check()
       } label: {
-        TaskActionLabel(title: LocalizedStringResource("See answer", table: "Player"))
+        TaskActionLabel(
+          title: play.step.map(play.sorts(on:)) == true
+            ? LocalizedStringResource("Check", table: "Player")
+            : LocalizedStringResource("See answer", table: "Player"))
       }
+      .disabled(!play.canCheck)
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
       .barMainAction()
@@ -240,7 +291,7 @@ private struct CompanyLessonPlayer: View {
         Text(
           "Next: \(next.title)", tableName: "Brands",
           comment:
-            "The second button at the end of a company's lesson, which opens the one after it. The value is that lesson's title."
+            "The button at the end of a company's lesson, which opens the one after it. The value is that lesson's title."
         )
       }
     } else {

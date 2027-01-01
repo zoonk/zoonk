@@ -12,22 +12,26 @@ struct CompanyLessonRow: View {
   let course: CompanyCourse
   let brandSlug: String
   let hasPhotos: Bool
+  /// One inside the course, which its row names.
+  var lesson: CompanyCourse.Lesson?
   var group: String?
 
-  private var first: CompanyLessonPlace {
-    CompanyLessonPlace(brandSlug: brandSlug, courseSlug: course.slug)
+  private var opensCourse: Bool { lesson == nil && course.isCourse }
+
+  private var place: CompanyLessonPlace {
+    CompanyLessonPlace(brandSlug: brandSlug, courseSlug: course.slug, lessonSlug: lesson?.slug)
   }
 
   var body: some View {
     Button {
       router.open(
-        course.isSeries
-          ? .companyCourse(slug: course.slug, brandSlug: brandSlug) : .companyLesson(first))
+        opensCourse
+          ? .companyCourse(slug: course.slug, brandSlug: brandSlug) : .companyLesson(place))
     } label: {
       row.contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .task { if !course.isSeries { await store.lesson(at: first).prepare() } }
+    .task { if !opensCourse { await store.lesson(at: place).prepare() } }
     .listRowSeparator(.hidden)
   }
 
@@ -47,7 +51,7 @@ struct CompanyLessonRow: View {
       cover: course.cover, photoSide: photoSide, iconSide: lineHeight, isAmongPhotos: hasPhotos)
 
     VStack(alignment: .leading, spacing: 4) {
-      Text(withSigns: course.title)
+      Text(withSigns: lesson?.title ?? course.title)
         .typeStyle(.reading.weight(.medium))
         .foregroundStyle(Color(.foreground))
       if !facts.isEmpty {
@@ -60,8 +64,16 @@ struct CompanyLessonRow: View {
     .fixedSize(horizontal: false, vertical: true)
     .frame(maxWidth: .infinity, alignment: .leading)
 
-    if store.finishedLessons.hasAll(of: course) {
+    if isFinished {
       FinishedLessonMark().frame(height: lineHeight)
+    }
+  }
+
+  private var isFinished: Bool {
+    if let lesson {
+      store.finishedLessons.contains(lesson.id)
+    } else {
+      store.finishedLessons.progress(in: course).next == nil
     }
   }
 
@@ -70,9 +82,72 @@ struct CompanyLessonRow: View {
 
     return [
       group,
-      course.isSeries ? planLessonCount(course.lessons.count) : nil,
+      lesson == nil ? nil : course.title,
+      opensCourse ? planLessonCount(course.lessons.count) : nil,
       course.language == pageLanguage ? nil : Locale.appLanguage.languageTitle(course.language),
     ].compactMap(\.self)
+  }
+}
+
+/// Main's `CompanyCourseRow`: a course is a bigger thing than a lesson, so its row says what someone
+/// has by the end of it.
+struct CompanyCourseRow: View {
+  @Environment(AppRouter.self) private var router
+  @Environment(BrandsStore.self) private var store
+  @ScaledMetric(relativeTo: .body) private var iconSide = 24.0
+  @ScaledMetric(relativeTo: .caption) private var meterWidth = 112.0
+
+  let course: CompanyCourse
+  let brandSlug: String
+
+  var body: some View {
+    let progress = store.finishedLessons.progress(in: course)
+
+    Button {
+      router.open(.companyCourse(slug: course.slug, brandSlug: brandSlug))
+    } label: {
+      HStack(alignment: .top, spacing: 14) {
+        LessonCover(cover: course.cover, photoSide: iconSide, iconSide: iconSide)
+
+        VStack(alignment: .leading, spacing: 6) {
+          Text(withSigns: course.title)
+            .typeStyle(.courseTitle)
+            .foregroundStyle(Color(.foreground))
+          if let line = course.line {
+            Text(verbatim: line)
+              .typeStyle(.reading)
+              .foregroundStyle(.mutedForeground)
+          }
+          HStack(spacing: 12) {
+            Text(verbatim: planLessonCount(course.lessons.count))
+              .typeStyle(.data)
+              .foregroundStyle(.mutedForeground)
+            if progress.next == nil {
+              FinishedLessonMark()
+            } else if progress.isStarted {
+              CourseMeter(progress: progress).frame(maxWidth: meterWidth)
+            }
+          }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .accessibilityElement(children: .combine)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .rowInsets(.all, 16)
+    .listRowSeparator(.hidden)
+  }
+}
+
+/// A course's chapters, each filled as far as someone is in it.
+struct CourseMeter: View {
+  let progress: CompanyCourseProgress
+
+  var body: some View {
+    MeterParts(parts: progress.shares.map { .init(fill: .share($0)) })
   }
 }
 

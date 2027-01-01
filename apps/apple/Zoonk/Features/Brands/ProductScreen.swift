@@ -50,7 +50,7 @@ struct ProductScreen: View {
           }
         }
         ProfileTabs(name: summary.name, tab: $tab) {
-          BrandWords.lessons(of: brand).tag(ProductTab.lessons)
+          BrandWords.courses.tag(ProductTab.courses)
           Text("Updates", tableName: "Brands", comment: "What’s new in the product.").tag(
             ProductTab.updates)
           Text("Jobs", tableName: "Brands").tag(ProductTab.jobs)
@@ -61,7 +61,7 @@ struct ProductScreen: View {
       .sectionSpacing(20)
     } details: {
       switch tab {
-      case .lessons:
+      case .courses:
         if product.finder.isEmpty {
           NoLessons()
         } else {

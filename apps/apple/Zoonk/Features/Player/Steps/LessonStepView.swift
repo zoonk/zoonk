@@ -409,6 +409,8 @@ struct ExplanationStepView: View {
     if let product = step.productPicture(pressRing: goOn) {
       product
         .pictureFrame(aspectRatio: product.aspectRatio, maxHeight: pageHeight * 0.68)
+    } else if let place = content.place {
+      ProductPlaceDrawing(place: place)
     } else {
       StepMedia(step: step, visual: nil, hero: true)
     }
@@ -417,7 +419,7 @@ struct ExplanationStepView: View {
   /// A company's team course shows its product here too, and its lesson still ends with Continue.
   @ViewBuilder private var product: some View {
     if let compare = content.compare { WaysCompared(compare: compare) }
-    if let action = content.action { ProductActionButton(action: action).buttonStyle(.outline) }
+    if let action = content.action { ProductPlaceLink(action: action) }
   }
 }
 
