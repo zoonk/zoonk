@@ -51,6 +51,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorWelcome
 import com.zoonk.android.feature.brands.FollowTarget
 import com.zoonk.android.feature.brands.route
+import com.zoonk.android.feature.howitworks.storyFacts
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -637,6 +638,7 @@ private fun Preparing(
                 buddy,
                 frame = learnRevealFrame(padding, allStages),
                 fallback = preparing,
+                facts = onboarding.storyFacts(),
                 onTailor = { navigator.open(AppRoute.GoalSetup(goalId, tailor = true)) }.takeIf { onboarding.canTailor },
             )
         } else {
