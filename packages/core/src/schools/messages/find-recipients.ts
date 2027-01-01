@@ -41,6 +41,7 @@ export async function readClassmates({
 
   return classmates.map(({ enrollmentId, name, personId }) => ({
     enrollmentId,
+    fullName: name.full,
     name: name.short,
     personId,
   }));
@@ -168,6 +169,8 @@ async function listNotHandedIn({
 const studentSchema = z.object({
   /** Whom it gets to, by name. Empty when a message about them would reach nobody. */
   adults: z.array(z.string()),
+  /** What their face takes its letters from. */
+  fullName: z.string(),
   /** The languages those adults read. */
   languages: z.array(z.string()),
   name: z.string(),
@@ -227,11 +230,12 @@ export const seeRecipients = defineSchoolRead({
         .toSorted((a, b) => a.personIds.length - b.personIds.length)
         .slice(0, MOST_GROUPS),
       schoolId: school.id,
-      students: classmates.map(({ name: called, personId }) => {
+      students: classmates.map(({ fullName, name: called, personId }) => {
         const adults = reached.get(personId) ?? [];
 
         return {
           adults: adults.map((adult) => getFullName(adult)),
+          fullName,
           languages: [
             ...new Set(
               adults.map((person) => pickLanguage({ contacts: person.contacts, person, school })),

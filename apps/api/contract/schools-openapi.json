@@ -41852,6 +41852,9 @@
                     "type": "string"
                   }
                 },
+                "fullName": {
+                  "type": "string"
+                },
                 "languages": {
                   "type": "array",
                   "items": {
@@ -41867,6 +41870,7 @@
               },
               "required": [
                 "adults",
+                "fullName",
                 "languages",
                 "name",
                 "personId"
