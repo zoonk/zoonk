@@ -406,11 +406,9 @@ struct ExplanationStepView: View {
   }
 
   @ViewBuilder private var picture: some View {
-    if let product = step.productPicture(pressRing: goOn) {
+    if let product = step.productPicture(isOpening: step.position == 0, pressRing: goOn) {
       product
         .pictureFrame(aspectRatio: product.aspectRatio, maxHeight: pageHeight * 0.68)
-    } else if let place = content.place {
-      ProductPlaceDrawing(place: place)
     } else {
       StepMedia(step: step, visual: nil, hero: true)
     }

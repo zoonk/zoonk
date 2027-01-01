@@ -103,7 +103,6 @@
           GallerySection(id: "questionBar", title: "Question bar") { QuestionBar() }
           GallerySection(id: "code", title: "Code") { Code() }
           GallerySection(id: "lessonCode", title: "A lesson's code") { LessonCode() }
-          GallerySection(id: "places", title: "Places in a product") { Places() }
           GallerySection(id: "fields", title: "Fields") { Fields() }
           GoalEntrySections(words: $goal, showsLessons: false) { _ in }
           GallerySection(id: "mindMaps", title: "Mind map rows") { MindMapRows() }
@@ -1237,37 +1236,22 @@
       ```
       """
 
+    private static let field = """
+      ```text title="Reply to"
+      billing@marlowick.example
+      ```
+      """
+
     private static let table =
-      "| It says | Do this |\n| --- | --- |\n| `Wrong key` | Copy it again, whole |"
+      "| You see | Do this |\n| --- | --- |\n| `Wrong key` | Copy it again, whole |"
 
     var body: some View {
       VStack(alignment: .leading, spacing: 24) {
-        ForEach([Self.file, Self.run, Self.words, Self.table], id: \.self) {
+        ForEach([Self.file, Self.run, Self.words, Self.field, Self.table], id: \.self) {
           LessonTextBlocks($0, canCopy: true)
         }
       }
       .typeStyle(.lessonText)
-      .padding(.vertical, 8)
-    }
-  }
-
-  private struct Places: View {
-    private static let places = [
-      ProductPlace(kind: .press, label: "Send a reminder", path: ["Invoices", "INV-0042"]),
-      ProductPlace(kind: .turnOn, label: "3 days before", path: ["Settings", "Reminders"]),
-      ProductPlace(kind: .choose, label: "Everyone", path: ["Settings", "Who can see it"]),
-      ProductPlace(kind: .type, label: "Name", path: ["Settings", "Keys"], value: "My site"),
-      ProductPlace(kind: .open, label: "Webhooks", path: ["Settings"]),
-      ProductPlace(kind: .open, label: "app.marlowick.example/keys"),
-      ProductPlace(kind: .keys, label: "Ctrl+Enter"),
-      ProductPlace(kind: .open, label: "src/remind.ts"),
-      ProductPlace(kind: .open, label: "https://app.marlowick.example/keys"),
-    ]
-
-    var body: some View {
-      VStack(alignment: .leading, spacing: 16) {
-        ForEach(Self.places, id: \.self) { ProductPlaceDrawing(place: $0) }
-      }
       .padding(.vertical, 8)
     }
   }

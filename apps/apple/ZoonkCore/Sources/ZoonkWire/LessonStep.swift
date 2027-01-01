@@ -356,6 +356,18 @@ public struct LessonStepImage: Codable, Hashable, Sendable {
   public let height: Int?
   /// The picture moving, without sound; `url` is always the still.
   public var clip: LessonClip?
+
+  public init(
+    id: String, url: String, alt: String? = nil, width: Int? = nil, height: Int? = nil,
+    clip: LessonClip? = nil
+  ) {
+    self.id = id
+    self.url = url
+    self.alt = alt
+    self.width = width
+    self.height = height
+    self.clip = clip
+  }
 }
 
 public struct LessonClip: Codable, Hashable, Sendable {
@@ -654,8 +666,9 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   public let ring: PictureArea?
   public let compare: WaysToCompare?
   public let action: ProductAction?
-  /// What to look for, for the screen to draw while nobody has a picture of it.
-  @IfKnown public internal(set) var place: ProductPlace?
+  /// The company's own, over the screen's picture: all of it on a lesson's first screen, and the
+  /// part where someone does this step on another.
+  public let video: ProductVideo?
   @IfKnown public package(set) var drawn: DrawnExplanation?
 }
 
