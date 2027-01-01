@@ -52,6 +52,8 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
   public let title: String
   /// What someone has by the end of a course; nil for a lesson by itself.
   public let line: String?
+  /// What someone needs before a course.
+  public let needs: String?
   public let cover: Cover?
   /// What it's written in, which can be another language than the page's.
   public let language: String
@@ -62,13 +64,15 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
   public let topicID: String?
 
   public init(
-    id: String, slug: String, title: String, line: String?, cover: Cover?, language: String,
+    id: String, slug: String, title: String, line: String?, needs: String? = nil,
+    cover: Cover?, language: String,
     chapters: [Chapter], productID: String, productName: String, topicID: String?
   ) {
     self.id = id
     self.slug = slug
     self.title = title
     self.line = line
+    self.needs = needs
     self.cover = cover
     self.language = language
     self.chapters = chapters

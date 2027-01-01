@@ -111,7 +111,7 @@ public struct CodeFence: Equatable, Sendable {
 
 /// What a fence holds, and what docs write after its marks: the language, then the file it's in
 /// (`title="src/app.ts"` or `filename="src/app.ts"`) and the lines that matter (`{4,7-9}`).
-public struct FencedCode: Equatable, Sendable {
+public struct FencedCode: Hashable, Sendable {
   /// The lines between the fences as written, less the opening fence's own indentation.
   public let code: String
   public let language: String?
@@ -157,6 +157,22 @@ public struct FencedCode: Equatable, Sendable {
   public var isToPaste: Bool { language == nil && title == nil }
 
   public func isMarked(line: Int) -> Bool { marked.contains { $0.contains(line) } }
+
+  /// Each run of marked lines as written, by the line it starts at. With everything marked, that's
+  /// the file.
+  public var markedCode: [Int: String] {
+    let lines = code.split(separator: "\n", omittingEmptySubsequences: false)
+    guard !marked.contains(where: { $0 == 1...lines.count }) else { return [:] }
+
+    return Dictionary(
+      marked.filter { lines.indices.contains($0.lowerBound - 1) }.map { range in
+        (
+          range.lowerBound,
+          lines[(range.lowerBound - 1)..<min(range.upperBound, lines.count)]
+            .joined(separator: "\n")
+        )
+      }, uniquingKeysWith: { first, _ in first })
+  }
 
   /// Lines left out of a file: half of one would run as if it were all of it.
   public var hasGap: Bool { code.contains(Self.gapPattern) }

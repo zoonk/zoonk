@@ -67,6 +67,12 @@ private struct CompanyCoursePage: View {
               .foregroundStyle(Color(.foreground))
               .fixedSize(horizontal: false, vertical: true)
           }
+          if let needs = course.needs {
+            Text(verbatim: needs)
+              .typeStyle(.reading)
+              .foregroundStyle(.mutedForeground)
+              .fixedSize(horizontal: false, vertical: true)
+          }
           CourseMeter(progress: progress)
         }
         .listRowSeparator(.hidden)

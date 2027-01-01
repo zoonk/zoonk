@@ -12,7 +12,8 @@ struct ProductPicture: View {
   var ring: PictureArea?
   var ringName: String?
   var isInView = true
-  let pressRing: () -> Void
+  /// Nil where the picture is only looked at.
+  let pressRing: (() -> Void)?
 
   var aspectRatio: Double { frame.aspectRatio(of: image.pixels) }
 
@@ -99,7 +100,7 @@ extension LessonStep {
   /// A screen's real picture of a product; nil for a picture drawn for the lesson.
   @MainActor
   func productPicture(
-    always: Bool = false, isInView: Bool = true, pressRing: @escaping () -> Void
+    always: Bool = false, isInView: Bool = true, pressRing: (() -> Void)?
   ) -> ProductPicture? {
     guard let image else { return nil }
     guard case .explanation(let content) = content else {
@@ -128,22 +129,29 @@ private struct ProductRing: View {
 
   let name: String?
   let isInView: Bool
-  let pressRing: () -> Void
+  let pressRing: (() -> Void)?
+
+  private let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+    if let pressRing { button(pressRing) } else { ring }
+  }
 
-    Button(action: pressRing) {
-      Color.clear
-        .overlay {
-          shape.inset(by: 1.5).strokeBorder(Color(.background), lineWidth: 2.5)
-          shape.inset(by: -1.5).strokeBorder(Color(.background), lineWidth: 2)
-          shape.strokeBorder(.vizAccent, lineWidth: 3)
-        }
-        .contentShape(MinimumHitArea())
+  private var ring: some View {
+    Color.clear
+      .overlay {
+        shape.inset(by: 1.5).strokeBorder(Color(.background), lineWidth: 2.5)
+        shape.inset(by: -1.5).strokeBorder(Color(.background), lineWidth: 2)
+        shape.strokeBorder(.vizAccent, lineWidth: 3)
+      }
+  }
+
+  private func button(_ press: @escaping () -> Void) -> some View {
+    Button(action: press) {
+      ring.contentShape(MinimumHitArea())
     }
     .buttonStyle(.plain)
-    .background { pulse(shape) }
+    .background { pulse }
     .onChange(of: isInView, initial: true) { if isInView { arrivals += 1 } }
     .accessibilityLabel(
       name.map { Text(verbatim: $0) }
@@ -155,7 +163,7 @@ private struct ProductRing: View {
   }
 
   /// So thin that what's around the ring stays readable.
-  @ViewBuilder private func pulse(_ shape: RoundedRectangle) -> some View {
+  @ViewBuilder private var pulse: some View {
     if !reduceMotion {
       Color.clear
         .keyframeAnimator(initialValue: 0.0, trigger: arrivals) { content, progress in

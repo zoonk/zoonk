@@ -414,7 +414,7 @@ extension CompanyCourse {
   fileprivate init(_ course: Components.Schemas.CompanyCourse) {
     self.init(
       id: course.id, slug: course.slug, title: course.title, line: course.line,
-      cover: Cover(course.cover), language: course.language,
+      needs: course.needs, cover: Cover(course.cover), language: course.language,
       chapters: course.chapters.map { chapter in
         Chapter(
           id: chapter.id, title: chapter.title,

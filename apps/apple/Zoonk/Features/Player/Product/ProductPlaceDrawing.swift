@@ -1,100 +1,36 @@
 import SwiftUI
 
-/// Main's `ProductPlace`: where the thing people look for is, and the button, the setting, the field
-/// or the words themselves. A drawing, so nothing on it is pressed but the copy of what's typed.
+/// Main's `ProductPlace`: where the thing people look for is, over the button, the setting or the
+/// field. A drawing on its own ground, except that an address opens and what people need somewhere
+/// else can be copied.
 struct ProductPlaceDrawing: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.horizontalSizeClass) private var sizeClass
-  @Environment(\.windowHeight) private var windowHeight
   @ScaledMetric(relativeTo: .callout) private var boxHeight = 48.0
-  @ScaledMetric(relativeTo: .callout) private var iconSize = 18.0
 
   let place: ProductPlace
 
-  /// What someone types there, which they can take with them.
-  private var copied: String? { place.kind == .type ? place.value : nil }
+  /// An address opens, so nobody has to take it anywhere.
+  private var copied: String? { place.link == nil ? place.copied : nil }
 
-  /// A share of the window, so the drawing stands at eye level.
-  private var minimumHeight: CGFloat {
-    sizeClass == .regular ? max(256, windowHeight * 0.42) : max(208, windowHeight * 0.34)
+  private var spoken: Text {
+    Text(
+      verbatim: (place.path + [place.label, place.value].compactMap(\.self))
+        .joined(separator: ", "))
   }
 
   var body: some View {
-    Group {
-      if place.kind == .see {
-        window
-      } else {
-        VStack(spacing: 16) {
-          if !place.path.isEmpty { path(.center) }
-          control
-        }
-        .frame(maxWidth: 352)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 36)
+    AsWideAsItsContent(minimum: 280) {
+      VStack(alignment: .leading, spacing: 14) {
+        if !place.path.isEmpty { path }
+        control
       }
     }
-    .frame(maxWidth: .infinity, minHeight: minimumHeight)
-    .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
-    .panel(fill: .muted.opacity(0.4))
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      Text(
-        verbatim: (place.path + [place.label, place.value].compactMap(\.self))
-          .joined(separator: ", "))
-    )
-    .accessibilityActions {
-      if let copied {
-        Button {
-          CopyCode.copy(copied)
-        } label: {
-          CopyCode.label(isCopied: false)
-        }
-      }
-    }
+    .padding(20)
+    .panel(fill: .muted.opacity(0.5))
   }
 
-  /// Words come up on a page of the product: a window that runs off the ground it stands on.
-  private var window: some View {
-    let top: CGFloat = 28
-    let bar: CGFloat = 40
-    let shape = UnevenRoundedRectangle(
-      topLeadingRadius: Radius.xl, topTrailingRadius: Radius.xl, style: .continuous)
-
-    return VStack(spacing: 0) {
-      HStack(spacing: 12) {
-        HStack(spacing: 6) {
-          ForEach(0..<3, id: \.self) { _ in
-            Circle().fill(Color.mutedForeground.opacity(0.3)).frame(width: 8, height: 8)
-          }
-        }
-        path(.leading)
-      }
-      .padding(.horizontal, 14)
-      .padding(.vertical, 8)
-      .frame(maxWidth: .infinity, minHeight: bar, alignment: .leading)
-      RowDivider()
-      Text(verbatim: place.label)
-        .typeStyle(place.opens == .page ? .section : .reading.monospaced())
-        .foregroundStyle(Color(.foreground))
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 32)
-        .frame(maxWidth: .infinity, minHeight: minimumHeight - top - bar)
-    }
-    .background {
-      // Its bottom edge is past the ground's, which cuts it off.
-      shape.fill(Color(.background))
-        .overlay { shape.strokeBorder(.border, lineWidth: 2) }
-        .padding(.bottom, -4)
-    }
-    .frame(maxWidth: 576)
-    .padding(.top, top)
-    .padding(.horizontal, 20)
-  }
-
-  private func path(_ alignment: HorizontalAlignment) -> some View {
-    FlowLayout(spacing: 4, rowAlignment: alignment, rowSpacing: 2) {
+  private var path: some View {
+    FlowLayout(spacing: 4, rowSpacing: 2) {
       ForEach(Array(place.path.enumerated()), id: \.offset) { index, name in
         HStack(spacing: 4) {
           Text(verbatim: name)
@@ -106,28 +42,31 @@ struct ProductPlaceDrawing: View {
     }
     .typeStyle(.body)
     .foregroundStyle(.mutedForeground)
-    .multilineTextAlignment(alignment == .center ? .center : .leading)
+    // Said with what it leads to.
+    .accessibilityHidden(true)
   }
 
   @ViewBuilder private var control: some View {
     switch place.kind {
     case .press:
       box(alignment: .center) { Text(verbatim: place.label).multilineTextAlignment(.center) }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 12)
-        .overlay(alignment: .bottomTrailing) { hand.offset(x: 2, y: 20) }
+        .overlay(alignment: .bottomTrailing) { hand.offset(x: 12, y: 20) }
+        .padding(.trailing, 12)
+        .padding(.bottom, 16)
     case .keys:
-      FlowLayout(spacing: 8, rowAlignment: .center) {
+      FlowLayout(spacing: 8) {
         ForEach(Array(place.keys.enumerated()), id: \.offset) { _, key in
           Text(verbatim: key)
             .typeStyle(.reading.weight(.medium))
             .foregroundStyle(Color(.foreground))
             .padding(.horizontal, 14)
             .frame(minWidth: boxHeight, minHeight: boxHeight)
-            .background { face(.rect(cornerRadius: Radius.lg, style: .continuous)) }
+            .background { face }
         }
       }
       .environment(\.layoutDirection, .leftToRight)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(spoken)
     case .open: opened
     case .choose:
       box {
@@ -145,7 +84,6 @@ struct ProductPlaceDrawing: View {
           }
       }
     case .type: field
-    case .see: EmptyView()
     }
   }
 
@@ -156,17 +94,25 @@ struct ProductPlaceDrawing: View {
         Text(verbatim: place.label).frame(maxWidth: .infinity, alignment: .leading)
         Image(systemName: "chevron.forward").foregroundStyle(.mutedForeground)
       }
-    case .address: named("globe", in: Capsule())
-    case .file: named("doc", in: .rect(cornerRadius: Radius.lg, style: .continuous))
+    case .file: named("doc", radius: Radius.lg)
+    case .address:
+      // Round at one line, and no rounder when a long address takes more.
+      if let link = place.link {
+        Link(destination: link) { named("globe", radius: boxHeight / 2) }
+          .buttonStyle(.plain)
+      } else {
+        named("globe", radius: boxHeight / 2)
+      }
     }
   }
 
-  private func named(_ symbol: String, in shape: some InsettableShape) -> some View {
-    box(in: shape) {
+  private func named(_ symbol: String, radius: CGFloat) -> some View {
+    box(radius: radius) {
       Image(systemName: symbol).foregroundStyle(.mutedForeground)
       Text(verbatim: place.label)
         .typeStyle(.code)
         .frame(maxWidth: .infinity, alignment: .leading)
+      if place.link != nil { Image(systemName: "arrow.up.right") }
     }
     .environment(\.layoutDirection, .leftToRight)
   }
@@ -178,41 +124,46 @@ struct ProductPlaceDrawing: View {
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
         .fixedSize(horizontal: false, vertical: true)
+        .accessibilityHidden(true)
       box {
         // A space keeps an empty field's line, for the caret to stand on.
         Text(verbatim: place.value ?? " ")
           .fontWeight(.regular)
           .textRenderer(TypedWithCaret())
-          .padding(.trailing, copied == nil ? 0 : CopyCode.side(dynamicTypeSize))
           .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .overlay(alignment: .trailing) {
-        if let copied { CopyCode(code: copied, surface: Color(.background)).padding(8) }
-      }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private func box(
-    spacing: CGFloat = 12, alignment: Alignment = .leading,
-    in shape: some InsettableShape = .rect(cornerRadius: Radius.lg, style: .continuous),
+    alignment: Alignment = .leading, radius: CGFloat = Radius.lg,
     @ViewBuilder _ content: () -> some View
   ) -> some View {
-    HStack(spacing: spacing) { content() }
+    HStack(spacing: 12) { content() }
       .typeStyle(.reading.weight(.medium))
       .foregroundStyle(Color(.foreground))
       .fixedSize(horizontal: false, vertical: true)
       .padding(.horizontal, alignment == .center ? 28 : 16)
+      .padding(.trailing, copied == nil ? 0 : CopyCode.side(dynamicTypeSize))
       .padding(.vertical, 8)
       .frame(
         maxWidth: alignment == .center ? nil : .infinity, minHeight: boxHeight,
         alignment: alignment
       )
-      .background { face(shape) }
+      .background { face(radius) }
+      .contentShape(.rect(cornerRadius: radius, style: .continuous))
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(spoken)
+      .overlay(alignment: .trailing) {
+        if let copied { CopyCode(code: copied, surface: Color(.background)).padding(8) }
+      }
   }
 
-  private func face(_ shape: some InsettableShape) -> some View {
-    shape.fill(Color(.background)).overlay { shape.strokeBorder(.border, lineWidth: 2) }
+  private var face: some View { face(Radius.lg) }
+
+  private func face(_ radius: CGFloat) -> some View {
+    let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+    return shape.fill(Color(.background)).overlay { shape.strokeBorder(.border, lineWidth: 2) }
   }
 
   private var hand: some View {
@@ -221,6 +172,25 @@ struct ProductPlaceDrawing: View {
       Image(systemName: "hand.point.up.left").foregroundStyle(Color(.foreground))
     }
     .font(.system(size: 28))
+  }
+}
+
+/// Its content on one line where that fits, and at least `minimum` wide where there's room for it.
+private struct AsWideAsItsContent: Layout {
+  let minimum: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let ideal = subviews.first?.sizeThatFits(.unspecified).width ?? 0
+    let width = min(max(ideal.rounded(.up), minimum), proposal.width ?? .infinity)
+    let height = subviews.first?.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+    return CGSize(width: width, height: height ?? 0)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: nil))
   }
 }
 

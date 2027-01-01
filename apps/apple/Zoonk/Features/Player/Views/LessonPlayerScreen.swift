@@ -496,6 +496,7 @@ private struct LessonPlayerContent: View {
               .id(step.id)
           } else {
             LessonStageView(store: store, state: state)
+              .keepsOpenedFolds()
               .onDisappear { sounds.stop() }
           }
         }

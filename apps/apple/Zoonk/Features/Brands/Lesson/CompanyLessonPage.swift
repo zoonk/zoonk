@@ -20,15 +20,16 @@ struct CompanyLessonPage: View {
   private static let besideGap: CGFloat = 48
   /// More than any device keeps clear under a page.
   private static let belowPage: CGFloat = 100
-  /// About 90 characters of code.
-  private static let codeWidth: CGFloat = 896
+  private static let besideWidth: CGFloat = 1344
 
   var body: some View {
     if let panes {
       HStack(spacing: 0) {
-        scroll { if leads { shown(room: pictureRoom) } else { words } }
-          .frame(width: panes.primary)
-        scroll {
+        scroll(inMiddleOf: isInMiddle ? height : nil) {
+          if leads { shown(room: pictureRoom) } else { words }
+        }
+        .frame(width: panes.primary)
+        scroll(inMiddleOf: isInMiddle ? height - barHeight : nil) {
           if leads { words } else { shown(room: height) }
           after
         }
@@ -37,16 +38,16 @@ struct CompanyLessonPage: View {
         .frame(maxWidth: .infinity)
       }
       .paneSplit(true)
-    } else if let beside, split != nil || place != nil || (picture?.aspectRatio ?? 0) > 1 {
-      scroll(maxWidth: .infinity) {
-        HStack(alignment: .top, spacing: Self.besideGap) {
+    } else if let sides {
+      scroll(maxWidth: Self.besideWidth, inMiddleOf: height) {
+        HStack(alignment: split == nil ? .center : .top, spacing: Self.besideGap) {
           VStack(alignment: .leading, spacing: Self.gap) {
             words
             after
           }
-          .frame(width: beside.primary - Self.besideGap, alignment: .leading)
+          .frame(width: sides.primary - Self.besideGap, alignment: .leading)
           VStack(alignment: .leading, spacing: Self.gap) { shown(room: pictureRoom) }
-            .frame(maxWidth: Self.codeWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
     } else if let picture {
@@ -61,20 +62,26 @@ struct CompanyLessonPage: View {
         extras
         after
       }
-    } else if place != nil {
-      scroll {
-        shown(room: height)
-        wordsUnderPicture
-        after
-      }
     } else {
-      scroll {
+      scroll(
+        spacing: isSaid ? (isWide ? 36 : 28) : Self.gap,
+        inMiddleOf: isInMiddle ? height : nil
+      ) {
         words
         shown(room: height)
         after
       }
     }
   }
+
+  /// Words on one side, and the code or the wide picture they're about on the other.
+  private var sides: PaneSpace.Panes? {
+    split != nil || (picture?.aspectRatio ?? 0) > 1 ? beside : nil
+  }
+
+  private var isInMiddle: Bool { isSaid || step == nil }
+
+  private var isWide: Bool { sizeClass == .regular && panes == nil }
 
   private var wordsUnderPicture: some View {
     words
@@ -85,12 +92,13 @@ struct CompanyLessonPage: View {
   private var pictureRoom: CGFloat { height - 2 * Self.margin }
 
   private func scroll(
-    maxWidth: CGFloat = 680, @ViewBuilder _ content: () -> some View
+    maxWidth: CGFloat = 680, spacing: CGFloat = gap, inMiddleOf room: CGFloat? = nil,
+    @ViewBuilder _ content: () -> some View
   ) -> some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: Self.gap) { content() }
+      VStack(alignment: .leading, spacing: spacing) { content() }
         .padding(.vertical, Self.margin)
-        .frame(maxWidth: maxWidth, minHeight: step == nil ? height : nil, alignment: .leading)
+        .frame(maxWidth: maxWidth, minHeight: room, alignment: .leading)
         .frame(maxWidth: .infinity)
         .scenePadding(.horizontal)
     }
@@ -114,21 +122,47 @@ struct CompanyLessonPage: View {
     return RichTextBlock.splitAtFigures(content.text)
   }
 
-  /// Drawn where a picture of it would stand.
-  private var place: ProductPlace? {
-    if case .explanation(let content) = step?.content { content.place } else { nil }
+  /// With nothing to show but a small drawing, a line is said in large type.
+  private var isSaid: Bool {
+    guard case .explanation(let content) = step?.content else { return false }
+    return picture == nil && !content.headsFigure
+      && !RichTextBlock.parse(content.text).contains(where: \.isFigure)
   }
 
   /// A picture or code takes the pane with the window's height, and its words stand over the bar.
-  private var leads: Bool { picture != nil || split != nil || place != nil }
+  private var leads: Bool { picture != nil || split != nil }
 
+  /// Under the lesson's title, on its first screen.
   @ViewBuilder private var words: some View {
+    if step != nil, step?.id == play.lesson.steps.first?.id {
+      let isCentered = sizeClass == .regular && picture != nil && sides == nil
+
+      VStack(alignment: isCentered ? .center : .leading, spacing: isSaid ? (isWide ? 16 : 12) : 6) {
+        Text(verbatim: play.lesson.title)
+          .typeStyle(.reading)
+          .foregroundStyle(.mutedForeground)
+          .fixedSize(horizontal: false, vertical: true)
+          // The bar says it.
+          .accessibilityHidden(true)
+        said
+      }
+    } else {
+      said
+    }
+  }
+
+  @ViewBuilder private var said: some View {
     switch step?.content {
     case .explanation(let content):
-      if let title = content.title { LessonStepHeading(title: title) }
-      line(
-        split?.words ?? content.text,
-        isHeading: picture == nil && content.title == nil && content.hasFigure)
+      if content.headsFigure {
+        title(content.text)
+      } else if isSaid {
+        CompanyLessonText(
+          text: content.text, style: isWide ? .wideSaid : .said, isBalanced: true)
+      } else {
+        CompanyLessonText(
+          text: split?.words ?? content.text, style: sides == nil ? .lessonLine : .besideLine)
+      }
     case .hook(let hook) where hook.asksGuess:
       LessonQuestionText(text: hook.question ?? "")
     case .activity(let content):
@@ -138,7 +172,11 @@ struct CompanyLessonPage: View {
         unsupported
       }
     case .hook(let hook):
-      line(hook.text ?? "", isHeading: picture == nil && hook.visual != nil)
+      if picture == nil, hook.visual != nil {
+        title(hook.text ?? "")
+      } else {
+        CompanyLessonText(text: hook.text ?? "", style: .lessonLine)
+      }
     case nil:
       done
     default:
@@ -172,27 +210,19 @@ struct CompanyLessonPage: View {
 
   /// Why it's so, and the place the screen is about: under the words where those stand beside it.
   @ViewBuilder private var after: some View {
-    if let split, !split.after.isEmpty { line(split.after, isHeading: false) }
+    if let split, !split.after.isEmpty {
+      CompanyLessonText(
+        text: split.after, style: sides == nil ? .lessonContext : .lessonText,
+        color: .mutedForeground)
+    }
     if let step, let action = play.action(on: step) {
       ProductPlaceLink(action: action, pressed: play.openedProduct)
     }
   }
 
-  @ViewBuilder private func line(_ text: String, isHeading: Bool) -> some View {
-    if isHeading {
-      QuestionTitle(text: text)
-        .fixedSize(horizontal: false, vertical: true)
-    } else if RichTextBlock.parse(text).contains(where: \.isFigureOrList) {
-      LessonTextBlocks(text, canCopy: true)
-        .typeStyle(.lessonText)
-        .foregroundStyle(Color(.foreground))
-    } else {
-      // One text rather than blocks, which would fill the width and leave a short line off center.
-      LessonRichText(text)
-        .typeStyle(.lessonText)
-        .foregroundStyle(Color(.foreground))
-        .fixedSize(horizontal: false, vertical: true)
-    }
+  private func title(_ text: String) -> some View {
+    QuestionTitle(text: text)
+      .fixedSize(horizontal: false, vertical: true)
   }
 
   private var done: some View {
@@ -221,7 +251,9 @@ struct CompanyLessonPage: View {
     if let picture {
       picture.pictureFrame(aspectRatio: picture.aspectRatio, maxHeight: room)
     }
-    if let place { ProductPlaceDrawing(place: place) }
+    if case .explanation(let content) = step?.content, let place = content.place {
+      ProductPlaceDrawing(place: place)
+    }
     extras
     if let step, case .hook(let hook) = step.content, hook.asksGuess {
       options(hook.options ?? [], of: step)
@@ -231,27 +263,13 @@ struct CompanyLessonPage: View {
   @ViewBuilder private var extras: some View {
     switch step?.content {
     case .explanation(let content):
-      if let split {
-        LessonTextBlocks(split.figures, canCopy: true)
-          .typeStyle(.lessonText)
-          .foregroundStyle(Color(.foreground))
-      }
-      visual(content.visual)
-      if let compare = content.compare { WaysCompared(compare: compare) }
+      CompanyLessonFigures(content: content)
     case .activity(let content):
       if let step, play.sorts(on: step) { sort(content, on: step, part: .turn) }
     case .hook(let hook):
-      visual(hook.visual)
+      CompanyLessonVisual(visual: hook.visual)
     default:
       EmptyView()
-    }
-  }
-
-  @ViewBuilder private func visual(_ visual: LessonVisual?) -> some View {
-    if case .chart(let chart) = visual, chart.isPlain {
-      PlainBars(chart: chart)
-    } else if let visual {
-      LessonVisualView(visual: visual)
     }
   }
 
@@ -264,10 +282,6 @@ struct CompanyLessonPage: View {
       isLocked: result != nil, takesNumberKeys: isInView, isGuess: true
     ) { play.answer(.hookGuess(optionId: $0), on: step) }
   }
-}
-
-extension ExplanationContent {
-  fileprivate var hasFigure: Bool { visual != nil || compare != nil }
 }
 
 /// The picture takes all the room its line leaves, and never less than half of it. With `keepsWidth`,
@@ -315,11 +329,5 @@ private struct PictureOverLine: Layout {
     let height =
       keepsWidth ? width / ratio : min(max(room - line - gap, room / 2), width / ratio)
     return CGSize(width: height * ratio, height: height)
-  }
-}
-
-extension RichTextBlock {
-  fileprivate var isFigureOrList: Bool {
-    if case .paragraph = self { false } else { true }
   }
 }

@@ -4,7 +4,7 @@ import Foundation
 /// names.
 public struct ProductPlace: Codable, Hashable, Sendable {
   public enum Kind: String, Codable, Hashable, Sendable {
-    case choose, keys, open, press, see, turnOn, type
+    case choose, keys, open, press, turnOn, type
   }
 
   public enum Opened: Equatable, Sendable {
@@ -38,6 +38,17 @@ public struct ProductPlace: Codable, Hashable, Sendable {
         String(part.map { joined[$0] }).trimmingCharacters(in: .whitespaces)
       }
       .filter { !$0.isEmpty }
+  }
+
+  /// What people need somewhere else: what goes in a field, or the name of what opens.
+  public var copied: String? { kind == .open && opens != .page ? label : value }
+
+  /// An address people can open from here.
+  public var link: URL? {
+    guard kind == .open, label.wholeMatch(of: /https?:\/\/\S+/.ignoresCase()) != nil else {
+      return nil
+    }
+    return URL(string: label)
   }
 
   /// Main's `toOpened`: what the name opens, which says how it's drawn.

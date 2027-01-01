@@ -1261,12 +1261,11 @@
       ProductPlace(kind: .open, label: "app.marlowick.example/keys"),
       ProductPlace(kind: .keys, label: "Ctrl+Enter"),
       ProductPlace(kind: .open, label: "src/remind.ts"),
-      ProductPlace(kind: .see, label: "Invoice paid", path: ["Invoices", "INV-0042"]),
-      ProductPlace(kind: .see, label: "app.marlowick.example/keys"),
+      ProductPlace(kind: .open, label: "https://app.marlowick.example/keys"),
     ]
 
     var body: some View {
-      VStack(spacing: 16) {
+      VStack(alignment: .leading, spacing: 16) {
         ForEach(Self.places, id: \.self) { ProductPlaceDrawing(place: $0) }
       }
       .padding(.vertical, 8)

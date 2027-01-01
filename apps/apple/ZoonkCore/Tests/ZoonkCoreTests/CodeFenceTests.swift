@@ -72,12 +72,21 @@ final class CodeFenceTests: XCTestCase {
     XCTAssertFalse(FencedCode(code: "a", language: "ts", title: "a.ts").isPart)
   }
 
+  func testEachRunOfMarkedLinesIsCopiedAsWritten() {
+    let code = "a {\n  b\n  c\n}"
+    let marked = { FencedCode(code: code, language: "ts", marked: $0).markedCode }
+
+    XCTAssertEqual(marked([2...3, 4...9]), [2: "  b\n  c", 4: "}"])
+    XCTAssertEqual(marked([1...4]), [:])
+    XCTAssertEqual(marked([]), [:])
+  }
+
   func testALineOfCodeNeverBreaksInsideOneMark() {
     let shown = { (text: String) in
       text.replacing(String(CodeBreaks.mark), with: "|").replacing("\u{2060}", with: "_")
     }
 
-    XCTAssertEqual(shown(CodeBreaks.inserted(into: "f({ a, ...props })")), "f(|{ a, |...props })")
+    XCTAssertEqual(shown(CodeBreaks.inserted(into: "f({ a, ...props })")), "f(|{| a,| |...props })")
     XCTAssertEqual(shown(CodeBreaks.inserted(into: "React.Props")), "React|.Props")
     XCTAssertEqual(shown(CodeBreaks.glued("`exit ${code}`")), "`exit $_{code}`")
   }

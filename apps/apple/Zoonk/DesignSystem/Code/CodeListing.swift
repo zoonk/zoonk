@@ -21,6 +21,8 @@ extension EnvironmentValues {
 /// program in an iPad's aside or the buddy's panel wraps as one on a phone does.
 struct CodeFrame<Content: View>: View {
   var variant = CodeFrameVariant.inset
+  /// Its lines wrap in a wide frame too.
+  var alwaysWraps = false
   @ViewBuilder let content: Content
 
   /// Main's `@lg` container width: from it a program keeps its lines' shape.
@@ -30,7 +32,7 @@ struct CodeFrame<Content: View>: View {
   @State private var gutter: CGFloat = 0
 
   var body: some View {
-    let wraps = width < Self.keepsShapeFrom
+    let wraps = alwaysWraps || width < Self.keepsShapeFrom
     // Main's 12 on a panel; at the end, a line's own padding makes up the rest.
     let start: CGFloat = variant == .panel ? 12 : 0
     let end: CGFloat = variant == .panel ? 6 : 0
@@ -96,6 +98,8 @@ struct CodeLine<Content: View>: View {
   /// One of the lines that matter: a band behind it, its number included, so lines in a row read as
   /// one, and an edge beside its code.
   var marked = false
+  /// What a button at its end copies: the marked lines that start here.
+  var copied: String?
   var spoken: String?
   var field = false
   @ViewBuilder let content: Content
@@ -173,12 +177,22 @@ struct CodeLine<Content: View>: View {
       }
     }
 
-    if let spoken {
-      row
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: spoken))
-    } else {
-      row
+    Group {
+      if let spoken {
+        row
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Text(verbatim: spoken))
+      } else {
+        row
+      }
+    }
+    .overlay(alignment: .topTrailing) {
+      if let copied {
+        CopyCode(code: copied, isPart: true, surface: .clear)
+          // Under the file's own button, which stands closer to the panel's edge.
+          .offset(x: 2)
+          .frame(height: TypeStyle.code.rowHeight(dynamicTypeSize))
+      }
     }
   }
 
@@ -363,23 +377,32 @@ private func codeColumn(_ dynamicTypeSize: DynamicTypeSize, legibility: Legibili
 }
 
 /// Main's `CodeListing`: a program with its lines numbered. `language` is a fence's name for it,
-/// or nil; `current` is the line a trace is on.
+/// or nil; `current` is the line a trace is on. In a long file with marked lines, `folds` puts the rest
+/// behind rows that open them in place, and its lines wrap at any width, so nothing that matters is
+/// off its edge.
 struct CodeListing: View {
   let code: FencedCode
   var variant = CodeFrameVariant.inset
   var current: Int?
   /// Off for a part of a file, whose lines have other numbers there.
   var isNumbered = true
+  private var folds = false
 
   @Environment(\.codeButtonRoom) private var buttonRoom
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.openedFolds) private var keptFolds
+  @State private var ownFolds = OpenedFolds()
+  /// VoiceOver goes on at the first line that opens, since the row it was on is gone.
+  @AccessibilityFocusState private var readLine: Int?
 
   init(code: String, language: String?, current: Int? = nil) {
     self.code = FencedCode(code: code, language: language)
     self.current = current
   }
 
-  fileprivate init(block: FencedCode) {
+  fileprivate init(block: FencedCode, folds: Bool) {
     code = block
+    self.folds = folds
     variant = .panel
     isNumbered = !block.isPart
   }
@@ -387,22 +410,63 @@ struct CodeListing: View {
   var body: some View {
     let lines = CodeHighlight.lines(of: code.code, language: code.language)
     let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
+    let opened = keptFolds ?? ownFolds
+    let folded = folds ? opened.folds(in: code, count: lines.count) : []
+    let copies = folds ? code.markedCode : [:]
 
-    CodeFrame(variant: variant) {
+    CodeFrame(variant: variant, alwaysWraps: folds) {
       ForEach(Array(lines.enumerated()), id: \.offset) { index, tokens in
         let number = index + 1
 
-        CodeLine(
-          number: isNumbered ? number : nil, digits: String(lines.count).count,
-          tone: current == number ? .current : .plain, marked: code.isMarked(line: number),
-          spoken: SpokenCode.line(tokens.map(\.text).joined(), number: number)
-        ) {
-          CodeText(tokens: tokens, snippet: !isNumbered, deepest: deepest)
-            .padding(.trailing, index == 0 ? buttonRoom : 0)
+        if let fold = folded.first(where: { $0.contains(number) }) {
+          if number == fold.lowerBound {
+            CodeFoldRow(count: fold.count) {
+              opened.open(fold, in: code)
+              readLine = number
+            }
+          }
+        } else {
+          CodeLine(
+            number: isNumbered ? number : nil, digits: String(lines.count).count,
+            tone: current == number ? .current : .plain, marked: code.isMarked(line: number),
+            copied: copies[number],
+            spoken: SpokenCode.line(tokens.map(\.text).joined(), number: number)
+          ) {
+            CodeText(tokens: tokens, snippet: !isNumbered, deepest: deepest)
+              .padding(
+                .trailing,
+                (index == 0 ? buttonRoom : 0)
+                  + (copies[number] == nil ? 0 : CopyCode.side(dynamicTypeSize)))
+          }
+          .accessibilityAddTraits(current == number ? .isSelected : [])
+          .accessibilityFocused($readLine, equals: number)
         }
-        .accessibilityAddTraits(current == number ? .isSelected : [])
       }
     }
+  }
+}
+
+/// Main's `code-fold`, where a file's folded lines are.
+private struct CodeFoldRow: View {
+  let count: Int
+  let open: () -> Void
+
+  var body: some View {
+    Button(action: open) {
+      Label {
+        Text(
+          "\(count) lines", tableName: "DesignSystem",
+          comment:
+            "Opens the lines of a file that a step isn't about, where they are. The value is how many."
+        )
+      } icon: {
+        Image(systemName: "arrow.up.and.line.horizontal.and.arrow.down")
+      }
+    }
+    .buttonStyle(.ghost.onEdge(.leading))
+    .buttonTone(.quiet)
+    .controlSize(.small)
+    .padding(.vertical, 2)
   }
 }
 
@@ -527,7 +591,7 @@ struct CodeBlock: View {
         if let commands {
           Terminal(commands: commands, output: output)
         } else {
-          CodeListing(block: block)
+          CodeListing(block: block, folds: canCopy)
         }
       }
       .environment(\.codeButtonRoom, block.title == nil ? buttonRoom : 0)
@@ -561,6 +625,8 @@ struct CodeBlock: View {
 /// Main's `CopyCode`: over the end of a block's first line, on the block's own ground.
 struct CopyCode: View {
   let code: String
+  /// Only the marked lines of a file that has a button of its own.
+  var isPart = false
   var surface = Color.muted
 
   @State private var copies = 0
@@ -570,12 +636,17 @@ struct CopyCode: View {
     ZoonkButtonStyle.minHeight(.small, at: dynamicTypeSize)
   }
 
-  static func label(isCopied: Bool) -> some View {
+  static func label(isCopied: Bool, isPart: Bool = false) -> some View {
     Label {
       if isCopied {
         Text(
           "Copied", tableName: "DesignSystem",
           comment: "The button on a block of program code, right after it copied the code.")
+      } else if isPart {
+        Text(
+          "Copy these lines", tableName: "DesignSystem",
+          comment:
+            "The button on the marked lines of a file of program code, which copies only those.")
       } else {
         Text("Copy", tableName: "DesignSystem", comment: "Copies a block of program code")
       }
@@ -598,7 +669,7 @@ struct CopyCode: View {
       copies += 1
       isCopied = true
     } label: {
-      Self.label(isCopied: isCopied).labelStyle(.iconOnly)
+      Self.label(isCopied: isCopied, isPart: isPart).labelStyle(.iconOnly)
     }
     .buttonStyle(.ghost.icon)
     .buttonTone(.quiet)
