@@ -36,8 +36,17 @@ function toExamDay(day: ExamDay): ExamDay {
   return { date: day.date, label: day.label, startTime: day.startTime };
 }
 
-/** Each basis a plan may have taken its date from: the current one, then each it replaced. */
-function listBases(edition: ExamEdition | null): ExamDate[][] {
+/**
+ * Each basis a plan may have taken its date from: the current one, each it replaced, and the
+ * notice's own days of an earlier year, which estimate the next edition until a basis is found.
+ */
+function listBases({
+  edition,
+  examYear,
+}: {
+  edition: ExamEdition | null;
+  examYear: number;
+}): ExamDate[][] {
   const expectedFrom = edition?.expectedFrom;
 
   if (!expectedFrom) {
@@ -46,7 +55,11 @@ function listBases(edition: ExamEdition | null): ExamDate[][] {
 
   const earlier = Map.groupBy(expectedFrom.earlier ?? [], (day) => day.date.slice(0, YEAR_LENGTH));
 
-  return [expectedFrom.dates, ...earlier.values()];
+  const noticeDays = edition.dates.filter(
+    (day) => day.kind === "exam" && Number(day.date.slice(0, YEAR_LENGTH)) < examYear,
+  );
+
+  return [expectedFrom.dates, ...earlier.values(), noticeDays];
 }
 
 /**
@@ -67,7 +80,7 @@ function isExpectedDate({
   const examMonth = readExamYear(details) === null ? null : readExamMonth(details);
   const examYear = Number(goalDate.slice(0, YEAR_LENGTH));
 
-  return listBases(edition).some((basis) =>
+  return listBases({ edition, examYear }).some((basis) =>
     projectBasis({
       basis,
       examMonth,

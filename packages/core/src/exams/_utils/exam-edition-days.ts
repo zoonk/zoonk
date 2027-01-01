@@ -279,32 +279,45 @@ function getEditionDays({
     sittingDays,
   });
 
+  const basis = edition?.expectedFrom?.dates ?? [];
   const [first] = days;
 
   if (!first) {
-    const basis = edition?.expectedFrom?.dates ?? [];
     return getExpectedDays({ basis, examYear, from, oneDatePerCandidate, sittingDays });
   }
 
   const editionYear = edition?.year ?? yearOf(first.date);
 
-  const isNamedEdition = (year: number) =>
-    year === editionYear || days.some((day) => yearOf(day.date) === year);
+  const isMeant =
+    examYear === null
+      ? days.some((day) => day.date >= from)
+      : examYear === editionYear || days.some((day) => yearOf(day.date) === examYear);
 
-  if (examYear !== null) {
-    return isNamedEdition(examYear)
-      ? { days, estimated: false }
-      : {
-          days: estimateEdition({ days, editionYear, years: examYear - yearOf(first.date) }),
-          estimated: true,
-        };
-  }
-
-  if (days.some((day) => day.date >= from)) {
+  if (isMeant) {
     return { days, estimated: false };
   }
 
-  return estimateNextEdition({ days, editionYear, from });
+  // The organizer's calendar for later sittings says more than this notice's days a year on.
+  if (hasLaterDays({ basis, days })) {
+    return getExpectedDays({ basis, examYear, from, oneDatePerCandidate, sittingDays });
+  }
+
+  return examYear === null
+    ? estimateNextEdition({ days, editionYear, from })
+    : {
+        days: estimateEdition({ days, editionYear, years: examYear - yearOf(first.date) }),
+        estimated: true,
+      };
+}
+
+function hasLaterDays({
+  basis,
+  days,
+}: {
+  basis: readonly ExamDate[];
+  days: readonly ExamDate[];
+}): boolean {
+  return basis.some(({ date, kind }) => kind === "exam" && days.every((day) => day.date < date));
 }
 
 export function readExamYear(details: unknown): number | null {

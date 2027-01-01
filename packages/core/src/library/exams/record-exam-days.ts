@@ -2,20 +2,21 @@ import "server-only";
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
-import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDate, type ExamEdition, examEditionSchema } from "./blueprint-contract";
 import {
   type StatedExamDays,
+  getWantedYear,
   hasNoExamDayAhead,
   isNewerBasis,
+  isSittingOver,
   toStatedExamDays,
 } from "./exam-days-check";
 import { isOfficialHost } from "./exam-days-host";
+import { needsOrganizerDays } from "./exam-learners";
 import { readBlueprintContent, toDateColumns } from "./save-exam-blueprint";
 import { requireExamWording } from "./words/exam-publication";
 
@@ -30,25 +31,9 @@ export type ExamDaysLookup = {
 /** What a recording changed: the exam's own days, the basis estimates come from, or nothing. */
 export type ExamDaysChange = "basis" | "days" | null;
 
-const GOALS_CHECKED = 50;
 const RESEARCH_INTERVAL_DAYS = 7;
 /** How long a Check now or daily sweep lookup holds its claim. */
 export const WEEKLY_INTERVAL_DAYS = 1;
-
-/** Learners booking their own day get nothing from the organizer's timetable. */
-async function hasOrganizerDayGoals(examBlueprintId: string): Promise<boolean> {
-  const goals = await db.query.goals.findMany({
-    columns: { details: true },
-    limit: GOALS_CHECKED,
-    orderBy: { id: "asc" },
-    where: { examBlueprintId, kind: "exam", status: "active" },
-  });
-
-  return goals.some(
-    (goal) =>
-      !isBookedExam({ details: isJsonObject(goal.details) ? goal.details : {}, kind: "exam" }),
-  );
-}
 
 /** Claims the lookup by stamping it, so learners joining at once pay for one. */
 async function claimExamDaysLookup({
@@ -102,11 +87,11 @@ export async function findLookupSkip({
     return "dayAhead";
   }
 
-  return (await hasOrganizerDayGoals(blueprint.id)) ? null : "noOrganizerDays";
+  return (await needsOrganizerDays(blueprint.id)) ? null : "noOrganizerDays";
 }
 
 /**
- * Internal workflow bridge. Null when the shared exam's notice already has a day ahead, no learner
+ * Internal workflow bridge. Null when the shared exam's notice already has a day ahead, nobody
  * waits on the organizer's days, or another run looked the days up lately.
  */
 export async function findExamDaysLookup({
@@ -123,9 +108,10 @@ export async function findExamDaysLookup({
   }
 
   const { edition } = readBlueprintContent(blueprint);
+  const now = new Date();
 
   if (
-    (await findLookupSkip({ blueprint, edition, now: new Date() })) ||
+    (await findLookupSkip({ blueprint, edition, now })) ||
     !(await claimExamDaysLookup({ examBlueprintId, weekly }))
   ) {
     return null;
@@ -136,7 +122,7 @@ export async function findExamDaysLookup({
     country: blueprint.country,
     exam: formatExamName(blueprint),
     language: blueprint.language,
-    year: edition.year,
+    year: getWantedYear({ edition, now }),
   };
 }
 
@@ -160,9 +146,11 @@ function hasSameDays(first: readonly ExamDate[], second: readonly ExamDate[]): b
 type ExamDaysFound = NonNullable<NonNullable<ExamEdition["expectedFrom"]>["found"]>;
 
 function toFound({
+  isBasis,
   sourceId,
   stated,
 }: {
+  isBasis: boolean;
   sourceId: string | null;
   stated: StatedExamDays | null;
 }): ExamDaysFound {
@@ -170,7 +158,7 @@ function toFound({
     return "nothing";
   }
 
-  return stated.status === "official" ? "official" : "estimate";
+  return isBasis ? "estimate" : "official";
 }
 
 /** A replayed recording reports what it found again, so the plans it owes still follow it. */
@@ -189,7 +177,12 @@ function applyFinding({
 }): { change: ExamDaysChange; edition: ExamEdition } {
   const basis = edition.expectedFrom?.dates ?? [];
 
-  const found = toFound({ sourceId, stated });
+  // A later sitting has a notice of its own, still to be read: until then its days, even confirmed
+  // ones, stay beside this notice's instead of taking the place of the sitting it's for.
+  const isBasis =
+    stated?.status !== "official" || isSittingOver({ edition, now: new Date(checkedAt) });
+
+  const found = toFound({ isBasis, sourceId, stated });
 
   const checked = {
     ...edition,
@@ -202,7 +195,7 @@ function applyFinding({
     return { change: null, edition: checked };
   }
 
-  if (stated.status !== "official") {
+  if (isBasis) {
     const isNewer = isNewerBasis({ next: stated.days, stored: basis });
 
     const expectedFrom = {
@@ -331,7 +324,14 @@ export async function recordExamDays({
     const stated =
       finding.status === "unknown" || !sourceId
         ? null
-        : toStatedExamDays({ edition, finding, language: blueprint.language, now, sourceId, text });
+        : toStatedExamDays({
+            finding,
+            language: blueprint.language,
+            now,
+            sourceId,
+            text,
+            year: getWantedYear({ edition, now }),
+          });
 
     const applied = applyFinding({
       checkedAt: now.toISOString(),

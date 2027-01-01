@@ -445,6 +445,49 @@ describe(getExamEditionDays, () => {
     ).toStrictEqual({ days: [expect.objectContaining({ date: "2027-03-06" })], estimated: true });
   });
 
+  it("takes the organizer's next sittings over a year after the notice's own, once those passed", () => {
+    const notice = edition({ days: [{ date: "2026-12-13" }], year: 2026 });
+
+    const announced = {
+      ...notice,
+      expectedFrom: { dates: [exam("2027-03-14"), exam("2027-07-04"), exam("2027-10-03")] },
+    };
+
+    const read = (input: { examYear: number | null; from: string }) => {
+      const { days, estimated } = getExamEditionDays({
+        edition: announced,
+        sittingDays: 1,
+        ...input,
+      });
+
+      return { days: days.map((day) => day.date), estimated };
+    };
+
+    const next = { days: ["2027-03-14", "2027-07-04", "2027-10-03"], estimated: true };
+
+    expect(read({ examYear: null, from: "2027-01-02" })).toStrictEqual(next);
+    expect(read({ examYear: 2027, from: "2026-12-01" })).toStrictEqual(next);
+
+    expect(read({ examYear: null, from: "2026-12-01" })).toStrictEqual({
+      days: ["2026-12-13"],
+      estimated: false,
+    });
+  });
+
+  it("estimates from the notice's own days when the other timetable found is older", () => {
+    const notice = edition({ days: [{ date: "2026-12-13" }], year: 2026 });
+    const found = { ...notice, expectedFrom: { dates: [exam("2025-06-08")] } };
+
+    const { days } = getExamEditionDays({
+      edition: found,
+      examYear: null,
+      from: "2027-01-02",
+      sittingDays: 1,
+    });
+
+    expect(days.map((day) => day.date)).toStrictEqual(["2027-12-12"]);
+  });
+
   it("finds no days when nothing official about the exam's days was found", () => {
     const empty = undatedEdition({ basis: [], year: 2027 });
 

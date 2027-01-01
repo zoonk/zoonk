@@ -13,6 +13,16 @@ export function hasNoExamDayAhead({ edition, now }: { edition: ExamEdition; now:
   return !edition.dates.some((date) => date.kind === "exam" && date.date >= today);
 }
 
+/** The notice's own exam days are all behind, so the days ahead belong to a later sitting. */
+export function isSittingOver({ edition, now }: { edition: ExamEdition; now: Date }): boolean {
+  return edition.dates.some((date) => date.kind === "exam") && hasNoExamDayAhead({ edition, now });
+}
+
+/** The edition whose days to look for, or null for whichever comes next. */
+export function getWantedYear(input: { edition: ExamEdition; now: Date }): number | null {
+  return isSittingOver(input) ? null : input.edition.year;
+}
+
 /** The quote names the year, so it can't be another edition's line. */
 function statesYear({ passage, year }: { passage: string; year: number | string }): boolean {
   return new RegExp(`(?<!\\d)${year}(?!\\d)`, "u").test(passage);
@@ -131,25 +141,23 @@ export function quotesExamDay({
 
 function checkDay({
   day,
-  edition,
   language,
   status,
   text,
+  year,
 }: {
   day: FoundDays["dates"][number];
-  edition: Pick<ExamEdition, "year">;
   language: string;
   status: FoundDays["status"];
   text: string;
+  year: number | null;
 }) {
   const { date, passage } = day;
 
   if (
     !isQuoted({ passage, text }) ||
     !quotesExamDay({ date, language, passage }) ||
-    (status !== "lastSitting" &&
-      edition.year !== null &&
-      !statesYear({ passage, year: edition.year }))
+    (status !== "lastSitting" && year !== null && !statesYear({ passage, year }))
   ) {
     return null;
   }
@@ -194,19 +202,20 @@ export type StatedExamDays = {
  * year's, a draft can't pass as final, and a real line can't carry another day.
  */
 export function toStatedExamDays({
-  edition,
   finding,
   language,
   now,
   sourceId,
   text,
+  year,
 }: {
-  edition: Pick<ExamEdition, "year">;
   finding: FoundDays;
   language: string;
   now: Date;
   sourceId: string;
   text: string | null;
+  /** The edition the days must be for, when one is wanted (`getWantedYear`). */
+  year: number | null;
 }): StatedExamDays | null {
   const today = toIsoDate(now);
   const { status } = finding;
@@ -216,7 +225,7 @@ export function toStatedExamDays({
     return null;
   }
 
-  const checked = dates.map((day) => checkDay({ day, edition, language, status, text }));
+  const checked = dates.map((day) => checkDay({ day, language, status, text, year }));
 
   if (checked.some((entry) => entry === null)) {
     return null;

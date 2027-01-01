@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -119,6 +120,80 @@ describe(findExamDaysLookup, () => {
     await expect(findExamDaysLookup({ examBlueprintId: dated.id })).resolves.toBeNull();
     await expect(findExamDaysLookup({ examBlueprintId: booked.id })).resolves.toBeNull();
   });
+});
+
+async function passedExam() {
+  const source = await sourceFixture({ url: `https://exame.gov.br/${randomUUID()}.pdf` });
+
+  return examBlueprintFixture({
+    edition: { ...edition(["2026-06-14"]), year: 2026 },
+    examDate: new Date("2026-06-14T00:00:00.000Z"),
+    language: "pt",
+    name: `Exame ${randomUUID()}`,
+    sourceId: source.id,
+  });
+}
+
+describe("an exam whose notice's sitting passed", () => {
+  const CALENDAR = [
+    "Calendário previsto do Exame de Suficiência",
+    "1ª edição: 14 de março de 2099",
+    "2ª edição: 4 de julho de 2099",
+  ].join("\n");
+
+  const announced = {
+    dates: [
+      { date: "2099-03-14", label: "1ª edição", passage: "1ª edição: 14 de março de 2099" },
+      { date: "2099-07-04", label: "2ª edição", passage: "2ª edição: 4 de julho de 2099" },
+    ],
+    oneDatePerCandidate: true,
+    source: { title: "Calendário", url: "https://exame.gov.br/calendario" },
+  };
+
+  it("is looked up for its page before anyone studies for it, for whichever edition is next", async () => {
+    const [withPage, without] = await Promise.all([passedExam(), passedExam()]);
+    await courseFixture({ examBlueprintId: withPage.id, format: "exam", isPublished: true });
+
+    await expect(findExamDaysLookup({ examBlueprintId: withPage.id })).resolves.toMatchObject({
+      year: null,
+    });
+
+    await expect(findExamDaysLookup({ examBlueprintId: without.id })).resolves.toBeNull();
+  });
+
+  it.each(["draft", "official"] as const)(
+    "keeps the next sittings a calendar lists as %s beside its own, and plans for the first",
+    async (status) => {
+      const [blueprint, calendar] = await Promise.all([
+        passedExam(),
+        officialOrder(CALENDAR, "exame.gov.br"),
+      ]);
+
+      await expect(
+        recordExamDays({
+          examBlueprintId: blueprint.id,
+          finding: { ...announced, status },
+          sourceId: calendar.id,
+        }),
+      ).resolves.toBe("basis");
+
+      const stored = await readEdition(blueprint.id);
+
+      expect(stored.examDate).toStrictEqual(blueprint.examDate);
+      expect(stored.edition.dates.map((day) => day.date)).toStrictEqual(["2026-06-14"]);
+
+      const { choices, days, estimated } = getPlanExamDays({
+        blueprint: { edition: stored.edition, structure: blueprint.structure },
+        details: {},
+        goalDate: null,
+        today: "2099-01-01",
+      });
+
+      expect(days.map((day) => day.date)).toStrictEqual(["2099-03-14"]);
+      expect(choices).toStrictEqual(["2099-03-14", "2099-07-04"]);
+      expect(estimated).toBe(true);
+    },
+  );
 });
 
 describe(recordExamDays, () => {

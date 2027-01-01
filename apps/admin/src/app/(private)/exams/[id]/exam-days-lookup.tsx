@@ -8,10 +8,9 @@ import { type ExamDaysLookupView } from "@zoonk/core/library/exams/exam-days-loo
 import { Suspense } from "react";
 
 const SKIP_REASONS = {
-  dated: "the notice gives the exam's date",
   dayAhead: "the notice gives an exam day ahead",
   noNotice: "the exam has no notice to check",
-  noOrganizerDays: "no learner waits on the organizer's days",
+  noOrganizerDays: "nobody waits on the organizer's days",
 } as const;
 
 function listDays(days: string[]): string {
