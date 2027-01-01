@@ -1,6 +1,6 @@
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { db, foundRow, matching, tables } from "@zoonk/db";
-import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { openPeriod } from "../../brands/billing/_utils/period";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
@@ -19,9 +19,18 @@ async function writeOldRate(): Promise<void> {
     .onConflictDoNothing();
 }
 
-/** The 1st of a month, as a day. */
-function monthOf(now: Date, months = 0): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + months, 1));
+/** The 1st of a month by the company's own clock: on a month's last evening, UTC is in the next one. */
+function monthOf({
+  months = 0,
+  now,
+  timeZone,
+}: {
+  months?: number;
+  now: Date;
+  timeZone: string;
+}): Date {
+  const today = getDateInTimeZone({ date: now, timeZone });
+  return new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + months, 1));
 }
 
 /** Runs from its first person's day, so nobody waits for a plan. `writePlan` starts it this month instead. */
@@ -29,10 +38,12 @@ export async function writeContract({
   now,
   organizationId,
   startsOn,
+  timeZone,
 }: {
   now: Date;
   organizationId: string;
   startsOn: Date;
+  timeZone: string;
 }): Promise<void> {
   const { id: subscriptionId } = foundRow(
     await db
@@ -54,7 +65,7 @@ export async function writeContract({
       aiInsideUpTo: AI_INSIDE_CENTS,
       contactName: "Beatriz Nogueira",
       currency: "BRL",
-      endsOn: new Date(monthOf(now, 11).getTime() - 1),
+      endsOn: new Date(monthOf({ months: 11, now, timeZone }).getTime() - 1),
       givenAt: now,
       organizationId,
       payEveryMonths: 1,
@@ -83,18 +94,19 @@ export async function writePlan({
   people: number;
   timeZone: string;
 }): Promise<void> {
-  const startOf = (localDate: Date) => getStartOfLocalDay({ localDate, timeZone });
+  const startOfMonth = (months: number) =>
+    getStartOfLocalDay({ localDate: monthOf({ months, now, timeZone }), timeZone });
 
   await writeOldRate();
 
   await (pays === "contract"
     ? db
         .update(tables.organizationContracts)
-        .set({ people, startsOn: monthOf(now) })
+        .set({ people, startsOn: monthOf({ now, timeZone }) })
         .where(matching.organizationContracts({ organizationId }))
     : db
         .update(tables.subscriptions)
-        .set({ periodEnd: startOf(monthOf(now, 1)), periodStart: startOf(monthOf(now)) })
+        .set({ periodEnd: startOfMonth(1), periodStart: startOfMonth(0) })
         .where(matching.subscriptions({ plan: TEAMS_PLAN.name, referenceId: organizationId })));
 
   await db.transaction(async (tx) => {
