@@ -199,10 +199,11 @@ class AppScreenshots(
         }
     }
 
-    /** Requests answer on real threads, and what follows them waits for the main looper. */
+    /** Requests answer on real threads, and what follows them waits for the main looper. A pause after typing waits for Compose's clock. */
     private fun turn() {
         Thread.sleep(TURN.inWholeMilliseconds)
         ShadowLooper.idleMainLooper()
+        compose.mainClock.advanceTimeBy(TURN.inWholeMilliseconds)
         compose.waitForIdle()
     }
 
