@@ -60,6 +60,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - **Nothing says who asked for a person** but `/asks` and the card on Today, which only the people the school named get. No screen promises that AI notices when a student isn't fine.
 - **A student's change goes to a route** (`api/student-work`), so a page left open through a release can still save.
 - **A paper is drawn once,** by `@zoonk/print`: the page shows it in a `PrintArea` and `/api/papers` makes a class's file from the same facts. Nothing keeps the file. `getSchoolWords` names marks, terms and report cards. Its language is its own (`InLanguage`).
+- **A table somebody downloads is a spreadsheet** (`src/lib/workbook`), since a CSV's commas open as one column in many countries' Excel. A column is made with its heading, its kind and its meaning, which the file's first tab explains. Open a new one in LibreOffice: a file our tests read whole was refused there.
 - **A child's token never reaches page scripts.** It's an `HttpOnly` cookie on this host, read by core.
 - **A family's link is `/m#…`** and shows that one message, in the language of whoever it was sent to, which may be one the app doesn't speak: its words come from core (`ours`), with their own `lang` and `dir`. A page title, a preview and an address never say a child's name. Anything else asks for the code first.
 - **Everything a family reads can be heard** (`ReadAloudButton`, in the phone's own voice). `/children/<id>` is their page about one child, and `/people/<id>` the school's.
