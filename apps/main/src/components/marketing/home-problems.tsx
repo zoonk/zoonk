@@ -1,10 +1,10 @@
 import { getSolutionHref } from "@/lib/public/marketing-pages";
 import { CoursesPaper, TabPaper } from "@zoonk/learn/how-it-works/course-papers";
 import { DaysPaper, NoticePaper } from "@zoonk/learn/how-it-works/papers";
-import { PaperSheet, PosterWall } from "@zoonk/ui/components/poster";
+import { PaperSheet, PosterWall, Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
-import { Piece, Poster } from "./poster-art";
+import { Cast, Piece, Poster } from "./poster-art";
 
 const PROBLEMS_TITLE_ID = "problems-title";
 
@@ -13,7 +13,8 @@ const DAYS_IN_A_ROW = 300;
 
 /**
  * The problems we solve, as a visitor would type them in the goal box and as we answer. Under each
- * answer, the product lies on what they do about it today.
+ * answer, the product lies on what they do about it today. The plan a goal becomes hangs over the
+ * first screen's edge, beside the question.
  */
 export async function ProblemsSection() {
   const t = await getExtracted("marketing");
@@ -21,14 +22,26 @@ export async function ProblemsSection() {
   return (
     <Field aria-labelledby={PROBLEMS_TITLE_ID} tone="paper">
       <div className="st-wrap st-room">
-        <Headline className="st-wall-title" id={PROBLEMS_TITLE_ID}>
-          {t.rich({
-            description:
-              "The home page, over the four problems Zoonk solves: an exam, a language, a new job, a new skill. <em> marks the part on its own line.",
-            message: "What do you <em>want to do?</em>",
-            values: { em },
-          })}
-        </Headline>
+        <div className="st-wall-head">
+          <Headline className="st-wall-title" id={PROBLEMS_TITLE_ID}>
+            {t.rich({
+              description:
+                "The home page, over the four problems Zoonk solves: an exam, a language, a new job, a new skill. <em> marks the part on its own line.",
+              message: "What do you <em>want to do?</em>",
+              values: { em },
+            })}
+          </Headline>
+          <Scene height={0} phone={0}>
+            <Cast at={[420, -610, 230, 7]} layer={2} name="zu-cheer" phone={null} />
+            <Piece
+              alt={t("A study plan ready to start: its first three lessons.")}
+              at={[120, -420, 460, 3]}
+              layer={3}
+              name="ready"
+              phone={null}
+            />
+          </Scene>
+        </div>
         <PosterWall>
           <Poster
             height={760}

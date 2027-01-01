@@ -682,29 +682,17 @@
   }
 }
 
-.st-home-plan {
-  min-height: calc(500 * var(--u));
+/* A wall's question with something hanging beside it from the field above. */
+.st-wall-head {
+  display: flex;
+  justify-content: space-between;
 
-  & .st-headline {
-    --size: 72;
-  }
+  & > .st-scene {
+    flex: none;
+    width: calc(600 * var(--u));
 
-  /* On a phone the plan's card comes first, still hanging from the goal box's field. */
-  @media (width < 64rem) {
-    display: flex;
-    flex-direction: column-reverse;
-
-    & > .st-scene {
-      width: 100vw;
-    }
-
-    & > .st-words {
-      width: 100%;
-      padding-block: 0 calc(16 * var(--u));
-    }
-
-    & .st-headline {
-      --size: 44;
+    @media (width < 64rem) {
+      display: none;
     }
   }
 }

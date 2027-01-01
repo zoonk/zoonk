@@ -2,8 +2,8 @@ import { AfterSection } from "@/components/marketing/after-section";
 import { AppBanner } from "@/components/marketing/app-download/app-banner";
 import { CostSection } from "@/components/marketing/cost-section";
 import { HeroGoal } from "@/components/marketing/hero-goal";
+import { HomeHeroPieces } from "@/components/marketing/home-hero";
 import { PlaySection } from "@/components/marketing/home-play";
-import { HomeHeroPieces } from "@/components/marketing/home-posters";
 import { ProblemsSection } from "@/components/marketing/home-problems";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
 import { MarketingQuestions } from "@/components/marketing/marketing-questions";
@@ -22,7 +22,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { HOME_JSON_LD } from "@/lib/public/structured-data";
 import { VisitorSummarySeed } from "@zoonk/learner-web/components/learner/learner-summary-seed";
 import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
-import { JsonLd } from "@zoonk/ui/components/json-ld";
+import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { type Metadata } from "next";
@@ -55,9 +55,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The home page as a stack of posters: the goal box among the lessons' tools, the plan a goal becomes,
- * the goals people bring, lesson tools that work, then the tutor, practice and the mind map maker.
- * Anyone with a session opens Learn instead (`proxy.ts`).
+ * The home page as a stack of posters: the goal box, the problems we solve with our answer to each, a
+ * lesson to play with, what happens after one, what it costs, then what a visitor still asks. Anyone
+ * with a session opens Learn instead (`proxy.ts`).
  */
 export default async function HomePage() {
   const [t, goals, questions] = await Promise.all([
@@ -79,7 +79,7 @@ export default async function HomePage() {
 
   return (
     <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
-      <JsonLd items={HOME_JSON_LD} />
+      <JsonLd items={[...HOME_JSON_LD, faqJsonLd(questions)]} />
       <PublicViewTracker page="home" />
       <VisitorSummarySeed />
       <AppBanner className={PUBLIC_CONTAINER_CLASS} />
