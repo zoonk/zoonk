@@ -15,11 +15,14 @@ export function ColleagueStep({
   busy,
   onBack,
   onSend,
+  problem,
   start,
 }: {
   busy: boolean;
   onBack: () => void;
   onSend: (colleague: Colleague) => void;
+  /** Why the email can't be theirs. */
+  problem: string | null;
   start: Colleague | null;
 }) {
   const t = useExtracted();
@@ -32,10 +35,10 @@ export function ColleagueStep({
       busy={busy}
       canSend={name.trim() !== "" && email.trim() !== ""}
       kind="helpers"
-      line={t("A colleague at your school. When a student asks for an adult, we tell you both.")}
+      line={t("We’ll email them to say yes. When a student asks for an adult, we tell you both.")}
       onBack={onBack}
       onSend={() => onSend({ email: email.trim(), name: name.trim() })}
-      title={t("Who else can your students ask for?")}
+      title={t("Who else at your school can students ask for?")}
     >
       <FieldGroup>
         <TextField
@@ -51,6 +54,7 @@ export function ColleagueStep({
           autoComplete="off"
           label={t("Their email at school")}
           onChange={setEmail}
+          problem={problem}
           required
           type="email"
           value={email}

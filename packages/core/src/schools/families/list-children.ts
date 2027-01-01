@@ -8,7 +8,11 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readLooks } from "../attendance/read-seen";
+import { listRollSlots } from "../attendance/roll-slots";
+import { getRollStart } from "../attendance/roll-start";
+import { takesAttendance } from "../attendance/takes-attendance";
 import { listMeetings } from "../day/class-meets";
+import { getMainGrade } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { getFullName, getInitials } from "../day/shown-name";
 import { afterQuietHours } from "../messages/quiet-hours";
@@ -43,15 +47,16 @@ const childSchema = z.object({
   saidAway: saidAwaySchema,
   schoolId: z.string(),
   /**
-   * Whether they're at school today, from what the class said. `unknown` until somebody took attendance, or
-   * where the school keeps it elsewhere.
+   * Whether they're at school today, from what the class said. `notTaken` once their class began and nobody took
+   * attendance, and `unknown` before that, where the school keeps it elsewhere, and on a day their family said they
+   * won't be there for its start.
    */
   today: z.object({
     at: z.iso.datetime().nullable(),
     day: z.iso.date(),
     /** Their classes have ended for the day, so what a class said is no longer about now. */
     isOver: z.boolean(),
-    state: z.enum(["away", "here", "late", "noClasses", "unknown"]),
+    state: z.enum(["away", "here", "late", "noClasses", "notTaken", "unknown"]),
   }),
 });
 export type FamilyChild = z.output<typeof childSchema>;
@@ -106,6 +111,37 @@ function isDayOver({
     : afterQuietHours({ now, quiet: settings.quietHours, timeZone }) > now;
 }
 
+/** Whether the day of a class began, by the first time it takes attendance. */
+function hasBegun({
+  calendar,
+  gradeKeys,
+  now,
+  rules,
+  subjects,
+  timeZone,
+  today,
+}: {
+  calendar: ReturnType<typeof buildCalendar>;
+  gradeKeys: readonly string[];
+  now: Date;
+  rules: YearRules;
+  subjects: Parameters<typeof listRollSlots>[0]["subjects"];
+  timeZone: string;
+  today: string;
+}): boolean {
+  const grade = getMainGrade({ gradeKeys });
+  const [slot] = listRollSlots({ calendar, date: today, grade, rules, subjects });
+
+  return (
+    slot !== undefined &&
+    toInstant({
+      day: today,
+      time: getRollStart({ calendar, day: today, rules, slot, subjects }),
+      timeZone,
+    }) <= now
+  );
+}
+
 type Place = Pick<Enrollment, "endsOn" | "personId" | "startsOn">;
 
 /**
@@ -156,7 +192,7 @@ export const listChildren = defineSchoolList({
     const enrollments = places.filter(({ kind }) => kind === "main");
 
     const taught = await reach.classSubjects.findMany({
-      columns: { classId: true, meets: true },
+      columns: { classId: true, id: true, meets: true, subjectKey: true },
       where: { classId: { in: places.map(({ classId }) => classId) } },
     });
 
@@ -258,6 +294,33 @@ export const listChildren = defineSchoolList({
                 })),
               );
 
+        const isOver = isDayOver({
+          calendar,
+          meets: taught
+            .filter((subject) => own.some((place) => place.classId === subject.classId))
+            .map(({ meets }) => meets),
+          now,
+          rules,
+          school,
+          today,
+        });
+
+        // Their family knows why, and over at night it's no longer about now.
+        const isWaitedFor =
+          !isOver &&
+          rolls.length === 0 &&
+          takesAttendance(school) &&
+          saidAway.every(({ day }) => toIsoDay(day) !== today) &&
+          hasBegun({
+            calendar,
+            gradeKeys: schoolClass.gradeKeys,
+            now,
+            rules,
+            subjects: taught.filter((subject) => subject.classId === classId),
+            timeZone: school.timeZone,
+            today,
+          });
+
         const classDays = calendar
           .filter((one) => one.date >= today && hasClasses(one))
           .slice(0, CLASS_DAYS)
@@ -279,17 +342,9 @@ export const listChildren = defineSchoolList({
           schoolId,
           today: {
             day: today,
-            isOver: isDayOver({
-              calendar,
-              meets: taught
-                .filter((subject) => own.some((place) => place.classId === subject.classId))
-                .map(({ meets }) => meets),
-              now,
-              rules,
-              school,
-              today,
-            }),
+            isOver,
             ...seen,
+            state: seen.state === "unknown" && isWaitedFor ? "notTaken" : seen.state,
           },
         });
       }

@@ -4,7 +4,7 @@ import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { getClassLearning } from "../day/get-class-learning";
 import { listItemLessons, listItemSkills } from "../library/item-lessons";
 import { getGiveMenu } from "./get-to-give";
-import { STAGES, isOldEnough } from "./old-enough";
+import { listStagesFor } from "./old-enough";
 import { type Guess, type TaughtTopic, pickGuesses } from "./pick-guess";
 import { readAgedRoom } from "./read-aged-room";
 
@@ -58,7 +58,7 @@ export async function getGuesses({
       ...taught.flatMap(({ skillIds }) => skillIds),
       ...groups.map(({ skillId }) => skillId),
     ],
-    stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
+    stages: listStagesFor(age),
   });
 
   return pickGuesses({

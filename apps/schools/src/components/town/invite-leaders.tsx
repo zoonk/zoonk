@@ -156,7 +156,8 @@ export function InviteLeaders({
             />
             {shown.length > 1 && (
               <Button
-                className="-ms-3 self-start"
+                className="self-start"
+                edge="start"
                 onClick={() => setIsTable(true)}
                 type="button"
                 variant="ghost"

@@ -34,14 +34,10 @@ import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Skeleton
@@ -51,6 +47,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
+import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
@@ -63,7 +60,6 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnnounceAbsenceOutput
 import com.zoonk.schools.api.models.ListChildrenOutputInner
-import com.zoonk.schools.api.models.OpenReportOutput
 import com.zoonk.schools.api.models.SeeNotesOutputNotesInner
 import com.zoonk.schools.api.models.SeeShownWritingOutput
 import com.zoonk.schools.api.models.SeeTeachersOutputInner
@@ -72,12 +68,14 @@ import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.ui.ComingDays
 import com.zoonk.schools.ui.DayRows
-import com.zoonk.schools.ui.DaySection
-import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.DidNotLoad
-import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.LastWhen
 import com.zoonk.schools.ui.LastWords
+import com.zoonk.schools.ui.PersonFace
+import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.StagePhoto
 import com.zoonk.schools.ui.TodayMark
@@ -90,7 +88,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import java.util.UUID
-import com.zoonk.android.R as ZoonkR
 
 private const val MAX_WORDS = 2000
 
@@ -120,14 +117,13 @@ internal fun ChildScreen(
             Arrangement.spacedBy(36.dp),
         ) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-                Face(child.initials, size = 48.dp * glyphScale())
+                PersonFace(child.id, child.initials, size = 48.dp * glyphScale())
                 Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
                     StepTitle(child.name, Modifier.pageTitle())
                     SchoolLine(school?.shown, child.className)
+                    TodayMark(child.today, school?.timeZone ?: "UTC")
                 }
-                TodayMark(child.today, school?.timeZone ?: "UTC")
             }
-            if (child.coming.isNotEmpty()) ComingDays(child)
             parts()
         }
     }
@@ -139,6 +135,7 @@ internal fun ChildParts(
     app: SchoolsContainer,
     child: ListChildrenOutputInner,
     timeZone: String,
+    away: Boolean,
     /** The questions the page asks already, over all this. */
     asked: Set<String>,
     model: ChildViewModel,
@@ -148,7 +145,9 @@ internal fun ChildParts(
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
     val details = (state as? LoadState.Loaded)?.value
-    var isSayingAway by rememberSaveable { mutableStateOf(false) }
+    var isSayingAway by rememberSaveable { mutableStateOf(away) }
+    var writing by rememberSaveable { mutableStateOf(false) }
+    var coming by rememberSaveable { mutableStateOf(false) }
     var writingTo by rememberSaveable { mutableStateOf<String?>(null) }
 
     VisitOf(model.visit)
@@ -158,79 +157,83 @@ internal fun ChildParts(
     }
     ActOn(model.written) {
         writingTo = null
+        writing = false
         model.words.clearText()
         from.onOpenTalk(it.toString())
     }
 
     // Once the school year has no class left, there's no day to be away from.
     val nextClassDay = child.nextClassDay?.toJavaLocalDate()
-    val ahead: @Composable ColumnScope.() -> Unit = {
+    val today = child.today.day.toJavaLocalDate()
+    val nextDay =
         if (nextClassDay != null) {
-            OutlinedButton(
-                onClick = {
-                    model.forgetProblem()
-                    isSayingAway = true
-                },
-                Modifier.fillMaxWidth(),
-                leadingIcon = { ButtonIcon(R.drawable.ic_event_busy) },
-                size = ButtonSize.Large,
-            ) { Text(stringResource(R.string.school_family_away)) }
+            stringResource(R.string.school_family_for_day, formatDate(nextClassDay, currentLocale(), DateStyle.Weekday, today))
+        } else {
+            stringResource(R.string.school_family_coming_up)
         }
-        SaidAway(child, model)
-    }
-    DaysAtSchool(details?.days, ahead.takeIf { nextClassDay != null || child.saidAway.isNotEmpty() })
-    when {
-        details != null -> {
-            details.report?.let { ChildMarks(it, child.name, from.onOpenReport) }
-            details.writing?.let { Writing(it, child.languages, app.sound) { workId, name -> app.workFileUrl(workId.toString(), name) } }
-            Notes(details.notes, child.today.day.toJavaLocalDate())
-            WhoToWrite(app.talks, details.teachers, child, timeZone, asked, from.onOpenTalk) {
+    SaidAway(child, model)
+    Doors {
+        if (nextClassDay != null) {
+            Door(stringResource(R.string.school_family_name_away, child.name), PictureKind.Sick) {
                 model.forgetProblem()
-                writingTo = it.id
+                isSayingAway = true
             }
         }
+        Door(stringResource(R.string.school_family_report, child.name), PictureKind.Grades, onClick = from.onOpenReport)
+        Door(stringResource(R.string.school_family_write_school), PictureKind.Message) { writing = true }
+        if (child.coming.isNotEmpty()) Door(nextDay, PictureKind.GiveWork) { coming = true }
+    }
+    ListRow(
+        headline = { Text(stringResource(R.string.school_family_yours)) },
+        onClick = from.onOpenFamily,
+        leading = { KindPicture(PictureKind.Home, 48.dp) },
+        chevron = true,
+    )
+    if (coming) ReadSheet(nextDay, { coming = false }) { ComingDays(child) }
+    if (writing && writingTo == null) {
+        ReadSheet(stringResource(R.string.school_family_who_write), { writing = false }) {
+            when {
+                details != null -> {
+                    WhoToWrite(app.talks, details.teachers, child, timeZone, asked, {
+                        writing = false
+                        from.onOpenTalk(it)
+                    }) {
+                        model.forgetProblem()
+                        writingTo = it.id
+                    }
+                }
 
-        state is LoadState.Failed -> {
-            DidNotLoad(onRetry = { scope.launch { resource.refresh() } })
-        }
+                state is LoadState.Failed -> {
+                    DidNotLoad(onRetry = { scope.launch { resource.refresh() } })
+                }
 
-        else -> {
-            Skeleton(Modifier.fillMaxWidth().height(120.dp))
+                else -> {
+                    Skeleton(Modifier.fillMaxWidth().height(120.dp))
+                }
+            }
         }
     }
-    // Last, so nothing that loads pushes it from under a finger.
-    if (details != null || state is LoadState.Failed) {
-        ListRow(
-            headline = { Text(stringResource(R.string.school_family_yours)) },
-            Modifier.bleed(16.dp),
-            onClick = from.onOpenFamily,
-            leading = { MarkIcon(ZoonkR.drawable.ic_group, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-        )
-    }
-
     if (isSayingAway && nextClassDay != null) {
-        SayAwaySheet(model, child.name, nextClassDay, child.today.day.toJavaLocalDate(), onClose = { isSayingAway = false })
+        SayAwaySheet(
+            model,
+            child.name,
+            nextClassDay,
+            today,
+            child.classDays.map { it.toJavaLocalDate() },
+            onClose = { isSayingAway = false },
+        )
     }
     val teacher = details?.teachers?.firstOrNull { it.id == writingTo }
     if (teacher != null) WriteSheet(model, teacher, onClose = { writingTo = null })
 }
 
-/** The newest term's marks, and a press away what each teacher wrote and the paper. */
 @Composable
-private fun ChildMarks(
-    report: OpenReportOutput,
-    name: String,
-    onOpenReport: () -> Unit,
+internal fun ReadSheet(
+    title: String,
+    close: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    val more: @Composable () -> Unit = {
-        ListRow(
-            headline = { Text(stringResource(R.string.school_family_report, name)) },
-            onClick = onOpenReport,
-            leading = { MarkIcon(ZoonkR.drawable.ic_bar_chart, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-        )
-    }
-    val term = report.terms.firstOrNull()
-    if (term == null) Column(Modifier.bleed(16.dp)) { more() } else TermMarks(report, term, saysPass = true, more)
+    FamilySheet(title, null, false, true, null, {}, close, content)
 }
 
 /** Everyone at this child's school the family already talks with, then each teacher they didn't write to yet. */
@@ -261,7 +264,7 @@ private fun WhoToWrite(
                 ListRow(
                     headline = { Text(factsLine(talk.name, subject), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     onClick = { onOpenTalk(talk.id) },
-                    leading = { Face(talk.initials.orEmpty()) },
+                    leading = { PersonFace(talk.withId ?: talk.id, talk.initials.orEmpty()) },
                     supporting = { LastWords(talk) },
                     trailing = { LastWhen(talk, timeZone) },
                     chevron = true,
@@ -273,12 +276,16 @@ private fun WhoToWrite(
                     ListRow(
                         headline = { Text(teacher.name) },
                         onClick = { onWrite(teacher) },
-                        leading = { Face(teacher.initials) },
+                        leading = { PersonFace(teacher.id, teacher.initials) },
                         supporting = listRowDescription(teacher.subject?.readName(language, child.languages)),
                     )
                 }
             }
-    DaySection(stringResource(R.string.school_messages), rows) { it() }
+    if (rows.isEmpty()) {
+        Text(stringResource(R.string.school_nothing_yet))
+    } else {
+        DayRows(rows) { it() }
+    }
 }
 
 /** The days a family said their child won't come or comes later, until they pass or the family takes them back. */
@@ -314,7 +321,7 @@ private fun SaidAway(
 }
 
 @Composable
-private fun Notes(
+internal fun Notes(
     notes: List<SeeNotesOutputNotesInner>,
     today: LocalDate,
 ) = Section(stringResource(R.string.school_student_notes), notes) { note ->
@@ -327,7 +334,7 @@ private fun Notes(
 
 /** The page they wrote and what they can do now, in plain words. */
 @Composable
-private fun Writing(
+internal fun Writing(
     writing: SeeShownWritingOutput,
     languages: List<String>,
     output: AudioOutput,

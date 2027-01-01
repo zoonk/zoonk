@@ -5,9 +5,8 @@ import {
   type PictureOpen,
   WHOLE_ROW,
 } from "@zoonk/learn/_components/picture-card";
-import { EllipsisIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { SchoolCrest } from "../class/school-crest";
+import { MoreCard, useMoreWords } from "./more-card";
 
 export type WaitingThing = {
   /** A face, or faces overlapped, in the picture's place. */
@@ -61,16 +60,7 @@ export function WaitingCards({
   moreHref: string;
   things: readonly WaitingThing[];
 }) {
-  const t = useExtracted();
-
-  const words = (count: number) =>
-    t({
-      description:
-        "[waiting] Opens the list of everything that waits for somebody, past the first ones.",
-      id: "waitingMore",
-      message: "{count, number} more",
-      values: { count },
-    });
+  const words = useMoreWords();
 
   if (things.length === 0) {
     return null;
@@ -86,12 +76,7 @@ export function WaitingCards({
     >
       <WaitingThings things={things.slice(0, MOST)} />
       {more > 0 && (
-        <PictureCard
-          art={
-            <span className="bg-background @max-[32rem]/cover:bg-muted grid size-[70cqw] place-items-center rounded-full">
-              <EllipsisIcon aria-hidden="true" className="text-muted-foreground size-[45%]" />
-            </span>
-          }
+        <MoreCard
           open={{ href: moreHref }}
           title={
             <>

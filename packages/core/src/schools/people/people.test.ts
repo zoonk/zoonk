@@ -14,8 +14,9 @@ import { makeNextYear } from "../years/next-year";
 import { closeSchoolYear } from "../years/open-and-close";
 import { changeStudentGrade } from "./change-grade";
 import { addStudent, changePerson } from "./change-person";
+import { addGuardian, changeCustody, seeCustody } from "./custody";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./enrollments";
-import { addContact, addGuardian, changeCustody, seeContacts, seeCustody } from "./family";
+import { addContact, seeContacts } from "./family";
 import { saveHomeAddress } from "./home-address";
 import { joinPeople, splitPeople } from "./join-people";
 import { listPeople } from "./list-people";
@@ -55,6 +56,9 @@ function undo(world: SchoolWorld, { change, personId }: { change: Change; person
 }
 
 /** A second record of the child everything is about, in the same class. */
+const ALL_RIGHTS = { getsMessages: true, mayPickUp: true, maySee: true };
+const NO_RIGHTS = { getsMessages: false, mayPickUp: false, maySee: false };
+
 async function addTwin(world: SchoolWorld): Promise<string> {
   const { classId, schoolId } = world.home;
 
@@ -289,6 +293,43 @@ describe("the people of a school", () => {
     ]);
   });
 
+  it("tells an adult nobody can write to from no adult at all, so the office adds nobody twice", async () => {
+    const { classId, schoolId } = world.home;
+    const asOffice = <T>(act: () => Promise<T>) => world.as("office", act);
+
+    const { personId } = await ready(
+      asOffice(() =>
+        changeSchool(addStudent, {
+          classId,
+          facts: { familyName: "Park", givenName: "Jun" },
+          schoolId,
+          startsOn: "2026-09-16",
+        }),
+      ),
+    );
+
+    const see = () => asOffice(() => askSchool(seePerson, { personId }));
+
+    await expect(see()).resolves.toMatchObject({
+      data: { student: { hasAdults: false, hears: [] } },
+    });
+
+    await ready(
+      asOffice(() =>
+        changeSchool(addGuardian, {
+          ...ALL_RIGHTS,
+          adult: { familyName: "Park", givenName: "Min" },
+          personId,
+          relation: "grandfather",
+        }),
+      ),
+    );
+
+    await expect(see()).resolves.toMatchObject({
+      data: { student: { hasAdults: true, hears: [] } },
+    });
+  });
+
   it("stops an adult at once when custody changes, whatever they had open", async () => {
     const { personId, schoolId } = world.home;
 
@@ -429,7 +470,6 @@ describe("the people of a school", () => {
     const { personId, schoolId } = world.home;
     const otherId = await addTwin(world);
     const asOffice = <T>(run: () => Promise<T>) => world.as("office", run);
-    const rights = { getsMessages: false, mayPickUp: false, maySee: false };
 
     const readLinks = () =>
       inSchools({ read: [schoolId] }, (db) =>
@@ -444,7 +484,7 @@ describe("the people of a school", () => {
 
     await asOffice(() =>
       changeSchool(addGuardian, {
-        ...rights,
+        ...NO_RIGHTS,
         adult: { id: adultId },
         personId: otherId,
         relation: "mother",
@@ -453,13 +493,13 @@ describe("the people of a school", () => {
 
     const join = () => asOffice(() => changeSchool(joinPeople, { otherId, personId }));
 
-    const set = (change: Partial<typeof rights>, id: string) =>
+    const set = (change: Partial<typeof ALL_RIGHTS>, id: string) =>
       asOffice(() => changeSchool(changeCustody, { adultId, change, personId: id }));
 
     await expect(join()).resolves.toStrictEqual({ reason: "rightsApart", status: "refused" });
 
-    await set({ getsMessages: true, mayPickUp: true, maySee: true }, otherId);
-    await set({ getsMessages: true, mayPickUp: true, maySee: true }, personId);
+    await set(ALL_RIGHTS, otherId);
+    await set(ALL_RIGHTS, personId);
 
     await expect(join()).resolves.toStrictEqual(READY);
     await expect(readLinks()).resolves.toHaveLength(2);
@@ -467,6 +507,41 @@ describe("the people of a school", () => {
     await set({ maySee: false }, personId);
 
     await expect(readLinks()).resolves.toStrictEqual([]);
+
+    // A third record where the adult may still do it is refused too, whichever of the two it was compared with.
+    const thirdId = await addTwin(world);
+
+    await asOffice(() =>
+      changeSchool(addGuardian, {
+        ...ALL_RIGHTS,
+        adult: { id: adultId },
+        personId: thirdId,
+        relation: "mother",
+      }),
+    );
+
+    await expect(
+      asOffice(() => changeSchool(joinPeople, { otherId: thirdId, personId })),
+    ).resolves.toStrictEqual({ reason: "rightsApart", status: "refused" });
+  });
+
+  it("gives an adult no second link to a child, whichever joined record has the first", async () => {
+    const { personId } = world.homeElsewhere;
+    const otherId = await addTwin(world);
+    const asOffice = <T>(run: () => Promise<T>) => world.as("office", run);
+
+    const add = (adult: { familyName: string; givenName: string } | { id: string }, id: string) =>
+      asOffice(() =>
+        changeSchool(addGuardian, { ...NO_RIGHTS, adult, personId: id, relation: "father" }),
+      );
+
+    const added = await ready(add({ familyName: "Moss", givenName: "Paul" }, otherId));
+    await asOffice(() => changeSchool(joinPeople, { otherId, personId }));
+
+    await expect(add({ id: added.adultId }, personId)).resolves.toStrictEqual({
+      reason: "alreadyThere",
+      status: "refused",
+    });
   });
 
   it("lends the class of a second record, and gives it back with its number", async () => {

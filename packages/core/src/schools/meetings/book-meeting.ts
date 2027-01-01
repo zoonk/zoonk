@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
+import { type Filter, type MeetingSlot, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -20,7 +20,16 @@ import { MEETING_WAYS } from "./offer-times";
 const onDelivery = z.strictObject({ deliveryId: uuidSchema() });
 const target = ({ deliveryId }: { deliveryId: string }) => ({ delivery: deliveryId });
 
-const timeSchema = z.object({ id: z.string(), startsAt: z.iso.datetime() });
+/** How and where a talk is, which a family knows before it picks an hour. */
+const wayShape = { how: z.enum(MEETING_WAYS), place: z.string().nullable() };
+
+const timeSchema = z.object({ id: z.string(), startsAt: z.iso.datetime(), ...wayShape });
+
+/** The room of a talk anybody may still take. A video's address is only for whoever has the talk. */
+function showWay({ how, place }: Pick<MeetingSlot, "how" | "place">) {
+  const way = z.enum(MEETING_WAYS).parse(how);
+  return { how: way, place: way === "inPerson" ? place : null };
+}
 
 /** Every message in which this teacher asked to talk about this child. */
 const asksToMeet = ({ childId, teacherId }: { childId: string; teacherId: string }) =>
@@ -57,12 +66,10 @@ export const seeMeetingTimes = defineSchoolRead({
   name: "seeMeetingTimes",
   output: z.object({
     child: z.string(),
-    taken: timeSchema
-      .extend({ how: z.enum(MEETING_WAYS), place: z.string().nullable() })
-      .nullable(),
+    taken: timeSchema.nullable(),
     teacher: z.string(),
     timeZone: z.string(),
-    times: z.array(timeSchema.extend({ how: z.enum(MEETING_WAYS) })),
+    times: z.array(timeSchema),
   }),
   run: async ({ actor, db, now, school }, { deliveryId }) => {
     const asked = await readAsked(db, deliveryId);
@@ -82,13 +89,11 @@ export const seeMeetingTimes = defineSchoolRead({
       ({ childId, takenById }) => childId === asked?.child.id && takenById === actor.personId,
     );
 
-    const way = z.enum(MEETING_WAYS);
-
     return {
       child: asked ? (asked.child.calledName ?? asked.child.givenName) : "",
       taken: taken
         ? {
-            how: way.parse(taken.how),
+            how: z.enum(MEETING_WAYS).parse(taken.how),
             id: taken.id,
             place: taken.place,
             startsAt: taken.startsAt.toISOString(),
@@ -98,11 +103,7 @@ export const seeMeetingTimes = defineSchoolRead({
       timeZone: school.timeZone,
       times: slots
         .filter(({ startsAt, takenById }) => takenById === null && startsAt > now)
-        .map(({ how, id, startsAt }) => ({
-          how: way.parse(how),
-          id,
-          startsAt: startsAt.toISOString(),
-        })),
+        .map((slot) => ({ ...showWay(slot), id: slot.id, startsAt: slot.startsAt.toISOString() })),
     };
   },
   target,
@@ -220,6 +221,7 @@ const suggestedSchema = z.object({
   startsAt: z.iso.datetime(),
   teacher: z.string(),
   timeZone: z.string(),
+  ...wayShape,
 });
 
 /**
@@ -290,17 +292,19 @@ export const listMeetingsTogether = defineSchoolList({
 
       return here.flatMap(({ child, id, schoolId, teacher }) => {
         const time = picks?.get(id);
+        const slot = slots.find((one) => one.id === time?.id);
 
-        return time
+        return slot
           ? [
               {
                 child,
                 deliveryId: id,
                 schoolId,
-                slotId: time.id,
-                startsAt: time.startsAt.toISOString(),
+                slotId: slot.id,
+                startsAt: slot.startsAt.toISOString(),
                 teacher,
                 timeZone: school.timeZone,
+                ...showWay(slot),
               },
             ]
           : [];

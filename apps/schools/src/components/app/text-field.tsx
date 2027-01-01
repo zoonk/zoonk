@@ -1,4 +1,4 @@
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Field, FieldError, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { type ComponentProps, useId } from "react";
 
@@ -6,17 +6,28 @@ import { type ComponentProps, useId } from "react";
 export function TextField({
   label,
   onChange,
+  problem,
   ...input
 }: Omit<ComponentProps<typeof Input>, "id" | "onChange"> & {
   label: React.ReactNode;
   onChange: (typed: string) => void;
+  /** Why what was typed can't be used, under the box. */
+  problem?: string | null;
 }) {
   const id = useId();
+  const problemId = `${id}-problem`;
 
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input id={id} onChange={(event) => onChange(event.target.value)} {...input} />
+      <Input
+        aria-describedby={problem ? problemId : undefined}
+        aria-invalid={Boolean(problem)}
+        id={id}
+        onChange={(event) => onChange(event.target.value)}
+        {...input}
+      />
+      {problem && <FieldError id={problemId}>{problem}</FieldError>}
     </Field>
   );
 }

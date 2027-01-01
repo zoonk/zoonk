@@ -16,20 +16,17 @@
     <string name="school_class_give">Give work</string>
     <!-- [button] Starts a test for many classes at once. -->
     <string name="school_class_new_test">New test</string>
-    <string name="school_class_give_practice">Give practice</string>
     <!-- [button] Asks the whole class questions on a skill some students are missing. -->
     <string name="school_class_practice_together">Practice with the class</string>
-    <string name="school_class_needs_hand">Needs a hand</string>
     <plurals name="school_class_more_students">
         <item quantity="one">%d more</item>
         <item quantity="other">%d more</item>
     </plurals>
     <!-- [school-need] A class nobody was put in yet. -->
     <string name="school_class_no_students">No students yet</string>
-    <!-- What some students answered: %1$s is what they were asked and %2$s the wrong answer they all gave. -->
-    <string name="school_class_they_said">%1$s They said %2$s</string>
-    <string name="school_class_two_wrong">Two wrong answers in a row</string>
-    <string name="school_student_good_to_know">Good to know</string>
+    <!-- %1$s is a skill a group of students needs help with. -->
+    <string name="school_class_stuck">Stuck on: %1$s</string>
+    <string name="school_class_they_said">They said</string>
     <!-- How many of the skills a student met in one subject they know now. -->
     <string name="school_student_knows" tools:ignore="PluralsCandidate">Knows %1$d of %2$d skills</string>
     <!-- Before the name of a skill a student doesn't know yet. -->
@@ -82,4 +79,30 @@
     <string name="school_note_talked">Talked with the family</string>
     <!-- A kind of note about a student: something that helps whoever teaches them. -->
     <string name="school_note_good_to_know">Good to know</string>
+    <string name="school_class_new">New class</string>
+    <string name="school_class_more">More</string>
+    <string name="school_class_change">Change the class</string>
+    <string name="school_class_login">How students log in</string>
+    <string name="school_class_teachers">Its teachers</string>
+    <string name="school_class_other_day">Attendance on another day</string>
+    <string name="school_class_work">Their work</string>
+    <string name="school_class_ask">Ask the class</string>
+    <string name="school_class_grades">Grades</string>
+    <string name="school_class_papers">Papers</string>
+    <string name="school_class_nothing_given">No work yet</string>
+    <string name="school_class_practice">Find them practice</string>
+    <plurals name="school_class_need_count">
+        <item quantity="one">%1$d needs a hand</item>
+        <item quantity="other">%1$d need a hand</item>
+    </plurals>
+    <string name="school_student_notes_page">Notes</string>
+    <string name="school_student_work">Work</string>
+    <string name="school_student_away">Days away</string>
+    <string name="school_student_report">Report card</string>
+    <string name="school_student_learning">Still learning</string>
+    <string name="school_student_find">Find %1$s practice</string>
+    <string name="school_student_no_notes">No notes yet</string>
+    <string name="school_student_no_days">No attendance yet</string>
+    <string name="school_student_no_family">No family listed</string>
+    <string name="school_student_no_messages">No messages yet</string>
 </resources>

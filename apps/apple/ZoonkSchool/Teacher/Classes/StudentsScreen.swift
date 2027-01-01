@@ -165,14 +165,17 @@ private struct StuckCover: View {
   /// Opens what helps. It gives nothing by itself.
   @ViewBuilder private func help(_ one: StuckGroup) -> some View {
     if seen.mayGiveWork(in: one.subjectID) {
+      let hasPractice = one.group.hasPractice
       WebPageButton(
-        words: Text(
-          "Find them practice", tableName: "Teacher",
-          comment:
-            "[button] Opens practice that would help a few students, for their teacher to choose from."
-        ),
+        words: hasPractice
+          ? Text(
+            "Find them practice", tableName: "Teacher",
+            comment:
+              "[button] Opens practice that would help a few students, for their teacher to choose from."
+          )
+          : Text("Teach it again", tableName: "Teacher"),
         page: seen.address(
-          "give",
+          hasPractice ? "give" : "plan/skill",
           query: [
             "for": one.group.personIds.joined(separator: ","), "skill": one.group.skillId,
             "subject": one.subjectID,

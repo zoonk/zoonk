@@ -1,24 +1,36 @@
 package com.zoonk.schools.today
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
@@ -27,12 +39,19 @@ import com.zoonk.schools.api.models.OpenTownOutput
 import com.zoonk.schools.api.models.StudentsHere
 import com.zoonk.schools.api.models.TownSchool
 import com.zoonk.schools.api.models.TownTest
+import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.navigation.SchoolNavigator
-import com.zoonk.schools.ui.DayRow
-import com.zoonk.schools.ui.DayRows
+import com.zoonk.schools.ui.CoverButton
+import com.zoonk.schools.ui.CoverGround
+import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.OutsideMark
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
+import com.zoonk.schools.ui.WaitingCards
+import com.zoonk.schools.ui.WaitingList
+import com.zoonk.schools.ui.WaitingThing
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
@@ -40,31 +59,79 @@ import java.time.Instant
 import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
 
-/**
- * A town office's day, as the web's: the tests its schools take and the keys to look at, then every school by name,
- * with who came today and what it needs its office for.
- */
 @Composable
 internal fun TownDay(
     day: OpenTownOutput,
+    store: TodayStore,
     navigator: SchoolNavigator,
 ) {
     val openSchoolPage = rememberOpenSchoolPage()
-    val rows: List<@Composable () -> Unit> =
-        day.tests.map<_, @Composable () -> Unit> { { TestRow(it) } } +
-            day.keysToCheck.map {
-                {
-                    DayRow(
-                        stringResource(R.string.school_today_key_to_check),
-                        ZoonkR.drawable.ic_key,
-                        sayAbout(it),
-                        MaterialTheme.typography.bodySmall,
-                        inBrowser = true,
-                        onOpen = { openSchoolPage("results/rounds/${it.roundId}/${it.roundTestId}") },
-                    )
+    val now by rememberNow()
+    val needs =
+        day.schools
+            .mapNotNull { school -> school.findNeed(now)?.let { school to it } }
+            .sortedByDescending { (school, _) -> school.start == TownSchool.Start.READY }
+    val first = needs.firstOrNull()
+    if (first != null) {
+        val (school, need) = first
+        val detail by remember(school.id, store) { store.townSchool(school.id) }.collectShown()
+        val leader =
+            detail.value
+                ?.leaders
+                .orEmpty()
+                .firstOrNull { it.phone != null }
+        val phone = leader?.phone
+        val context = LocalContext.current
+        SchoolCover(
+            school.name,
+            PictureKind.School,
+            line = factsLine(need.say(), leader?.phoneShown),
+            ground = CoverGround.Needed,
+            art = { SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = it) },
+        ) {
+            if (phone != null) {
+                CoverButton(stringResource(R.string.school_town_call, leader.name)) { context.reach(Intent.ACTION_DIAL, "tel:$phone") }
+            } else {
+                CoverButton(stringResource(R.string.school_town_see)) { navigator.open(TownSchoolPage(school.id, school.name)) }
+            }
+        }
+    } else if (day.schools.isNotEmpty()) {
+        val title = if (day.schools.any { it.here != null }) R.string.school_town_fine else R.string.school_town_today
+        SchoolCover(stringResource(title), PictureKind.Nothing, ground = CoverGround.Calm)
+    }
+    val waiting =
+        day.keysToCheck.map { key ->
+            WaitingThing(stringResource(R.string.school_today_key_to_check), PictureKind.LoginCode, sayAbout(key)) {
+                openSchoolPage("results/rounds/${key.roundId}/${key.roundTestId}")
+            }
+        } +
+            day.tests.map { test ->
+                val done = pluralStringResource(R.plurals.school_today_classes_done, test.of.toInt(), test.done.toInt(), test.of.toInt())
+                WaitingThing(test.title, PictureKind.Test, factsLine(showRoundDays(test.firstDay, test.lastDay, test.today), done)) {
+                    openSchoolPage("results/rounds/${test.roundId}")
+                }
+            } +
+            needs.drop(1).map { (school, need) ->
+                WaitingThing(school.name, PictureKind.School, need.say(), art = {
+                    SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = it)
+                }) {
+                    navigator.open(TownSchoolPage(school.id, school.name))
                 }
             }
-    if (rows.isNotEmpty()) DayRows(rows) { it() }
+    var all by rememberSaveable { mutableStateOf(false) }
+    WaitingCards(waiting) { all = true }
+    if (all) {
+        TitledSheet(stringResource(R.string.school_today_waiting), onDismiss = { all = false }) {
+            WaitingList(
+                waiting.map { card ->
+                    card.copy(open = {
+                        all = false
+                        card.open()
+                    })
+                },
+            )
+        }
+    }
     if (day.schools.isNotEmpty()) TownSchools(day.schools, onOpen = { navigator.open(TownSchoolPage(it.id, it.name)) })
 }
 
@@ -172,18 +239,16 @@ private fun SchoolRow(
     need: SchoolNeed?,
     onOpen: () -> Unit,
 ) {
-    ListRow(
-        headline = { Text(school.name) },
-        onClick = onOpen,
-        leading = { SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = 32.dp) },
-        supporting = {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (school.start == TownSchool.Start.READY) Text(sayStudied(school))
-                need?.let { NeedLine(it.say()) }
-            }
-        },
-        meta = school.here?.let { { CameToday(it) } },
-    )
+    val here = school.here?.let { stringResource(R.string.school_today_attendance_taken, it.here, it.of) }
+    val studied = if (school.start == TownSchool.Start.READY) sayStudied(school) else null
+    Box(Modifier.width(156.dp)) {
+        Door(
+            school.name,
+            art = { SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = it) },
+            line = listOfNotNull(need?.say(), here, studied).factsLine().ifEmpty { null },
+            onClick = onOpen,
+        )
+    }
 }
 
 /** The one thing a school needs its town's office for now, the one that holds back the others first. */

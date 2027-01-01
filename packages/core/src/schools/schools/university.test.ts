@@ -14,7 +14,7 @@ import { seeClassSetup } from "../classes/see-class-setup";
 import { bring } from "../imports/_test-utils/bring";
 import { answerImport, saveImport } from "../imports/import-capabilities";
 import { seeImport } from "../imports/see-import";
-import { addGuardian } from "../people/family";
+import { addGuardian } from "../people/custody";
 import { getMyAreas } from "./my-schools";
 import { openSchool } from "./open-school";
 

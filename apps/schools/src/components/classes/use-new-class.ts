@@ -3,7 +3,7 @@ import { useState } from "react";
 import { NOBODY, areGradesPicked } from "./names-field";
 import { useClassName } from "./use-class-name";
 
-export type NewClassGrade = {
+type NewClassGrade = {
   key: string;
   name: string;
   /** Its name in every language its place writes, which is how a class's own says it. */

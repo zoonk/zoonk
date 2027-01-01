@@ -4,7 +4,7 @@ import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { type ListedItem } from "../library/library-contract";
-import { STAGES, isOldEnough } from "./old-enough";
+import { listStagesFor } from "./old-enough";
 
 /** What a class has questions about now: the skills of its latest lessons, and then of the topics it's at. */
 export async function listSkillsNow({
@@ -42,11 +42,7 @@ export async function listSkillsNow({
 
   const [names, askable] = await Promise.all([
     getSkillNameRows(skillIds),
-    listSkillsToPractice({
-      formats,
-      skillIds,
-      stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
-    }),
+    listSkillsToPractice({ formats, skillIds, stages: listStagesFor(age) }),
   ]);
 
   const latest = inOrder.filter((id) => askable.has(id)).slice(0, most);

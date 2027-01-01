@@ -14,20 +14,17 @@
     <string name="school_tests_row">The row on the paper</string>
     <!-- [answer-status] A question a student didn't answer. -->
     <string name="school_tests_blank">Blank</string>
-    <string name="school_tests_again">Read this sheet again</string>
-    <string name="school_tests_whose">Whose test is this?</string>
+    <string name="school_tests_again">Read again</string>
+    <string name="school_tests_whose">Whose is this?</string>
     <string name="school_tests_top">The top of the sheet</string>
-    <string name="school_tests_students">Students</string>
-    <string name="school_tests_skip">Skip this sheet</string>
+    <string name="school_tests_skip">Skip this one</string>
     <string name="school_tests_nothing_marked">Nothing is marked on this one</string>
     <!-- A student who missed the test. -->
     <string name="school_tests_was_away">Wasn’t here</string>
     <!-- A student who was there and answered nothing. -->
     <string name="school_tests_left_blank">Left it blank</string>
-    <!-- %1$s is a student and %2$d a page of their test. -->
-    <string name="school_tests_missing">%1$s: page %2$d is missing</string>
     <!-- How many tests of a pile were read. -->
-    <string name="school_tests_count" tools:ignore="PluralsCandidate">%1$d read</string>
+    <string name="school_tests_count" tools:ignore="PluralsCandidate">%1$d of %2$d read</string>
     <string name="school_tests_already">Already read</string>
     <string name="school_tests_page">Page %1$d of %2$d</string>
     <plurals name="school_tests_to_check">
@@ -44,4 +41,9 @@
     <string name="school_tests_file_nothing">There’s no sheet of this test in that file</string>
     <!-- %1$s is a class. -->
     <string name="school_tests_not_saved">A test from %1$s wasn’t saved. Read it again.</string>
+    <string name="school_tests_one_page">Page %1$d</string>
+    <plurals name="school_tests_left">
+        <item quantity="one">%1$d page left to read</item>
+        <item quantity="other">%1$d pages left to read</item>
+    </plurals>
 </resources>

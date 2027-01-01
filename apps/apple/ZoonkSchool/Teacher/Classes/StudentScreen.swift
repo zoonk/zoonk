@@ -82,9 +82,7 @@ private struct StudentDoors: View {
     let seen = schoolClass.flatMap { one in
       school?.areas["work"] == nil ? nil : store.classes[one.id]
     }
-    let isUnreached = student.hears?.isEmpty == true
-    let family = isUnreached && may.seeFamily ? store.families[page.personID] : nil
-    let reads: [(any CachedResource)?] = [days, knows, seen, family]
+    let reads: [(any CachedResource)?] = [days, knows, seen]
 
     ZoonkList {
       Section {
@@ -101,8 +99,8 @@ private struct StudentDoors: View {
         }
       }
 
-      if isUnreached {
-        Section { nobodyHears(family).listBlock() }
+      if student.hears?.isEmpty == true {
+        Section { nobodyHears(hasAdults: student.hasAdults == true).listBlock() }
       } else if let schoolClass, seen?.value?.may.giveWork == true,
         let subject = knows?.value?.subjects.first(where: { !$0.toLearn.isEmpty }),
         let skill = subject.toLearn.first
@@ -159,45 +157,39 @@ private struct StudentDoors: View {
 
   /// The school can't reach home. With somebody on file it's for them to get messages, and nobody is
   /// added twice.
-  @ViewBuilder private func nobodyHears(_ family: Resource<StudentFamily>?) -> some View {
+  private func nobodyHears(hasAdults: Bool) -> some View {
     let canAdd = school?.areas["contacts"] == .change
-    let hasAdult = family?.value?.isEmpty == false
 
-    if let family, family.value == nil, !family.lastReadFailed {
-      ProgressView().frame(maxWidth: .infinity, minHeight: 200)
-    } else {
-      SchoolShelf {
-        SchoolCover(
-          .kind(hasAdult ? .message : .home),
-          title: hasAdult
+    return SchoolShelf {
+      SchoolCover(
+        .kind(hasAdults ? .message : .home),
+        title: hasAdults
+          ? String(
+            localized: "Nobody at home gets messages", table: "Teacher",
+            comment: "Nobody in a student's family has a phone or an email the school can use.")
+          : NoAdult.title,
+        line: canAdd
+          ? nil
+          : hasAdults
             ? String(
-              localized: "Nobody at home gets messages", table: "Teacher",
+              localized: "Ask the office to choose who gets them", table: "Teacher",
               comment:
-                "Nobody in a student's family has a phone or an email the school can use.")
-            : NoAdult.title,
-          line: canAdd
-            ? nil
-            : hasAdult
-              ? String(
-                localized: "Ask the office to choose who gets them", table: "Teacher",
+                "To a teacher, when a student's adults are on file and none of them gets messages.")
+            : NoAdult.line, ground: .needed
+      ) {
+        if canAdd {
+          WebPageButton(
+            words: hasAdults
+              ? Text(
+                "Choose who gets them", tableName: "Teacher",
                 comment:
-                  "To a teacher, when a student's adults are on file and none of them gets messages."
+                  "[button] Opens a student's family, where the school says which adults get its messages."
               )
-              : NoAdult.line, ground: .needed
-        ) {
-          if canAdd {
-            WebPageButton(
-              words: hasAdult
-                ? Text(
-                  "Choose who gets them", tableName: "Teacher",
-                  comment:
-                    "[button] Under “Nobody at home gets messages”: opens the student's family.")
-                : Text("Add an adult", tableName: "Teacher"),
-              page: WebAddress.school(
-                "people/\(page.personID)/family", query: hasAdult ? [:] : ["ask": "add"])
-            )
-            .buttonStyle(.mainAction)
-          }
+              : Text("Add an adult", tableName: "Teacher"),
+            page: WebAddress.school(
+              "people/\(page.personID)/family", query: hasAdults ? [:] : ["ask": "add"])
+          )
+          .buttonStyle(.mainAction)
         }
       }
     }

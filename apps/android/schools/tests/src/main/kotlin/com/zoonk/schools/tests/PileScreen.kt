@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -41,18 +42,18 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageMargin
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.SavedOnPhone
+import com.zoonk.schools.ui.ThingHead
 import com.zoonk.android.R as ZoonkR
 
 private val PANEL = 360.dp
@@ -121,19 +122,19 @@ internal fun PileScreen(
                 ) {
                     NowRead(book, asked, model, isWaiting = !isAllRead && !model.isReadingFile, read)
                     if (asked == null) {
-                        MissingPages(book, model.shown?.sheet)
                         Progress(
                             read,
                             onFile = { pickFiles.launch(arrayOf("application/pdf", "image/*")) }.takeUnless { isAllRead },
                             hasCamera,
                             isReading = model.isReadingFile,
                         )
+                        MissingPages(book, model.shown?.sheet)
                     }
                     IsOnPhone(app, assignmentId)
                 }
             }
             when {
-                isAllRead && asked == null -> {
+                isAllRead || asked != null -> {
                     panel(Modifier.fillMaxSize())
                 }
 
@@ -174,12 +175,15 @@ private fun MissingPages(
 ) {
     val missing = remember(book, shownSheet) { book.listMissing().filter { it.sheet != shownSheet } }
     if (missing.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val count = missing.sumOf { it.pages.size }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ThingHead(pluralStringResource(R.plurals.school_tests_left, count, count))
         for (one in missing) {
             for (page in one.pages) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MarkIcon(ZoonkR.drawable.ic_error, size = 16.dp, tint = MaterialTheme.zoonk.warning)
-                    Text(stringResource(R.string.school_tests_missing, one.name.full, page), style = MaterialTheme.typography.bodyMedium)
+                    PersonFace(one.student.personId, one.student.name.initials)
+                    Text(one.student.name.full, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.school_tests_one_page, page), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -197,11 +201,7 @@ private fun Progress(
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
             Meter(read.count.toFloat() / read.of.coerceAtLeast(1))
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                val color = MaterialTheme.colorScheme.onSurfaceVariant
-                Text(stringResource(R.string.school_tests_count, read.count), color = color, style = MaterialTheme.zoonkType.data)
-                Text(read.of.toString(), color = color, style = MaterialTheme.zoonkType.data)
-            }
+            Text(stringResource(R.string.school_tests_count, read.count, read.of), style = MaterialTheme.zoonkType.data)
         }
         val words = stringResource(R.string.school_tests_file)
         if (onFile != null && hasCamera) {

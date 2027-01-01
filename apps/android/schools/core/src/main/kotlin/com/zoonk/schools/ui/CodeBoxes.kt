@@ -134,7 +134,7 @@ private fun CodeBoxes(
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }.filter { it.length == CODE_LENGTH }.collect { full(it) }
     }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(kind) { if (kind == CodeKind.Digits) focus.requestFocus() }
 
     BasicTextField(
         state = state,

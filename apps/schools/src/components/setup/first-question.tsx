@@ -1,7 +1,9 @@
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
-import { ClassDoubt, NoClassDoubt, TeachesDoubt } from "./class-doubts";
+import { ClassDoubts, NoClassDoubt, TeachesDoubt } from "./class-doubts";
 import { EmailDoubt, GradeDoubt, LanguageDoubt, PairDoubt, SharedNameDoubt } from "./grade-doubts";
 import { type Asking } from "./list-question";
+import { BirthDatesDoubt, NameDoubt } from "./row-doubts";
+import { SamePersonDoubt } from "./same-person-doubts";
 
 /** The first thing a list doesn't say, as a page. Null once it says everything. */
 export function getFirstQuestion({
@@ -31,11 +33,25 @@ export function getFirstQuestion({
     return <LanguageDoubt asking={asking} />;
   }
 
-  const [one] = doubts.classes;
   const [grade] = doubts.grades;
+  const [pair] = doubts.samePerson;
+  const births = doubts.rows.filter(({ problem }) => problem === "birthDate");
+  const named = doubts.rows.find(({ problem }) => problem !== "birthDate");
 
-  if (one) {
-    return <ClassDoubt asking={asking} doubt={one} key={one.key} />;
+  if (doubts.classes.length > 0) {
+    return <ClassDoubts asking={asking} classes={doubts.classes} />;
+  }
+
+  if (named) {
+    return <NameDoubt asking={asking} doubt={named} key={named.id} />;
+  }
+
+  if (births.length > 0) {
+    return <BirthDatesDoubt asking={asking} doubts={births} />;
+  }
+
+  if (pair) {
+    return <SamePersonDoubt asking={asking} doubt={pair} />;
   }
 
   if (grade) {

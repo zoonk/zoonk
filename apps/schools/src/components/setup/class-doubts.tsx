@@ -1,52 +1,57 @@
 "use client";
 
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
-import { Button } from "@zoonk/ui/components/button";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { GradeSelect, SEVERAL } from "../classes/grade-select";
 import { NameStep, TeachesDoors } from "../classes/new-class-steps";
 import { PickChips } from "../classes/pick-chips";
 import { useClassName } from "../classes/use-class-name";
+import { ClassCircle } from "../look/class-circle";
 import { type Asking, ListQuestion } from "./list-question";
 import { useLocalName } from "./use-local-name";
 
 const NO_GRADES: readonly string[] = [];
 
-/** The grade of one class of a list, and the grades of one that has several. */
-export function ClassGrade({
-  asking: { grades, isForLanguage, languages, onAnswer },
-  classKey: key,
+/** The grade of one class, or every grade of one that has several together. */
+export function GradesField({
+  asking: { grades, isForLanguage, languages },
+  id,
   name,
-  saved = NO_GRADES,
+  onPick,
+  picked,
 }: {
-  asking: Pick<Asking, "grades" | "isForLanguage" | "languages" | "onAnswer">;
-  classKey: string;
+  asking: Pick<Asking, "grades" | "isForLanguage" | "languages">;
+  /** For a label that shows over it. */
+  id?: string;
   name: string;
-  saved?: readonly string[];
+  /** `isWhole` when nothing else is left to pick. */
+  onPick: (keys: string[], isWhole: boolean) => void;
+  picked: readonly string[];
 }) {
   const t = useExtracted();
   const toName = useLocalName(languages);
-  const [picked, setPicked] = useState([...saved]);
-  const [isSeveral, setIsSeveral] = useState(saved.length > 1);
-
+  const [isSeveral, setIsSeveral] = useState(picked.length > 1);
   const options = grades.map((grade) => ({ ...grade, name: toName(grade.name) }));
   const [first = ""] = picked;
-  const answer = (keys: string[]) => onAnswer({ classes: { [key]: keys } });
 
   return (
     <>
       <GradeSelect
         grades={options}
+        id={id}
         isForLanguage={isForLanguage}
         label={t("The grade of {name}", { name })}
         onPick={(value) => {
           setIsSeveral(value === SEVERAL);
-          setPicked(value === SEVERAL ? [] : [value]);
-
-          if (value !== SEVERAL) {
-            answer([value]);
-          }
+          onPick(value === SEVERAL ? [] : [value], value !== SEVERAL);
         }}
         value={isSeveral ? SEVERAL : first}
       />
@@ -55,38 +60,81 @@ export function ClassGrade({
           <PickChips
             isTitled
             label={t("Grades in {name}", { name })}
-            onChange={setPicked}
+            onChange={(keys) => onPick(keys, false)}
             options={options}
             picked={picked}
           />
-          <Button
-            className="self-start"
-            disabled={picked.length === 0}
-            onClick={() => answer(picked)}
-          >
-            {t("Continue")}
-          </Button>
         </div>
       )}
     </>
   );
 }
 
-/** "Sunflowers" says nothing of its grade, and marks, courses and rules all start from it. */
-export function ClassDoubt({
+/**
+ * "Sunflowers" says nothing of its grade, and marks, courses and rules all start from it. It's asked once for all of
+ * them, and the first answer fills the others, since most teachers have one grade.
+ */
+export function ClassDoubts({
   asking,
-  doubt: { key, name },
+  classes,
 }: {
   asking: Asking;
-  doubt: SeenImport["doubts"]["classes"][number];
+  classes: SeenImport["doubts"]["classes"];
 }) {
   const t = useExtracted();
+  const id = useId();
+  const [picked, setPicked] = useState<Partial<Record<string, string[]>>>({});
+  const [only, ...others] = classes;
+
+  const pick = (key: string, keys: string[], isWhole: boolean) =>
+    setPicked((before) => ({
+      ...(isWhole && Object.fromEntries(classes.map((one) => [one.key, keys]))),
+      ...before,
+      [key]: keys,
+    }));
 
   return (
-    <ListQuestion asking={asking} title={t("Which grade is {name}?", { name })}>
-      <div className="flex flex-col items-center gap-4">
-        <ClassGrade asking={asking} classKey={key} name={name} />
-      </div>
+    <ListQuestion
+      asking={asking}
+      send={{ form: id, isReady: classes.every(({ key }) => (picked[key] ?? []).length > 0) }}
+      title={
+        only && others.length === 0
+          ? t("Which grade is {name}?", { name: only.name })
+          : t("Which grade is each class?")
+      }
+    >
+      <form
+        id={id}
+        onSubmit={(event) => {
+          event.preventDefault();
+
+          asking.onAnswer({
+            classes: Object.fromEntries(classes.map(({ key }) => [key, picked[key] ?? []])),
+          });
+        }}
+      >
+        <ListGroup>
+          {classes.map(({ key, name, students }) => (
+            <ListRow className="flex-wrap items-center gap-x-3 gap-y-2 py-3" key={key}>
+              <ClassCircle isNamed name={name} />
+              <ListRowContent className="min-w-32">
+                <ListRowTitle>{name}</ListRowTitle>
+                {students > 0 && (
+                  <ListRowDescription>
+                    {t("{count, plural, one {# student} other {# students}}", { count: students })}
+                  </ListRowDescription>
+                )}
+              </ListRowContent>
+              <GradesField
+                asking={asking}
+                name={name}
+                onPick={(keys, isWhole) => pick(key, keys, isWhole)}
+                picked={picked[key] ?? NO_GRADES}
+              />
+            </ListRow>
+          ))}
+        </ListGroup>
+      </form>
     </ListQuestion>
   );
 }

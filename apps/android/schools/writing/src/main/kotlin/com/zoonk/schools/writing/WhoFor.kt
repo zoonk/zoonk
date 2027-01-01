@@ -33,6 +33,10 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeRecipientsOutput
 import com.zoonk.schools.api.models.SeeRecipientsOutputGroupsInner
 import com.zoonk.schools.api.models.SeeRecipientsOutputStudentsInner
+import com.zoonk.schools.ui.FaceGrid
+import com.zoonk.schools.ui.FaceTile
+import com.zoonk.schools.ui.FaceTone
+import com.zoonk.schools.ui.initialsOf
 import com.zoonk.android.R as ZoonkR
 
 internal const val ALL = "all"
@@ -96,11 +100,21 @@ private fun PickStudents(
             }
         },
     ) {
-        SelectionChips {
+        FaceGrid {
             students.forEach { student ->
                 val id = student.personId
                 val isPicked = id in draft
-                SelectionChip(student.name, isPicked, { draft = if (isPicked) draft - id else draft + id }, role = Role.Checkbox)
+                FaceTile(
+                    initialsOf(student.name),
+                    student.name,
+                    student.name,
+                    "",
+                    isPicked,
+                    if (isPicked) FaceTone.Solid else FaceTone.Plain,
+                    true,
+                    { draft = if (isPicked) draft - id else draft + id },
+                    personId = id,
+                )
             }
         }
     }

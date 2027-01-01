@@ -14,7 +14,7 @@ import { getCourseUnits } from "../student/get-my-day";
 import { type ExamToGive, listExamsToGive } from "../tests/official-exams";
 import { type OwnTest, listOwnTests } from "../tests/own-tests";
 import { findLessonToGive } from "./lesson-to-give";
-import { STAGES, getOldest, isOldEnough } from "./old-enough";
+import { getAgeToSuit, getOldest, isOldEnough, listStagesFor } from "./old-enough";
 import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
 import { seeToGive } from "./see-to-give";
 import { listSkillsNow } from "./skills-now";
@@ -100,21 +100,6 @@ async function listTestsFor({
 }
 
 type Student = Room["students"][number];
-
-/** The youngest of the ones it's for, whom all of it must suit. Null for no one in particular. */
-function getYoungestOf({
-  personIds,
-  students,
-}: {
-  personIds: readonly string[];
-  students: Student[];
-}) {
-  const ages = students.flatMap(({ age, personId }) =>
-    personIds.includes(personId) ? (age ?? []) : [],
-  );
-
-  return ages.length > 0 ? Math.min(...ages) : null;
-}
 
 function keepOldEnough({ stage, students }: { stage: ContentStage | null; students: Student[] }) {
   return students.filter(({ age }) => age !== null && isOldEnough({ age, stage }));
@@ -256,7 +241,7 @@ export async function getToGive({
         return { status: "notFound" };
       }
 
-      const age = getYoungestOf({ personIds, students: room.students }) ?? getOldest(room);
+      const age = getAgeToSuit({ personIds, ...room });
 
       if (skillId && age !== null) {
         const { askedItemIds } = room;
@@ -326,14 +311,14 @@ export async function listSkillsToGive({
 
   const answer = await askSchool(seeToGive, { classSubjectId });
   const room = answer.status === "ready" ? answer.data : null;
-  const age = room?.hasLessons ? (getYoungestOf({ personIds, ...room }) ?? getOldest(room)) : null;
+  const age = room?.hasLessons ? getAgeToSuit({ personIds, ...room }) : null;
 
   return age === null
     ? []
     : [
         ...(await listSkillsToPractice({
           skillIds: toIdKey(skillIds),
-          stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
+          stages: listStagesFor(age),
         })),
       ];
 }

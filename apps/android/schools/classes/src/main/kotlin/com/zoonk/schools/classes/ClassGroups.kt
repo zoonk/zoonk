@@ -12,7 +12,6 @@ internal data class ClassRow(
     val name: String,
     /** What a teacher has there, or for whoever runs the school, who teaches it. */
     val about: String?,
-    val students: Int,
     /** When its teacher has it next. */
     val next: ListClassesOutputClassesInnerNext? = null,
 )
@@ -56,7 +55,7 @@ internal fun ListClassesOutput.toGroups(
     return listOfNotNull(ClassGroup(yours.takeIf { byGrade.isNotEmpty() }, mine).takeIf { mine.isNotEmpty() }) + byGrade
 }
 
-private fun ListClassesOutputClassesInner.toRow(about: String?) = ClassRow(id, name, about, students.toInt())
+private fun ListClassesOutputClassesInner.toRow(about: String?) = ClassRow(id, name, about)
 
 private fun nameSome(names: List<String>): String {
     val more = names.size - MOST_TEACHERS

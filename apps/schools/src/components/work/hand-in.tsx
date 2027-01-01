@@ -89,7 +89,10 @@ function WritingBox({
   );
 }
 
-function Reply({ reply }: { reply: NonNullable<Task["reply"]> }) {
+function Reply({
+  prompt,
+  reply,
+}: Pick<React.ComponentProps<typeof TextReply>, "prompt" | "reply">) {
   const t = useExtracted();
 
   return (
@@ -99,7 +102,7 @@ function Reply({ reply }: { reply: NonNullable<Task["reply"]> }) {
           {reply.words}
         </TeacherWords>
       )}
-      {reply.points.length > 0 && <TextReply reply={reply} />}
+      {reply.points.length > 0 && <TextReply prompt={prompt} reply={reply} />}
     </>
   );
 }
@@ -235,6 +238,10 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
   const { prompt, reply, state, texts } = task;
   const mayChange = state === "open" && task.isYearOpen;
   const isOpen = mayChange && !isReading;
+  // Read point by point, the question is over what they wrote, after what their teacher said of it.
+  const isAskedInReply =
+    !isOpen && state !== "handedIn" && reply !== null && reply.points.length > 0;
+
   const draft = useDraft({ assignmentId, onHandedIn: setTask, opened: opened.text });
   const change = (now: Partial<Task>) => setTask((before) => ({ ...before, ...now }));
 
@@ -248,8 +255,10 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
 
   return (
     <>
-      {reply && state !== "handedIn" && <Reply reply={reply} />}
-      {prompt && <Asked isOpen={isOpen} prompt={prompt} />}
+      {reply && state !== "handedIn" && (
+        <Reply prompt={isAskedInReply ? prompt : undefined} reply={reply} />
+      )}
+      {prompt && !isAskedInReply && <Asked isOpen={isOpen} prompt={prompt} />}
       <TextsFirst isOpen={isOpen && opened.text === ""} texts={texts} />
       {isOpen ? (
         <Answering

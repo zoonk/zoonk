@@ -4,10 +4,12 @@ import { type ToCheck } from "@zoonk/core/schools/work/check-work";
 import { type DecidedPoint, TOP_LEVEL } from "@zoonk/core/schools/writing/writing-points";
 import { type WritingToCheck } from "@zoonk/core/schools/writing/writing-to-check";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { TaskHeaderMenu, type TaskSegment } from "@zoonk/learn/_components/task-header";
 import { TASK_BACK_ACTION_CLASS, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { Button } from "@zoonk/ui/components/button";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
-import { ChevronLeftIcon, EyeIcon, SparklesIcon } from "lucide-react";
+import { ChevronLeftIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { CheckFrame, type CheckProps, WordsBack } from "../work/check-frame";
@@ -15,54 +17,59 @@ import { HandedIn } from "../work/check-hand-in";
 import { PointStep } from "./point-step";
 import { PointsSoFar } from "./points-so-far";
 import { ReadText } from "./read-text";
+import { SuggestedByAi } from "./suggested-by-ai";
 
 type Rubric = ToCheck["rubric"];
 
 const isWaiting = ({ level }: DecidedPoint) => level === null;
 
-/** The first point that waits for its teacher, but for one they're about to answer. Past them all when none does. */
-function findLeft(points: readonly DecidedPoint[], answered?: number): number {
-  const left = points.findIndex((point, index) => index !== answered && isWaiting(point));
+/** The first point that waits for its teacher. Past them all when none does. */
+function findLeft(points: readonly DecidedPoint[]): number {
+  const left = points.findIndex((point) => isWaiting(point));
   return left === -1 ? points.length : left;
 }
 
-/** Where a passage came from, or that nobody dared to suggest one. */
-function FirstReadNote({ firstRead }: Pick<WritingToCheck, "firstRead">) {
-  const t = useExtracted();
+/**
+ * What goes with "another try". A text is graded on every point or on none, so before the last one only the reasons
+ * their teacher got to go with it, and never one they haven't seen.
+ */
+function toPointsForAnother(points: readonly DecidedPoint[]): DecidedPoint[] {
+  return findLeft(points) === points.length
+    ? [...points]
+    : points.filter((point) => !isWaiting(point)).map((point) => ({ ...point, level: null }));
+}
 
-  if (firstRead === "none") {
-    return null;
-  }
+/** Whether words are still what AI wrote, on a text nobody decided about yet. */
+function findSuggested({
+  reply,
+  writing: { firstRead, note, points },
+}: {
+  reply: string;
+  writing: WritingToCheck;
+}) {
+  const isOpen = firstRead === "ready" && !reply && points.every((point) => isWaiting(point));
 
-  const [Icon, words] =
-    firstRead === "ready"
-      ? ([
-          SparklesIcon,
-          t({
-            description:
-              "Under the passages and words AI suggested about a student's text. It can be wrong, and only the teacher grades.",
-            message: "Suggested by AI. You grade.",
-          }),
-        ] as const)
-      : ([
-          EyeIcon,
-          t({
-            description: "AI couldn't judge a student's text well enough to suggest anything.",
-            message: "Read this one yourself",
-          }),
-        ] as const);
+  return {
+    isNote: (words: string) => isOpen && words !== "" && words === note,
+    isReason: ({ id, reason }: DecidedPoint) =>
+      isOpen && reason !== "" && points.some((point) => point.id === id && point.reason === reason),
+  };
+}
 
-  return (
-    <p className="text-muted-foreground flex items-center gap-2 text-sm">
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
-      {words}
-    </p>
-  );
+/** One for each point: picked, on the screen, or still to come. */
+function toSegments({ at, points }: { at: number; points: readonly DecidedPoint[] }) {
+  return points.map((point, index): TaskSegment => {
+    if (index === at) {
+      return "current";
+    }
+
+    return isWaiting(point) ? "ahead" : "done";
+  });
 }
 
 /**
- * A text judged one point at a time, then what to say to whoever wrote it. A step picked goes on by itself, so four
- * points are four taps or four keys, and every point is one press back.
+ * A text judged one point at a time, first how much of it is there and then why, and last what to say to whoever
+ * wrote it. Nothing goes on by itself, and no point is passed without a word from its teacher.
  */
 export function CheckText({
   rubric,
@@ -72,12 +79,14 @@ export function CheckText({
 }: CheckProps & { rubric: Rubric; timeZone: string; writing: WritingToCheck }) {
   const t = useExtracted();
   const { item, queue } = shown;
-  const { points } = queue.draft;
+  const { points, words } = queue.draft;
   // Past the last point are the words back.
   const [at, setAt] = useState(() => findLeft(points));
-  const [isAsking, setIsAsking] = useState(false);
-  const point = points[at];
+  // They want another try before going through every point.
+  const [isAgain, setIsAgain] = useState(false);
+  const point = isAgain ? undefined : points[at];
   const row = rubric.find(({ id }) => id === point?.id);
+  const suggested = findSuggested({ reply: item.reply, writing });
 
   // On a long text, the passage a point is about comes into sight with it.
   useEffect(() => {
@@ -91,29 +100,7 @@ export function CheckText({
   const change = (id: string, next: Partial<DecidedPoint>) =>
     queue.change({ points: points.map((one) => (one.id === id ? { ...one, ...next } : one)) });
 
-  const grade = (level: number | null) => {
-    if (point) {
-      change(point.id, { level });
-
-      if (level !== null) {
-        // One left out comes back alone, and the words after it.
-        setAt(isAsking ? findLeft(points, at) : at + 1);
-      }
-    }
-  };
-
-  const say = (again: boolean) => {
-    const left = findLeft(points);
-
-    // A text is graded on every point, or only written about.
-    if (left < points.length && points.some((one) => !isWaiting(one))) {
-      setIsAsking(true);
-      setAt(left);
-      return;
-    }
-
-    queue.say(again);
-  };
+  const grade = (level: number) => point && change(point.id, { level });
 
   useNumberKeys({
     count: TOP_LEVEL,
@@ -122,14 +109,20 @@ export function CheckText({
     onPick: (index) => grade(TOP_LEVEL - index),
   });
 
+  const askAgain = t({
+    description: "[button] A teacher asks a student to write a text once more.",
+    message: "Ask {name} for another try",
+    values: { name: item.name.short },
+  });
+
   return (
     <CheckFrame
       {...shown}
       footer={
         <TaskActions
           back={
-            points.length > 0 &&
-            at > 0 && (
+            (isAgain || at > 0) &&
+            points.length > 0 && (
               <Button
                 aria-label={t({
                   description: "Goes back to the point before this one.",
@@ -137,64 +130,92 @@ export function CheckText({
                 })}
                 className={TASK_BACK_ACTION_CLASS}
                 icon={<ChevronLeftIcon aria-hidden="true" className="rtl:rotate-180" />}
-                onClick={() => setAt(at - 1)}
+                onClick={() => (isAgain ? setIsAgain(false) : setAt(at - 1))}
                 size="icon-lg"
                 variant="outline"
               />
             )
           }
         >
-          <Button onClick={() => say(true)} size="xl" variant="outline">
-            {t("Another try")}
-          </Button>
-          {point ? (
-            <EnterButton onClick={() => setAt(at + 1)}>
+          {point && (
+            <EnterButton disabled={isWaiting(point)} onClick={() => setAt(findLeft(points))}>
               {t({
                 description: "[navigation-action] Goes on to the next point.",
                 message: "Next",
               })}
             </EnterButton>
-          ) : (
-            <EnterButton onClick={() => say(false)}>
-              {t({
-                description:
-                  "[button] Sends a teacher's words about a text to the student who wrote it.",
-                message: "Send to {name}",
-                values: { name: item.name.short },
-              })}
+          )}
+          {isAgain && (
+            <EnterButton onClick={() => queue.say(true, toPointsForAnother(points))}>
+              {askAgain}
             </EnterButton>
+          )}
+          {!point && !isAgain && (
+            <>
+              <Button onClick={() => queue.say(true)} size="xl" variant="outline">
+                {t("Another try")}
+              </Button>
+              <EnterButton onClick={() => queue.say(false)}>
+                {t({
+                  description:
+                    "[button] Sends a teacher's words about a text to the student who wrote it.",
+                  message: "Send to {name}",
+                  values: { name: item.name.short },
+                })}
+              </EnterButton>
+            </>
           )}
         </TaskActions>
       }
+      menu={
+        point && (
+          <TaskHeaderMenu>
+            <DropdownMenuItem onClick={() => setIsAgain(true)}>
+              <RotateCcwIcon aria-hidden="true" />
+              {askAgain}
+            </DropdownMenuItem>
+          </TaskHeaderMenu>
+        )
+      }
+      progress={
+        points.length > 1 && !isAgain
+          ? {
+              label: t({
+                description: "How many of the things a text is read for were gone through.",
+                message: "Points",
+              }),
+              segments: toSegments({ at, points }),
+              value: (points.filter((one) => !isWaiting(one)).length / points.length) * 100,
+            }
+          : undefined
+      }
       side={
-        <div className="flex flex-col gap-5">
-          {point && row ? (
-            <PointStep
-              isMissing={isAsking && isWaiting(point)}
-              key={point.id}
-              onGrade={grade}
-              onReason={(reason) => change(point.id, { reason })}
-              place={{ at, of: points.length }}
-              point={point}
-              row={row}
-            />
-          ) : (
-            <>
-              <PointsSoFar onOpen={setAt} points={points} rubric={rubric} />
+        point && row ? (
+          <PointStep
+            isSuggested={suggested.isReason(point)}
+            key={point.id}
+            onGrade={grade}
+            onReason={(reason) => change(point.id, { reason })}
+            point={point}
+            row={row}
+          />
+        ) : (
+          <div className="flex flex-col gap-5">
+            {!isAgain && <PointsSoFar onOpen={setAt} points={points} rubric={rubric} />}
+            <div className="flex flex-col items-start gap-2">
               <WordsBack item={item} queue={queue} />
-            </>
-          )}
-          {(at === 0 || !point) && <FirstReadNote firstRead={writing.firstRead} />}
-        </div>
+              {suggested.isNote(words) && <SuggestedByAi />}
+            </div>
+          </div>
+        )
       }
       work={
         <ReadText
           files={<HandedIn item={item} />}
-          onOpen={(id) => setAt(points.findIndex((one) => one.id === id))}
           onSelect={point && ((span) => change(point.id, { span }))}
-          openId={point?.id ?? null}
-          points={points}
-          rubric={rubric}
+          passage={
+            point?.span && row ? { id: point.id, label: row.criterion, span: point.span } : null
+          }
           text={item.text}
           timeZone={timeZone}
           writing={writing}

@@ -5,6 +5,10 @@ import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { matchSpokenAnswer, saysEveryWord } from "../../library/language/spoken-answer-match";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
+import {
+  normalizeArrangeWord,
+  segmentArrangeWords,
+} from "../../player/contracts/arrange-words-answers";
 import { type SerializedStep, withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { writeReplyTiles } from "../../player/contracts/sent-reply";
 import { type LessonStepAnswer } from "../contract";
@@ -37,7 +41,8 @@ export type OpenAnswerGrade = {
   lesson: LessonLanguage;
   /**
    * Nobody judges a built line no listed answer matches, so the list decides, as at a school: a teacher
-   * isn't asked to read every wrong order. A conversation reply has no list, and stays unchecked.
+   * isn't asked to read every wrong order, and a student hears "Not quite" and tries again. A conversation
+   * reply has no list, so its own sentences in any order are one.
    */
   listDecides?: boolean;
   /** What the learner sent on the conversation's earlier turns, keyed by the reply each writes. */
@@ -88,6 +93,8 @@ export function isBuiltAnswer(answer: LessonStepAnswer): answer is BuiltAnswer {
 }
 
 type Built = { answer: BuiltAnswer; exercise: SerializedStep };
+
+const toKeys = (words: readonly string[]) => words.map((word) => normalizeArrangeWord(word));
 
 /** At least one tile, each word one of the screen's, each tile used once: any other answer didn't come from it. */
 function isBuiltFromTiles({ answer, exercise }: Built): boolean {
@@ -198,6 +205,30 @@ function toLineAsked({
   };
 }
 
+/** "¿Cómo estás? Soy Ana" for "Soy Ana. ¿Cómo estás?": the same things said, in another order. */
+function saysEverySentence({ answer, exercise }: Built): boolean {
+  const text = exercise.sentence?.sentence ?? "";
+
+  const sentences = [...new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(text)]
+    .map(({ segment }) => toKeys(segmentArrangeWords({ kind: "reply", text: segment })))
+    .filter((words) => words.length > 0);
+
+  const left = toKeys(answer.arrangedWords);
+
+  while (sentences.length > 0) {
+    const next = sentences.findIndex((words) => words.every((word, at) => left[at] === word));
+    const [said] = next === -1 ? [] : sentences.splice(next, 1);
+
+    if (!said) {
+      return false;
+    }
+
+    left.splice(0, said.length);
+  }
+
+  return left.length === 0;
+}
+
 async function judgeLine({
   built,
   lesson,
@@ -250,8 +281,10 @@ async function gradeBuiltStep(input: OpenAnswerGrade): Promise<LessonAnswerVerdi
     return { ...graded, isCorrect: savedIsCorrect };
   }
 
-  if (input.listDecides && built.answer.kind !== "reply") {
-    return graded;
+  if (input.listDecides) {
+    return built.answer.kind === "reply" && saysEverySentence(built)
+      ? { ...graded, isCorrect: true }
+      : graded;
   }
 
   const { targetLanguage } = lesson;

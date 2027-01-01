@@ -2,12 +2,10 @@ package com.zoonk.schools.student.work
 
 import android.os.SystemClock
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,12 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,7 +47,6 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
@@ -63,7 +57,10 @@ import com.zoonk.schools.files.AddFile
 import com.zoonk.schools.files.FilePicker
 import com.zoonk.schools.files.rememberFilePicker
 import com.zoonk.schools.files.rememberOpeningFile
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.PhotoTile
+import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.RemoveTile
 import kotlinx.coroutines.delay
 import com.zoonk.android.R as ZoonkR
@@ -80,6 +77,7 @@ internal fun WorkFiles(
     task: SeeHandInOutput,
     model: HandInViewModel,
     app: SchoolsContainer,
+    write: (() -> Unit)?,
 ) {
     val picker = rememberFilePicker(model::add)
     val accepts = task.accepts
@@ -119,7 +117,21 @@ internal fun WorkFiles(
                 repeat(
                     model.uploading,
                 ) { Box(tile.muted(), Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) } }
-                AddTiles(accepts, picker, model, tile)
+            }
+        }
+    }
+    if (canAdd) {
+        Doors {
+            if (SeeHandInOutput.Accepts.PHOTO in accepts) {
+                AddFile(picker) { open -> Door(stringResource(R.string.school_work_add_photo), PictureKind.File, onClick = open) }
+            }
+            val recorder = model.recorder
+            if (SeeHandInOutput.Accepts.VOICE in accepts && recorder != null) RecordTile(model, recorder)
+            if (write != null) Door(stringResource(R.string.school_writing_write), PictureKind.Writing, onClick = write)
+            if (SeeHandInOutput.Accepts.FILE in accepts) {
+                AddFile(picker, takesFiles = true) { open ->
+                    Door(stringResource(R.string.school_work_add_file), PictureKind.Worksheet, onClick = open)
+                }
             }
         }
     }
@@ -142,46 +154,9 @@ private fun AddPage(
 }
 
 @Composable
-private fun AddTiles(
-    accepts: List<SeeHandInOutput.Accepts>,
-    picker: FilePicker,
-    model: HandInViewModel,
-    modifier: Modifier,
-) {
-    if (SeeHandInOutput.Accepts.PHOTO in accepts) {
-        AddFile(picker) { open -> AddTile(ZoonkR.drawable.ic_photo_camera, R.string.school_work_add_photo, modifier, open) }
-    }
-    val recorder = model.recorder
-    if (SeeHandInOutput.Accepts.VOICE in accepts && recorder != null) RecordTile(model, recorder, modifier)
-    if (SeeHandInOutput.Accepts.FILE in accepts) {
-        AddFile(
-            picker,
-            takesFiles = true,
-        ) { open -> AddTile(ZoonkR.drawable.ic_attach_file, R.string.school_work_add_file, modifier, open) }
-    }
-}
-
-@Composable
-private fun AddTile(
-    icon: Int,
-    label: Int,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    val words = stringResource(label)
-    Box(modifier.emptyTile().clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = words }, Alignment.Center) {
-        MarkIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun Modifier.emptyTile(): Modifier = dashedBorder(1.dp, MaterialTheme.colorScheme.outline, TILE)
-
-@Composable
 private fun RecordTile(
     model: HandInViewModel,
     recorder: VoiceRecorder,
-    modifier: Modifier,
 ) {
     val status by recorder.state.collectAsStateWithLifecycle()
     val startedAt = (status as? VoiceRecorder.Status.Recording)?.startedAt
@@ -193,42 +168,21 @@ private fun RecordTile(
             onAllowed = { model.isMicrophoneOff = false },
         )
     val words = stringResource(if (startedAt == null) R.string.school_work_record else R.string.school_work_stop)
-    val border =
-        if (startedAt == null) {
-            Modifier.emptyTile()
-        } else {
-            Modifier.border(1.dp, MaterialTheme.colorScheme.onSurface, TILE).keepScreenOn()
-        }
-    Column(
-        modifier
-            .then(border)
-            .clickable(role = Role.Button) { if (startedAt == null) record() else recorder.stop() }
-            .semantics { contentDescription = words },
-        Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-        Alignment.CenterHorizontally,
-    ) {
-        when {
-            startedAt != null -> {
-                MarkIcon(ZoonkR.drawable.ic_stop_filled)
-                VoiceClock(startedAt)
-            }
-
-            status == VoiceRecorder.Status.Acquiring -> {
-                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-            }
-
-            else -> {
-                MarkIcon(ZoonkR.drawable.ic_mic, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        if (model.isMicrophoneOff) {
-            Text(
-                stringResource(R.string.school_microphone_off),
-                Modifier.padding(horizontal = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+    if (startedAt == null) {
+        Door(
+            words,
+            PictureKind.ReadAloud,
+            line = if (model.isMicrophoneOff) stringResource(R.string.school_microphone_off) else null,
+            onClick = if (status == VoiceRecorder.Status.Acquiring) null else record,
+        )
+    } else {
+        Door(
+            words,
+            PictureKind.ReadAloud,
+            art = { MarkIcon(ZoonkR.drawable.ic_stop_filled) },
+            mark = { VoiceClock(startedAt) },
+            onClick = { recorder.stop() },
+        )
     }
 }
 
@@ -240,7 +194,7 @@ private fun VoiceClock(startedAt: Long) {
             delay(200)
         }
     }
-    Text(formatClock(elapsed), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
+    Text(formatClock(elapsed), Modifier.keepScreenOn(), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
 }
 
 @Composable

@@ -94,7 +94,7 @@ export async function checkStudentAnswer(
   return { result: read ?? result, status: "checked" };
 }
 
-/** The end of a lesson: what they did, and the subject's next lesson, or the certificate when it was the last. */
+/** The end of a lesson: what they did, how far that took their class, and the subject's next lesson, or the certificate when it was the last. */
 export async function finishStudentLesson({
   classSubjectId,
   courseId,
@@ -114,6 +114,7 @@ export async function finishStudentLesson({
   return {
     certificate: given?.status === "ready" ? given.data : null,
     finished: outcome.data.finished,
+    goal: outcome.data.goal,
     next: next || null,
     status: "finished" as const,
   };

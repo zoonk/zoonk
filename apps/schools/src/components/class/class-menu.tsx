@@ -3,7 +3,7 @@
 import { getClassKeysPath, getClassSetupPath, getClassSubjectsPath } from "@/lib/class-paths";
 import { exportStudentsAction } from "@/lib/export-actions";
 import { getNewMessagePath } from "@/lib/family-paths";
-import { getAskPath, getAttendancePath, getGivePath } from "@/lib/school-paths";
+import { getAskPath, getAttendancePath, getGivePath, getPapersPath } from "@/lib/school-paths";
 import { toCsv } from "@/lib/to-csv";
 import { useChange } from "@/lib/use-change";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
@@ -19,6 +19,7 @@ import {
   type LucideIcon,
   MegaphoneIcon,
   MessageCircleIcon,
+  PrinterIcon,
   SlidersHorizontalIcon,
   UsersRoundIcon,
 } from "lucide-react";
@@ -123,6 +124,7 @@ export function ClassMenu({
   const teaches = taught.some(({ isMine }) => isMine);
   const hasColleagues = taught.some(({ isMine, teachers }) => !isMine && teachers !== null);
   const canDownload = mayExport && students.length > 0;
+  const printsFromHere = teaches && may.seePapers && students.length > 0;
   const seesTeachers = !may.changeClass && hasColleagues;
 
   const hasAny =
@@ -131,6 +133,7 @@ export function ClassMenu({
     may.seeKeys ||
     may.writeFamilies ||
     canDownload ||
+    printsFromHere ||
     seesTeachers;
 
   return (
@@ -150,6 +153,14 @@ export function ClassMenu({
         {may.writeFamilies && (
           <MenuLink href={getNewMessagePath({ classId: id })} icon={MessageCircleIcon}>
             {t("Write to the families")}
+          </MenuLink>
+        )}
+        {printsFromHere && (
+          <MenuLink href={getPapersPath(id)} icon={PrinterIcon}>
+            {t({
+              description: "[button] Opens what there is to print about a class.",
+              message: "Print papers",
+            })}
           </MenuLink>
         )}
         {may.seeKeys && (

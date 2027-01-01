@@ -29,7 +29,8 @@ export function LetGoButton({
   return (
     <SureButton
       busy={pending}
-      className="-ms-3 self-start"
+      className="self-start"
+      edge="start"
       description={
         isEmpty
           ? t("Nobody signed in to it yet. Its invitation stops working.")

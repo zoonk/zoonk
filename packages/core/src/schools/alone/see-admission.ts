@@ -15,8 +15,8 @@ import {
 const ADMISSION_STATES = ["approved", "checking", "colleague", "filling", "notHere"] as const;
 export type AdmissionState = (typeof ADMISSION_STATES)[number];
 
-/** How the last one ended. */
-const ADMISSION_ENDS = ["colleagueSaidNo", "refused", "stopped"] as const;
+/** How the last one ended, for one that's filled in from the start again. */
+const ADMISSION_ENDS = ["refused", "stopped"] as const;
 
 const admissionSchema = z.object({
   colleague: z.object({ email: z.string(), name: z.string() }).nullable(),
@@ -33,8 +33,11 @@ const admissionSchema = z.object({
       town: z.string().nullable(),
     })
     .nullable(),
-  /** `colleague` waits for them, `checking` for our team, and `notHere` is a place where nobody may ask. */
-  state: z.enum(ADMISSION_STATES),
+  /**
+   * `colleague` waits for them, `checking` for our team, and `notHere` is a place where nobody may ask. After `saidNo`,
+   * whoever got the colleague's email isn't them, and only another colleague is asked for.
+   */
+  state: z.enum([...ADMISSION_STATES, "saidNo"]),
   /** Every class it has is too young, so approving it would let nobody in. */
   tooYoung: z.boolean(),
 });
@@ -69,10 +72,6 @@ export async function readAdmissionState({
 }
 
 function readEnd(last: OwnAdmission | null): Admission["lastEnded"] {
-  if (last?.colleagueSaidNoAt) {
-    return "colleagueSaidNo";
-  }
-
   if (last?.refusedAt) {
     return "refused";
   }
@@ -107,7 +106,11 @@ export const seeAdmission = defineSchoolRead({
   run: async ({ db, now, school }) => {
     const open = await readOpenAdmission(db);
     const state = await readAdmissionState({ db, now, open, school });
-    const shown = state === "filling" && open?.acceptedAt ? null : open;
+    const isOver = state === "filling" && open?.acceptedAt;
+    const last = state === "filling" && (isOver || !open) ? await readLastAdmission(db) : null;
+    const isSaidNo = Boolean(last?.colleagueSaidNoAt);
+    const answered = isOver ? null : open;
+    const shown = isSaidNo ? last : answered;
 
     return {
       colleague:
@@ -116,13 +119,13 @@ export const seeAdmission = defineSchoolRead({
           : null,
       email: shown?.email ?? null,
       from: readAgeAlone(school)?.from ?? null,
-      lastEnded: state === "filling" && !shown ? readEnd(await readLastAdmission(db)) : null,
+      lastEnded: shown ? null : readEnd(last),
       place: shown && {
         name: shown.schoolName,
         officialSchoolId: shown.officialSchoolId,
         town: shown.schoolTown,
       },
-      state,
+      state: isSaidNo ? ("saidNo" as const) : state,
       tooYoung: state !== "notHere" && (await isTooYoung(db, school)),
     };
   },

@@ -25,7 +25,7 @@ test("a teacher alone makes a class from first names in one box", async ({
 
   await expect(next).toBeDisabled();
 
-  await page.getByRole("combobox", { name: "Grade" }).selectOption({ label: "Several grades" });
+  await page.getByRole("combobox", { name: "Grade" }).selectOption({ label: "More than one" });
   await page.getByRole("button", { exact: true, name: "Grade 4" }).click();
   await page.getByRole("button", { exact: true, name: "Grade 5" }).click();
   await next.click();

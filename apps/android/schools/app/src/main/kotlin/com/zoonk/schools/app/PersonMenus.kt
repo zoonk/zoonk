@@ -42,7 +42,8 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.PeopleHere
 import com.zoonk.schools.data.PersonHere
-import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.initialsOf
@@ -159,12 +160,13 @@ internal fun AccountMenu(
     ownItems: @Composable (close: () -> Unit) -> Unit = {},
 ) {
     val name = person.who.name.orEmpty()
+    val personId = LocalPeopleHere.current.school?.personId ?: person.who.accountId.toString()
     val email = person.who.email
     val label = stringResource(ZoonkR.string.navigation_user_menu)
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { isOpen = true }, modifier = Modifier.semantics { contentDescription = "$label, $name" }) {
-            Face(initialsOf(name), size = 32.dp)
+            PersonFace(personId, initialsOf(name), size = 32.dp)
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }, modifier = Modifier.widthIn(min = 240.dp)) {
             Row(
@@ -172,7 +174,7 @@ internal fun AccountMenu(
                 Arrangement.spacedBy(12.dp),
                 Alignment.CenterVertically,
             ) {
-                Face(initialsOf(name), size = 32.dp * glyphScale())
+                PersonFace(personId, initialsOf(name), size = 32.dp * glyphScale())
                 Column {
                     Text(name, style = MaterialTheme.typography.titleSmall)
                     if (email != null && email != name) {

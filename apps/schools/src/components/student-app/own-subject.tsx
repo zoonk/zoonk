@@ -6,6 +6,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 import { LanguageStudent } from "../language/language-student";
 import { Door, Doors } from "../look/doors";
+import { FirstCards } from "../look/first-ones";
 import { DayNow } from "./day-now";
 import { isTeen } from "./student-ages";
 import { TopicDoor } from "./topic-doors";
@@ -66,9 +67,11 @@ export async function OwnSubject({
             })}
           </PageSectionTitle>
           <Doors>
-            {earlier.map((topic) => (
-              <TopicDoor key={topic.id} languages={languages} subject={subject} topic={topic} />
-            ))}
+            <FirstCards
+              cards={earlier.map((topic) => (
+                <TopicDoor key={topic.id} languages={languages} subject={subject} topic={topic} />
+              ))}
+            />
           </Doors>
         </PageSection>
       )}

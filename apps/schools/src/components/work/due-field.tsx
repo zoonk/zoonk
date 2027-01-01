@@ -1,6 +1,6 @@
 "use client";
 
-import { showNearDay } from "@/lib/school-clock";
+import { showNearDay, showPastDay } from "@/lib/school-clock";
 import { type ToGive } from "@zoonk/core/schools/work/get-to-give";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -67,38 +67,57 @@ function DueSheet({
   );
 }
 
+/** A day ahead is "By Friday", and one that passed "Due Sun, Dec 13". */
+export function useSayDue() {
+  const t = useExtracted();
+  const locale = useAppLocale();
+
+  return ({ dueOn, today }: { dueOn: string | null; today: string }) => {
+    if (!dueOn) {
+      return t("Any day");
+    }
+
+    return dueOn < today
+      ? t({
+          description: "When work was due, once that day passed. {day} is a date.",
+          message: "Due {day}",
+          values: { day: showPastDay({ day: dueOn, locale, today }) },
+        })
+      : t({
+          description: "When work is due. {day} is a weekday or a date.",
+          message: "By {day}",
+          values: { day: showNearDay({ day: dueOn, locale, today }) },
+        });
+  };
+}
+
 /** By when, already answered with the next class. */
 export function DueField({
+  className = ON_COVER_CLASS,
   dueOn,
   given,
   onPick,
 }: {
+  className?: string;
   /** Null for any day. */
   dueOn: string | null;
   given: Days;
   onPick: (day: string | null) => void;
 }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
+  const sayDue = useSayDue();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
       <Button
         aria-haspopup="dialog"
-        className={ON_COVER_CLASS}
+        className={className}
         onClick={() => setIsOpen(true)}
         size="lg"
         variant="outline"
       >
         <CalendarIcon aria-hidden="true" data-icon="inline-start" />
-        {dueOn
-          ? t({
-              description: "When work is due. {day} is a weekday or a date.",
-              message: "By {day}",
-              values: { day: showNearDay({ day: dueOn, locale, today: given.today }) },
-            })
-          : t("Any day")}
+        {sayDue({ dueOn, today: given.today })}
         <ChevronsUpDownIcon
           aria-hidden="true"
           className="text-muted-foreground"

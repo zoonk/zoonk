@@ -14404,10 +14404,19 @@
               "wrong"
             ],
             "additionalProperties": false
+          },
+          "goal": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassGoal"
+              }
+            ]
           }
         },
         "required": [
-          "finished"
+          "finished",
+          "goal"
         ],
         "additionalProperties": false
       },
@@ -20683,6 +20692,7 @@
                     "here",
                     "late",
                     "noClasses",
+                    "notTaken",
                     "unknown"
                   ]
                 }
@@ -20950,6 +20960,18 @@
             },
             "timeZone": {
               "type": "string"
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "inPerson",
+                "phone",
+                "video"
+              ]
+            },
+            "place": {
+              "nullable": true,
+              "type": "string"
             }
           },
           "required": [
@@ -20959,7 +20981,9 @@
             "slotId",
             "startsAt",
             "teacher",
-            "timeZone"
+            "timeZone",
+            "how",
+            "place"
           ],
           "additionalProperties": false
         }
@@ -22785,14 +22809,6 @@
               "additionalProperties": false
             }
           },
-          "goal": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ClassGoal"
-              }
-            ]
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -22808,7 +22824,6 @@
         "required": [
           "day",
           "events",
-          "goal",
           "languages",
           "today"
         ],
@@ -38519,6 +38534,12 @@
             "items": {
               "type": "object",
               "properties": {
+                "age": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
                 "choice": {
                   "nullable": true,
                   "type": "object",
@@ -38541,6 +38562,9 @@
                   ],
                   "additionalProperties": false
                 },
+                "hasPractice": {
+                  "type": "boolean"
+                },
                 "personIds": {
                   "type": "array",
                   "items": {
@@ -38552,7 +38576,9 @@
                 }
               },
               "required": [
+                "age",
                 "choice",
+                "hasPractice",
                 "personIds",
                 "skillId"
               ],
@@ -39872,12 +39898,17 @@
                     "phone",
                     "video"
                   ]
+                },
+                "place": {
+                  "nullable": true,
+                  "type": "string"
                 }
               },
               "required": [
                 "id",
                 "startsAt",
-                "how"
+                "how",
+                "place"
               ],
               "additionalProperties": false
             }
@@ -40878,6 +40909,10 @@
                   "additionalProperties": false
                 }
               },
+              "hasAdults": {
+                "nullable": true,
+                "type": "boolean"
+              },
               "hears": {
                 "nullable": true,
                 "type": "array",
@@ -40920,6 +40955,7 @@
             "required": [
               "alerts",
               "classes",
+              "hasAdults",
               "hears",
               "may",
               "name"
@@ -42260,19 +42296,9 @@
             "nullable": true,
             "type": "object",
             "properties": {
-              "coming": {
-                "nullable": true,
-                "type": "string"
-              },
               "comingId": {
                 "nullable": true,
                 "type": "string"
-              },
-              "known": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               },
               "knownIds": {
                 "type": "array",
@@ -42282,36 +42308,8 @@
               }
             },
             "required": [
-              "coming",
               "comingId",
-              "known",
               "knownIds"
-            ],
-            "additionalProperties": false
-          },
-          "helper": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "initials": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              },
-              "place": {
-                "nullable": true,
-                "type": "string"
-              },
-              "shortName": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "initials",
-              "name",
-              "place",
-              "shortName"
             ],
             "additionalProperties": false
           },
@@ -42376,7 +42374,6 @@
         },
         "required": [
           "asked",
-          "helper",
           "helpers",
           "isAnybodyThere",
           "lines"
