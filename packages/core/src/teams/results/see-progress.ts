@@ -24,7 +24,7 @@ import { countByTeam, teamCountSchema } from "./_utils/count-by-team";
 import { courseWorkSchema, describePeople } from "./_utils/describe-people";
 import { findNews, findTraining } from "./_utils/find-training";
 import { readTopics } from "./_utils/read-topics";
-import { findWhoseDay } from "./_utils/whose-day";
+import { findToRemind } from "./_utils/whose-day";
 import { countStates, getCourseStates } from "./_utils/work-state";
 import { maySayStillRight } from "./say-still-right";
 
@@ -188,7 +188,7 @@ export const seeProgress = defineTeamsRead({
       client.findLooks(training.keeper ? [training.keeper.id] : []),
     ]);
 
-    const toRemind = findWhoseDay(waiting, today).people;
+    const toRemind = findToRemind(missing, today).people;
     const days = waiting.flatMap(({ dueOn }) => dueOn?.getTime() ?? []);
     const started = waiting.filter(({ hasStarted }) => hasStarted).length;
 

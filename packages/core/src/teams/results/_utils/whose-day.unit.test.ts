@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findWhoseDay } from "./whose-day";
+import { findToRemind, findWhoseDay } from "./whose-day";
 
 const TODAY = new Date("2026-12-24");
 const MONDAY = new Date("2026-12-28");
@@ -48,5 +48,20 @@ describe("whose day it is", () => {
 
     expect(names(found)).toStrictEqual(["Ivy", "Nina"]);
     expect(found.dueOn).toBeNull();
+  });
+});
+
+describe("whom a reminder is for", () => {
+  it("leaves out whoever has nothing to open, or was excused", () => {
+    const found = findToRemind(
+      [
+        { dueOn: MONDAY, excused: null, name: "Nina", workId: "hers" },
+        { dueOn: MONDAY, excused: { isAway: true }, name: "Marcus", workId: "his" },
+        { dueOn: null, excused: null, name: "Noah", workId: null },
+      ],
+      TODAY,
+    );
+
+    expect(names(found)).toStrictEqual(["Nina"]);
   });
 });

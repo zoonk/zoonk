@@ -6,7 +6,7 @@ import { readToday } from "../people/_utils/read-today";
 import { shownPersonSchema } from "../people/person-look-contract";
 import { readCoverage } from "../required/_utils/coverage";
 import { findTraining } from "./_utils/find-training";
-import { findWhoseDay } from "./_utils/whose-day";
+import { findToRemind } from "./_utils/whose-day";
 
 /** By name, before anybody is written to. A day is only ever said to whoever's it is. */
 export const listToRemind = defineTeamsRead({
@@ -27,8 +27,7 @@ export const listToRemind = defineTeamsRead({
     ]);
 
     const coverage = await readCoverage(client, { today, trainingIds: [trainingId] });
-    const waiting = coverage(trainingId).missing.filter(({ excused }) => !excused);
-    const { dueOn, people } = findWhoseDay(waiting, today);
+    const { dueOn, people } = findToRemind(coverage(trainingId).missing, today);
     const lookOf = await client.findLooks(people.map(({ id }) => id));
 
     return {
