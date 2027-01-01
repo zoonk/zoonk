@@ -55,6 +55,24 @@ async function writeInSpanish(world: TeamsWorld): Promise<{ workId: string }> {
   return { workId: foundRow(work).id };
 }
 
+/** Marcus reads it too, and kept his photo. */
+async function readBothInSpanish(world: TeamsWorld): Promise<Record<string, never>> {
+  const { db, people } = world;
+  const trainingId = await readInSpanish(world);
+  const { assignmentId } = foundRow(await db.query.teamsWorks.findFirst({ where: { trainingId } }));
+
+  await db
+    .update(tables.teamsPeople)
+    .set({ language: "es" })
+    .where(eq(tables.teamsPeople.id, people.marcus.id));
+
+  await db
+    .insert(tables.teamsWorks)
+    .values({ assignmentId, kind: "training", personId: people.marcus.id, trainingId });
+
+  return {};
+}
+
 const aboutIt: FullRead = {
   input: (world) => readInSpanish(world).then((trainingId) => ({ trainingId })),
   isOwnWorld: true,
@@ -73,7 +91,7 @@ export const LANGUAGE_READS: Partial<Record<string, readonly FullRead[]>> = {
   ],
   readRequired: [aboutIt],
   seeCompanyWords: [{ as: "nina", input: writeInSpanish, isOwnWorld: true }],
-  seeHome: [{ input: (world) => readInSpanish(world).then(() => ({})), isOwnWorld: true }],
+  seeHome: [{ input: readBothInSpanish, isOwnWorld: true }],
   seeModelText: [aboutIt],
   seeWhatsLeft: [{ as: "nina", input: writeInSpanish, isOwnWorld: true }],
 };

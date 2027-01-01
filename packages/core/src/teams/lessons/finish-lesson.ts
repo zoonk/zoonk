@@ -206,7 +206,10 @@ export const finishLesson = defineOwnChange({
 
     const [keepGoing, pictureOf, others] = await Promise.all([
       whereNext(asking, { answer, next, now, opened, passed }),
-      readLessonPictures(lessons.map(({ id }) => id)),
+      readLessonPictures(
+        lessons.map(({ id }) => id),
+        tx,
+      ),
       db.$count(
         tables.teamsOwnParts,
         matching.teamsOwnParts({ doneAt: { isNotNull: true }, id: { ne: held.part.id } }),

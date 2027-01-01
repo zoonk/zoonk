@@ -98,6 +98,24 @@ const none = async (world: TeamsWorld) => {
   return {};
 };
 
+/** Marcus starts beside her, and kept his photo. */
+const withAnother = async (world: TeamsWorld) => {
+  const pathId = await startMonth(world);
+  const personId = world.people.marcus.id;
+
+  await world.db
+    .update(tables.teamsPeople)
+    .set({ firstDay: today() })
+    .where(eq(tables.teamsPeople.id, personId));
+
+  await get(world, {
+    capability: givePath,
+    sent: { pathId, to: { day: toIsoDay(today()), kind: "person", personId } },
+  });
+
+  return {};
+};
+
 const aboutNina = async (world: TeamsWorld) => {
   await startMonth(world);
   return { personId: world.people.nina.id };
@@ -112,7 +130,7 @@ export const MONTH_READS: Partial<Record<string, readonly FullRead[]>> = {
       return { groupId: world.groupId("Support") };
     }),
   ],
-  seeNewPeopleToMe: [inOwnWorld(none, "marcus"), inOwnWorld(none, "leo")],
+  seeNewPeopleToMe: [inOwnWorld(none, "marcus"), inOwnWorld(withAnother, "leo")],
   seePath: [inOwnWorld(async (world) => ({ pathId: await startMonth(world) }), "writer")],
   seeToday: [
     inOwnWorld(none, "nina"),
