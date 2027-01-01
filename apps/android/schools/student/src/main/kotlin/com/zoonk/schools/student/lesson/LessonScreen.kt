@@ -16,6 +16,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.code.isRevealed
@@ -45,6 +46,7 @@ import com.zoonk.android.ui.components.StopMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.SeeNextStopOutput
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.GivenLesson
 import com.zoonk.schools.navigation.CertificatePage
@@ -59,6 +61,9 @@ import com.zoonk.schools.student.study.NotRead
 import com.zoonk.schools.student.study.StudyEnd
 import com.zoonk.schools.student.study.TalkButton
 import com.zoonk.schools.student.study.ToToday
+import com.zoonk.schools.student.study.WhatsNext
+import com.zoonk.schools.student.study.goOn
+import com.zoonk.schools.student.study.page
 import com.zoonk.schools.ui.ClassGoalLine
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.android.R as ZoonkR
@@ -72,11 +77,13 @@ internal fun LessonScreen(
 ) {
     val resource = remember(page.assignmentId) { app.lessons.lesson(page.assignmentId) }
     val state by resource.collectShown()
+    // Asked for as it opens, so its end knows.
+    val onPath by remember(page.assignmentId) { app.students.nextStop(page.assignmentId) }.collectShown()
     val close: () -> Unit = { navigator.back() }
 
     when (val shown = state) {
         is LoadState.Loaded -> {
-            PlayedLesson(shown.value, app, navigator, close)
+            PlayedLesson(shown.value, onPath.value, app, navigator, close)
         }
 
         else -> {
@@ -95,6 +102,7 @@ private object NoLimits : LimitNavigator {
 @Composable
 private fun PlayedLesson(
     given: GivenLesson,
+    onPath: SeeNextStopOutput?,
     app: SchoolsContainer,
     navigator: SchoolNavigator,
     onClose: () -> Unit,
@@ -115,8 +123,7 @@ private fun PlayedLesson(
     VisitOf(model.visit)
     ActOn(model.nextFailed) { app.snackbars.show(ZoonkR.string.suggestion_save_failed) }
     ActOn(model.nextOpened) {
-        navigator.back()
-        navigator.open(LessonPage(it))
+        navigator.goOn(LessonPage(it))
     }
     LaunchedEffect(given.lesson, app.sessions.current) { model.open(given.lesson) }
 
@@ -157,7 +164,7 @@ private fun PlayedLesson(
                 limits = NoLimits,
                 slots =
                     LessonSlots(
-                        end = { _, _, unsaved -> LessonEnd(given, model, navigator, onClose, unsaved) },
+                        end = { _, _, unsaved -> LessonEnd(given, onPath, model, navigator, onClose, unsaved) },
                         refused = { refusal -> Refused(refusal) },
                         refusedBar = { refusal -> refusedBar(refusal, onClose, model::retryStart) },
                         header = {
@@ -203,10 +210,12 @@ private fun refusedBar(
         }
     }
 
-/** What was done and the subject's next lesson, or the course's certificate after its last. */
+/** What was done and what's next, on its path or in the subject, or the course's certificate after its last. */
 @Composable
 private fun LessonEnd(
     given: GivenLesson,
+    /** What comes next on the path it's on. Null for a lesson that's on none. */
+    onPath: SeeNextStopOutput?,
     model: SchoolLessonViewModel,
     navigator: SchoolNavigator,
     onClose: () -> Unit,
@@ -225,6 +234,7 @@ private fun LessonEnd(
     }
     val certificate = after.certificate
     val next = after.next
+    val stop = onPath?.next
     val done: @Composable () -> Unit = {
         OutlinedButton(onClick = onClose) {
             EndLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, heard)
@@ -243,8 +253,18 @@ private fun LessonEnd(
             )
         }
 
-        next != null -> {
-            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, goal, next) { main ->
+        stop != null -> {
+            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, goal, WhatsNext(stop.title, stop.picture)) { main ->
+                done()
+                Button(onClick = { navigator.goOn(stop.page) }, modifier = main) {
+                    EndLabel(stringResource(R.string.school_study_next), ZoonkR.drawable.ic_arrow_forward, heard)
+                }
+            }
+        }
+
+        // After a path's last activity, what the class does next waits on Today.
+        next != null && onPath == null -> {
+            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, goal, WhatsNext(next.title, next.picture)) { main ->
                 done()
                 Button(onClick = model::openNext, modifier = main, busy = model.isOpeningNext) {
                     EndLabel(stringResource(ZoonkR.string.player_next_lesson), ZoonkR.drawable.ic_arrow_forward, heard)

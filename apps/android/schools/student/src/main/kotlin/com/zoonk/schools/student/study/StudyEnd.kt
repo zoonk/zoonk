@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,9 +33,9 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.LessonIcon
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.FinishLessonOutputFinished
-import com.zoonk.schools.data.NextLesson
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.buddy.BuddyCheer
 import com.zoonk.schools.ui.KindPicture
@@ -76,6 +77,12 @@ internal fun EndPage(
     }
 }
 
+/** What the main button opens, by its picture and its name. */
+internal class WhatsNext(
+    val title: String,
+    val picture: LessonIcon?,
+)
+
 /** Where a lesson or a practice ends: what they did and what's next. No score, no prize and nothing to come back for. */
 @Composable
 internal fun StudyEnd(
@@ -85,7 +92,7 @@ internal fun StudyEnd(
     onClose: () -> Unit,
     header: @Composable RowScope.() -> Unit = {},
     goal: @Composable () -> Unit = {},
-    next: NextLesson? = null,
+    next: WhatsNext? = null,
     actions: @Composable (main: Modifier) -> Unit = { main ->
         Button(onClick = onClose, modifier = main) { Text(stringResource(ZoonkR.string.player_done)) }
     },
@@ -94,13 +101,12 @@ internal fun StudyEnd(
         AnswerMarks(finished)
         goal()
         if (next != null) {
-            Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
-                KindPicture(PictureKind.Lesson, picture = next.picture)
-                Text(
-                    stringResource(ZoonkR.string.player_next_lesson),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+            Row(
+                Modifier.semantics(mergeDescendants = true) {},
+                Arrangement.spacedBy(12.dp),
+                Alignment.CenterVertically,
+            ) {
+                KindPicture(PictureKind.Lesson, 48.dp, picture = next.picture)
                 Text(next.title, style = MaterialTheme.typography.titleMedium)
             }
         }

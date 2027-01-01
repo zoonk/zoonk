@@ -48,6 +48,7 @@ internal fun ItemDoor(
             }
         },
         done = done,
+        mark = item.path?.let { { PathDots(it) } },
         onClick = if (item.isOpen) ({ opener.open(item) }) else null,
     )
 }
