@@ -15,9 +15,8 @@ import { getPlan } from "../teaching/get-plan";
 import { seeCardTest } from "../tests/see-card-test";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
-import { getYoungest, isHeardAt } from "../work/old-enough";
+import { getYoungest, isHeardAt, listStagesToAsk } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
-import { pickStage } from "../work/practice-to-give";
 import { listSkillsNow } from "../work/skills-now";
 import { pickRoomItems } from "./pick-room-items";
 import { toRoomQuestions } from "./plan-questions";
@@ -167,20 +166,17 @@ async function makeSet({
   room: Seen;
   skillId: string;
 }): Promise<RoomToAsk["set"]> {
-  const skill = await readPracticeSkill(skillId);
+  const skill = await readPracticeSkill({
+    formats: CARD_FORMATS,
+    skillId,
+    stages: listStagesToAsk(age),
+  });
 
   if (!skill) {
     return null;
   }
 
-  const candidates = pickStage({
-    age,
-    candidates: skill.candidates.filter(({ format }) =>
-      CARD_FORMATS.some((fits) => fits === format),
-    ),
-    skillId,
-  });
-
+  const { candidates } = skill;
   const levels = new Map(candidates.map(({ difficulty, id }) => [id, difficulty ?? 0]));
   const itemIds = pickRoomItems({ askedItemIds: new Set(askedItemIds), candidates, skillId });
   const copied = await copyBankQuestions(itemIds);

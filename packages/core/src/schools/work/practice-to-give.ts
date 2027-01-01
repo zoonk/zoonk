@@ -2,7 +2,7 @@ import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
 import { type PracticeCandidate, readPracticeSkill } from "../../library/items/practice-bank";
 import { listQuestionTexts } from "./given-rows";
-import { STAGES, canBeAsked } from "./old-enough";
+import { STAGES, canBeAsked, listStagesToAsk } from "./old-enough";
 import { pickPractice } from "./pick-practice";
 import { copyBankQuestions } from "./practice-questions";
 import { toJson } from "./to-json";
@@ -48,13 +48,13 @@ export async function getPracticeToGive({
   askedItemIds: readonly string[];
   skillId: string;
 }): Promise<PracticeToGive | null> {
-  const skill = await readPracticeSkill(skillId);
+  const skill = await readPracticeSkill({ skillId, stages: listStagesToAsk(age) });
 
   if (!skill) {
     return null;
   }
 
-  const candidates = pickStage({ age, candidates: skill.candidates, skillId });
+  const { candidates } = skill;
   const itemIds = pickPractice({ answeredItemIds: new Set(askedItemIds), candidates, skillId });
 
   const copied = await copyBankQuestions(itemIds);

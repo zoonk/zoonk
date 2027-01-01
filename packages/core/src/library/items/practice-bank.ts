@@ -19,7 +19,9 @@ import { getBankFilter, lessonBank } from "./question-bank";
 
 /** Code grades each of these alone, so practice never waits for a person. */
 const FORMATS = ["matchPairs", "multipleChoice", "numeric", "order", "trueFalse"] as const;
-const MOST_CANDIDATES = 80;
+const MOST_ON_A_SKILL = 80;
+/** On everything learned right before it, of which a practice asks two. */
+const MOST_BEFORE = 40;
 
 /** Null is zoonk.com's own, for teens and adults. */
 const EVERY_STAGE = [null, ...Object.values(ContentStage)];
@@ -60,30 +62,97 @@ function askableWhere(
 
 export type PracticeCandidate = Pick<Item, "difficulty" | "format" | "id" | "skillId" | "stage">;
 
-/** A skill with every question that could be asked on it or on what's learned right before it. */
-export async function readPracticeSkill(
-  skillId: string,
-): Promise<{ candidates: PracticeCandidate[]; name: string } | null> {
+/** A skill open to anyone, with what's learned right before it. */
+async function readWithBefore(skillId: string) {
   const skill = await db.query.skills.findFirst({
     columns: { language: true, name: true },
     where: { id: skillId, visibility: "public" },
     with: { prerequisites: { columns: { prerequisiteId: true } } },
   });
 
+  return skill
+    ? {
+        before: skill.prerequisites.map(({ prerequisiteId }) => prerequisiteId),
+        language: skill.language,
+        name: skill.name,
+      }
+    : null;
+}
+
+/**
+ * A skill with the questions practice on it picks from: its own, and apart from them those on what's learned right
+ * before it. They're of one age, the first of `stages` the skill itself has a question for.
+ */
+export async function readPracticeSkill({
+  formats = FORMATS,
+  skillId,
+  stages,
+}: {
+  /** Fewer than every kind, such as those a paper card can answer. */
+  formats?: readonly (typeof FORMATS)[number][];
+  skillId: string;
+  stages: readonly (ContentStage | null)[];
+}): Promise<{ candidates: PracticeCandidate[]; name: string } | null> {
+  const skill = await readWithBefore(skillId);
+
   if (!skill) {
     return null;
   }
 
-  const before = skill.prerequisites.map(({ prerequisiteId }) => prerequisiteId);
+  const { before, language, name } = skill;
+  const askable = { format: { in: [...formats] }, language };
 
-  const candidates = await db.query.items.findMany({
-    columns: { difficulty: true, format: true, id: true, skillId: true, stage: true },
-    limit: MOST_CANDIDATES,
-    orderBy: { id: "asc" },
-    where: { ...askableWhere(), language: skill.language, skillId: { in: [skillId, ...before] } },
-  });
+  const written = await db
+    .selectDistinct({ stage: tables.items.stage })
+    .from(tables.items)
+    .where(matching.items({ ...askableWhere(stages), ...askable, skillId }));
 
-  return { candidates, name: skill.name };
+  const own = stages.find((stage) => written.some((row) => row.stage === stage));
+
+  if (own === undefined) {
+    return { candidates: [], name };
+  }
+
+  const read = (skillIds: string[], limit: number) =>
+    db.query.items.findMany({
+      columns: { difficulty: true, format: true, id: true, skillId: true, stage: true },
+      limit,
+      orderBy: { id: "asc" },
+      where: { ...askableWhere([own]), ...askable, skillId: { in: skillIds } },
+    });
+
+  const found = await Promise.all([read([skillId], MOST_ON_A_SKILL), read(before, MOST_BEFORE)]);
+  return { candidates: found.flat(), name };
+}
+
+/** The skill these questions are practice on. Null when one of them isn't `readPracticeSkill`'s to pick, at any age. */
+export async function findPracticeSkill({
+  itemIds,
+  skillId,
+}: {
+  itemIds: readonly string[];
+  skillId: string;
+}): Promise<{ name: string } | null> {
+  const skill = await readWithBefore(skillId);
+
+  if (!skill) {
+    return null;
+  }
+
+  const { before, language, name } = skill;
+  const ids = [...new Set(itemIds)];
+
+  const askable = await db.$count(
+    tables.items,
+    matching.items({
+      ...askableWhere(),
+      id: { in: ids },
+      language,
+      skillId: { in: [skillId, ...before] },
+    }),
+  );
+
+  return askable === ids.length ? { name } : null;
 }
 
 /** Each of these skills open to anyone, with every question on it alone. One with none is here too. */

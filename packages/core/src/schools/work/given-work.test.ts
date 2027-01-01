@@ -10,6 +10,7 @@ import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type z } from "zod";
 import { RECORDING_WORDS, askAboutRecording } from "../_test-utils/ask-about-recording";
+import { makeHeardItem } from "../_test-utils/heard-item";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -22,6 +23,7 @@ import { checkAnswer, checkWork, seeToCheck } from "./check-work";
 import { listClassLessons } from "./class-place";
 import { getToGive } from "./get-to-give";
 import { giveWork, takeBackWork } from "./give-work";
+import { loadPracticeToGive } from "./given-activity";
 import { addWorkFile, handIn, keepDraft, takeBackHandIn } from "./hand-in";
 import { handInFor } from "./hand-in-for";
 import { answerGivenLesson, startLesson } from "./play-lesson";
@@ -489,6 +491,46 @@ describe("work a teacher gives", () => {
         }),
       ),
     ).resolves.toStrictEqual({ reason: "notTheirs", status: "refused" });
+  });
+
+  it("finds each age's practice behind any number of other questions, and gives what it showed", async () => {
+    const [before, skill] = await Promise.all([skillFixture(), skillFixture()]);
+    await skillPrerequisiteFixture({ prerequisiteId: before.id, skillId: skill.id });
+
+    await Promise.all(
+      Array.from({ length: 81 }, () => [
+        itemFixture({ skillId: before.id, stage: "youngTeens" }),
+        itemFixture({ skillId: skill.id }),
+      ]).flat(),
+    );
+
+    const [forTeens, forChildren, heard] = await Promise.all([
+      itemFixture({ skillId: skill.id, stage: "youngTeens" }),
+      itemFixture({ skillId: skill.id, stage: "children" }),
+      makeHeardItem({ skillId: skill.id }),
+    ]);
+
+    const readers = [
+      { age: 11, id: forTeens.id },
+      { age: 8, id: forChildren.id },
+      { age: 6, id: heard.id },
+    ];
+
+    const found = await Promise.all(
+      readers.map(async ({ age }) => {
+        const practice = await getPracticeToGive({ age, askedItemIds: [], skillId: skill.id });
+        const itemIds = practice?.questions.map(({ itemId }) => itemId) ?? [];
+        const loaded = await loadPracticeToGive({ itemIds, skillId: skill.id });
+        return { given: loaded?.copied.length, last: itemIds.at(-1) };
+      }),
+    );
+
+    // The oldest are asked two of what comes before it first.
+    expect(found).toStrictEqual([
+      { given: 3, last: forTeens.id },
+      { given: 1, last: forChildren.id },
+      { given: 1, last: heard.id },
+    ]);
   });
 
   it("picks practice from the skill and what comes before it, and keeps the questions it was given with", async () => {
