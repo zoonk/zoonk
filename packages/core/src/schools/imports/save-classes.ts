@@ -7,19 +7,73 @@ import { refuse } from "../access/define-school-capability";
 import { listFirstSubjects } from "../classes/subject-keys";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { oweSchoolWork } from "../due/school-due";
-import { classLanguage } from "../language/class-language";
+import { classLanguage, mayLearnLanguage } from "../language/class-language";
 import { goingPast } from "../people/enroll";
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
+import { type YearRules } from "../places/year-schema";
 import { readYear } from "../years/saved-year";
-import { toClassKey } from "./existing-people";
+import { makeClassKey } from "./existing-people";
 import { type ListClass, type ListStudent } from "./list-contract";
 import { type Ids, type SavedClasses, type Saving, pickMade } from "./saving";
+
+/** The language of each class of Duolingo's reports, where it's missing, with its first lesson to write. */
+async function addLanguages({
+  classes,
+  db,
+  duolingo: { languages, loaded },
+  idOf,
+  now,
+  rules,
+}: Pick<Saving, "db" | "now"> & {
+  classes: readonly ListClass[];
+  duolingo: NonNullable<Saving["duolingo"]>;
+  idOf: ReadonlyMap<string, string>;
+  rules: YearRules;
+}): Promise<string[]> {
+  const wanted = classes.flatMap(({ gradeKeys, key }) => {
+    const classId = idOf.get(key);
+    const picked = languages[key];
+
+    if (!classId || !picked) {
+      return [];
+    }
+
+    const { grades, subjectKey } = classLanguage({
+      check: true,
+      gradeKeys,
+      loaded,
+      reads: picked.reads,
+      rules,
+      targetLanguage: picked.to,
+    });
+
+    return [{ classId, grades, id: randomUUIDv7(), subjectKey }];
+  });
+
+  if (wanted.length === 0) {
+    return [];
+  }
+
+  const added = await db
+    .insert(tables.classSubjects)
+    .values(wanted)
+    .onConflictDoNothing()
+    .returning({ id: tables.classSubjects.id });
+
+  for (const { id } of added) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await oweSchoolWork(db, { dueAt: now, kind: "writeLanguageLesson", rowId: id });
+  }
+
+  return added.map(({ id }) => id);
+}
 
 export async function saveClasses({
   db,
   duolingo,
   list,
+  now,
   place,
   year,
 }: Saving): Promise<SavedClasses> {
@@ -30,7 +84,8 @@ export async function saveClasses({
     where: { yearId: year.id },
   });
 
-  const idOf = new Map((duolingo ? [] : known).map((one) => [toClassKey(grades, one), one.id]));
+  const toKey = makeClassKey({ duolingo, grades });
+  const idOf = new Map(known.map((one) => [toKey(one), one.id]));
   const names = new Set(known.map(({ name }) => name));
   const missing = list.classes.filter(({ key }) => !idOf.has(key));
 
@@ -75,51 +130,29 @@ export async function saveClasses({
       .then(foundRow);
   }
 
-  if (duolingo) {
-    const additions = made.map(({ id: classId, key, gradeKeys }) => {
-      const { name } = foundRow(list.classes.find((one) => one.key === key));
-      const targetLanguage = duolingo.languages[name];
-      const suggested = duolingo.classes.find((one) => one.name === name);
+  const allIds = new Map([...idOf, ...made.map(({ id, key }) => [key, id] as const)]);
 
-      if (!targetLanguage || !suggested) {
-        return refuse("notFound");
-      }
+  const learning = duolingo
+    ? list.classes.filter(
+        ({ gradeKeys, key }) =>
+          duolingo.languages[key] && mayLearnLanguage({ gradeKeys, stages: rules.stages }),
+      )
+    : [];
 
-      const { grades: subjectGrades, subjectKey } = classLanguage({
-        check: true,
-        gradeKeys,
-        loaded: duolingo.loaded,
-        rules,
-        suggest: suggested.minutes,
-        targetLanguage,
-      });
+  const languages = duolingo
+    ? await addLanguages({ classes: learning, db, duolingo, idOf: allIds, now, rules })
+    : [];
 
-      return { classId, grades: subjectGrades, id: randomUUIDv7(), subjectKey };
-    });
+  // A class that came to learn a language has that alone, and any other has its grade's subjects.
+  const isForLanguage = (key: string) => learning.some((one) => one.key === key);
 
-    if (additions.length > 0) {
-      await db.insert(tables.classSubjects).values(additions);
-    }
-
-    await Promise.all(
-      additions.map(({ id }) =>
-        oweSchoolWork(db, { dueAt: duolingo.now, kind: "writeLanguageLesson", rowId: id }),
-      ),
-    );
-
-    return {
-      idOf: new Map(made.map((one) => [one.key, one.id])),
-      made,
-      subjects: additions.map((one) => one.id),
-    };
-  }
-
-  const subjects = [...made, ...grown].flatMap(({ gradeKeys, id: classId }) =>
-    listFirstSubjects({ gradeKeys, rules }).map((subjectKey) => ({
-      classId,
-      id: randomUUIDv7(),
-      subjectKey,
-    })),
+  const subjects = [...made.filter(({ key }) => !isForLanguage(key)), ...grown].flatMap(
+    ({ gradeKeys, id: classId }) =>
+      listFirstSubjects({ gradeKeys, rules }).map((subjectKey) => ({
+        classId,
+        id: randomUUIDv7(),
+        subjectKey,
+      })),
   );
 
   if (subjects.length > 0) {
@@ -131,11 +164,7 @@ export async function saveClasses({
     where: { classId: { in: [...made, ...grown].map(({ id }) => id) } },
   });
 
-  return {
-    idOf: new Map([...idOf, ...made.map(({ id, key }) => [key, id] as const)]),
-    made,
-    subjects: pickMade(subjects, saved),
-  };
+  return { idOf: allIds, made, subjects: [...pickMade(subjects, saved), ...languages] };
 }
 
 function sortByRoll(students: ListStudent[], rollOrder: Place["rollOrder"]): ListStudent[] {
@@ -188,7 +217,7 @@ function numberStudents({
 export async function saveEnrollments({
   classes,
   ids,
-  saving: { db, list, place, today, year },
+  saving: { db, duolingo, list, place, today, year },
 }: {
   classes: SavedClasses;
   ids: Ids;
@@ -230,7 +259,8 @@ export async function saveEnrollments({
         return [];
       }
 
-      const isGroup = hasOwn.has(personId) && !isSomeones.has(classId);
+      // Learning a language with others is never a move to their class.
+      const isGroup = hasOwn.has(personId) && (Boolean(duolingo) || !isSomeones.has(classId));
       const isMain = index === 0 && !isGroup;
 
       const isThere = isMain ? placed.has(personId) : inClass.has(`${classId} ${personId}`);

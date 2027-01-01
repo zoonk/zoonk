@@ -41,6 +41,7 @@ import {
   undoImport,
 } from "./imports/import-capabilities";
 import { seeImport, seeLastImport } from "./imports/see-import";
+import { seeWhoBrings } from "./imports/who-brings";
 import { INVITATION_CAPABILITIES } from "./invitations/invitation-capabilities";
 import {
   makeClassCards,
@@ -180,6 +181,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeNextLesson,
   seePerson,
   seeSchoolLook,
+  seeWhoBrings,
 
   // Its classes and how the school works.
   addClassSubject,

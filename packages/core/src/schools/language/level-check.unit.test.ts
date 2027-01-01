@@ -33,6 +33,7 @@ const path: LanguagePath = {
     chapterId: `first ${level}`,
     chapterTitle: "",
     id: level,
+    isHeld: false,
     level,
     minutes: 5,
     picture: null,

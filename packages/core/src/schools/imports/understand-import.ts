@@ -5,8 +5,9 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { listGradeNames } from "../places/read-grades";
 import { findSchoolPlace } from "../schools/school-place";
-import { readExistingPeople } from "./existing-people";
+import { makeClassKey, readExistingPeople } from "./existing-people";
 import { type ImportContent } from "./import-content";
+import { understandDuolingo } from "./understand-duolingo";
 import { understandList } from "./understand-list";
 
 /** The list read again with every answer so far, beside whoever the school has by now. */
@@ -23,10 +24,16 @@ export async function understandImport({
 }) {
   const place = findSchoolPlace(school);
   const today = getSchoolDay({ now, timeZone: school.timeZone });
-  const existing = await readExistingPeople({ db, grades: listGradeNames(place.stages), today });
+  const { answers, duolingo } = content;
+  const toKey = makeClassKey({ duolingo, grades: listGradeNames(place.stages) });
+  const existing = await readExistingPeople({ db, toKey, today });
+
+  if (duolingo) {
+    return { ...understandDuolingo({ answers, existing, place, rows: duolingo }), existing, place };
+  }
 
   const list = understandList({
-    answers: content.answers,
+    answers,
     chosen: content.chosen,
     existing,
     place,
@@ -34,5 +41,5 @@ export async function understandImport({
     today: toIsoDay(today),
   });
 
-  return { existing, list, place };
+  return { existing, groups: null, list, place };
 }

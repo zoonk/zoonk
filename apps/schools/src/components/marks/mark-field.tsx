@@ -11,12 +11,15 @@ import { useId } from "react";
 /** One mark on its own, in a sheet: a number to type or a level to pick. */
 export function MarkField({
   disabled,
+  isWrong = false,
   label,
   onChange,
   scale,
   text,
 }: {
   disabled?: boolean;
+  /** What's typed isn't a mark on this scale, and they tried to go on. */
+  isWrong?: boolean;
   label: string;
   onChange: (text: string) => void;
   scale: Scale;
@@ -44,6 +47,7 @@ export function MarkField({
         </NativeSelect>
       ) : (
         <Input
+          aria-invalid={isWrong || undefined}
           autoComplete="off"
           className="w-28 font-mono"
           disabled={disabled}

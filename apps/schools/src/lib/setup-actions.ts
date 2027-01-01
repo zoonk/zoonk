@@ -85,7 +85,7 @@ export async function answerImportAction(
   return parsed.success ? changeSchool(answerImport, parsed.data) : INVALID;
 }
 
-export async function saveImportAction(about: Unchecked<About>) {
+export async function saveImportAction(about: Unchecked<z.input<typeof saveImport.input>>) {
   const parsed = saveImport.input.safeParse(about);
 
   if (!parsed.success) {
