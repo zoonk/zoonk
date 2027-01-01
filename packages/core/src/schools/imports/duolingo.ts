@@ -23,6 +23,9 @@ export const duolingoRow = z.strictObject({
 });
 export type DuolingoRow = z.infer<typeof duolingoRow>;
 
+/** A report's line in the order it was read, which never changes. An answer about it calls it this. */
+export const toRowId = (index: number) => `duolingo.${index}`;
+
 const MARKERS = ["total xp", "time spent learning", "username"];
 
 function readColumns(sheet: ListSheet) {

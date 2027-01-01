@@ -42,11 +42,9 @@ async function forgetInLists(
   const people = await db.query.schoolPeople.findMany({ where: { id: { in: ids } } });
   const names = people.map((one) => [one.givenName, one.familyName].filter(Boolean).join(" "));
 
-  // One that was only started, or undone, has nothing in it.
-  const lists = await db.query.schoolImports.findMany({
-    columns: { content: true, id: true },
-    where: { content: { ne: "" } },
-  });
+  // Held, since somebody may be answering one or taking it back. One only started, or undone, has nothing in it.
+  const { rows: lists } = await db.execute<{ content: string; id: string }>(sql`
+    SELECT id, content FROM school_imports WHERE content <> '' ORDER BY id FOR UPDATE`);
 
   for (const { content, id } of lists) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.

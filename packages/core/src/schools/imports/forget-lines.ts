@@ -1,26 +1,63 @@
 import { toSchoolSearch } from "../official-schools/official-school";
+import { toRowId } from "./duolingo";
 import { type ImportContent } from "./import-content";
 
-const toWords = (text: string) => toSchoolSearch(text).split(" ").filter(Boolean);
+const toParts = (text: string) => text.split(/\s+/u).filter(Boolean);
+
+/** "O'Neil" is one word and also two, since a list and a school each write it in their own way. */
+const toWords = (part: string) =>
+  [part, ...part.split(/[^\p{L}\p{N}]+/u)].map((word) => toSchoolSearch(word)).filter(Boolean);
+
+/** Whether some words say one of these names whole. Part of a longer word is somebody else: "Ana" isn't in "Mariana". */
+function findNames(names: readonly string[]): (text: string) => boolean {
+  const searched = names
+    .map((name) =>
+      toParts(name).flatMap((part) => (toWords(part).length > 0 ? [toWords(part)] : [])),
+    )
+    .filter((parts) => parts.length > 0);
+
+  return (text) => {
+    const words = new Set(toParts(text).flatMap((part) => toWords(part)));
+
+    return searched.some((parts) =>
+      parts.every(
+        ([whole = "", ...split]) =>
+          words.has(whole) || (split.length > 1 && split.every((word) => words.has(word))),
+      ),
+    );
+  };
+}
 
 /**
- * A list without these people: every line that names one of them is empty and stays where it was, since an answer finds
- * its line by its number. The others keep theirs.
+ * A list without these people: every line that names one of them, or that somebody said is theirs, is empty and stays
+ * where it was, since an answer finds its line by its number. The others keep theirs.
  */
 export function forgetLines(
   { answers, duolingo, filled, sheets, ...rest }: ImportContent,
   { ids, names }: { ids: readonly string[]; names: readonly string[] },
 ): ImportContent {
-  const searched = names.map((name) => toWords(name)).filter((words) => words.length > 0);
+  const isTheirs = findNames(names);
 
-  const isTheirs = (text: string) => {
-    const words = new Set(toWords(text));
-    return searched.some((name) => name.every((word) => words.has(word)));
-  };
+  const said = new Set(
+    Object.entries(answers.rows).flatMap(([id, { name = "" }]) => (isTheirs(name) ? [id] : [])),
+  );
 
-  const gone = new Set(
-    sheets.flatMap(({ rows }, sheet) =>
-      rows.flatMap((row, index) => (isTheirs(row.join(" ")) ? [`${sheet}.${index + 1}`] : [])),
+  const isGone = (id: string, text: string) => said.has(id) || isTheirs(text);
+
+  const gone = new Set([
+    ...said,
+    ...sheets.flatMap(({ rows }, sheet) =>
+      rows.flatMap((row, index) => {
+        const id = `${sheet}.${index + 1}`;
+        return isGone(id, row.join(" ")) ? [id] : [];
+      }),
+    ),
+  ]);
+
+  // One account is one student, whatever each of their classes calls them.
+  const accounts = new Set(
+    duolingo?.flatMap(({ account, name }, index) =>
+      isGone(toRowId(index), name) ? [account] : [],
     ),
   );
 
@@ -28,13 +65,9 @@ export function forgetLines(
     ...rest,
     answers: {
       ...answers,
-      rows: Object.fromEntries(
-        Object.entries(answers.rows).filter(
-          ([id, { name = "" }]) => !gone.has(id) && !isTheirs(name),
-        ),
-      ),
+      rows: Object.fromEntries(Object.entries(answers.rows).filter(([id]) => !gone.has(id))),
     },
-    duolingo: duolingo?.map((line) => (isTheirs(line.name) ? { ...line, name: "" } : line)),
+    duolingo: duolingo?.map((line) => (accounts.has(line.account) ? { ...line, name: "" } : line)),
     filled: filled.filter(({ id }) => !ids.includes(id)),
     sheets: sheets.map(({ name, rows }, sheet) => ({
       name,

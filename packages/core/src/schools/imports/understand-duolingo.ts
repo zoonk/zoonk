@@ -2,7 +2,13 @@ import { type Place } from "../places/find-place";
 import { isForGrownUps } from "../places/grown-ups";
 import { type GradeName, listGradeNames, readGrades } from "../places/read-grades";
 import { type Person, toPerson } from "./compare-people";
-import { type DuolingoClass, type DuolingoRow, isName, listDuolingoClasses } from "./duolingo";
+import {
+  type DuolingoClass,
+  type DuolingoRow,
+  isName,
+  listDuolingoClasses,
+  toRowId,
+} from "./duolingo";
 import { type Judge } from "./find-same-people";
 import { type ListAnswers, type ListClass, type RowDoubt } from "./list-contract";
 import { findFirstName, readPersonName } from "./read-person-name";
@@ -31,9 +37,6 @@ function readGradeInName(name: string, grades: GradeName[]): string[] {
   const [only = ""] = found;
   return found.size === 1 ? only.split(" ") : [];
 }
-
-/** A report's line in the order it was read, which never changes. */
-const toRowId = (index: number) => `duolingo.${index}`;
 
 function toListClass({
   answers,
