@@ -1,8 +1,9 @@
 import { drawnLessonSchema } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { describe, expect, it } from "vitest";
 import { sayOnDrawing } from "./drawing-words";
-import { editDrawnWords } from "./drawn-lines";
+import { editDrawnWords, listDropNeeds } from "./drawn-lines";
 import { findNumbersLeft } from "./numbers-on-picture";
+import { canGoWithout } from "./what-can-go";
 
 const icon = "receipt";
 const idea = { about: "The day", icon, text: "It decides." };
@@ -91,6 +92,26 @@ describe("what somebody words otherwise on a drawn lesson", () => {
     ]);
 
     expect(editDrawnWords(lesson, { ...NOTHING, dropped: ["practice.0"] })).toBeNull();
+  });
+
+  it("knows what can go together before anybody sends it", () => {
+    const [first] = lesson.practice;
+    const longer = { ...lesson, practice: first ? [first, first] : [] };
+    const drops = ["cases.0", "cases.1", "cases.2", "practice.0", "practice.1"];
+
+    const together = Array.from({ length: 2 ** drops.length }, (_, set) =>
+      drops.filter((_drop, index) => Math.floor(set / 2 ** index) % 2 === 1),
+    );
+
+    const needs = listDropNeeds(longer);
+    const allowed = together.filter((dropped) => canGoWithout(needs, dropped));
+
+    expect(allowed).toStrictEqual(
+      together.filter((dropped) => editDrawnWords(longer, { ...NOTHING, dropped }) !== null),
+    );
+
+    expect(allowed).toContainEqual(["practice.0"]);
+    expect(allowed).not.toContainEqual(["practice.0", "practice.1"]);
   });
 
   it("says another word on the picture, then another in its place", () => {

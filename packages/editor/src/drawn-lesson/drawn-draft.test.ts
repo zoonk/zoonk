@@ -16,6 +16,7 @@ const text = { at: "cases.0.text", role: "text" as const, text: "Money goes back
 const detail = {
   drawing: { shapes: [{ kind: "text", text: "day 30" }] },
   map: [],
+  needs: [],
   screens: [{ lines: [text] }],
   version: 1,
 } as unknown as DrawnDetail;
@@ -41,7 +42,8 @@ function toLesson(tries: readonly Try[], version: number): DrawnDetail {
     };
   });
 
-  return { ...detail, screens, version };
+  const needs = [{ least: 1, of: Object.fromEntries(screens.map(({ drop }) => [drop, 1])) }];
+  return { ...detail, needs, screens, version };
 }
 
 const EVERYBODY = ["Nia", "Omar", "Ana", "Sam"].map((name) => ({ name }));
@@ -102,6 +104,13 @@ describe("a draft of a lesson somebody else published a change to", () => {
     expect(moved.draft.said).toStrictEqual({
       "practice.1.text": { text: "Ana is waiting.", was: "Ana writes to you." },
     });
+  });
+
+  it("keeps the last exercise there is", () => {
+    const draft = keep(toggleDropped(toggleDropped(NO_DRAFT, "practice.0"), "practice.1"));
+    const moved = moveDraft(draft, toLesson(EVERYBODY.slice(0, 2), 2));
+
+    expect(moved).toMatchObject({ draft: { dropped: ["practice.0"] }, lost: 1 });
   });
 
   it("keeps what was typed over a line somebody else worded otherwise, and says what it was", () => {
