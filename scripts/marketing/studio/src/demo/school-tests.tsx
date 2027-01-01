@@ -169,6 +169,7 @@ export function OfficialExams() {
             goAhead: null,
             hadFirstTest: true,
             hasCourse: true,
+            hasTaught: true,
             hasLessons: true,
             languages: [language],
             lastDay: TODAY,
