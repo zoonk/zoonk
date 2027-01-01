@@ -31,11 +31,6 @@ const createdParts = {
     question: z.unknown(),
     skillId: z.string(),
   }),
-  ProductUse: z.strictObject({
-    productId: z.string(),
-    topicId: z.string().nullable(),
-    words: z.record(z.string(), z.strictObject({ line: z.string().nullable(), title: z.string() })),
-  }),
   TutorSharedAnswer: z.strictObject({ ...ownIds, answer: z.string(), suggestion: z.string() }),
 };
 
@@ -57,20 +52,6 @@ export function createdPart(
         { change: "created", kind: "presence" },
         ...Object.values(topic).map((name) => said(name, "brandTopic")),
         ...courses.map(({ id }) => said(names.titles.get(id) ?? "", "course")),
-      ];
-    }
-    case "ProductUse": {
-      const { productId, topicId, words } = createdParts.ProductUse.parse(change.row);
-      const [product, topic] = [names.titles.get(productId), names.titles.get(topicId ?? "")];
-
-      return [
-        { change: "created", kind: "presence" },
-        ...(product ? [said(product, "product")] : []),
-        ...(topic ? [said(topic, "brandTopic")] : []),
-        ...Object.values(words).flatMap(({ line, title }) => [
-          said(title, "title"),
-          ...(line ? [said(line, "line")] : []),
-        ]),
       ];
     }
     case "TutorSharedAnswer": {

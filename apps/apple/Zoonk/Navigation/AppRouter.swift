@@ -305,6 +305,16 @@ final class AppRouter: OpenSheets {
       showRoot(of: tab)
     case .route(.stages(let chapters)): showStages(chapters: chapters)
     case .stage(let id): showStage(id)
+    // The company's page is the way back from what it teaches, and a course from its lessons.
+    case .route(.companyLesson(let place)):
+      open(.brand(slug: place.brandSlug))
+      if place.lessonSlug != nil {
+        open(.companyCourse(slug: place.courseSlug, brandSlug: place.brandSlug))
+      }
+      open(.companyLesson(place))
+    case .route(.companyCourse(let slug, let brandSlug)):
+      open(.brand(slug: brandSlug))
+      open(.companyCourse(slug: slug, brandSlug: brandSlug))
     case .route(let route):
       open(route)
     case .block(let blockID):

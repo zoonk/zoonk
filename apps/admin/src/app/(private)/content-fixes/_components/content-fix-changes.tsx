@@ -16,13 +16,12 @@ import { MODEL_LABELS } from "./model-labels";
 /** A lesson's plan and screen list each have their own view; every other change reads as fields. */
 type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
 
-type PageOrder = "setCourses" | "setProducts" | "setTopics" | "setUses";
+type PageOrder = "setCourses" | "setProducts" | "setTopics";
 
 const PAGE_ORDERS: ReadonlySet<string> = new Set<PageOrder>([
   "setCourses",
   "setProducts",
   "setTopics",
-  "setUses",
 ]);
 
 function isPageOrder(change: FieldsChange): change is Extract<FieldsChange, { op: PageOrder }> {
@@ -224,12 +223,15 @@ function OperationChange({
     case "hide":
     case "leaveFindings":
     case "moveToRelease":
+    case "publish":
     case "putBack":
     case "remove":
     case "rewrite":
+    case "setOutline":
     case "setPicture":
     case "show":
     case "takeFindings":
+    case "unpublish":
       return null;
     default:
       return change satisfies never;

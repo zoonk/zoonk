@@ -101,7 +101,10 @@ export function UnderstoodWords({
           type="submit"
           variant={submitVariant}
         >
-          {t("Read it again")}
+          {t({
+            description: "[scan] Zoonk reads what a learner typed, or their file, once more.",
+            message: "Read it again",
+          })}
         </Button>
         <Button onClick={onCancel} size="lg" type="button" variant="ghost">
           {t("Cancel")}

@@ -8,6 +8,7 @@ type Asked = {
   path:
     | "brand-pages/start"
     | "company-billing"
+    | "company-look"
     | "follow-ups"
     | "mind-map-run"
     | "outline-run"

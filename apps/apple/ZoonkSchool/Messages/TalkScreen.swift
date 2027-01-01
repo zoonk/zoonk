@@ -414,7 +414,7 @@ private struct Reached: View {
         Text("Read", tableName: "Messages", comment: "[message-read] A family opened a message.")
       }
     case .sent:
-      Text("Sent", tableName: "Messages", comment: "A message to a family arrived.")
+      Text("Sent", tableName: "Messages", comment: "[message] A message to a family arrived.")
     case .sending, .waiting, .unrecognized:
       Image(systemName: "clock")
         .accessibilityLabel(Text("On its way", tableName: "Messages"))

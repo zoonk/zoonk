@@ -116,9 +116,10 @@ class AppNavigator(
 
     /**
      * Opens a link from outside the app (App Links): a page on a fresh stack of its tab (the tab's
-     * root, then the page), so back leads where the page belongs; a task over the frame.
+     * root, then the page), so back leads where the page belongs; a task over the frame, with its own page beneath it.
      */
     fun openLink(route: AppRoute) {
+        route.pageBeneath?.let(::openLink)
         when (route.presentation) {
             is Presentation.Tab, Presentation.Task, Presentation.Web -> {
                 open(route)

@@ -110,7 +110,13 @@ function AddDaysSheet({ onClose, year }: { onClose: () => void; year: YearView }
       </div>
       {year.stages.length > 1 && (
         <Field>
-          <FieldLabel htmlFor={reachId}>{t("Who it’s for")}</FieldLabel>
+          <FieldLabel htmlFor={reachId}>
+            {t({
+              description: "[days-off] Which grades a day without classes is for.",
+              id: "whoDaysAreFor",
+              message: "Who it’s for",
+            })}
+          </FieldLabel>
           <NativeSelect
             className="w-full"
             id={reachId}

@@ -14,7 +14,7 @@
     <string name="school_tests_row">The row on the paper</string>
     <!-- [answer-status] A question a student didn't answer. -->
     <string name="school_tests_blank">Blank</string>
-    <!-- Puts a paper test back in front of the camera. -->
+    <!-- [scan] Puts a paper test back in front of the camera. -->
     <string name="school_tests_again">Read it again</string>
     <string name="school_tests_whose">Whose is this?</string>
     <string name="school_tests_top">The top of the sheet</string>

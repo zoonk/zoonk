@@ -5,7 +5,6 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,9 +65,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -82,7 +79,6 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -185,12 +181,10 @@ import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.LocalAnswerArrives
 import com.zoonk.android.ui.components.LocalOptionKeys
-import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.RevealPage
 import com.zoonk.android.ui.components.TakeTaskBarKey
@@ -227,7 +221,6 @@ import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSketchValue as SketchContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSpeakValue as SpeakContent
@@ -850,8 +843,6 @@ internal fun Segments(
     }
 }
 
-private const val SWIPE_DISTANCE = 96f
-
 private val STEP_PADDING = 16.dp
 
 @Composable
@@ -926,24 +917,20 @@ private fun Content(
                     scrolledTo = screenKey
                 }
             }
-            PrefetchPictures(state)
+            // A lesson that's heard is short and has nothing but its pictures, so all of them are here if the signal goes.
+            PreloadPictures(
+                state.queue
+                    .drop(state.position + 1)
+                    .take(if (state.steps.values.any { it.isHeard }) state.queue.size else PICTURES_AHEAD)
+                    .mapNotNull { state.steps[it] }
+                    .flatMap { it.pictureUrls },
+            )
 
-            val layoutDirection = LocalLayoutDirection.current
             val paging =
-                Modifier.pointerInput(screen.canGoBack, screen.canGoForward) {
-                    var travelled = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { travelled = 0f },
-                        onHorizontalDrag = { _, amount -> travelled += amount },
-                        onDragEnd = {
-                            val forward = if (layoutDirection == LayoutDirection.Rtl) travelled > 0 else travelled < 0
-                            if (abs(travelled) > SWIPE_DISTANCE * density) {
-                                if (forward && screen.canGoForward) viewModel.dispatch(LessonAction.Continue)
-                                if (!forward && screen.canGoBack) viewModel.dispatch(LessonAction.GoBack)
-                            }
-                        },
-                    )
-                }
+                Modifier.turnsScreens(
+                    onBack = { viewModel.dispatch(LessonAction.GoBack) }.takeIf { screen.canGoBack },
+                    onForward = { viewModel.dispatch(LessonAction.Continue) }.takeIf { screen.canGoForward },
+                )
             // A knowledge lesson's reading sits on paper; the message for a screen the app can't show isn't reading, nor is a try.
             val onPaper =
                 !language.languages.isLanguageLesson && step.isReadStep && !step.isUnsupported && !step.isHeard &&
@@ -1054,24 +1041,6 @@ private fun Content(
 }
 
 private const val PICTURES_AHEAD = 2
-
-/** The next screens' pictures load ahead, so they show at once when the learner gets there. */
-@Composable
-private fun PrefetchPictures(state: LessonPlayerState) {
-    val pictures = LocalPrivatePictures.current ?: return
-    val context = LocalContext.current
-    val ahead =
-        state.queue
-            .drop(state.position + 1)
-            // A lesson that's heard is short and has nothing but its pictures, so all of them are here if the signal goes.
-            .take(if (state.steps.values.any { it.isHeard }) state.queue.size else PICTURES_AHEAD)
-            .mapNotNull { state.steps[it] }
-            .flatMap { step -> listOfNotNull(step.image?.url) + step.optionPictures.values.map { it.url } }
-
-    LaunchedEffect(ahead, pictures.session) {
-        ahead.forEach { url -> pictures.images.loader.enqueue(pictures.images.request(context, url, pictures.session)) }
-    }
-}
 
 @Composable
 private fun Notice(
@@ -1191,23 +1160,6 @@ private suspend fun PointerInputScope.countTouches(touches: MutableIntState) {
             if (type == PointerEventType.Press || type == PointerEventType.Scroll) touches.intValue++
         }
     }
-}
-
-@Composable
-internal fun LessonStepActions(
-    onBack: () -> Unit,
-    backEnabled: Boolean,
-    ask: @Composable () -> Unit,
-    content: @Composable (Modifier) -> Unit,
-) {
-    // Drawn while it can't go back too, so the bar's buttons keep their places from screen to screen.
-    val back: @Composable () -> Unit = {
-        OutlinedIconButton(onClick = onBack, enabled = backEnabled) {
-            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.player_previous_screen))
-        }
-    }
-
-    TaskActions(back, ask = ask, content = content)
 }
 
 private val MARK_SIZE = 28.dp

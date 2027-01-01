@@ -32,7 +32,7 @@ function usePlanFocusChip() {
         });
       case "declined":
         return t({
-          description: "Beside “Your plan's focus”: the plan gives no subject more time.",
+          description: "[subject] Beside “Your plan's focus”: the plan gives no subject more time.",
           message: "None",
         });
       case "proposed":

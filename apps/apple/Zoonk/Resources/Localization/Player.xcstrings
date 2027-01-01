@@ -472,7 +472,9 @@
     "or" : {
       "comment" : "Screen reader words for logical disjunction in a formula."
     },
-    "Pause" : {},
+    "Pause" : {
+      "comment" : "Stops a short silent video."
+    },
     "Pause pronunciation" : {},
     "Pick words to build your answer" : {
       "comment" : "Hint in an empty answer made from word tiles"
@@ -707,6 +709,21 @@
     },
     "Write in %@" : {
       "comment" : "Asks a language learner to write a line, in the same tone as “Write your answer”. The placeholder is the language they're learning."
+    },
+    "Good for:" : {
+      "comment" : "Read by screen readers before what one way of doing something does well."
+    },
+    "Play" : {
+      "comment" : "[play-clip] Starts a short silent video"
+    },
+    "Press here to go on" : {
+      "comment" : "Read by screen readers for the outlined part of a product's picture, which goes on to the next screen when pressed."
+    },
+    "Stops at:" : {
+      "comment" : "Read by screen readers before where one way of doing something falls short."
+    },
+    "Watch: %@" : {
+      "comment" : "The play button on a picture, which opens a video of it. The value is what the lesson or the course is called."
     },
     "They say:" : {
       "comment" : "[spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation."

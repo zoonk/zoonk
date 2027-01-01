@@ -55,7 +55,7 @@
       "comment" : "[single-topic] Says one topic or subject joined the plan"
     },
     "%@ and %@ more" : {
-      "comment" : "A few of a unit's words, then how many more it teaches",
+      "comment" : "[words] A few of a unit's words, then how many more it teaches",
       "localizations" : {
         "en" : {
           "stringUnit" : {

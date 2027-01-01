@@ -41,6 +41,7 @@
     <string name="school_family_message_gone">This message isn’t here anymore</string>
     <string name="school_family_file_not_sent">That file didn’t get through. Try again.</string>
     <string name="school_family_voice">Answer by voice</string>
+    <!-- [voice] Ends a recording of somebody's voice. -->
     <string name="school_family_voice_stop">Stop recording</string>
     <!-- [button] A family has a time for a meeting and was looking at the others: goes back to the one they have. -->
     <string name="school_family_meet_keep">Keep the one I have</string>

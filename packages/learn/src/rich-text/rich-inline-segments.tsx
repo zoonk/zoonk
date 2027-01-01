@@ -1,7 +1,7 @@
 import { useMathMarkup } from "#math-renderer";
 import { keepSpacedMarks, splitMarkAtStart } from "@zoonk/utils/spaced-marks";
 import { Suspense } from "react";
-import { InlineCode, isBoxedInlineCode } from "../code/code-listing";
+import { InlineCode, isBoxedInlineCode } from "../code/inline-code";
 import { DisplayMath, InlineMath } from "./display-math";
 import { speakMath } from "./math-speech";
 import { MathMarkupView } from "./spoken-math";

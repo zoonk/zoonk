@@ -780,7 +780,9 @@ private struct RewritableWords: View {
 
         ButtonRow {
           Button(action: rewrite) {
-            Text("Read it again", tableName: "Onboarding", comment: "Reads the changed words again")
+            Text(
+              "Read it again", tableName: "Onboarding",
+              comment: "[scan] Reads the changed words again")
           }
           .buttonStyle(ZoonkButtonStyle(variant: readsAgainQuietly ? .outline : .main))
           .disabled(isDisabled || value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

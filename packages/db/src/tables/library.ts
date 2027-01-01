@@ -54,6 +54,8 @@ export const chapters = pgTable(
     objectives: text().array().notNull().default([]),
     /** The company whose course it was written for: only its courses use it. Null for Zoonk's library. */
     organizationId: uuid("organization_id"),
+    /** The chapter of a company's page this one says in another language. */
+    originalId: uuid("original_id"),
     outlineRunId: text("outline_run_id"),
     outlineStatus: generationStatus("outline_status").default("pending").notNull(),
     /**
@@ -76,6 +78,14 @@ export const chapters = pgTable(
     visibility: libraryVisibility().default("public").notNull(),
   },
   (t) => [
+    foreignKey({
+      columns: [t.originalId],
+      foreignColumns: [t.id],
+      name: "library_chapters_original_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    index("library_chapters_original_id_idx").on(t.originalId),
     foreignKey({
       columns: [t.homeCourseId],
       foreignColumns: [courses.id],
@@ -243,6 +253,8 @@ export const lessons = pgTable(
     normalizedTitle: text("normalized_title").notNull(),
     /** The company whose course it was written for: only its courses use it. Null for Zoonk's library. */
     organizationId: uuid("organization_id"),
+    /** The lesson of a company's page this one says in another language. */
+    originalId: uuid("original_id"),
     /**
      * Private content is deleted with its owner. A private row with no owner is its organization's, for
      * its members only.
@@ -282,6 +294,14 @@ export const lessons = pgTable(
     visibility: libraryVisibility().default("public").notNull(),
   },
   (t) => [
+    foreignKey({
+      columns: [t.originalId],
+      foreignColumns: [t.id],
+      name: "library_lessons_original_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    index("library_lessons_original_id_idx").on(t.originalId),
     foreignKey({
       columns: [t.goFurtherCourseId],
       foreignColumns: [courses.id],
@@ -753,6 +773,8 @@ export const mediaAssets = pgTable(
      * its check passes it or replaces it, so the daily sweep checks one whose check never started.
      */
     checkOwedAt: timestamp("check_owed_at", { precision: 3 }),
+    /** The same picture moving, for one that shows how something is done: `durationMs` long, without sound. */
+    clipUrl: text("clip_url"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     durationMs: integer("duration_ms"),
     generatedAt: timestamp("generated_at", { precision: 3 })

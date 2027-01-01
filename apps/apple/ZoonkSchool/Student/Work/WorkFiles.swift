@@ -115,7 +115,9 @@ private struct VoiceDoor: View {
     Group {
       if case .recording(let startedAt) = recorder.status {
         Door(
-          String(localized: "Stop recording", table: "Study"),
+          String(
+            localized: "Stop recording", table: "Study",
+            comment: "[voice] Ends a recording of somebody's voice."),
           art: .drawing { side in
             AnyView(Image(systemName: "stop.fill").resizable().scaledToFit().padding(side * 0.28))
           }, open: recorder.stop

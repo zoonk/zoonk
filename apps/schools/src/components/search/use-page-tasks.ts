@@ -38,7 +38,7 @@ function useTeachingPages({
       href: "/week",
       icon: CalendarDaysIcon,
       id: "week",
-      label: t({ description: "A teacher's classes of one week.", message: "Week" }),
+      label: t({ description: "[timetable] A teacher's classes of one week.", message: "Week" }),
       words: t({
         description:
           "[search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",

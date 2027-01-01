@@ -168,6 +168,8 @@ function StepScreen({
     audience?: GoalAudience | null;
     buddy?: LearnBuddy | null;
     initialPlan: RevealedPlan | null;
+    onAsking: (asking: OnboardingView) => void;
+    tailor: boolean;
   };
   profile: ProfileStepState;
   routes: OnboardingRoutes;
@@ -230,11 +232,13 @@ function StepScreen({
           lessonHref={(lessonId) => routes.lesson({ goalId: view.goal.id, lessonId })}
           lessonLimit={lessonLimit}
           lessonStop={lessonStop}
+          onAsking={plan.onAsking}
           onTailor={onTailor}
           openStop={openStop}
           planRevealed={view.planRevealed}
           run={run}
           subject={subject}
+          tailor={plan.tailor}
           toLearn={toLearn}
         />
       );

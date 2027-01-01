@@ -69,7 +69,8 @@ function SubjectChoice({
   const [before, setBefore] = useState<readonly string[]>([]);
 
   const none = t({
-    description: "A subject that follows no official curriculum.",
+    description: "[curriculum] A subject that follows no official curriculum.",
+    id: "noCurriculum",
     message: "None",
   });
 

@@ -134,7 +134,7 @@
       "comment" : "A listening part of the exam that the Focus test can't ask about"
     },
     "None" : {
-      "comment" : "Beside “Your plan's focus”: the plan gives no subject more time."
+      "comment" : "[subject] Beside “Your plan's focus”: the plan gives no subject more time."
     },
     "not in this test" : {
       "comment" : "A part the Focus test can't ask about"

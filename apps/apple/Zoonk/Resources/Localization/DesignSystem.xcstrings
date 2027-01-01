@@ -35,6 +35,29 @@
         }
       }
     },
+    "%lld lines" : {
+      "comment" : "Opens the lines of a file that a step isn't about, where they are. The value is how many.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld line"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lines"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -113,9 +136,7 @@
         }
       }
     },
-    "Back" : {
-
-    },
+    "Back" : {},
     "Cancel" : {
       "comment" : "Closes a sheet that edits a text, without saving it"
     },
@@ -127,6 +148,9 @@
     },
     "Copy" : {
       "comment" : "Copies a block of program code"
+    },
+    "Copy these lines" : {
+      "comment" : "The button on the marked lines of a file of program code, which copies only those."
     },
     "Expanded" : {
       "comment" : "VoiceOver: a fold that is open"
@@ -152,15 +176,11 @@
     "Line %lld: blank" : {
       "comment" : "Read by screen readers for an empty line of a program."
     },
-    "Missing: %@" : {
-
-    },
+    "Missing: %@" : {},
     "No characters left" : {
       "comment" : "VoiceOver: a text field took all the characters it can"
     },
-    "Right answer: %@" : {
-
-    },
+    "Right answer: %@" : {},
     "Save" : {
       "comment" : "Saves the text edited in a sheet"
     },
@@ -187,9 +207,7 @@
     "This question comes back another day to make sure." : {
       "comment" : "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day."
     },
-    "Tomorrow" : {
-
-    },
+    "Tomorrow" : {},
     "Try again" : {
       "comment" : "Loads a page that didn't load again"
     },
@@ -213,6 +231,15 @@
     },
     "you@example.com" : {
       "comment" : "An example email address in an empty email field. Localize \"you\" and keep example.com."
+    },
+    "Copied" : {
+      "comment" : "The button on a block of program code, right after it copied the code."
+    },
+    "Copy all" : {
+      "comment" : "The button over program code that is in no file. Some of its lines are marked, and it copies all of them."
+    },
+    "Copy file" : {
+      "comment" : "The button over a file of program code, which copies all of it, its folded lines included."
     }
   },
   "version" : "1.0"

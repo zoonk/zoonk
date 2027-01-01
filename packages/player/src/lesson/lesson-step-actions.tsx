@@ -17,6 +17,7 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { TutorAskButton } from "../questions/tutor-dock";
 import { LESSON_EXPLAIN_PRIMARY_ID, pressKeepingFocus } from "./_utils/lesson-focus";
 import { isExplaining } from "./_utils/lesson-steps";
+import { ReplayAction } from "./controls/replay-action";
 import { useStrugglePause } from "./controls/use-struggle-pause";
 import { PracticeVerdict, usePracticeAssessment } from "./feedback/lesson-verdict";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
@@ -35,7 +36,7 @@ export function LessonStepActions({
   sheet?: boolean;
 }) {
   const { screen } = useLessonPlayer();
-  const { deferred, lesson, track } = useLessonPlayerConfig();
+  const { deferred, lesson, slots, track } = useLessonPlayerConfig();
   const { isStruggling, quickCheck, step } = screen;
   const isPaused = useStrugglePause(!deferred && !quickCheck && isExplaining(step) ? step : null);
 
@@ -50,11 +51,14 @@ export function LessonStepActions({
         />
       }
       back={
-        <QuestionBack
-          disabled={!backEnabled}
-          data-lesson-back={sheet ? undefined : true}
-          onClick={(event) => pressKeepingFocus(event, onBack)}
-        />
+        <>
+          <QuestionBack
+            disabled={!backEnabled}
+            data-lesson-back={sheet ? undefined : true}
+            onClick={(event) => pressKeepingFocus(event, onBack)}
+          />
+          {slots.onReplay && screen.isLast && <ReplayAction onReplay={slots.onReplay} />}
+        </>
       }
       secondary={secondary}
     >

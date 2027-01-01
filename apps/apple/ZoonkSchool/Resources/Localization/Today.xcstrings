@@ -123,7 +123,7 @@
     },
     "You’re not in a school yet" : {},
     "Week" : {
-      "comment" : "A teacher's classes of one week."
+      "comment" : "[timetable] A teacher's classes of one week."
     },
     "Classes" : {
       "comment" : "The groups of students a school teaches."
@@ -303,6 +303,12 @@
     },
     "Your teacher checked it" : {
       "comment" : "On a student's Today, under work of theirs that came back from their teacher."
+    },
+    "Open %@" : {
+      "comment" : "On a button. Opens one class, such as 6A, whose attendance nobody took."
+    },
+    "See which" : {
+      "comment" : "[button] Opens the classes it is about."
     }
   },
   "version" : "1.0"

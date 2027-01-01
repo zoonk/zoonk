@@ -89,8 +89,9 @@ jobs:
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
 
+      # The player plays in it, and Core reads a company's website with it.
       - name: Setup Playwright headless shell
-        if: contains(matrix.part, 'player')
+        if: contains(matrix.part, 'player') || contains(matrix.part, 'core')
         uses: ./.github/actions/setup-playwright-browser
 
       - name: Wait for Postgres

@@ -48,6 +48,7 @@
     <string name="onboarding_looks_right">Looks right</string>
     <string name="onboarding_fix_something">Fix something</string>
     <string name="onboarding_what_you_wrote">What you wrote</string>
+    <!-- [scan] Reads the changed words again -->
     <string name="onboarding_read_again">Read it again</string>
     <string name="onboarding_cancel">Cancel</string>
     <string name="onboarding_save">Save</string>

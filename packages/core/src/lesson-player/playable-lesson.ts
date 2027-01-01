@@ -26,6 +26,8 @@ type LanguageExerciseKind = SerializedStep["kind"];
 /** id identifies the media asset, not the step, so picture votes reach the image. */
 export type PlayableStepImage = {
   alt: string;
+  /** The picture moving, without sound. `url` is always the still. */
+  clip?: { durationMs: number; url: string };
   height: number | null;
   id: string;
   url: string;

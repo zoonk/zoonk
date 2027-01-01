@@ -21,7 +21,10 @@ export function usePartNames(): Record<PersonPart, string> {
     family: t("Family"),
     health: t({ description: "A section about a student's health.", message: "Health" }),
     jobs: t({ description: "Over someone's jobs at a school.", message: "What they do here" }),
-    notes: t({ description: "Opens what teachers wrote about a student.", message: "Notes" }),
+    notes: t({
+      description: "[about-a-student] Opens what teachers wrote about a student.",
+      message: "Notes",
+    }),
     records: t("Their records"),
     twin: t({
       description: "Somebody was added to a school twice. Opens where the two are made one.",

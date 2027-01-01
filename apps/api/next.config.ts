@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { LOOK_FILES } from "@zoonk/core/brands/look/next-config";
 import { DRAWING_FILES, DRAWING_PACKAGES } from "@zoonk/core/library/drawings/next-config";
 import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
@@ -143,9 +144,10 @@ const PAPER_FILES = [
   "../../packages/ui/src/styles/math.css",
 ];
 
-/** What running and laying out a lesson's drawing loads from disk. */
+/** What running and laying out a lesson's drawing, or a company's home page, loads from disk. */
 const DRAWING_RUNTIME = [
   ...DRAWING_FILES,
+  ...LOOK_FILES,
   "../../packages/core/src/images/fonts/**/*",
   "../../packages/core/node_modules/quickjs-wasi/package.json",
   "../../node_modules/.pnpm/quickjs-wasi@*/node_modules/quickjs-wasi/**",
@@ -173,11 +175,12 @@ const nextConfig: NextConfig = {
     typedEnv: true,
     ...localNextBuildExperimental(),
   },
-  headers: async () => [...(await getPublicAppSecurityHeaders()), ...authLocaleCookies],
+  headers: async () => [...getPublicAppSecurityHeaders(), ...authLocaleCookies],
   // The PDF renderer, lesson code checks and lesson drawings load native and WebAssembly assets from
   // disk, and lesson diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [...DOCUMENT_READER_FILES, ...DRAWING_RUNTIME, ...PROGRAM_RUNTIMES],
+    "/internal/company-look": DRAWING_RUNTIME,
     // Report cards and class diaries are printed by a browser of our own.
     "/internal/school-diaries": PAPER_FILES,
     "/internal/school-papers": PAPER_FILES,

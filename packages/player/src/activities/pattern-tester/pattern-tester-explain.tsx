@@ -27,7 +27,7 @@ export function PatternTesterExplain({ content }: ActivityCheckedProps<"patternT
         <p className="text-muted-foreground text-sm font-medium">
           {isRegex ? t("A pattern that works") : t("A formula that works")}
         </p>
-        <code className={cn(ACTIVITY_CARD_CLASS, "w-fit font-mono text-base break-all")}>
+        <code className={cn(ACTIVITY_CARD_CLASS, "font-code w-fit text-base break-all")}>
           {isRegex
             ? `/${fields.solution}/`
             : shownFormula({ names: inputNames(fields), solution: fields.solution })}

@@ -89,7 +89,7 @@ async function startEdge(target: string) {
 }
 
 /** Opens a company's address signed in with `cookie`, on the real host over HTTPS. */
-type VisitSite = (visit: { cookie: string; host: string }) => Promise<string>;
+export type VisitSite = (visit: { cookie: string; host: string }) => Promise<string>;
 
 export const test = base.extend<{ visitSite: VisitSite }, { edgeArgs: string[] }>({
   edgeArgs: [

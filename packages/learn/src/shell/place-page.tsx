@@ -1,6 +1,7 @@
 import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isValidElement } from "react";
 import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
 import {
   WHOLE_TITLE_CLASS,
@@ -91,7 +92,7 @@ export function PlaceChildPage({
   /** What can be pressed at the end of the title's row, in place of a `readout`. */
   action?: React.ReactNode;
   actions?: React.ReactNode;
-  back: { href: string; label: string };
+  back: React.ReactElement | { href: string; label: string };
   /** The page's main action, in a `BottomBar`. */
   bar?: React.ReactNode;
   /** From `lg` the page it goes back to is beside it, so the title takes the bar's row. */
@@ -107,7 +108,7 @@ export function PlaceChildPage({
     <>
       <PageTopBar
         actions={actions}
-        back={<PlaceBack {...back} />}
+        back={isValidElement(back) ? back : <PlaceBack {...back} />}
         className={besideParent ? NO_WAY_BACK.computer.bare : undefined}
       />
       <Page {...page}>

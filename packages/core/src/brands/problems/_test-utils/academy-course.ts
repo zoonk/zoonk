@@ -1,13 +1,10 @@
 import { type AcademyCourseKind, db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { normalizeString } from "@zoonk/utils/string";
-import { type AcademyPlan } from "../../academy/academy-plan";
-
-export const PROMISED = ["Oil a clean chain", "Hear a worn chain", "Swap the chain"];
 
 /** A course on a company's page, with no lesson written. */
 export async function academyCourseFixture({
-  kind = "idea",
+  kind = "why",
   language = "en",
   organizationId,
   originalId,
@@ -31,6 +28,7 @@ export async function academyCourseFixture({
       .insert(tables.courses)
       .values({
         brandTopicId: topicId,
+        description: "A dirty chain wears out twice as fast.",
         isPublished: false,
         language,
         normalizedTitle: normalizeString(title),
@@ -43,15 +41,7 @@ export async function academyCourseFixture({
       .returning(),
   );
 
-  await db
-    .insert(tables.academyCourses)
-    .values({
-      ...place,
-      courseId: course.id,
-      language,
-      line: "A dirty chain wears out twice as fast.",
-      plan: PROMISED.map((lesson) => ({ does: null, title: lesson })) satisfies AcademyPlan,
-    });
+  await db.insert(tables.academyCourses).values({ ...place, courseId: course.id, language });
 
   return course;
 }

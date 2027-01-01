@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t({
       description: "The companies' prices page in search results.",
       message:
-        "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one.",
+        "Your page and its lessons cost {month} a month, plus {lesson} the first time someone who shares their progress with you completes one. AI costs only when you press for it.",
       values: {
         lesson: formatPrice(BRAND_PRICES.finishedLesson, DEFAULT_CURRENCY, locale),
         month: formatPrice(BRAND_PRICES.month, DEFAULT_CURRENCY, locale),

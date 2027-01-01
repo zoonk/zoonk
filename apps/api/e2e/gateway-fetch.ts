@@ -5,8 +5,7 @@ import { z } from "zod";
 // By path: the package name resolves to this file in E2E builds.
 import { blockTestGatewayFetch as failGatewayCall } from "../../../packages/ai/src/_utils/block-test-gateway-fetch";
 import { holdInsideRuns } from "../src/lib/model-call-hold";
-import { answerForBrands } from "./brand-answers";
-import { readNamedFiles } from "./open-files";
+import { openNamedFiles } from "./open-files";
 
 const words = new Map([
   ["Língua Estrangeira", "Foreign language"],
@@ -60,11 +59,7 @@ export const blockTestGatewayFetch: typeof fetch = async (...args) => {
       return toModelAnswer({ translations });
     }
 
-    const forBrands = answerForBrands(text, await readNamedFiles(text));
-
-    if (forBrands !== undefined) {
-      return forBrands ? toModelAnswer(forBrands) : failGatewayCall(...args);
-    }
+    await openNamedFiles(text);
   }
 
   return heldOrBlocked(...args);

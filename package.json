@@ -28,6 +28,7 @@
     "deploy:cleanup": "node scripts/deploy/cleanup.mts",
     "deploy:database": "node scripts/deploy/database.mts",
     "deploy:require-ci": "node scripts/deploy/require-ci.mts",
+    "design:cover-icons": "node scripts/design/cover-icons.mts && oxfmt packages/core/src/brands/lessons/cover-icon-lines.ts",
     "design:sketch": "node scripts/design/sketch.mts",
     "dev": "node scripts/dev/start.mts",
     "dev:close-device-crash-alerts": "node scripts/dev/close-device-crash-alerts.mts",

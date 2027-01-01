@@ -78,7 +78,7 @@ function SidewaysScroll({
       <div
         aria-description={description}
         aria-label={label}
-        className="scroll-fade-x overflow-x-auto overflow-y-hidden outline-none"
+        className="scroll-fade-x relative overflow-x-auto overflow-y-hidden outline-none"
         data-slot="sideways-scroll"
         onFocus={revealFocused}
         onKeyDown={scrollToEnd}

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -107,7 +108,8 @@ import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.LineSound
 import com.zoonk.android.feature.player.language.SoundAfter
 import com.zoonk.android.feature.player.language.lineAudioUrl
-import com.zoonk.android.feature.player.model.CheckOption
+import com.zoonk.android.feature.player.model.ExplanationStepContent
+import com.zoonk.android.feature.player.model.GuessHook
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
@@ -138,6 +140,7 @@ import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.maxHeight
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.languageName
@@ -384,12 +387,11 @@ internal fun GuessHookView(
         },
         options = {
             if (part.showsTurn) {
-                ChoiceOptions(
-                    options = guess.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
+                GuessOptions(
+                    step,
+                    guess,
                     selectedId = (answer as? LessonAnswer.Hook)?.optionId,
                     isChecked = result?.checked == true,
-                    pickedCorrect = result?.isCorrect,
-                    isGuess = true,
                     locked = locked,
                     onSelect = { id -> actions.select(id?.let(LessonAnswer::Hook)) },
                 )
@@ -397,6 +399,27 @@ internal fun GuessHookView(
         },
     )
 }
+
+@Composable
+fun GuessOptions(
+    step: LessonStep,
+    guess: GuessHook,
+    selectedId: String?,
+    isChecked: Boolean,
+    locked: Boolean,
+    onSelect: (String?) -> Unit,
+) = StepOptions(
+    step,
+    options = guess.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
+    pictured = guess.options.mapNotNull { option -> option.picture?.let { option.id to it.alt } }.toMap(),
+    selectedId = selectedId,
+    isChecked = isChecked,
+    isNamed = isChecked,
+    pickedCorrect = guess.options.find { it.id == selectedId }?.isCorrect,
+    isGuess = true,
+    locked = locked,
+    onSelect = onSelect,
+)
 
 /**
  * The hook's picture comes first. In one column of [viewHeight] it gives the question and its options
@@ -465,7 +488,7 @@ internal fun ExplanationView(
             if (drawing != null && applied != null) {
                 key(applied.changeId) { LessonFigure(drawing, applied.changeId.toString(), navigator) }
             } else {
-                StepPicture(step, PictureFrame.Hero)
+                ExplanationPicture(step, explanation, actions)
             }
         }
         val tip = explanation.tip
@@ -498,6 +521,25 @@ internal fun ExplanationView(
             key(step.id) { ExampleLine(everyday = slot.line, own = actions.exampleLine(step.id)) }
         }
     }
+}
+
+@Composable
+private fun ExplanationPicture(
+    step: LessonStep,
+    content: ExplanationStepContent,
+    actions: StepActions,
+) {
+    val image = step.image
+    if (image == null || (image.clip == null && content.frame == null && content.ring == null)) {
+        StepPicture(step, PictureFrame.Hero)
+        return
+    }
+    ProductPicture(
+        image,
+        content,
+        onPress = actions::runPrimary,
+        Modifier.fillMaxWidth().wrapContentWidth().heightIn(max = PictureFrame.Hero.maxHeight()),
+    )
 }
 
 /**
@@ -645,47 +687,75 @@ internal fun CheckView(
         AskedQuestion(check.question, supported != null, part)
 
         if (part.showsTurn) {
-            val pictured = screen.step?.takeIf { check.options.any { it.picture != null } }
-            // A picture's name lands on it at the check and wraps there, as main's does, in main's two columns. Only a
-            // learner's larger text makes one column, when a name wouldn't fit, measured from the start so the check keeps it.
-            val optionName: (@Composable (ChoiceOption) -> Unit)? =
-                if (pictured != null) {
-                    { PictureOptionName(it.text) }
-                } else {
-                    null
-                }
-            val largeText = LocalDensity.current.fontScale > 1f
-            var overflows by remember(pictured?.id) { mutableStateOf(false) }
-            val crowded = largeText && overflows
-            ChoiceOptions(
-                options = check.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
-                selectedId = (answer as? LessonAnswer.Check)?.optionId,
-                isChecked = result?.checked == true,
-                pickedCorrect = result?.isCorrect,
-                isGuess = false,
-                locked = locked,
-                onSelect = { id -> actions.select(id?.let(LessonAnswer::Check)) },
-                columns = if (pictured != null && !crowded) 2 else 1,
-                stacked = pictured != null,
-                optionReadingContent = optionName,
-                onReadingOverflow = { overflows = true },
-                optionContent =
-                    if (pictured != null) {
-                        { option ->
-                            PictureOption(
-                                pictured,
-                                check.options.first { it.id == option.id },
-                                name = optionName?.takeIf { result != null }?.let { name -> { name(option) } },
-                            ) { overflows = true }
-                        }
-                    } else {
-                        null
-                    },
-            )
+            screen.step?.let { step ->
+                StepOptions(
+                    step,
+                    options = check.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
+                    pictured = check.options.mapNotNull { option -> option.picture?.let { option.id to it.alt } }.toMap(),
+                    selectedId = (answer as? LessonAnswer.Check)?.optionId,
+                    isChecked = result?.checked == true,
+                    isNamed = result != null,
+                    pickedCorrect = result?.isCorrect,
+                    isGuess = false,
+                    locked = locked,
+                    onSelect = { id -> actions.select(id?.let(LessonAnswer::Check)) },
+                )
+            }
 
             ExplainFirstButton(screen, actions)
         }
     }
+}
+
+/**
+ * A screen's options. [pictured] says what each one's picture shows, and is empty for options in words. A picture's name lands
+ * on it at the check and wraps there, as main's does, in main's two columns. Only a learner's larger text makes one column, when
+ * a name wouldn't fit, measured from the start so the check keeps it.
+ */
+@Composable
+private fun StepOptions(
+    step: LessonStep,
+    options: List<ChoiceOption>,
+    pictured: Map<String, String>,
+    selectedId: String?,
+    isChecked: Boolean,
+    isNamed: Boolean,
+    pickedCorrect: Boolean?,
+    isGuess: Boolean,
+    locked: Boolean,
+    onSelect: (String?) -> Unit,
+) {
+    val hasPictures = pictured.isNotEmpty()
+    val largeText = LocalDensity.current.fontScale > 1f
+    var overflows by remember(step.id) { mutableStateOf(false) }
+    val name: @Composable (ChoiceOption) -> Unit = { PictureOptionName(it.text) }
+
+    ChoiceOptions(
+        options = options,
+        selectedId = selectedId,
+        isChecked = isChecked,
+        pickedCorrect = pickedCorrect,
+        isGuess = isGuess,
+        locked = locked,
+        onSelect = onSelect,
+        columns = if (hasPictures && !(largeText && overflows)) 2 else 1,
+        stacked = hasPictures,
+        optionReadingContent = name.takeIf { hasPictures },
+        onReadingOverflow = { overflows = true },
+        optionContent =
+            if (hasPictures) {
+                { option ->
+                    PictureOption(
+                        step,
+                        option.id,
+                        alt = pictured[option.id] ?: option.text,
+                        name = if (isNamed) ({ name(option) }) else null,
+                    ) { overflows = true }
+                }
+            } else {
+                null
+            },
+    )
 }
 
 @Composable
@@ -1270,12 +1340,12 @@ private data class ShownOption(
 @Composable
 private fun PictureOption(
     step: LessonStep,
-    option: CheckOption,
+    optionId: String,
+    alt: String,
     name: (@Composable () -> Unit)?,
     onDescriptionOverflow: () -> Unit,
 ) {
-    val image = step.optionPictures[option.id]
-    val alt = option.picture?.alt ?: option.text
+    val image = step.optionPictures[optionId]
 
     Box(Modifier.fillMaxWidth()) {
         when {

@@ -466,7 +466,7 @@ struct LanguageUnitContent: View {
     return String(
       localized: "\(sample) and \(more.formatted(.number.locale(.appLanguage))) more",
       table: "Plan",
-      comment: "A few of a unit's words, then how many more it teaches")
+      comment: "[words] A few of a unit's words, then how many more it teaches")
   }
 
   private func skillName(_ skill: LanguageUnit.Mistake.Skill) -> Text {

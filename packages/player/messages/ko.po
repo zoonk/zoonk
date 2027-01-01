@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Next to a line of code its writer can make stand out. A screen reader also says whether it does.
+#: src/activities/_components/activity-code.tsx
+msgctxt "-py-pG"
+msgid "Mark line {number}"
+msgstr "코드 {number}번째 줄 강조"
+
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -833,7 +839,7 @@ msgstr "아직 누른 음이 없어요"
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/heard/heard-action-bar.tsx
-#: src/lesson/lesson-player-shell.tsx
+#: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
@@ -1451,6 +1457,7 @@ msgstr "건너뛰기"
 
 #: src/activities/play/play-bar.tsx
 #: src/components/prompt-audio-button.tsx
+#: src/lesson/_components/product-picture.tsx
 msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "일시 정지"
@@ -2118,6 +2125,17 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "이 레슨에서 배울 내용"
 
+#. [play-clip] Starts a short silent video
+#: src/lesson/_components/product-picture.tsx
+msgctxt "J3ca41"
+msgid "Play"
+msgstr "재생"
+
+#: src/lesson/_components/product-picture.tsx
+msgctxt "Jh5_wi"
+msgid "Press here to go on"
+msgstr "계속하려면 여기를 선택하세요"
+
 #: src/lesson/_components/screen-said.tsx
 #: src/lesson/steps/summary-step.tsx
 msgctxt "RrCui3"
@@ -2133,6 +2151,29 @@ msgstr "요약"
 msgctxt "Oku1XG"
 msgid "Lesson map"
 msgstr "레슨 개념도"
+
+#: src/lesson/_components/screen-said.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr "완료"
+
+#. The play button on a picture, which opens a video of it. {title} is what the lesson or the course is called.
+#: src/lesson/_components/watch-video.tsx
+msgctxt "1la1XL"
+msgid "Watch: {title}"
+msgstr "{title} 영상 보기"
+
+#. Read by screen readers before what one way of doing something does well.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "6_o_hX"
+msgid "Good for:"
+msgstr "장점:"
+
+#. Read by screen readers before where one way of doing something falls short.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "GB09c-"
+msgid "Stops at:"
+msgstr "한계:"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -2207,6 +2248,12 @@ msgctxt "bKi-gy"
 msgid "Take a short break"
 msgstr "잠깐 쉬어 가세요"
 
+#: src/lesson/company-aside.tsx
+#: src/lesson/lesson-aside.tsx
+msgctxt "pOflKA"
+msgid ", read"
+msgstr ", 읽음"
+
 #: src/lesson/completion/lesson-completion-moment.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
@@ -2280,6 +2327,12 @@ msgstr "설명 먼저 보기"
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "확인"
+
+#. A round arrow on a lesson's last screen, which starts the lesson again.
+#: src/lesson/controls/replay-action.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr "다시 시작하기"
 
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx
@@ -2420,11 +2473,6 @@ msgid "Outline"
 msgstr "목차"
 
 #: src/lesson/lesson-aside.tsx
-msgctxt "pOflKA"
-msgid ", read"
-msgstr ", 읽음"
-
-#: src/lesson/lesson-aside.tsx
 msgctxt "k8sSVy"
 msgid "{count, plural, one {# quick question at the end} other {# quick questions at the end}}"
 msgstr "{count, plural, other {마무리로 간단한 문제 #개}}"
@@ -2433,6 +2481,11 @@ msgstr "{count, plural, other {마무리로 간단한 문제 #개}}"
 msgctxt "chnAWh"
 msgid "Help with this screen"
 msgstr "이 화면 도움말"
+
+#: src/lesson/lesson-main.tsx
+msgctxt "ZHEKO0"
+msgid "Lesson content"
+msgstr "레슨 내용"
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "Bvu2Yr"
@@ -2510,11 +2563,6 @@ msgstr "아직 저장되지 않은 답이 있어요. 이 레슨이 열려 있는
 msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "레슨 진도"
-
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "ZHEKO0"
-msgid "Lesson content"
-msgstr "레슨 내용"
 
 #: src/lesson/lesson-recap.tsx
 #: src/lesson/steps/worked-example-content.tsx

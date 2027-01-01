@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Next to a line of code its writer can make stand out. A screen reader also says whether it does.
+#: src/activities/_components/activity-code.tsx
+msgctxt "-py-pG"
+msgid "Mark line {number}"
+msgstr "Evidenzia la riga {number}"
+
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -833,7 +839,7 @@ msgstr "Ancora nessuna nota"
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/heard/heard-action-bar.tsx
-#: src/lesson/lesson-player-shell.tsx
+#: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continua"
@@ -1451,6 +1457,7 @@ msgstr "Salta"
 
 #: src/activities/play/play-bar.tsx
 #: src/components/prompt-audio-button.tsx
+#: src/lesson/_components/product-picture.tsx
 msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "Metti in pausa"
@@ -2118,6 +2125,17 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "Cosa imparerai in questa lezione"
 
+#. [play-clip] Starts a short silent video
+#: src/lesson/_components/product-picture.tsx
+msgctxt "J3ca41"
+msgid "Play"
+msgstr "Riproduci"
+
+#: src/lesson/_components/product-picture.tsx
+msgctxt "Jh5_wi"
+msgid "Press here to go on"
+msgstr "Premi qui per continuare"
+
 #: src/lesson/_components/screen-said.tsx
 #: src/lesson/steps/summary-step.tsx
 msgctxt "RrCui3"
@@ -2133,6 +2151,29 @@ msgstr "Riepilogo"
 msgctxt "Oku1XG"
 msgid "Lesson map"
 msgstr "Mappa della lezione"
+
+#: src/lesson/_components/screen-said.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr "Completato"
+
+#. The play button on a picture, which opens a video of it. {title} is what the lesson or the course is called.
+#: src/lesson/_components/watch-video.tsx
+msgctxt "1la1XL"
+msgid "Watch: {title}"
+msgstr "Guarda: {title}"
+
+#. Read by screen readers before what one way of doing something does well.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "6_o_hX"
+msgid "Good for:"
+msgstr "Utile per:"
+
+#. Read by screen readers before where one way of doing something falls short.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "GB09c-"
+msgid "Stops at:"
+msgstr "Limiti:"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -2207,6 +2248,12 @@ msgctxt "bKi-gy"
 msgid "Take a short break"
 msgstr "Fai una breve pausa"
 
+#: src/lesson/company-aside.tsx
+#: src/lesson/lesson-aside.tsx
+msgctxt "pOflKA"
+msgid ", read"
+msgstr ", lettura completata"
+
 #: src/lesson/completion/lesson-completion-moment.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
@@ -2280,6 +2327,12 @@ msgstr "Mostra prima la spiegazione"
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Capito"
+
+#. A round arrow on a lesson's last screen, which starts the lesson again.
+#: src/lesson/controls/replay-action.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr "Ricomincia"
 
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx
@@ -2420,11 +2473,6 @@ msgid "Outline"
 msgstr "Indice"
 
 #: src/lesson/lesson-aside.tsx
-msgctxt "pOflKA"
-msgid ", read"
-msgstr ", lettura completata"
-
-#: src/lesson/lesson-aside.tsx
 msgctxt "k8sSVy"
 msgid "{count, plural, one {# quick question at the end} other {# quick questions at the end}}"
 msgstr "{count, plural, one {# domanda veloce alla fine} other {# domande veloci alla fine}}"
@@ -2433,6 +2481,11 @@ msgstr "{count, plural, one {# domanda veloce alla fine} other {# domande veloci
 msgctxt "chnAWh"
 msgid "Help with this screen"
 msgstr "Aiuto per questa schermata"
+
+#: src/lesson/lesson-main.tsx
+msgctxt "ZHEKO0"
+msgid "Lesson content"
+msgstr "Contenuto della lezione"
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "Bvu2Yr"
@@ -2510,11 +2563,6 @@ msgstr "Alcune risposte non sono ancora state salvate. Continueremo a riprovare 
 msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "Avanzamento della lezione"
-
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "ZHEKO0"
-msgid "Lesson content"
-msgstr "Contenuto della lezione"
 
 #: src/lesson/lesson-recap.tsx
 #: src/lesson/steps/worked-example-content.tsx

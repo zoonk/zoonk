@@ -47,6 +47,22 @@ fun openWebPage(
     if (mayOpenLink(url) && !launchWebPage(context, url)) Toast.makeText(context, R.string.web_page_unavailable, Toast.LENGTH_LONG).show()
 }
 
+/** What a company's own button on its lesson may open. The API lets `http` through only for what runs on the reader's own computer. */
+private val PRODUCT_SCHEMES = setOf("https", "http", "mailto", "tel")
+
+fun openProduct(
+    context: Context,
+    url: String,
+) {
+    if (url.substringBefore(':', "").lowercase() !in PRODUCT_SCHEMES) return
+    val uri = url.toUri()
+    try {
+        context.startActivity(Intent(if (uri.scheme == "tel") Intent.ACTION_DIAL else Intent.ACTION_VIEW, uri))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.web_page_unavailable, Toast.LENGTH_LONG).show()
+    }
+}
+
 /**
  * Opens a web page in whatever browses the web, never in an app that claims its address: ours would only be asked again. Android
  * 14 and earlier can hand us an address the site's list no longer names.

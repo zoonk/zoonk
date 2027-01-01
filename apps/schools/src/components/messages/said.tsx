@@ -70,7 +70,7 @@ function Reached({ said: { isOpened, state } }: { said: SaidMessage }) {
             id: "messageRead",
             message: "Read",
           })
-        : t({ description: "A message to a family arrived.", message: "Sent" })}
+        : t({ description: "[message] A message to a family arrived.", message: "Sent" })}
     </span>
   );
 }

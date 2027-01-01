@@ -6,7 +6,7 @@ import {
   pictureBoxStyle,
 } from "@zoonk/learn/_components/picture-box";
 import { cn } from "@zoonk/ui/lib/utils";
-import { OWN_FILES_WEB_PATH, getPrivateBlobPathname, toOwnFileUrl } from "@zoonk/utils/user-blobs";
+import { OWN_FILES_WEB_PATH, isPrivateFileUrl, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import Image from "next/image";
 import { useState } from "react";
 import { type PlayableStepImage } from "../lesson-player-types";
@@ -31,6 +31,7 @@ export const PICTURE_FRAME_CLASS: Record<LessonPictureFrame, string> = {
 
 export function LessonStepImage({
   className,
+  fallback = null,
   frame = "inline",
   image,
   kind = "scene",
@@ -39,6 +40,7 @@ export function LessonStepImage({
   priority = false,
 }: {
   className?: string;
+  fallback?: React.ReactNode;
   frame?: LessonPictureFrame;
   image: PlayableStepImage;
   kind?: LessonPictureKind;
@@ -49,11 +51,11 @@ export function LessonStepImage({
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   if (failedUrl === image.url) {
-    return null;
+    return fallback;
   }
 
   /** Private images bypass the optimizer's shared cache so they remain session-protected. */
-  const isPrivate = getPrivateBlobPathname(image.url) !== null;
+  const isPrivate = isPrivateFileUrl(image.url);
 
   const size = {
     height: image.height ?? DRAWN_PICTURE_SIZE[kind].height,

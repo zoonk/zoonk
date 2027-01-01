@@ -301,15 +301,15 @@ msgid "From your file"
 msgstr "Aus eigener Datei"
 
 #: src/_components/data-note.tsx
-msgctxt "9we_u3"
-msgid "Example numbers, not real data"
-msgstr "Beispielzahlen, keine echten Daten"
-
-#: src/_components/data-note.tsx
 #: src/onboarding/understood/understood-source-link.tsx
 msgctxt "_gUYR-"
 msgid "Source: {source}"
 msgstr "Quelle: {source}"
+
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "Beispielzahlen, keine echten Daten"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.8PP61v"
@@ -1222,31 +1222,15 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Mach eine kurze Pause. Du kannst es in {minutes, plural, one {# Minute} other {# Minuten}} noch einmal versuchen."
 
-#: src/_components/sortable-groups-drag.tsx
-#: src/_components/sortable-list-drag.tsx
-msgctxt "TkDZ5b"
-msgid "Stopped moving {item}. It stays where it was."
-msgstr "Verschieben von {item} abgebrochen. Die Position bleibt unverändert."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "a3yMk6"
-msgid "{item} dropped at position {position} of {group}."
-msgstr "{item} wurde an Position {position} von {group} abgelegt."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "InmULr"
-msgid "{item} is over position {position} of {group}."
-msgstr "{item} befindet sich über Position {position} von {group}."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "m9PwVR"
-msgid "Picked up {item} at position {position} of {group}."
-msgstr "{item} wurde an Position {position} von {group} aufgenommen."
-
 #: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
 msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
 msgstr "Um ein Element zu verschieben, drück die Leertaste oder Eingabetaste und beweg es mit den Pfeiltasten. Drück dann noch einmal die Leertaste oder Eingabetaste, um es abzulegen. Drück die Esc-Taste, um abzubrechen."
+
+#: src/_components/sortable-list-drag.tsx
+msgctxt "TkDZ5b"
+msgid "Stopped moving {item}. It stays where it was."
+msgstr "Verschieben von {item} abgebrochen. Die Position bleibt unverändert."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
@@ -1865,6 +1849,11 @@ msgctxt "UAppyx"
 msgid "{count, plural, =0 {atoms} one {atom} other {atoms}}"
 msgstr "{count, plural, =0 {Atome} one {Atom} other {Atome}}"
 
+#: src/_utils/use-load-failed.ts
+msgctxt "hjea_j"
+msgid "That didn’t load. Try again."
+msgstr "Das Laden hat nicht geklappt. Versuch es noch einmal."
+
 #: src/_utils/use-score-range.ts
 msgctxt "4Z0cf0"
 msgid "{score}%"
@@ -2027,7 +2016,6 @@ msgid "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, an
 msgstr "Hallo! Ich bin {name}, dein KI-Lernbuddy. Sag mir, was du lernen möchtest, und ich erstelle deinen Plan."
 
 #: src/buddies/buddy-goal-start.tsx
-#: src/company/problem-box.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
@@ -2435,13 +2423,17 @@ msgctxt "6Vl5-v"
 msgid "{buddy} grew up!"
 msgstr "{buddy} ist gewachsen!"
 
+#. The button on a block of program code, right after it copied the code.
 #: src/certificates/certificate-copy-button.tsx
+#: src/code/copy-code.tsx
 #: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "Kopiert"
 
+#. The button on a block of program code, which copies the code.
 #: src/certificates/certificate-copy-button.tsx
+#: src/code/copy-code.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Kopieren"
@@ -3157,10 +3149,34 @@ msgid "You won the rematch"
 msgstr "Noch einmal versucht und gewonnen"
 
 #. Name of a block of program code in a lesson or a question, read by screen readers.
-#: src/code/code-listing.tsx
+#: src/code/code-block.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Code"
+
+#. Opens the lines of a file that a step isn't about, where they are. {count} is how many.
+#: src/code/code-fold.tsx
+msgctxt "AFTxeG"
+msgid "{count, plural, one {# line} other {# lines}}"
+msgstr "{count, plural, one {# Zeile} other {# Zeilen}}"
+
+#. The button on the marked lines of a file of program code, which copies only those.
+#: src/code/copy-code.tsx
+msgctxt "-TGF36"
+msgid "Copy these lines"
+msgstr "Diese Zeilen kopieren"
+
+#. The button over a file of program code, which copies all of it, its folded lines included.
+#: src/code/copy-code.tsx
+msgctxt "pFkv_g"
+msgid "Copy file"
+msgstr "Datei kopieren"
+
+#. The button over program code that is in no file. Some of its lines are marked, and it copies all of them.
+#: src/code/copy-code.tsx
+msgctxt "47miYn"
+msgid "Copy all"
+msgstr "Alles kopieren"
 
 #. How far a line of a program is indented, read by screen readers, such as “Line 2, indented 1 tab: …”.
 #: src/code/spoken-code.ts
@@ -3292,39 +3308,6 @@ msgstr "Frühere Siege anzeigen"
 msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "Gewonnene Kämpfe"
-
-#: src/company/problem-box.tsx
-msgctxt "mibtMa"
-msgid "Add a file or link"
-msgstr "Datei oder Link"
-
-#. The name of a line saying what we saw in the photo a person sent.
-#: src/company/request-facts.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "Dein Foto"
-
-#: src/company/request-facts.tsx
-msgctxt "aLfvFu"
-msgid "Your files"
-msgstr "Deine Dateien"
-
-#: src/company/request-facts.tsx
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "Deine Datei"
-
-#. The name of a line with what a person wants to get done, on a company's page.
-#: src/company/request-facts.tsx
-msgctxt "BUxbAO"
-msgid "Your goal"
-msgstr "Dein Ziel"
-
-#. The title over a company's products that help with what a person wants to get done.
-#: src/company/request-facts.tsx
-msgctxt "aUDDkG"
-msgid "What will help"
-msgstr "Was dir hilft"
 
 #: src/company/want-label.tsx
 #: src/onboarding/entry/goal-box.tsx
@@ -4524,7 +4507,7 @@ msgctxt "pFGcjm"
 msgid "Your choice"
 msgstr "Deine Wahl"
 
-#. Beside “Your plan's focus”: the plan gives no subject more time.
+#. [subject] Beside “Your plan's focus”: the plan gives no subject more time.
 #: src/focus-test/focus-test-plan-rows.tsx
 msgctxt "450Fty"
 msgid "None"
@@ -10119,6 +10102,7 @@ msgctxt "YC2aql"
 msgid "What you wrote"
 msgstr "Was du geschrieben hast"
 
+#. [scan] Zoonk reads what a learner typed, or their file, once more.
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "Q47TXB"
 msgid "Read it again"

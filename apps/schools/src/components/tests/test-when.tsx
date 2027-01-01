@@ -121,7 +121,7 @@ function SeveralDays({
     <div className="grid grid-cols-2 gap-3">
       <DayAndHour
         day={day}
-        label={t({ description: "The time a test opens.", message: "Opens" })}
+        label={t({ description: "[time] The time a test opens.", message: "Opens" })}
         max={max}
         min={today}
         onDay={onDay}
@@ -162,7 +162,7 @@ function Hours({ onChange, when }: { onChange: (when: When) => void; when: When 
   return (
     <div className="grid grid-cols-2 gap-3">
       <TextField
-        label={t({ description: "The time a test opens.", message: "Opens" })}
+        label={t({ description: "[time] The time a test opens.", message: "Opens" })}
         onChange={(typed) => onChange({ ...when, starts: typed })}
         type="time"
         value={when.starts}

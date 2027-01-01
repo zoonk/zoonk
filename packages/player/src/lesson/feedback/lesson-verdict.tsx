@@ -96,6 +96,10 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
     return "forTeacher";
   }
 
+  if (result.isGuess && !result.isCorrect) {
+    return "guess";
+  }
+
   if (isDrawnBoard(step)) {
     return "inPlace";
   }

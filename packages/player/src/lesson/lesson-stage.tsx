@@ -33,6 +33,9 @@ import { LessonStepView } from "./steps/lesson-step-view";
 
 const PICTURES_AHEAD = 2;
 
+/** As tall as the room only for a screen that stands in the middle of it. */
+const FRAME_CLASS = "flex w-full flex-col has-data-centers:flex-1";
+
 function screenLayout(step?: PlayableLibraryStep) {
   if (isHeardStep(step)) {
     return "flex-1";
@@ -62,7 +65,7 @@ export function LessonScreenFrame({
 
   return (
     <div
-      className={cn("flex w-full flex-col", layout, turn && SCREEN_TURN_CLASS[turn])}
+      className={cn(FRAME_CLASS, layout, turn && SCREEN_TURN_CLASS[turn])}
       data-slot="lesson-screen"
       data-turn={turn ?? undefined}
     >
@@ -158,7 +161,7 @@ export function LessonStage({
   );
 
   return (
-    <div className={cn("flex w-full flex-col", screenLayout(presented))} data-slot="lesson-stage">
+    <div className={cn(FRAME_CLASS, screenLayout(presented))} data-slot="lesson-stage">
       {!isHeardStep(presented) && <OrientationStrip step={presented} />}
       {isShown && <LessonNotice />}
 

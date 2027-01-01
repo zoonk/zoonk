@@ -63,7 +63,7 @@ async function WeekLink({ at }: { at: "bar" | "title" }) {
     return null;
   }
 
-  const words = t({ description: "A teacher's classes of one week.", message: "Week" });
+  const words = t({ description: "[timetable] A teacher's classes of one week.", message: "Week" });
 
   return at === "bar" ? (
     <LearnLink

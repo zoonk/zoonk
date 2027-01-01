@@ -1,7 +1,7 @@
 import { readWholeCodeFence } from "@zoonk/utils/code-fence";
 import { toOneLine } from "@zoonk/utils/math-spans";
 import { useAppLocale } from "../_utils/locale";
-import { CodeSnippet } from "../code/code-listing";
+import { CodeSnippet } from "../code/code-snippet";
 import { RichInlineSegments } from "./rich-inline-segments";
 import { typesetLessonText } from "./rich-text-blocks";
 import { markRichInline, parseRichInline, parseRichLine } from "./rich-text-parser";

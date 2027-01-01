@@ -73,7 +73,8 @@ private struct OffersTakingBack: ViewModifier {
     guard !isOver || taking.running != nil else { return nil }
 
     return BarNote(
-      LocalizedStringResource("Sent", table: "Teacher", comment: "A message to families left."),
+      LocalizedStringResource(
+        "Sent", table: "Teacher", comment: "[message] A message to families left."),
       tone: .status,
       action: BarNote.Action(
         label: Text("Undo", tableName: "Teacher"), isBusy: taking.running != nil

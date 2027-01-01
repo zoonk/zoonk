@@ -4,7 +4,7 @@ import { Fragment } from "react";
  * Where a wrapped line of code reads best when it splits: before a `.`, after an opening bracket or
  * a comma, never inside an empty pair (`()`).
  */
-const BREAK_POINTS = /(?=\.)|(?<=[(,[{])(?![)\]}])/u;
+const BREAK_POINTS = /(?<!\.)(?=\.)|(?<=[(,[{])(?![)\]}])/u;
 
 /**
  * A word of inline code this short fits on a line of the narrowest column, larger text included, so

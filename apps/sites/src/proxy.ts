@@ -1,4 +1,5 @@
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { readEmbedPath } from "@zoonk/core/brands/lessons/embed/embed-path";
 import { hostnameOf, siteAddress } from "@zoonk/core/brands/sites/host";
 import {
   PREVIEW_COOKIE,
@@ -7,7 +8,8 @@ import {
   siteHeaders,
 } from "@zoonk/core/brands/sites/request";
 import { createLocaleProxy } from "@zoonk/learner-web/i18n/locale-proxy";
-import { LOCALE_HEADER } from "@zoonk/learner-web/i18n/routing";
+import { LOCALE_HEADER, routing } from "@zoonk/learner-web/i18n/routing";
+import { MARKDOWN_TYPE } from "@zoonk/page-markdown/site";
 import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { API_URL, MAIN_URL } from "@zoonk/utils/url";
 import { NextRequest, NextResponse } from "next/server";
@@ -17,10 +19,37 @@ import { PATH_HEADER } from "./lib/path-header";
 const localize = createLocaleProxy();
 
 /** Each company has its own, so the files Next.js would write for the whole app don't fit. */
-const CRAWLER_ROUTES = new Map([
+const COMPANY_FILES = new Map([
+  ["/look.css", "/api/look"],
   ["/robots.txt", "/api/robots"],
   ["/sitemap.xml", "/api/sitemap"],
 ]);
+
+/** A file of the company's own typeface. */
+const TYPEFACE = /^\/look\/[\da-f-]{36}\/\d$/u;
+
+function toCompanyFile(pathname: string): string | null {
+  return COMPANY_FILES.get(pathname) ?? (TYPEFACE.test(pathname) ? `/api${pathname}` : null);
+}
+
+/** Everything a company teaches, as text. Without a language, it's in the page's own. */
+const TEXT_INDEX = /^(?:\/(?<language>[a-z]{2}))?\/llms\.txt$/u;
+
+const TEXT_PAGE =
+  /^(?:\/(?<language>[a-z]{2}))?(?<page>\/courses\/[^/.]+|\/lessons\/[^/.]+(?:\/[^/.]+)?)(?<end>\.md)?$/u;
+
+/** A course or a lesson as text: at its address with `.md`, or for an agent that asks for Markdown. */
+function toTextFile({ headers, nextUrl: { pathname } }: NextRequest): string | null {
+  const index = TEXT_INDEX.exec(pathname)?.groups;
+
+  if (index) {
+    return `/api/text/${index.language ?? "main"}`;
+  }
+
+  const { end, language = routing.defaultLocale, page } = TEXT_PAGE.exec(pathname)?.groups ?? {};
+  const isAsked = end !== undefined || headers.get("accept")?.includes(MARKDOWN_TYPE);
+  return page && isAsked ? `/api/text/${language}${page}` : null;
+}
 
 const PERMANENT = 308;
 
@@ -91,6 +120,30 @@ async function proxyApi(
   return NextResponse.rewrite(new URL(pathname + search, API_URL), { request: { headers } });
 }
 
+/**
+ * A lesson inside someone else's page. It's one page for everyone, so the company's name in its path
+ * lets it be kept whole, and nothing that says who asks goes along.
+ */
+function showEmbed({
+  embed: { language, lessonId },
+  request,
+  slug,
+}: {
+  embed: NonNullable<ReturnType<typeof readEmbedPath>>;
+  request: NextRequest;
+  slug: string;
+}) {
+  const headers = new Headers(request.headers);
+
+  for (const name of ["authorization", "cookie", PREVIEW_HEADER]) {
+    headers.delete(name);
+  }
+
+  headers.set(LOCALE_HEADER, language);
+  const url = new URL(`/embed/${language}/${slug}/${lessonId}`, request.url);
+  return NextResponse.rewrite(url, { request: { headers } });
+}
+
 function getAddress({
   authority,
   host,
@@ -134,6 +187,14 @@ export default function proxy(request: NextRequest) {
 
   if (!address || /%(?:2f|5c|25)/iu.test(pathname)) {
     return missing();
+  }
+
+  const embed = readEmbedPath(pathname);
+
+  if (embed) {
+    return address.slug && SAFE_METHODS.has(request.method)
+      ? showEmbed({ embed, request, slug: address.slug })
+      : missing();
   }
 
   const origin = `${request.nextUrl.protocol}//${authority}`;
@@ -187,10 +248,10 @@ function routeSite({
     return NextResponse.next({ request: { headers } });
   }
 
-  const crawlerRoute = CRAWLER_ROUTES.get(pathname);
+  const companyFile = toCompanyFile(pathname) ?? toTextFile(request);
 
-  if (crawlerRoute) {
-    return NextResponse.rewrite(new URL(crawlerRoute, request.url), { request: { headers } });
+  if (companyFile) {
+    return NextResponse.rewrite(new URL(companyFile, request.url), { request: { headers } });
   }
 
   headers.set(PATH_HEADER, pathname + request.nextUrl.search);

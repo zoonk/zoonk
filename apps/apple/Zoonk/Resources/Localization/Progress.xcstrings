@@ -298,7 +298,7 @@
 
     },
     "Gray" : {
-      "comment" : "The gray belt's color, under it on the belt rack"
+      "comment" : "[belt] The gray belt's color, under it on the belt rack"
     },
     "Gray belt" : {
       "comment" : "Name of the gray belt"
@@ -379,13 +379,13 @@
       "comment" : "VoiceOver action moving a calendar's picked day a week earlier"
     },
     "Purple" : {
-      "comment" : "The purple belt's color, under it on the belt rack"
+      "comment" : "[belt] The purple belt's color, under it on the belt rack"
     },
     "Purple belt" : {
       "comment" : "Name of the purple belt"
     },
     "Red" : {
-      "comment" : "The red belt's color, under it on the belt rack"
+      "comment" : "[belt] The red belt's color, under it on the belt rack"
     },
     "Red belt" : {
       "comment" : "Name of the red belt"
@@ -415,7 +415,7 @@
 
     },
     "Week" : {
-      "comment" : "Score chart axis: a week"
+      "comment" : "[axis] Score chart axis: a week"
     },
     "Weekly score trend" : {
 
@@ -430,7 +430,7 @@
       "comment" : "What one wrong answer takes from Energy, beside its percent"
     },
     "Yellow" : {
-      "comment" : "The yellow belt's color, under it on the belt rack"
+      "comment" : "[belt] The yellow belt's color, under it on the belt rack"
     },
     "Yellow belt" : {
       "comment" : "Name of the yellow belt"

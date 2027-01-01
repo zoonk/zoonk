@@ -35,7 +35,8 @@ export function CardRow({ email, schoolId }: { email: string | null; schoolId: s
         {email && (
           <ListRowDescription>
             {t({
-              description: "Under the row about the card: the address that gets each invoice.",
+              description:
+                "[goes-to] Under the row about the card: the address that gets each invoice.",
               message: "Sent to {email}",
               values: { email },
             })}

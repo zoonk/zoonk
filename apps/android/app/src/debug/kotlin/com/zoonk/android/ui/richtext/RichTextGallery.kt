@@ -52,6 +52,18 @@ internal object RichTextSamples {
         "Look at this program:\n```python\nfor i in range(3):\n\tif i > 0:  # skips 0\n" +
             "        print(f\"item {i}\", sorted(values, key=lambda v: v.weight))\n\nprint(\"done\")\n```\nWhat does it print?"
 
+    val terminal =
+        "Run it.\n```bash\n# Once for each project\nnpm install marlowick tsx\n" +
+            "npx tsx src/send-invoice.ts --customer ana@studio.example \\\n  --amount 480\n```\n" +
+            "```text\nInvoice 2026-014\nStatus   sent\n```\n\n" +
+            "| It says | Do this |\n| --- | --- |\n| `No key found` | Sign in again |"
+
+    val file =
+        "Stop before a bad one goes out.\n```ts title=\"src/send-invoice.ts\" {3-5,7}\nconst invoice = await create(customer);\n\n" +
+            "if (invoice.status !== \"ready\") {\n  throw new Error(`Not sent: ${'$'}{invoice.problem}`);\n}\n\n" +
+            "await client.invoices.send(invoice.id, { remindDaysBefore: [3, 1], language: \"customer\" });\n```\n" +
+            "```ts title=\"src/send-invoice.ts\" {1}\n  return invoice.number;\n}\n```"
+
     val codeOption =
         "```java\nclass Exporter extends Service {\n  Compressor c = new Compressor();\n" +
             "  void export() { c.compress(); }\n}\n```"
@@ -83,6 +95,8 @@ internal fun RichTextGallery(modifier: Modifier = Modifier) {
             RichText(RichTextSamples.code)
             RichText(RichTextSamples.longInlineCode)
             RichText(RichTextSamples.codeBlock)
+            RichText(RichTextSamples.terminal, canCopy = true)
+            RichText(RichTextSamples.file, canCopy = true)
             RichInlineText(RichTextSamples.codeOption)
             HorizontalDivider()
             MarkdownText(RichTextSamples.tutorAnswer, onOpenLink = {})

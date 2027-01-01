@@ -104,10 +104,18 @@ export function keepPrivateBlobsInMemory(
     return blob ? toGetResult({ ...blob, pathname }) : null;
   });
 
+  if (vi.isMockFunction(del)) {
+    vi.mocked(del).mockImplementation(async (pathnames) => {
+      for (const pathname of [pathnames].flat()) {
+        blobs.delete(pathname);
+      }
+    });
+  }
+
   return blobs;
 }
 
-/** The same, for what also looks for, lists and deletes files. */
+/** The same, for what also looks for and lists files. */
 export function keepBlobStoreInMemory() {
   const blobs = keepPrivateBlobsInMemory();
 
@@ -139,12 +147,6 @@ export function keepBlobStoreInMemory() {
       size: blob.bytes.byteLength,
       uploadedAt: new Date(),
     };
-  });
-
-  vi.mocked(del).mockImplementation(async (paths) => {
-    for (const path of [paths].flat()) {
-      blobs.delete(path);
-    }
   });
 
   return blobs;

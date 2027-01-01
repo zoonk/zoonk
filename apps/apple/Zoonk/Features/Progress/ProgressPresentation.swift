@@ -103,7 +103,8 @@ extension ProgressBelt {
         "White", table: "Progress", comment: "The white belt's color, under it on the belt rack")
     case .yellow:
       LocalizedStringResource(
-        "Yellow", table: "Progress", comment: "The yellow belt's color, under it on the belt rack")
+        "Yellow", table: "Progress",
+        comment: "[belt] The yellow belt's color, under it on the belt rack")
     case .orange:
       LocalizedStringResource(
         "Orange", table: "Progress", comment: "The orange belt's color, under it on the belt rack")
@@ -115,16 +116,18 @@ extension ProgressBelt {
         "Blue", table: "Progress", comment: "The blue belt's color, under it on the belt rack")
     case .purple:
       LocalizedStringResource(
-        "Purple", table: "Progress", comment: "The purple belt's color, under it on the belt rack")
+        "Purple", table: "Progress",
+        comment: "[belt] The purple belt's color, under it on the belt rack")
     case .brown:
       LocalizedStringResource(
         "Brown", table: "Progress", comment: "The brown belt's color, under it on the belt rack")
     case .red:
       LocalizedStringResource(
-        "Red", table: "Progress", comment: "The red belt's color, under it on the belt rack")
+        "Red", table: "Progress", comment: "[belt] The red belt's color, under it on the belt rack")
     case .gray:
       LocalizedStringResource(
-        "Gray", table: "Progress", comment: "The gray belt's color, under it on the belt rack")
+        "Gray", table: "Progress",
+        comment: "[belt] The gray belt's color, under it on the belt rack")
     case .black:
       LocalizedStringResource(
         "Black", table: "Progress", comment: "The black belt's color, under it on the belt rack")

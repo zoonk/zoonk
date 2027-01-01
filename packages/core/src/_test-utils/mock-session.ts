@@ -1,5 +1,10 @@
 import { vi } from "vitest";
-import { getLearnerSession, getSession } from "../users/get-session";
+import {
+  type LearnerSession,
+  getLearnerSession,
+  getSession,
+  getSiteAccount,
+} from "../users/get-session";
 
 export function mockSession(userId: string | null): void {
   vi.mocked(getSession).mockResolvedValue(
@@ -8,19 +13,25 @@ export function mockSession(userId: string | null): void {
   );
 }
 
-/** Signs the learner in on a company's own site. */
-export function mockSiteSession({
-  organizationId,
-  userId,
-}: {
-  organizationId: string;
-  userId: string;
-}): void {
-  vi.mocked(getLearnerSession).mockResolvedValue({
+type SiteLearner = { organizationId: string; userId: string };
+
+function siteLearner({ organizationId, userId }: SiteLearner) {
+  return {
     session: { createdAt: new Date(), expiresAt: new Date("2099-01-01"), id: crypto.randomUUID() },
     site: { custom: false, hostname: "class.zoonk.app", organizationId },
     user: { email: "ana@example.test", id: userId, isAnonymous: false, name: "Ana" },
-  });
+  } satisfies LearnerSession;
+}
+
+export function mockSiteSession(learner: SiteLearner): void {
+  vi.mocked(getLearnerSession).mockResolvedValue(siteLearner(learner));
+}
+
+export function mockSiteAccount(learner: SiteLearner): void {
+  vi.mocked(getSiteAccount).mockResolvedValue(
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What reads the site's account needs only who and where.
+    siteLearner(learner) as Awaited<ReturnType<typeof getSiteAccount>>,
+  );
 }
 
 export function mockAdminSession(userId: string): void {

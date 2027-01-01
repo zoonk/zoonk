@@ -78,7 +78,7 @@ export function ActivitySnippetBar({
           aria-label={
             snippet.name === snippet.label ? undefined : `${snippet.label}, ${snippet.name}`
           }
-          className="min-w-(--control-height) px-3 font-mono text-sm font-normal"
+          className="font-code min-w-(--control-height) px-3 text-sm font-normal"
           key={snippet.label}
           onClick={() => onInsert(snippet)}
           onMouseDown={(event) => event.preventDefault()}

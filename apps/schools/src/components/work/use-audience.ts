@@ -61,7 +61,8 @@ export function useAudienceWords({
           values: { count: names.length, of: students.length },
         })
       : t({
-          description: "Whom work is for. {names} is two first names, and more is never one.",
+          description:
+            "[people] Whom work is for. {names} is two first names, and more is never one.",
           message: "{names} and {more, number} more",
           values: { more: names.length - NAMED, names: names.slice(0, NAMED).join(", ") },
         });

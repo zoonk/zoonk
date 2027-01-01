@@ -24,6 +24,7 @@ public struct SheetQuestion: Codable, Hashable, Sendable {
 }
 
 /// In millimeters from the page's top left, as everything about a page is.
+// copied-on-purpose: a type of its own, so a page's millimeters never pass for a picture's shares.
 public struct PaperBox: Hashable, Sendable {
   public let x: Double
   public let y: Double

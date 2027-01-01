@@ -260,7 +260,7 @@ enum StudentPart: Hashable {
     case .notes:
       LocalizedStringResource(
         "Notes", table: "Teacher",
-        comment: "What a student's teachers wrote about them.")
+        comment: "[about-a-student] What a student's teachers wrote about them.")
     case .work:
       LocalizedStringResource(
         "Work", table: "Teacher",

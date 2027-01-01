@@ -39,13 +39,17 @@
     <string name="stats_belt_coming">Upcoming</string>
     <!-- Each belt's one-word name under its drawing in the row of every belt. -->
     <string name="stats_belt_white">White</string>
+    <!-- [belt] The yellow belt's color, under it on the belt rack -->
     <string name="stats_belt_yellow">Yellow</string>
     <string name="stats_belt_orange">Orange</string>
     <string name="stats_belt_green">Green</string>
     <string name="stats_belt_blue">Blue</string>
+    <!-- [belt] The purple belt's color, under it on the belt rack -->
     <string name="stats_belt_purple">Purple</string>
     <string name="stats_belt_brown">Brown</string>
+    <!-- [belt] The red belt's color, under it on the belt rack -->
     <string name="stats_belt_red">Red</string>
+    <!-- [belt] The gray belt's color, under it on the belt rack -->
     <string name="stats_belt_gray">Gray</string>
     <string name="stats_belt_black">Black</string>
 

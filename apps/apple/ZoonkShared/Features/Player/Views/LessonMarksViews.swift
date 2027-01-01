@@ -30,7 +30,7 @@ struct LessonScreenText: View {
     if let parts {
       LessonMarkedText(parts: parts, icon: marks?.icon)
     } else {
-      LessonTextBlocks(text)
+      LessonTextBlocks(text, canCopy: true)
     }
   }
 }
@@ -97,7 +97,7 @@ private struct LessonMarkedText: View {
   }
 
   private func blocks(_ part: LessonTextParts.Part) -> some View {
-    LessonTextBlocks(part.text, underline: part.underline)
+    LessonTextBlocks(part.text, underline: part.underline, canCopy: true)
   }
 }
 

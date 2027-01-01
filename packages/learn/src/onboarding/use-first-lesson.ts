@@ -3,14 +3,14 @@
 import { type LessonOneHeld } from "@zoonk/core/sessions/next-hold-contract";
 import {
   type OnboardingFirstLesson,
-  type OnboardingStep,
+  type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useEffect, useState } from "react";
 import { type LessonLimit, toLessonLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { usePoll } from "../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
-import { type OnboardingActions } from "./onboarding-actions";
+import { type FirstLessonReply } from "./onboarding-actions";
 import { getFirstLesson, getUnreadLesson, getWaitRun, isRunStopped } from "./steps/wait-run";
 
 export type FirstLessonRead = {
@@ -29,16 +29,17 @@ export type FirstLessonRead = {
 export function useFirstLesson({
   generation,
   onRead,
-  onRequired,
+  paused = false,
   read,
   readFirstLesson,
   rereads = false,
-}: Pick<OnboardingActions, "readFirstLesson"> & {
+}: {
   generation: GenerationRun | null;
-  onRead: (read: FirstLessonRead) => void;
-  /** A question the goal can't be planned without came up while waiting: it comes before lesson 1. */
-  onRequired: (steps: OnboardingStep[]) => void;
+  onRead: (read: FirstLessonRead, asking: OnboardingView | null) => void;
+  /** An answer is on its way: its reply brings the setup, and either could overwrite the newer one. */
+  paused?: boolean;
   read: FirstLessonRead;
+  readFirstLesson: (goalId: string) => Promise<FirstLessonReply>;
   /** `read` is from before a lesson the learner has just started, which may have been their last. */
   rereads?: boolean;
 }): {
@@ -77,21 +78,17 @@ export function useFirstLesson({
   const { here } = usePageVisit();
 
   const poll = usePoll({
-    active: visible && (stale || (unread !== null && unread !== readFor) || waits),
+    active: !paused && visible && (stale || (unread !== null && unread !== readFor) || waits),
     here,
     intervalMs: 3000,
     key: `${goalId}:${followed}:${unread}`,
     onPoll: async (signal) => {
-      const { required, ...next } = await readFirstLesson(goalId);
+      const { asking, ...next } = await readFirstLesson(goalId);
 
       if (!signal.aborted) {
         setReadFor(unread);
         setStale(false);
-        onRead({ ...next, generationId: followed, goalId });
-
-        if (required.length > 0) {
-          onRequired(required);
-        }
+        onRead({ ...next, generationId: followed, goalId }, asking);
       }
     },
   });

@@ -494,7 +494,7 @@ private fun teaching(
     id = id,
     skillId = skillId,
     content = content,
-    image = image?.let { StepImage(it.id.toString(), it.url, it.alt, it.width, it.height) },
+    image = image?.let { StepImage(it.id.toString(), it.url, it.alt, it.width, it.height, it.clip?.url) },
     imagePending = imagePending,
     pictureWaitStartedAt = pictureWaitStartedAt,
     optionPictures =

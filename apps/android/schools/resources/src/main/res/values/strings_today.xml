@@ -56,6 +56,7 @@
     <string name="school_today_check_count">%1$d to check</string>
     <!-- [date-and-time] A class with the day and the time it's next, such as “7B, Monday at 9:00”. -->
     <string name="school_today_with_time">%1$s, %2$s at %3$s</string>
+    <!-- [timetable] A teacher's classes of one week. -->
     <string name="school_today_week">Week</string>
     <!-- [button] Plans what a class does next. -->
     <string name="school_today_plan_it">Plan it</string>

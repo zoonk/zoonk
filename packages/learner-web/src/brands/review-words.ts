@@ -10,6 +10,11 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
   const t = await getExtracted();
 
   return {
+    alt: t({
+      description:
+        "Over what a screen reader says about a lesson's picture, for people who can't see it.",
+      message: "Read aloud to people who can’t see the picture",
+    }),
     applicantsKnow: t("What applicants already know"),
     applyUrl: t("Apply link"),
     audience: t("Who can open it"),
@@ -30,21 +35,27 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       id: "lessonCourse",
       message: "Course",
     }),
+    cover: t({
+      description:
+        "In a change to a company's page: the small picture beside a lesson's title in the list of lessons.",
+      message: "Cover",
+    }),
     customersKnow: t("What customers already know"),
     description: t("Description"),
     drawing: t({
       description: "In a change to a lesson: what was asked for when its picture was drawn.",
       message: "What the picture was asked to show",
     }),
-    employment: t({
-      description: "[working-hours] Whether a job is full time or part time.",
-      message: "Hours",
-    }),
+    employment: t({ description: "[working-hours] Full time or part time.", message: "Hours" }),
     example: t("Example answer"),
     explorer: t("Something to play with"),
     highlight: t({
       description: "In a change to a lesson: a sentence of a screen that's framed or underlined.",
       message: "Highlighted",
+    }),
+    kind: t({
+      description: "[audience] Whom a lesson is for: “People deciding” or “People who have it”.",
+      message: "Who it’s for",
     }),
     language: t({
       description: "[language-label] The language something is in.",
@@ -63,7 +74,13 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       id: "itemName",
       message: "Name",
     }),
+    needs: t("What people need first"),
     origin: t({ description: "Where a document comes from, such as a website.", message: "From" }),
+    original: t({
+      description:
+        "In a change that adds a lesson to a company's page: the lesson it says in one more language.",
+      message: "Translates",
+    }),
     pay: t({ description: "What a job pays.", message: "Pay" }),
     payCurrency: t("Currency"),
     payMax: t({ description: "The most a job pays.", message: "Pay, up to" }),
@@ -102,6 +119,44 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       description: "Whether a job is at the company's place, from home or both.",
       message: "On site or remote",
     }),
+  };
+}
+
+/** For a change of what a company's page wears. */
+async function getLookWords(): Promise<ReviewWords["look"]> {
+  const t = await getExtracted();
+
+  return {
+    action: t("Continue"),
+    after: t({
+      description: "Over how a company's page will look, above how it looks now.",
+      message: "New",
+    }),
+    before: t({ description: "Over how a company's page looked.", message: "Before" }),
+    dark: t({
+      description:
+        "Turns to the colors a company's page has on devices in dark mode, to see and change them.",
+      message: "Dark mode colors",
+    }),
+    faces: {
+      mono: t({
+        description: "[typeface] Letters that are all as wide, like a typewriter's.",
+        message: "Typewriter",
+      }),
+      sans: t({ description: "[typeface] Simple letters, like most screens.", message: "Plain" }),
+      serif: t({ description: "[typeface] Letters like a printed book's.", message: "Bookish" }),
+    },
+    now: t({ description: "Over how a company's page looks today.", message: "Now" }),
+    ours: t("The look every new page starts with"),
+    said: (facts) =>
+      t({
+        description:
+          "Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.",
+        message:
+          "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}.",
+        values: facts,
+      }),
+    title: t("Your colors and typeface"),
   };
 }
 
@@ -166,12 +221,8 @@ export async function getReviewWords(): Promise<ReviewWords> {
         description: "In a change to a company's page: what its courses are grouped by.",
         message: "Topics",
       }),
-      uses: t({
-        description:
-          "In a change to a product's page: the things people do with it, such as “Get paid on time”.",
-        message: "What people do with it",
-      }),
     },
+    look: await getLookWords(),
     merges: { into: t("Counted together with"), out: t("No longer counted together with") },
     mistakes: {
       added: t("Now the step with the mistake"),
@@ -188,6 +239,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
         recording: t("New recording to make"),
       },
     },
+    ownPicture: t("The lesson’s first picture"),
     parts: await getPartWords(),
     pictures: { added: t("New picture"), removed: t("Removed picture") },
     presence: {
@@ -223,6 +275,16 @@ export async function getReviewWords(): Promise<ReviewWords> {
         internship: t({ description: "[employment] A kind of job.", message: "Internship" }),
         partTime: t({ description: "[employment] A job's hours.", message: "Part time" }),
         temporary: t({ description: "[employment] A job that ends.", message: "Temporary" }),
+      },
+      kind: {
+        howTo: t({
+          description: "A lesson for people who have the company's product.",
+          message: "People who have it",
+        }),
+        why: t({
+          description: "A lesson for people deciding if they want the product.",
+          message: "People deciding",
+        }),
       },
       language: LOCALE_LABELS,
       origin: { github: "GitHub", site: t("Website") },

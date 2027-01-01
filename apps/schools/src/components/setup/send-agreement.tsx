@@ -27,7 +27,13 @@ export function SendAgreement({ next, schoolId }: { next: string; schoolId: stri
         if (unsent.length > 0) {
           showErrorToast(t("We couldn’t email them. Try again from People, then Invite."));
         } else {
-          showSuccessToast(t("Sent to {name}", { name: name.trim() }));
+          showSuccessToast(
+            t({
+              description: "[was-sent] The contract left for whoever signs it.",
+              message: "Sent to {name}",
+              values: { name: name.trim() },
+            }),
+          );
         }
 
         router.push(next);

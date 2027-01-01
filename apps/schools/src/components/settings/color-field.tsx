@@ -11,12 +11,21 @@ function useColors() {
     { label: t("Blue"), value: "#1d4ed8" },
     { label: t("Light blue"), value: "#0e7fb8" },
     { label: t("Green"), value: "#1a6b4f" },
-    { label: t("Yellow"), value: "#e0a100" },
+    {
+      label: t({ description: "[color] A color of a school.", message: "Yellow" }),
+      value: "#e0a100",
+    },
     { label: t("Orange"), value: "#c2570c" },
-    { label: t("Red"), value: "#b4232a" },
+    { label: t({ description: "[color] A color of a school.", message: "Red" }), value: "#b4232a" },
     { label: t("Pink"), value: "#b8326f" },
-    { label: t("Purple"), value: "#6d3fc0" },
-    { label: t("Gray"), value: "#475569" },
+    {
+      label: t({ description: "[color] A color of a school.", message: "Purple" }),
+      value: "#6d3fc0",
+    },
+    {
+      label: t({ description: "[color] A color of a school.", message: "Gray" }),
+      value: "#475569",
+    },
   ];
 }
 

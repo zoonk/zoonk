@@ -57,7 +57,10 @@ function VoiceDoor({ onPick }: { onPick: Pick }) {
       <Door
         art={<SquareIcon aria-hidden="true" className="size-[45%] fill-current" />}
         open={{ onClick: stop }}
-        title={t("Stop recording")}
+        title={t({
+          description: "[voice] Ends a recording of somebody's voice.",
+          message: "Stop recording",
+        })}
       >
         <span className="font-mono tabular-nums">{formatClock(elapsedMs)}</span>
       </Door>

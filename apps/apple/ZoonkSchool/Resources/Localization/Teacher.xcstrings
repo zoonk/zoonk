@@ -273,7 +273,7 @@
       "comment" : "[button] Closes the camera and shows which students no card was seen of."
     },
     "Sent" : {
-      "comment" : "A message to families left."
+      "comment" : "[message] A message to families left."
     },
     "Sent a file" : {},
     "Someone else" : {},
@@ -790,7 +790,7 @@
       "comment" : "[not-answered] How many families haven't answered a message."
     },
     "Notes" : {
-      "comment" : "What a student's teachers wrote about them."
+      "comment" : "[about-a-student] What a student's teachers wrote about them."
     },
     "Nothing given yet" : {},
     "Now" : {
@@ -840,7 +840,7 @@
       "comment" : "[button] Opens what a class has to print, such as its report cards."
     },
     "Read it again" : {
-      "comment" : "Puts a paper test back in front of the camera."
+      "comment" : "[scan] Puts a paper test back in front of the camera."
     },
     "Read them" : {
       "comment" : "[button] Goes back to the camera for the pages still to read."

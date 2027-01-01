@@ -239,6 +239,7 @@ function useTipWords(): (tip: GrammarTip) => ScreenWords[] {
 
 function useStepWords(step: PlayableLibraryStep): ScreenWords[] {
   const t = useExtracted();
+  const { companyScreens } = useLessonPlayerConfig();
   const { state } = useLessonPlayer();
   const getLanguageWords = useLanguageWords();
   const getTipWords = useTipWords();
@@ -249,6 +250,11 @@ function useStepWords(step: PlayableLibraryStep): ScreenWords[] {
 
   if (step.kind === "explanation" && step.content.tip) {
     return [{ text: step.content.title ?? "" }, ...getTipWords(step.content.tip)];
+  }
+
+  // A company's screen shows its name only in the list beside it.
+  if (companyScreens && step.kind === "explanation") {
+    return [{ text: step.content.text }];
   }
 
   const words = getScreenWords(step, state);
@@ -318,4 +324,9 @@ export function LessonMapSaid({ arrival }: { arrival: ScreenArrival }) {
       ]}
     />
   );
+}
+
+export function LessonEndSaid({ arrival }: { arrival: ScreenArrival }) {
+  const t = useExtracted();
+  return <Says arrival={arrival} words={[{ isApp: true, text: t("Finished") }]} />;
 }

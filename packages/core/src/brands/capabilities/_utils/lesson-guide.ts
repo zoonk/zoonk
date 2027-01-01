@@ -138,7 +138,9 @@ const ACTIVITY_EXAMPLES = {
 const LESSON_ACTIVITIES = Object.values(ACTIVITY_EXAMPLES);
 
 /** How a company's AI writes a lesson: all it needs to do it well at the first or second try. */
-export const LESSON_GUIDE = `# Write a lesson
+export const LESSON_GUIDE = `# Write a lesson for a team
+
+For a course only the company's team opens (audience: "team"). A lesson on the company's page is another thing: ask for guide: howTo or why.
 
 Send screens with a lesson in Course.create, Chapter.create or Lesson.create, or with setScreens for a lesson that's there but not written (version 0). It's ready the moment a person approves it, and writing it costs the company nothing. A lesson without screens is written by Zoonk's AI when the first person opens it, on the company's bill.
 
@@ -158,7 +160,7 @@ Each is { kind, content }. idea is the place in ideas, from 0, of the idea it te
 
 ideas: 2 to 4 of { label, text }, each idea in one sentence. People see the labels before they start.
 
-A picture goes on a hook, an explanation or a check, beside content: picture: { prompt, alt }. It's made only after an admin asks for it, and costs the company a little. Use one only when seeing it teaches something words can't.
+A picture goes on a hook, an explanation or a check, beside content. A real one, of the tool or the place they work with: attachment: { id, alt }, with the id attach_picture answers. One our AI draws: picture: { prompt, alt }, made only after an admin asks for it, for a small price. Use one only when seeing it teaches something words can't.
 
 A check joins the questions people are asked again later, so write it to be understood alone. When it needs an earlier screen, add standsAlone: false beside content.
 

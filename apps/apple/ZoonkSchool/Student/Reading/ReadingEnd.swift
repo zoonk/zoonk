@@ -63,7 +63,8 @@ struct ReadingEnd: View {
       if let onAgain {
         Button(action: onAgain) {
           Text(
-            "Read it again", tableName: "Study", comment: "Reads the same text aloud once more.")
+            "Read it again", tableName: "Study",
+            comment: "[aloud] Reads the same text aloud once more.")
         }
         .buttonStyle(.outline)
       }

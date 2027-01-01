@@ -1,144 +1,140 @@
 "use client";
 
-import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { type CompanyCourse, type CourseOpening } from "@zoonk/core/brands/lessons/company-course";
 import { PageTitle } from "@zoonk/learn/_components/page";
-import { LogInLink, SignUpLinks, SignUpMainLink } from "@zoonk/learn/_components/subscribe-gate";
-import {
-  OnDemandGoalErrorMessage,
-  loadGoalError,
-} from "@zoonk/learn/onboarding/entry/on-demand-goal-error";
+import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import { WatchVideo } from "@zoonk/player/lesson/_components/watch-video";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { Link } from "../i18n/navigation";
-import { CompanyMain } from "./company-main";
-import { CoursePicture } from "./course-card";
-import { useStartAcademyCourse } from "./start-academy-course";
+import { COMPANY_BAR_CLASS, CompanyMain } from "./company-main";
+import { CourseLessons } from "./course-lessons";
+import { getLessonHref } from "./lesson-href";
+import { CourseMeter, useCourseFacts } from "./lesson-row";
+import { useCourseProgress } from "./use-course-progress";
+import "./course-screen.css";
 
-function Lessons({ lessons }: { lessons: string[] }) {
+function useCourseLabel({ isDone, isStarted }: { isDone: boolean; isStarted: boolean }): string {
+  const t = useExtracted();
+
+  if (!isStarted) {
+    return t({
+      description: "[start-button] Button that starts a learning activity.",
+      message: "Start",
+    });
+  }
+
+  return isDone
+    ? t({
+        description:
+          "The button of a course someone finished, which plays it from its first lesson.",
+        message: "Start again",
+      })
+    : t("Continue");
+}
+
+/** As wide as the page's first column. */
+const OPENING_WIDTHS = { computer: 496, phone: "screen" } as const;
+/** How a picture of no known size is drawn. */
+const ANY_SIZE = { height: 9, width: 16 };
+
+/** Its width over its height, as its lesson shows it. */
+function getShape({ frame, height, width }: CourseOpening["picture"]): number {
+  const size = height && width ? { height, width } : ANY_SIZE;
+  return (size.width * (frame?.width ?? 1)) / (size.height * (frame?.height ?? 1));
+}
+
+/** What people make in it, or who teaches it. */
+function Opening({
+  opening: { picture, video },
+  title,
+}: {
+  opening: CourseOpening;
+  title: string;
+}) {
+  const shape = getShape(picture);
+
   return (
-    <ListGroup as="ol">
-      {lessons.map((lesson, index) => (
-        <li key={lesson}>
-          <ListRow className="gap-4">
-            <ListRowLeading className="text-muted-foreground w-4 justify-end font-mono text-sm tabular-nums">
-              {index + 1}
-            </ListRowLeading>
-            <ListRowContent className="py-3">
-              <ListRowTitle className="text-base font-normal">{lesson}</ListRowTitle>
-            </ListRowContent>
-          </ListRow>
-        </li>
-      ))}
-    </ListGroup>
+    <div className="course-opening" style={{ width: `calc(var(--tallest) * ${shape})` }}>
+      <StillPicture isMain isWhole picture={picture} ratio={shape} widths={OPENING_WIDTHS} />
+      {video && <WatchVideo isLarge title={title} url={video.url} />}
+    </div>
   );
 }
 
-/** A course before anyone starts it: what it solves and the lessons it promises. */
+/** What a course leads to, everything in it at once, and one button that starts it or goes on. */
 export function CourseScreen({
-  color,
-  companySlug,
-  course: { id, imageUrl, lessons, line, title },
+  course,
+  home,
   isInApp = false,
-  tryHref,
 }: {
-  color: string | null;
-  companySlug: string;
-  course: Pick<BrandCourse, "id" | "imageUrl" | "lessons" | "line" | "title">;
-  /** In the app's frame, whose bar over it already leads back. */
+  course: CompanyCourse;
+  home: string;
   isInApp?: boolean;
-  /**
-   * For the company's own team before anyone else can start it: where its first lesson plays without
-   * a plan, or null while it has none.
-   */
-  tryHref?: string | null;
 }) {
-  const t = useExtracted();
-  const signUpHref = useSignUpHref();
-  const { busy, error, start } = useStartAcademyCourse({ companySlug, courseId: id });
+  const progress = useCourseProgress(course);
+  const { isStarted, lessons, next, parts } = progress;
+  const { chapters, language, line, needs, opening, slug, title } = course;
+  const facts = useCourseFacts(course);
+  const [first] = lessons;
+  const opens = (isStarted && next) || first;
 
-  const words = t({
-    description: "[start-button] Starts a course from its page.",
-    message: "Start",
-  });
+  const label = useCourseLabel({ isDone: next === null, isStarted });
 
-  const problem = error && <OnDemandGoalErrorMessage error={error} />;
-
-  const drawAction = (className: string, inBar: boolean) => {
-    if (tryHref) {
-      return (
-        <Link className={cn(buttonVariants({ size: "lg" }), className)} href={tryHref}>
-          {words}
-        </Link>
-      );
-    }
-
-    if (error?.needsAccount) {
-      return inBar ? (
-        <SignUpLinks href={signUpHref} />
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <SignUpMainLink href={signUpHref} />
-          <LogInLink href={signUpHref} />
-        </div>
-      );
-    }
-
-    return (
-      <Button
-        busy={busy}
-        className={className}
-        onClick={() => {
-          loadGoalError();
-          start();
-        }}
-        size="lg"
+  const button = (className: string) =>
+    opens && (
+      <Link
+        className={cn(buttonVariants({ size: "xl" }), className)}
+        href={getLessonHref({ courseSlug: slug, home, lessonSlug: opens.slug })}
       >
-        {words}
-      </Button>
+        {label}
+      </Link>
     );
-  };
-
-  const bar = (
-    <BottomBar note={problem}>
-      <BottomBarActions>{drawAction("w-full lg:w-auto lg:px-8", true)}</BottomBarActions>
-    </BottomBar>
-  );
 
   return (
     <CompanyMain
-      bar={tryHref !== null && (isInApp ? bar : <div className="contents lg:hidden">{bar}</div>)}
-      className={cn(
-        "grid content-start gap-8 pt-2 lg:gap-14",
-        !isInApp && "lg:pt-12",
-        imageUrl ? "max-w-240 lg:grid-cols-2" : "max-w-2xl",
-      )}
+      bar={
+        <BottomBar className={cn(COMPANY_BAR_CLASS, "lg:hidden")}>
+          <BottomBarActions>{button("w-full")}</BottomBarActions>
+        </BottomBar>
+      }
+      className={isInApp ? "pt-2" : "pt-3 lg:pt-10"}
       isInApp={isInApp}
     >
-      {imageUrl && (
-        <CoursePicture className="aspect-3/2 w-full" color={color} imageUrl={imageUrl} isMain />
-      )}
-      <div className="flex min-w-0 flex-col gap-8">
-        <div className="flex flex-col gap-3">
+      <div className="course-page" lang={language}>
+        <div className="course-lead">
           <PageTitle>{title}</PageTitle>
-          <p className="text-muted-foreground text-base">{line}</p>
-        </div>
-        {!isInApp && tryHref !== null && (
-          <div className="flex flex-col items-start gap-4 max-lg:hidden">
-            {drawAction("px-8", false)}
-            {problem}
+          {line && <p className="course-line text-reading text-pretty">{line}</p>}
+          <div className="text-reading flex flex-col gap-1.5">
+            {needs && <p className="text-pretty">{needs}</p>}
+            <p className="text-muted-foreground font-mono text-xs leading-6 tabular-nums">
+              {facts}
+            </p>
           </div>
-        )}
-        <Lessons lessons={lessons} />
+          {isStarted && <CourseMeter className="w-full lg:w-44" parts={parts} />}
+          {button("course-start")}
+          {opening && <Opening opening={opening} title={title} />}
+        </div>
+        <ol className="course-chapters">
+          {chapters.map((chapter) => (
+            <li className="flex flex-col gap-2" key={chapter.id}>
+              {chapters.length > 1 && (
+                <h2 className="company-title text-section text-pretty wrap-anywhere">
+                  {chapter.title}
+                </h2>
+              )}
+              <CourseLessons
+                course={course}
+                home={home}
+                lessons={chapter.lessons}
+                nextId={isStarted ? (next?.id ?? null) : null}
+                progress={progress}
+              />
+            </li>
+          ))}
+        </ol>
       </div>
     </CompanyMain>
   );

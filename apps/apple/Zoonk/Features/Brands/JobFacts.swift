@@ -89,3 +89,21 @@ extension JobPay {
     }
   }
 }
+
+struct FactRow: View {
+  let label: Text
+  let value: Text
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      label
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+
+      value
+        .typeStyle(.reading.weight(.medium))
+        .foregroundStyle(Color(.foreground))
+    }
+    .accessibilityElement(children: .combine)
+  }
+}

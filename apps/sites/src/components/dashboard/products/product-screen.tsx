@@ -13,26 +13,21 @@ import { usePublish } from "../use-publish";
 import { PageLanguages } from "../your-page/page-languages";
 import { findProductNamed, isProductName } from "./product-named";
 import { ProductPicture } from "./product-picture";
-import { ProductUses } from "./product-uses";
 import { RemoveProduct } from "./remove-product";
 
 const FORM_ID = "product-words";
 
-type Words = { about: string | null; line: string | null; name: string };
+type Words = { line: string | null; name: string };
 
-function clean({ about, line, name }: Words): Words {
-  return { about: about?.trim() || null, line: line?.trim() || null, name: name.trim() };
+function clean({ line, name }: Words): Words {
+  return { line: line?.trim() || null, name: name.trim() };
 }
 
-/**
- * A product's picture and name, what its own page says of it and what people do with it, in one
- * language.
- */
 export function ProductScreen({ saved }: { saved: TeamProduct }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
-  const { courseCount, language, languages, names, product, topics, uses } = saved;
-  const said: Words = { about: null, line: null, ...product.words, name: product.name };
+  const { courseCount, language, languages, names, product } = saved;
+  const said: Words = { line: product.line, name: product.name };
 
   const { edit, isTheirs, keep, ready, set, takeTheirs, words } = useDraft<Words>({
     clean,
@@ -40,11 +35,11 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
   });
 
   const isChanged = Object.keys(set).length > 0;
-  const saysNew = "about" in set || "line" in set;
   const named = findProductNamed({ except: product.id, name: words.name, names });
-  const isComplete = !named && isProductName(words.name) && (!saysNew || Boolean(ready.line));
 
-  /** The page keeps a language's two texts in one place, so they go live together. */
+  const isComplete =
+    !named && isProductName(words.name) && (!("line" in set) || Boolean(ready.line));
+
   const edits = [
     ...("name" in set
       ? [
@@ -56,13 +51,13 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
           },
         ]
       : []),
-    ...(saysNew
+    ...("line" in set
       ? [
           {
             id: product.id,
             model: "ProductWord",
-            set: { [language]: { about: ready.about ?? null, line: ready.line ?? null } },
-            was: { [language]: product.words },
+            set: { [language]: { line: ready.line ?? null } },
+            was: { [language]: product.line ? { line: product.line } : null },
           },
         ]
       : []),
@@ -111,9 +106,7 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
           if (isChanged && isComplete && !publishing) {
             publish({
               message: t("Updated"),
-              // A colleague's change to either of a language's texts keeps both here.
-              onPublished: (kept) =>
-                keep(kept.flatMap((field) => (field === "name" ? [field] : ["about", "line"]))),
+              onPublished: (kept) => keep(kept.map((field) => (field === "name" ? field : "line"))),
               save: () => publishPagePartAction({ edits }),
             });
           }
@@ -145,25 +138,12 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
             label={t("Line under its name")}
             maxLength={PAGE_LIMITS.line}
             onChange={(line) => edit({ line })}
-            placeholder={product.elsewhere?.line}
+            placeholder={product.elsewhere ?? undefined}
             theirs={toTheirs("line")}
             value={words.line ?? ""}
           />
-          <TextField
-            isLong
-            label={t({
-              description: "A short text on a product's page that says what the product is.",
-              message: "What it is",
-            })}
-            maxLength={PAGE_LIMITS.about}
-            onChange={(about) => edit({ about })}
-            placeholder={product.elsewhere?.about ?? undefined}
-            theirs={toTheirs("about")}
-            value={words.about ?? ""}
-          />
         </fieldset>
       </form>
-      <ProductUses language={language} productId={product.id} saved={uses} topics={topics} />
     </PlaceChildPage>
   );
 }

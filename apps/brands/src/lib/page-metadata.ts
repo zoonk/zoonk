@@ -15,7 +15,7 @@ export async function getPageMetadata({
 
   const alt = t({
     description: "Describes the picture a shared link to the companies' site shows.",
-    message: "Type your website. Get your academy.",
+    message: "Two short lessons on phones, each showing a product with a ring on what to press.",
   });
 
   return {

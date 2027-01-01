@@ -393,10 +393,6 @@ object AppLink {
                         AppRoute.Brand(slug = second)
                     }
 
-                    "ask" -> {
-                        AppRoute.Ask(requestId = second)
-                    }
-
                     "c" -> {
                         AppRoute.Certificate(code = second)
                     }
@@ -468,7 +464,8 @@ object AppLink {
 
             4 -> {
                 when (third.takeIf { first == "b" }) {
-                    "courses" -> AppRoute.BrandCourse(brandSlug = second, slug = path[3])
+                    "courses" -> AppRoute.CompanyCourse(brandSlug = second, slug = path[3])
+                    "lessons" -> AppRoute.CompanyLesson(brandSlug = second, courseSlug = path[3])
                     "jobs" -> AppRoute.Job(brandSlug = second, slug = path[3])
                     "products" -> AppRoute.Product(brandSlug = second, slug = path[3])
                     "topics" -> AppRoute.Brand(slug = second, topic = path[3])
@@ -477,9 +474,21 @@ object AppLink {
             }
 
             5 -> {
-                ProductTab.entries
-                    .find { first == "b" && third == "products" && it.path == path[4] }
-                    ?.let { AppRoute.Product(brandSlug = second, slug = path[3], tab = it) }
+                when (third.takeIf { first == "b" }) {
+                    "lessons" -> {
+                        AppRoute.CompanyLesson(brandSlug = second, courseSlug = path[3], lessonSlug = path[4])
+                    }
+
+                    "products" -> {
+                        ProductTab.entries.find { it.path == path[4] }?.let {
+                            AppRoute.Product(brandSlug = second, slug = path[3], tab = it)
+                        }
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
             }
 
             else -> {

@@ -140,7 +140,7 @@ export function SqlRowsTable({
       <SidewaysScroll label={caption}>
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-muted/60 text-muted-foreground font-mono text-xs">
+          <thead className="bg-muted/60 text-muted-foreground font-code text-xs">
             <tr>{headers}</tr>
           </thead>
 
@@ -185,7 +185,7 @@ function SqlTableViewer({ table }: { table: Table }) {
   if (!isLong) {
     return (
       <div className={ACTIVITY_BOX_CLASS}>
-        <p className="px-3.5 py-2 font-mono text-sm font-semibold">{table.name}</p>
+        <p className="font-code px-3.5 py-2 text-sm font-semibold">{table.name}</p>
         {rows}
       </div>
     );
@@ -194,9 +194,9 @@ function SqlTableViewer({ table }: { table: Table }) {
   return (
     <details className={cn(ACTIVITY_BOX_CLASS, "group")}>
       <summary className="focus-visible:ring-ring/50 flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl px-3.5 py-2 outline-none select-none focus-visible:ring-[3px] [&::-webkit-details-marker]:hidden">
-        <span className="font-mono text-sm font-semibold">{table.name}</span>
+        <span className="font-code text-sm font-semibold">{table.name}</span>
         {/* Open, the table's own header names the columns. */}
-        <span className="text-muted-foreground min-w-0 flex-1 font-mono text-xs group-open:hidden">
+        <span className="text-muted-foreground font-code min-w-0 flex-1 text-xs group-open:hidden">
           {table.columns.map((column) => column.name).join(", ")}
         </span>
         <span className="ms-auto">

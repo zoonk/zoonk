@@ -209,6 +209,11 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "A new badge!"
 
+#. The goal field for VoiceOver
+msgctxt "2y6XA1"
+msgid "Your goal"
+msgstr "Your goal"
+
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
 msgctxt "38MWCs"
@@ -736,6 +741,11 @@ msgctxt "C3HnYU"
 msgid "Check your records"
 msgstr "Check your records"
 
+#. [belt] The purple belt's color, under it on the belt rack
+msgctxt "C5MQ-6"
+msgid "Purple"
+msgstr "Purple"
+
 #. Under the mind map maker box when the learner can't make another map yet
 #. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
 msgctxt "C82MRk"
@@ -755,6 +765,11 @@ msgstr "The lessons are back in your plan."
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
+
+#. [belt] The yellow belt's color, under it on the belt rack
+msgctxt "Ceu79e"
+msgid "Yellow"
+msgstr "Yellow"
 
 #. Takes a map out of the learner's saved maps
 #. Takes a lesson out of the saved lessons, from its row's menu or swipe
@@ -1534,12 +1549,6 @@ msgctxt "TM4lgN"
 msgid "Lightly marked"
 msgstr "Lightly marked"
 
-#. VoiceOver action that moves a placed word one place earlier
-#. Screen reader action that moves a placed word one place earlier in the answer.
-msgctxt "TePZbd"
-msgid "Move earlier"
-msgstr "Move earlier"
-
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Not answered"
@@ -1582,11 +1591,6 @@ msgstr "Corrected: {arg1}"
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonk couldn’t connect. Check your connection and try again."
-
-#. On the page of a company that has no courses yet.
-msgctxt "URJYNi"
-msgid "No courses yet."
-msgstr "No courses yet."
 
 #. Dismisses a subscription status message
 msgctxt "URtgic"
@@ -1784,6 +1788,11 @@ msgctxt "Y4GDYZ"
 msgid "{arg1} (heard as {arg2})"
 msgstr "{arg1} (heard as {arg2})"
 
+#. [belt] The red belt's color, under it on the belt rack
+msgctxt "YCs6Eh"
+msgid "Red"
+msgstr "Red"
+
 #. Under “Couldn’t restore purchases”: the App Store or Zoonk couldn't finish restoring, whatever the cause
 msgctxt "YIxNLD"
 msgid "Try restoring again in a moment."
@@ -1896,14 +1905,6 @@ msgstr "Ask {arg1} about this subject"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "Not in the official guide"
-
-#. [numbered-label] A map place's number, then its name
-#. [numbered-label] VoiceOver: a numbered place on a map
-#. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
-#. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
-msgctxt "_GT5s4"
-msgid "{arg1}. {arg2}"
-msgstr "{arg1}. {arg2}"
 
 #. VoiceOver value of a match card already paired, naming the card it is paired with.
 msgctxt "_NjlIP"
@@ -2434,6 +2435,12 @@ msgctxt "jG0RT8"
 msgid "Open Settings"
 msgstr "Open Settings"
 
+#. [words] A few of a unit's words, then how many more it teaches
+#. [words] A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
+msgctxt "jIRLF7"
+msgid "{arg1} and {arg2} more"
+msgstr "{arg1} and {arg2} more"
+
 #. Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”.
 msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
@@ -2706,12 +2713,6 @@ msgctxt "rRjC5D"
 msgid "right"
 msgstr "right"
 
-#. VoiceOver action that moves a placed word one place later
-#. Screen reader action that moves a placed word one place later in the answer.
-msgctxt "rhcVj4"
-msgid "Move later"
-msgstr "Move later"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "rjAtf7"
 msgid "Black {arg1}"
@@ -2800,12 +2801,6 @@ msgstr "Update Zoonk, <em>keep learning.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Current"
-
-#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
-#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
-msgctxt "tZGaqw"
-msgid "get started with {arg1}"
-msgstr "get started with {arg1}"
 
 #. Said by a screen reader after a class's name: children who are away and whom nobody explained.
 msgctxt "tjPNos"
@@ -2919,6 +2914,11 @@ msgstr "{count, plural, one {# mission done} other {# missions done}}"
 msgctxt "vf52b0"
 msgid "{count, plural, one {The official guide doesn’t say the exam’s size, so this mock exam used # question in {arg1}.} other {The official guide doesn’t say the exam’s size, so this mock exam used # questions in {arg1}.}}"
 msgstr "{count, plural, one {The official guide doesn’t say the exam’s size, so this mock exam used # question in {arg1}.} other {The official guide doesn’t say the exam’s size, so this mock exam used # questions in {arg1}.}}"
+
+#. [belt] The gray belt's color, under it on the belt rack
+msgctxt "vffxFd"
+msgid "Gray"
+msgstr "Gray"
 
 #. Sends an email code for account deletion reauthorization
 msgctxt "vpEQrc"
@@ -3205,6 +3205,11 @@ msgstr "Couldn’t load more courses."
 msgctxt "zvFxRn"
 msgid "White"
 msgstr "White"
+
+#. [axis] Score chart axis: a week
+msgctxt "zxKXwK"
+msgid "Week"
+msgstr "Week"
 
 #. Opens Apple's subscription management before account deletion
 msgctxt "zzI7ot"

@@ -1,6 +1,6 @@
 import { type BrandCapability } from "@zoonk/core/brands/capabilities/define-capability";
 import { toolCompaniesSchema } from "@zoonk/core/brands/capabilities/list-companies";
-import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
+import { BRAND_CAPABILITIES, UPLOAD_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
 import { z } from "zod";
 import { type ZodOpenApiOperationObject, createDocument } from "zod-openapi";
 
@@ -65,7 +65,7 @@ function toOperation(capability: BrandCapability): ZodOpenApiOperationObject {
 
 /** The companies' own API. It isn't in the learners' document, which the native apps generate code from. */
 export function createBrandOpenAPIDocument() {
-  const paths = Object.groupBy(BRAND_CAPABILITIES, ({ path }) => path);
+  const paths = Object.groupBy([...BRAND_CAPABILITIES, ...UPLOAD_CAPABILITIES], ({ path }) => path);
 
   return createDocument({
     components: {

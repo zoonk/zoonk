@@ -17,6 +17,13 @@ function request(path: string, host = "cedar.zoonk.app") {
   });
 }
 
+async function lead(path: string, accept = "text/html") {
+  const asked = request(path);
+  asked.headers.set("accept", accept);
+  const response = await proxy(asked);
+  return new URL(response.headers.get("x-middleware-rewrite") ?? asked.url).pathname;
+}
+
 describe("tenant routing", () => {
   it.each(["/other.example/en", "/other.example/en/learn", "/other%2Eexample/en"])(
     "always routes %s through the requesting site",
@@ -79,6 +86,16 @@ describe("tenant routing", () => {
     expect(response.headers.get("x-middleware-request-x-zoonk-site")).toBe("cedar.zoonk.app");
   });
 
+  it("answers an AI agent with a page as text, and everyone else with the page", async () => {
+    await expect(lead("/llms.txt")).resolves.toBe("/api/text/main");
+    await expect(lead("/pt/llms.txt")).resolves.toBe("/api/text/pt");
+    await expect(lead("/courses/lamps.md")).resolves.toBe("/api/text/en/courses/lamps");
+    await expect(lead("/pt/lessons/a/b.md")).resolves.toBe("/api/text/pt/lessons/a/b");
+    await expect(lead("/lessons/a/b", "text/markdown")).resolves.toBe("/api/text/en/lessons/a/b");
+    await expect(lead("/lessons/a/b")).resolves.toBe("/site/en/lessons/a/b");
+    await expect(lead("/dashboard", "text/markdown")).resolves.toBe("/site/en/dashboard");
+  });
+
   it("sends the reserved sign-in address to the membership chooser", async () => {
     const response = await proxy(request("/login?next=//other.example", "www.zoonk.app"));
 
@@ -129,6 +146,37 @@ describe("tenant routing", () => {
     expect(response.headers.get("x-middleware-request-cookie")).toBeNull();
   });
 
+  it("shows a lesson inside another page to anyone alike, only at the zoonk.app address", async () => {
+    const path = `/en/embed/${randomUUID()}`;
+
+    const embed = async (host: string) =>
+      proxy(
+        new NextRequest(`https://${host}${path}`, {
+          headers: {
+            "accept-language": "pt-BR",
+            authorization: "Bearer caller",
+            cookie: `${getSessionCookieName({ secure: true })}=token`,
+            host,
+          },
+        }),
+      );
+
+    const [shown, onOwnDomain] = await Promise.all([
+      embed("cedar.zoonk.app"),
+      embed("cedar.example"),
+    ]);
+
+    expect(shown.headers.get("location")).toBeNull();
+
+    expect(shown.headers.get("x-middleware-rewrite")).toBe(
+      `https://cedar.zoonk.app${path.replace("/en/embed/", "/embed/en/cedar/")}`,
+    );
+
+    expect(shown.headers.get("x-middleware-request-cookie")).toBeNull();
+    expect(shown.headers.get("x-middleware-request-authorization")).toBeNull();
+    expect(onOwnDomain.status).toBe(404);
+  });
+
   it.each(["127.0.0.1", "api.zoonk.app", "a.b.zoonk.app"])("refuses %s", async (host) => {
     const response = await proxy(request("/", host));
 
@@ -137,7 +185,7 @@ describe("tenant routing", () => {
 });
 
 const learnerGroups = new Set(
-  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goals items language-conversations language-units learn lessons material-questions mocks pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
+  "call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goals items language-conversations language-units learn lessons material-questions mocks pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
     " ",
   ),
 );
@@ -156,7 +204,9 @@ function siteRoute(path: string) {
       !path.includes("/mistake-pattern")) ||
     path.startsWith("library/lessons/") ||
     [
-      "brands/[brandSlug]/requests",
+      "brands/[brandSlug]/asks",
+      "brands/[brandSlug]/company-lesson-words",
+      "brands/[brandSlug]/lessons/[lessonId]/visits",
       "me/brands/[brandId]/follow",
       "me/products/[productId]/follow",
       "me/openings/[openingId]/known-lines",

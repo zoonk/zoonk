@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { type Lesson, type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
+import { saveAttached } from "../../../brands/attachments/_utils/attached-copies";
 import { getContentOwner } from "../../../library/_utils/content-organization";
 import {
   findQuestionMatch,
@@ -213,6 +214,7 @@ export async function applyLessonScreens(
     await saveSentences(tx, saving);
   }
 
+  await saveAttached(tx, { attached: change.attached ?? [], copies: context.copies });
   await saveScreens(tx, { ...saving, version });
   await copyKeptAnswers(tx, change);
   await writeSaidAnswers(tx, { change, context, lesson });

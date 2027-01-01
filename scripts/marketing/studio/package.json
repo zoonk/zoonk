@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@zoonk/core": "workspace:*",
+    "@zoonk/editor": "workspace:*",
     "@zoonk/learn": "workspace:*",
     "@zoonk/learner-web": "workspace:*",
     "@zoonk/paper-scan": "workspace:*",

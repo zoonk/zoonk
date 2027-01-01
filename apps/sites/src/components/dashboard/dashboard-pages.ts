@@ -23,10 +23,21 @@ export function useDashboardPages(): FramePlace[] {
     {
       href: "/dashboard/problems",
       icon: MessageCircleQuestionIcon,
-      label: t("Problems"),
+      label: t({
+        description:
+          "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+        id: "askedQuestions",
+        message: "Questions",
+      }),
       tab: true,
     },
-    { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
+    {
+      covers: ["/dashboard/lessons"],
+      href: "/dashboard/courses",
+      icon: BookOpenIcon,
+      label: t("Courses"),
+      tab: true,
+    },
     { href: "/dashboard/products", icon: PackageIcon, label: t("Products"), tab: false },
     {
       href: "/dashboard/sources",

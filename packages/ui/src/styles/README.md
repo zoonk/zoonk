@@ -19,6 +19,8 @@ An app visitors open lists only the kit files its code imports, so a class added
 
 Import the app stylesheet once in its root layout. `prose` (`typography.css`) is not in `globals.css`, since every page would block on it: import it where a long document is read, from the app stylesheet of an app made of documents (the blog) or from the stylesheet of the one component that renders one (`legal-article.css`, with `@reference`).
 
+The app's sheet carries the classes of every piece it can draw, so a piece only some pages draw (a company's lesson, a certificate, the chat's text) keeps its one-off classes, such as `text-[7.5cqw]` or a stack of `lg:pointer-fine:` variants, in a stylesheet its component imports. Pieces a page draws together share one, since small files compress badly.
+
 An app whose pages need very different classes splits the sheet so each page blocks only on its own, as Main does for its public site: every page blocks on `globals.css` with nothing to scan (`apps/main/src/app/base.css`), and a second sheet imports `theme.css` and generates the classes for its pages. Main has two: `utilities.css` for the app and `public-site.css` for the public pages, whose `@source` list is written before each build from what those pages import (`writeSheetSources` in `sheet-sources.ts`). Both can be loaded at once, so the app's classes sit in the later layer and decide every style, and the public site's are some of the app's in the same order.
 
 `pnpm perf:styles` checks the sources and gzipped size of each app’s CSS, that every page of Main loads one of its two sheets, and that those two agree. With `--built <app>` it checks the CSS and font preloads in the built pages, including HTTP preload hints.

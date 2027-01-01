@@ -690,7 +690,7 @@
       "comment" : "A step of the first mission the learner put off: the plan's questions"
     },
     "Read it again" : {
-      "comment" : "Reads the changed words again"
+      "comment" : "[scan] Reads the changed words again"
     },
     "Reading %@" : {
       "comment" : "A CEFR level range the test found for reading, such as \"B1–B2\""

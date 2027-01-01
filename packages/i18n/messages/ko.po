@@ -209,6 +209,11 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "새 배지!"
 
+#. The goal field for VoiceOver
+msgctxt "2y6XA1"
+msgid "Your goal"
+msgstr "내 목표"
+
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
 msgctxt "38MWCs"
@@ -736,6 +741,11 @@ msgctxt "C3HnYU"
 msgid "Check your records"
 msgstr "DNS 레코드를 확인해 보세요"
 
+#. [belt] The purple belt's color, under it on the belt rack
+msgctxt "C5MQ-6"
+msgid "Purple"
+msgstr "보라띠"
+
 #. Under the mind map maker box when the learner can't make another map yet
 #. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
 msgctxt "C82MRk"
@@ -755,6 +765,11 @@ msgstr "레슨이 계획에 다시 포함됐어요."
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "모의고사에서 확신한 답은 {arg1}/{arg2}개 맞혔고, 헷갈린 답은 {arg3}/{arg4}개 맞혔어요."
+
+#. [belt] The yellow belt's color, under it on the belt rack
+msgctxt "Ceu79e"
+msgid "Yellow"
+msgstr "노란띠"
 
 #. Takes a map out of the learner's saved maps
 #. Takes a lesson out of the saved lessons, from its row's menu or swipe
@@ -1534,12 +1549,6 @@ msgctxt "TM4lgN"
 msgid "Lightly marked"
 msgstr "흐리게 표시함"
 
-#. VoiceOver action that moves a placed word one place earlier
-#. Screen reader action that moves a placed word one place earlier in the answer.
-msgctxt "TePZbd"
-msgid "Move earlier"
-msgstr "앞으로 옮기기"
-
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "답변 없음"
@@ -1582,11 +1591,6 @@ msgstr "수정: {arg1}"
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonk가 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
-
-#. On the page of a company that has no courses yet.
-msgctxt "URJYNi"
-msgid "No courses yet."
-msgstr "아직 코스가 없어요."
 
 #. Dismisses a subscription status message
 msgctxt "URtgic"
@@ -1784,6 +1788,11 @@ msgctxt "Y4GDYZ"
 msgid "{arg1} (heard as {arg2})"
 msgstr "{arg1} (들린 말: {arg2})"
 
+#. [belt] The red belt's color, under it on the belt rack
+msgctxt "YCs6Eh"
+msgid "Red"
+msgstr "빨간띠"
+
 #. Under “Couldn’t restore purchases”: the App Store or Zoonk couldn't finish restoring, whatever the cause
 msgctxt "YIxNLD"
 msgid "Try restoring again in a moment."
@@ -1896,14 +1905,6 @@ msgstr "{arg1}에게 이 과목에 대해 질문하기"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "공식 공고에 없는 내용"
-
-#. [numbered-label] A map place's number, then its name
-#. [numbered-label] VoiceOver: a numbered place on a map
-#. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
-#. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
-msgctxt "_GT5s4"
-msgid "{arg1}. {arg2}"
-msgstr "{arg1}. {arg2}"
 
 #. VoiceOver value of a match card already paired, naming the card it is paired with.
 msgctxt "_NjlIP"
@@ -2434,6 +2435,12 @@ msgctxt "jG0RT8"
 msgid "Open Settings"
 msgstr "설정 열기"
 
+#. [words] A few of a unit's words, then how many more it teaches
+#. [words] A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
+msgctxt "jIRLF7"
+msgid "{arg1} and {arg2} more"
+msgstr "{arg1} 외 {arg2}개"
+
 #. Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”.
 msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
@@ -2706,12 +2713,6 @@ msgctxt "rRjC5D"
 msgid "right"
 msgstr "정답"
 
-#. VoiceOver action that moves a placed word one place later
-#. Screen reader action that moves a placed word one place later in the answer.
-msgctxt "rhcVj4"
-msgid "Move later"
-msgstr "뒤로 옮기기"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "rjAtf7"
 msgid "Black {arg1}"
@@ -2800,12 +2801,6 @@ msgstr "Zoonk를 업데이트하고, <em>계속 배워요.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "현재"
-
-#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
-#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
-msgctxt "tZGaqw"
-msgid "get started with {arg1}"
-msgstr "{arg1} 사용 시작하기"
 
 #. Said by a screen reader after a class's name: children who are away and whom nobody explained.
 msgctxt "tjPNos"
@@ -2919,6 +2914,11 @@ msgstr "{count, plural, other {미션 #개 완료}}"
 msgctxt "vf52b0"
 msgid "{count, plural, one {The official guide doesn’t say the exam’s size, so this mock exam used # question in {arg1}.} other {The official guide doesn’t say the exam’s size, so this mock exam used # questions in {arg1}.}}"
 msgstr "{count, plural, other {공식 안내서에 시험 분량이 나와 있지 않아, 이번 모의고사는 #문제를 {arg1} 동안 풀도록 구성했어요.}}"
+
+#. [belt] The gray belt's color, under it on the belt rack
+msgctxt "vffxFd"
+msgid "Gray"
+msgstr "회색띠"
 
 #. Sends an email code for account deletion reauthorization
 msgctxt "vpEQrc"
@@ -3205,6 +3205,11 @@ msgstr "코스를 더 불러오지 못했어요."
 msgctxt "zvFxRn"
 msgid "White"
 msgstr "흰띠"
+
+#. [axis] Score chart axis: a week
+msgctxt "zxKXwK"
+msgid "Week"
+msgstr "주"
 
 #. Opens Apple's subscription management before account deletion
 msgctxt "zzI7ot"

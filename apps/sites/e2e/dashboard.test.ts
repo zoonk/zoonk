@@ -7,6 +7,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Account, CURRENT, ELSEWHERE, siteAccount } from "./site-account";
 import { fillRoute, siteRoutes } from "./site-routes";
 import { expect, test } from "./test";
@@ -115,6 +116,7 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
       .insert(tables.courses)
       .values({
         brandTopicId: topic.id,
+        description: words,
         language: "en",
         normalizedTitle: words,
         organizationId,
@@ -129,13 +131,40 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
     .insert(tables.academyCourses)
     .values({
       courseId: course.id,
-      kind: "idea",
+      kind: "why",
       language: "en",
-      line: words,
-      plan: [{ does: null, title: words }],
       position: 0,
       productId: product.id,
     });
+
+  const making = foundRow(
+    await db
+      .insert(tables.brandLessonDrafts)
+      .values({
+        draft: {
+          action: { label: "", url: "" },
+          cover: null,
+          kind: "why",
+          language: "en",
+          problemId: null,
+          productId: product.id,
+          screens: [
+            {
+              alt: "",
+              frame: null,
+              id: randomUUID(),
+              pictureId: null,
+              ring: null,
+              text: words,
+              type: "picture",
+            },
+          ],
+          title: words,
+        },
+        organizationId,
+      })
+      .returning(),
+  );
 
   await goalFixture({
     brandOpeningId: opening.id,
@@ -144,11 +173,23 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
     userId: learner.id,
   });
 
+  const askId = randomUUID();
+
+  await db
+    .insert(tables.verifications)
+    .values({
+      expiresAt: new Date(Date.now() + MS_PER_DAY),
+      identifier: `brand-pictures:${askId}`,
+      value: JSON.stringify({ organizationId, pictures: [{ id: randomUUID(), shows: words }] }),
+    });
+
   return {
+    askId,
     batchId: fix.batchId,
     courseId,
     jobId: opening.id,
     lessonId: first.lesson.id,
+    makingId: making.id,
     personId: learner.id,
     problemId: problem.id,
     productId: product.id,
@@ -207,7 +248,8 @@ test.describe("someone on the team of two companies", () => {
   recordRoutes.forEach((route) => {
     test(`draws the company's own record at /${route}`, async ({ page, visitSite }) => {
       const origin = await visitSite({ cookie: account.cookies, host });
-      await page.goto(`${origin}/${fillRoute(route, ours)}`);
+      const ids = route.startsWith("dashboard/lessons") ? { lessonId: ours.makingId } : ours;
+      await page.goto(`${origin}/${fillRoute(route, ids)}`);
 
       // A full-screen page names its record in its header, outside `main`.
       await expect(page.locator("body")).toContainText(CURRENT);

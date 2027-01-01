@@ -139,7 +139,14 @@ export function SayMore({
         ) : (
           canRecord && (
             <Button
-              aria-label={isRecording ? t("Stop recording") : t("Answer by voice")}
+              aria-label={
+                isRecording
+                  ? t({
+                      description: "[voice] Ends a recording of somebody's voice.",
+                      message: "Stop recording",
+                    })
+                  : t("Answer by voice")
+              }
               aria-pressed={isRecording}
               busy={isHearing || status === "acquiring"}
               className="h-14 min-w-14 shrink-0 gap-2 rounded-full px-4"

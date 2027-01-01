@@ -1,4 +1,5 @@
 import { getAllMessages } from "@/i18n/messages";
+import { editorMessages } from "@zoonk/editor/messages";
 import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
@@ -42,7 +43,13 @@ export default getRequestConfig(async ({ locale: asked }) => {
 
   return {
     locale: getFormattingLocale(locale),
-    messages: mergeMessages(english, schools, await getAllMessages(locale), studio),
+    messages: mergeMessages(
+      english,
+      schools,
+      await getAllMessages(locale),
+      await editorMessages(locale),
+      studio,
+    ),
     timeZone: "UTC",
   };
 });

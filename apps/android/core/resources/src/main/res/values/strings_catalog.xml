@@ -83,6 +83,7 @@
         <item quantity="other">%1$d lessons</item>
     </plurals>
 
+    <!-- [audience] Header of who a course is for -->
     <string name="catalog_audience">Who it’s for</string>
     <string name="catalog_outcomes">What you’ll be able to do</string>
 

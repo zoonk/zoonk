@@ -99,6 +99,7 @@
         <item quantity="one">%1$d needs a hand</item>
         <item quantity="other">%1$d need a hand</item>
     </plurals>
+    <!-- [about-a-student] What a student's teachers wrote about them. -->
     <string name="school_student_notes_page">Notes</string>
     <!-- [class-work] Opens what a student was given to do. -->
     <string name="school_student_work">Work</string>

@@ -4,7 +4,9 @@ import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.perform
+import com.zoonk.api.models.CompanyAskInput
 import com.zoonk.api.models.FollowBrandInput
+import com.zoonk.api.models.LessonVisitInput
 import java.util.UUID
 
 class LiveBrandsApi(
@@ -26,8 +28,26 @@ class LiveBrandsApi(
         language: String,
     ) = perform { anonymous.getBrand(slug, language) }
 
+    override suspend fun lesson(address: PageLessonAddress) =
+        perform { anonymous.getCompanyLesson(address.brandSlug, address.courseSlug, address.language, address.lessonSlug) }
+
     override suspend fun course(course: CourseInLanguage) =
-        perform { anonymous.getBrandCourse(course.brandSlug, course.slug, course.language) }
+        perform { anonymous.getCompanyCourse(course.brandSlug, course.slug, course.language) }.course
+
+    override suspend fun lessonWords(brand: BrandInLanguage) =
+        perform { anonymous.listCompanyLessonWords(brand.slug, brand.language) }.lessons.associate { it.id to it.toSaid() }
+
+    override suspend fun countVisit(
+        session: AuthenticatedSession?,
+        brandSlug: String,
+        lessonId: UUID,
+        visit: LessonVisitInput,
+    ) = perform<Unit> { api.clients(session).brands.countLessonVisit(brandSlug, lessonId, visit) }
+
+    override suspend fun ask(
+        brandSlug: String,
+        input: CompanyAskInput,
+    ) = perform<Unit> { anonymous.askCompany(brandSlug, input) }
 
     override suspend fun product(product: ProductInLanguage) =
         perform { anonymous.getBrandProduct(product.brandSlug, product.slug, product.language) }

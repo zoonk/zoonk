@@ -73,7 +73,7 @@ export function useContentThings({
       message: "Asked for a change",
     }),
     written: t({
-      description: "Under a topic somebody planned: its plan is written now.",
+      description: "[plan] Under a topic somebody planned: its plan is written now.",
       message: "Ready",
     }),
   } as const satisfies Record<PlanNews["kind"], string>;

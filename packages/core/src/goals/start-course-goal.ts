@@ -189,14 +189,12 @@ async function startCourse(asked: {
   }
 
   const userId = session.user.id;
+  const organizationId = session.site?.organizationId ?? null;
+  const { courseId, input } = await toListedStart({ ...asked, organizationId, userId });
 
-  const { courseId, input } = await toListedStart({
-    ...asked,
-    organizationId: session.site?.organizationId ?? null,
-    userId,
-  });
-
-  const start = await resolveStart({ courseId, language: input.language, userId });
+  // A company's page starts the course it shows, as the company wrote it.
+  const language = organizationId ? undefined : input.language;
+  const start = await resolveStart({ courseId, language, userId });
 
   if (!start) {
     return { status: "notFound" };

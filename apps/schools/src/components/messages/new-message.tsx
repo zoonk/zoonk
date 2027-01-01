@@ -276,10 +276,10 @@ export function NewMessage({
           const isTalk = classId !== null && chosen.size === 1 && students.length > 1;
           router.push(isTalk ? getTalkPath(deliveryId) : getSentMessagePath(deliveryId));
 
-          showSuccessToast(t({ description: "A message to families left.", message: "Sent" }), {
-            label: t("Undo"),
-            onClick: () => void takeBack(deliveryId),
-          });
+          showSuccessToast(
+            t({ description: "[message] A message to families left.", message: "Sent" }),
+            { label: t("Undo"), onClick: () => void takeBack(deliveryId) },
+          );
         },
       },
     );

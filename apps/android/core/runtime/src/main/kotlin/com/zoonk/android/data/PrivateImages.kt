@@ -50,6 +50,11 @@ class PrivateImages(
     fun isPrivate(url: HttpUrl): Boolean =
         url.scheme == files.scheme && url.host == files.host && url.port == files.port && privatePaths.any(url.encodedPath::startsWith)
 
+    fun headers(
+        url: String,
+        session: AuthenticatedSession?,
+    ): Map<String, String> = if (session != null && url.toHttpUrlOrNull()?.let(::isPrivate) == true) mapOf(session.header) else emptyMap()
+
     fun request(
         context: Context,
         url: String,

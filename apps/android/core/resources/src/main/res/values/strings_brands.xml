@@ -33,16 +33,12 @@
     <string name="brands_cancel">Cancel</string>
     <string name="brands_save_failed">That didn’t save. Try again.</string>
 
-    <!-- The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”. -->
-    <string name="brands_example">get started with %1$s</string>
     <string name="brands_courses">Courses</string>
     <!-- A tab on a company's page: what it makes. -->
     <string name="brands_products_tab">Products</string>
     <string name="brands_jobs">Jobs</string>
     <!-- [on-zoonk] A tab on the page of a company or a product: who works there. -->
     <string name="brands_people">People</string>
-    <!-- A tab on a product's page: what it is and what people do with it. -->
-    <string name="brands_about">About</string>
     <!-- A tab on a product's page: what's new in it. -->
     <string name="brands_updates">Updates</string>
     <!-- Read by screen readers for the blue check after the name of a company or a person whose page is verified. -->
@@ -59,20 +55,37 @@
     <!-- Opens the site where a company teaches its customers, at its own address. -->
     <string name="brands_own_site">Go to its own site</string>
 
-    <!-- In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made. -->
     <string name="brands_finder">What do you want to do?</string>
-    <!-- Names the row of topics a company's courses can be narrowed to. -->
+    <!-- On the page of a company or a product nobody has made a lesson about yet. -->
+    <string name="brands_lessons_empty">No lessons yet</string>
+    <!-- Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company. -->
+    <string name="brands_lesson_not_found">No lesson on this yet.</string>
+    <!-- On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two. -->
+    <string name="brands_lessons_quick">Quick lessons</string>
+    <string name="brands_lesson_finished">Finished</string>
+    <!-- [start-button] Button that starts a learning activity. -->
+    <string name="brands_course_start">Start</string>
+    <!-- The button of a course someone finished, which plays it from its first lesson. -->
+    <string name="brands_course_start_again">Start again</string>
+    <!-- A small button at the top of a company's lesson, which opens all its screens on one page. -->
+    <string name="brands_lesson_whole">See the whole lesson</string>
+    <!-- The button at the end of a company's lesson, which opens the one after it. %1$s is that lesson's title. -->
+    <string name="brands_lesson_next">Next: %1$s</string>
+    <!-- The second button at the end of a company's last lesson, which goes back to its page. %1$s is its name. -->
+    <string name="brands_lesson_more_from">More from %1$s</string>
+    <!-- The main button on the page of a company that teaches nothing yet: opens its own website. %1$s is like “acme.com”. -->
+    <string name="brands_visit">Visit %1$s</string>
+    <!-- Over the field at the end of a company's page, for someone who didn't find what they came for. -->
+    <string name="brands_ask_title">Looking for something else?</string>
+    <!-- Sends a company what a visitor of its page wants to know or do, in the words they typed. %1$s is its name. -->
+    <string name="brands_ask_send">Send this to %1$s</string>
+    <!-- [was-sent] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. %1$s is its name. -->
+    <string name="brands_ask_sent">Sent to %1$s</string>
+    <string name="brands_ask_failed">That didn’t go through. Try again.</string>
+    <!-- Names the row of topics a company's lessons can be narrowed to. -->
     <string name="brands_topics">Topics</string>
-    <!-- [catalog-filter] The first in a row of topics over a company's courses: shows every course. -->
+    <!-- [catalog-filter] The first in a row of topics over a company's lessons: shows every lesson. -->
     <string name="brands_topic_all">All</string>
-    <!-- The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order. -->
-    <string name="brands_topic_start">Start here</string>
-    <!-- Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it. -->
-    <string name="brands_course_not_found">No course on this yet.</string>
-    <!-- On the page of a company that has no courses yet. -->
-    <string name="brands_courses_empty">No courses yet.</string>
-    <!-- Over the last courses on a product's page, after the ones for each thing people do with it. -->
-    <string name="brands_more_courses">More courses</string>
 
     <!-- On a company's page, when it hasn't added anything it makes. -->
     <string name="brands_products_empty">No products yet</string>
@@ -95,33 +108,7 @@
     <string name="brands_add_to_page">Add it to your page</string>
     <!-- Under “Nobody here yet”, on a product's page. %1$s is its name. -->
     <string name="brands_people_empty_product">People who use %1$s show up once they add it to their page.</string>
-    <!-- Over the numbered courses that teach one product to someone who has it. %1$s is its name, like “Halden Pump”. -->
-    <string name="brands_how_to_use">How to use %1$s</string>
-    <!-- [start-button] Starts a course from its page. -->
-    <string name="brands_course_start">Start</string>
 
-    <!-- Title while we look at the photo a person sent a company. -->
-    <string name="brands_reading_photo">Looking at your photo</string>
-    <!-- Title while we work out which of a company's products help with what a person wants. -->
-    <string name="brands_reading">Finding what will help</string>
-    <!-- Title when nothing a company makes helps with what a person wants. %1$s is its name, like “Halden Bikes”. -->
-    <string name="brands_beyond">This one goes beyond %1$s</string>
-    <!-- Title over the box when what a person wrote or sent doesn't say what they want to do. -->
-    <string name="brands_unclear">What do you want to be able to do?</string>
-    <string name="brands_unsafe">We can’t help with this one</string>
-    <string name="brands_unread">We couldn’t read this</string>
-    <!-- Title over the box that puts back what a person wrote to a company, for them to change it. -->
-    <string name="brands_change_title">What should we change?</string>
-    <!-- The name of a line with what a person wants to get done, on a company's page. -->
-    <string name="brands_your_goal">Your goal</string>
-    <!-- The name of a line saying what we saw in the photo a person sent. -->
-    <string name="brands_your_photo">Your photo</string>
-    <string name="brands_your_file">Your file</string>
-    <string name="brands_your_files">Your files</string>
-    <!-- The title over a company's products that help with what a person wants to get done. -->
-    <string name="brands_products">What will help</string>
-    <string name="brands_change">Change it</string>
-    <string name="brands_learn_on_zoonk">Learn it on Zoonk</string>
     <string name="brands_plan_failed">We couldn’t start your plan. Try again.</string>
 
     <!-- Asked once, before someone first learns with a company. %1$s is the company's name, %2$s the person's first name. -->
@@ -130,8 +117,6 @@
     <string name="brands_continue_to_unnamed">Continue to %1$s</string>
     <!-- Over the list of what a company sees about someone who learns with it. %1$s is its name. -->
     <string name="brands_company_sees">What %1$s sees</string>
-    <!-- In the list of what a company sees about someone: what they asked for help with on its page. %1$s is its name. -->
-    <string name="brands_sees_asks">What you ask %1$s for</string>
     <!-- In the list of what a company sees about someone: which of its jobs they're getting ready for. -->
     <string name="brands_sees_jobs">The jobs you prepare for</string>
     <string name="brands_sees_progress">Your progress here</string>

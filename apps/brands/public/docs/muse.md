@@ -22,6 +22,6 @@ If your Muse can add connectors, ask it to:
 These are examples of what you can say to Muse:
 
 > - What did customers struggle with this week?
-> - Write a course for the most common problem.
+> - Make a lesson on sending an invoice. Use the demo account.
 
 Next: [what you can ask](/docs/asking).

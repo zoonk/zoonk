@@ -5,13 +5,21 @@ import path from "node:path";
 
 export type SeatEffort = "none" | "low" | "medium" | "high" | "xhigh" | "max";
 
+export type SeatPicture = { base64: string; mediaType: string };
+
+export type SeatPart = SeatPicture | string;
+
+export function isPicture(part: SeatPart): part is SeatPicture {
+  return typeof part !== "string";
+}
+
 export type SeatQuestion = {
   effort: SeatEffort;
   /** The JSON Schema the answer must match. Without it, the answer is text. */
   jsonSchema?: Record<string, unknown>;
   /** The gateway's id, such as `anthropic/claude-opus-5.6`. */
   model: string;
-  prompt: string;
+  prompt: readonly SeatPart[];
   signal?: AbortSignal;
   systemPrompt: string;
 };

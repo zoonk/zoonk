@@ -18,7 +18,7 @@ function Example({
   );
 }
 
-/** The same page for four made-up companies: only the courses change. A drawing, so its Markdown leaves it out. */
+/** The page of four made-up companies, each in the look of its own website. A drawing, so its Markdown leaves it out. */
 export function HomeExamples() {
   const t = useExtracted();
 
@@ -28,8 +28,8 @@ export function HomeExamples() {
         <Headline>
           {t.rich({
             description:
-              "Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.",
-            message: "Robots, coffee, <em>software.</em>",
+              "Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop, each in its own colors and typeface. “It” is the company's page on Zoonk. <em> marks the part on its own line.",
+            message: "It looks <em>like your website.</em>",
             values: { em },
           })}
         </Headline>

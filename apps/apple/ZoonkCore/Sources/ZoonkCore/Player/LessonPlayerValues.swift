@@ -62,6 +62,9 @@ public struct LessonStepResult: Hashable, Sendable {
   public var isSampleAnswer = false
   /// "I said it right" took a wrong spoken take back: it counts neither way.
   public var isDisputed = false
+  /// Asked only so someone decides first, as on a company's page: nothing counts, keeps or repeats
+  /// it.
+  public var isGuess = false
 
   public init(_ grade: LocalGrade, attemptId: String? = nil) {
     checked = grade.unscored != true

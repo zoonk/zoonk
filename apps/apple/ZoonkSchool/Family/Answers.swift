@@ -122,7 +122,10 @@ struct SayMore: View {
         }
       }
       .buttonStyle(.mainAction)
-      .accessibilityLabel(Text("Stop recording", tableName: "Family"))
+      .accessibilityLabel(
+        Text(
+          "Stop recording", tableName: "Family",
+          comment: "[voice] Ends a recording of somebody's voice."))
     } else {
       BusyButton(isBusy: recorder.status == .acquiring || flow.doing == .hearing) {
         Task { await recorder.start { flow.hear(.voice($0.audio)) } }

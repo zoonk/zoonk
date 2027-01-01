@@ -85,7 +85,9 @@
     "Remove %@" : {},
     "Say more" : {},
     "Send" : {},
-    "Sent" : {},
+    "Sent" : {
+      "comment" : "[message] The school has what a family said."
+    },
     "Share" : {},
     "Sick" : {
       "comment" : "Why a child won't be at school."
@@ -103,7 +105,9 @@
       "comment" : "The day a child's absence starts."
     },
     "Stop" : {},
-    "Stop recording" : {},
+    "Stop recording" : {
+      "comment" : "[voice] Ends a recording of somebody's voice."
+    },
     "Stopped" : {
       "comment" : "The school's messages no longer come to this phone or address, by the family's own tap."
     },

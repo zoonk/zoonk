@@ -22,10 +22,10 @@ export function useStoryHeader(): boolean {
  * same in every lesson.
  */
 export function useDotPaper(): boolean {
-  const { lesson } = useLessonPlayerConfig();
+  const { companyScreens, lesson } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
 
-  if (state.run.status === "refused" || state.phase === "completed") {
+  if (companyScreens || state.run.status === "refused" || state.phase === "completed") {
     return false;
   }
 

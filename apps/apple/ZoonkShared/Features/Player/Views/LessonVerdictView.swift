@@ -285,6 +285,7 @@ extension ShownVerdict {
   func reason(language: String?) -> (reason: String?, more: Bool) {
     if isSolution { return (result?.feedback, false) }
     guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
+    if result.isGuess { return (result.feedback, false) }
     // The note says what the learner just showed they know, or argues with another right line.
     if result.isCorrect, step.isLanguageStep || step.kind == .spokenAnswer { return (nil, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
@@ -837,7 +838,7 @@ extension LessonVerdict {
         tone: .neutral, name: "sampleAnswer")
     }
 
-    if step.kind == .hook {
+    if step.kind == .hook || (result.isGuess && !result.isCorrect) {
       return .guess(isRight: result.isCorrect)
     }
 

@@ -48,7 +48,13 @@ export function ActivityWords({
         label={t({ description: "What students who got it answer.", message: "They say" })}
         text={answer}
       />
-      <Labeled label={t("If it goes wrong")} text={trouble} />
+      <Labeled
+        label={t({
+          description: "[in-class] What a teacher can do when an activity isn't working.",
+          message: "If it goes wrong",
+        })}
+        text={trouble}
+      />
       <Labeled
         label={t({ description: "What to be careful with in an activity.", message: "Careful" })}
         text={safety}

@@ -4,3 +4,4 @@
 @import "@zoonk/print/print.css" layer(components);
 @source "../../";
 @source "../../../../../../apps/schools/src/components";
+@source "../../../../../../packages/editor/src";

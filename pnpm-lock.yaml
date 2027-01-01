@@ -1360,6 +1360,9 @@ importers:
       '@zoonk/learner-web':
         specifier: workspace:*
         version: link:../../packages/learner-web
+      '@zoonk/page-markdown':
+        specifier: workspace:*
+        version: link:../../packages/page-markdown
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player
@@ -1652,12 +1655,24 @@ importers:
       free-email-domains:
         specifier: 1.16.47
         version: 1.16.47
+      hast-util-from-html:
+        specifier: 2.1.0
+        version: 2.1.0
+      hast-util-to-mdast:
+        specifier: 10.1.4
+        version: 10.1.4
       jose:
         specifier: 'catalog:'
         version: 6.3.1
       libphonenumber-js:
         specifier: 1.13.19
         version: 1.13.19
+      mdast-util-gfm:
+        specifier: 3.1.0
+        version: 3.1.0(supports-color@10.2.2)
+      mdast-util-to-markdown:
+        specifier: 2.2.6
+        version: 2.2.6
       mediabunny:
         specifier: 1.66.8
         version: 1.66.8
@@ -1743,6 +1758,9 @@ importers:
       '@types/geojson':
         specifier: 7946.0.16
         version: 7946.0.16
+      '@types/hast':
+        specifier: 3.0.5
+        version: 3.0.5
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
@@ -1889,6 +1907,9 @@ importers:
       lucide-react:
         specifier: 'catalog:'
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      mediabunny:
+        specifier: 1.66.8
+        version: 1.66.8
       next:
         specifier: 'catalog:'
         version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1898,6 +1919,9 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1908,6 +1932,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
       '@zoonk/i18n':
         specifier: workspace:*
         version: link:../i18n
@@ -2362,6 +2389,12 @@ importers:
       '@zoonk/core':
         specifier: workspace:*
         version: link:../core
+      '@zoonk/learn':
+        specifier: workspace:*
+        version: link:../learn
+      '@zoonk/player':
+        specifier: workspace:*
+        version: link:../player
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../ui
@@ -2551,6 +2584,9 @@ importers:
       '@zoonk/core':
         specifier: workspace:*
         version: link:../../../packages/core
+      '@zoonk/editor':
+        specifier: workspace:*
+        version: link:../../../packages/editor
       '@zoonk/learn':
         specifier: workspace:*
         version: link:../../../packages/learn

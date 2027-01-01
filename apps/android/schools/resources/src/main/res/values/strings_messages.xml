@@ -32,7 +32,7 @@
     <string name="school_messages_on_its_way">On its way</string>
     <!-- [message-read] A family opened a message. -->
     <string name="school_messages_read">Read</string>
-    <!-- A message to a family arrived. -->
+    <!-- [message] A message to a family arrived. -->
     <string name="school_messages_sent">Sent</string>
     <!-- On a button that plays what a family said aloud. -->
     <string name="school_messages_voice">Their voice</string>

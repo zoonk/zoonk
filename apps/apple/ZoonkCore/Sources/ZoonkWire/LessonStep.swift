@@ -364,6 +364,24 @@ public struct LessonStepImage: Codable, Hashable, Sendable {
   public let alt: String?
   public let width: Int?
   public let height: Int?
+  /// The picture moving, without sound; `url` is always the still.
+  public var clip: LessonClip?
+
+  public init(
+    id: String, url: String, alt: String? = nil, width: Int? = nil, height: Int? = nil,
+    clip: LessonClip? = nil
+  ) {
+    self.id = id
+    self.url = url
+    self.alt = alt
+    self.width = width
+    self.height = height
+    self.clip = clip
+  }
+}
+
+public struct LessonClip: Codable, Hashable, Sendable {
+  public let url: String
 }
 
 public enum LessonCitation: Codable, Hashable, Sendable {
@@ -617,6 +635,8 @@ public struct HookContent: Codable, Hashable, Sendable {
     public let id: String
     public let isCorrect: Bool
     public let text: String
+    /// The drawn picture comes in the step's `optionPictures`.
+    public var picture: LessonOptionPicture?
   }
 
   public enum Variant: String, Codable, Hashable, Sendable {
@@ -630,6 +650,11 @@ public struct HookContent: Codable, Hashable, Sendable {
   public let reveal: String?
   public internal(set) var visual: LessonVisual?
   @IfKnown public package(set) var drawn: DrawnOpening?
+}
+
+public struct LessonOptionPicture: Codable, Hashable, Sendable {
+  public let alt: String
+  public let prompt: String
 }
 
 public struct ExplanationContent: Codable, Hashable, Sendable {
@@ -647,6 +672,14 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   /// Drawn in place of `text` when present.
   public let tip: GrammarTip?
   public let heard: HeardWriting?
+  /// The part of its picture the screen shows; nil for all of it.
+  public let frame: PictureArea?
+  public let ring: PictureArea?
+  public let compare: WaysToCompare?
+  public let action: ProductAction?
+  /// The company's own, over the screen's picture: all of it on a lesson's first screen, and the
+  /// part where someone does this step on another.
+  public let video: ProductVideo?
   @IfKnown public package(set) var drawn: DrawnExplanation?
 }
 
@@ -691,17 +724,12 @@ public struct WorkedExampleContent: Codable, Hashable, Sendable {
 
 public struct CheckContent: Codable, Hashable, Sendable {
   public struct Option: Codable, Hashable, Sendable, Identifiable {
-    public struct Picture: Codable, Hashable, Sendable {
-      public let alt: String
-      public let prompt: String
-    }
-
     public let id: String
     public let isCorrect: Bool
     public let reason: String
     public let text: String
     /// The drawn picture comes in the step's `optionPictures`.
-    public let picture: Picture?
+    public let picture: LessonOptionPicture?
   }
 
   public let question: String

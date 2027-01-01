@@ -1529,7 +1529,7 @@ msgctxt "sbVc7k"
 msgid "No attendance yet"
 msgstr "Obecność jeszcze niesprawdzona"
 
-#. A teacher's classes of one week.
+#. [timetable] A teacher's classes of one week.
 #: src/app/[lang]/(app)/today/page.tsx
 #: src/app/[lang]/(app)/week/page.tsx
 #: src/components/search/use-page-tasks.ts
@@ -5501,8 +5501,9 @@ msgctxt "aXBYV-"
 msgid "There’s no school on those days."
 msgstr "W te dni nie ma zajęć."
 
-#. A message to families left.
-#. A message to a family arrived.
+#. [message] The school has what a family said.
+#. [message] A message to families left.
+#. [message] A message to a family arrived.
 #: src/components/family/away-days.tsx
 #: src/components/messages/new-message.tsx
 #: src/components/messages/said.tsx
@@ -5875,6 +5876,7 @@ msgctxt "9WRlF4"
 msgid "Send"
 msgstr "Wyślij"
 
+#. [voice] Ends a recording of somebody's voice.
 #: src/components/family/say-more.tsx
 #: src/components/work/ways-to-hand-in.tsx
 msgctxt "sCBCDq"
@@ -6015,9 +6017,9 @@ msgctxt "0M9tlj"
 msgid "{count, plural, one {# has no subject we know} other {# have no subject we know}}"
 msgstr "{count, plural, one {# bez znanego nam przedmiotu} few {# bez znanego nam przedmiotu} many {# bez znanego nam przedmiotu} other {# bez znanego nam przedmiotu}}"
 
-#. A subject that follows no official curriculum.
+#. [curriculum] A subject that follows no official curriculum.
 #: src/components/grading/curriculum-choices.tsx
-msgctxt "450Fty"
+msgctxt "noCurriculum"
 msgid "None"
 msgstr "Brak"
 
@@ -10589,7 +10591,7 @@ msgctxt "bqiDiN"
 msgid "What they do here"
 msgstr "Czym się tu zajmuje"
 
-#. Opens what teachers wrote about a student.
+#. [about-a-student] Opens what teachers wrote about a student.
 #: src/components/person/use-part-names.ts
 msgctxt "7-Domh"
 msgid "Notes"
@@ -10619,6 +10621,7 @@ msgctxt "6vgtBM"
 msgid "They say"
 msgstr "Co mówią uczniowie"
 
+#. [in-class] What a teacher can do when an activity isn't working.
 #: src/components/plan/activity-words.tsx
 #: src/components/plan/print-class.tsx
 msgctxt "RG51tj"
@@ -11135,11 +11138,9 @@ msgctxt "G7tO2J"
 msgid "Hear {word}"
 msgstr "Posłuchaj: {word}"
 
-#. Reads the same text aloud once more.
-#. Puts a paper test back in front of the camera.
+#. [aloud] Reads the same text aloud once more.
 #: src/components/reading/reading-result.tsx
-#: src/components/scan/ask-person.tsx
-msgctxt "Q47TXB"
+msgctxt "readAloudAgain"
 msgid "Read it again"
 msgstr "Przeczytaj jeszcze raz"
 
@@ -12091,6 +12092,12 @@ msgctxt "AOmulF"
 msgid "The row on the paper"
 msgstr "Wiersz na kartce"
 
+#. [scan] Puts a paper test back in front of the camera.
+#: src/components/scan/ask-person.tsx
+msgctxt "Q47TXB"
+msgid "Read it again"
+msgstr "Przeczytaj jeszcze raz"
+
 #: src/components/scan/ask-person.tsx
 msgctxt "T83Jza"
 msgid "Question {number, number}: which one is it?"
@@ -12954,7 +12961,7 @@ msgctxt "ghZCBZ"
 msgid "Card and invoices"
 msgstr "Karta i faktury"
 
-#. Under the row about the card: the address that gets each invoice.
+#. [goes-to] Under the row about the card: the address that gets each invoice.
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
@@ -12975,6 +12982,7 @@ msgctxt "1W4okO"
 msgid "Green"
 msgstr "Zielony"
 
+#. [color] A color of a school.
 #: src/components/settings/color-field.tsx
 msgctxt "5Tw3Ta"
 msgid "Yellow"
@@ -12985,6 +12993,7 @@ msgctxt "n3m1xt"
 msgid "Orange"
 msgstr "Pomarańczowy"
 
+#. [color] A color of a school.
 #: src/components/settings/color-field.tsx
 msgctxt "D-ZFS_"
 msgid "Red"
@@ -12995,11 +13004,13 @@ msgctxt "KIm2E5"
 msgid "Pink"
 msgstr "Różowy"
 
+#. [color] A color of a school.
 #: src/components/settings/color-field.tsx
 msgctxt "tihmF3"
 msgid "Purple"
 msgstr "Fioletowy"
 
+#. [color] A color of a school.
 #: src/components/settings/color-field.tsx
 msgctxt "Yp7v0H"
 msgid "Gray"
@@ -13198,6 +13209,7 @@ msgctxt "Aorw6y"
 msgid "Tells {name}"
 msgstr "Powiadamia: {name}"
 
+#. [kind-of-note] A kind of note this school names itself.
 #: src/components/settings/note-settings.tsx
 msgctxt "3fmIfj"
 msgid "Add your own"
@@ -13813,7 +13825,7 @@ msgstr "Wybierz arkusz"
 #: src/components/setup/bring-people.tsx
 msgctxt "AU9gyx"
 msgid "A spreadsheet"
-msgstr "Arkusz"
+msgstr "Arkusz kalkulacyjny"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "n82-ez"
@@ -14085,10 +14097,11 @@ msgctxt "p58y2p"
 msgid "We couldn’t email them. Try again from People, then Invite."
 msgstr "Nie udało się wysłać e-maila. Spróbuj ponownie: „Osoby”, potem „Zaproś”."
 
+#. [was-sent] The contract left for whoever signs it.
 #: src/components/setup/send-agreement.tsx
 msgctxt "Bts1JN"
 msgid "Sent to {name}"
-msgstr "Wysłano: {name}"
+msgstr "Wysłano do: {name}"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "7uc5Z2"
@@ -15145,7 +15158,7 @@ msgstr "Podobne pytanie"
 
 #. [button] Takes a question out of a test.
 #: src/components/tests/draft-questions.tsx
-msgctxt "xw6vdR"
+msgctxt "takeQuestionOut"
 msgid "Take it out"
 msgstr "Usuń je"
 
@@ -15537,7 +15550,7 @@ msgctxt "zZX5fx"
 msgid "to check"
 msgstr "do sprawdzenia"
 
-#. The time a test opens.
+#. [time] The time a test opens.
 #: src/components/tests/test-when.tsx
 msgctxt "mBXwAK"
 msgid "Opens"
@@ -16170,7 +16183,7 @@ msgctxt "8c0ZvA"
 msgid "Asked for a change"
 msgstr "Prośba o zmianę"
 
-#. Under a topic somebody planned: its plan is written now.
+#. [plan] Under a topic somebody planned: its plan is written now.
 #: src/components/today/use-content-things.tsx
 msgctxt "IZFEUg"
 msgid "Ready"
@@ -17122,7 +17135,7 @@ msgctxt "whoGetsWork"
 msgid "Who is it for?"
 msgstr "Dla kogo?"
 
-#. Whom work is for. {names} is two first names, and more is never one.
+#. [people] Whom work is for. {names} is two first names, and more is never one.
 #: src/components/work/use-audience.ts
 msgctxt "cm2vmj"
 msgid "{names} and {more, number} more"
@@ -17545,8 +17558,9 @@ msgctxt "PZquQB"
 msgid "Storm"
 msgstr "Wichura"
 
+#. [days-off] Which grades a day without classes is for.
 #: src/components/year/add-days.tsx
-msgctxt "nsF93G"
+msgctxt "whoDaysAreFor"
 msgid "Who it’s for"
 msgstr "Dla kogo"
 

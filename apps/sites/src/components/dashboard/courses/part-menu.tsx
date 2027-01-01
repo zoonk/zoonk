@@ -6,12 +6,15 @@ import { useExtracted } from "next-intl";
 import { ChangeMenu } from "./change-menu";
 
 export function PartMenu({
+  isPage = false,
   label,
   onDelete,
   onMap,
   onOrder,
   onEdit,
 }: {
+  /** On the page a part has a name alone. */
+  isPage?: boolean;
   label: string;
   /** Left out where it can't go alone. */
   onDelete?: () => void;
@@ -29,7 +32,7 @@ export function PartMenu({
       {onEdit && (
         <DropdownMenuItem aria-haspopup="dialog" onClick={onEdit}>
           <PencilIcon aria-hidden="true" />
-          {t("Name and description")}
+          {isPage ? t("Rename") : t("Name and description")}
         </DropdownMenuItem>
       )}
       {onOrder && (

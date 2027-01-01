@@ -170,7 +170,7 @@
       "comment" : "Texts a student reads before they write."
     },
     "Read it again" : {
-      "comment" : "Reads the same text aloud once more."
+      "comment" : "[aloud] Reads the same text aloud once more."
     },
     "Read it through and fix what the photo got wrong" : {},
     "Read so far" : {
@@ -198,7 +198,9 @@
     "Start" : {
       "comment" : "[start-button] Begins a lesson, a practice or a task."
     },
-    "Stop recording" : {},
+    "Stop recording" : {
+      "comment" : "[voice] Ends a recording of somebody's voice."
+    },
     "Tests" : {},
     "That didn’t get through. Read it again." : {},
     "That didn’t save. Try again." : {},

@@ -1,0 +1,214 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c05ee6de-e7b1-4815-87d2-b275142990d8",
+  "prevIds": ["4293ec04-9324-459b-b486-05b040e70b23"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "library_chapters", "original_id"],
+      "writes": [
+        "s|col|public.library_chapters.original_id",
+        "n|col|public.library_chapters.original_id",
+        "e|col|public.library_chapters.original_id"
+      ],
+      "reads": ["n|tbl|public.library_chapters", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "library_lessons", "original_id"],
+      "writes": [
+        "s|col|public.library_lessons.original_id",
+        "n|col|public.library_lessons.original_id",
+        "e|col|public.library_lessons.original_id"
+      ],
+      "reads": ["n|tbl|public.library_lessons", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "library_chapters",
+        "library_chapters_original_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.library_chapters_original_id_idx",
+        "n|idx|public.library_chapters_original_id_idx",
+        "e|idx|public.library_chapters_original_id_idx",
+        "n|rel|public.library_chapters_original_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.library_chapters",
+        "n|sch|public",
+        "n|col|public.library_chapters.original_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "library_lessons", "library_lessons_original_id_idx"],
+      "writes": [
+        "s|idx|public.library_lessons_original_id_idx",
+        "n|idx|public.library_lessons_original_id_idx",
+        "e|idx|public.library_lessons_original_id_idx",
+        "n|rel|public.library_lessons_original_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.library_lessons",
+        "n|sch|public",
+        "n|col|public.library_lessons.original_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "library_chapters"],
+      "writes": [
+        "s|fk|public.library_chapters.library_chapters_original_id_fkey",
+        "n|fk|public.library_chapters.library_chapters_original_id_fkey",
+        "e|fk|public.library_chapters.library_chapters_original_id_fkey",
+        "n|con|public.library_chapters.library_chapters_original_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.library_chapters",
+        "n|sch|public",
+        "n|tbl|public.library_chapters",
+        "n|sch|public",
+        "n|col|public.library_chapters.original_id",
+        "n|col|public.library_chapters.id",
+        "e|uniqueness|public.library_chapters.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "library_lessons"],
+      "writes": [
+        "s|fk|public.library_lessons.library_lessons_original_id_fkey",
+        "n|fk|public.library_lessons.library_lessons_original_id_fkey",
+        "e|fk|public.library_lessons.library_lessons_original_id_fkey",
+        "n|con|public.library_lessons.library_lessons_original_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.library_lessons",
+        "n|sch|public",
+        "n|tbl|public.library_lessons",
+        "n|sch|public",
+        "n|col|public.library_lessons.original_id",
+        "n|col|public.library_lessons.id",
+        "e|uniqueness|public.library_lessons.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_chapters",
+        "name": "original_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_lessons",
+        "name": "original_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_chapters",
+        "name": "library_chapters_original_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "original_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_lessons",
+        "name": "library_lessons_original_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "original_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_chapters",
+        "name": "library_chapters_original_id_fkey",
+        "nameExplicit": true,
+        "columns": ["original_id"],
+        "schemaTo": "public",
+        "tableTo": "library_chapters",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_lessons",
+        "name": "library_lessons_original_id_fkey",
+        "nameExplicit": true,
+        "columns": ["original_id"],
+        "schemaTo": "public",
+        "tableTo": "library_lessons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

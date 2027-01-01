@@ -1,4 +1,4 @@
-type Channels = Record<"blue" | "green" | "red", number>;
+import { type Channels, toLight } from "./hex-color";
 
 /** OKLab: how much of each channel the eye's three cones take in, and what each adds. */
 const CONES = [
@@ -28,19 +28,6 @@ const CONES = [
   },
 ] as const;
 
-const HEX = 16;
-const MAX_CHANNEL = 255;
-const COLOR = /^#(?<red>[\da-f]{2})(?<green>[\da-f]{2})(?<blue>[\da-f]{2})$/iu;
-const SRGB = { gamma: 2.4, knee: 0.04045, offset: 0.055, slope: 12.92 };
-
-function toLinear(channel: string): number {
-  const value = Number.parseInt(channel, HEX) / MAX_CHANNEL;
-
-  return value <= SRGB.knee
-    ? value / SRGB.slope
-    : ((value + SRGB.offset) / (1 + SRGB.offset)) ** SRGB.gamma;
-}
-
 function mix({ blue, green, red }: Channels, axis: "a" | "b" | "lightness"): number {
   return CONES.reduce(
     (total, cone) =>
@@ -49,14 +36,14 @@ function mix({ blue, green, red }: Channels, axis: "a" | "b" | "lightness"): num
   );
 }
 
+const COLOR = /^#[\da-f]{6}$/iu;
+
 /** A `#rrggbb` in OKLab; null for anything else. */
 export function readOklab(color: string): { a: number; b: number; lightness: number } | null {
-  const { blue, green, red } = COLOR.exec(color)?.groups ?? {};
-
-  if (!blue || !green || !red) {
+  if (!COLOR.test(color)) {
     return null;
   }
 
-  const channels = { blue: toLinear(blue), green: toLinear(green), red: toLinear(red) };
-  return { a: mix(channels, "a"), b: mix(channels, "b"), lightness: mix(channels, "lightness") };
+  const light = toLight(color);
+  return { a: mix(light, "a"), b: mix(light, "b"), lightness: mix(light, "lightness") };
 }

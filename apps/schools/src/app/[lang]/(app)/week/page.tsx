@@ -29,7 +29,7 @@ const DAYS = ["a", "b", "c", "d", "e"];
 
 async function getTitle() {
   const t = await getExtracted();
-  return t({ description: "A teacher's classes of one week.", message: "Week" });
+  return t({ description: "[timetable] A teacher's classes of one week.", message: "Week" });
 }
 
 export async function generateMetadata(): Promise<Metadata> {

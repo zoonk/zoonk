@@ -40,6 +40,9 @@ import {
   CourseWeightsStatus,
   CurriculumTextUse,
   DeliveryState,
+  DraftAskKind,
+  DraftAskProblem,
+  DraftAskState,
   EnrollmentKind,
   FeedbackContentKind,
   FeedbackStatus,
@@ -161,7 +164,15 @@ export const brandDocumentState = pgEnum("BrandDocumentState", BrandDocumentStat
 export const brandDocumentProblem = pgEnum("BrandDocumentProblem", BrandDocumentProblem);
 export const brandBillNoticeKind = pgEnum("BrandBillNoticeKind", BrandBillNoticeKind);
 export const brandChargeKind = pgEnum("BrandChargeKind", BrandChargeKind);
-export const academyCourseKind = pgEnum("AcademyCourseKind", AcademyCourseKind);
+export const draftAskKind = pgEnum("DraftAskKind", DraftAskKind);
+export const draftAskProblem = namedEnum("DraftAskProblem", DraftAskProblem, {
+  madeUp: "made_up",
+  noLesson: "no_lesson",
+  noSteps: "no_steps",
+  tooMuch: "too_much",
+});
+export const draftAskState = pgEnum("DraftAskState", DraftAskState);
+export const academyCourseKind = namedEnum("AcademyCourseKind", AcademyCourseKind, { why: "idea" });
 export const certificateKind = namedEnum("CertificateKind", CertificateKind, {
   languageLevel: "language_level",
 });
@@ -216,6 +227,7 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   checkUploadVisibility: "check_upload_visibility",
   classifyMistakeCause: "classify_mistake_cause",
   correctGivenQuestions: "correct_given_questions",
+  draftCompanyLesson: "draft_company_lesson",
   drawTutorFigure: "draw_tutor_figure",
   endWebPlusBesideStore: "end_web_plus_beside_store",
   expirePersonPage: "expire_person_page",

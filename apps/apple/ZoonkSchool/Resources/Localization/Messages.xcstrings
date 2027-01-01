@@ -18,7 +18,7 @@
     },
     "Send" : {},
     "Sent" : {
-      "comment" : "A message to a family arrived."
+      "comment" : "[message] A message to a family arrived."
     },
     "That didn’t get through. Try again." : {},
     "That didn’t play. Try again." : {},

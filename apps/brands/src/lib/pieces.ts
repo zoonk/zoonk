@@ -6,26 +6,47 @@
  * @lintignore Knip's production run doesn't see the capture script that reads this.
  */
 export const PIECES = {
+  askAI: "brand-ask-ai",
   bikes: "brand-bikes",
   booking: "brand-booking",
-  docs: "brand-docs",
+  course: "brand-course",
+  courseNext: "brand-course-next",
+  docsCourse: "brand-docs-course",
+  docsStep: "brand-docs-step",
+  draft: "brand-draft",
+  film: "brand-film",
+  freshBag: "brand-fresh-bag",
+  helpPage: "brand-help-page",
   job: "brand-job",
   jobPlan: "brand-job-plan",
-  newCourse: "brand-new-course",
-  people: "brand-people",
-  problems: "brand-problems",
+  maker: "brand-maker",
+  newSpot: "brand-new-spot",
+  numbers: "brand-numbers",
   products: "brand-products",
+  published: "brand-published",
+  questions: "brand-questions",
+  reminders: "brand-reminders",
   roastery: "brand-roastery",
   robots: "brand-robots",
+  saveSpot: "brand-save-spot",
+  shopPage: "brand-shop-page",
+  sourCup: "brand-sour-cup",
   team: "brand-team",
-  understood: "brand-understood",
+  waysToCoffee: "brand-ways-to-coffee",
 } as const satisfies Record<string, string>;
 
 /**
  * The ones that end with their last line instead of the phone's height, since some languages take more.
  * @lintignore
  */
-export const ENDS_WITH_ITS_WORDS: ReadonlySet<string> = new Set(["job", "products", "team"]);
+export const ENDS_WITH_ITS_WORDS: ReadonlySet<string> = new Set([
+  "askAI",
+  "courseNext",
+  "job",
+  "products",
+  "published",
+  "team",
+]);
 
 export type PieceName = keyof typeof PIECES;
 

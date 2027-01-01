@@ -75,7 +75,7 @@ export function WebsiteBox({ id }: { id: string }) {
         <SiteBarSubmit busy={sending || leaving}>
           {t({
             description:
-              "[begin] The button that reads the website a company typed, the first step to its academy.",
+              "[begin] The button that reads the website a company typed, the first step to its page.",
             id: "startAcademy",
             message: "Start",
           })}
@@ -98,8 +98,8 @@ export function WebsiteBox({ id }: { id: string }) {
         ) : (
           t({
             description:
-              "Under the box where a visitor types their company's website: a company's academy opens to everyone without paying.",
-            message: "Going live is free.",
+              "Under the box where a visitor types their company's website: a company pays nothing for its page and one lesson on it.",
+            message: "Your page and first lesson cost nothing.",
           })
         )}
       </p>

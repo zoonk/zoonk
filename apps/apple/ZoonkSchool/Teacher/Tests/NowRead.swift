@@ -176,7 +176,7 @@ private struct AskRow: View {
       } label: {
         Text(
           "Read it again", tableName: "Teacher",
-          comment: "Puts a paper test back in front of the camera.")
+          comment: "[scan] Puts a paper test back in front of the camera.")
       }
       .buttonStyle(.outline)
     }

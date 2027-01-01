@@ -112,10 +112,16 @@ export function NoteSettings({
           }}
         >
           <Input
-            aria-label={t("Add your own")}
+            aria-label={t({
+              description: "[kind-of-note] A kind of note this school names itself.",
+              message: "Add your own",
+            })}
             maxLength={MAX_NAME}
             onChange={(event) => setTyped(event.target.value)}
-            placeholder={t("Add your own")}
+            placeholder={t({
+              description: "[kind-of-note] A kind of note this school names itself.",
+              message: "Add your own",
+            })}
             value={typed}
           />
           <Button disabled={!own || !isNew} size="lg" type="submit" variant="outline">

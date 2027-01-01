@@ -28,7 +28,10 @@ function usePlanWords(): ClassPlanWords {
     check: t("Quick check"),
     mistakes: t("Likely mistakes"),
     theySay: t({ description: "What students who got it answer.", message: "They say" }),
-    trouble: t("If it goes wrong"),
+    trouble: t({
+      description: "[in-class] What a teacher can do when an activity isn't working.",
+      message: "If it goes wrong",
+    }),
     watch: t({
       description: "What a teacher sees that says students got it.",
       message: "Look for",

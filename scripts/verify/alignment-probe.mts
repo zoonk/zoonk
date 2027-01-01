@@ -1981,12 +1981,15 @@ export function readAlignment({
     }
 
     // A picture that fills its frame past every edge is cropped to it, as `object-fit: cover` crops.
+    // A frame clips inside its own border, and a share of it can end within a pixel.
+    const inner = { left: outer.left + clip.clientLeft, top: outer.top + clip.clientTop };
+
     if (
-      child.matches("img") &&
-      box.left <= outer.left &&
-      box.right >= outer.right &&
-      box.top <= outer.top &&
-      box.bottom >= outer.bottom
+      child.matches("img, video") &&
+      box.left <= inner.left + 1 &&
+      box.right >= inner.left + clip.clientWidth - 1 &&
+      box.top <= inner.top + 1 &&
+      box.bottom >= inner.top + clip.clientHeight - 1
     ) {
       return true;
     }

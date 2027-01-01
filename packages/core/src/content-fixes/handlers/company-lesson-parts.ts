@@ -21,6 +21,7 @@ import { buddyAnswerRemoval, explanationRemoval } from "./company-removals";
 import { idSchema } from "./fix-handler";
 import { fillAddedContent } from "./lesson-screens/added";
 import { nameOwnIds } from "./lesson-screens/own-ids";
+import { findLessonPage } from "./page-screen";
 import { resolveItemRetire } from "./practice";
 import { screenPartProblem } from "./screen-part";
 
@@ -227,6 +228,10 @@ export const questionCreate = createHandler({
 
     if (isPrivateTo(scope, lesson)) {
       return { problem: PRIVATE_CONTENT };
+    }
+
+    if (await findLessonPage(db, { lessonId: lesson.id, scope })) {
+      return { problem: "A lesson on your page shows the product and asks nothing afterwards." };
     }
 
     const named = nameOwnIds({ content: fields.content });

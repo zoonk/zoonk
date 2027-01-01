@@ -58,6 +58,7 @@ App text takes one of main's type roles with `.typeStyle(_:)`: Geist for words a
 | `PageSectionTitle` (a page's block, in the text color)                    | `.sectionTitle` (`SectionTitle` sets it)                                                              |
 | `text-lead`                                                               | `.lead` in `.mutedForeground`                                                                         |
 | A lesson's question; its running text (`LessonBody`)                      | `.question`; `.lessonText`                                                                            |
+| A company's line: alone on its screen; over code or a picture; beside it  | `.said` (`.wideSaid` on a tablet); `.lessonLine`; `.besideLine`                                       |
 | `text-spoken` (a sentence to say aloud, in a lesson or "Say it again")    | `.spokenSentence`                                                                                     |
 | A long answer the learner writes (an essay's box)                         | `.writing`                                                                                            |
 | `text-base leading-6`: a verdict's reason, a stage's line                 | `.reading`                                                                                            |

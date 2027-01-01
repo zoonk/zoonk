@@ -91,6 +91,7 @@ data class StepImage(
     val alt: String,
     val width: Long?,
     val height: Long?,
+    val clip: String? = null,
 )
 
 @Immutable

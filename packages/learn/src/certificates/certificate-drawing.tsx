@@ -9,12 +9,7 @@ import {
   useCertificateName,
   useCertificateSentence,
 } from "./certificate-labels";
-
-/** An earned certificate is white paper in dark mode too, as its picture is, so it carries its own ink. */
-const SHEET_CLASS =
-  "bg-white [--sheet-ink:#121214] [--sheet-line:rgb(0_0_0/13%)] [--sheet-mark:#4b95e5] [--sheet-muted:#64646b] [--sheet-rule:rgb(0_0_0/13%)] dark:outline-1 dark:-outline-offset-1 dark:outline-[oklch(1_0_0/10%)]";
-
-const RULE_CLASS = "block rounded-full bg-(--sheet-rule)";
+import "./certificate-drawing.css";
 
 /** For where the certificate's picture can't be shown (no subscription) or can't be read (a small stage). */
 export function DrawnCertificate({
@@ -43,21 +38,14 @@ export function DrawnCertificate({
   return (
     <span
       aria-label={sentence(facts)}
-      className={cn(
-        "@container block aspect-297/210 w-full overflow-hidden rounded-md p-[3%] shadow-[inset_0_0_0_1px_var(--sheet-line)]",
-        SHEET_CLASS,
-        className,
-      )}
+      className={cn("certificate-drawing", className)}
       data-slot="certificate-drawing"
       role="img"
     >
-      <span
-        aria-hidden="true"
-        className="flex size-full flex-col items-center justify-center rounded-[1.5cqw] px-[6cqw] text-center text-(--sheet-ink) shadow-[inset_0_0_0_1px_var(--sheet-line)]"
-      >
-        <AwardIcon className="size-[10cqw] stroke-[1.5] text-(--sheet-mark)" />
+      <span aria-hidden="true" className="certificate-paper">
+        <AwardIcon />
 
-        <span className="mt-[2.5cqw] text-[3.2cqw] leading-none font-medium text-(--sheet-muted)">
+        <span className="certificate-kind">
           {t({
             description: "The kind of document, above the learner's name on a certificate.",
             message: "Certificate of completion",
@@ -65,18 +53,14 @@ export function DrawnCertificate({
         </span>
 
         {facts.recipientName ? (
-          <span className="mt-[2cqw] line-clamp-2 max-w-full text-[7.5cqw] leading-[1.15] font-semibold tracking-[-0.03em] text-balance">
-            {facts.recipientName}
-          </span>
+          <span className="certificate-name line-clamp-2 text-balance">{facts.recipientName}</span>
         ) : (
-          <span className={cn(RULE_CLASS, "mt-[4.5cqw] mb-[2cqw] h-[2.4cqw] w-1/2")} />
+          <span className="certificate-rule" />
         )}
 
-        <span className="mt-[1.5cqw] line-clamp-2 max-w-full text-[4.4cqw] leading-tight font-medium text-balance">
-          {certificateName(facts)}
-        </span>
+        <span className="certificate-title line-clamp-2">{certificateName(facts)}</span>
 
-        <span className="mt-[3.5cqw] font-mono text-[3.2cqw] leading-none text-(--sheet-muted) tabular-nums">
+        <span className="certificate-date font-mono tabular-nums">
           {date.long(facts.completedOn)}
         </span>
       </span>

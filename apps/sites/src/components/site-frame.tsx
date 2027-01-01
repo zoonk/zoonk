@@ -76,7 +76,15 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
         <LearnerSpeechProvider>
           <LearnerFeedbackProvider>{children}</LearnerFeedbackProvider>
         </LearnerSpeechProvider>
-        {isOpen && hasAcademy(site) && <SitePalette companySlug={site.slug} />}
+        {isOpen && hasAcademy(site) && (
+          <SitePalette
+            company={{
+              name: site.name,
+              slug: site.slug,
+              takesQuestions: site.claimed && !isPrivateSite(site),
+            }}
+          />
+        )}
       </LearnerProvider>
     </SiteProvider>
   );

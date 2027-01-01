@@ -86,7 +86,7 @@ With agent-device, the same launch is `open com.zoonk.debug --activity com.zoonk
 Where code goes is in [AGENTS.md](AGENTS.md#scope-and-architecture). What a feature module holds beyond its name:
 
 - `feature/account/`: sign-in, settings, statistics and Plus.
-- `feature/brands/`: also what a learner asks a company, and its jobs.
+- `feature/brands/`: also a company's lessons, which anyone plays without the lesson player, and its jobs.
 - `feature/catalog/`: also search.
 - `feature/conversation/`: live calls and speaking practice.
 - `feature/exam/`: also mocks and essays.

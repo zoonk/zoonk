@@ -117,16 +117,18 @@ function screenSourceCredit({
 /** A drawn chart kept as the screen had it was checked when it was stored. */
 function visualProblems({
   before,
+  namesSources,
   tables: dataTables,
   value,
 }: {
   before: unknown;
+  namesSources: boolean;
   tables: DataTables;
   value: unknown;
 }): string[] {
   const visual = lessonVisualSchema.safeParse(value);
 
-  if (!visual.success) {
+  if (!visual.success || namesSources) {
     return [];
   }
 
@@ -160,15 +162,22 @@ function exploreProblems({ before, content, tables: dataTables }: DataCheck): st
     : checkDrawnActivityData({ content: explore, tables: dataTables });
 }
 
-type DataCheck = { before?: Json; content: Json; tables: DataTables };
+type DataCheck = {
+  before?: Json;
+  content: Json;
+  /** Its charts credit a source in the writer's own words, not a confirmed table. */
+  namesSources?: boolean;
+  tables: DataTables;
+};
 
 function drawnDataProblem(check: DataCheck & { kind: StepKind }): string | null {
-  const { before, content, tables: dataTables } = check;
+  const { before, content, namesSources = false, tables: dataTables } = check;
 
   const problems = [
     ...(check.kind === "activity" ? activityProblems(check) : exploreProblems(check)),
     ...visualProblems({
       before: field(before, "visual"),
+      namesSources,
       tables: dataTables,
       value: field(content, "visual"),
     }),
@@ -210,6 +219,7 @@ export function screenContentProblem({
   content,
   kind,
   language,
+  namesSources,
   tables: dataTables,
 }: ScreenContentEdit<Json>): string | null {
   const parsed = safeParseStepContent(kind, content);
@@ -224,7 +234,7 @@ export function screenContentProblem({
     return credit;
   }
 
-  const dataProblem = drawnDataProblem({ before, content, kind, tables: dataTables });
+  const dataProblem = drawnDataProblem({ before, content, kind, namesSources, tables: dataTables });
 
   if (dataProblem) {
     return dataProblem;

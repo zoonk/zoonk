@@ -111,6 +111,7 @@
     <string name="school_work_add_file">File</string>
     <!-- [noun] A recording a student hands in. -->
     <string name="school_work_record">Voice</string>
+    <!-- [voice] Ends a recording of somebody's voice. -->
     <string name="school_work_stop">Stop recording</string>
     <string name="school_microphone_off">The microphone is off for this app</string>
     <!-- Something a student handed in or a family sent, by its number. -->
@@ -167,7 +168,7 @@
     <!-- A child has read the same text aloud many times today. -->
     <string name="school_read_enough">That’s a lot of reading. Rest your voice.</string>
     <string name="school_read_failed">That didn’t get through. Read it again.</string>
-    <!-- Reads the same text aloud once more. -->
+    <!-- [aloud] Reads the same text aloud once more. -->
     <string name="school_read_again">Read it again</string>
     <!-- A child finished reading a text aloud. -->
     <string name="school_read_finished">You read it</string>

@@ -43,13 +43,7 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
   ]);
 
   if (list.status === "counted") {
-    return (
-      <CountedPeople
-        isOwner={person.role === "owner"}
-        problems={list.problems}
-        recentLearners={list.recentLearners}
-      />
-    );
+    return <CountedPeople isOwner={person.role === "owner"} recentLearners={list.recentLearners} />;
   }
 
   const { counts, page, pages, people, unnamed, view } = list;

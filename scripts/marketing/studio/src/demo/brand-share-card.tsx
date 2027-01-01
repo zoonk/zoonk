@@ -1,10 +1,20 @@
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Headline, em } from "@zoonk/ui/components/poster-field";
 import { useExtracted } from "next-intl";
-import { BikesPage, RobotsPage } from "./brand-pages";
 import { ShareCard } from "./share-card";
-import { SharePhone } from "./share-phone";
 
-/** What a shared link to the companies' site shows: its headline beside two of its pages. */
+/** A lesson as a phone draws it, which a page this wide wouldn't. */
+function Phone({ className, screen }: { className: string; screen: string }) {
+  return (
+    // oxlint-disable-next-line react/iframe-missing-sandbox -- One of the studio's own pages.
+    <iframe
+      className={`absolute h-[780px] w-[360px] rounded-[32px] shadow-2xl ${className}`}
+      src={`/${useAppLocale()}/demo/${screen}`}
+      title={screen}
+    />
+  );
+}
+
 export function BrandShareCard() {
   const t = useExtracted("brandDemo");
 
@@ -16,20 +26,19 @@ export function BrandShareCard() {
         message: "for brands",
       })}
     >
-      <Headline as="p" className="absolute bottom-14 left-16 w-[500px] text-[84px]!">
+      <Headline
+        as="p"
+        className="absolute bottom-14 left-16 w-[500px] text-[calc(84px*var(--fit))]!"
+      >
         {t.rich({
           description:
-            "The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.",
-          message: "Type your website. <em>Get your academy.</em>",
+            "The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.",
+          message: "Show your product <em>working.</em>",
           values: { em },
         })}
       </Headline>
-      <SharePhone className="top-20 right-68 -rotate-6">
-        <RobotsPage />
-      </SharePhone>
-      <SharePhone className="top-40 -right-24 rotate-6">
-        <BikesPage />
-      </SharePhone>
+      <Phone className="top-20 right-76 -rotate-6" screen="brand-fresh-bag" />
+      <Phone className="top-10 -right-3 rotate-4" screen="brand-reminders" />
     </ShareCard>
   );
 }

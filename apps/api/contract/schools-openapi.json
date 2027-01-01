@@ -30155,6 +30155,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -30207,6 +30227,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -30999,6 +31039,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -31051,6 +31111,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -31212,6 +31292,96 @@
               "content": {
                 "type": "object",
                 "properties": {
+                  "action": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The button's words, such as “Try the fold”"
+                      },
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri",
+                        "description": "What it opens: an `https:`, `tel:` or `mailto:` address, or what runs on the reader's own computer, such as `http://localhost:3000`"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "url"
+                    ],
+                    "additionalProperties": false,
+                    "description": "The way into the company's product, on a lesson's last screen"
+                  },
+                  "compare": {
+                    "type": "object",
+                    "properties": {
+                      "others": {
+                        "minItems": 1,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "goodFor": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "What this way does well"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "How people do it, such as “A prep book”"
+                            },
+                            "stopsAt": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Where this way stops helping"
+                            }
+                          },
+                          "required": [
+                            "goodFor",
+                            "name",
+                            "stopsAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "ours": {
+                        "type": "object",
+                        "properties": {
+                          "goodFor": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "What this way does well"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "How people do it, such as “A prep book”"
+                          },
+                          "stopsAt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Where this way stops helping"
+                          }
+                        },
+                        "required": [
+                          "goodFor",
+                          "name",
+                          "stopsAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "others",
+                      "ours"
+                    ],
+                    "additionalProperties": false,
+                    "description": "The ways people do something, the company's product last"
+                  },
                   "drawn": {
                     "allOf": [
                       {
@@ -33529,6 +33699,41 @@
                     ],
                     "type": "object"
                   },
+                  "frame": {
+                    "description": "The part of its picture the screen shows. Left out, all of it",
+                    "type": "object",
+                    "properties": {
+                      "height": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 1
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 1
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "height",
+                      "width",
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  },
                   "heard": {
                     "type": "object",
                     "properties": {
@@ -33590,6 +33795,41 @@
                     "required": [
                       "alt",
                       "prompt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "ring": {
+                    "description": "What someone presses on the picture to go on",
+                    "type": "object",
+                    "properties": {
+                      "height": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 1
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 1
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "height",
+                      "width",
+                      "x",
+                      "y"
                     ],
                     "additionalProperties": false
                   },
@@ -33670,6 +33910,22 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 240 characters or fewer."
+                  },
+                  "video": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri",
+                        "description": "Its address on the host the company keeps it on. It opens at the moment this screen is about, and plays"
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ],
+                    "additionalProperties": false,
+                    "description": "A video of the company's own. On a lesson's first screen it's all of it, and on another one the part where someone does that step"
                   },
                   "visual": {
                     "anyOf": [
@@ -34136,6 +34392,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -34188,6 +34464,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -34476,6 +34772,50 @@
                             },
                             "isCorrect": {
                               "type": "boolean"
+                            },
+                            "picture": {
+                              "type": "object",
+                              "properties": {
+                                "alt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 160 characters or fewer."
+                                },
+                                "counted": {
+                                  "type": "object",
+                                  "properties": {
+                                    "groups": {
+                                      "minItems": 1,
+                                      "maxItems": 2,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 10
+                                      }
+                                    },
+                                    "look": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "groups",
+                                    "look"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "prompt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 400 characters or fewer."
+                                }
+                              },
+                              "required": [
+                                "alt",
+                                "prompt"
+                              ],
+                              "additionalProperties": false
                             },
                             "text": {
                               "type": "string",
@@ -35510,6 +35850,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -35562,6 +35922,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -35688,6 +36068,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -35740,6 +36140,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -35882,6 +36302,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -35934,6 +36374,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -36543,6 +37003,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -36595,6 +37075,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -37236,6 +37736,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -37288,6 +37808,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,

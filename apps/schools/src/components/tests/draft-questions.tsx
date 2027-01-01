@@ -52,7 +52,11 @@ function TakeOutButton({ making, questionId }: { making: TestMaking; questionId:
       onClick={() => change(() => making.change({ kind: "drop", questionId }))}
       variant="outline"
     >
-      {t({ description: "[button] Takes a question out of a test.", message: "Take it out" })}
+      {t({
+        description: "[button] Takes a question out of a test.",
+        id: "takeQuestionOut",
+        message: "Take it out",
+      })}
     </Button>
   );
 }

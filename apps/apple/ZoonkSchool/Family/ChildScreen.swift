@@ -75,7 +75,10 @@ extension ToldSchool {
   /// Somebody at the school reads it first. Otherwise the child's own row says that the school knows.
   func note(of childID: String?) -> BarNote? {
     guard let said, said.childID == childID, said.next == .sent else { return nil }
-    return BarNote(LocalizedStringResource("Sent", table: "Family"), tone: .status, reports: nil)
+    return BarNote(
+      LocalizedStringResource(
+        "Sent", table: "Family", comment: "[message] The school has what a family said."),
+      tone: .status, reports: nil)
   }
 }
 

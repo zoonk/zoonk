@@ -24,7 +24,8 @@ struct PersonBar: ToolbarContent {
       ToolbarItem(placement: .topBarTrailing) {
         Link(destination: WebAddress.school("week")) {
           Label {
-            Text("Week", tableName: "Today", comment: "A teacher's classes of one week.")
+            Text(
+              "Week", tableName: "Today", comment: "[timetable] A teacher's classes of one week.")
           } icon: {
             Image(systemName: "calendar")
           }
@@ -172,7 +173,8 @@ struct AccountMenu: View {
         if person.who.kind == .student { StudentMenuItems() }
         if hasWeek {
           webItem(
-            Text("Week", tableName: "Today", comment: "A teacher's classes of one week."),
+            Text(
+              "Week", tableName: "Today", comment: "[timetable] A teacher's classes of one week."),
             page: "week")
         }
         if let school = dependencies.sessions.here.school {

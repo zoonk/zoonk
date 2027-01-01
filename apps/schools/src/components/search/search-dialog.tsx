@@ -17,10 +17,8 @@ import {
   CommandKeyHints,
   CommandList,
 } from "@zoonk/ui/components/command";
-import {
-  MIN_QUERY_LENGTH,
-  useCommandPaletteSearch,
-} from "@zoonk/ui/hooks/use-command-palette-search";
+import { MIN_QUERY_LENGTH } from "@zoonk/ui/hooks/use-command-palette";
+import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { useExtracted } from "next-intl";

@@ -15,7 +15,11 @@ import {
   siteTag,
 } from "../../cache/tags";
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
-import { getChapterCacheTags } from "../../library/chapters/chapter-cache-tags";
+import {
+  PLACEMENT,
+  getChapterCacheTags,
+  placementCacheTags,
+} from "../../library/chapters/chapter-cache-tags";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { type StoredChange } from "../contract";
 import { lockExamWordCorrections } from "../handlers/exam-words";
@@ -213,15 +217,15 @@ async function lessonCacheTags(lessonId: string): Promise<string[]> {
   const chapters = await db.query.chapterLessons.findMany({
     columns: { chapterId: true },
     where: { lessonId },
-    with: { chapter: { columns: {}, with: { courses: { columns: { courseId: true } } } } },
+    with: { chapter: { columns: {}, with: { courses: PLACEMENT } } },
   });
 
   return [
     getLibraryLessonCacheTag(lessonId),
-    ...chapters.map((chapter) => getLibraryChapterCacheTag(chapter.chapterId)),
-    ...chapters.flatMap((chapter) =>
-      chapter.chapter.courses.map((course) => getCourseCurriculumCacheTag(course.courseId)),
-    ),
+    ...chapters.flatMap(({ chapter, chapterId }) => [
+      getLibraryChapterCacheTag(chapterId),
+      ...placementCacheTags(chapter.courses),
+    ]),
   ];
 }
 
