@@ -1,9 +1,13 @@
+import { LESSONS_ACROSS } from "@/components/courses/draft/lesson-cards";
 import { useTakenOffWords } from "@/components/courses/taken-off-words";
 import { useDayWords } from "@/components/given/day";
+import { PracticeFace } from "@/components/look/practice-face";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { ProposedPath } from "@/components/path/proposed-path";
 import { useEvery } from "@/components/required/use-rule-words";
 import { type getProposal } from "@/lib/my-trainings";
 import { type BrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { readDrawnPerson } from "@zoonk/core/teams/pictures/drawn-person";
 import {
   ListGroup,
   ListRow,
@@ -14,6 +18,9 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { FaceStack } from "@zoonk/learn/_components/person-face";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getReviewWords } from "@zoonk/learner-web/brands/review-words";
 import { ChangeItem, NewLesson } from "@zoonk/review/change-item";
 import { ChangedText } from "@zoonk/review/changed-text";
@@ -21,12 +28,17 @@ import { type ReviewWords } from "@zoonk/review/review-words";
 import { MailIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
-import { PartRow } from "./part-row";
+import { PartCard } from "./part-card";
 
 export type SeenProposal = Extract<
   Awaited<ReturnType<typeof getProposal>>,
   { status: "ready" }
 >["data"];
+
+const FACES = 3;
+const FACE_SIZE = 40;
+
+type Faces = readonly Parameters<typeof toFacePerson>[0][];
 
 type Part = SeenProposal["parts"][number];
 type Change = BrandChangeReview["changes"][number];
@@ -177,7 +189,12 @@ function ByWhen({ by, today }: { by: By; today: Date }) {
       });
 }
 
-async function ForWhom({ give, message, today }: Pick<SeenProposal, "give" | "message" | "today">) {
+async function ForWhom({
+  faces,
+  give,
+  message,
+  today,
+}: Pick<SeenProposal, "give" | "message" | "today"> & { faces: Faces }) {
   if (!give && !message) {
     return null;
   }
@@ -201,10 +218,19 @@ async function ForWhom({ give, message, today }: Pick<SeenProposal, "give" | "me
       </PageSectionTitle>
       <ListGroup>
         {give && (
-          <ListRow>
-            <ListRowIcon>
-              <UsersIcon />
-            </ListRowIcon>
+          <ListRow className="items-center">
+            {faces.length > 0 ? (
+              <FaceStack
+                count={give.people}
+                most={FACES}
+                people={faces.map((person) => toFacePerson(person))}
+                size={FACE_SIZE}
+              />
+            ) : (
+              <ListRowIcon>
+                <UsersIcon />
+              </ListRowIcon>
+            )}
             <ListRowContent>
               <ListRowTitle>{toNames(give.groups)}</ListRowTitle>
               {give.thing && <ListRowDescription>{give.thing}</ListRowDescription>}
@@ -241,20 +267,22 @@ async function ForWhom({ give, message, today }: Pick<SeenProposal, "give" | "me
 
 export async function Proposal({
   company,
+  faces,
   proposal,
   review,
 }: {
   company: string;
+  /** Of whoever gets it, for somebody who leads them. Empty for anybody else. */
+  faces: Faces;
   proposal: SeenProposal;
   review: BrandChangeReview | null;
 }) {
   const [t, words] = await Promise.all([getExtracted(), getReviewWords()]);
   const changes = new Map((review?.changes ?? []).map((change) => [change.id, change]));
-  const { give, message, parts, path, reason, situation, today, why } = proposal;
+  const { give, message, parts, path, situation, today, why } = proposal;
 
   return (
     <>
-      {reason && <p className="wrap-anywhere">{reason}</p>}
       {why && (
         <p className="border-s-2 ps-3 wrap-anywhere">
           {t({
@@ -278,13 +306,16 @@ export async function Proposal({
                   message: "To read",
                 })}
           </PageSectionTitle>
-          <ListGroup>
+          <PictureCards most={LESSONS_ACROSS}>
             {parts.map((part) => {
               const change = part.fixId ? changes.get(part.fixId) : undefined;
               const lesson = part.place === null ? null : findLesson(change, part.place);
 
+              const person = part.fixId === null ? readDrawnPerson(situation) : null;
+
               return (
-                <PartRow
+                <PartCard
+                  art={person && <PracticeFace person={person} size="88cqw" />}
                   company={company}
                   detail={
                     (part.isUnwritten && t("Not written")) ||
@@ -292,9 +323,11 @@ export async function Proposal({
                     (part.fixId === null && t("a conversation")) ||
                     undefined
                   }
+                  ground={person ? "conversation" : "neutral"}
                   isOpened={part.isOpened}
                   key={part.id}
                   partId={part.id}
+                  picture={getSticker(lesson ? "open book" : "sticky note")}
                   proposalId={proposal.id}
                   title={part.title ?? change?.title ?? t("A change")}
                 >
@@ -303,14 +336,14 @@ export async function Proposal({
                   ) : (
                     <PartContent change={change} part={part} words={words} />
                   )}
-                </PartRow>
+                </PartCard>
               );
             })}
-          </ListGroup>
+          </PictureCards>
         </PageSection>
       )}
       {path && <ProposedPath path={path} />}
-      <ForWhom give={give} message={message} today={today} />
+      <ForWhom faces={faces} give={give} message={message} today={today} />
     </>
   );
 }

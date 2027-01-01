@@ -153,7 +153,7 @@ export function MovableRow({
           message: "Move {item}",
           values: { item: label },
         })}
-        className="bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-1 inset-e-1 flex w-7 cursor-grab touch-none items-center justify-center rounded-md opacity-0 outline-none group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-[3px] active:cursor-grabbing pointer-coarse:hidden"
+        className="bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-1 inset-e-1 flex w-9 cursor-grab touch-none items-center justify-center rounded-md opacity-0 outline-none group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-[3px] active:cursor-grabbing pointer-coarse:hidden"
         ref={setActivatorNodeRef}
         type="button"
       >

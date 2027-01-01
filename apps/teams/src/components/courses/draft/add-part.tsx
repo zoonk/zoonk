@@ -3,7 +3,6 @@
 import { PracticeSheet, type Situations } from "@/components/courses/course-practice";
 import { type SignableDocument, SigningSheet } from "@/components/courses/course-signing";
 import { TestSheet } from "@/components/courses/course-test";
-import { useChange } from "@/components/use-change";
 import { addLessonAction } from "@/lib/actions/training-actions";
 import { getLessonEditPath } from "@/lib/training-paths";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
@@ -11,14 +10,12 @@ import { PictureCardAdd } from "@zoonk/learn/_components/picture-card";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DrawerContent, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { CourseSheet } from "../course-sheet";
 import { NameSheet } from "../name-sheet";
 import { type SeenTraining } from "../seen-training";
-import { useCourseRefusals } from "../use-refusals";
 import { type WritingCost } from "../writing-price";
 
 type Part = "lesson" | "practice" | "signing" | "test";
@@ -85,22 +82,14 @@ function NewLesson({
   trainingId: string;
 }) {
   const t = useExtracted();
-  const router = useRouter();
-  const refusals = useCourseRefusals();
-  const { save } = useChange();
 
   return (
     <NameSheet
       onClose={onClose}
-      onName={(named) =>
-        save(() => addLessonAction(company, { ...named, trainingId }), {
-          onReady: ({ lessonId }) =>
-            router.push(getLessonEditPath({ company, lessonId, trainingId })),
-          refusals,
-        })
-      }
+      make={(named) => addLessonAction(company, { ...named, trainingId })}
       saveLabel={t("Add")}
       title={title}
+      toPath={({ lessonId }) => getLessonEditPath({ company, lessonId, trainingId })}
     />
   );
 }
