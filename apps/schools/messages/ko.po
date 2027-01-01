@@ -520,7 +520,7 @@ msgstr "가정에 보내는 편지"
 #: src/components/work/class-work-list.tsx
 msgctxt "4KGElF"
 msgid "Paths"
-msgstr ""
+msgstr "학습 경로"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/classes/[classId]/paths/page.tsx
@@ -668,13 +668,13 @@ msgstr "이번 학년도"
 #: src/components/search/use-class-tasks.ts
 msgctxt "CftH0i"
 msgid "Class report"
-msgstr ""
+msgstr "반 보고서"
 
 #. Said by a screen reader of a student who finished a learning path and still can't do what it was for.
 #: src/app/[lang]/(app)/classes/[classId]/students/page.tsx
 msgctxt "tHE4YS"
 msgid "still needs a hand"
-msgstr ""
+msgstr "아직 도움 필요"
 
 #. Puts a student on the week's list.
 #: src/app/[lang]/(app)/classes/[classId]/students/page.tsx
@@ -1017,7 +1017,7 @@ msgstr "가정"
 #: src/app/[lang]/(app)/people/[personId]/skills/[skillId]/page.tsx
 msgctxt "miNDJN"
 msgid "Put on the path"
-msgstr ""
+msgstr "학습 경로에 넣기"
 
 #. Asks whom somebody adds to a school.
 #: src/app/[lang]/(app)/people/add/page.tsx
@@ -1198,13 +1198,13 @@ msgstr "학습 결과"
 #: src/components/class/class-needs-cover.tsx
 msgctxt "ayTbsJ"
 msgid "Need a hand"
-msgstr ""
+msgstr "도움 필요"
 
 #. Of a skill no student of a grade needs help with.
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "QvrlpV"
 msgid "Nobody needs a hand with it"
-msgstr ""
+msgstr "도움이 필요한 학생이 없어요"
 
 #: src/app/[lang]/(app)/results/square/page.tsx
 #: src/app/[lang]/(app)/results/town/page.tsx
@@ -1243,7 +1243,7 @@ msgstr "교사 연수"
 #: src/app/[lang]/(app)/results/use/page.tsx
 msgctxt "nPYTYd"
 msgid "did some work"
-msgstr ""
+msgstr "활동에 참여"
 
 #. The schools of a town.
 #: src/app/[lang]/(app)/schools/[schoolId]/page.tsx
@@ -3405,12 +3405,12 @@ msgstr "학교에 대해 물어보기"
 #: src/components/ask/export-answer-button.tsx
 msgctxt "schoolAnswer"
 msgid "Answer"
-msgstr ""
+msgstr "답"
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "lkcuWx"
 msgid "The numbers on the page, a row for each."
-msgstr ""
+msgstr "페이지에 있는 숫자. 하나마다 한 행."
 
 #. [item-name] What a school, a class, a subject or a role is called.
 #. [item-name] Over the field with what a piece of work is called.
@@ -3431,7 +3431,7 @@ msgstr "이름"
 #: src/components/ask/export-answer-button.tsx
 msgctxt "onV9MU"
 msgid "What the number is about."
-msgstr ""
+msgstr "무엇에 대한 숫자인지."
 
 #. Over a column of numbers.
 #. Over a column: a student's number in the class.
@@ -3449,12 +3449,12 @@ msgstr "학번"
 #: src/components/ask/export-answer-button.tsx
 msgctxt "oWCju3"
 msgid "What part of them, out of a hundred."
-msgstr ""
+msgstr "전체를 100으로 볼 때의 비율."
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "UARBE6"
 msgid "How many there are."
-msgstr ""
+msgstr "모두 몇인지."
 
 #. Over a column of older numbers.
 #. Over a column of older values.
@@ -3462,12 +3462,12 @@ msgstr ""
 #: src/components/history/export-day.tsx
 msgctxt "VWGEKN"
 msgid "Before"
-msgstr ""
+msgstr "변경 전"
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "6FZgxX"
 msgid "The same in the stretch of time before. Empty when there’s nothing to compare."
-msgstr ""
+msgstr "바로 앞 기간의 같은 숫자. 비교할 것이 없으면 빈칸."
 
 #: src/components/ask/export-answer-button.tsx
 #: src/components/history/export-day.tsx
@@ -4341,30 +4341,30 @@ msgstr "담당 선생님"
 #: src/components/class/class-needs-cover.tsx
 msgctxt "5PBPy8"
 msgid "{count, plural, one {Need a hand with # skill} other {Need a hand with # skills}}"
-msgstr ""
+msgstr "{count, plural, other {성취기준 #개에서 도움 필요}}"
 
 #. [button] Opens the learning paths some students could be given, to look at first.
 #: src/components/class/class-needs-cover.tsx
 #: src/components/results/stuck-students.tsx
 msgctxt "yN1Mmo"
 msgid "See the paths"
-msgstr ""
+msgstr "학습 경로 보기"
 
 #: src/components/class/download-list-item.tsx
 #: src/components/diary/export-attendance.tsx
 msgctxt "ITNq6G"
 msgid "The student’s number in the class. Empty where a class has none."
-msgstr ""
+msgstr "반에서 쓰는 학생 번호. 번호를 쓰지 않는 반이면 빈칸."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "AeMjAR"
 msgid "Family name"
-msgstr ""
+msgstr "성"
 
 #: src/components/class/download-list-item.tsx
 msgctxt "l6u7J4"
 msgid "The student’s family name."
-msgstr ""
+msgstr "학생의 성."
 
 #: src/components/class/download-list-item.tsx
 #: src/components/people/name-fields.tsx
@@ -4375,17 +4375,17 @@ msgstr "이름"
 #: src/components/class/download-list-item.tsx
 msgctxt "nhbH8l"
 msgid "The student’s first name, as on their papers."
-msgstr ""
+msgstr "서류에 있는 학생 이름."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "7qTXws"
 msgid "Goes by"
-msgstr ""
+msgstr "부르는 이름"
 
 #: src/components/class/download-list-item.tsx
 msgctxt "QU984L"
 msgid "What everybody calls the student, when it’s another name."
-msgstr ""
+msgstr "평소에 부르는 이름. 서류의 이름과 다를 때만."
 
 #: src/components/class/download-list-item.tsx
 #: src/components/people/person-facts.tsx
@@ -4397,23 +4397,23 @@ msgstr "생년월일"
 #: src/components/class/download-list-item.tsx
 msgctxt "5ST5QG"
 msgid "The day the student was born."
-msgstr ""
+msgstr "학생이 태어난 날."
 
 #: src/components/class/download-list-item.tsx
 #: src/lib/workbook/report-columns.ts
 msgctxt "qBhq4J"
 msgid "The students’ school year."
-msgstr ""
+msgstr "학생의 학년."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "1BDbXN"
 msgid "Official numbers"
-msgstr ""
+msgstr "공식 번호"
 
 #: src/components/class/download-list-item.tsx
 msgctxt "1ptQjP"
 msgid "The numbers the student has with the government or the school."
-msgstr ""
+msgstr "정부나 학교에서 학생에게 준 번호."
 
 #: src/components/class/download-list-item.tsx
 #: src/components/history/use-records-history-words.ts
@@ -4426,17 +4426,17 @@ msgstr "집 주소"
 #: src/components/class/download-list-item.tsx
 msgctxt "ilo5-Q"
 msgid "Where the student lives. Empty for whoever may not see families."
-msgstr ""
+msgstr "학생이 사는 곳. 가정 정보를 볼 수 없는 분의 파일에서는 빈칸."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "X3jsHN"
 msgid "The adults the school may talk to, with their phones and emails."
-msgstr ""
+msgstr "학교가 연락할 수 있는 보호자와 전화번호, 이메일."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "KZY5hC"
 msgid "A row for each student in the class today."
-msgstr ""
+msgstr "오늘 반에 있는 학생마다 한 행."
 
 #. [button] Saves a class's students as a spreadsheet.
 #: src/components/class/download-list-item.tsx
@@ -5234,24 +5234,24 @@ msgstr "수업 시간 정하기"
 #: src/components/diary/export-attendance.tsx
 msgctxt "2NefeD"
 msgid "A row for each student, and a column for each time attendance was taken."
-msgstr ""
+msgstr "학생마다 한 행, 출석을 부를 때마다 한 열."
 
 #: src/components/diary/export-attendance.tsx
 #: src/components/language/roster.tsx
 #: src/lib/workbook/report-columns.ts
 msgctxt "SbJhRw"
 msgid "The student’s name."
-msgstr ""
+msgstr "학생 이름."
 
 #: src/components/diary/export-attendance.tsx
 msgctxt "-Rs4Om"
 msgid "What was marked that day, by the school’s own codes."
-msgstr ""
+msgstr "그날의 출석 표시. 학교에서 쓰는 기호 그대로."
 
 #: src/components/diary/export-attendance.tsx
 msgctxt "abTyNH"
 msgid "How many times the student was away."
-msgstr ""
+msgstr "학생이 결석한 횟수."
 
 #: src/components/enter/address-door.tsx
 #: src/components/family/add-to-family.tsx
@@ -6820,12 +6820,12 @@ msgstr "시기"
 #: src/components/history/export-day.tsx
 msgctxt "o-vZC7"
 msgid "The day and the time, in UTC."
-msgstr ""
+msgstr "날짜와 시간(UTC)."
 
 #: src/components/history/export-day.tsx
 msgctxt "20AYuP"
 msgid "Who did it."
-msgstr ""
+msgstr "그 일을 한 사람."
 
 #. Over a column: a person's job at a school.
 #: src/components/history/export-day.tsx
@@ -6837,83 +6837,83 @@ msgstr "역할"
 #: src/components/history/export-day.tsx
 msgctxt "HU5JEy"
 msgid "What they do at the school."
-msgstr ""
+msgstr "그 사람이 학교에서 맡은 일."
 
 #. Over a column of “see” and “change”.
 #: src/components/history/export-day.tsx
 msgctxt "GtwDZw"
 msgid "Seen or changed"
-msgstr ""
+msgstr "열람 또는 변경"
 
 #: src/components/history/export-day.tsx
 msgctxt "S2TvmA"
 msgid "“see” when they opened it, and “change” when they changed it."
-msgstr ""
+msgstr "열어 봤으면 ‘see’, 바꿨으면 ‘change’."
 
 #. Over a column: a part of a school's records.
 #: src/components/history/export-day.tsx
 msgctxt "IGB_O9"
 msgid "Part"
-msgstr ""
+msgstr "위치"
 
 #: src/components/history/export-day.tsx
 msgctxt "BC1LF7"
 msgid "Which part of the records it’s in."
-msgstr ""
+msgstr "기록의 어느 부분인지."
 
 #. Over a column: what somebody did.
 #: src/components/history/export-day.tsx
 msgctxt "y9RWqI"
 msgid "What"
-msgstr ""
+msgstr "내용"
 
 #: src/components/history/export-day.tsx
 msgctxt "SJvCCj"
 msgid "What they did, by its name in our system."
-msgstr ""
+msgstr "한 일. 시스템에서 쓰는 이름으로 표시."
 
 #. Over a column: whom a change is about.
 #: src/components/history/export-day.tsx
 msgctxt "g5pX-a"
 msgid "About"
-msgstr ""
+msgstr "대상"
 
 #: src/components/history/export-day.tsx
 msgctxt "L06NCO"
 msgid "Whom it’s about, when it’s about somebody."
-msgstr ""
+msgstr "누구에 대한 일인지. 사람과 관련된 일일 때만."
 
 #: src/components/history/export-day.tsx
 #: src/lib/workbook/report-columns.ts
 msgctxt "93cVn7"
 msgid "The class, as the school calls it."
-msgstr ""
+msgstr "학교에서 부르는 반 이름."
 
 #: src/components/history/export-day.tsx
 msgctxt "QEL8fj"
 msgid "What was there. Empty when there was nothing."
-msgstr ""
+msgstr "전에 있던 내용. 아무것도 없었으면 빈칸."
 
 #. Over a column of newer values.
 #: src/components/history/export-day.tsx
 msgctxt "4X-U8o"
 msgid "After"
-msgstr ""
+msgstr "변경 후"
 
 #: src/components/history/export-day.tsx
 msgctxt "0bMjvf"
 msgid "What’s there since."
-msgstr ""
+msgstr "그 뒤로 있는 내용."
 
 #: src/components/history/export-day.tsx
 msgctxt "djJp6c"
 msgid "History"
-msgstr ""
+msgstr "이력"
 
 #: src/components/history/export-day.tsx
 msgctxt "LpJYln"
 msgid "A row for each thing somebody opened or changed that day."
-msgstr ""
+msgstr "그날 누군가 열거나 바꾼 것마다 한 행."
 
 #: src/components/history/export-day.tsx
 msgctxt "r5enja"
@@ -7726,7 +7726,7 @@ msgstr "출석 다운로드"
 #: src/components/history/use-records-history-words.ts
 msgctxt "d8cjrt"
 msgid "Class report downloaded"
-msgstr ""
+msgstr "반 보고서 다운로드"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "wzNBTp"
@@ -7818,7 +7818,7 @@ msgstr "시험 정답 신고"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "LsJds-"
 msgid "Learning path"
-msgstr ""
+msgstr "학습 경로"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "B1O7Jx"
@@ -7828,7 +7828,7 @@ msgstr "수업 계획안 열람"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "c9Hg_K"
 msgid "Lessons asked for"
-msgstr ""
+msgstr "레슨 요청"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "6e-zy9"
@@ -7838,7 +7838,7 @@ msgstr "파일로 레슨 만듦"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "4h8ta6"
 msgid "Questions made"
-msgstr ""
+msgstr "문제 만듦"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "WHL_RX"
@@ -8649,12 +8649,12 @@ msgstr "{date}({minutes}분)"
 #: src/components/language/roster.tsx
 msgctxt "GuVMTX"
 msgid "A row for each student, and a column for each week."
-msgstr ""
+msgstr "학생마다 한 행, 주마다 한 열."
 
 #: src/components/language/roster.tsx
 msgctxt "dpxEG9"
 msgid "The minutes the student practiced in the week that began that day, and the class’s goal."
-msgstr ""
+msgstr "그날 시작한 주에 학생이 연습한 시간(분)과 반의 목표."
 
 #: src/components/language/roster.tsx
 msgctxt "G23ITM"
@@ -8900,24 +8900,24 @@ msgstr "읽고 있어요…"
 #: src/components/library/make-questions.tsx
 msgctxt "yuB_Rq"
 msgid "There are plenty of questions on this already."
-msgstr ""
+msgstr "이 내용의 문제는 이미 충분해요."
 
 #: src/components/library/make-questions.tsx
 msgctxt "0qNUoF"
 msgid "They didn’t pass our checks. You can ask for others."
-msgstr ""
+msgstr "검토를 통과하지 못했어요. 다른 문제를 요청할 수 있어요."
 
 #. Three questions a teacher asked for are being written.
 #: src/components/library/make-questions.tsx
 msgctxt "7OCOjS"
 msgid "We’re making 3 questions. They’ll show up here in a few minutes."
-msgstr ""
+msgstr "문제 3개를 만들고 있어요. 몇 분 뒤 여기에 나와요."
 
 #. [button] Has three questions written on a topic.
 #: src/components/library/make-questions.tsx
 msgctxt "fCyrpt"
 msgid "Make 3 questions"
-msgstr ""
+msgstr "문제 3개 만들기"
 
 #: src/components/library/make-questions.tsx
 #: src/components/rounds/round-test.tsx
@@ -8930,7 +8930,7 @@ msgstr "아직 문제가 없어요"
 #: src/components/library/make-questions.tsx
 msgctxt "AcaZhs"
 msgid "Make 3 more"
-msgstr ""
+msgstr "3개 더 만들기"
 
 #. Offers a lesson on what somebody typed and nobody has yet.
 #: src/components/library/nothing-found.tsx
@@ -10393,7 +10393,7 @@ msgstr "이미 연 학생이 있어요"
 #: src/components/paths/change-path.tsx
 msgctxt "xJf4Qk"
 msgid "That’s as long as a path gets"
-msgstr ""
+msgstr "학습 경로를 더 늘릴 수 없어요"
 
 #: src/components/paths/change-path.tsx
 #: src/components/paths/paths-screen.tsx
@@ -10415,43 +10415,43 @@ msgstr "이미 마감한 학년도예요"
 #: src/components/paths/edit-path.tsx
 msgctxt "jCnGlZ"
 msgid "Add {title}"
-msgstr ""
+msgstr "{title} 추가"
 
 #. Takes an activity out of a learning path. {title} is its name.
 #: src/components/paths/edit-path.tsx
 msgctxt "3MIQEc"
 msgid "Take out {title}"
-msgstr ""
+msgstr "{title} 빼기"
 
 #. [heading] Activities a teacher could put on a student's learning path.
 #: src/components/paths/edit-path.tsx
 msgctxt "6oC2Id"
 msgid "Add an activity"
-msgstr ""
+msgstr "활동 추가"
 
 #. [heading] Other skills some students could work on in place of this one.
 #: src/components/paths/edit-path.tsx
 msgctxt "u19WNA"
 msgid "Work on something else"
-msgstr ""
+msgstr "다른 성취기준 연습하기"
 
 #. [button] Gives one student of a few a learning path apart from the others, to change by itself.
 #: src/components/paths/edit-path.tsx
 msgctxt "YPTr1w"
 msgid "Own path"
-msgstr ""
+msgstr "따로 만들기"
 
 #. [button] Leaves a few students out of the learning paths a teacher is about to give.
 #: src/components/paths/edit-path.tsx
 msgctxt "VlpaIc"
 msgid "Don’t give this one"
-msgstr ""
+msgstr "이건 내지 않기"
 
 #. [button] Opens a learning path to change it. {goal} is the skill it's for.
 #: src/components/paths/paths-screen.tsx
 msgctxt "kBR_dP"
 msgid "Change {goal}"
-msgstr ""
+msgstr "{goal} 바꾸기"
 
 #: src/components/paths/paths-screen.tsx
 #: src/components/work/use-give-work.ts
@@ -10463,61 +10463,61 @@ msgstr "고른 학생 중 이제 반에 없는 학생이 있어요"
 #: src/components/paths/paths-screen.tsx
 msgctxt "hCFOG9"
 msgid "Something here isn’t there anymore. Look again."
-msgstr ""
+msgstr "여기 있던 활동 하나가 없어졌어요. 다시 확인하세요."
 
 #. Learning paths were just given to some students of a class.
 #: src/components/paths/paths-screen.tsx
 msgctxt "7PHXIP"
 msgid "{count, plural, =0 {They already have a path} one {# student has a path} other {# students have a path}}"
-msgstr ""
+msgstr "{count, plural, =0 {이미 학습 경로가 있어요} other {학생 #명에게 학습 경로가 있어요}}"
 
 #. No student of a class needs a learning path now.
 #: src/components/paths/paths-screen.tsx
 msgctxt "FtgtcK"
 msgid "Nobody needs a path now"
-msgstr ""
+msgstr "지금은 학습 경로가 필요한 학생이 없어요"
 
 #. [button] Gives some students of a class their learning paths.
 #: src/components/paths/paths-screen.tsx
 msgctxt "1W74YH"
 msgid "{count, plural, one {Give it to # student} other {Give them to # students}}"
-msgstr ""
+msgstr "{count, plural, other {학생 #명에게 내기}}"
 
 #. [button] Gives the learning paths that have all of their activities, and leaves the others for later.
 #: src/components/paths/paths-screen.tsx
 msgctxt "WXddVB"
 msgid "{count, plural, one {Give the one that’s ready} other {Give the # that are ready}}"
-msgstr ""
+msgstr "{count, plural, =1 {준비된 것 내기} other {준비된 #개 내기}}"
 
 #. Activities nobody wrote wait until the school picks a plan.
 #: src/components/paths/paths-screen.tsx
 msgctxt "BezYJR"
 msgid "What isn’t made yet waits for your school’s plan"
-msgstr ""
+msgstr "아직 없는 활동은 학교가 요금제를 고르면 만들 수 있어요"
 
 #. Some activities are being written. They show up by themselves.
 #: src/components/paths/paths-screen.tsx
 msgctxt "uJPBAV"
 msgid "Being made. It takes a few minutes."
-msgstr ""
+msgstr "만들고 있어요. 몇 분 걸려요."
 
 #. [button] Has the lessons and questions some learning paths are missing written.
 #: src/components/paths/paths-screen.tsx
 msgctxt "EaN3ay"
 msgid "Make {count, plural, one {# activity} other {# activities}}"
-msgstr ""
+msgstr "활동 {count, plural, other {#개}} 만들기"
 
 #. Under an activity nobody has written. {kind} is a lesson or a practice.
 #: src/components/paths/stop-row.tsx
 msgctxt "pkaf5x"
 msgid "{kind}, not made yet"
-msgstr ""
+msgstr "{kind}, 아직 만들지 않음"
 
 #. Under a lesson of a learning path.
 #: src/components/paths/stop-row.tsx
 msgctxt "aq1yg7"
 msgid "Lesson, {minutes, number} min"
-msgstr ""
+msgstr "레슨, {minutes, number}분"
 
 #. [class-exercises] Under the practice about to be given.
 #: src/components/paths/stop-row.tsx
@@ -10530,7 +10530,7 @@ msgstr "연습 문제, {count, plural, other {#개}}"
 #: src/components/paths/student-path.tsx
 msgctxt "SNjPX1"
 msgid "{title}, {count, plural, one {question {questions}} other {questions {questions}}}"
-msgstr ""
+msgstr "{title}, {count, plural, other {{questions}번 문제}}"
 
 #. Over an empty box: who an adult is to a student, such as their grandmother. {name} is the student.
 #: src/components/people/add-adult.tsx
@@ -11123,7 +11123,7 @@ msgstr "이 가정에는 메시지를 받는 사람이 없어요"
 #: src/components/person/person-cover.tsx
 msgctxt "9eYFCr"
 msgid "See the path"
-msgstr ""
+msgstr "학습 경로 보기"
 
 #. [skill-level] A student got most of the last questions on a skill wrong.
 #: src/components/person/person-cover.tsx
@@ -11131,7 +11131,7 @@ msgstr ""
 #: src/lib/workbook/report-columns.ts
 msgctxt "p-u32v"
 msgid "Needs a hand"
-msgstr ""
+msgstr "도움 필요"
 
 #. Records that a student is leaving the school, with their last day.
 #: src/components/person/person-menu.tsx
@@ -11650,17 +11650,17 @@ msgstr "이 나이를 위한 내용은 아직 만들지 않아요."
 #: src/components/practice/heard-practice.tsx
 msgctxt "RDZVQL"
 msgid "Check"
-msgstr ""
+msgstr "확인"
 
 #: src/components/practice/heard-practice.tsx
 msgctxt "xmF49T"
 msgid "Correct!"
-msgstr ""
+msgstr "정답이에요!"
 
 #: src/components/practice/heard-practice.tsx
 msgctxt "--l7ni"
 msgid "Not quite"
-msgstr ""
+msgstr "정답은 아니에요"
 
 #. Words several students misread.
 #: src/components/reading/class-reading.tsx
@@ -11798,7 +11798,7 @@ msgstr "이미 마감했어요. 왜 바꾸나요?"
 #: src/components/results/class-report-view.tsx
 msgctxt "lUU0r3"
 msgid "Their own paths"
-msgstr ""
+msgstr "학생별 학습 경로"
 
 #. [school-learning] One of two parts of a class's report: what its students know. The other is “Use”.
 #. [school-learning] One of two pages of a school's results: what its students know. The other is “Use”.
@@ -11807,7 +11807,7 @@ msgstr ""
 #: src/lib/workbook/report-words.ts
 msgctxt "schoolLearning"
 msgid "Learning"
-msgstr ""
+msgstr "이해도"
 
 #. [noun] One of two parts of a class's report: who did its work. The other is “Learning”.
 #. [noun] One of two pages of a school's results: how many students did some work. The other is “Learning”.
@@ -11816,19 +11816,19 @@ msgstr ""
 #: src/lib/workbook/report-words.ts
 msgctxt "yqpcOa"
 msgid "Use"
-msgstr ""
+msgstr "참여"
 
 #. Under how many students of a class did some of its work, such as “26 of 28”.
 #: src/components/results/class-report-view.tsx
 msgctxt "KjV4Fa"
 msgid "took part"
-msgstr ""
+msgstr "참여"
 
 #. Under how many things a class was given to do in a term. The number is above it.
 #: src/components/results/class-report-view.tsx
 msgctxt "K7P1iF"
 msgid "{count, plural, one {activity} other {activities}}"
-msgstr ""
+msgstr "{count, plural, other {활동}}"
 
 #. Under “No results yet”, in a school that just began: where they come from.
 #: src/components/results/no-results.tsx
@@ -11935,13 +11935,13 @@ msgstr "정답 비율, {schools, plural, other {학교 #곳}} {count, plural, ot
 #: src/lib/workbook/report-columns.ts
 msgctxt "TBovrx"
 msgid "Month"
-msgstr ""
+msgstr "월"
 
 #. Over a grid of shares by grade and subject: how many students finished or handed in any work that month. {month} is a month's name.
 #: src/components/results/usage-view.tsx
 msgctxt "aL6LMS"
 msgid "Who did some work in {month}"
-msgstr ""
+msgstr "{month}에 활동에 참여한 학생"
 
 #. A grade's result in a subject, and what it was the term before.
 #: src/components/results/use-change-text.ts
@@ -11953,7 +11953,7 @@ msgstr "{share}(이전 {before})"
 #: src/components/results/use-usage-words.ts
 msgctxt "T1IXKh"
 msgid "{count, number} per student"
-msgstr ""
+msgstr "학생당 {count, number}개"
 
 #. Over a bar with how children who are learning to write do it now, from marks to whole words.
 #: src/components/results/writing-points.tsx
@@ -13077,7 +13077,7 @@ msgstr "수업 계획, 수업 계획안, 지도안, 교안, 수업지도안, 주
 #: src/components/search/use-class-words.ts
 msgctxt "7w5m9l"
 msgid "class report, who did the work, participation, what they know, skills, progress, class results, download results"
-msgstr ""
+msgstr "반 보고서, 학급 보고서, 보고서, 리포트, 누가 했는지, 과제 제출, 제출 현황, 참여, 참여도, 이해도, 성취기준, 성취도, 진도, 반 결과, 학급 결과, 결과 다운로드, 내려받기, 엑셀, Excel"
 
 #. [search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -13279,7 +13279,7 @@ msgstr "사람, 구성원, 학생, 교직원, 선생님, 새 학생, 신입생, 
 #: src/components/search/use-page-words.ts
 msgctxt "P1nFQc"
 msgid "results, performance, school average, statistics, charts, reports, compare grades, marks, participation, usage, who uses it"
-msgstr ""
+msgstr "결과, 성적, 성취도, 학교 평균, 평균, 통계, 현황, 분석, 그래프, 보고서, 학년 비교, 성적 비교, 점수, 참여, 참여율, 이용 현황, 사용 현황, 누가 쓰는지"
 
 #. [search-words] What people at a school type to find its settings. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -15626,7 +15626,7 @@ msgstr "다 했어요"
 #: src/components/student-app/path-dots.tsx
 msgctxt "SH3B1k"
 msgid "{done, number} of {of, number} done"
-msgstr ""
+msgstr "{of, number}개 중 {done, number}개 완료"
 
 #: src/components/student-app/pick-buddy-door.tsx
 msgctxt "DWD-Vm"
@@ -15696,20 +15696,20 @@ msgstr "{count, number}개 모두 보기"
 #: src/components/student/skill-answers.tsx
 msgctxt "Dx_TZt"
 msgid "{work}, {day}"
-msgstr ""
+msgstr "{work}, {day}"
 
 #. How many of a few questions a student got right.
 #: src/components/student/skill-answers.tsx
 #: src/components/student/student-done.tsx
 msgctxt "YEAEgy"
 msgid "{right, number} of {of, number} right"
-msgstr ""
+msgstr "정답 {right, number}개 / 전체 {of, number}개"
 
 #. [heading] The lessons, exercises and tests a student did, the newest first.
 #: src/components/student/student-done.tsx
 msgctxt "uPbA5F"
 msgid "What they did"
-msgstr ""
+msgstr "지금까지 한 일"
 
 #: src/components/student/student-notes.tsx
 msgctxt "lTGyNy"
@@ -15726,14 +15726,14 @@ msgstr "메모 추가"
 #: src/lib/workbook/report-columns.ts
 msgctxt "5KN7mH"
 msgid "Getting there"
-msgstr ""
+msgstr "조금만 더"
 
 #. [skill-level] A student got most of the last questions on a skill right.
 #: src/components/student/use-level-names.ts
 #: src/lib/workbook/report-columns.ts
 msgctxt "igwURz"
 msgid "Knows it"
-msgstr ""
+msgstr "알고 있음"
 
 #: src/components/teaching/teaching-field.tsx
 msgctxt "h2B9vl"
@@ -18507,12 +18507,12 @@ msgstr "도움을 요청했거나 누군가 걱정한 학생."
 #: src/lib/records/file-words.ts
 msgctxt "ROFgXL"
 msgid "Phones and emails of students’ families and of staff."
-msgstr ""
+msgstr "학생 가정과 교직원의 전화번호와 이메일."
 
 #: src/lib/records/file-words.ts
 msgctxt "6T4AeY"
 msgid "Which class each student is or was in, from which day to which."
-msgstr ""
+msgstr "학생마다 지금 있거나 전에 있던 반과 그 기간."
 
 #: src/lib/records/file-words.ts
 msgctxt "kRkpL9"
@@ -18522,7 +18522,7 @@ msgstr "학생마다 어느 보호자가 볼 수 있고, 데리러 올 수 있�
 #: src/lib/records/file-words.ts
 msgctxt "9ihylA"
 msgid "Times teachers offered to meet families, and who took them."
-msgstr ""
+msgstr "선생님이 가정 상담을 위해 연 시간과 예약한 사람."
 
 #: src/lib/records/file-words.ts
 msgctxt "9HWxJR"
@@ -18537,22 +18537,22 @@ msgstr "학생과 건강에 대한 메모."
 #: src/lib/records/file-words.ts
 msgctxt "_y2jN9"
 msgid "Records nobody may delete yet, and why."
-msgstr ""
+msgstr "아직 아무도 삭제할 수 없는 기록과 그 이유."
 
 #: src/lib/records/file-words.ts
 msgctxt "_CLGMZ"
 msgid "What each family said yes or no to."
-msgstr ""
+msgstr "가정마다 동의한 것과 동의하지 않은 것."
 
 #: src/lib/records/file-words.ts
 msgctxt "NJUyHa"
 msgid "Who changed or opened what, and when."
-msgstr ""
+msgstr "누가 언제 무엇을 바꾸거나 열었는지."
 
 #: src/lib/records/file-words.ts
 msgctxt "hxpmTA"
 msgid "Who asked to join the school."
-msgstr ""
+msgstr "학교에 들어오겠다고 요청한 사람."
 
 #: src/lib/records/file-words.ts
 msgctxt "0hVoH4"
@@ -18562,182 +18562,182 @@ msgstr "선생님과 가정이 주고받은 글."
 #: src/lib/records/file-words.ts
 msgctxt "c1-S5K"
 msgid "Everybody at the school: students, their families and staff."
-msgstr ""
+msgstr "학교의 모든 사람: 학생, 가정, 교직원."
 
 #: src/lib/records/file-words.ts
 msgctxt "bG1Jub"
 msgid "What each person does at the school, and where."
-msgstr ""
+msgstr "사람마다 학교에서 맡은 일과 그 일을 하는 곳."
 
 #: src/lib/records/file-words.ts
 msgctxt "4mrkWQ"
 msgid "Where each student is in a language course."
-msgstr ""
+msgstr "학생마다 언어 코스를 어디까지 했는지."
 
 #: src/lib/records/file-words.ts
 msgctxt "uLzLqs"
 msgid "The emails students log in with."
-msgstr ""
+msgstr "학생이 로그인할 때 쓰는 이메일."
 
 #: src/lib/records/file-words.ts
 msgctxt "G8paD0"
 msgid "The words each student learned in another language."
-msgstr ""
+msgstr "학생마다 다른 언어로 배운 단어."
 
 #: src/lib/records/file-words.ts
 msgctxt "JhBkhh"
 msgid "Days a student was away, and what the family said."
-msgstr ""
+msgstr "학생이 결석한 날과 가정에서 알려 준 내용."
 
 #: src/lib/records/file-words.ts
 msgctxt "Tcbqut"
 msgid "Each student who was away or late when attendance was taken."
-msgstr ""
+msgstr "출석을 부를 때 결석하거나 지각한 학생."
 
 #: src/lib/records/file-words.ts
 msgctxt "qjlAI9"
 msgid "Each time attendance was taken."
-msgstr ""
+msgstr "출석을 부른 기록."
 
 #: src/lib/records/file-words.ts
 msgctxt "lWFyhW"
 msgid "What each class had planned for a day, and what it did."
-msgstr ""
+msgstr "반마다 그날 계획한 수업과 실제로 한 수업."
 
 #: src/lib/records/file-words.ts
 msgctxt "iHyU1G"
 msgid "The subjects of each class."
-msgstr ""
+msgstr "반마다 배우는 과목."
 
 #: src/lib/records/file-words.ts
 msgctxt "vdVYK7"
 msgid "What each grade was given for."
-msgstr ""
+msgstr "성적마다 무엇을 평가했는지."
 
 #: src/lib/records/file-words.ts
 msgctxt "J88SM7"
 msgid "The grades teachers wrote."
-msgstr ""
+msgstr "선생님이 쓴 성적."
 
 #: src/lib/records/file-words.ts
 msgctxt "nwHYKF"
 msgid "The school’s classes."
-msgstr ""
+msgstr "학교의 반."
 
 #: src/lib/records/file-words.ts
 msgctxt "EVqpx-"
 msgid "The school’s years, with their terms and rules."
-msgstr ""
+msgstr "학교의 학년도와 그 학기, 규칙."
 
 #: src/lib/records/file-words.ts
 msgctxt "E2Uy9t"
 msgid "Each student’s result in each subject and term."
-msgstr ""
+msgstr "학생마다 과목별, 학기별 결과."
 
 #: src/lib/records/file-words.ts
 msgctxt "F5uldJ"
 msgid "The courses staff took, and how long they spent."
-msgstr ""
+msgstr "교직원이 들은 연수와 걸린 시간."
 
 #: src/lib/records/file-words.ts
 msgctxt "EKjfhS"
 msgid "Everything classes were given: lessons, practice, tests and texts."
-msgstr ""
+msgstr "반에 낸 모든 것: 레슨, 연습 문제, 시험, 글."
 
 #: src/lib/records/file-words.ts
 msgctxt "HMmiL9"
 msgid "Lists of what to teach that the school made."
-msgstr ""
+msgstr "학교에서 만든, 가르칠 내용 목록."
 
 #: src/lib/records/file-words.ts
 msgctxt "TnQ2Nb"
 msgid "Which lesson teaches each topic."
-msgstr ""
+msgstr "주제마다 가르치는 레슨."
 
 #: src/lib/records/file-words.ts
 msgctxt "kd2aEq"
 msgid "Which skills each topic has."
-msgstr ""
+msgstr "주제마다 들어 있는 성취기준."
 
 #: src/lib/records/file-words.ts
 msgctxt "QczBAo"
 msgid "The topics in the school’s own lists."
-msgstr ""
+msgstr "학교에서 만든 목록에 있는 주제."
 
 #: src/lib/records/file-words.ts
 msgctxt "GoqdSj"
 msgid "Lessons made from a teacher’s own file."
-msgstr ""
+msgstr "선생님의 파일로 만든 레슨."
 
 #: src/lib/records/file-words.ts
 msgctxt "N36QlU"
 msgid "Texts teachers chose for reading aloud."
-msgstr ""
+msgstr "선생님이 소리 내어 읽기용으로 고른 글."
 
 #: src/lib/records/file-words.ts
 msgctxt "xl1Z7P"
 msgid "Each grade and subject of a test many classes took."
-msgstr ""
+msgstr "여러 반이 본 시험의 학년과 과목."
 
 #: src/lib/records/file-words.ts
 msgctxt "Y8J3IE"
 msgid "The name and the official codes of every skill in the other files."
-msgstr ""
+msgstr "다른 파일에 나오는 모든 성취기준의 이름과 공식 코드."
 
 #: src/lib/records/file-words.ts
 msgctxt "4s5f4j"
 msgid "Class plans the school changed or wrote."
-msgstr ""
+msgstr "학교에서 바꾸거나 쓴 수업 계획안."
 
 #: src/lib/records/file-words.ts
 msgctxt "XrSkFG"
 msgid "Tests many classes took at the same time."
-msgstr ""
+msgstr "여러 반이 같은 때에 본 시험."
 
 #: src/lib/records/file-words.ts
 msgctxt "VyEvQo"
 msgid "Each answer a student gave, and whether it was right."
-msgstr ""
+msgstr "학생이 낸 답과 맞았는지 여부."
 
 #: src/lib/records/file-words.ts
 msgctxt "o4_pkD"
 msgid "What each student did of what they were given."
-msgstr ""
+msgstr "학생마다 받은 과제 중에서 한 것."
 
 #: src/lib/records/file-words.ts
 msgctxt "zI-6I6"
 msgid "Writing the school’s teachers prepared."
-msgstr ""
+msgstr "학교 선생님이 준비한 쓰기 과제."
 
 #. What a column of a file holds: the code that tells one row from the others.
 #: src/lib/records/file-words.ts
 msgctxt "6ki14w"
 msgid "Row code"
-msgstr ""
+msgstr "행 코드"
 
 #. What a column of a file holds: several things.
 #: src/lib/records/file-words.ts
 msgctxt "nOk9mh"
 msgid "List"
-msgstr ""
+msgstr "목록"
 
 #. What a column of a file holds: a date and a time.
 #: src/lib/records/file-words.ts
 msgctxt "CFI52Z"
 msgid "Day and time (UTC)"
-msgstr ""
+msgstr "날짜와 시간(UTC)"
 
 #. What a column of a file holds: several facts together, written as JSON.
 #: src/lib/records/file-words.ts
 msgctxt "gn5xnQ"
 msgid "Details (JSON)"
-msgstr ""
+msgstr "세부 정보(JSON)"
 
 #. [column-type] What a column of a file holds: words.
 #: src/lib/records/file-words.ts
 msgctxt "columnText"
 msgid "Text"
-msgstr ""
+msgstr "글자"
 
 #. An absence with a reason the school took.
 #: src/lib/records/record-words.ts
@@ -18772,12 +18772,12 @@ msgstr "학생을 고르면 성적, 결석, 과제, 메모를 읽을 수 있어�
 #: src/lib/records/record-words.ts
 msgctxt "4I730h"
 msgid "Column"
-msgstr ""
+msgstr "열"
 
 #: src/lib/records/record-words.ts
 msgctxt "gi6ScJ"
 msgid "Press a file to see its columns. A code in one file finds its row in another. What everyone shares, such as a lesson of ours, has a code and no file here."
-msgstr ""
+msgstr "파일을 누르면 열이 보여요. 한 파일의 코드로 다른 파일의 행을 찾을 수 있어요. Zoonk 레슨처럼 모두가 함께 쓰는 것은 코드만 있고 파일은 여기에 없어요."
 
 #. Over the files a student handed in.
 #: src/lib/records/record-words.ts
@@ -18801,7 +18801,7 @@ msgstr "결과"
 #: src/lib/records/record-words.ts
 msgctxt "jt9xIi"
 msgid "Finds its row in"
-msgstr ""
+msgstr "행이 있는 파일"
 
 #: src/lib/records/record-words.ts
 msgctxt "gAYjnw"
@@ -18859,7 +18859,7 @@ msgstr "평가한 내용"
 #: src/lib/records/record-words.ts
 msgctxt "m0xd0R"
 msgid "What it holds"
-msgstr ""
+msgstr "들어 있는 내용"
 
 #. [school-test] A test a teacher gives a class.
 #. [school-test] Questions a class answers, for a grade or not.
@@ -18888,369 +18888,369 @@ msgstr "학교 책임자를 확인할 때까지 200명에게만 이메일을 보
 #: src/lib/workbook/report-columns.ts
 msgctxt "ZmlNQ3"
 msgid "Activity"
-msgstr ""
+msgstr "활동"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wyy_yg"
 msgid "What the class was given to do, by its title."
-msgstr ""
+msgstr "반에 낸 활동의 제목."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "umLMwD"
 msgid "The skill’s code in the official curriculum. Empty when it has none."
-msgstr ""
+msgstr "공식 교육과정의 성취기준 코드. 코드가 없으면 빈칸."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "v7a5T-"
 msgid "The day it was given, or the day of a test."
-msgstr ""
+msgstr "활동을 낸 날. 시험은 시험 본 날."
 
 #. Over a column of kinds of activity.
 #: src/lib/workbook/report-columns.ts
 msgctxt "e5x8FT"
 msgid "Kind"
-msgstr ""
+msgstr "종류"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "pCBQnp"
 msgid "What kind of activity it is, such as a lesson or a test."
-msgstr ""
+msgstr "활동의 종류. 레슨이나 시험 등."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "1T-fZk"
 msgid "The month the work was finished in."
-msgstr ""
+msgstr "활동을 마친 달."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "jEl1-R"
 msgid "The school’s name."
-msgstr ""
+msgstr "학교 이름."
 
 #. Over a column of skills students learn.
 #: src/lib/workbook/report-columns.ts
 msgctxt "GFhSwY"
 msgid "Skill"
-msgstr ""
+msgstr "성취기준"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "N_G-SZ"
 msgid "What students learn to do, in a few words."
-msgstr ""
+msgstr "학생이 할 수 있게 되는 것을 짧게 쓴 말."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wokX_z"
 msgid "The school subject."
-msgstr ""
+msgstr "학교 과목."
 
 #. Over a column: how many students finished or handed in some work.
 #: src/lib/workbook/report-columns.ts
 msgctxt "_-lqvg"
 msgid "Students who did it"
-msgstr ""
+msgstr "활동을 한 학생 수"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "6gL7ai"
 msgid "How many students finished it or handed it in."
-msgstr ""
+msgstr "활동을 마치거나 제출한 학생 수."
 
 #. Over a column: how many students finished or handed in any work that month.
 #: src/lib/workbook/report-columns.ts
 msgctxt "KWLlXA"
 msgid "Students who did some work"
-msgstr ""
+msgstr "활동에 참여한 학생 수"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "R33LvX"
 msgid "How many students finished or handed in at least one activity that month."
-msgstr ""
+msgstr "그달에 활동을 하나 이상 마치거나 제출한 학생 수."
 
 #. Over a column: how many activities a student did on average.
 #: src/lib/workbook/report-columns.ts
 msgctxt "ipxawL"
 msgid "Activities per student"
-msgstr ""
+msgstr "학생당 활동 수"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "AuT7If"
 msgid "The activities done, shared out among all the students enrolled."
-msgstr ""
+msgstr "마친 활동 수를 등록된 전체 학생 수로 나눈 값."
 
 #. Over a column: how many students are in a class or a grade.
 #: src/lib/workbook/report-columns.ts
 msgctxt "rWzy4H"
 msgid "Students enrolled"
-msgstr ""
+msgstr "등록된 학생 수"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "QgoPDb"
 msgid "How many students were in those classes that month."
-msgstr ""
+msgstr "그달에 그 반들에 있던 학생 수."
 
 #. [work-done] Over a column of “Yes” and “No”.
 #: src/lib/workbook/report-columns.ts
 msgctxt "workDone"
 msgid "Done"
-msgstr ""
+msgstr "완료"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "366WgT"
 msgid "Whether the student finished it or handed it in."
-msgstr ""
+msgstr "학생이 마치거나 제출했는지."
 
 #. Over a column: how many students something was for.
 #: src/lib/workbook/report-columns.ts
 msgctxt "8sOawy"
 msgid "Students it was for"
-msgstr ""
+msgstr "활동을 받은 학생 수"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "hZBx3d"
 msgid "How many students it was given to."
-msgstr ""
+msgstr "활동을 낸 학생 수."
 
 #. Over a column: how many activities students finished in all.
 #: src/lib/workbook/report-columns.ts
 msgctxt "HyTPIh"
 msgid "Activities done"
-msgstr ""
+msgstr "마친 활동 수"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "OQhout"
 msgid "How many activities they finished in all. One that two students did counts twice."
-msgstr ""
+msgstr "학생들이 마친 활동을 모두 더한 수. 학생 두 명이 같은 활동을 마치면 2개로 세요."
 
 #. Over a column: what part of the students did some work.
 #: src/lib/workbook/report-columns.ts
 msgctxt "Vfz_EK"
 msgid "Took part"
-msgstr ""
+msgstr "참여율"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "uTX6mC"
 msgid "What part of those students did it."
-msgstr ""
+msgstr "그 학생들 가운데 활동을 한 비율."
 
 #. Over a column: how many questions a student answered.
 #: src/lib/workbook/report-columns.ts
 msgctxt "jVVPcv"
 msgid "Questions answered"
-msgstr ""
+msgstr "답한 문제 수"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "BiE_7N"
 msgid "How many of its questions the student answered. Empty when it has none to mark."
-msgstr ""
+msgstr "활동에 있는 문제 중 학생이 답한 수. 채점할 문제가 없으면 빈칸."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "JXTNL-"
 msgid "The average of the class’s closed grades, on the school’s own scale. Empty when grades are letters or words."
-msgstr ""
+msgstr "마감한 성적의 반 평균. 학교에서 쓰는 점수 기준. 성적이 등급이나 말이면 빈칸."
 
 #. Over a column of average grades in the school term before.
 #: src/lib/workbook/report-columns.ts
 msgctxt "H5VHfG"
 msgid "Average grade, term before"
-msgstr ""
+msgstr "평균 성적, 이전 학기"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "vjx_Az"
 msgid "The same average in the term before."
-msgstr ""
+msgstr "이전 학기의 같은 평균."
 
 #. Over a column: by how many points a share rose or fell.
 #: src/lib/workbook/report-columns.ts
 msgctxt "k96M7T"
 msgid "Points up or down"
-msgstr ""
+msgstr "증감(포인트)"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "eXqfNb"
 msgid "By how many points the right answers rose or fell since the test before, on the questions both asked, or since the three months before."
-msgstr ""
+msgstr "정답 비율이 몇 포인트 오르거나 내렸는지. 이전 시험과 두 시험에 모두 나온 문제로 비교하거나, 그 전 3개월과 비교해요."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "szHWcV"
 msgid "How many students are getting there."
-msgstr ""
+msgstr "‘조금만 더’인 학생 수."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "4JXqM5"
 msgid "How many students know it."
-msgstr ""
+msgstr "‘알고 있음’인 학생 수."
 
 #. Over a column: how many of a student's last answers are counted, four at most.
 #: src/lib/workbook/report-columns.ts
 msgctxt "c8n9G3"
 msgid "Last answers"
-msgstr ""
+msgstr "최근 답 수"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "c5Bprx"
 msgid "How many of the student’s last answers on this skill the level comes from: four at most."
-msgstr ""
+msgstr "레벨을 정할 때 쓴, 이 성취기준의 최근 답 수. 최대 4개."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "FcvgGo"
 msgid "The day of the student’s last answer on this skill."
-msgstr ""
+msgstr "학생이 이 성취기준의 문제에 마지막으로 답한 날."
 
 #. Over a column: whether a student knows a skill.
 #: src/lib/workbook/report-columns.ts
 msgctxt "y1Qr81"
 msgid "Level"
-msgstr ""
+msgstr "레벨"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wwLmvb"
 msgid "Where the student stands on this skill. Empty after a single answer, which says nothing yet."
-msgstr ""
+msgstr "이 성취기준에서 학생이 어디쯤인지. 답이 하나뿐이면 아직 알 수 없어서 빈칸."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "CHbClz"
 msgid "How many students need a hand with it."
-msgstr ""
+msgstr "‘도움 필요’인 학생 수."
 
 #. Over a column: how many questions a student got right.
 #: src/lib/workbook/report-columns.ts
 msgctxt "uHNAQj"
 msgid "Answered right"
-msgstr ""
+msgstr "맞힌 문제 수"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "K9C4Ja"
 msgid "How many of those the student got right."
-msgstr ""
+msgstr "그중 학생이 맞힌 수."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "BDsnlN"
 msgid "What part of the questions students got right the first time."
-msgstr ""
+msgstr "학생들이 처음에 바로 맞힌 문제의 비율."
 
 #. Over a column: what part of their questions students got right in the school term before.
 #: src/lib/workbook/report-columns.ts
 msgctxt "uk_wmW"
 msgid "Right answers, term before"
-msgstr ""
+msgstr "정답, 이전 학기"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "jeU8wo"
 msgid "The same in the term before."
-msgstr ""
+msgstr "이전 학기의 같은 숫자."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "Ov45LT"
 msgid "How many students those numbers are from."
-msgstr ""
+msgstr "이 숫자를 낸 학생 수."
 
 #. The name of a spreadsheet's tab: a row for each student and each activity.
 #: src/lib/workbook/report-words.ts
 msgctxt "UmEsZF"
 msgid "Activities"
-msgstr ""
+msgstr "활동"
 
 #. The name of the first tab of a spreadsheet, which explains the others.
 #: src/lib/workbook/report-words.ts
 #: src/lib/workbook/use-save-table.ts
 msgctxt "GurUtW"
 msgid "Read me"
-msgstr ""
+msgstr "안내"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "XCjtFB"
 msgid "A row for each student and each activity they were given."
-msgstr ""
+msgstr "학생과 받은 활동마다 한 행."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "4D60rD"
 msgid "A row for each skill the class was asked about: how many students stand where."
-msgstr ""
+msgstr "반에 낸 문제의 성취기준마다 한 행. 레벨별 학생 수."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "D1B3MN"
 msgid "A row for each activity: how many students did it. It says nothing of how well."
-msgstr ""
+msgstr "활동마다 한 행. 활동을 한 학생 수. 얼마나 잘했는지는 알 수 없어요."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "Q4c3xh"
 msgid "A row for each class and subject: how its questions and its grades went."
-msgstr ""
+msgstr "반과 과목마다 한 행. 문제와 성적의 결과."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "X27SvE"
 msgid "A row for each skill of each grade: how many students stand where."
-msgstr ""
+msgstr "학년별 성취기준마다 한 행. 레벨별 학생 수."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "qWHq55"
 msgid "A row for each student and each skill they were asked about."
-msgstr ""
+msgstr "학생과 문제로 나온 성취기준마다 한 행."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "9WjekC"
 msgid "A row for each school, grade and subject: how many questions went right."
-msgstr ""
+msgstr "학교, 학년, 과목마다 한 행. 문제를 맞힌 비율."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "VczxfD"
 msgid "The same for each skill the questions were about."
-msgstr ""
+msgstr "문제에 나온 성취기준마다 같은 숫자."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "JPbcgp"
 msgid "A row for each month, grade and subject: how many students did some work. It says nothing of how well."
-msgstr ""
+msgstr "월, 학년, 과목마다 한 행. 활동에 참여한 학생 수. 얼마나 잘했는지는 알 수 없어요."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "5PNhOQ"
 msgid "With fewer than five students a number would be about them, so it’s left empty. So is any number that would give theirs away."
-msgstr ""
+msgstr "학생이 다섯 명보다 적으면 누구의 숫자인지 드러날 수 있어서 비워 둬요. 그 숫자를 짐작하게 하는 다른 숫자도 비워 둬요."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "wOcbEk"
 msgid "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all of them have to agree."
-msgstr ""
+msgstr "레벨은 그 성취기준에서 학생이 최근에 낸 답 4개로 정해요. 같은 문제는 처음 나왔을 때 낸 답만 세요. 3개 이상 맞으면 ‘알고 있음’, 3개 이상 틀리면 ‘도움 필요’, 2개씩이면 ‘조금만 더’예요. 답이 2~3개뿐이면 모두 맞거나 모두 틀려야 레벨이 나와요."
 
 #. In a downloaded spreadsheet. {day} is a date.
 #: src/lib/workbook/report-words.ts
 #: src/lib/workbook/use-save-table.ts
 msgctxt "6pmZhD"
 msgid "Made on {day}"
-msgstr ""
+msgstr "만든 날: {day}"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "AsmxZY"
 msgid "The numbers are from what students were asked in the last three months."
-msgstr ""
+msgstr "지난 3개월 동안 학생들에게 낸 문제의 숫자예요."
 
 #. Which test a spreadsheet's numbers are from. {title} is its name.
 #: src/lib/workbook/report-words.ts
 msgctxt "pcFXPM"
 msgid "The numbers are from this test: {title}"
-msgstr ""
+msgstr "이 시험의 숫자예요: {title}"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "A5c955"
 msgid "It names students. Only whoever teaches them or answers for the school’s records may read it."
-msgstr ""
+msgstr "학생 이름이 들어 있어요. 그 학생들을 가르치거나 학교 기록을 책임지는 분만 읽을 수 있어요."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "yCCQvw"
 msgid "It names nobody. It’s for whoever leads the school."
-msgstr ""
+msgstr "이름은 들어 있지 않아요. 학교 책임자를 위한 파일이에요."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "6mwj6H"
 msgid "It names nobody. It’s for the town’s education office."
-msgstr ""
+msgstr "이름은 들어 있지 않아요. 교육청을 위한 파일이에요."
 
 #. How many students of a class did at least one of its activities in a term.
 #: src/lib/workbook/report-words.ts
 msgctxt "S_W-nm"
 msgid "{done, number} of {of, number} students took part: they finished or handed in at least one activity."
-msgstr ""
+msgstr "학생 {of, number}명 중 {done, number}명이 참여했어요. 활동을 하나 이상 마치거나 제출한 학생이에요."
 
 #. Questions a teacher asks a whole class at once.
 #: src/lib/workbook/report-words.ts
 msgctxt "iV99ni"
 msgid "Asked in class"
-msgstr ""
+msgstr "수업 중 질문"
