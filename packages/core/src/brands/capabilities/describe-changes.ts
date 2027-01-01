@@ -65,6 +65,6 @@ export const describeChanges = defineCapability({
   },
   summary: "What can change, and how",
   teamsDescription:
-    "How to write a lesson, and everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes.",
+    "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
   title: "What can change",
 });

@@ -81,6 +81,7 @@ export function listCapabilities(product: CompanyProduct): BrandCapability[] {
     .map((capability) => ({
       ...capability,
       description: (product === "teams" && capability.teamsDescription) || capability.description,
+      summary: (product === "teams" && capability.teamsSummary) || capability.summary,
     }));
 }
 

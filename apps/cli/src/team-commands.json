@@ -4,8 +4,8 @@
     "command": "courses",
     "method": "GET",
     "path": "/courses",
-    "summary": "Every course and lesson you have, your team's too",
-    "description": "The company's lessons and courses on its page or being made for it, each one a course here, and the courses its team opens, newest first. `zoonk team course` gives the ids of what's in one.",
+    "summary": "Your courses, and how many people started each",
+    "description": "The company's courses, newest first, with how many people started each. Read one with `zoonk team course` before changing it.",
     "options": [
       {
         "fallback": false,
@@ -69,7 +69,7 @@
     "method": "GET",
     "path": "/change-options",
     "summary": "What can change, and how",
-    "description": "How to write a lesson, and everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before `zoonk team changes check` or `zoonk team changes propose`.",
+    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before `zoonk team changes check` or `zoonk team changes propose`. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
     "options": [
       {
         "choices": [

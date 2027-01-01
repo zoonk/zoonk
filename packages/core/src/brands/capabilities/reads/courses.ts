@@ -5,12 +5,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
-import { readDrawnDetail } from "../../courses/_utils/drawn-detail";
 import { toCourseLine } from "../../lessons/_utils/course-line";
 import { NOT_FOUND } from "../_utils/not-found";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
-import { drawnTextSchema, toDrawnText } from "./drawn-text";
 
 const audienceSchema = z
   .enum(["public", "team"])
@@ -167,6 +165,9 @@ export const listCourses = defineCapability({
     };
   },
   summary: "Every course and lesson you have, your team's too",
+  teamsDescription:
+    "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
+  teamsSummary: "Your courses, and how many people started each",
   title: "Lessons and courses",
 });
 

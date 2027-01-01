@@ -6,7 +6,7 @@ The same things from your AI, the [command line](/docs/command-line) (`npx zoonk
 
 | | Tool | Command | API |
 | --- | --- | --- | --- |
-| Every course and lesson you have, your team's too | `list_courses` | `team courses` | `GET /courses` |
+| Your courses, and how many people started each | `list_courses` | `team courses` | `GET /courses` |
 | One course's chapters and lessons | `get_course` | `team course` | `GET /courses/{courseId}` |
 | One lesson's screens | `get_lesson` | `team lesson` | `GET /lessons/{lessonId}` |
 | One lesson's practice questions | `list_lesson_questions` | `team lesson questions` | `GET /lessons/{lessonId}/questions` |

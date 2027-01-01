@@ -111,7 +111,7 @@
     },
     "/companies/{company}/courses": {
       "get": {
-        "description": "The company's lessons and courses on its page or being made for it, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
+        "description": "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
         "operationId": "list_courses",
         "security": [
           {
@@ -1471,7 +1471,7 @@
     },
     "/companies/{company}/change-options": {
       "get": {
-        "description": "How to write a lesson, and everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes.",
+        "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
         "operationId": "describe_changes",
         "security": [
           {

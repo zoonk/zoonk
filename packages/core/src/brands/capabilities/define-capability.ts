@@ -52,6 +52,8 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   summary: string;
   /** In place of `description` where a company trains its people, when that names what only a public page has. */
   teamsDescription?: string;
+  /** The same for `summary`. */
+  teamsSummary?: string;
   title: string;
 };
 
