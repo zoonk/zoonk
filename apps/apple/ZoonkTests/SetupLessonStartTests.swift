@@ -55,7 +55,7 @@ final class SetupLessonStartTests: XCTestCase {
       router.tasks, [.lesson(lessonId: HeldAnswer.lessonID, goalId: HeldAnswer.goalID)])
   }
 
-  func testAQuestionTheExamsDocumentsBringAfterLessonOneComesBeforeThePlan() async throws {
+  func testARequiredQuestionFoundAfterLessonOneComesBeforeThePlan() async throws {
     let server = HeldAnswer(
       asksAboutYou: false, lessonOne: "done", generationID: #""run""#)
     let plans = PlanAPIStub()

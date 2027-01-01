@@ -45,7 +45,7 @@ function useRevealedPlan({
   builtAudience?: string;
   goalId: string;
   initialPlan: RevealedPlan | null;
-  onAsking?: (asking: OnboardingView) => void;
+  onAsking: (asking: OnboardingView) => void;
   run: GenerationRun | null;
   tailor: boolean;
 }) {
@@ -71,7 +71,7 @@ function useRevealedPlan({
       return;
     }
 
-    if (outcome.asking && onAsking) {
+    if (outcome.asking) {
       onAsking(outcome.asking);
       return;
     }
@@ -136,7 +136,7 @@ export function PlanReveal({
   /** Lesson 1's reads stopped, so a lesson 1 still being written may be ready already. */
   lessonStop?: WaitStop | null;
   /** A question the goal can't be planned without came up while the plan was awaited. */
-  onAsking?: (asking: OnboardingView) => void;
+  onAsking: (asking: OnboardingView) => void;
   onTailor?: () => void;
   openStop: OpenStop;
   planRevealed?: boolean;
