@@ -1,6 +1,6 @@
 "use client";
 
-import { showNearDay, showPastDay } from "@/lib/school-clock";
+import { showPastDay } from "@/lib/school-clock";
 import { getGivePath, getGivenPath, getTestPath } from "@/lib/school-paths";
 import { type ClassWork } from "@zoonk/core/schools/work/get-class-work";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
@@ -12,6 +12,7 @@ import { FirstCards } from "../look/first-ones";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { useTestDays } from "../tests/use-test-days";
+import { useSayDue } from "./due-field";
 
 type Given = ClassWork["work"][number];
 
@@ -46,6 +47,7 @@ function HowMany({ given: { done, of } }: { given: Given }) {
 function useDayWords(today: string) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const sayDue = useSayDue();
   const showDays = useTestDays();
 
   return ({ dueOn, givenOn, kind, opensOn }: Given) => {
@@ -57,27 +59,17 @@ function useDayWords(today: string) {
       });
     }
 
-    if (kind === "test") {
-      return dueOn < today
-        ? t({
-            description: "When a test was. {day} is a weekday or a date.",
-            message: "Was on {day}",
-            values: { day: showPastDay({ day: dueOn, locale, today }) },
-          })
-        : showDays({ day: dueOn, opensOn, today });
+    if (kind !== "test") {
+      return sayDue({ dueOn, today });
     }
 
     return dueOn < today
       ? t({
-          description: "The day work was for, once it passed. {day} is a weekday or a date.",
-          message: "Due {day}",
+          description: "When a test was. {day} is a weekday or a date.",
+          message: "Was on {day}",
           values: { day: showPastDay({ day: dueOn, locale, today }) },
         })
-      : t({
-          description: "When work is due. {day} is a weekday or a date.",
-          message: "By {day}",
-          values: { day: showNearDay({ day: dueOn, locale, today }) },
-        });
+      : showDays({ day: dueOn, opensOn, today });
   };
 }
 

@@ -11,13 +11,12 @@ import { findCourseIds } from "../courses/find-course";
 import { followedCourseSchema } from "../courses/followed-course";
 import { shownNameSchema } from "../day/see-class";
 import { listOwnLessonIds } from "../library/own-lessons";
-import { buildCalendar } from "../places/calendar";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { readTestRules } from "../tests/test-rules";
 import { listClassCourses } from "./class-course";
 import { listAskedItems, listClassLessons, listGivenToClass } from "./class-place";
-import { listDueDays } from "./due-days";
+import { readDueDays } from "./due-days";
 import { readClassToGive } from "./given-to";
 import { readJustTaught, readLastItems } from "./last-items";
 
@@ -142,17 +141,13 @@ export const seeToGive = defineSchoolRead({
       canListen: isToolForGrades({ grades, school, tool: "readAloud" }),
       className: schoolClass.name,
       courses,
-      dueDays: listDueDays({
-        calendar: buildCalendar({ grade: schoolClass.gradeKeys[0] ?? "", rules }),
-        today,
-      }),
+      ...readDueDays({ gradeKeys: schoolClass.gradeKeys, rules, today }),
       given: await listGivenToClass({ classSubjectId, db }),
       gradeKeys: schoolClass.gradeKeys,
       hadFirstTest: tests.some((test) => isGiven(test) && isFirst(test)),
       hasLessons: hasLessons(school.plan),
       justTaughtIds: await readJustTaught({ classSubjectId, day: today, db }),
       languages: rules.languages,
-      lastDay: rules.ends,
       lastItemIds: await readLastItems({ classSubjectId, day: parseIsoDay(today), db }),
       lessonIds: await listClassLessons({ classSubjectId, db }),
       mayGoAhead,

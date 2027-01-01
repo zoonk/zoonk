@@ -10,7 +10,6 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { isToolForGrades } from "../ai/may-use-ai";
 import { oweNextUnit } from "../content/owe-content";
-import { toInstant } from "../day/school-time";
 import { startWritingLessons } from "../due/start-due-work";
 import { mayUseLesson } from "../library/own-lessons";
 import { dropWorkColumns, readWorkColumns } from "../marks/work-columns";
@@ -19,6 +18,7 @@ import { keepReadyKey, listReadyPoints } from "../writing/ready-points";
 import { MOST_POINTS, rubricPointSchema } from "../writing/rubric-point";
 import { type GivenText, MOST_TEXTS, givenTextSchema } from "../writing/text-to-read-first";
 import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
+import { toDueAt } from "./due-days";
 import { FILE_ANSWERS, MAX_PROMPT } from "./file-answers";
 import { pinLesson } from "./give-lesson";
 import { toLessonContent } from "./given-lesson";
@@ -33,7 +33,6 @@ import { WHOLE_CLASS_RULES } from "./whole-class";
 
 const MAX_TITLE = 120;
 const MOST_QUESTIONS = 20;
-const LAST_MINUTE = "23:59";
 
 const written = {
   prompt: z.string().trim().max(MAX_PROMPT),
@@ -276,9 +275,7 @@ export const giveWork = defineSchoolChange({
         classId,
         classSubjectId,
         content: toJson(assignmentContentSchemas[loaded.kind].parse(toJson(content))),
-        dueAt: dueOn
-          ? toInstant({ day: dueOn, time: LAST_MINUTE, timeZone: school.timeZone })
-          : null,
+        dueAt: toDueAt({ dueOn, timeZone: school.timeZone }),
         enrollmentIds: ids,
         givenById: actor.personId,
         id,

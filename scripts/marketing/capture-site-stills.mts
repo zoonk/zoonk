@@ -100,7 +100,8 @@ async function main() {
   const locales = values.locale ?? [...SUPPORTED_LOCALES];
   const wanted = (name: string) => !values.piece || values.piece.includes(name);
   const manifest = manifestSchema.parse(JSON.parse(await readFile(manifestFile, "utf8")));
-  const browser = await chromium.launch();
+  // Linux rounds each letter to a whole pixel, which spreads a word's letters apart.
+  const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 
   const screens = Object.entries(pieces)
     .filter(([name]) => wanted(name))
