@@ -1,47 +1,49 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { MicIcon } from "lucide-react";
 import { PaperDesk } from "./paper-desk";
-import { TilesPaper } from "./papers";
+import { DaysPaper } from "./papers";
 
-const THEIR_VOICE = [5, 9, 14, 8, 12, 6, 10, 15, 9, 5, 8, 4] as const;
-const LEARNER_VOICE = [4, 10, 16, 11, 7, 13, 17, 9, 12, 6] as const;
+/** How long the drawn learner has opened their language app without a conversation. */
+export const DAYS_IN_A_ROW = 300;
 
-function Voice({ bars, className }: { bars: readonly number[]; className?: string }) {
+const TURNS = [
+  { bars: [5, 9, 14, 8, 12, 6, 10, 15, 9, 5, 8, 4], who: "them" },
+  { bars: [4, 10, 16, 11, 7, 13, 17, 9, 12, 6], who: "learner" },
+  { bars: [6, 12, 8, 15, 10, 5, 9], who: "them" },
+] as const;
+
+/** A conversation by its voices, which needs no words in any language. */
+export function TalkCard() {
   return (
-    <span className={cn("flex h-[1.5em] items-center gap-[0.2em]", className)}>
-      {bars.map((height, index) => (
+    <div className="flex flex-col gap-[0.7em] p-[1.1em]">
+      {TURNS.map(({ bars, who }) => (
         <span
-          className="w-[0.2em] rounded-full bg-current"
-          // oxlint-disable-next-line react/no-array-index-key -- A voice's bars are positions.
-          key={index}
-          style={{ height: `${height / 12}em` }}
-        />
+          className={cn(
+            "flex h-[3.2em] w-fit items-center gap-[0.2em] rounded-[1.1em] px-[1.1em]",
+            who === "learner"
+              ? "bg-foreground text-background self-end rounded-ee-[0.3em]"
+              : "bg-muted text-muted-foreground rounded-es-[0.3em]",
+          )}
+          key={bars.length}
+        >
+          {bars.map((height, index) => (
+            <span
+              className="w-[0.2em] rounded-full bg-current"
+              // oxlint-disable-next-line react/no-array-index-key -- A voice's bars are positions.
+              key={index}
+              style={{ height: `${height / 12}em` }}
+            />
+          ))}
+        </span>
       ))}
-    </span>
+    </div>
   );
 }
 
-/** Tapping the right word, and saying it to someone who answers. */
+/** Days counted on a wall, and a conversation. */
 export function SpeakPicture({ turned }: { turned: boolean }) {
   return (
-    <PaperDesk
-      card={
-        turned && (
-          <div className="flex flex-col gap-[0.9em] p-[1.1em]">
-            <span className="bg-muted text-muted-foreground w-fit rounded-[1.1em] rounded-es-[0.3em] px-[1.1em] py-[0.85em]">
-              <Voice bars={THEIR_VOICE} />
-            </span>
-            <span className="bg-foreground text-background w-fit self-end rounded-[1.1em] rounded-ee-[0.3em] px-[1.1em] py-[0.85em]">
-              <Voice bars={LEARNER_VOICE} />
-            </span>
-            <span className="bg-foreground text-background mx-auto mt-[0.1em] grid size-[3.2em] place-items-center rounded-full shadow-[0_0_0_0.5em_color-mix(in_oklab,var(--foreground)_10%,transparent)]">
-              <MicIcon className="size-[1.4em]" />
-            </span>
-          </div>
-        )
-      }
-    >
-      <TilesPaper />
+    <PaperDesk card={turned && <TalkCard />}>
+      <DaysPaper count={DAYS_IN_A_ROW} />
     </PaperDesk>
   );
 }

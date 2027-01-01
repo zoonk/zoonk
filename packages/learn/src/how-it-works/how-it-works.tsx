@@ -3,42 +3,43 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { EnterLink } from "../../_components/enter-button";
-import { ProgressRing } from "../../_components/progress-ring";
-import { StatusRegion } from "../../_components/status-region";
-import { StepDots } from "../../_components/step-dots";
-import { useFormatDuration } from "../../_utils/time-format";
-import { usePressGuard } from "../../_utils/use-press-guard";
-import { BuddyArt } from "../../buddies/buddy-art";
-import { BeatPicture, type StoryFacts } from "../../how-it-works/beat-picture";
-import { type Story } from "../../how-it-works/use-story";
-import { useOnboardingBuddy } from "../buddy-says";
+import { EnterLink } from "../_components/enter-button";
+import { ProgressRing } from "../_components/progress-ring";
+import { StatusRegion } from "../_components/status-region";
+import { StepDots } from "../_components/step-dots";
+import { useFormatDuration } from "../_utils/time-format";
+import { usePressGuard } from "../_utils/use-press-guard";
+import { BuddyArt } from "../buddies/buddy-art";
+import { useOnboardingBuddy } from "../onboarding/buddy-says";
 import {
   OnboardingActions,
   OnboardingColumn,
   OnboardingPrimaryButton,
   OnboardingSecondaryButton,
   OnboardingTitle,
-} from "../onboarding-frame";
+} from "../onboarding/onboarding-frame";
+import { BeatPicture, type StoryFacts } from "./beat-picture";
+import { type Story } from "./use-story";
 
-/** The lesson being written, then the lesson itself: the one thing this screen is waiting for. */
-function LessonLine({
-  lesson,
-  minutes,
-  share,
-  title,
-}: {
-  lesson: string | null;
+/** The lesson 1 a story is told over: being written, or ready to start. */
+export type StoryLesson = {
+  /** Null until it can start. */
+  href: string | null;
+  /** About how long is left; null past the usual time. */
   minutes: number | null;
   share: number;
+  /** The lesson's own once it can start, and until then what's being done for it. */
   title: React.ReactNode;
-}) {
+};
+
+/** The lesson being written, then the lesson itself: the one thing this screen is waiting for. */
+function LessonLine({ lesson: { href, minutes, share, title } }: { lesson: StoryLesson }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
 
   return (
     <p className="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
-      {lesson ? (
+      {href ? (
         <span
           aria-hidden="true"
           className="animate-settle text-success-text ring-success flex size-7 shrink-0 items-center justify-center rounded-full ring-2 ring-inset"
@@ -49,8 +50,8 @@ function LessonLine({
         <ProgressRing className="size-7" moving={minutes === null} share={share} strokeWidth={12} />
       )}
       <span className="min-w-0 truncate">
-        <span className="font-medium">{lesson ?? title}</span>
-        {!lesson && minutes !== null && (
+        <span className="font-medium">{title}</span>
+        {!href && minutes !== null && (
           <span className="text-muted-foreground ms-2">
             {t({
               description: "How long is left of a short wait, such as about 2 min.",
@@ -65,31 +66,23 @@ function LessonLine({
 }
 
 /**
- * How a plan works, told while lesson 1 is written: one moment of studying a screen, as it usually goes
- * and then, on the learner's press, as it goes here. Nothing asks them anything or moves on by itself,
- * and Start takes the main action once their lesson is ready.
+ * How a plan works: one moment of studying a screen, as it usually goes and then, on the learner's
+ * press, as it goes here. Nothing asks them anything or moves on by itself. Told over lesson 1 while
+ * it's written, its Start takes the main action once it's ready.
  */
-export function HowItWorksWait({
+export function HowItWorks({
   facts,
-  lesson,
-  minutes,
-  share,
+  lesson = null,
   story,
-  title,
 }: {
   facts: StoryFacts;
-  /** Lesson 1, once it can start. */
-  lesson: { href: string; title: string } | null;
-  /** About how long is left; null past the usual time. */
-  minutes: number | null;
-  share: number;
+  lesson?: StoryLesson | null;
   story: Story;
-  /** What's being done for them now. */
-  title: React.ReactNode;
 }) {
   const t = useExtracted();
   const buddy = useOnboardingBuddy();
-  const pressGuard = usePressGuard(lesson ? "ready" : "waiting", { arrives: true });
+  const startHref = lesson?.href ?? null;
+  const pressGuard = usePressGuard(startHref ? "ready" : "waiting", { arrives: true });
   const { beat, isLast, press, turned } = story;
   const isOver = turned && isLast;
   const onward = turned ? t("Next") : beat.action;
@@ -99,19 +92,19 @@ export function HowItWorksWait({
       bar={
         <div className="contents" {...pressGuard}>
           <OnboardingActions>
-            {lesson ? (
+            {startHref ? (
               <>
                 {!isOver && (
                   <OnboardingSecondaryButton onClick={press}>{onward}</OnboardingSecondaryButton>
                 )}
-                <EnterLink href={lesson.href} lessonWritten>
+                <EnterLink href={startHref} lessonWritten>
                   {t("Start lesson 1")}
                 </EnterLink>
               </>
             ) : (
               <>
                 {!isOver && (
-                  <OnboardingSecondaryButton onClick={story.leave}>
+                  <OnboardingSecondaryButton onClick={story.skip}>
                     {t("Skip")}
                   </OnboardingSecondaryButton>
                 )}
@@ -126,13 +119,17 @@ export function HowItWorksWait({
       className="gap-5"
     >
       <div className="flex items-center gap-4">
-        <LessonLine lesson={lesson?.title ?? null} minutes={minutes} share={share} title={title} />
-        <StepDots className="w-16 shrink-0" current={story.index} total={story.count} />
+        {lesson && <LessonLine lesson={lesson} />}
+        <StepDots
+          className={lesson ? "w-16 shrink-0" : "w-full"}
+          current={story.index}
+          total={story.count}
+        />
       </div>
 
       <button
         aria-hidden="true"
-        className="w-full cursor-default text-[min(1rem,4.5vw)]"
+        className="w-full cursor-default text-[min(1rem,4.5vw,1.9dvh)]"
         onClick={turned ? undefined : press}
         tabIndex={-1}
         type="button"

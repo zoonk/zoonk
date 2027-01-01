@@ -234,7 +234,7 @@ function StepScreen({
           openStop={openStop}
           planRevealed={view.planRevealed}
           run={run}
-          storyFacts={{
+          examFacts={{
             subjects: view.examSubjects.map(({ name, shortName }) => shortName ?? name),
             worth: view.examWorth,
           }}

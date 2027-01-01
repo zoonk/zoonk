@@ -4,7 +4,8 @@ import { useExtracted } from "next-intl";
 import { PaperDesk, PlaceDot, TextLine } from "./paper-desk";
 import { LINE_WIDTHS, NoticePaper } from "./papers";
 
-const SHOWN = 5;
+/** A longer list ends on how many more there are, so none seems left out. */
+const SHOWN = 6;
 const PERCENT = 100;
 
 /** What an unread notice still shows: a long list, and some of it worth more than the rest. */
@@ -24,7 +25,7 @@ function WorthRow({
   return (
     <li
       className={cn(
-        "grid grid-cols-[0.9em_minmax(0,1fr)_auto] items-center gap-x-[0.75em] rounded-[0.6em] px-[0.7em] py-[0.42em]",
+        "grid grid-cols-[0.9em_minmax(0,1fr)_auto] items-center gap-x-[0.75em] rounded-[0.6em] px-[0.7em] py-[0.3em]",
         next && "bg-muted",
       )}
     >
@@ -60,25 +61,41 @@ function WorthRow({
 
 type WorthRowView = { name: string | null; questions: number | null; share: number; width: number };
 
-/** An exam's heaviest subjects, the first one where a plan starts; only lines while it isn't known. */
-export function WorthList({ worth }: { worth: ExamWorth }) {
-  const rows: WorthRowView[] =
-    worth.length > 0
-      ? worth.slice(0, SHOWN).map((subject) => ({ ...subject, width: 0 }))
-      : UNREAD.map((share, index) => ({
-          name: null,
-          questions: null,
-          share,
-          width: LINE_WIDTHS[index] ?? 0,
-        }));
+function toRows(worth: ExamWorth): WorthRowView[] {
+  return worth.length > 0
+    ? worth
+        .slice(0, worth.length > SHOWN ? SHOWN - 1 : SHOWN)
+        .map((subject) => ({ ...subject, width: 0 }))
+    : UNREAD.map((share, index) => ({
+        name: null,
+        questions: null,
+        share,
+        width: LINE_WIDTHS[index] ?? 0,
+      }));
+}
 
+/** An exam's subjects by what they count, the first one where a plan starts; only lines while it isn't known. */
+export function WorthList({ worth }: { worth: ExamWorth }) {
+  const t = useExtracted();
+  const rows = toRows(worth);
   const most = Math.max(...rows.map(({ share }) => share));
+  const more = Math.max(0, worth.length - rows.length);
 
   return (
-    <ol className="flex flex-col gap-[0.15em] p-[0.6em]">
+    <ol className="flex flex-col gap-[0.1em] p-[0.6em]">
       {rows.map((row, index) => (
         <WorthRow key={row.name ?? row.width} most={most} next={index === 0} row={row} />
       ))}
+      {more > 0 && (
+        <li className="text-muted-foreground ps-[2.35em] pt-[0.3em] pb-[0.2em] text-[0.9em]">
+          {t({
+            description:
+              "Ends a short list of an exam's heaviest subjects: how many others it has.",
+            message: "{count, plural, one {# more} other {# more}}",
+            values: { count: more },
+          })}
+        </li>
+      )}
     </ol>
   );
 }

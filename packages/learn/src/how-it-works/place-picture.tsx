@@ -1,7 +1,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, FlagIcon } from "lucide-react";
 import { PaperDesk } from "./paper-desk";
-import { BacklogPaper } from "./papers";
+import { WeekAwayPaper } from "./papers";
 
 const DONE = 1;
 const AHEAD = 2;
@@ -23,41 +23,40 @@ function RoadDot({ state }: { state: "ahead" | "done" | "here" }) {
   );
 }
 
-/** A plan left for a week: nothing piled up, and the learner's place is where it was. */
-export function PlacePicture({
+/** The learner's place on the road, where they left it. */
+export function RoadCard({
   buddy,
-  turned,
 }: {
   /** Who stands on the learner's place, sized by it. */
-  buddy?: React.ReactNode;
-  turned: boolean;
+  buddy: React.ReactNode;
 }) {
   return (
-    <PaperDesk
-      card={
-        turned && (
-          <div className="relative mx-[1.5em] flex items-center justify-between pt-[5.2em]">
-            <span className="bg-border absolute inset-x-0 bottom-[1.6em] h-[0.14em]" />
-            {Array.from({ length: DONE }, (_, place) => (
-              <RoadDot key={`done-${String(place)}`} state="done" />
-            ))}
-            <span className="relative">
-              <RoadDot state="here" />
-              <span className="absolute bottom-full left-1/2 mb-[0.1em] w-[5.6em] -translate-x-1/2">
-                {buddy}
-              </span>
-            </span>
-            {Array.from({ length: AHEAD }, (_, place) => (
-              <RoadDot key={`ahead-${String(place)}`} state="ahead" />
-            ))}
-            <span className="bg-card relative ps-[0.3em]">
-              <FlagIcon className="size-[1.5em]" />
-            </span>
-          </div>
-        )
-      }
-    >
-      <BacklogPaper />
+    <div className="relative mx-[1.5em] flex items-center justify-between pt-[5.2em]">
+      <span className="bg-border absolute inset-x-0 bottom-[1.6em] h-[0.14em]" />
+      {Array.from({ length: DONE }, (_, place) => (
+        <RoadDot key={`done-${String(place)}`} state="done" />
+      ))}
+      <span className="relative">
+        <RoadDot state="here" />
+        <span className="absolute bottom-full left-1/2 mb-[0.1em] w-[5.6em] -translate-x-1/2">
+          {buddy}
+        </span>
+      </span>
+      {Array.from({ length: AHEAD }, (_, place) => (
+        <RoadDot key={`ahead-${String(place)}`} state="ahead" />
+      ))}
+      <span className="bg-card relative ps-[0.3em]">
+        <FlagIcon className="size-[1.5em]" />
+      </span>
+    </div>
+  );
+}
+
+/** A plan left for a week: nothing piled up, and the learner's place is where it was. */
+export function PlacePicture({ buddy, turned }: { buddy: React.ReactNode; turned: boolean }) {
+  return (
+    <PaperDesk card={turned && <RoadCard buddy={buddy} />}>
+      <WeekAwayPaper />
     </PaperDesk>
   );
 }

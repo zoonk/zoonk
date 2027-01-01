@@ -15,6 +15,21 @@ export const RIGHT = 1;
 
 const NO_SUBJECTS: readonly string[] = [];
 
+function CheckStroke({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24">
+      <path
+        d="M4.5 12.5l5 5L20 6.5"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="3.4"
+      />
+    </svg>
+  );
+}
+
 /** Everything an exam covers, as its official document lists it; only lines while nobody has read it. */
 export function NoticePaper({ subjects = NO_SUBJECTS }: { subjects?: readonly string[] }) {
   const t = useExtracted();
@@ -63,42 +78,6 @@ export function WordListPaper() {
         <p key={word}>
           {index + 1}. {word}
         </p>
-      ))}
-    </div>
-  );
-}
-
-const WORD_TILES = [58, 72, 46, 64] as const;
-const PICKED = 1;
-
-export function TilesPaper() {
-  return (
-    <div className="grid w-[15em] max-w-full grid-cols-2 gap-[0.8em]">
-      {WORD_TILES.map((width, index) => (
-        <div
-          className={cn(
-            "relative grid h-[4.6em] place-items-center rounded-[0.7em] border-[0.13em] border-current bg-(--school-sheet) px-[1em]",
-            index === PICKED && "border-[0.2em] border-(--school-pen)",
-          )}
-          key={width}
-        >
-          <Scribble width={width} />
-          {index === PICKED && (
-            <svg
-              className="absolute inset-e-[-0.5em] top-[-0.7em] size-[1.9em] text-(--school-pen)"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M4 13.5l5 5L21 5"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="3.2"
-              />
-            </svg>
-          )}
-        </div>
       ))}
     </div>
   );
@@ -156,30 +135,30 @@ export function FadingPaper() {
   );
 }
 
-const LATE = [56, 68, 47, 62, 52, 72, 44] as const;
-const WEEK = LATE.length;
-/** A timetable's week nobody studied: every day still has its box to tick. */
-export function BacklogPaper() {
-  const t = useExtracted();
+/** A calendar's weeks: one studied, one left empty, and the day the learner is back. */
+const WEEKS = ["studied", "away", "back"] as const;
+const WEEK_DAYS = 7;
 
+/** A week nobody studied. Only the empty days show: nothing in it says what a learner owes. */
+export function WeekAwayPaper() {
   return (
-    <div>
-      <p className="w-fit -rotate-2 border-b-[0.16em] border-(--school-pen) pb-[0.1em] text-[1.5em] leading-[1.2em] font-bold text-(--school-pen)">
-        {t({
-          description:
-            "Written in red pen over a drawn timetable of a week nobody studied: how many lessons are late. As short as it can be.",
-          message: "{count, plural, one {# lesson behind} other {# lessons behind}}",
-          values: { count: WEEK },
-        })}
-      </p>
-      <div className="mt-[0.95em]">
-        {LATE.map((width) => (
-          <span className="flex h-[1.75em] items-center gap-[0.8em]" key={width}>
-            <span className="size-[1em] shrink-0 rounded-[0.2em] border-[0.13em] border-current" />
-            <Scribble width={width} />
+    <div className="grid w-fit grid-cols-7 gap-[0.5em]">
+      {WEEKS.flatMap((week) =>
+        Array.from({ length: WEEK_DAYS }, (_, day) => (
+          <span
+            className={cn(
+              "relative grid size-[2.05em] place-items-center rounded-[0.45em] border-[0.13em] border-current",
+              week === "back" && day > 0 && "opacity-30",
+            )}
+            key={`${week}-${String(day)}`}
+          >
+            {week === "studied" && <CheckStroke className="size-[74%]" />}
+            {week === "back" && day === 0 && (
+              <span className="absolute size-[2.9em] rounded-full border-[0.17em] border-(--school-pen)" />
+            )}
           </span>
-        ))}
-      </div>
+        )),
+      )}
     </div>
   );
 }
@@ -232,16 +211,7 @@ export function DaysPaper({ count }: { count: number }) {
             className="grid aspect-square place-items-center rounded-[0.3em] border-[0.1em] border-current"
             key={day}
           >
-            <svg className="size-[78%]" viewBox="0 0 24 24">
-              <path
-                d="M4.5 12.5l5 5L20 6.5"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="3.4"
-              />
-            </svg>
+            <CheckStroke className="size-[78%]" />
           </span>
         ))}
       </div>

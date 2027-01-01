@@ -22,7 +22,7 @@ export function PaperDesk({
     <div
       aria-hidden="true"
       className={cn(
-        "school-paper @container/desk relative h-[21em] w-full overflow-hidden rounded-[0.875em] text-start",
+        "school-paper @container/desk relative h-[22em] w-full overflow-hidden rounded-[0.875em] text-start",
         className,
       )}
       data-slot="paper-desk"
@@ -41,7 +41,7 @@ export function PaperDesk({
         <div
           className={cn(
             "bg-card text-card-foreground animate-settle absolute inset-x-[1em] bottom-[1em] flex flex-col justify-center overflow-hidden rounded-[0.875em] shadow-[0_0.5em_1.75em_#00000029] [--settle-from:0.94] @min-[36em]/desk:inset-y-[1.5em] @min-[36em]/desk:inset-s-[45%] @min-[36em]/desk:inset-e-[1.5em]",
-            size === "lg" ? "top-[3.75em]" : "top-[5.5em]",
+            size === "lg" ? "top-[2.9em]" : "top-[6em]",
           )}
           data-slot="paper-desk-card"
         >

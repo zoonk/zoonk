@@ -30,8 +30,8 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
     do: {
       action: t({
         description:
-          "[how-it-works] A button under a drawing of a video lesson: shows a lesson the learner works in with their hands. A verb.",
-        message: "Try it",
+          "[how-it-works] A button under a drawing of a video lesson: shows a drawing of a lesson where the learner moves things. It only shows, so never “Try it”.",
+        message: "See how",
       }),
       here: t({
         description:
@@ -69,12 +69,12 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
       here: t({
         description:
-          "[how-it-works] Follows “Away for a week?” and answers it, warmly: the learner goes on from the lesson they were on, and nothing piled up.",
-        message: "Your place is saved.",
+          "[how-it-works] Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.",
+        message: "Nothing piled up.",
       }),
       usual: t({
         description:
-          "[how-it-works] A learner who didn't study for a week. Warm, never a reproach. “Your place is saved.” answers it.",
+          "[how-it-works] A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.",
         message: "Away for a week?",
       }),
     },
@@ -98,8 +98,8 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
     situations: {
       action: t({
         description:
-          "[how-it-works] A button under a drawing of the word list a language course can start with: shows the lessons of this learner's own plan. A verb.",
-        message: "See yours",
+          "[how-it-works] A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about.",
+        message: "Show me",
       }),
       here: t({
         description:
@@ -115,25 +115,25 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
     speak: {
       action: t({
         description:
-          "[how-it-works] A button under a drawing of word tiles: shows the learner saying it out loud instead. A verb.",
-        message: "Say it",
+          "[how-it-works] A button under a drawing of an app's wall of checked days: shows a drawing of a conversation.",
+        message: "See how",
       }),
       here: t({
         description:
-          "[how-it-works] Follows “Tapping a word is easy.” and answers it: in Zoonk the learner speaks, out loud.",
-        message: "Here, you say it.",
+          "[how-it-works] Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character.",
+        message: "Count the conversations.",
       }),
       usual: t({
         description:
-          "[how-it-works] How many language exercises work: picking a word on the screen. “Here, you say it.” answers it.",
-        message: "Tapping a word is easy.",
+          "[how-it-works] Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm.",
+        message: "Don’t count the days.",
       }),
     },
     start: {
       action: t({
         description:
-          "[how-it-works] A button under a drawing of many open browser tabs: shows the one lesson to start with. A verb.",
-        message: "Show me",
+          "[how-it-works] A button under a drawing of many open browser tabs: closes them, which leaves the one lesson to start with. A verb.",
+        message: "Close them",
       }),
       here: t({
         description:

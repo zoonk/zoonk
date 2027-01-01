@@ -13,7 +13,8 @@ import { useFormatDuration } from "../../_utils/time-format";
 import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationRun } from "../../generation/generation-run";
 import { type StoryFacts } from "../../how-it-works/beat-picture";
-import { useStory } from "../../how-it-works/use-story";
+import { HowItWorks } from "../../how-it-works/how-it-works";
+import { type Story } from "../../how-it-works/use-story";
 import { usePlaysReadyLessons } from "../../ready-lessons/ready-lessons-context";
 import { PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
 import { StoppedStrip, useRunWait } from "../../wait/wait-strip";
@@ -28,7 +29,6 @@ import {
   OnboardingSecondaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { HowItWorksWait } from "./how-it-works-wait";
 import { type PlanNotice, useNoticeTitle } from "./notice-reading";
 import { useLessonOneWait } from "./setup-strip";
 import { type SetupWait, isReadingNotice } from "./setup-wait";
@@ -45,8 +45,9 @@ type PlanWaitProps = {
   notice: PlanNotice | null;
   onSeePlan: () => void;
   run: GenerationRun | null;
-  /** What the story of how a plan works says of this goal; left out where it isn't told. */
-  storyFacts?: Omit<StoryFacts, "firstLesson">;
+  story: Story;
+  /** What the story of how a plan works says of this goal; null where it isn't told. */
+  storyFacts: StoryFacts | null;
   subject: string;
   wait: SetupWait;
 };
@@ -228,7 +229,7 @@ function StepsWait({
   subject,
   wait,
 }: Pick<PlanWaitProps, "lessonHref" | "onSeePlan" | "subject" | "wait"> & {
-  /** Opens the story of how a plan works again, for a learner who left it. */
+  /** Opens the story of how a plan works, for a learner who left it or hasn't seen it. */
   onHowItWorks?: () => void;
   steps: readonly GuideStepRow[];
 }) {
@@ -245,7 +246,7 @@ function StepsWait({
               <OnboardingSecondaryButton onClick={onHowItWorks}>
                 {t({
                   description:
-                    "A button on the screen that waits for a learner's first lesson: tells, in a few drawings, how their study plan works.",
+                    "[how-it-works] Opens a few drawings that tell how the learner's study plan works.",
                   message: "How it works",
                 })}
               </OnboardingSecondaryButton>
@@ -268,16 +269,15 @@ function StepsWait({
 }
 
 /**
- * Lesson 1 being written, then the plan. A first goal's wait tells how its plan works, until the
+ * Lesson 1 being written, then the plan. A wait for lesson 1 tells how the plan works, until the
  * learner skips it. Nothing moves on by itself: lesson 1 ready waits for Start, and a plan ready for
  * See plan. No wait ends in a lesson 1 that a limit holds, so the bar has the way on.
  */
-export function PlanWait({ storyFacts, wait, ...props }: PlanWaitProps) {
-  const { goalId, goalKind, guide, lessonHref } = props;
+export function PlanWait({ story, storyFacts, wait, ...props }: PlanWaitProps) {
+  const { lessonHref } = props;
   const opened = useFirstValue(wait.kind);
   const announcement = useReadyAnnouncement(wait);
   const { minutes, steps } = useWaitSteps({ ...props, wait });
-  const story = useStory({ goalId, kind: goalKind });
   const isReady = wait.kind === "lessonReady" || wait.kind === "planReady";
 
   useOnboardingWait(
@@ -285,13 +285,11 @@ export function PlanWait({ storyFacts, wait, ...props }: PlanWaitProps) {
     !isReady && wait.kind !== "held",
   );
 
-  const facts =
-    storyFacts && guide.firstGoal && opened === "lesson"
-      ? { ...storyFacts, firstLesson: guide.lesson.title }
-      : null;
-
   const now = steps.find((step) => step.state === "current");
-  const tells = facts && !story.left && (wait.kind === "lesson" || wait.kind === "lessonReady");
+  const facts = wait.kind === "lesson" || wait.kind === "lessonReady" ? storyFacts : null;
+
+  // It opens by itself only over a lesson being written: one that's ready is the better way to see.
+  const tells = story.state === "open" || (story.state === "new" && opened === "lesson");
 
   return (
     <>
@@ -299,23 +297,21 @@ export function PlanWait({ storyFacts, wait, ...props }: PlanWaitProps) {
         {!isReady || wait.kind === opened ? null : announcement}
       </StatusRegion>
 
-      {tells ? (
-        <HowItWorksWait
-          minutes={minutes}
+      {facts && tells ? (
+        <HowItWorks
           facts={facts}
-          lesson={
-            wait.kind === "lessonReady"
-              ? { href: lessonHref(wait.lesson.id), title: wait.lesson.title }
-              : null
-          }
-          share={now?.share ?? 0}
+          lesson={{
+            href: wait.kind === "lessonReady" ? lessonHref(wait.lesson.id) : null,
+            minutes,
+            share: now?.share ?? 0,
+            title: now?.title,
+          }}
           story={story}
-          title={now?.title}
         />
       ) : (
         <StepsWait
           lessonHref={lessonHref}
-          onHowItWorks={facts && wait.kind === "lesson" ? story.reopen : undefined}
+          onHowItWorks={facts ? story.open : undefined}
           onSeePlan={props.onSeePlan}
           steps={steps}
           subject={props.subject}
