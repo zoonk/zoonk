@@ -4,6 +4,7 @@ import { getDays, showNearDay } from "@/lib/school-clock";
 import { getClassPath } from "@/lib/school-paths";
 import { getClassMark } from "@zoonk/core/schools/classes/class-mark";
 import { type Today } from "@zoonk/core/schools/day/list-today";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -67,6 +68,15 @@ export function OwnClasses({
     );
   };
 
+  /** What they give there next, or the one thing they give there. */
+  const findSubject = ({ next, schoolId, subjects: [first, ...others] }: OwnClass) => {
+    const { languages = [] } = meetings.find((one) => one.schoolId === schoolId) ?? coming[0] ?? {};
+
+    return first && (next || others.length === 0)
+      ? readName({ language: locale, languages, name: first.subjectName })
+      : undefined;
+  };
+
   return (
     <PictureCards>
       {classes.map((one) => {
@@ -74,7 +84,7 @@ export function OwnClasses({
         const on = isOn({ classId, meetings, now });
         // What the circle had to cut is written whole, and says more than the topic.
         const isCut = getClassMark(className) !== className.replaceAll(/\s+/gu, "");
-        const topic = findTopic(one);
+        const title = (!isCut && (findTopic(one) ?? findSubject(one))) || className;
 
         const when = on
           ? t({ description: "A class is on at this moment.", message: "Now" })
@@ -88,7 +98,7 @@ export function OwnClasses({
                 crest={
                   schools.length > 1 ? (schools.find(({ id }) => id === schoolId) ?? null) : null
                 }
-                isNamed={isCut || !topic}
+                isNamed={title === className}
                 name={className}
                 size={CIRCLE_SIZE}
                 state={on ? "now" : "plain"}
@@ -96,7 +106,7 @@ export function OwnClasses({
             }
             key={classId}
             open={{ href: getClassPath(classId) }}
-            title={isCut ? className : (topic ?? className)}
+            title={title}
           >
             {when && <span className="inline-block first-letter:uppercase">{when}</span>}
           </PictureCard>
