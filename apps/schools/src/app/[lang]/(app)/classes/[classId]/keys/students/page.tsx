@@ -1,9 +1,6 @@
-import { KeysPage, getKeysTitle } from "@/components/keys/keys-page";
-import { type Metadata } from "next";
+import { KeysPage } from "@/components/keys/keys-page";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: await getKeysTitle("students") };
-}
+export { generateKeysMetadata as generateMetadata } from "@/components/keys/keys-page";
 
 export default function StudentKeysPage({
   params,

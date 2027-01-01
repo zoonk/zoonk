@@ -2,6 +2,7 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassWays } from "@/components/keys/class-ways";
 import { EachStudent } from "@/components/keys/each-student";
 import { KeysMissing } from "@/components/keys/keys-missing";
+import { StudentKeysTitle } from "@/components/keys/student-keys-title";
 import { canChangeRules } from "@/lib/can-open";
 import { getClassKeysPath, getStudentKeysPath } from "@/lib/class-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -11,6 +12,7 @@ import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
+import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -21,24 +23,14 @@ type Props = {
   shows: "students" | "ways";
 };
 
-export async function getKeysTitle(shows: Props["shows"]): Promise<string> {
+export async function generateKeysMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-
-  return shows === "ways"
-    ? t("How students log in")
-    : t({
-        description:
-          "Opens each student's own number and the pictures they log in with, which go with their class's code.",
-        message: "Their numbers and pictures",
-      });
+  return { title: t("How students log in") };
 }
 
 async function Keys({ params, shows }: Props) {
-  const [{ classId }, title, ways] = await Promise.all([
-    params,
-    getKeysTitle(shows),
-    getKeysTitle("ways"),
-  ]);
+  const [{ classId }, t] = await Promise.all([params, getExtracted()]);
+  const ways = t("How students log in");
 
   if (!isUuid(classId)) {
     notFound();
@@ -57,6 +49,7 @@ async function Keys({ params, shows }: Props) {
   const keys = readyOrMissing(answer);
   const { id: schoolId } = keys.school;
   const Shown = shows === "ways" ? ClassWays : EachStudent;
+  const title = shows === "ways" ? ways : <StudentKeysTitle students={keys.students} />;
 
   return (
     <PlaceChildPage
