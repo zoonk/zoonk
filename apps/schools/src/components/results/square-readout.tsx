@@ -1,4 +1,4 @@
-export function SquareReadout({ under, value }: { under: string; value: string }) {
+export function SquareReadout({ under, value }: { under: React.ReactNode; value: string }) {
   return (
     value && (
       <span className="flex flex-col items-end">

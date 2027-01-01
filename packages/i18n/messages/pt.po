@@ -635,10 +635,6 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "Ir para o simulado de hoje"
 
-msgctxt "ADLnsR"
-msgid "Answer {arg1}"
-msgstr "Resposta {arg1}"
-
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -1610,10 +1606,6 @@ msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "Escolher arquivo"
 
-msgctxt "UbeduV"
-msgid "The school’s"
-msgstr "Da escola"
-
 #. A unit's number and its level range
 msgctxt "UdphXu"
 msgid "Unit {arg1} · {arg2}"
@@ -2562,6 +2554,10 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
+msgctxt "n4zVWa"
+msgid "The language we write to you in"
+msgstr "O idioma em que escrevemos para você"
+
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2707,10 +2703,6 @@ msgstr "Ir para a redação de hoje"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Gerenciar no site"
-
-msgctxt "rLV3IM"
-msgid "Next question"
-msgstr "Próxima pergunta"
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"

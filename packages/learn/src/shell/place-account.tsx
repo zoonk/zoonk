@@ -107,9 +107,11 @@ export function PlaceBarAccount({ children, onLogout, person }: AccountProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="focus-visible:ring-ring/50 hit-area relative rounded-full outline-none focus-visible:ring-[3px]">
+      <DropdownMenuTrigger
+        aria-label={t("{name}, account", { name: person.name })}
+        className="focus-visible:ring-ring/50 hit-area relative rounded-full outline-none focus-visible:ring-[3px]"
+      >
         <AccountFace person={person} size="default" />
-        <span className="sr-only">{t("{name}, account", { name: person.name })}</span>
       </DropdownMenuTrigger>
       <AccountMenu align="end" onLogout={onLogout} person={person} side="bottom">
         {children}

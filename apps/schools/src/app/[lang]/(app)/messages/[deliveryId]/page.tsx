@@ -40,7 +40,7 @@ async function OtherTalks({ openIds }: { openIds: readonly string[] }) {
   ]);
 
   return talks.status === "ready" && talks.data.length > 1 ? (
-    <aside className="hidden w-80 shrink-0 border-e pe-6 xl:block">
+    <aside className="hidden w-80 shrink-0 border-e pe-6 xl:block" data-slot="page-aside">
       <TalkList
         currentId={talks.data.find(({ id }) => openIds.includes(id))?.id}
         schools={mine?.schools ?? []}

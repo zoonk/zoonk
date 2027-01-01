@@ -9,6 +9,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -63,17 +64,19 @@ export function NameDoubt({
   return (
     <ListQuestion
       asking={asking}
-      line={[
-        toWhere(doubt),
-        left > 0 &&
-          t({
-            description: "How many more questions like this one come after it.",
-            message: "{count, number} more after this",
-            values: { count: left },
-          }),
-      ]
-        .filter(Boolean)
-        .join(" · ")}
+      line={
+        <FactSegments
+          facts={[
+            toWhere(doubt),
+            left > 0 &&
+              t({
+                description: "How many more questions like this one come after it.",
+                message: "{count, number} more after this",
+                values: { count: left },
+              }),
+          ]}
+        />
+      }
       send={{ form: formId, isReady: typed.trim() !== "" }}
       title={title}
     >

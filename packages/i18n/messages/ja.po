@@ -635,10 +635,6 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "今日の模試に進む"
 
-msgctxt "ADLnsR"
-msgid "Answer {arg1}"
-msgstr "答え{arg1}"
-
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -1610,10 +1606,6 @@ msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "ファイルを選択"
 
-msgctxt "UbeduV"
-msgid "The school’s"
-msgstr "学校と同じ"
-
 #. A unit's number and its level range
 msgctxt "UdphXu"
 msgid "Unit {arg1} · {arg2}"
@@ -2562,6 +2554,10 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
+msgctxt "n4zVWa"
+msgid "The language we write to you in"
+msgstr "メッセージをお送りする言語"
+
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2707,10 +2703,6 @@ msgstr "今日の小論文に進む"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "ウェブサイトで管理する"
-
-msgctxt "rLV3IM"
-msgid "Next question"
-msgstr "次の問題"
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"

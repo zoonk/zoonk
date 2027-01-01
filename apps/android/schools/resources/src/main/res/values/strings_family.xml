@@ -97,7 +97,8 @@
     <string name="school_family_reach_last">Add another way to reach you first.</string>
     <string name="school_family_reach_telling">Try again in a minute. We’re telling this one about the new one first.</string>
     <string name="school_family_reach_cannot">We can’t send a code there yet. Ask the school’s office to add it.</string>
-    <string name="school_family_language">The language we write to you in</string>
+    <!-- [language-label] Names the choice of the language a school writes to a family in. -->
+    <string name="school_family_language">Language</string>
     <string name="school_family_pick_up">Who can pick them up</string>
     <!-- Beside the reader's own name. -->
     <string name="school_family_you">This is you</string>

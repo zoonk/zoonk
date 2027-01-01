@@ -88,7 +88,7 @@ export function TrainingView({
       {certificates.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Certificates")}</PageSectionTitle>
-          <ListGroup as="ul" className="max-w-column">
+          <ListGroup as="ul">
             {certificates.map(({ code, href, minutes, title }) => (
               <li key={code}>
                 <CertificateRow href={href} minutes={minutes} title={title} />

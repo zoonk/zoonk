@@ -635,10 +635,6 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "Przejdź do dzisiejszego egzaminu próbnego"
 
-msgctxt "ADLnsR"
-msgid "Answer {arg1}"
-msgstr "Odpowiedź {arg1}"
-
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -901,7 +897,7 @@ msgstr "Brak połączenia z internetem"
 #. How many minutes a student practiced in an earlier week.
 msgctxt "Gh_ouG"
 msgid "{count, plural, one {# minute the week of {arg1}} other {# minutes the week of {arg1}}}"
-msgstr "{count, plural, one {# minuta w tygodniu od {arg1}} few {# minuty w tygodniu od {arg1}} many {# minut w tygodniu od {arg1}} other {# minuty w tygodniu od {arg1}}}"
+msgstr "{count, plural, one {# minuta w tygodniu od {arg1}} few {# minuty w tygodniu od {arg1}} many {# minut w tygodniu od {arg1}} other {# minuty w tygodniu od {arg1}}}"
 
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
@@ -1610,10 +1606,6 @@ msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "Wybierz plik"
 
-msgctxt "UbeduV"
-msgid "The school’s"
-msgstr "Taka jak w całej szkole"
-
 #. A unit's number and its level range
 msgctxt "UdphXu"
 msgid "Unit {arg1} · {arg2}"
@@ -1983,7 +1975,7 @@ msgstr "Termin twojego egzaminu już minął, więc potrzebuję nowego, żeby za
 #. How many of a class's students have no adult who gets messages, before one is sent.
 msgctxt "alTTAL"
 msgid "{count, plural, one {Nobody gets messages for # student} other {Nobody gets messages for # students}}"
-msgstr "{count, plural, one {U # ucznia nikt nie dostaje wiadomości} few {U # uczniów nikt nie dostaje wiadomości} many {U # uczniów nikt nie dostaje wiadomości} other {U # ucznia nikt nie dostaje wiadomości}}"
+msgstr "{count, plural, one {U # ucznia nikt nie dostaje wiadomości} few {U # uczniów nikt nie dostaje wiadomości} many {U # uczniów nikt nie dostaje wiadomości} other {U # ucznia nikt nie dostaje wiadomości}}"
 
 #. A checked blank in a sentence
 msgctxt "ao-cWv"
@@ -2562,6 +2554,10 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
+msgctxt "n4zVWa"
+msgid "The language we write to you in"
+msgstr "Język wiadomości do Państwa"
+
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2707,10 +2703,6 @@ msgstr "Przejdź do dzisiejszego wypracowania"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Zarządzaj na stronie internetowej"
-
-msgctxt "rLV3IM"
-msgid "Next question"
-msgstr "Następne pytanie"
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
@@ -2916,7 +2908,7 @@ msgstr "Rozwinięte"
 #. How many minutes a student practiced this week.
 msgctxt "vJe40u"
 msgid "{count, plural, one {# minute this week} other {# minutes this week}}"
-msgstr "{count, plural, one {# minuta w tym tygodniu} few {# minuty w tym tygodniu} many {# minut w tym tygodniu} other {# minuty w tym tygodniu}}"
+msgstr "{count, plural, one {# minuta w tym tygodniu} few {# minuty w tym tygodniu} many {# minut w tym tygodniu} other {# minuty w tym tygodniu}}"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"

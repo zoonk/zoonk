@@ -17,7 +17,6 @@ struct LastWords: View {
       }
       Text(verbatim: talk.words)
         .foregroundStyle(talk.isNew ? Color(.foreground) : .mutedForeground)
-        .fontWeight(talk.isNew ? .medium : nil)
         .lineLimit(1)
         .writtenIn(talk.language)
     }

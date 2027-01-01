@@ -142,7 +142,7 @@ export function MarkedText({
   }, []);
 
   return (
-    <div className="max-w-column text-lg leading-9 wrap-anywhere whitespace-pre-wrap" ref={ref}>
+    <div className="max-w-column text-lg leading-9 wrap-anywhere whitespace-pre-line" ref={ref}>
       {cutText({ marks, openId, text }).map(({ end, mark, start }) => {
         const words = text.slice(start, end);
 

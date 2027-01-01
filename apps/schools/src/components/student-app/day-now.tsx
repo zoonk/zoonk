@@ -4,6 +4,7 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { type StudentDay as Day } from "@zoonk/core/schools/student/day-contract";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { getKindPicture } from "../look/kind-stickers";
@@ -119,12 +120,14 @@ export function DayNow({
         {now && (
           <SchoolCover
             actions={<StartItem item={now} size="lg" />}
-            line={[
-              !isSubject && readName({ language: locale, languages, name: now.subject.name }),
-              lines.due(now),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            line={
+              <FactSegments
+                facts={[
+                  !isSubject && readName({ language: locale, languages, name: now.subject.name }),
+                  lines.due(now),
+                ]}
+              />
+            }
             picture={getItemPicture({ item: now, languages })}
             title={now.title}
           />

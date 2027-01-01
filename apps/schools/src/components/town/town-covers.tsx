@@ -15,6 +15,7 @@ import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SchoolCrest } from "../class/school-crest";
@@ -63,7 +64,7 @@ function SchoolToCall({
         </span>
       }
       ground="needed"
-      line={[need, leader?.phoneShown].filter(Boolean).join(" · ")}
+      line={<FactSegments facts={[need, leader?.phoneShown]} />}
       title={school.name}
     />
   );

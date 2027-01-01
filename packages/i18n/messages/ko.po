@@ -635,10 +635,6 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "오늘의 모의고사로 이동"
 
-msgctxt "ADLnsR"
-msgid "Answer {arg1}"
-msgstr "답 {arg1}"
-
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -1610,10 +1606,6 @@ msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "파일 선택"
 
-msgctxt "UbeduV"
-msgid "The school’s"
-msgstr "학교와 같게"
-
 #. A unit's number and its level range
 msgctxt "UdphXu"
 msgid "Unit {arg1} · {arg2}"
@@ -2562,6 +2554,10 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
+msgctxt "n4zVWa"
+msgid "The language we write to you in"
+msgstr "메시지를 받으실 언어"
+
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2707,10 +2703,6 @@ msgstr "오늘의 에세이로 이동"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "웹사이트에서 관리하기"
-
-msgctxt "rLV3IM"
-msgid "Next question"
-msgstr "다음 문제"
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"

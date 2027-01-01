@@ -6,6 +6,7 @@ import { type RoundPage } from "@zoonk/core/schools/rounds/get-round";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useTestDays } from "../tests/use-test-days";
@@ -52,12 +53,14 @@ export function GivenRound({
       header={
         <ThingHead
           art={<KindPicture className="size-full" kind="test" />}
-          line={[
-            sayTook(progress),
-            !isOver && lastDay && showDays({ day: lastDay, opensOn: firstDay, today }),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          line={
+            <FactSegments
+              facts={[
+                sayTook(progress),
+                !isOver && lastDay && showDays({ day: lastDay, opensOn: firstDay, today }),
+              ]}
+            />
+          }
           title={title}
         />
       }

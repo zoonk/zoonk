@@ -6,6 +6,8 @@ import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
+import { capitalizeFirst } from "@zoonk/utils/string";
 import { useExtracted, useFormatter } from "next-intl";
 import { KindPicture } from "../look/picture";
 import { ThingHead } from "../look/thing-head";
@@ -35,16 +37,13 @@ function useBefore() {
   const showDays = useTestDays();
   const showLength = useTestLength();
 
-  return ({ day, exam, lastDay, minutes, questions, today }: TestPage) =>
-    [
-      day &&
-        (lastDay ?? day) >= today &&
-        showDays({ day: lastDay ?? day, opensOn: lastDay && day, today }),
-      showLength({ of: exam?.questions, questions: questions.length }),
-      minutes && t("{minutes, number} min", { minutes }),
-    ]
-      .filter(Boolean)
-      .join(" · ");
+  return ({ day, exam, lastDay, minutes, questions, today }: TestPage) => [
+    day &&
+      (lastDay ?? day) >= today &&
+      capitalizeFirst(showDays({ day: lastDay ?? day, opensOn: lastDay && day, today })),
+    showLength({ of: exam?.questions, questions: questions.length }),
+    minutes ? t("{minutes, number} min", { minutes }) : null,
+  ];
 }
 
 /** A given test: who's in until there's something to read, then one number, what to teach again and three doors. */
@@ -98,13 +97,7 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
               <KindPicture kind="test" />
             )
           }
-          line={
-            hasAnswers ? (
-              tookIt
-            ) : (
-              <span className="inline-block first-letter:uppercase">{sayBefore(test)}</span>
-            )
-          }
+          line={hasAnswers ? tookIt : <FactSegments facts={sayBefore(test)} />}
           readout={
             !(hasAnswers && isFirst) && (
               <BigQuantity>

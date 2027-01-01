@@ -34,7 +34,7 @@ export function ListQuestion({
   asking: Pick<Asking, "back" | "busy" | "school">;
   children: React.ReactNode;
   /** Where the list says it, for a question about one line. */
-  line?: string;
+  line?: React.ReactNode;
   picture?: PictureKind | null;
   /** For an answer that isn't one press: the form its button sends. */
   send?: { form: string; isReady: boolean };

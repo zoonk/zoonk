@@ -4,6 +4,7 @@ import { getAnswerFilePath } from "@/lib/family-paths";
 import { showTimeOfDay } from "@/lib/school-clock";
 import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
@@ -109,18 +110,18 @@ export function FamilySaid({
               />
             )}
             <span className="text-muted-foreground text-sm">
-              {[
-                name,
-                showTimeOfDay({ at, locale, timeZone }),
-                isUnsure &&
-                  t({
-                    description:
-                      "Beside words a family texted while their child was away, when nobody can tell what they're about.",
-                    message: "May be about something else",
-                  }),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+              <FactSegments
+                facts={[
+                  name,
+                  showTimeOfDay({ at, locale, timeZone }),
+                  isUnsure &&
+                    t({
+                      description:
+                        "Beside words a family texted while their child was away, when nobody can tell what they're about.",
+                      message: "May be about something else",
+                    }),
+                ]}
+              />
             </span>
           </li>
         ),

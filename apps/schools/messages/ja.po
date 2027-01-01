@@ -5644,10 +5644,15 @@ msgctxt "hWKoNd"
 msgid "Add an email or phone"
 msgstr "メールアドレスか電話番号を追加"
 
+#. [language-label] Names the choice of the language a school writes to a family in.
+#. [language-label] Over the box with what a class learns.
+#. [language-label] Label for choosing the app language.
 #: src/components/family/family-details.tsx
-msgctxt "RzlRNL"
-msgid "The language we write to you in"
-msgstr "メッセージをお送りする言語"
+#: src/components/language/class-check-sheet.tsx
+#: src/components/site/site-footer.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "言語"
 
 #. [item-status] What someone just changed was saved.
 #: src/components/family/family-details.tsx
@@ -8131,14 +8136,6 @@ msgctxt "wZbu_T"
 msgid "{count, plural, one {# new student} other {# new students}}"
 msgstr "{count, plural, other {新しい生徒#人}}"
 
-#. [language-label] Over the box with what a class learns.
-#. [language-label] Label for choosing the app language.
-#: src/components/language/class-check-sheet.tsx
-#: src/components/site/site-footer.tsx
-msgctxt "y1Z3or"
-msgid "Language"
-msgstr "言語"
-
 #: src/components/language/class-check-sheet.tsx
 msgctxt "9tr1UO"
 msgid "What they read at home"
@@ -8673,11 +8670,13 @@ msgid "Your classes"
 msgstr "担当クラス"
 
 #: src/components/look/day-road.tsx
+#: src/components/school/circle-row.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
 msgstr "左にスクロールする"
 
 #: src/components/look/day-road.tsx
+#: src/components/school/circle-row.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "右にスクロールする"

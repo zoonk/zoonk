@@ -89,7 +89,7 @@ export function GivenWork({
       {reading && reading.hard.length > 0 && <HardWords hard={reading.hard} students={students} />}
       {asked.length > 0 && <RoomTally questions={asked} />}
       {hasPoints && (
-        <ListGroup className="max-w-column">
+        <ListGroup>
           <PictureRow
             open={{ href: getGivenPointsPath(id) }}
             picture={getKindPicture("writing")}

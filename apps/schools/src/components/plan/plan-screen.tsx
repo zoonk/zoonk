@@ -96,7 +96,7 @@ function PlanBody({
           onOpen={(step) => onOpen({ step })}
         />
       </div>
-      <ListGroup className="max-w-column">
+      <ListGroup>
         <BringRow language={language} plan={content.plan} students={seen.class.students} />
         {fit}
       </ListGroup>

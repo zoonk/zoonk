@@ -6,6 +6,7 @@ import { type TownStart } from "@zoonk/core/schools/town/town-start";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -75,9 +76,14 @@ function SaidYesCover({ school, townId }: { school: SaidYes; townId: string }) {
         }
         art={<CoverFaces people={[{ id: by.email, name: by.name || by.email }]} />}
         ground="needed"
-        line={[by.name && by.email, isHere && t("Somebody already runs this school on your list")]
-          .filter(Boolean)
-          .join(" · ")}
+        line={
+          <FactSegments
+            facts={[
+              by.name && by.email,
+              isHere && t("Somebody already runs this school on your list"),
+            ]}
+          />
+        }
         title={t({
           description:
             "Asks a town's office about somebody who said yes for one of its schools. Only the office knows if they run it.",

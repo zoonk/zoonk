@@ -14,6 +14,7 @@ import { getWeek } from "@zoonk/core/schools/teaching/get-week";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
@@ -96,7 +97,7 @@ async function ShownWeek({ searchParams }: Props) {
         <CoverShelf>
           <SchoolCover
             ground="calm"
-            line={over.join(" · ")}
+            line={<FactSegments facts={over} />}
             picture={getKindPicture("nothing")}
             title={t("No classes on these days")}
           />

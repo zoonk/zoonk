@@ -635,10 +635,6 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "Bugünkü deneme sınavına git"
 
-msgctxt "ADLnsR"
-msgid "Answer {arg1}"
-msgstr "Cevap {arg1}"
-
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -1610,10 +1606,6 @@ msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "Dosya seç"
 
-msgctxt "UbeduV"
-msgid "The school’s"
-msgstr "Okulunki"
-
 #. A unit's number and its level range
 msgctxt "UdphXu"
 msgid "Unit {arg1} · {arg2}"
@@ -2562,6 +2554,10 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
+msgctxt "n4zVWa"
+msgid "The language we write to you in"
+msgstr "Size yazdığımız dil"
+
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2707,10 +2703,6 @@ msgstr "Bugünkü kompozisyona git"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Web sitesinden yönet"
-
-msgctxt "rLV3IM"
-msgid "Next question"
-msgstr "Sonraki soru"
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"

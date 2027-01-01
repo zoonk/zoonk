@@ -1,4 +1,5 @@
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
 import { useExtracted } from "next-intl";
 import { ClassCircle } from "../look/class-circle";
 import { CountMark } from "../look/count-mark";
@@ -27,28 +28,33 @@ export function CircleRow({
         description: "The groups of students a school teaches.",
         message: "Classes",
       })}
-      className="-mx-(--page-gutter) scrollbar-none overflow-x-auto px-(--page-gutter) py-1"
+      className="py-1"
     >
-      <ul className="flex w-max gap-3 lg:w-auto lg:flex-wrap">
-        {classes.map(({ count, href, id, name }) => (
-          <li className="relative" key={id}>
-            <LearnLink
-              aria-current={id === pickedId ? "page" : undefined}
-              className="focus-visible:ring-ring/50 press block rounded-full outline-none focus-visible:ring-[3px]"
-              href={href}
-            >
-              <ClassCircle name={name} size={SIZE} state={id === pickedId ? "picked" : "plain"} />
-              {count && count.value > 0 && (
-                <CountMark
-                  className="ring-background absolute -inset-e-1 -top-1 ring-2"
-                  count={count.value}
-                  label={count.label}
-                />
-              )}
-            </LearnLink>
-          </li>
-        ))}
-      </ul>
+      <HorizontalScroll
+        className="[--scroll-inset:var(--page-gutter)]"
+        labels={{ left: t("Scroll left"), right: t("Scroll right") }}
+      >
+        <ul className="flex w-max gap-3 px-(--scroll-inset) lg:w-auto lg:flex-wrap">
+          {classes.map(({ count, href, id, name }) => (
+            <li className="relative" key={id}>
+              <LearnLink
+                aria-current={id === pickedId ? "page" : undefined}
+                className="focus-visible:ring-ring/50 press block rounded-full outline-none focus-visible:ring-[3px]"
+                href={href}
+              >
+                <ClassCircle name={name} size={SIZE} state={id === pickedId ? "picked" : "plain"} />
+                {count && count.value > 0 && (
+                  <CountMark
+                    className="ring-background absolute -inset-e-1 -top-1 ring-2"
+                    count={count.value}
+                    label={count.label}
+                  />
+                )}
+              </LearnLink>
+            </li>
+          ))}
+        </ul>
+      </HorizontalScroll>
     </nav>
   );
 }

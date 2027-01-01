@@ -7,6 +7,7 @@ import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { FileTextIcon } from "lucide-react";
@@ -187,7 +188,7 @@ function StepForm({
     >
       {talk.reasons.length > 0 && (
         <p className="text-muted-foreground text-sm wrap-anywhere">
-          {talk.reasons.map((reason) => toText(reason, talk.scale)).join(" · ")}
+          <FactSegments facts={talk.reasons.map((reason) => toText(reason, talk.scale))} />
         </p>
       )}
       <TextField

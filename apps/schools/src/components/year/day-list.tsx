@@ -118,7 +118,7 @@ export function DayList({
 
   return (
     groups.length > 0 && (
-      <PageSection className="max-w-column">
+      <PageSection>
         <PageSectionTitle>
           {t({
             description: "Over a school year's holidays, days off, days made up and events.",

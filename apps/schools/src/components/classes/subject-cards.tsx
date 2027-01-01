@@ -29,7 +29,7 @@ export function ClassTeacher({ schoolClass: { id, taughtBy, teacher }, teachers 
   const none = t({ description: "A class that has no teacher for everything.", message: "Nobody" });
 
   return (
-    <ListGroup className="max-w-column">
+    <ListGroup>
       <SelectRow
         icon={<UserIcon aria-hidden="true" />}
         label={t({

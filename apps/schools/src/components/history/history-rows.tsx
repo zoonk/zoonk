@@ -26,6 +26,7 @@ import {
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
@@ -109,7 +110,7 @@ function Students({ languages, students }: Pick<HistoryRow, "students"> & { lang
     <ul className="flex flex-col gap-1.5 ps-11 pb-3 text-sm">
       {students.map(({ after, before, id, name, title }) => (
         <li className="flex flex-wrap items-center gap-x-3" key={id}>
-          {[name, !isOneTest && title].filter(Boolean).join(" · ")}
+          <FactSegments facts={[name, !isOneTest && title]} />
           <Change after={say(after)} before={say(before)} />
         </li>
       ))}
@@ -120,7 +121,7 @@ function Students({ languages, students }: Pick<HistoryRow, "students"> & { lang
 type RowProps = { languages: string[]; marks: string; row: HistoryRow; school: string };
 
 /** Whose it is, what it was and, for a grade, of which test. */
-function useRowTitle({ marks, row, school }: Omit<RowProps, "languages">): string {
+function useRowFacts({ marks, row, school }: Omit<RowProps, "languages">) {
   const t = useExtracted();
   const areas = useAreaNames(marks);
   const words = useHistoryWords();
@@ -138,15 +139,13 @@ function useRowTitle({ marks, row, school }: Omit<RowProps, "languages">): strin
       t("{count, plural, one {# student} other {# students}}", {
         count: new Set(students.map(({ enrollmentId }) => enrollmentId)).size,
       }),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ];
 }
 
 function RowLine({ languages, timeZone, ...props }: RowProps & { timeZone: string }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const title = useRowTitle(props);
+  const facts = useRowFacts(props);
   const { action, actorName, at, changes, personName, students } = props.row;
   const Icon = action === "change" ? PencilIcon : EyeIcon;
 
@@ -159,10 +158,12 @@ function RowLine({ languages, timeZone, ...props }: RowProps & { timeZone: strin
         </span>
       </ListRowLeading>
       <ListRowContent className="py-2.5">
-        <ListRowTitle className="flex flex-wrap items-center gap-x-3">
-          {title}
+        <span className="flex flex-wrap items-center gap-x-3">
+          <ListRowTitle>
+            <FactSegments facts={facts} />
+          </ListRowTitle>
           <Changes about={personName} changes={changes} languages={languages} students={students} />
-        </ListRowTitle>
+        </span>
         <ListRowDescription>
           {actorName || t({ description: "Done by the app's own rules.", message: "By itself" })}
         </ListRowDescription>

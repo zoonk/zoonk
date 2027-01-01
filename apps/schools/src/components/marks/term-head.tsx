@@ -68,7 +68,7 @@ function AddColumn({ onOpen }: { onOpen: () => void }) {
       })}
       icon={<PlusIcon aria-hidden="true" />}
       onClick={onOpen}
-      size="icon-sm"
+      size="icon"
       variant="ghost"
     />
   );
@@ -113,7 +113,13 @@ export function ColumnTabs({
             >
               {title}
               {missing > 0 && (
-                <CountMark count={missing} label={nameMissing(missing)} tone="needed" />
+                <CountMark
+                  // No taller than the words beside it, so every button of the row is one height.
+                  className="-my-1"
+                  count={missing}
+                  label={nameMissing(missing)}
+                  tone="needed"
+                />
               )}
             </Button>
           );

@@ -18,6 +18,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type CardSchool, type CardToPrint } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Input } from "@zoonk/ui/components/input";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { MailIcon, PrinterIcon } from "lucide-react";
@@ -80,9 +81,12 @@ function StaffRow({
         <ListRowContent className="py-2.5">
           <ListRowTitle>{name}</ListRowTitle>
           <ListRowDescription>
-            {[...nameJobs(jobs), until && t("Invited until {day}", { day: formatDay(until) })]
-              .filter(Boolean)
-              .join(" · ")}
+            <FactSegments
+              facts={[
+                ...nameJobs(jobs),
+                until && t("Invited until {day}", { day: formatDay(until) }),
+              ]}
+            />
           </ListRowDescription>
         </ListRowContent>
       </div>

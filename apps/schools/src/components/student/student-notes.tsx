@@ -11,6 +11,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { PlusIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -38,7 +39,7 @@ export function NoteRows({
           <ListRowContent>
             <ListRowTitle>{words ?? nameOf(kind)}</ListRowTitle>
             <ListRowDescription>
-              {[words && nameOf(kind), writtenBy].filter(Boolean).join(" · ")}
+              <FactSegments facts={[words && nameOf(kind), writtenBy]} />
             </ListRowDescription>
           </ListRowContent>
           <ListRowTrailing>

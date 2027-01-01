@@ -148,7 +148,7 @@ export async function SentMessage({ message }: { message: Seen }) {
   return (
     <>
       <div className="flex flex-col gap-4">
-        <p className="max-w-column text-xl leading-snug font-medium wrap-anywhere whitespace-pre-wrap">
+        <p className="max-w-column text-xl leading-snug font-medium wrap-anywhere whitespace-pre-line">
           {words}
         </p>
         {languages.length > 1 && (

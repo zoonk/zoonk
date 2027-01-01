@@ -12,6 +12,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 
 type Left = NonNullable<ClassPapers["year"]["left"]>["subjects"][number];
@@ -64,7 +65,9 @@ export function YearLeft({ papers, words }: { papers: ClassPapers; words: Words 
           >
             <ListRowContent>
               <ListRowTitle>{nameOf(one)}</ListRowTitle>
-              <ListRowDescription>{listOpen(one).join(" · ")}</ListRowDescription>
+              <ListRowDescription>
+                <FactSegments facts={listOpen(one)} />
+              </ListRowDescription>
             </ListRowContent>
           </ListRowLink>
         ))}

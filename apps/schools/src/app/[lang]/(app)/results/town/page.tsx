@@ -12,6 +12,7 @@ import { getTownSquare } from "@zoonk/core/schools/results/get-results";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -96,28 +97,34 @@ async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
       readout={
         share !== null && (
           <SquareReadout
-            under={[
-              t({
-                description:
-                  "What a school's results are counted by: the questions its students got right.",
-                message: "Questions right",
-              }),
-              change && format.number(change, { signDisplay: "exceptZero" }),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            under={
+              <FactSegments
+                facts={[
+                  t({
+                    description:
+                      "What a school's results are counted by: the questions its students got right.",
+                    message: "Questions right",
+                  }),
+                  change ? format.number(change, { signDisplay: "exceptZero" }) : null,
+                ]}
+              />
+            }
             value={format.number(share, { maximumFractionDigits: 0, style: "percent" })}
           />
         )
       }
-      subtitle={[
-        school && say(subject.name),
-        say(grade.name),
-        test?.title,
-        students && t("{count, plural, one {# student} other {# students}}", { count: students }),
-      ]
-        .filter(Boolean)
-        .join(" · ")}
+      subtitle={
+        <FactSegments
+          facts={[
+            school && say(subject.name),
+            say(grade.name),
+            test?.title,
+            students
+              ? t("{count, plural, one {# student} other {# students}}", { count: students })
+              : null,
+          ]}
+        />
+      }
       title={school ? school.name : say(subject.name)}
     >
       <TownSquareView

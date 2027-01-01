@@ -11,6 +11,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { LevelMark } from "./level-mark";
@@ -35,18 +36,21 @@ export function getRolePath(role: string) {
   return `/settings/roles/${encodeURIComponent(role)}` as const;
 }
 
-function useAbout() {
+function About({ className, role: { people, reach } }: { className?: string; role: SeenRole }) {
   const t = useExtracted();
   const reaches = useReachNames();
 
-  return ({ people, reach }: SeenRole) =>
-    [
-      reaches[reach],
-      people.length > 0 &&
-        t("{count, plural, one {# person} other {# people}}", { count: people.length }),
-    ]
-      .filter(Boolean)
-      .join(" · ");
+  return (
+    <span className={className}>
+      <FactSegments
+        facts={[
+          reaches[reach],
+          people.length > 0 &&
+            t("{count, plural, one {# person} other {# people}}", { count: people.length }),
+        ]}
+      />
+    </span>
+  );
 }
 
 /** Where there is room, all roles side by side. An eye sees, a pencil changes. */
@@ -54,7 +58,6 @@ function WideTable({ marks, roles }: { marks: string; roles: readonly SeenRole[]
   const t = useExtracted();
   const areas = useAreaNames(marks);
   const nameRole = useRoleName();
-  const about = useAbout();
 
   return (
     <table className="hidden w-full table-fixed @min-[40rem]/roles:table">
@@ -86,7 +89,7 @@ function WideTable({ marks, roles }: { marks: string; roles: readonly SeenRole[]
                 href={getRolePath(role.role)}
               >
                 <span className="text-sm font-medium">{role.name ?? nameRole(role.role)}</span>
-                <span className="text-muted-foreground text-xs text-balance">{about(role)}</span>
+                <About className="text-muted-foreground text-xs text-balance" role={role} />
               </LearnLink>
             </th>
             {SHOWN.map((area) => (
@@ -105,7 +108,6 @@ function WideTable({ marks, roles }: { marks: string; roles: readonly SeenRole[]
 
 export function RoleTable({ marks, roles }: { marks: string; roles: readonly SeenRole[] }) {
   const nameRole = useRoleName();
-  const about = useAbout();
 
   return (
     <div className="@container/roles">
@@ -115,7 +117,9 @@ export function RoleTable({ marks, roles }: { marks: string; roles: readonly See
           <ListRowLink href={getRolePath(role.role)} key={role.role}>
             <ListRowContent className="py-2.5">
               <ListRowTitle>{role.name ?? nameRole(role.role)}</ListRowTitle>
-              <ListRowDescription>{about(role)}</ListRowDescription>
+              <ListRowDescription>
+                <About role={role} />
+              </ListRowDescription>
             </ListRowContent>
           </ListRowLink>
         ))}
