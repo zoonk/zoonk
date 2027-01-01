@@ -70,6 +70,7 @@ export const findPeople = defineSchoolList({
   area: "people",
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema(), typed: z.string().trim().min(1).max(MAX_TYPED) }),
+  isOnPhone: true,
   name: "findPeople",
   output: z.object({ people: z.array(foundPersonSchema) }),
   run: async ({ now, reach, schools }, { typed }) => {
