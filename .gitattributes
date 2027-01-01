@@ -26,6 +26,9 @@ apps/apple/Zoonk/Resources/Localization/*.xcstrings linguist-generated=true
 # Android baseline and startup profiles recorded on a device (apps/android/setup.md, Startup profiles).
 apps/android/app/src/release/generated/baselineProfiles/*.txt linguist-generated=true
 
+# The sample companies' lessons as `seed:draw` lays them out.
+packages/core/src/teams/seed/drawn/*.json linguist-generated=true
+
 # API contract exported by pnpm openapi:generate, which both native clients are generated from.
 apps/api/contract/openapi.json linguist-generated=true
 

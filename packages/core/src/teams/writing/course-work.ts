@@ -63,7 +63,7 @@ export async function isAtWork(tx: TransactionClient, course: Course): Promise<b
 }
 
 /** Naming is on us, so this stands where a price would. */
-export const MAX_NAMINGS_A_DAY = 30;
+const MAX_NAMINGS_A_DAY = 30;
 
 /**
  * Whether a company had us name as many courses today as it can without paying for any lesson of them. Each ask is one,

@@ -7,8 +7,8 @@ import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
 import { findPayer, requestWriting } from "../writing/request-writing";
 import { changeBrief, isNamedOnly, readBrief } from "./brief";
-import { type TeachableLesson, findTeachableCourse } from "./find-teachable-course";
-import { lockKeptCourse } from "./lock-training";
+import { type TeachableLesson } from "./find-teachable-course";
+import { lockTeachableCourse } from "./lock-training";
 
 /** What there is to write. A lesson somebody added for their own words is theirs, and one that's there stays. */
 function listUnwritten(lessons: readonly TeachableLesson[]): string[] {
@@ -47,9 +47,9 @@ export const writeCourse = defineTeamsChange({
   output: z.object({ lessons: z.int() }),
   reach: "company",
   run: async ({ actor: { organizationId, userId }, db, now, tx }, { lessonIds, trainingId }) => {
-    const { edition, training } = await lockKeptCourse(tx, { organizationId, trainingId });
+    const given = { organizationId, trainingId };
+    const { course, edition, training } = await lockTeachableCourse(tx, given);
     const { courseId } = edition;
-    const course = await findTeachableCourse(tx, { ...edition, organizationId });
     const lessons = course?.lessons ?? [];
     const unwritten = listUnwritten(lessons);
     const brief = readBrief(training.brief);

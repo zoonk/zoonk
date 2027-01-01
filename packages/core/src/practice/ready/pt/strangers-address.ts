@@ -10,6 +10,7 @@ export const strangersAddressPt: PracticePage = {
   person: {
     about: "simpática, depois insistente",
     age: 38,
+    face: "strangers-address",
     gender: "woman",
     name: "Jô Elias",
     relation: "alguém que você não tem como conferir",

@@ -154,6 +154,7 @@ async function askTeam() {
       list_points: { trainingId },
       name_course: { requestId: randomUUID(), title: "Big refunds", words: "Ask a lead first." },
       propose_changes: rename(courseId),
+      suggest_lesson_words: { ...lesson, requestKey: randomUUID(), said: {}, version: 1 },
     } satisfies Asked,
     options: await connectAs({ organizationId, user: { ...owner, password: "Testuser123!" } }),
   };
@@ -211,10 +212,10 @@ describe("the MCP server", () => {
 
       expect(answers.map(({ name }) => name).toSorted()).toStrictEqual(names.toSorted());
 
-      // Nothing was published, so nothing is there to undo.
-      expect(answers.filter(({ isRefused }) => isRefused).map(({ name }) => name)).toStrictEqual([
-        "undo_changes",
-      ]);
+      // Nothing was published, so nothing is there to undo, and none of these lessons is on a drawing.
+      expect(answers.filter(({ isRefused }) => isRefused).map(({ name }) => name)).toStrictEqual(
+        ["suggest_lesson_words", "undo_changes"].filter((name) => names.includes(name)),
+      );
     },
   );
 

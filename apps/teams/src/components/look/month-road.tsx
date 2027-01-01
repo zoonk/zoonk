@@ -11,7 +11,7 @@ import { type Opens, OpensBox } from "./opens";
 export function MonthRoad({ className, ...props }: React.ComponentProps<"ol">) {
   return (
     <div className="@container/road">
-      <div className="@3xl/road:-mx-(--page-gutter,0px) @3xl/road:scrollbar-none @3xl/road:overflow-x-auto @3xl/road:overscroll-x-contain @3xl/road:px-(--page-gutter,0px)">
+      <div className="@3xl/road:scroll-fade-x @3xl/road:-mx-(--page-gutter,0px) @3xl/road:scrollbar-none @3xl/road:overflow-x-auto @3xl/road:overscroll-x-contain @3xl/road:px-(--page-gutter,0px)">
         <ol
           className={cn(
             "flex flex-col @3xl/road:grid @3xl/road:auto-cols-[minmax(8rem,1fr)] @3xl/road:grid-flow-col @3xl/road:py-1.5",

@@ -5,6 +5,7 @@ import { SHOWN_FROM_PARAM, getPersonPath } from "@/lib/lead-paths";
 import { getShownPractice } from "@/lib/my-practice";
 import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -23,8 +24,14 @@ async function findShown({ params }: Pick<Props, "params">) {
 }
 
 async function Title({ params }: Pick<Props, "params">) {
-  const { shown } = await findShown({ params });
-  return `${shown.by}: ${shown.words.title}`;
+  const [t, { shown }] = await Promise.all([getExtracted(), findShown({ params })]);
+
+  return t({
+    description:
+      "Title of a practice a colleague showed the reader: {name} is the colleague and {other} the invented person they talked to, as in “Marcus with Diane”.",
+    message: "{name} with {other}",
+    values: { name: getFirstName(shown.by.name), other: getFirstName(shown.words.person.name) },
+  });
 }
 
 async function Shown({ params }: Pick<Props, "params">) {
@@ -50,7 +57,7 @@ async function getBack({ params, searchParams }: Props) {
 
   if (from === "person") {
     const { shown } = await findShown({ params });
-    return { href: getPersonPath(company, shown.byId), label: shown.by };
+    return { href: getPersonPath(company, shown.by.id), label: shown.by.name };
   }
 
   return {

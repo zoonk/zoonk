@@ -50,8 +50,3 @@ export function useDateWords(today: Date) {
       year: getYear(daysBetween(today, new Date(isoDate))),
     });
 }
-
-export function Day({ day, today }: { day: Date; today: Date }) {
-  const words = useDayWords(today);
-  return <time dateTime={toIsoDay(day)}>{words(day)}</time>;
-}

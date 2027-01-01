@@ -1,4 +1,5 @@
 import { QuietLine } from "@/components/practice/practice-parts";
+import { SaidBack } from "@/components/practice/said-back";
 import { SeenAnswer } from "@/components/practice/seen-answer";
 import { ShownUntil } from "@/components/practice/shown-until";
 import { ShownWords } from "@/components/practice/shown-words";
@@ -7,6 +8,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getMyShown } from "@/lib/my-practice";
 import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { EyeIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -28,13 +30,14 @@ async function findShown({ params }: Pick<Props, "params">) {
 
 async function Title({ params }: Pick<Props, "params">) {
   const [t, { answer, to }] = await Promise.all([getExtracted(), findShown({ params })]);
+  const name = getFirstName(to.name);
 
   return answer
-    ? t("{name} answered you", { name: to })
+    ? t("{name} answered you", { name })
     : t({
         description: "Title of a practice the reader showed a colleague. {name} is the colleague.",
         message: "Shown to {name}",
-        values: { name: to },
+        values: { name },
       });
 }
 
@@ -45,21 +48,16 @@ async function Shown({ params }: Pick<Props, "params">) {
     <>
       {answer && <SeenAnswer company={company} shownId={id} />}
       <ShownWords
-        answer={
-          answer && (
-            <div className="ring-border flex flex-col gap-2 rounded-2xl p-5 ring-1 ring-inset">
-              <span className="text-sm font-semibold">{to}</span>
-              <p className="text-lg leading-7 wrap-break-word whitespace-pre-wrap">{answer}</p>
-            </div>
-          )
-        }
+        answer={answer && <SaidBack by={to} words={answer} />}
         answerLine={answerLine}
-        lines={words.lines}
+        words={words}
       />
-      <QuietLine icon={<EyeIcon aria-hidden="true" />}>
-        <ShownUntil name={to} until={until} />
-      </QuietLine>
-      <TakeBackButton company={company} shownId={id} />
+      <div className="max-w-column mx-auto flex w-full flex-wrap items-center justify-between gap-3">
+        <QuietLine icon={<EyeIcon aria-hidden="true" />}>
+          <ShownUntil name={getFirstName(to.name)} until={until} />
+        </QuietLine>
+        <TakeBackButton company={company} shownId={id} />
+      </div>
     </>
   );
 }

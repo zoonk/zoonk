@@ -60,6 +60,11 @@ export const PRACTICE_TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ practice }) => ({ situationId: practice.situationId }),
   },
   seeTeamPractice: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  seeWhoPracticed: {
+    can: LEAD,
+    elsewhere: ({ practice }) => ({ situationId: practice.situationId }),
+    input: ({ practice }) => ({ situationId: practice.situationId }),
+  },
 };
 
 function aboutRun(more: () => Record<string, unknown> = () => ({})): OwnCase {

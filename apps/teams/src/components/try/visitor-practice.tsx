@@ -88,19 +88,21 @@ export function VisitorPractice({
           )}
         </TaskActions>
       }
-      headerTitle={practice.title}
     >
       <PracticeResult
         end={ended}
         isReviewing={isReviewing}
-        note={t({
-          description:
-            "Under how a practice went, for somebody trying it before an account. The next person is their team.",
-          message: "Only you see how it went. Your team’s stay theirs too",
-        })}
         onReview={askForReview}
         practice={practice}
-      />
+      >
+        <p className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Under how a practice went, for somebody trying it before an account. The next person is their team.",
+            message: "Only you see how it went. Your team’s stay theirs too",
+          })}
+        </p>
+      </PracticeResult>
     </TaskFrame>
   );
 }

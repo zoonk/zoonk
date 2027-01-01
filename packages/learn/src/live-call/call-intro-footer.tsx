@@ -103,6 +103,7 @@ export function CallIntroFooter({
   microphoneProblem?: MicrophoneProblem | null;
   name: string;
   onStart: (audio: CallAudio) => void;
+  /** Left out when the microphone fails: typing is offered then. */
   secondary?: ReactNode;
   start: CallIntroFooterState;
 }) {
@@ -140,8 +141,7 @@ export function CallIntroFooter({
       )}
 
       {microphone.problem && canType && (
-        <TaskActions stackSecondary={secondary !== undefined}>
-          {secondary}
+        <TaskActions>
           <Button
             className="shrink-0"
             {...{ [HELD_ASK_ATTRIBUTE]: "microphone" }}

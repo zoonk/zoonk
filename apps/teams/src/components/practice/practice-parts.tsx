@@ -1,94 +1,104 @@
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { LearnerBubble } from "@zoonk/ui/components/message";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** What's in a talk's bar on the same edges as the talk, which has a column of its own from a laptop up. */
 export const TALK_BAR_CLASS = "lg:max-w-column w-full lg:mx-auto lg:px-4";
 
-/** What it's about is beside it, so a screen reader gets the word from `label`. */
-export function GoalMark({ isDone, label }: { isDone: boolean; label?: string }) {
+function GoalMark({ isDone }: { isDone: boolean }) {
+  const t = useExtracted();
+
   return (
     <span
-      aria-hidden={label ? undefined : true}
-      aria-label={label}
+      aria-label={
+        isDone
+          ? t({
+              description: "[completion-status] Somebody did this.",
+              id: "studyItemDone",
+              message: "Done",
+            })
+          : t({
+              description: "[goal-status] Somebody hasn't done it, or hasn't passed it, so far.",
+              id: "notYet",
+              message: "Not yet",
+            })
+      }
       className={cn(
-        "flex size-4 shrink-0 items-center justify-center rounded-full",
-        isDone ? "bg-success text-white" : "ring-foreground/25 ring-[1.5px] ring-inset",
+        "flex size-5.5 shrink-0 items-center justify-center rounded-full",
+        isDone ? "bg-success text-background" : "ring-foreground/25 ring-[1.5px] ring-inset",
       )}
-      role={label ? "img" : undefined}
+      role="img"
     >
-      {isDone && <CheckIcon aria-hidden="true" className="size-3 stroke-3" />}
+      {isDone && <CheckIcon aria-hidden="true" className="size-3.5 stroke-3" />}
     </span>
   );
 }
 
-export function Goals({ goals }: { goals: readonly { goal: string; isDone?: boolean }[] }) {
-  const t = useExtracted();
+/** The three things a good conversation has, each checked or not. */
+export function Goals({ goals }: { goals: readonly { goal: string; isDone: boolean }[] }) {
+  return (
+    <ul className="flex w-full flex-col gap-4">
+      {goals.map(({ goal, isDone }) => (
+        <li className="flex items-center gap-3" key={goal}>
+          <GoalMark isDone={isDone} />
+          {goal}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-  const labelOf = (isDone: boolean) =>
-    isDone
-      ? t({
-          description: "[completion-status] Somebody did this.",
-          id: "studyItemDone",
-          message: "Done",
-        })
-      : t({
-          description: "[goal-status] Somebody hasn't done it, or hasn't passed it, so far.",
-          id: "notYet",
-          message: "Not yet",
-        });
+/** The same three before anybody tried: what to aim for. */
+export function GoalsToReach({
+  children,
+  goals,
+}: {
+  /** One small thing beside a goal. */
+  children?: (goal: string) => React.ReactNode;
+  goals: readonly string[];
+}) {
+  const t = useExtracted();
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("What good looks like")}</PageSectionTitle>
-      <ListGroup as="ul">
-        {goals.map(({ goal, isDone }) => (
-          <li key={goal}>
-            <ListRow>
-              <ListRowLeading>
-                <GoalMark
-                  isDone={isDone ?? false}
-                  label={isDone === undefined ? undefined : labelOf(isDone)}
-                />
-              </ListRowLeading>
-              <ListRowContent>
-                <ListRowTitle>{goal}</ListRowTitle>
-              </ListRowContent>
-            </ListRow>
+      <PageSectionTitle>
+        {t({
+          description: "Title over three things whoever practices should do.",
+          message: "What good looks like",
+        })}
+      </PageSectionTitle>
+      <ul className="flex flex-col gap-3">
+        {goals.map((goal) => (
+          <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5" key={goal}>
+            <TargetIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
+            {goal}
+            {children?.(goal)}
           </li>
         ))}
-      </ListGroup>
+      </ul>
     </PageSection>
   );
 }
 
-export function OtherPerson({ name, relation }: { name: string; relation: string }) {
+/** What whoever practices said. */
+export function YourWords({ className, ...props }: React.ComponentProps<typeof LearnerBubble>) {
   return (
-    <div className="flex items-center gap-3.5">
-      <PersonAvatar className="size-12 [&_span]:text-base" person={{ name }} size="default" />
-      <span className="flex min-w-0 flex-col">
-        <span className="font-medium">{name}</span>
-        <span className="text-muted-foreground text-sm first-letter:uppercase">{relation}</span>
-      </span>
-    </div>
+    <LearnerBubble
+      className={cn("bg-primary text-primary-foreground rounded-2xl px-4 py-2.5", className)}
+      {...props}
+    />
   );
 }
 
-export function OtherWords({ words }: { words: string }) {
+/** What the other person said, a bubble for each thing they sent. */
+export function TheirWords({ words }: { words: string }) {
   return (
-    <div className="text-reading flex max-w-[85%] flex-col gap-3 self-start leading-relaxed">
+    <div className="text-reading flex max-w-[80%] flex-col items-start gap-1.5 self-start leading-normal">
       {words.split("\n").map((message, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- The messages of one line never move.
-        <p className="wrap-break-word" key={index}>
+        <p className="bg-muted rounded-2xl px-4 py-2.5 wrap-break-word" key={index}>
           {message}
         </p>
       ))}

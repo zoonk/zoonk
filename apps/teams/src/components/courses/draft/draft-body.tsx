@@ -33,6 +33,8 @@ export function DraftBody({
   const { editions, id: trainingId, stage, test } = training;
   const [first] = editions;
 
+  const hasLessons = (first?.lessons.length ?? 0) > 0;
+
   const isGoing =
     stage === "writing" ||
     first?.isGoing === true ||
@@ -50,7 +52,7 @@ export function DraftBody({
       />
       <PageSection>
         <PageSectionTitle>
-          {isGoing
+          {isGoing || !hasLessons
             ? t({
                 description: "Title of a page with the lessons of a course.",
                 message: "Lessons",

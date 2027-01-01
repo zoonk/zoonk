@@ -19,6 +19,7 @@ import { listPoints } from "../trainings/list-points";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
 import { billTextSchema, toBillText } from "./_utils/bill-text";
+import { suggestLessonWords } from "./lesson-words";
 import { nameCourse } from "./name-course";
 import { askForTeam, getRequest, withdrawRequest } from "./request-tools";
 import { seeWorkplace } from "./see-workplace";
@@ -29,6 +30,7 @@ const daySchema = z.iso.date();
 
 /** For a person's eyes: to an AI it's two long addresses in each row. */
 const NO_PICTURE = { picture: true } as const;
+const NO_FACE = { ...NO_PICTURE, person: true, says: true, starts: true } as const;
 
 /** An AI is told how a course goes, and never by whom. */
 const NO_PEOPLE = { teams: true, toRemind: true, who: true } as const;
@@ -226,8 +228,8 @@ const getSituations = defineCapability({
   name: "list_situations",
   open: true,
   output: listSituations.output.extend({
-    ready: z.array(listSituations.output.shape.ready.element.omit(NO_PICTURE)),
-    yours: z.array(listSituations.output.shape.yours.element.omit(NO_PICTURE)),
+    ready: z.array(listSituations.output.shape.ready.element.omit(NO_FACE)),
+    yours: z.array(listSituations.output.shape.yours.element.omit(NO_FACE)),
   }),
   path: "/situations",
   products,
@@ -320,6 +322,7 @@ export const TEAMS_TOOLS = [
   getResults,
   getTeamBill,
   nameCourse,
+  suggestLessonWords,
   askForTeam,
   getRequest,
   withdrawRequest,

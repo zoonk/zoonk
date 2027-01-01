@@ -10,6 +10,7 @@ import { type DrawnPerson, pickLook } from "./face/pick-look";
 export function PracticeFace({
   className,
   isNamed = true,
+  isTalking,
   look,
   mood,
   person,
@@ -19,6 +20,8 @@ export function PracticeFace({
   className?: string;
   /** False where no name is beside the face, so a screen reader hears it here. */
   isNamed?: boolean;
+  /** Their mouth is open while they speak. */
+  isTalking?: boolean;
   look?: FaceLook;
   mood?: FaceMood;
   person: DrawnPerson;
@@ -33,7 +36,7 @@ export function PracticeFace({
       size={size}
       state={state}
     >
-      <FaceDrawing look={look ?? pickLook(person)} mood={mood} />
+      <FaceDrawing isTalking={isTalking} look={look ?? pickLook(person)} mood={mood} />
     </PersonFace>
   );
 }
@@ -51,7 +54,15 @@ export function Said({ words }: { words: string }) {
 }
 
 /** What they say first, over their face (`PracticeFace` right under it). */
-export function PracticeBubble({ children, className }: { children: string; className?: string }) {
+export function PracticeBubble({
+  children,
+  className,
+  style,
+}: {
+  children: string;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <p
       className={cn(
@@ -59,6 +70,7 @@ export function PracticeBubble({ children, className }: { children: string; clas
         className,
       )}
       data-slot="practice-bubble"
+      style={style}
     >
       <Said words={children} />
       <BubbleTail />
