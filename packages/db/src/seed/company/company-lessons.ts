@@ -372,8 +372,8 @@ export const COMPANY_COURSES: PageCourse[] = [
                 content: {
                   frame: { height: 0.62, width: 1, x: 0, y: 0 },
                   text: t(
-                    "Pick **14 days**. People pay by a date they can see.",
-                    "Escolha **14 dias**. As pessoas pagam até a data que veem.",
+                    "**14 days** works well. People pay by a date they can see.",
+                    "**14 dias** é um bom prazo. As pessoas pagam até a data que veem.",
                   ),
                 },
                 picture: dueChoices,
@@ -392,7 +392,7 @@ export const COMPANY_COURSES: PageCourse[] = [
                   "A nova fatura, com vencimento em 15 de maio",
                 ),
                 content: {
-                  frame: { height: 0.4, width: 1, x: 0, y: 0 },
+                  frame: { height: 0.38, width: 1, x: 0, y: 0 },
                   text: t(
                     "The invoice says the day, **May 15**, so nobody has to count.",
                     "A fatura mostra o dia, **15 de maio**. Ninguém precisa contar.",
