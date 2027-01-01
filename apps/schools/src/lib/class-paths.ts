@@ -1,6 +1,27 @@
+import { toQuery } from "./to-query";
+
 /** Everybody in a class, and who's stuck. */
 export function getClassStudentsPath(classId: string) {
   return `/classes/${classId}/students` as const;
+}
+
+type AskedReport = { subjectId?: string | null; termKey?: string | null };
+
+/** What a class did in a term, and what it knows of it. */
+export function getClassReportPath(classId: string, { subjectId, termKey }: AskedReport = {}) {
+  return `/classes/${classId}/report${toQuery({ subject: subjectId, term: termKey })}` as const;
+}
+
+/** Who stands where on one of its skills. */
+export function getReportSkillPath(
+  classId: string,
+  { skillId, subjectId, termKey }: AskedReport & { skillId: string },
+) {
+  return `/classes/${classId}/report/skill${toQuery({
+    skill: skillId,
+    subject: subjectId,
+    term: termKey,
+  })}` as const;
 }
 
 /** A class's name, its grades, when it's at school and what its room has. */

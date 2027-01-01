@@ -1,33 +1,22 @@
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { PickSelect } from "../look/pick-select";
 
 /** Which term a page is about. */
 export function TermSelect({
-  isOpening,
-  label,
   onPick,
   termKey,
   terms,
-}: {
-  /** The picked one is on its way. */
-  isOpening?: boolean;
-  label: string;
+  ...props
+}: Pick<React.ComponentProps<typeof PickSelect>, "isOpening" | "label"> & {
   onPick: (picked: { termKey: string }) => void;
   termKey: string;
   terms: readonly { key: string; name: string }[];
 }) {
   return (
-    <NativeSelect
-      aria-busy={isOpening}
-      aria-label={label}
-      onChange={({ target }) => onPick({ termKey: target.value })}
-      size="sm"
+    <PickSelect
+      {...props}
+      onPick={(key) => onPick({ termKey: key })}
+      options={terms}
       value={termKey}
-    >
-      {terms.map(({ key, name }) => (
-        <NativeSelectOption key={key} value={key}>
-          {name}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
+    />
   );
 }

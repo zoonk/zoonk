@@ -1,8 +1,8 @@
 import "server-only";
 import { type StudentRecord } from "@zoonk/core/schools/data/read-students";
-import { type PRIVATE_TABLES } from "@zoonk/core/schools/data/record-tables";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
+import { getColumnWords, getFileWords } from "./file-words";
 
 type Meaning = StudentRecord["years"][number]["days"][number]["meaning"];
 
@@ -56,26 +56,13 @@ async function getMeanings(locale: SupportedLocale): Promise<Record<Meaning, str
   };
 }
 
-/** What each private table holds, beside its file's name. */
-async function getPrivateTables(
-  locale: SupportedLocale,
-): Promise<Record<(typeof PRIVATE_TABLES)[number], string>> {
-  const t = await getExtracted({ locale });
-
-  return {
-    concerns: t("Students who asked for help, or whom someone worried about."),
-    guardians: t("Which adult may see, pick up and hear about each student."),
-    message_deliveries: t("What families answered, and when they opened a message."),
-    person_notes: t("Notes about students and their health."),
-    school_messages: t("What teachers and families wrote to each other."),
-  };
-}
-
 /** Every word of the files a school takes with it, in the language of whoever takes them. */
 export async function getRecordWords(locale: SupportedLocale) {
   const t = await getExtracted({ locale });
 
-  const [meanings, noteKinds, relations] = await Promise.all([
+  const [columnTypes, fileWords, meanings, noteKinds, relations] = await Promise.all([
+    getColumnWords(locale),
+    getFileWords(locale),
     getMeanings(locale),
     getNoteKinds(locale),
     getRelations(locale),
@@ -92,9 +79,18 @@ export async function getRecordWords(locale: SupportedLocale) {
     birthDate: t("Date of birth"),
     chooseStudent: t("Pick a student to read their grades, absences, work and notes."),
     className: t({ description: "The class a student is in.", message: "Class" }),
+    column: t({
+      description: "Over the names of a file's columns, in a table that explains them.",
+      message: "Column",
+    }),
+    columnTypes,
     comment: t({ description: "What a teacher wrote about a student's term.", message: "Comment" }),
     day: t({ description: "Over a column of dates.", message: "Day" }),
     family: t({ description: "The adults of a student.", message: "Family" }),
+    fileHelp: t(
+      "Press a file to see its columns. A code in one file finds its row in another. What everyone shares, such as a lesson of ours, has a code and no file here.",
+    ),
+    fileWords,
     files: t({ description: "Over the files a student handed in.", message: "Files" }),
     findName: t({ description: "In a box that finds a student by name.", message: "Find a name" }),
     grade: t({ description: "Over a column of the grades a student got.", message: "Result" }),
@@ -104,10 +100,13 @@ export async function getRecordWords(locale: SupportedLocale) {
     noteKind: (kind: string) => noteKinds[kind] ?? kind,
     notes: t("Teachers’ notes"),
     number: t({ description: "A student's official number.", message: "Number" }),
+    pointsTo: t({
+      description: "Over the name of the file whose rows a column's codes are of.",
+      message: "Finds its row in",
+    }),
     privateHelp: t(
       "At your school, few people can open these, or only the two who wrote to each other. They’re here because the school answers for them. Don’t pass them on.",
     ),
-    privateTables: await getPrivateTables(locale),
     privateTitle: t({ description: "Over what few people may read.", message: "Private" }),
     reason: t({ description: "Why a student was away.", message: "Reason" }),
     relation: (relation: string) => relations[relation] ?? relation,
@@ -142,6 +141,10 @@ export async function getRecordWords(locale: SupportedLocale) {
       }),
     term: t({ description: "Over a column of school terms.", message: "When" }),
     title: t({ description: "Over a column with what a mark was for.", message: "What for" }),
+    type: t({
+      description: "Over what each column of a file holds, such as “Number” or “Text”.",
+      message: "What it holds",
+    }),
     work: t({
       description: "[class-work] Over what a student handed in.",
       id: "classWork",

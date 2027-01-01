@@ -57,6 +57,7 @@
     "@zoonk/e2e": "workspace:*",
     "@zoonk/i18n": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
+    "read-excel-file": "9.3.27",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

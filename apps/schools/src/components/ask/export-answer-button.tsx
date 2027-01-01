@@ -1,18 +1,18 @@
 "use client";
 
-import { toCsv } from "@/lib/to-csv";
 import { useChange } from "@/lib/use-change";
+import { useSaveTable } from "@/lib/workbook/use-save-table";
 import { type NumbersAnswer } from "@zoonk/core/schools/ask/query-answer";
 import { Button } from "@zoonk/ui/components/button";
-import { downloadFile } from "@zoonk/utils/download";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { exportAnswerAction } from "./ask-actions";
 import { usePartName } from "./use-answer-words";
 
-const PERCENT = 100;
+const NAME_WIDTH = 30;
+const NUMBER_WIDTH = 14;
 
-/** The answer as a table. Taking it asks for the second step, and is in the history. */
+/** The answer as a spreadsheet. Taking it asks for the second step, and is in the history. */
 export function ExportAnswerButton({
   answer: { parts, query, unit },
   schoolId,
@@ -21,31 +21,62 @@ export function ExportAnswerButton({
   schoolId: string;
 }) {
   const t = useExtracted();
+  const save = useSaveTable();
   const toName = usePartName();
+
+  const title = t({
+    description: "The name of a spreadsheet with an answer about a school.",
+    message: "Answer",
+  });
+
   const { change, pending } = useChange();
 
-  const toCell = (value: number | null) =>
-    value === null ? "" : String(unit === "share" ? Math.round(value * PERCENT) : value);
+  const isShare = unit === "share";
 
-  // The file's own columns, the same in every language, for whoever reads it with a program.
-  const rows = [
-    [query.by, unit === "share" ? "percent" : query.kind, "before"],
-    ...parts.map((part) => [
-      toName(part, query.by) || query.by,
-      toCell(part.value),
-      toCell(part.before),
-    ]),
-  ];
+  const number = {
+    kind: isShare ? ("percent" as const) : ("number" as const),
+    width: NUMBER_WIDTH,
+  };
+
+  const download = () =>
+    save({
+      about: t("The numbers on the page, a row for each."),
+      columns: [
+        {
+          heading: t({
+            description: "Over a column of names: of a class, a grade, a month.",
+            message: "Name",
+          }),
+          kind: "text",
+          meaning: t("What the number is about."),
+          value: (part) => toName(part, query.by) || query.by,
+          width: NAME_WIDTH,
+        },
+        {
+          ...number,
+          heading: t({ description: "Over a column of numbers.", message: "Number" }),
+          meaning: isShare ? t("What part of them, out of a hundred.") : t("How many there are."),
+          value: ({ value }) => value,
+        },
+        {
+          ...number,
+          heading: t({ description: "Over a column of older numbers.", message: "Before" }),
+          meaning: t(
+            "The same in the stretch of time before. Empty when there’s nothing to compare.",
+          ),
+          value: ({ before }) => before,
+        },
+      ],
+      fileName: title,
+      rows: parts,
+      title,
+    });
 
   return (
     <Button
       busy={pending}
       icon={<DownloadIcon aria-hidden="true" />}
-      onClick={() =>
-        change(() => exportAnswerAction({ query, schoolId }), {
-          onDone: () => downloadFile(toCsv(rows), "answer.csv", "text/csv;charset=utf-8"),
-        })
-      }
+      onClick={() => change(() => exportAnswerAction({ query, schoolId }), { onDone: download })}
       type="button"
       variant="outline"
     >

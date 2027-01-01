@@ -1,4 +1,9 @@
-import { type AskedSquare, type AskedTownSquare } from "@zoonk/core/schools/results/get-results";
+import { toQuery as toPlainQuery } from "@/lib/to-query";
+import {
+  type AskedSquare,
+  type AskedTownSquare,
+  type AskedUse,
+} from "@zoonk/core/schools/results/get-results";
 import { type Measure } from "@zoonk/core/schools/results/see-results";
 import { EVERY_DAY } from "@zoonk/core/schools/results/town-source";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -6,6 +11,46 @@ import { isUuid } from "@zoonk/utils/uuid";
 type Search = Record<string, string[] | string | undefined>;
 
 const pick = (value: Search[string]) => (typeof value === "string" && value ? value : null);
+
+/** Results has two pages: what students learn, and how much they do. */
+export const USE = "use";
+
+export const isUse = ({ show }: Search) => show === USE;
+
+const MONTH = /^\d{4}-\d{2}-01$/u;
+
+/** The first day of one. Null for the last with any work. */
+export function readMonth({ month }: Search): string | null {
+  const asked = pick(month);
+  return asked && MONTH.test(asked) ? asked : null;
+}
+
+export function getUsePath(month?: string) {
+  return `/results${toPlainQuery({ month, show: USE })}` as const;
+}
+
+/** Null when the address doesn't say one square. */
+export function readUseSquare(search: Search): AskedUse | null {
+  const [gradeKey, subjectKey] = [pick(search.grade), pick(search.subject)];
+  const month = readMonth(search);
+  const schoolId = search.town ?? search.school;
+
+  return gradeKey && subjectKey && month && isUuid(schoolId)
+    ? { gradeKey, isTown: search.town !== undefined, month, schoolId, subjectKey }
+    : null;
+}
+
+/** How much one grade does in one subject: each class of a school, or each school of a town. */
+export function getUseSquarePath({ gradeKey, isTown, month, schoolId, subjectKey }: AskedUse) {
+  const query = new URLSearchParams({
+    grade: gradeKey,
+    month,
+    [isTown ? "town" : "school"]: schoolId,
+    subject: subjectKey,
+  });
+
+  return `/results/use?${query.toString()}` as const;
+}
 
 export function readMeasure({ show }: Search): Measure | null {
   return show === "answers" || show === "marks" ? show : null;

@@ -21,7 +21,7 @@ type Props = PageProps<"/[lang]/results/town">;
 
 export { getResultsMetadata as generateMetadata } from "@/components/results/results-title";
 
-/** From what a grade got in a subject to what it was asked, and the same as a table. */
+/** From what a grade got in a subject to what it was asked, and the same as a spreadsheet. */
 async function SquareMenu({
   gradeKey,
   mayTake,
@@ -42,8 +42,7 @@ async function SquareMenu({
       questionsHref={
         seesTests ? await findRoundTestPath({ gradeKey, source, subjectKey }) : undefined
       }
-      schoolId={schoolId}
-      table={mayTake ? { kind: "town", source, square: { gradeKey, subjectKey } } : null}
+      report={mayTake ? { of: "town", schoolId, source, square: { gradeKey, subjectKey } } : null}
     />
   );
 }
