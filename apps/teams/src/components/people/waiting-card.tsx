@@ -1,9 +1,6 @@
 "use client";
 
-import { usePlanSheet } from "@/components/billing/plan-sheet-context";
 import { SettleCard } from "@/components/look/settle-card";
-import { useChange } from "@/components/use-change";
-import { approvePeopleAction, declinePeopleAction } from "@/lib/actions/company-actions";
 import { type listWaitingPeople } from "@zoonk/core/teams/joining/answer-people";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
@@ -14,39 +11,24 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
+import { DeclineButton, type LetIn, useDecline, useLetIn } from "./answer-joining";
 
 type WaitingPerson = z.output<typeof listWaitingPeople.output>[number];
 
 const FACE_SIZE = 56;
 
-function useLetIn(company: string) {
-  const t = useExtracted();
-  const { change, pending } = useChange();
-  const openPlan = usePlanSheet();
+/** Once a plan's sheet is open, it says what they wait for. */
+function tell({ plan, words }: LetIn) {
+  if (!plan) {
+    showSuccessToast(words);
+    return;
+  }
 
-  const letIn = (personIds: string[], onIn?: () => void) =>
-    change(() => approvePeopleAction(company, personIds), {
-      onReady: (answer) => {
-        onIn?.();
-
-        if (answer.needsPlan === 0) {
-          showSuccessToast(
-            t("{count, plural, one {# person is in} other {# people are in}}", {
-              count: answer.in,
-            }),
-          );
-        } else {
-          void openPlan().then((isOpen) => {
-            if (!isOpen) {
-              showSuccessToast(t("They get in once your plan starts"));
-            }
-          });
-        }
-      },
-      refusals: { answered: t("Somebody else already answered.") },
-    });
-
-  return { letIn, pending };
+  void plan.then((isOpen) => {
+    if (!isOpen) {
+      showSuccessToast(words);
+    }
+  });
 }
 
 /** Somebody was just answered, so the next press on the same spot never lands on somebody else. */
@@ -84,7 +66,7 @@ export function WaitingCard({
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
   const { letIn, pending } = useLetIn(company);
-  const declining = useChange();
+  const declining = useDecline(company);
   const [answered, setAnswered] = useState<WaitingPerson | null>(null);
   const [first] = people;
 
@@ -96,7 +78,7 @@ export function WaitingCard({
     return <Answered onNext={() => setAnswered(null)} person={answered} />;
   }
 
-  const { askedAt, email, group, id, name } = first;
+  const { askedAt, email, group, name } = first;
   const isBusy = pending || declining.pending;
 
   return (
@@ -108,27 +90,15 @@ export function WaitingCard({
         names: name,
       })}
     >
-      <Button
+      <DeclineButton
         busy={declining.pending}
         disabled={pending}
-        onClick={() =>
-          declining.change(() => declinePeopleAction(company, [id]), {
-            onReady: () => setAnswered(first),
-            refusals: { answered: t("Somebody else already answered.") },
-          })
-        }
+        onClick={() => declining.decline(first, () => setAnswered(first))}
+        person={first}
         size="lg"
-        variant="outline"
-      >
-        {t({ description: "Turns down somebody who asked to join.", message: "Not ours" })}
-      </Button>
+      />
       {people.length > 1 && (
-        <Button
-          disabled={isBusy}
-          onClick={() => letIn(people.map((person) => person.id))}
-          size="lg"
-          variant="outline"
-        >
+        <Button disabled={isBusy} onClick={() => letIn(people, tell)} size="lg" variant="outline">
           {t("{count, plural, =2 {Let both in} other {Let all # in}}", { count: people.length })}
         </Button>
       )}
@@ -136,7 +106,12 @@ export function WaitingCard({
         busy={pending}
         className={cn(people.length > 1 && "max-sm:basis-full")}
         disabled={declining.pending}
-        onClick={() => letIn([id], () => setAnswered(first))}
+        onClick={() =>
+          letIn([first], (answer) => {
+            setAnswered(first);
+            tell(answer);
+          })
+        }
         size="lg"
       >
         {t({ description: "A button. Says yes to somebody who asked to join.", message: "Let in" })}
