@@ -89,7 +89,7 @@ struct FamilyAwayButton: View {
           Text(
             "Say \(first.name) is away or late", tableName: "Family",
             comment:
-              "[button] A parent says that their only child at school, %@, won't come, or comes later."
+              "[button] A parent tells the school that their child, %@, won't come or comes later."
           )
         }
       }

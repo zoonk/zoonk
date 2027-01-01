@@ -110,7 +110,7 @@ private struct Question: View {
     QuestionPanel(
       asker: .init(
         words: asker, face: from.map { FacePerson(id: $0.id, initials: $0.initials) },
-        crest: school.map { SchoolCrest($0) }),
+        crest: school.map { SchoolCrest($0) }, open: from == nil ? nil : open),
       ground: question.kind == "absence" ? .needed : .asks, question: asked.question,
       more: asked.more, language: question.language, writtenIn: question.language,
       heard: isAnsweredHere ? question.choices.map(\.label) : []
@@ -135,21 +135,7 @@ private struct Question: View {
 
         if let problem = flow.problem { FailureLine(message: problem.words) }
 
-        HStack(spacing: 16) {
-          if let from {
-            Button(action: open) {
-              Text(
-                "Write to \(from.name.split(separator: " ").first.map(String.init) ?? from.name)",
-                tableName: "Family",
-                comment:
-                  "Under a question from a teacher: opens the message, to write back instead of picking an answer."
-              )
-            }
-            .buttonStyle(.ghost.onEdge(.leading))
-          }
-          Spacer(minLength: 0)
-          pager
-        }
+        pager.frame(maxWidth: .infinity, alignment: .trailing)
       }
       .frame(maxWidth: 576, alignment: .leading)
     }

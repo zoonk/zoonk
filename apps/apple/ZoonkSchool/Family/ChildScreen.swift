@@ -136,8 +136,10 @@ struct ChildDoors: View {
         if child.nextClassDay != nil, !isOnToday {
           Door(
             String(
-              localized: "Away or late", table: "Family",
-              comment: "[button] Says ahead that a child won't come to school, or comes later."),
+              localized: "Say \(child.name) is away or late", table: "Family",
+              comment:
+                "[button] A parent tells the school that their child, %@, won't come or comes later."
+            ),
             kind: .sick
           ) { router.open(WhyAwayPage(childID: child.id)) }
         }

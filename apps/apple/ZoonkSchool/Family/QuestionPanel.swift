@@ -11,6 +11,8 @@ struct PanelAsker {
   let words: String
   var face: FacePerson?
   var crest: SchoolCrest?
+  /// Opens where they write to each other.
+  var open: (() -> Void)?
 }
 
 /// One thing a school asks a family, large: who asks, the question, its answers, and a button that
@@ -41,15 +43,24 @@ struct QuestionPanel<Content: View>: View {
     VStack(alignment: .leading, spacing: 24) {
       if let asker {
         HStack(spacing: 12) {
-          if let face = asker.face {
-            PersonFace(person: face, size: 40)
-          } else if let crest = asker.crest {
-            crest.sized(40)
+          Group {
+            if let open = asker.open {
+              Button(action: open) {
+                HStack(spacing: 12) {
+                  who(asker)
+                  Image(systemName: "chevron.forward")
+                    .imageScale(.small)
+                    .opacity(0.6)
+                    .accessibilityHidden(true)
+                }
+                .contentShape(.rect)
+              }
+              .buttonStyle(.press)
+            } else {
+              HStack(spacing: 12) { who(asker) }
+            }
           }
-          Text(verbatim: asker.words)
-            .typeStyle(.rowTitle)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
           readAloud
         }
         asked
@@ -75,6 +86,18 @@ struct QuestionPanel<Content: View>: View {
     }
     .environment(\.colorScheme, ground == .alarm ? .light : scheme)
     .accessibilityElement(children: .contain)
+  }
+
+  @ViewBuilder private func who(_ asker: PanelAsker) -> some View {
+    if let face = asker.face {
+      PersonFace(person: face, size: 40)
+    } else if let crest = asker.crest {
+      crest.sized(40)
+    }
+    Text(verbatim: asker.words)
+      .typeStyle(.rowTitle)
+      .multilineTextAlignment(.leading)
+      .fixedSize(horizontal: false, vertical: true)
   }
 
   private var asked: some View {
