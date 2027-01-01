@@ -12,6 +12,7 @@ import { BrandScreen, SiteFrame } from "./brand-frame";
 
 /** Far enough in for the button to say Continue. */
 const DONE = 4;
+const MINUTES = 15;
 
 function toChapter(
   id: string,
@@ -57,7 +58,9 @@ function useCoffeeCourse(): CompanyCourse {
     kind: "howTo",
     language,
     line: t("From a fresh bag to a cup you’d pay for."),
+    minutes: MINUTES,
     needs: null,
+    opening: null,
     product: { id: "product", name: "", slug: "product" },
     slug: title,
     title,
@@ -99,6 +102,7 @@ export function CourseNext() {
           company={{ name: "" }}
           course={course}
           home=""
+          lessonId={lessons[DONE - 1]?.id ?? ""}
           next={next ? { courseSlug: course.slug, lessonSlug: next.slug, title: next.title } : null}
           title={lessons[DONE - 1]?.title ?? ""}
           visit={null}

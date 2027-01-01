@@ -80,8 +80,6 @@ export const productVideoSchema = z
       "A video of the company's own. On a lesson's first screen it's all of it, and on another one the part where someone does that step",
   });
 
-export type ProductVideo = z.infer<typeof productVideoSchema>;
-
 const waySchema = z
   .object({
     goodFor: optionTextSchema.meta({ description: "What this way does well" }),
