@@ -2,11 +2,9 @@ import "server-only";
 import { asc, db } from "@zoonk/db";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { LESSON_LINK_COLUMNS } from "../../library/courses/course-chapters";
-import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
-import { listReadingPlans, planOptions, planShared } from "../../page-requests/page-openings";
+import { type ReadingPlan, planOptions, planShared } from "../../page-requests/page-openings";
 import { type PathItem } from "../../plans/path/path-item";
-import { parsePlanGraph } from "../../plans/path/plan-state";
 
 const MAX_LESSONS = 6;
 
@@ -22,26 +20,10 @@ export type ExamPageLesson = {
 };
 
 /** The courses that teach the exam's subjects, in any of its jobs, phases or papers. */
-export async function listSubjectCourseIds({
-  language,
-  readingIds,
-}: {
-  language: string;
-  readingIds: readonly string[];
-}): Promise<string[]> {
-  const graphs = await Promise.all(
-    readingIds.map((examBlueprintId) => findExamSkillGraph({ examBlueprintId, language })),
-  );
-
-  const skills = graphs.flatMap((stored) => {
-    const graph = parsePlanGraph(stored?.graph);
-    return [...graph.skills, ...(graph.optionSkills ?? [])];
-  });
-
+export function listSubjectCourseIds(readings: readonly ReadingPlan[]): string[] {
+  const skills = readings.flatMap(({ graph }) => [...graph.skills, ...(graph.optionSkills ?? [])]);
   return [...new Set(skills.flatMap((skill) => skill.courseIds ?? []))];
 }
-
-type Course = Parameters<typeof listReadingPlans>[0]["course"];
 
 async function findPlaces({
   chapterIds,
@@ -77,14 +59,20 @@ type Places = Awaited<ReturnType<typeof findPlaces>>;
 type Opening = { lessonId: string; place: NonNullable<ReturnType<Places["get"]>> };
 
 /** The first lesson of each course in these plans, the courses most of them share first. */
-function openCourses({
-  places,
+async function openCourses({
+  courseIds,
   plans,
 }: {
-  places: Places;
-  plans: readonly (readonly PathItem[])[];
-}): Opening[] {
-  const openings = plans.flatMap((lessons) =>
+  courseIds: readonly string[];
+  plans: readonly { lessons: readonly PathItem[] }[];
+}): Promise<Opening[]> {
+  const chapterIds = plans.flatMap(({ lessons }) =>
+    lessons.flatMap((item) => item.chapterId ?? []),
+  );
+
+  const places = await findPlaces({ chapterIds: [...new Set(chapterIds)], courseIds });
+
+  const openings = plans.flatMap(({ lessons }) =>
     uniqueBy(
       lessons.flatMap(({ chapterId, lessonId }) => {
         const place = places.get(chapterId ?? "");
@@ -101,33 +89,22 @@ function openCourses({
 
 /**
  * Internal: the lesson each subject opens with in the exam's own plans, read fresh. A subject's
- * course can start long before what the exam asks, so its first lesson never stands in for it. What
- * everyone sits comes before an option's.
+ * course can start long before what the exam asks, so its first lesson never stands in for it.
  */
-export async function listSubjectLessons({
-  course,
-  courseIds,
-  examId,
-}: {
-  course: Course;
-  courseIds: readonly string[];
-  examId: string;
-}): Promise<ExamPageLesson[]> {
-  const plans = await listReadingPlans({ course, examId });
+export async function listSubjectLessons(
+  readings: readonly ReadingPlan[],
+): Promise<ExamPageLesson[]> {
+  const courseIds = listSubjectCourseIds(readings);
+  const everyone = await Promise.all(readings.map((reading) => planShared(reading)));
+  const shared = await openCourses({ courseIds, plans: everyone });
 
-  const [shared, options] = await Promise.all([
-    Promise.all(plans.map((plan) => planShared(plan))),
-    Promise.all(plans.map((plan) => planOptions(plan))).then((each) => each.flat()),
-  ]);
-
-  const chapterIds = new Set(
-    [...shared, ...options].flat().flatMap((item) => item.chapterId ?? []),
-  );
-
-  const places = await findPlaces({ chapterIds: [...chapterIds], courseIds });
+  const options =
+    shared.length < MAX_LESSONS
+      ? await Promise.all(readings.map((reading) => planOptions(reading)))
+      : [];
 
   const openings = uniqueBy(
-    [shared, options].flatMap((each) => openCourses({ places, plans: each })),
+    [...shared, ...(await openCourses({ courseIds, plans: options.flat() }))],
     ({ place }) => place.courseId,
   ).slice(0, MAX_LESSONS);
 

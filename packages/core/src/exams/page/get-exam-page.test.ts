@@ -16,7 +16,10 @@ import { planLibraryFixture } from "../../plans/_test-utils/plan-library";
 import { listExamPageLessons } from "./get-exam-page";
 
 /** Each subject's course starts with a chapter of basics the exam never asks. */
-async function examFixture(subjects: { job?: boolean; name: string }[]) {
+async function examFixture(
+  subjects: { job?: boolean; name: string }[],
+  { language = "en" }: { language?: string } = {},
+) {
   const { id: organizationId } = await aiOrganizationFixture();
 
   const library = await planLibraryFixture({
@@ -60,8 +63,8 @@ async function examFixture(subjects: { job?: boolean; name: string }[]) {
   };
 
   const [page] = await Promise.all([
-    courseFixture({ examId: blueprint.examId, format: "exam", visibility: "public" }),
-    examSkillGraphFixture({ blueprint, graph }),
+    courseFixture({ examId: blueprint.examId, format: "exam", language, visibility: "public" }),
+    examSkillGraphFixture({ blueprint, graph, language }),
   ]);
 
   return { openings: [0, 2, 4].map((index) => library.lessons[index]?.id), page };
@@ -79,5 +82,12 @@ describe(listExamPageLessons, () => {
     const lessons = await listExamPageLessons(page);
 
     expect(lessons.map(({ id }) => id)).toStrictEqual([writing, auditing, statistics]);
+  });
+
+  it("still lists them while the notice has words nobody put in the page's language", async () => {
+    const { openings, page } = await examFixture([{ name: "Writing" }], { language: "pt" });
+    const lessons = await listExamPageLessons(page);
+
+    expect(lessons.map(({ id }) => id)).toStrictEqual([openings[0]]);
   });
 });

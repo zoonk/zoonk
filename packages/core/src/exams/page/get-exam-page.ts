@@ -8,7 +8,7 @@ import {
   getExamCacheTag,
 } from "../../cache/tags";
 import { loadCourseExam } from "../../goals/_utils/course-exam";
-import { listExamReadings } from "../../library/exams/find-exam-job";
+import { listReadingPlans } from "../../page-requests/page-openings";
 import { type ExamPageLesson, listSubjectCourseIds, listSubjectLessons } from "./exam-lessons";
 import { type ExamPage } from "./exam-page-contract";
 import { toExamPage } from "./to-exam-page";
@@ -51,17 +51,17 @@ async function readExamLessons(courseId: string, examId: string): Promise<ExamPa
     return [];
   }
 
-  const { language } = course;
-  const readings = await listExamReadings({ examId, languages: [language] });
-  const readingIds = readings.map(({ id }) => id);
-  const courseIds = await listSubjectCourseIds({ language, readingIds });
+  const readings = await listReadingPlans({ course, examId });
 
   cacheTag(
-    ...readingIds.map((id) => getExamBlueprintCacheTag(id)),
-    ...courseIds.flatMap((id) => [getCourseCacheTag(id), getCourseCurriculumCacheTag(id)]),
+    ...readings.map(({ reading }) => getExamBlueprintCacheTag(reading.id)),
+    ...listSubjectCourseIds(readings).flatMap((id) => [
+      getCourseCacheTag(id),
+      getCourseCurriculumCacheTag(id),
+    ]),
   );
 
-  return listSubjectLessons({ course, courseIds, examId });
+  return listSubjectLessons(readings);
 }
 
 /** How the exam's subjects open, a lesson from each, at the address its own course has. */

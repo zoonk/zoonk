@@ -1,3 +1,9 @@
+import {
+  type CourseContentWrite,
+  collectCourseContentTags,
+  revalidateCourseContent,
+} from "@zoonk/core/cache/revalidate-course-content";
+import { getExamCacheTag } from "@zoonk/core/cache/tags";
 import { findOrCreateLanguageCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
 import { publishInstrumentCourse } from "@zoonk/core/library/instruments/publish-instrument-course";
 import { findNamedInstrument } from "@zoonk/core/page-requests/_utils/named-instrument";
@@ -116,4 +122,13 @@ export async function listExamsWithoutPageStep(
 ): ReturnType<typeof listExamsWithoutPage> {
   "use step";
   return listExamsWithoutPage(input);
+}
+
+/** Its page is kept until told otherwise, and what its plans open on can have moved. */
+export async function expireExamPageStep(examId: string): Promise<CourseContentWrite<void>> {
+  "use step";
+
+  return collectCourseContentTags(async () => {
+    revalidateCourseContent([getExamCacheTag(examId)]);
+  });
 }

@@ -53,7 +53,7 @@ async function listOptionPicks({
   language: string;
 }): Promise<ExamChoice[]> {
   const structure = readLearnerExamStructure(
-    await toLearnerBlueprint({ blueprint, language, wording: "store" }),
+    await toLearnerBlueprint({ blueprint, language, wording: "read" }),
   );
 
   return structure ? listChoiceGroups(structure).flatMap((group) => toOptionPick(group)) : [];
@@ -65,8 +65,10 @@ function toOpenings(lessons: readonly PathItem[]): PageOpening[] {
   );
 }
 
-/** The lessons of a plan nobody has touched, in the order Learn walks them. */
-async function planLessons({
+/** A plan nobody has touched, its lessons in the order Learn walks them. */
+type FreshPlan = { graph: PlanGraph; lessons: PathItem[] };
+
+async function makePlan({
   course,
   examBlueprintId = null,
   examChoices = [],
@@ -77,7 +79,7 @@ async function planLessons({
   examBlueprintId?: string | null;
   examChoices?: readonly ExamChoice[];
   graph: PlanGraph;
-}): Promise<PathItem[]> {
+}): Promise<FreshPlan> {
   const goal = {
     audience: course.audience,
     contentCountry: course.country,
@@ -97,7 +99,7 @@ async function planLessons({
     userId: crypto.randomUUID(),
   };
 
-  const { built } = await computePath({
+  const { built, state } = await computePath({
     context: {
       goal,
       items: [],
@@ -105,16 +107,17 @@ async function planLessons({
       state: getPlanState({ goal, plan: { graph, settings: { examChoices } } }),
       timeZone: "UTC",
     },
+    wording: "read",
   });
 
-  return built.items.filter((item) => item.kind === "lesson");
+  return { graph: state.graph, lessons: built.items.filter((item) => item.kind === "lesson") };
 }
 
-function firstStage(lessons: readonly PathItem[]): PathItem[] {
+function firstStage({ lessons }: FreshPlan): PathItem[] {
   return listStages(lessons)[0]?.lessons ?? [];
 }
 
-type ReadingPlan = { course: OpeningCourse; graph: PlanGraph; reading: ExamReading };
+export type ReadingPlan = { course: OpeningCourse; graph: PlanGraph; reading: ExamReading };
 
 async function loadReadingPlan({
   course,
@@ -138,12 +141,14 @@ export async function listReadingPlans({
 }
 
 /** Internal. The plan of someone who picked none of the exam's options: what everyone sits. */
-export async function planShared({ course, graph, reading }: ReadingPlan): Promise<PathItem[]> {
-  return graph.skills.length > 0 ? planLessons({ course, examBlueprintId: reading.id, graph }) : [];
+export async function planShared({ course, graph, reading }: ReadingPlan): Promise<FreshPlan> {
+  return graph.skills.length > 0
+    ? makePlan({ course, examBlueprintId: reading.id, graph })
+    : { graph, lessons: [] };
 }
 
 /** Internal. A plan for each option of the exam's choices. */
-export async function planOptions({ course, graph, reading }: ReadingPlan): Promise<PathItem[][]> {
+export async function planOptions({ course, graph, reading }: ReadingPlan): Promise<FreshPlan[]> {
   if (graph.skills.length === 0 && !graph.optionSkills?.length) {
     return [];
   }
@@ -153,9 +158,7 @@ export async function planOptions({ course, graph, reading }: ReadingPlan): Prom
   return Promise.all(
     picks
       .slice(0, MAX_OPTIONS)
-      .map((pick) =>
-        planLessons({ course, examBlueprintId: reading.id, examChoices: [pick], graph }),
-      ),
+      .map((pick) => makePlan({ course, examBlueprintId: reading.id, examChoices: [pick], graph })),
   );
 }
 
@@ -168,13 +171,13 @@ async function openReading(plan: ReadingPlan): Promise<PathItem[]> {
 
   return usual.length > 0
     ? usual
-    : (await planOptions(plan)).flatMap((lessons) => firstStage(lessons).slice(0, 1));
+    : (await planOptions(plan)).flatMap((option) => firstStage(option).slice(0, 1));
 }
 
 async function openCourse(course: OpeningCourse): Promise<PathItem[]> {
   const chapters = await loadCourseOutline({ courseId: course.id, userId: null });
   const graph = toCoursePlanGraph({ chapters, course, startChapterId: null });
-  return graph.skills.length > 0 ? firstStage(await planLessons({ course, graph })) : [];
+  return graph.skills.length > 0 ? firstStage(await makePlan({ course, graph })) : [];
 }
 
 /**
