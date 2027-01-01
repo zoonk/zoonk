@@ -1,12 +1,12 @@
 "use client";
 
 import { getClassPath } from "@/lib/school-paths";
-import { getClassMark } from "@zoonk/core/schools/classes/class-mark";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ClassCard, isNameCut } from "../look/class-card";
 import { type CircleState, ClassCircle } from "../look/class-circle";
 import { useNow } from "../today/use-now";
 
@@ -18,7 +18,6 @@ export type GradeOfClasses = {
 
 /** As many as somebody finds one in at a glance. With more, the grades narrow them. */
 const EASY_TO_SEE = 20;
-const CIRCLE_SIZE = "86cqw";
 
 type DayOfClass = SchoolDay["classes"][number];
 
@@ -87,21 +86,14 @@ export function SchoolClasses({
           <PictureCards>
             {classes.map((one) => {
               const own = isToday ? day.classes.find(({ id }) => id === one.id) : undefined;
-              const isCut = getClassMark(one.name) !== one.name.replaceAll(/\s+/gu, "");
 
               return (
-                <PictureCard
-                  art={
-                    <ClassCircle
-                      isNamed={isCut}
-                      name={one.name}
-                      size={CIRCLE_SIZE}
-                      state={getState({ day: own, now })}
-                    />
-                  }
+                <ClassCard
+                  about={one.teachers}
+                  circle={{ state: getState({ day: own, now }) }}
                   key={one.id}
+                  name={one.name}
                   open={{ href: getClassPath(one.id) }}
-                  title={isCut ? one.name : one.teachers}
                 >
                   {own?.came
                     ? t({
@@ -109,8 +101,8 @@ export function SchoolClasses({
                         message: "{here, number} of {of, number} here",
                         values: own.came,
                       })
-                    : isCut && one.teachers}
-                </PictureCard>
+                    : isNameCut(one.name) && one.teachers}
+                </ClassCard>
               );
             })}
           </PictureCards>

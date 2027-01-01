@@ -29,7 +29,7 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **A teacher's Today** is the road of the day (their classes as circles on a line) and one cover that follows the clock. A child nobody can find comes before any class. "Did you finish?" is asked only while that class is on; then it waits as a card.
 - **Attendance is never closed.** "24 of 26 here" opens it again wherever it shows, since a child who walks in at 7:50 and stays marked away is a family told something untrue. A health alert is read under the child's name without a press.
 - **A piece of work says what its day is** ("By Friday", "Due Sun, Dec 13", "Given Tuesday"): a day alone read as given, as due and as late.
-- **"Ready in about 10 minutes",** since "Takes" read as the lesson's own length.
+- **Messages have one row a person,** as every phone does, and one question at a time on top.
 - **While a grade is missing, the black button asks for it,** and "Report cards" is outlined.
 - **Giving work takes two presses,** because the page opens on the best guess, already filled in. The button says what goes out.
 - **"They don't know where Omar is" is an alarm, never an answer,** and "No answer" stands beside it, or a phone that rang out raises one. It stays on every private page of the people responsible until somebody says where Omar was found.

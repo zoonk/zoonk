@@ -1,181 +1,37 @@
 "use client";
 
-import { getAnswerFilePath } from "@/lib/family-paths";
 import { openTalkAction, writeInTalkAction } from "@/lib/message-actions";
-import { showSchoolMoment } from "@/lib/school-clock";
 import { useChange } from "@/lib/use-change";
+import { type FamilyQuestion } from "@zoonk/core/schools/families/list-questions";
 import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
 import { type SaidMessage } from "@zoonk/core/schools/messages/see-thread";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { Button } from "@zoonk/ui/components/button";
-import { Message, MessageContent } from "@zoonk/ui/components/message";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { getTextDirection } from "@zoonk/utils/text-direction";
-import { ClockIcon, LanguagesIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { MessageView } from "../family/message-view";
 import { useMessage } from "../family/use-message";
 import { KeptNote } from "./kept-note";
-import { TheirFiles } from "./their-file";
-import { useLanguageName } from "./use-language-name";
+import { Said } from "./said";
 
 const MAX_WORDS = 2000;
+/** About a phone's screen of them. */
+const MOST_SAID = 6;
 
-function When({
-  at,
-  children,
-  language,
-  timeZone,
-}: React.PropsWithChildren<{ at: string; language?: React.ReactNode; timeZone: string }>) {
-  const locale = useAppLocale();
-  const { day, time } = showSchoolMoment({ at, locale, timeZone });
+type Waiting = readonly Pick<FamilyQuestion, "answer" | "deliveryId" | "language">[];
 
-  return (
-    <span
-      className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs"
-      data-slot="said-when"
-    >
-      {language}
-      {`${day}, ${time}`}
-      {children}
-    </span>
-  );
-}
+/** The last few, from the first one nobody read or answered. What's older is a press away. */
+function findFirstShown(messages: readonly SaidMessage[], waiting: Waiting): number {
+  const isLeft = ({ deliveryId, isMine, isOpened }: SaidMessage) =>
+    (!isMine && !isOpened) || waiting.some((question) => question.deliveryId === deliveryId);
 
-/** How far something this person sent got. */
-function Reached({ said: { isOpened, state } }: { said: SaidMessage }) {
-  const t = useExtracted();
+  const left = messages.findIndex((said) => isLeft(said));
+  const last = messages.length - MOST_SAID;
+  const first = left === -1 ? last : Math.min(last, left);
 
-  if (state === "unreached" || state === "stopped") {
-    return (
-      <span className="text-warning-text flex items-center gap-1.5">
-        <TriangleAlertIcon aria-hidden="true" className="size-3.5" />
-        {t({ description: "A message to a family reached nobody.", message: "Didn’t arrive" })}
-      </span>
-    );
-  }
-
-  if (state !== "sent") {
-    return (
-      <span className="flex items-center gap-1.5">
-        <ClockIcon aria-hidden="true" className="size-3.5" />
-        <span className="sr-only">{t("On its way")}</span>
-      </span>
-    );
-  }
-
-  return (
-    <span className="flex items-center gap-1.5">
-      {isOpened && <DoneMark className="size-3.5" />}
-      {isOpened
-        ? t({
-            description: "[message-read] A family opened a message.",
-            id: "messageRead",
-            message: "Read",
-          })
-        : t({ description: "A message to a family arrived.", message: "Sent" })}
-    </span>
-  );
-}
-
-/** What the family answered, on the other side of what was asked. */
-function Answered({
-  said: { answer, answeredAt, choices, deliveryId, isMine },
-  timeZone,
-}: {
-  said: SaidMessage;
-  timeZone: string;
-}) {
-  const picked = choices.find(({ key }) => key === answer?.choice)?.label;
-  const papers = answer?.papers ?? [];
-  const align = isMine ? "start" : "end";
-  const variant = isMine ? "muted" : "default";
-
-  if (!picked && papers.length === 0) {
-    return null;
-  }
-
-  return (
-    <Message align={align}>
-      <MessageContent className="gap-1.5">
-        {picked && (
-          <Bubble align={align} variant={variant}>
-            <BubbleContent className="text-base">{picked}</BubbleContent>
-          </Bubble>
-        )}
-        {papers.length > 0 && (
-          <Bubble align={align} variant={variant}>
-            <BubbleContent className="text-base">
-              <TheirFiles deliveryId={deliveryId} mayOpen={answer?.mayOpenPapers} papers={papers} />
-            </BubbleContent>
-          </Bubble>
-        )}
-        {answeredAt && <When at={answeredAt} timeZone={timeZone} />}
-      </MessageContent>
-    </Message>
-  );
-}
-
-function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
-  const t = useExtracted();
-  const nameLanguage = useLanguageName();
-  const [isOriginal, setIsOriginal] = useState(false);
-  const { at, deliveryId, hasVoice, isMine, language, original } = said;
-  const shown = isOriginal && original ? original : { language, words: said.words || said.title };
-  const align = isMine ? "end" : "start";
-
-  return (
-    <div className="flex flex-col gap-3">
-      <Message align={align}>
-        <MessageContent className="gap-1.5">
-          <Bubble align={align} variant={isMine ? "default" : "muted"}>
-            <BubbleContent
-              className="text-base whitespace-pre-wrap"
-              dir={getTextDirection(shown.language)}
-              lang={shown.language}
-            >
-              {shown.words}
-            </BubbleContent>
-          </Bubble>
-          {hasVoice && (
-            // oxlint-disable-next-line jsx-a11y/media-has-caption -- Their own voice, written beside it when it could be.
-            <audio
-              aria-label={t("Their voice")}
-              className="max-w-72"
-              controls
-              preload="none"
-              src={getAnswerFilePath(deliveryId, "said")}
-            />
-          )}
-          <When
-            at={at}
-            language={
-              original && (
-                <Button
-                  aria-pressed={isOriginal}
-                  className="text-muted-foreground"
-                  icon={<LanguagesIcon aria-hidden="true" />}
-                  onClick={() => setIsOriginal(!isOriginal)}
-                  size="xs"
-                  variant="ghost"
-                >
-                  {nameLanguage(isOriginal ? language : original.language)}
-                </Button>
-              )
-            }
-            timeZone={timeZone}
-          >
-            {isMine && <Reached said={said} />}
-          </When>
-        </MessageContent>
-      </Message>
-      <Answered said={said} timeZone={timeZone} />
-    </div>
-  );
+  // One alone is shown, since it fits where "1 earlier" would be.
+  return first > 1 ? first : 0;
 }
 
 function Write({ deliveryId, to }: { deliveryId: string; to: string }) {
@@ -218,13 +74,14 @@ function Write({ deliveryId, to }: { deliveryId: string; to: string }) {
   );
 }
 
-/** A talk between a family and one of the staff. Reading it here is what marks it as read. */
+/** What a family and one of the staff said to each other. Reading it here is what marks it as read. */
 export function Talk({
   canWrite,
   id,
   messages,
   other,
   timeZone,
+  waiting,
 }: {
   canWrite: boolean;
   id: string;
@@ -232,22 +89,49 @@ export function Talk({
   /** What to call the other person. */
   other: string;
   timeZone: string;
+  /** Those of the family's questions nobody answered yet, in every talk. */
+  waiting: Waiting;
 }) {
+  const t = useExtracted();
+  // Once somebody reads them nothing closes again under their eyes.
+  const [first, setFirst] = useState(() => findFirstShown(messages, waiting));
+
   const unread = messages
     .filter(({ isMine, isOpened }) => !isMine && !isOpened)
     .map(({ deliveryId }) => deliveryId)
     .join(" ");
 
   useEffect(() => {
-    const waiting = unread.split(" ").filter(Boolean);
-    void Promise.all(waiting.map((deliveryId) => openTalkAction({ deliveryId })));
+    const toOpen = unread.split(" ").filter(Boolean);
+    void Promise.all(toOpen.map((deliveryId) => openTalkAction({ deliveryId })));
   }, [unread]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-1 flex-col gap-5">
-        {messages.map((said) => (
-          <Said key={said.id} said={said} timeZone={timeZone} />
+        {first > 0 && (
+          <Button
+            className="text-muted-foreground self-start"
+            edge="start"
+            onClick={() => setFirst(0)}
+            size="lg"
+            variant="ghost"
+          >
+            {t({
+              description:
+                "[button] Over the last messages of a conversation: shows the ones before them.",
+              message: "{count, number} earlier",
+              values: { count: first },
+            })}
+          </Button>
+        )}
+        {messages.slice(first).map((said) => (
+          <Said
+            key={said.id}
+            question={waiting.find(({ deliveryId }) => deliveryId === said.deliveryId)}
+            said={said}
+            timeZone={timeZone}
+          />
         ))}
       </div>
       {canWrite && <Write deliveryId={id} to={other} />}
