@@ -10,7 +10,9 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import { WatchVideo } from "@zoonk/player/lesson/_components/watch-video";
 import { WaysCompared } from "@zoonk/player/lesson/_components/ways-compared";
+import { WHOLE_PICTURE, pickCorner } from "@zoonk/player/lesson/_utils/picture-place";
 import { ProductLink } from "@zoonk/player/lesson/controls/product-action";
 import { cn } from "@zoonk/ui/lib/utils";
 import "./lesson-reading.css";
@@ -22,29 +24,34 @@ type StepOf<Kind extends Step["kind"]> = Extract<Step, { kind: Kind }>;
 const WIDTHS = { computer: 360, phone: 360 };
 
 function Picture({
+  children,
   frame,
   image,
   ring,
 }: {
+  /** What lies on it. */
+  children?: React.ReactNode;
   frame?: PictureArea;
   image: PlayableStepImage | null;
   ring?: PictureArea;
 }) {
   return (
     image && (
-      <StillPicture
-        alt={image.alt}
-        className="w-96 max-w-full"
-        isWhole
-        picture={{ ...image, frame: frame ?? null }}
-        ring={ring}
-        widths={WIDTHS}
-      />
+      <div className="relative w-96 max-w-full">
+        <StillPicture
+          alt={image.alt}
+          isWhole
+          picture={{ ...image, frame: frame ?? null }}
+          ring={ring}
+          widths={WIDTHS}
+        />
+        {children}
+      </div>
     )
   );
 }
 
-/** On paper, code is plain; on a screen it's as in the lesson. */
+/** On paper, code is plain and nothing plays; on a screen it's as in the lesson. */
 type Shown = { isOnPaper: boolean };
 
 const toTextProps = ({ isOnPaper }: Shown) => (isOnPaper ? { isPlain: true } : { canCopy: true });
@@ -68,10 +75,17 @@ function Ways({ compare }: { compare: Compare }) {
 }
 
 function Explanation({
+  about,
+  isFirst,
   isOnPaper,
   step: { content, image },
-}: Shown & { step: StepOf<"explanation"> }) {
-  const { action, compare, frame, ring, text, title, visual } = content;
+}: Shown & {
+  /** What the lesson is called. */
+  about: string;
+  isFirst: boolean;
+  step: StepOf<"explanation">;
+}) {
+  const { action, compare, frame, ring, text, title, video, visual } = content;
   const heading = title ?? ((visual ?? compare) ? text : null);
 
   return (
@@ -81,7 +95,17 @@ function Explanation({
           <LessonRichText text={heading} />
         </h2>
       )}
-      <Picture frame={frame} image={image} ring={ring} />
+      <Picture frame={frame} image={image} ring={ring}>
+        {video && !isOnPaper && (
+          <WatchVideo
+            corner={pickCorner({ frame: frame ?? WHOLE_PICTURE, ring })}
+            isLarge={isFirst}
+            title={about}
+            url={video.url}
+          />
+        )}
+      </Picture>
+      {video && isOnPaper && isFirst && <a href={video.url}>▶ {about}</a>}
       <LessonVisual isPlain visual={visual} />
       {heading !== text && <RichTextBlocks {...toTextProps({ isOnPaper })} text={text} />}
       {compare && (isOnPaper ? <Ways compare={compare} /> : <WaysCompared compare={compare} />)}
@@ -153,15 +177,25 @@ function Sort({ step: { content } }: { step: StepOf<"activity"> }) {
 /** Every screen of a lesson under each other, in order, with what a guess or a sort leads to. */
 export function LessonScreens({
   isOnPaper = false,
-  steps,
-}: Partial<Shown> & Pick<PlayableLibraryLesson, "steps">) {
+  lesson: { steps, title },
+}: Partial<Shown> & { lesson: Pick<PlayableLibraryLesson, "steps" | "title"> }) {
   return (
-    <ol className="contents">
-      {steps.map((step) => (
-        <li className="flex flex-col gap-3" key={step.id}>
-          {step.kind === "explanation" && <Explanation isOnPaper={isOnPaper} step={step} />}
-          {step.kind === "hook" && <Hook step={step} />}
-          {step.kind === "activity" && <Sort step={step} />}
+    <ol className="flex flex-col gap-9">
+      {steps.map((step, index) => (
+        <li
+          className="flex flex-col gap-1.5 sm:grid sm:grid-cols-[1.25rem_minmax(0,1fr)] sm:gap-3"
+          key={step.id}
+        >
+          <span aria-hidden="true" className="text-faint font-mono text-xs leading-6 tabular-nums">
+            {index + 1}
+          </span>
+          <div className="flex min-w-0 flex-col gap-3">
+            {step.kind === "explanation" && (
+              <Explanation about={title} isFirst={index === 0} isOnPaper={isOnPaper} step={step} />
+            )}
+            {step.kind === "hook" && <Hook step={step} />}
+            {step.kind === "activity" && <Sort step={step} />}
+          </div>
         </li>
       ))}
     </ol>
@@ -174,18 +208,20 @@ export function LessonScreens({
  */
 export function LessonReading({
   className,
-  lesson: { language, steps, title },
+  lesson,
 }: {
   className?: string;
   lesson: PlayableLibraryLesson;
 }) {
+  const { language, title } = lesson;
+
   return (
     <article
       className={cn("lesson-reading mx-auto max-w-2xl flex-col gap-8 p-6 text-base", className)}
       lang={language}
     >
       <h1 className="text-title">{title}</h1>
-      <LessonScreens isOnPaper steps={steps} />
+      <LessonScreens isOnPaper lesson={lesson} />
     </article>
   );
 }

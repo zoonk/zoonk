@@ -54,8 +54,8 @@ export function WholeLesson({
         <SheetHeader>
           <DrawerTitle>{lesson.title}</DrawerTitle>
         </SheetHeader>
-        <DrawerContent className="flex flex-col gap-9 pt-3 text-base" lang={lesson.language}>
-          <LessonScreens steps={lesson.steps} />
+        <DrawerContent className="pt-3 text-base" lang={lesson.language}>
+          <LessonScreens lesson={lesson} />
         </DrawerContent>
       </DrawerPopup>
     </Drawer>
