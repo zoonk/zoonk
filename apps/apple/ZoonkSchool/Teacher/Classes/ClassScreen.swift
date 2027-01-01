@@ -10,10 +10,9 @@ struct ClassPage: SchoolPage {
   var screen: some View { ClassScreen(page: self) }
 }
 
-/// A class and its students, with what everyone must know about each and who needs a hand.
+/// A class: what's next for it, then everything somebody does with it, each its own page.
 private struct ClassScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolRouter.self) private var router
 
   let page: ClassPage
 
@@ -22,461 +21,481 @@ private struct ClassScreen: View {
 
     Group {
       switch read.state {
-      case .loaded(let seen): SeenClassPage(seen: seen, page: page)
+      case .loaded(let seen): SeenClassPage(seen: seen)
       case .failed, .empty: PageNotRead(read)
       case .idle, .loading: PageLoading()
       }
     }
     .barTitleAfterHero(page.name)
-    .toolbar {
-      if read.value?.may.seeAttendance == true {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            router.open(AttendancePage(place: RollPlace(classID: page.classID)))
-          } label: {
-            Label {
-              Text("Attendance", tableName: "Teacher")
-            } icon: {
-              Image(systemName: "person.crop.circle.badge.checkmark")
-            }
-            .labelStyle(.titleAndIcon)
-          }
-        }
-      }
-    }
-    .modifier(ClassMenu(page: page, seen: read.value))
+    .modifier(ClassMenu(seen: read.value))
     .loads(read)
   }
 }
 
-/// What a teacher does less often with a class. All but writing is on the web's own pages.
+extension SeenClass {
+  /// Its teacher's page is another than that of whoever looks after it.
+  var isTaughtByReader: Bool { taught.contains(where: \.isMine) }
+
+  /// Somebody with two jobs here may give work in one subject and only see another's.
+  func mayGiveWork(in subjectID: String) -> Bool {
+    subjects.contains { $0.id == subjectID && $0.mayGiveWork }
+  }
+
+  func address(_ path: String, query: KeyValuePairs<String, String> = [:]) -> URL {
+    WebAddress.school("classes/\(id)/\(path)", query: query)
+  }
+}
+
+/// What's done less often with a class.
 private struct ClassMenu: ViewModifier {
   @Environment(SchoolRouter.self) private var router
 
-  let page: ClassPage
   let seen: SeenClass?
 
   func body(content: Content) -> some View {
     let may = seen?.may
+    let teaches = seen?.isTaughtByReader == true
+    let gives = may?.giveWork == true && seen?.students.isEmpty == false
+    let hasColleagues = seen?.taught.contains { !$0.isMine && $0.teachers != nil } == true
+    let seesTeachers = may?.changeClass == false && hasColleagues
     let isShown =
-      [
-        may?.writeFamilies, may?.plan, may?.seeWork, may?.seeMarks, may?.seeKeys, may?.changeClass,
-      ].contains(true)
+      [may?.seeAttendance, may?.writeFamilies, may?.seeKeys, may?.changeClass].contains(true)
+      || seesTeachers || (!teaches && (gives || may?.askRoom == true))
 
     content.taskOptions(isShown: isShown, label: Text("Screen options", tableName: "Player")) {
-      if may?.writeFamilies == true {
-        Button {
-          router.open(NewMessagePage(to: .schoolClass(page.classID)))
-        } label: {
-          Label {
-            Text("Write to the families", tableName: "Teacher")
-          } icon: {
-            Image(systemName: "bubble")
+      if let seen {
+        if seen.may.seeAttendance {
+          Button {
+            router.open(AttendancePage(place: RollPlace(classID: seen.id), picksDay: true))
+          } label: {
+            Label {
+              Text(
+                "Attendance on another day", tableName: "Teacher",
+                comment: "[button] Opens a class's attendance, to go to a day before today.")
+            } icon: {
+              Image(systemName: "calendar")
+            }
           }
         }
-      }
-
-      if may?.plan == true {
-        link(
-          Text(
-            "Planning", tableName: "Teacher", comment: "What a class is going to be taught."),
-          to: "plan")
-      }
-      if may?.seeWork == true {
-        link(
-          seen?.hasLessons == true
-            ? Text(
-              "Work", tableName: "Teacher", comment: "[class-work] What a class was given to do.")
-            : Text("Tests", tableName: "Teacher"), to: "work")
-      }
-      if may?.seeMarks == true {
-        link(
-          Text("Grades", tableName: "Teacher", comment: "The marks students got."), to: "grades")
-      }
-      if may?.seeKeys == true {
-        link(Text("How students log in", tableName: "Teacher"), to: "keys")
-      }
-      if may?.changeClass == true {
-        link(
-          Text("Class setup", tableName: "Teacher", comment: "The page that sets up one class."),
-          to: "edit")
+        // What its teacher has doors for, for a leader who doesn't teach it.
+        if !teaches, gives { GiveWorkLink(seen: seen) }
+        if !teaches, seen.may.askRoom {
+          Button {
+            router.open(RoomPage(classID: seen.id, className: seen.name))
+          } label: {
+            Label {
+              Text(
+                "Ask the class", tableName: "Teacher",
+                comment: "[button] A teacher asks questions to a whole class at once.")
+            } icon: {
+              Image(systemName: "megaphone")
+            }
+          }
+        }
+        if seen.may.writeFamilies {
+          Button {
+            router.open(NewMessagePage(to: .schoolClass(seen.id)))
+          } label: {
+            Label {
+              Text("Write to the families", tableName: "Teacher")
+            } icon: {
+              Image(systemName: "bubble")
+            }
+          }
+        }
+        if seen.may.seeKeys {
+          WebPageButton(
+            words: Text("How students log in", tableName: "Teacher"), page: seen.address("keys"))
+        }
+        if seesTeachers {
+          Button {
+            router.open(ClassTeachersPage(classID: seen.id))
+          } label: {
+            Label {
+              Text(
+                "Its teachers", tableName: "Teacher",
+                comment: "[button] Opens who teaches each subject of a class.")
+            } icon: {
+              Image(systemName: "person.2")
+            }
+          }
+        }
+        if seen.may.changeClass {
+          Divider()
+          WebPageButton(
+            words: Text(
+              "Change the class", tableName: "Teacher",
+              comment: "Opens what a class is set up with."), page: seen.address("edit"))
+        }
       }
     }
   }
+}
 
-  private func link(_ words: Text, to path: String) -> some View {
-    WebPageButton(words: words, page: WebAddress.school("classes/\(page.classID)/\(path)"))
+private struct GiveWorkLink: View {
+  let seen: SeenClass
+
+  var body: some View {
+    WebPageButton(words: Text(GiveWork.words(seen.hasLessons)), page: seen.address("give"))
+  }
+}
+
+enum GiveWork {
+  static func words(_ hasLessons: Bool) -> LocalizedStringResource {
+    hasLessons
+      ? LocalizedStringResource(
+        "Give work", table: "Teacher",
+        comment: "[button] A teacher gives a class something to do.")
+      : LocalizedStringResource(
+        "New test", table: "Teacher", comment: "[button] Starts a test for many classes at once.")
   }
 }
 
 private struct SeenClassPage: View {
   @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolSessions.self) private var sessions
+  @Environment(SchoolRouter.self) private var router
+  @Environment(\.openURL) private var openURL
+  @State private var picked: String?
+  @State private var questions = FinishQuestions()
 
   let seen: SeenClass
-  let page: ClassPage
+
+  /// A teacher's own day in this class. Nil for whoever only looks after it.
+  private var own: TeacherToday? {
+    seen.isTaughtByReader ? dependencies.today.teacher.value : nil
+  }
 
   var body: some View {
-    let subjects = seen.may.seeLearning ? seen.subjects.filter(\.hasWork) : []
-    let learned = subjects.map {
-      (subjectID: $0.id, read: dependencies.teacher.classes.learning[$0.id])
-    }
-    let work = seen.may.giveWork ? dependencies.teacher.tests.work[page.classID] : nil
-    let reads: [any CachedResource] = learned.map { $0.read } + (work.map { [$0] } ?? [])
-    let needs = needs(in: learned.compactMap { $0.read.value })
-    let failed = learned.first { if case .failed = $0.read.state { true } else { false } }
+    let learned = (seen.may.seeLearning ? seen.subjects.filter(\.hasWork) : [])
+      .map { dependencies.teacher.classes.learning[$0.id] }
+    let own = own
+    let subject = subject(own)
+    let reads: [any CachedResource] =
+      learned + (seen.isTaughtByReader ? [dependencies.today.teacher] : [])
 
     ZoonkList {
       Section {
-        PageHeader(seen.name, supporting: Text(verbatim: facts)).listBlock()
-        ClassActions(seen: seen, page: page)
+        ThingHead(seen.name) { here(isAsked: own != nil && subject?.isLanguage != true) }
       }
 
-      Section {
-        if let failed { PartNotRead(read: failed.read).listBlock() }
-
-        if let stuck = stuck(in: learned.map { ($0.subjectID, $0.read.value) }) {
-          stuck.listBlock()
-        }
+      if own != nil, let subject, seen.subjects.count > 1 {
+        Section { subjects(current: subject.id).listBlock() }
       }
 
-      Section { if let work { TestsToRead(seen: seen, page: page, read: work) } }
-
-      // Whoever keeps the class came for who teaches it, and its teacher for the students.
-      if seen.may.changeClass { ClassSubjects(seen: seen) }
-
-      Section {
-        if seen.students.isEmpty {
-          Text(
-            "No students yet", tableName: "Teacher",
-            comment: "[school-need] A class nobody was put in yet."
+      if seen.students.isEmpty, seen.may.changeClass {
+        Section { emptyCover.listBlock() }
+      } else if let subject, subject.isLanguage {
+        LanguageWeekSection(subjectID: subject.id, name: seen.name)
+      } else if let subject, let own {
+        Section {
+          ClassCover(
+            day: OwnDay(
+              own.only(seen.id, subject.id),
+              isOffline: dependencies.today.teacher.lastReadFailed, dependencies),
+            seen: seen, subject: subject, questions: questions
           )
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
           .listBlock()
         }
-
-        ForEach(seen.students, id: \.personId) { student in
-          StudentLine(
-            student: student, needs: needs[student.personId] ?? [], isNumbered: isNumbered)
-        }
       }
 
-      if !seen.may.changeClass { ClassSubjects(seen: seen) }
+      Section { doors(stuck: stuck(learned), subjectID: subject?.id, own: own).listBlock() }
     }
     .loads(reads, refreshable: false)
+    .onVisitEnd { questions.leave() }
   }
 
-  /// One group at a time, the largest, whichever of their subjects it's in.
-  private func stuck(in learned: [(subjectID: String, learning: ClassLearning?)]) -> Stuck? {
-    learned.compactMap { one in
-      one.learning.flatMap { learning in
-        learning.group.map { group in
-          Stuck(
-            page: page, seen: seen, subjectID: one.subjectID, group: group,
-            skill: learning.skills.first { $0.id == group.skillId }?.name)
-        }
+  /// The subject the page is about: the one picked, or else the one that's on or comes next.
+  private func subject(_ own: TeacherToday?) -> SeenClass.SubjectsPayloadPayload? {
+    let now = dependencies.clock.now
+    let ahead = own?.meetings.first {
+      $0.classId == seen.id && ($0.endsAt.map { $0 > now } ?? false)
+    }
+    let next = own?.classes.first { $0.classId == seen.id }?.subjects
+      .filter { $0.next != nil }
+      .min {
+        ($0.next?.value1.startsAt ?? .distantFuture) < ($1.next?.value1.startsAt ?? .distantFuture)
       }
-    }
-    .max { $0.group.personIds.count < $1.group.personIds.count }
+    let soon = ahead?.classSubjectId ?? next?.classSubjectId
+    return seen.subjects.first { $0.id == picked } ?? seen.subjects.first { $0.id == soon }
+      ?? seen.subjects.first
   }
 
-  private var isNumbered: Bool {
-    sessions.current?.who.schools.first { $0.id == seen.schoolId }?.listsByNumber == true
+  /// How many of the class need a hand with something, each counted once.
+  private func stuck(_ learned: [Resource<ClassLearning>]) -> Int {
+    Set(learned.compactMap(\.value).flatMap(\.needs.additionalProperties.keys)).count
   }
 
-  private var facts: String {
-    let own = seen.taught.filter(\.isMine).map {
-      SchoolSubject.name($0.name.additionalProperties, in: seen.languages)
-    }
-    return [taughtFacts(own), seen.students.isEmpty ? nil : students(seen.students.count)]
-      .compactMap(\.self).joinedFacts()
-  }
-
-  /// The skills each student needs a hand with, in every subject on this page.
-  private func needs(in learned: [ClassLearning]) -> [String: [String]] {
-    learned.reduce(into: [:]) { all, learning in
-      let names = Dictionary(learning.skills.map { ($0.id, $0.name) }) { first, _ in first }
-
-      for (personID, skills) in learning.needs.additionalProperties {
-        all[personID, default: []] += skills.compactMap { names[$0] }
+  /// Who's here today, by what this phone just took before what the school says. The cover asks for it
+  /// while nobody took it, so nothing else does.
+  @ViewBuilder private func here(isAsked: Bool) -> some View {
+    if let attendance = seen.attendance {
+      let place = RollPlace(classID: seen.id, day: attendance.day, slot: attendance.slot)
+      let mine = dependencies.teacher.attendance.onDevice.map(\.content).first {
+        $0.input.classID == place.classID && $0.input.day == place.day
+          && $0.input.slot == place.slot
       }
-    }
-  }
-}
+      let taken =
+        mine.map { HereChip.Taken(here: $0.here, of: $0.students.count) }
+        ?? attendance.taken.map { HereChip.Taken(here: $0.here, of: $0.of) }
 
-extension SeenClass {
-  /// Somebody with two jobs here may give work in one subject and only see another's.
-  fileprivate func mayGiveWork(in subjectID: String) -> Bool {
-    subjects.contains { $0.id == subjectID && $0.mayGiveWork }
-  }
-}
-
-/// What a teacher does with the class most. An empty one has nobody to give anything to.
-private struct ClassActions: View {
-  @Environment(SchoolRouter.self) private var router
-
-  let seen: SeenClass
-  let page: ClassPage
-
-  var body: some View {
-    let gives = seen.may.giveWork && !seen.students.isEmpty
-
-    if seen.may.askRoom || gives {
-      AccessibilityStack(spacing: 8) {
-        if seen.may.askRoom {
-          Button {
-            router.open(RoomPage(classID: page.classID, className: page.name))
-          } label: {
-            Label {
-              Text(
-                "Ask everyone", tableName: "Teacher",
-                comment: "A teacher asks the whole class at once.")
-            } icon: {
-              Image(systemName: "hand.raised")
-            }
-          }
-        }
-        if gives {
-          WebPageButton(
-            words: seen.hasLessons
-              ? Text(
-                "Give work", tableName: "Teacher",
-                comment: "[button] A teacher gives a class something to do.")
-              : Text(
-                "New test", tableName: "Teacher",
-                comment: "[button] Starts a test for many classes at once."),
-            page: WebAddress.school("classes/\(page.classID)/give"))
-        }
-      }
-      .buttonStyle(.outline)
-      .controlSize(.large)
-      .buttonSizing(.flexible)
-      .followsBlock()
-      .listBlock()
-    }
-  }
-}
-
-/// Who teaches what there, once there's a colleague to look for.
-private struct ClassSubjects: View {
-  let seen: SeenClass
-
-  var body: some View {
-    let named = seen.taught.filter { $0.teachers != nil }
-
-    if named.contains(where: { !$0.isMine }) {
-      Section {
-        ForEach(named, id: \.id) { one in
-          ListRow(
-            SchoolSubject.name(one.name.additionalProperties, in: seen.languages),
-            description: one.teachers.map { Text(verbatim: $0) }
-          ) {
-            SubjectGlyph(subject: SchoolSubject.color(of: one.key))
-          }
-        }
-      } header: {
-        SectionTitle(Text("Subjects", tableName: "Teacher"))
+      if taken != nil || !isAsked {
+        HereChip(taken: taken) { router.open(AttendancePage(place: place)) }
       }
     }
   }
-}
 
-/// The class's tests a phone still has something to do for: a pile to read, or cards to hold up. The
-/// rest is on the web.
-private struct TestsToRead: View {
-  @Environment(SchoolRouter.self) private var router
-
-  let seen: SeenClass
-  let page: ClassPage
-  let read: Resource<ClassWork>
-
-  var body: some View {
-    let tests = (read.value?.work ?? []).filter {
-      seen.mayGiveWork(in: $0.classSubjectId) && $0.done < $0.of
-        && ($0.way == .paper || $0.way == .cards)
-    }
-
-    if case .failed = read.state { PartNotRead(read: read).listBlock() }
-
-    ForEach(tests, id: \.id) { test in
-      let isPaper = test.way == .paper
-
-      Button {
-        if isPaper {
-          router.open(PilePage(assignmentID: test.id, title: test.title))
-        } else {
-          router.open(
-            RoomPage(
-              classID: page.classID, className: page.name, classSubjectID: test.classSubjectId,
-              testID: test.id))
-        }
-      } label: {
-        ListRow(
-          test.title,
-          description: isPaper
-            ? Text(
-              "Read the tests", tableName: "Teacher",
-              comment: "[button] Reads a pile of paper tests with the phone's camera.")
-            : Text("Ask with cards", tableName: "Teacher"), valuePart: .declared
-        ) {
-          RowSymbol(isPaper ? "camera" : "qrcode.viewfinder")
-        } trailing: {
-          Meter(value: Double(test.done), total: Double(max(test.of, 1)))
-            .frame(width: 56)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(
-              Text(
-                "\(test.done) of \(test.of) did it", tableName: "Teacher",
-                comment: "How many students, of how many in the class."))
-        }
-        .disclosureChevron()
-        .paddedAsDividedRow()
-      }
-      .tint(.primary)
-      .padsItselfAsDividedRow()
-    }
-  }
-}
-
-/// Who made the same mistake, what they answered, and what to do about it.
-private struct Stuck: View {
-  @Environment(SchoolRouter.self) private var router
-
-  private static let mostNamed = 6
-
-  let page: ClassPage
-  let seen: SeenClass
-  let subjectID: String
-  let group: ClassLearning.GroupPayload
-  let skill: String?
-
-  private var names: String {
-    let ids = Set(group.personIds)
-    let all = seen.students.filter { ids.contains($0.personId) }.map(\.name.short)
-    let more = all.count - Self.mostNamed
-    let rest =
-      more > 0
-      ? [
-        String(
-          localized: "\(more) more", table: "Teacher",
-          comment: "After some students' names: how many others there are.")
-      ] : []
-    return (all.prefix(Self.mostNamed) + rest).formatted(.list(type: .and).locale(.appLanguage))
+  private func subjects(current: String) -> some View {
+    SubjectRow(
+      subjects: seen.subjects.map { one in
+        SubjectRow.Subject(
+          id: one.id, name: SchoolSubject.name(one.name.additionalProperties, in: seen.languages),
+          art: .subject(one.key, languages: seen.languages), pick: { picked = one.id })
+      },
+      current: current,
+      add: seen.may.changeClass
+        ? .init(label: String(localized: "Add a subject", table: "Teacher")) {
+          openURL(seen.address("subjects/add"))
+        } : nil)
   }
 
-  var body: some View {
-    CardFace {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(verbatim: names).typeStyle(.rowTitle)
-        Text(verbatim: group.choice?.misconception ?? skill ?? "").typeStyle(.body)
-
-        Group {
-          if let choice = group.choice {
-            Text(
-              "\(choice.question) They said \("“\(choice.picked)”")", tableName: "Teacher",
-              comment:
-                "What some students answered: what they were asked, then the wrong answer they all gave."
-            )
-          } else {
-            Text("Two wrong answers in a row", tableName: "Teacher")
-          }
-        }
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-      }
-
-      action
+  private var emptyCover: some View {
+    SchoolShelf {
+      SchoolCover(
+        .circle(ClassCircle(name: seen.name, isNamed: true)),
+        title: String(
+          localized: "Who’s in \(seen.name)?", table: "Teacher",
+          comment: "Asks a teacher who the students of a class are. The variable is the class.")
+      ) {
+        WebPageButton(
+          words: Text("Add students", tableName: "Teacher"), page: seen.address("students")
+        )
         .buttonStyle(.mainAction)
-        .controlSize(.large)
-        .buttonSizing(.flexible)
-        .padding(.top, 4)
+      }
     }
   }
 
-  /// Whoever stands in for their teacher gives nothing to take home, and can ask it again in class.
-  @ViewBuilder private var action: some View {
-    if seen.mayGiveWork(in: subjectID) {
-      WebPageButton(
-        words: Text("Give practice", tableName: "Teacher"),
-        page: WebAddress.school(
-          "classes/\(page.classID)/give",
-          query: [
-            "for": group.personIds.joined(separator: ","), "skill": group.skillId,
-            "subject": subjectID,
-          ]))
-    } else if seen.may.askRoom {
-      Button {
-        router.open(
-          RoomPage(
-            classID: page.classID, className: page.name, classSubjectID: subjectID,
-            skillID: group.skillId))
-      } label: {
-        Text(
-          "Practice with the class", tableName: "Teacher",
-          comment: "[button] Asks the whole class questions on a skill some students are missing.")
+  /// Always in this order, and only what's theirs.
+  private func doors(stuck: Int, subjectID: String?, own: TeacherToday?) -> some View {
+    let teaches = seen.isTaughtByReader
+    let hasStudents = !seen.students.isEmpty
+    let toCheck =
+      own?.toCheck.first { $0.classId == seen.id }?.subjects
+      .first { $0.classSubjectId == subjectID }?.count ?? 0
+
+    return Doors {
+      Door(
+        String(localized: "Students", table: "Teacher"),
+        art: hasStudents
+          ? .faces(
+            seen.students.prefix(3).map {
+              FacePerson(id: $0.personId, initials: $0.name.initials)
+            }) : .kind(.loginCard),
+        count: .init(
+          value: stuck, tone: .needed,
+          label: String(
+            localized: "\(stuck) need a hand", table: "Teacher",
+            comment: "Said by a screen reader: how many students are stuck on something."))
+      ) { router.open(StudentsPage(classID: seen.id)) }
+
+      if teaches, seen.may.giveWork, hasStudents {
+        Door(
+          String(localized: GiveWork.words(seen.hasLessons)),
+          kind: seen.hasLessons ? .giveWork : .test, isOnWeb: true
+        ) { openURL(seen.address("give", query: subjectID.map { ["subject": $0] } ?? [:])) }
+      }
+      if seen.may.seeWork {
+        Door(
+          ClassWorkPage.title(seen.hasLessons), kind: .theirWork,
+          count: .init(
+            value: toCheck,
+            label: String(
+              localized: "\(toCheck) to check", table: "Today",
+              comment: "How much of what students handed in waits for their teacher to read it."))
+        ) { router.open(ClassWorkPage(classID: seen.id, className: seen.name)) }
+      }
+      if teaches, seen.may.askRoom {
+        Door(
+          String(
+            localized: "Ask the class", table: "Teacher",
+            comment: "[button] A teacher asks questions to a whole class at once."),
+          kind: .askClass
+        ) {
+          router.open(
+            RoomPage(classID: seen.id, className: seen.name, classSubjectID: subjectID))
+        }
+      }
+      if seen.may.plan {
+        Door(
+          String(
+            localized: "classPlan", defaultValue: "Plan", table: "Teacher",
+            comment: "[noun] What a class is going to be taught."), kind: .plan, isOnWeb: true
+        ) { openURL(seen.address("plan")) }
+      }
+      if seen.may.seeMarks {
+        let graded = seen.subjects.filter(\.maySeeMarks)
+        let of = graded.first { $0.id == subjectID } ?? graded.first
+        Door(
+          String(localized: "Grades", table: "Teacher", comment: "The marks students got."),
+          kind: .grades, isOnWeb: true
+        ) { openURL(seen.address("grades", query: of.map { ["subject": $0.id] } ?? [:])) }
+      }
+      if seen.may.seePapers, hasStudents {
+        Door(
+          String(localized: "Papers", table: "Teacher", comment: "What's printed about a class."),
+          kind: .papers, isOnWeb: true
+        ) { openURL(seen.address("papers")) }
       }
     }
   }
 }
 
-/// Under a name is only what a teacher acts on: what everyone must know about them, and the skills
-/// they need a hand with.
-private struct StudentLine: View {
+extension TeacherToday {
+  /// What's of one class and one of its subjects, or stands for the whole class.
+  fileprivate func only(_ classID: String, _ subjectID: String) -> TeacherToday {
+    func isOf(_ one: String?) -> Bool { one == nil || one == subjectID }
+    var today = self
+    today.meetings = meetings.filter { $0.classId == classID && isOf($0.classSubjectId) }
+    if let next, next.classId != classID || !isOf(next.classSubjectId) { today.next = nil }
+    return today
+  }
+}
+
+/// What's next for one subject of a class, by the clock, as on Today.
+private struct ClassCover: View {
   @Environment(SchoolRouter.self) private var router
 
-  let student: SeenClass.StudentsPayloadPayload
-  let needs: [String]
-  let isNumbered: Bool
+  let day: OwnDay
+  let seen: SeenClass
+  let subject: SeenClass.SubjectsPayloadPayload
+  let questions: FinishQuestions
+
+  private var name: String {
+    SchoolSubject.name(subject.name.additionalProperties, in: seen.languages)
+  }
 
   var body: some View {
-    Button {
-      router.open(StudentPage(personID: student.personId, name: student.name.full))
-    } label: {
-      ListRow(name, description: alerts, footnote: need) {
-        Face(initials: student.name.initials, size: 36)
-      } trailing: {
-        EmptyView()
+    switch day.cover {
+    case .meeting(let meeting, let isOwed): SchoolShelf { cover(meeting, isOwed: isOwed) }
+    case .next(let next):
+      SchoolShelf {
+        let planned = next.plans.first { $0.title != nil }
+        shown(planned?.title, planned?.picture, when: when(next.day, next.starts)) {
+          planAction(next.plans.first?.id)
+        }
       }
-      .disclosureChevron()
-      .paddedAsDividedRow()
-    }
-    .tint(.primary)
-    .padsItselfAsDividedRow()
-  }
-
-  private var name: Text {
-    guard isNumbered, let number = student.number else { return Text(verbatim: student.name.full) }
-    return StudentNumber.before(student.name.full, number: number)
-  }
-
-  /// Their own page names every skill.
-  private var need: Text? {
-    nameSome(needs, most: 2).map {
-      Text(verbatim: [String(localized: "Needs a hand", table: "Teacher"), $0].joinedFacts())
+    case .test, nil:
+      if let next = day.today.classes.first(where: { $0.classId == seen.id })?.subjects
+        .first(where: { $0.classSubjectId == subject.id })?.next?.value1
+      {
+        SchoolShelf { shown(nil, nil, when: when(next.day, next.starts)) { planAction(nil) } }
+      }
     }
   }
 
-  private var alerts: Text? {
-    student.alerts.isEmpty
-      ? nil
-      : student.alerts.dropFirst().reduce(alert(student.alerts[0])) { Text("\($0)\n\(alert($1))") }
+  @ViewBuilder private func cover(_ meeting: TeacherMeeting, isOwed: Bool) -> some View {
+    let step = isOwed ? DayStep.attendance : meeting.times.step(at: day.now)
+
+    if step == .finish, !day.isOffline {
+      FinishCover(
+        question: questions.of(meeting, takesPhotos: day.takesPhotos(at: meeting.schoolId)),
+        art: day.picture(of: meeting), name: seen.name)
+    } else {
+      let isOn = step != .ready && !isOwed
+      let planned = meeting.plans.first { $0.title != nil }
+      shown(
+        planned?.title, planned?.picture,
+        when: isOn
+          ? String(
+            localized: "Now", table: "Teacher", comment: "A class is on at this moment.")
+          : when(meeting.day, meeting.starts)
+      ) {
+        if step == .attendance {
+          Button {
+            router.open(AttendancePage(place: meeting.rollPlace))
+          } label: {
+            Text("Take attendance", tableName: "Today")
+          }
+          .buttonStyle(.mainAction)
+        } else if !day.isOffline {
+          if step == .ready || meeting.state != .planned || meeting.plans.isEmpty {
+            planAction(meeting.plans.first?.id)
+          } else if seen.hasLessons, let plan = meeting.plans.first {
+            StartClassButton(planID: plan.id)
+          }
+        }
+      }
+    }
   }
 
-  private func alert(_ words: String) -> Text {
-    let mark = Text(Image(systemName: "exclamationmark.circle"))
-      .foregroundStyle(.warning)
-      .accessibilityLabel(Text(verbatim: ""))
-    return Text("\(mark) \(Text(verbatim: words))")
+  private func shown(
+    _ topic: String?, _ picture: WirePicture?, when: String,
+    @ViewBuilder action: () -> some View
+  ) -> some View {
+    SchoolCover(
+      .topic(picture, subject: subject.key, languages: seen.languages), title: topic ?? name,
+      line: when, actions: action)
+  }
+
+  @ViewBuilder private func planAction(_ planID: String?) -> some View {
+    if let planID, seen.hasLessons {
+      SeePlanButton(planID: planID)
+    } else if planID == nil, seen.may.plan {
+      WebPageButton(
+        words: Text("Plan it", tableName: "Teacher", comment: "[button] Plans a class."),
+        page: seen.address("plan", query: ["subject": subject.id])
+      )
+      .buttonStyle(.mainAction)
+    }
+  }
+
+  private func when(_ on: String, _ starts: String?) -> String {
+    let today = day.date(at: seen.schoolId)
+    return [
+      on != today || starts == nil ? SchoolDay.inLine(on, today: today) : nil,
+      starts.map(SchoolDay.time),
+    ].compactMap(\.self).joined(separator: " ").labelCased(.appLanguage)
   }
 }
 
-/// A student's number in their class, before their name, where the school calls a class by it.
-enum StudentNumber {
-  static func before(_ name: String, number: Int) -> Text {
-    let digits = Text(verbatim: number < 10 ? "\u{2007}\(number)" : "\(number)")
-      .monospacedDigit()
-      .foregroundStyle(.mutedForeground)
-    return Text("\(digits)  \(Text(verbatim: name))")
+/// Who teaches what there.
+struct ClassTeachersPage: SchoolPage {
+  let classID: String
+
+  var failureScreen: FailureScreen { .classes }
+  var screen: some View { ClassTeachersScreen(page: self) }
+}
+
+private struct ClassTeachersScreen: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+
+  let page: ClassTeachersPage
+
+  var body: some View {
+    let read = dependencies.teacher.classes.classes[page.classID]
+    let title = String(
+      localized: "Its teachers", table: "Teacher",
+      comment: "[button] Opens who teaches each subject of a class.")
+
+    Group {
+      if let seen = read.value {
+        ZoonkList {
+          Section { PageHeader(title) }
+          Section {
+            Doors {
+              ForEach(seen.taught.filter { $0.teachers != nil }, id: \.id) { one in
+                Door(
+                  SchoolSubject.name(one.name.additionalProperties, in: seen.languages),
+                  art: .subject(one.key, languages: seen.languages), line: one.teachers, open: nil)
+              }
+            }
+            .listBlock()
+          }
+        }
+      } else {
+        PageLoading()
+      }
+    }
+    .barTitleAfterHero(title)
+    .loads(read)
   }
 }

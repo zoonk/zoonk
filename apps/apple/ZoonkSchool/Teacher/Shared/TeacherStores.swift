@@ -22,6 +22,7 @@ struct TeacherKinds {
 final class TeacherStores {
   let attendance: AttendanceStore
   let classes: ClassesStore
+  let languages: LanguageStore
   let writing: WritingStore
   let room: RoomStore
   let tests: TestsStore
@@ -42,6 +43,7 @@ final class TeacherStores {
     }
     self.attendance = attendance
     classes = ClassesStore(client: client, cache: cache)
+    languages = LanguageStore(client: client, cache: cache)
     writing = WritingStore(client: client, cache: cache)
     let room = RoomStore(
       client: client, cache: cache, kept: kept, waiting: waiting, kind: kinds.room, keptDay: keptDay

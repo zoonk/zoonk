@@ -4,10 +4,12 @@ import SwiftUI
 /// keeps first and then sends, so it takes three taps with a signal or without one.
 struct AttendancePage: SchoolPage {
   let place: RollPlace
+  /// Opened to go to another day.
+  var picksDay = false
 
   var isTask: Bool { true }
   var failureScreen: FailureScreen { .attendance }
-  var screen: some View { AttendanceScreen(place: place) }
+  var screen: some View { AttendanceScreen(page: self) }
 }
 
 private struct AttendanceScreen: View {
@@ -15,10 +17,11 @@ private struct AttendanceScreen: View {
   @Environment(\.dismiss) private var dismiss
   @State private var model: AttendanceModel
 
-  private let title = LocalizedStringResource("Who’s missing?", table: "Teacher")
+  private let picksDay: Bool
 
-  init(place: RollPlace) {
-    _model = State(initialValue: AttendanceModel(place: place))
+  init(page: AttendancePage) {
+    _model = State(initialValue: AttendanceModel(place: page.place))
+    picksDay = page.picksDay
   }
 
   var body: some View {
@@ -32,13 +35,13 @@ private struct AttendanceScreen: View {
           RollView(
             base: RollBase(value, waiting: store.onDevice.first { $0.content.isOf(value) }),
             // With no signal only today is on the device.
-            isOffline: roll.lastReadFailed, model: model)
+            isOffline: roll.lastReadFailed, picksDay: picksDay, model: model)
         case .failed, .empty:
           PageNotRead(roll)
         case .idle, .loading: PageLoading()
         }
       }
-      .barTitleAfterHero(String(localized: title))
+      .barTitleAfterHero(String(localized: RollView.title))
       .taskClose { CloseButton { dismiss() } }
     }
     .loads(roll)
@@ -49,15 +52,25 @@ private struct RollView: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(\.dismiss) private var dismiss
   @Environment(\.stacksContent) private var isStacked
-  @State private var isPickingDay = false
+  @State private var isPickingDay: Bool
   @State private var isSayingWhy = false
   @State private var isReadingCards = false
-  @State private var isReadingAlerts = false
   private let faceWidth = FaceWidth()
 
   let base: RollBase
   let isOffline: Bool
   let model: AttendanceModel
+
+  static let title = LocalizedStringResource(
+    "Who’s away?", table: "Teacher", comment: "Over a class's faces, as a teacher takes attendance."
+  )
+
+  init(base: RollBase, isOffline: Bool, picksDay: Bool, model: AttendanceModel) {
+    self.base = base
+    self.isOffline = isOffline
+    self.model = model
+    _isPickingDay = State(initialValue: picksDay && !isOffline)
+  }
 
   private var roll: Roll { base.roll }
   private var marks: RollMarks { model.marks(over: base) }
@@ -67,28 +80,12 @@ private struct RollView: View {
   var body: some View {
     ZoonkList {
       Section {
-        PageHeader(
-          LocalizedStringResource("Who’s missing?", table: "Teacher"),
-          supporting: Text(verbatim: facts)
-        ) {
-          if roll.isOpen { missing }
+        PageHeader(roll.isOpen ? Self.title : Self.closedTitle) {
+          if roll.isOpen { away }
         }
         .listBlock()
-      }
 
-      Section {
-        if roll.slots.count > 1 {
-          // Which lesson, or which part of the day.
-          PickChips(
-            roll.slots.map { .init(id: $0.slot, name: roll.name(of: $0), isDone: $0.isTaken) },
-            picked: roll.slot?.slot, name: Text(verbatim: roll.className)
-          ) { model.open(day: roll.day, slot: $0) }
-          .listBlock()
-        }
-      }
-
-      Section {
-        if base.waiting?.wasTried == true { SavedOnDevice().listBlock() }
+        if let note { note.listBlock().rowInsets(.top, 8) }
       }
 
       let found = roll.students.filter {
@@ -107,20 +104,6 @@ private struct RollView: View {
         .accessibilityLabel(Text(StudentFace.found))
       }
 
-      // Over the faces, so somebody new to the class meets it first. Whose it is opens in a sheet, since
-      // the class may be looking at the same screen.
-      if roll.isOpen, !alerted.isEmpty {
-        Section {
-          SheetRow(title: Text(Self.alertsTitle), valuePart: .declared) {
-            isReadingAlerts = true
-          } leading: {
-            RowSymbol("exclamationmark.circle").foregroundStyle(.warning)
-          } trailing: {
-            Text(alerted.count, format: .number)
-          }
-        }
-      }
-
       Section {
         if roll.isOpen {
           FaceGrid(faceWidth: faceWidth.value) {
@@ -136,10 +119,12 @@ private struct RollView: View {
           }
           .listBlock()
         } else {
-          Text("No class this day", tableName: "Teacher")
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-            .listBlock()
+          SchoolShelf {
+            SchoolCover(
+              .kind(.nothing), title: String(localized: "No class this day", table: "Teacher"),
+              ground: .calm)
+          }
+          .listBlock()
         }
       }
     }
@@ -161,9 +146,7 @@ private struct RollView: View {
         }
       }
 
-      if !isOffline {
-        ToolbarItem(placement: .topBarTrailing) { dayButton }
-      }
+      ToolbarItem(placement: .topBarTrailing) { when }
     }
     // The page was left open past midnight, or the school picked another lesson than this device did:
     // these were said of the one before.
@@ -178,7 +161,6 @@ private struct RollView: View {
         if day != roll.day { model.open(day: day) }
       }
     }
-    .presentsSheet(isPresented: $isReadingAlerts) { AlertsSheet(students: alerted) }
     .presentsCover(isPresented: $isReadingCards) {
       RollCards(roll: roll) { model.keepCards($0, over: base) }
         .zoonkStyles()
@@ -193,43 +175,98 @@ private struct RollView: View {
     }
   }
 
-  fileprivate static let alertsTitle = LocalizedStringResource(
-    "Health alerts", table: "Teacher",
-    comment: "Opens what everyone with these students must know, such as an allergy.")
+  private static let closedTitle = LocalizedStringResource("Attendance", table: "Teacher")
 
-  private var alerted: [Roll.Student] { roll.students.filter { !$0.alerts.isEmpty } }
-
-  /// Which class it is, on what day and, where it has one, at what time.
-  private var facts: String {
-    let slot = roll.every == .lesson && roll.slots.count == 1 ? roll.slots.first : nil
-    return [
-      roll.className, PlanDate.text(roll.day, today: roll.today, weekday: true),
-      slot.map(roll.name),
-    ].compactMap(\.self).filter { !$0.isEmpty }.joinedFacts()
-  }
-
-  /// The answer to "Who's missing?" in numbers.
-  private var missing: some View {
-    let of = roll.students.count
-    let words = String(
-      localized: "\(of - roll.countHere(marks)) of \(of)", table: "Teacher",
-      comment: "How many students are missing, of how many in the class.")
-
-    return BigQuantity(words, style: .heroTitle)
-      .announcesStatus(words)
-  }
-
-  private var dayButton: some View {
-    Button {
-      isPickingDay = true
-    } label: {
-      Label {
-        Text("Another day", tableName: "Teacher")
-      } icon: {
-        Image(systemName: "calendar")
-      }
-      .labelStyle(.iconOnly)
+  /// What this attendance can't say: a child's health with no signal, or who's here while nobody asked.
+  private var note: Text? {
+    if isOffline {
+      let mark = Text(Image(systemName: "wifi.slash"))
+        .accessibilityLabel(Text(verbatim: ""))
+      let words = Text(
+        "Health alerts need the internet", tableName: "Teacher",
+        comment:
+          "On a teacher's attendance with no signal: what everyone must know about a child, such as an allergy, can't be shown."
+      )
+      return Text("\(mark) \(words)").foregroundStyle(.warningText)
     }
+
+    // Read by somebody who can't take it, who'd see a class where everybody came.
+    return roll.isOpen && !mayTake && !base.isTaken
+      ? Text("Not taken yet", tableName: "Teacher").foregroundStyle(.mutedForeground) : nil
+  }
+
+  /// Which class it is, on what day and, where it takes attendance more than once, at what time.
+  private var place: String {
+    // Today goes without saying where a time says it better.
+    let day =
+      roll.day != roll.today || roll.every == .day
+      ? PlanDate.format(roll.day, .row, today: roll.today, weekday: true, year: .never) : nil
+    let slot = roll.every == .day ? nil : roll.slot.map(roll.name)
+    let when = [day, slot].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: " ")
+    return [roll.className, when].filter { !$0.isEmpty }.joinedFacts()
+  }
+
+  /// A press goes to any other time or day. With no signal only today is on the device.
+  @ViewBuilder private var when: some View {
+    if isOffline {
+      Text(verbatim: place).typeStyle(.body).foregroundStyle(.mutedForeground).fixedSize()
+    } else {
+      Menu {
+        if roll.slots.count > 1 {
+          ForEach(roll.slots, id: \.slot) { slot in
+            Toggle(isOn: isOpen(slot)) {
+              Text(verbatim: roll.name(of: slot))
+              if slot.isTaken {
+                Text("Attendance taken", tableName: "Teacher", comment: "Under a class's time.")
+              }
+            }
+          }
+          Divider()
+        }
+        Button {
+          isPickingDay = true
+        } label: {
+          Label {
+            Text("Another day", tableName: "Teacher")
+          } icon: {
+            Image(systemName: "calendar")
+          }
+        }
+      } label: {
+        HStack(spacing: 6) {
+          Text(verbatim: place).typeStyle(.rowTitle).lineLimit(1)
+          Image(systemName: "chevron.up.chevron.down")
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
+        .padding(.horizontal, 4)
+      }
+      .menuSwitches()
+      .accessibilityLabel(
+        Text("\(place), change", tableName: "Teacher", comment: "VoiceOver: a class and a time."))
+    }
+  }
+
+  private func isOpen(_ slot: Roll.Slot) -> Binding<Bool> {
+    Binding {
+      slot.slot == roll.slot?.slot
+    } set: { _ in
+      model.open(day: roll.day, slot: slot.slot)
+    }
+  }
+
+  /// The answer to "Who's away?" in one number.
+  private var away: some View {
+    let of = roll.students.count
+    let count = of - roll.countHere(marks)
+    let said = String(
+      localized: "\(count) of \(of) away", table: "Teacher",
+      comment: "Said by a screen reader: how many students are away, of how many in the class.")
+
+    return BigQuantity(count.formatted(), style: .heroTitle)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Text(verbatim: said))
+      .announcesStatus(said)
   }
 
   /// Late, or a reason, for whoever was tapped last. Its room is always there, so the button under it
@@ -250,12 +287,8 @@ private struct RollView: View {
           reason: roll.reasons.first { $0.key == marks[picked.id] },
           code: marks[picked.id], languages: roll.languages, hasReasons: !roll.reasons.isEmpty,
           pick: { model.mark(picked.id, as: $0, over: base) }, why: { isSayingWhy = true })
-      } else if !base.isTaken {
-        Text("Not taken yet", tableName: "Teacher")
-          .foregroundStyle(.mutedForeground)
-      } else if marks.isEmpty {
-        Text("Everyone’s here", tableName: "Teacher")
-          .foregroundStyle(.mutedForeground)
+      } else if base.waiting?.wasTried == true {
+        SavedOnDevice()
       }
     }
     .typeStyle(.body)
@@ -266,25 +299,6 @@ private struct RollView: View {
       dependencies.teacher.attendance.take(taken, of: roll.className)
     }
     dismiss()
-  }
-}
-
-private struct AlertsSheet: View {
-  let students: [Roll.Student]
-
-  var body: some View {
-    DetailsSheet(title: Text(RollView.alertsTitle)) {
-      Section {
-        ForEach(students) { student in
-          VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: student.name.full).typeStyle(.rowTitle)
-            ForEach(student.alerts, id: \.self) { Text(verbatim: $0).typeStyle(.body) }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .accessibilityElement(children: .combine)
-        }
-      }
-    }
   }
 }
 
@@ -400,7 +414,7 @@ private struct StudentFace: View {
       tone: isLate ? .outline : isAway ? .solid : .plain, isOn: isAway,
       note: note(isAway: isAway),
       mark: isLate
-        ? "clock" : isAway && student.isFound ? "checkmark" : student.told != nil ? "bubble" : nil,
+        ? "clock" : isAway && student.isFound ? "checkmark" : student.told != nil ? "house" : nil,
       action: action)
   }
 

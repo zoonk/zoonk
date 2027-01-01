@@ -10,185 +10,422 @@ struct StudentPage: SchoolPage {
   var screen: some View { StudentScreen(page: self) }
 }
 
-/// How one student is doing, each part only for whoever may see it. What everyone must know comes
-/// first, and the family last.
+/// Who a student is, what everyone must know, the one thing to do for them, then what there is about
+/// them, each a page of its own and only for whoever may open it.
 private struct StudentScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
   @Environment(SchoolSessions.self) private var sessions
-  @State private var notes = NoteWriting()
 
   let page: StudentPage
 
   var body: some View {
     let read = dependencies.teacher.classes.people[page.personID]
+    let person = read.value
+    let school = sessions.current?.who.schools.first { $0.id == person?.schoolId }
 
     Group {
       switch read.state {
-      case .loaded(let person):
-        StudentParts(
-          person: person, page: page, notes: notes, seesWork: seesWork(at: person.schoolId))
+      case .loaded(let person): StudentDoors(person: person, page: page, school: school)
       case .failed, .empty: PageNotRead(read)
       case .idle, .loading:
         // Who it is needs no answer: the list they came from had it.
         ZoonkList {
-          Section { StudentName(name: page.name, initials: Face.initials(of: page.name)) }
-        }
-      }
-    }
-    .barTitleAfterHero(page.name)
-    .toolbar {
-      if let person = read.value, let schoolClass = person.student.classes.first,
-        // Only where somebody gets it. Without that, the page says what's missing.
-        mayWrite(at: person.schoolId), person.student.hears?.isEmpty == false
-      {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            router.open(
-              NewMessagePage(to: .schoolClass(schoolClass.id), personID: page.personID))
-          } label: {
-            Label {
-              Text(
-                "Write to their family", tableName: "Teacher",
-                comment: "[button] Writes a message to one student's family.")
-            } icon: {
-              Image(systemName: "bubble")
-            }
+          Section {
+            ThingHead(page.name, art: .faces([FacePerson(id: page.personID, name: page.name)]))
           }
         }
       }
     }
-    .writesNotes(notes)
-    .loads(read)
-  }
-
-  private func mayWrite(at school: String) -> Bool {
-    sessions.current?.who.schools.first { $0.id == school }?.areas["messages"] == .change
-  }
-
-  private func seesWork(at school: String) -> Bool {
-    guard let here = sessions.current?.who.schools.first(where: { $0.id == school }) else {
-      return false
-    }
-
-    return here.hasLessons && here.areas["work"] != nil
-  }
-}
-
-private struct StudentName: View {
-  let name: String
-  let initials: String
-  /// Their classes, once they're known.
-  var classes: [String] = []
-
-  var body: some View {
-    TitleBlock {
-      PageHeader(name, mark: Face(initials: initials, size: 48))
-    } about: {
-      if !classes.isEmpty {
-        Text(verbatim: classes.joined(separator: ", "))
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
+    .barTitleAfterHero(page.name)
+    .taskOptions(
+      // Only where somebody gets it. Without that, the page says what's missing.
+      isShown: school?.areas["messages"] == .change && person?.student.hears?.isEmpty == false
+        && person?.student.classes.isEmpty == false,
+      label: Text("Screen options", tableName: "Player")
+    ) {
+      if let schoolClass = person?.student.classes.first {
+        Button {
+          router.open(
+            NewMessagePage(to: .schoolClass(schoolClass.id), personID: page.personID))
+        } label: {
+          Label {
+            Text(
+              "Write to their family", tableName: "Teacher",
+              comment: "[button] Writes a message to one student's family.")
+          } icon: {
+            Image(systemName: "bubble")
+          }
+        }
       }
     }
+    .loads(read)
   }
 }
 
-private struct StudentParts: View {
+private struct StudentDoors: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @Environment(\.openURL) private var openURL
 
   let person: SeenPerson
   let page: StudentPage
-  let notes: NoteWriting
-  /// Their teachers and whoever leads the school, where there are lessons to do.
-  let seesWork: Bool
+  let school: SchoolHere?
 
   var body: some View {
     let store = dependencies.teacher.classes
     let student = person.student
     let may = student.may
-    let knows = may.seeLearning ? store.knows[page.personID] : nil
-    let road = seesWork ? store.roads[page.personID] : nil
+    let schoolClass = student.classes.first
     let days = may.seeAttendance ? store.days[page.personID] : nil
-    let written = may.seeNotes ? store.notes[page.personID] : nil
-    let family = may.seeFamily ? store.families[page.personID] : nil
-    let talks = student.hears == nil ? nil : dependencies.talks.talks
-    let reads: [(any CachedResource)?] = [knows, road, days, talks, written, family]
+    let knows = may.seeLearning ? store.knows[page.personID] : nil
+    let seen = schoolClass.flatMap { one in
+      school?.areas["work"] == nil ? nil : store.classes[one.id]
+    }
+    let reads: [(any CachedResource)?] = [days, knows, seen]
 
     ZoonkList {
       Section {
-        StudentName(
-          name: page.name, initials: student.name.initials, classes: student.classes.map(\.name))
+        ThingHead(
+          page.name,
+          art: .faces([FacePerson(id: page.personID, initials: student.name.initials)]),
+          line: student.classes.isEmpty
+            ? nil : student.classes.map(\.name).joined(separator: ", "))
       }
 
       if !student.alerts.isEmpty {
         Section {
-          ForEach(student.alerts, id: \.self) { AlertLine(words: $0).typeStyle(.rowTitle) }
-        } header: {
-          SectionTitle(Text("Good to know", tableName: "Teacher"))
+          ForEach(student.alerts, id: \.self) { AlertBand(words: $0).listBlock() }
         }
       }
 
-      if let knows { StudentPart(read: knows, title: Self.knowsTitle) { Knows(learning: $0) } }
-      if let road {
-        StudentPart(read: road, title: Self.roadTitle) { WritingRoadView(road: $0) }
-      }
-      if let days { StudentPart(read: days, title: Self.daysTitle) { DaysAtSchool(read: $0) } }
-      if student.hears != nil { Talks(person: person) }
-      if let written {
-        StudentPart(read: written, title: Self.notesTitle) {
-          Notes(read: $0, page: page, canWrite: may.writeNotes, notes: notes)
+      if student.hears?.isEmpty == true {
+        Section { nobodyHears.listBlock() }
+      } else if let schoolClass, seen?.value?.may.giveWork == true,
+        let subject = knows?.value?.subjects.first(where: { !$0.toLearn.isEmpty }),
+        let skill = subject.toLearn.first
+      {
+        let give = seen?.value?.practice(skill.id, in: subject.key, for: page.personID)
+        Section {
+          practice(skill, page: give ?? WebAddress.school("classes/\(schoolClass.id)/give"))
+            .listBlock()
         }
       }
-      if let family {
-        StudentPart(read: family, title: Self.familyTitle) {
-          Family(family: $0, person: person)
+
+      Section {
+        Doors {
+          if may.seeLearning { door(.work) }
+          if may.seeAttendance { door(.days, line: days?.value.flatMap(daysAway)) }
+          if may.seeNotes || may.writeNotes { door(.notes) }
+          if may.seeFamily { door(.family) }
+          if school?.areas["marks"] != nil, let schoolClass {
+            Door(
+              String(localized: "Grades", table: "Teacher", comment: "The marks students got."),
+              kind: .grades, isOnWeb: true
+            ) { openURL(WebAddress.school("classes/\(schoolClass.id)/grades")) }
+            if seen?.value?.may.seePapers == true {
+              Door(
+                String(
+                  localized: "Report card", table: "Teacher",
+                  comment: "A student's grades of a term, on paper."), kind: .reportCard,
+                isOnWeb: true
+              ) {
+                openURL(
+                  WebAddress.school(
+                    "classes/\(schoolClass.id)/papers", query: ["for": page.personID]))
+              }
+            }
+          }
         }
+        .listBlock()
       }
     }
     .loads(reads.compactMap(\.self), refreshable: false)
   }
 
-  fileprivate static let knowsTitle = LocalizedStringResource("What they know", table: "Teacher")
-  fileprivate static let roadTitle = LocalizedStringResource("Writing", table: "Teacher")
-  fileprivate static let daysTitle = LocalizedStringResource("Days at school", table: "School")
-  fileprivate static let notesTitle = LocalizedStringResource("Teachers’ notes", table: "Teacher")
-  fileprivate static let familyTitle = LocalizedStringResource("Family", table: "Teacher")
+  private func door(_ part: StudentPart, line: String? = nil) -> some View {
+    Door(String(localized: part.title), kind: part.picture, line: line) {
+      router.open(StudentPartPage(part: part, personID: page.personID, name: page.name))
+    }
+  }
+
+  /// This term's.
+  private func daysAway(_ read: StudentDays) -> String? {
+    let count = read.days.filter { $0.state == .away }.count
+    return count > 0 ? count.formatted() : nil
+  }
+
+  private var nobodyHears: some View {
+    let canAdd = school?.areas["contacts"] == .change
+
+    return SchoolShelf {
+      SchoolCover(
+        .kind(.message),
+        title: String(
+          localized: "Nobody at home gets messages", table: "Teacher",
+          comment:
+            "Nobody in a student's family has a phone or an email the school can use."),
+        line: canAdd
+          ? nil
+          : String(
+            localized: "Ask the office to add an adult", table: "Teacher",
+            comment: "To a teacher, when nobody in a student's family gets messages."),
+        ground: .needed
+      ) {
+        if canAdd {
+          WebPageButton(
+            words: Text("Add an adult", tableName: "Teacher"),
+            page: WebAddress.school("people/\(page.personID)/family", query: ["ask": "add"])
+          )
+          .buttonStyle(.mainAction)
+        }
+      }
+    }
+  }
+
+  private func practice(
+    _ skill: StudentLearning.SubjectsPayloadPayload.ToLearnPayloadPayload, page: URL
+  ) -> some View {
+    SchoolShelf {
+      SchoolCover(
+        .kind(.practice), title: skill.name,
+        line: String(
+          localized: "Still learning", table: "Teacher",
+          comment: "Over the name of a skill a student doesn't know yet."), ground: .needed
+      ) {
+        WebPageButton(
+          words: Text(
+            "Find \(person.givenName) practice", tableName: "Teacher",
+            comment: "[button] Opens the practice there is for a student on one skill."),
+          page: page
+        )
+        .buttonStyle(.mainAction)
+      }
+    }
+  }
 }
 
-/// One part of the page, there once it's read. One that couldn't be read says so under its own name,
-/// and the rest stays.
-private struct StudentPart<Value: Equatable & Sendable, Content: View>: View {
+extension SeenClass {
+  /// Where practice on one skill starts for one student, in the subject it's of.
+  fileprivate func practice(_ skillID: String, in subjectKey: String, for personID: String) -> URL {
+    subjects.first { $0.key == subjectKey }.map {
+      address("give", query: ["for": personID, "skill": skillID, "subject": $0.id])
+    } ?? address("give", query: ["for": personID, "skill": skillID])
+  }
+}
+
+/// What everyone with a student must know, right under who they are.
+private struct AlertBand: View {
+  let words: String
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Image(systemName: "exclamationmark.triangle").accessibilityHidden(true)
+      Text(verbatim: words)
+    }
+    .typeStyle(.rowTitle)
+    .foregroundStyle(.warningText)
+    .padding(.horizontal, 14)
+    .padding(.vertical, 12)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(
+      Color.warning.opacity(0.15), in: .rect(cornerRadius: Radius.xl, style: .continuous))
+  }
+}
+
+enum StudentPart: Hashable {
+  case days, family, notes, work
+
+  var title: LocalizedStringResource {
+    switch self {
+    case .days:
+      LocalizedStringResource(
+        "Days away", table: "Teacher", comment: "The days a student didn't come to school.")
+    case .family: LocalizedStringResource("Family", table: "Teacher")
+    case .notes:
+      LocalizedStringResource(
+        "Notes", table: "Teacher", comment: "What a student's teachers wrote about them.")
+    case .work:
+      LocalizedStringResource(
+        "Work", table: "Teacher", comment: "How a student does in what they were given.")
+    }
+  }
+
+  fileprivate var picture: PictureKind {
+    switch self {
+    case .days: .plan
+    case .family: .home
+    case .notes: .notes
+    case .work: .theirWork
+    }
+  }
+}
+
+/// One thing there is about a student.
+struct StudentPartPage: SchoolPage {
+  let part: StudentPart
+  let personID: String
+  let name: String
+
+  var failureScreen: FailureScreen { .classes }
+  var screen: some View { StudentPartScreen(page: self) }
+}
+
+private struct StudentPartScreen: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @State private var notes = NoteWriting()
+
+  let page: StudentPartPage
+
+  var body: some View {
+    let store = dependencies.teacher.classes
+    let person = store.people[page.personID]
+
+    Group {
+      switch page.part {
+      case .days:
+        StudentPartList(read: store.days[page.personID], title: page.part.title) {
+          DaysAtSchool(read: $0)
+        }
+      case .family:
+        StudentPartList(
+          read: store.families[page.personID], title: page.part.title,
+          others: [person, dependencies.talks.talks]
+        ) { family in
+          if let person = person.value {
+            Family(family: family, person: person)
+            Talks(person: person)
+          }
+        }
+      case .notes:
+        StudentPartList(read: store.notes[page.personID], title: page.part.title, others: [person])
+        {
+          Notes(read: $0)
+        }
+        .toolbar {
+          if person.value?.student.may.writeNotes == true,
+            let read = store.notes[page.personID].value
+          {
+            ToolbarItem(placement: .topBarTrailing) {
+              Button {
+                notes.start(
+                  .init(
+                    personID: page.personID, name: page.name, kinds: read.kinds.map(NoteKind.init),
+                    hasFamilies: read.hasFamilies))
+              } label: {
+                Label {
+                  Text("Add a note", tableName: "Teacher")
+                } icon: {
+                  Image(systemName: "plus")
+                }
+              }
+            }
+          }
+        }
+      case .work:
+        let road = store.roads[page.personID]
+        StudentPartList(
+          read: store.knows[page.personID], title: page.part.title, others: [person, road]
+        ) { learning in
+          if learning.subjects.isEmpty, road.value == nil {
+            NoWork(classID: person.value?.student.classes.first?.id, personID: page.personID)
+          }
+          Knows(
+            learning: learning, classID: person.value?.student.classes.first?.id,
+            personID: page.personID)
+          if let road = road.value { WritingRoadView(road: road) }
+        }
+      }
+    }
+    .barTitleAfterHero(String(localized: page.part.title))
+    .writesNotes(notes)
+  }
+}
+
+/// One read under its name. What else the page needs never holds it back.
+private struct StudentPartList<Value: Equatable & Sendable, Content: View>: View {
   let read: Resource<Value>
   let title: LocalizedStringResource
+  var others: [any CachedResource] = []
   @ViewBuilder let content: (Value) -> Content
 
   var body: some View {
-    switch read.state {
-    case .loaded(let value): content(value)
-    case .failed:
-      Section {
-        PartNotRead(read: read).listBlock()
-      } header: {
-        SectionTitle(Text(title))
+    Group {
+      switch read.state {
+      case .loaded(let value):
+        ZoonkList {
+          Section { PageHeader(title) }
+          content(value)
+        }
+      case .failed, .empty: PageNotRead(read)
+      case .idle, .loading: PageLoading()
       }
-    case .empty, .idle, .loading: EmptyView()
+    }
+    .loads([read] + others)
+  }
+}
+
+/// Nobody can say how they do yet. Whoever may gives them something from here.
+private struct NoWork: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+
+  let classID: String?
+  let personID: String
+
+  var body: some View {
+    let seen = classID.flatMap { dependencies.teacher.classes.classes[$0].value }
+
+    Section {
+      SchoolShelf {
+        SchoolCover(
+          .kind(.theirWork),
+          title: String(
+            localized: "No work yet", table: "Teacher",
+            comment:
+              "A student hasn't answered anything yet, so nobody can say how they do."),
+          ground: .unwritten
+        ) {
+          if let seen, seen.may.giveWork {
+            WebPageButton(
+              words: Text(GiveWork.words(seen.hasLessons)),
+              page: seen.address("give", query: ["for": personID])
+            )
+            .buttonStyle(.mainAction)
+          }
+        }
+      }
+      .listBlock()
     }
   }
 }
 
 /// By subject, how many of the skills they met they know, and the ones they don't know yet by name.
 private struct Knows: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+
   let learning: StudentLearning
+  let classID: String?
+  let personID: String
 
   var body: some View {
+    let seen = classID.flatMap { dependencies.teacher.classes.classes[$0].value }
+
     ForEach(learning.subjects, id: \.key) { subject in
       Section {
         ForEach(subject.toLearn, id: \.id) { skill in
-          ListRow(Text(withSigns: skill.name), titleStyle: .body) {
+          ListRow(Text(withSigns: skill.name), titleStyle: .body, valuePart: .declared) {
             RowSymbol("circle.dashed")
+          } trailing: {
+            if let seen, seen.may.giveWork {
+              Link(
+                destination: seen.practice(skill.id, in: subject.key, for: personID)
+              ) {
+                Text("Give practice", tableName: "Teacher").typeStyle(.smallButton)
+              }
+              .buttonStyle(.borderless)
+            }
           }
-          .accessibilityElement(children: .ignore)
+          .accessibilityElement(children: seen?.may.giveWork == true ? .contain : .ignore)
           .accessibilityLabel(
             Text(
               "\(Text("Still learning:", tableName: "Teacher", comment: "Before the name of a skill a student doesn't know yet.")) \(Text(withSigns: skill.name))"
@@ -238,54 +475,39 @@ private struct Talks: View {
 
 /// What happened and what was said, newest first.
 private struct Notes: View {
-  @Environment(\.stacksContent) private var isStacked
-
   let read: StudentNotes
-  let page: StudentPage
-  let canWrite: Bool
-  let notes: NoteWriting
 
   var body: some View {
-    if canWrite || !read.notes.isEmpty {
-      Section {
-        ForEach(read.notes, id: \.id) { note in
-          let kind = NoteKind(note.kind).name
-          let words = note.words.flatMap { $0.isEmpty ? nil : $0 }
-
-          ListRow(
-            words ?? kind,
-            descriptionFacts: [words == nil ? nil : kind, note.writtenBy].compactMap(\.self),
-            valuePart: .declared
-          ) {
-            EmptyView()
-          } trailing: {
-            HStack(spacing: 8) {
-              if note.familySees {
-                Image(systemName: "person.2")
-                  .foregroundStyle(.mutedForeground)
-                  .accessibilityLabel(Text("Their family can read it", tableName: "Teacher"))
-              }
-              DayDetail(words: PlanDate.text(note.day, today: read.today))
-            }
-          }
+    Section {
+      if read.notes.isEmpty {
+        SchoolShelf {
+          SchoolCover(
+            .kind(.notes),
+            title: String(
+              localized: "No notes yet", table: "Teacher",
+              comment: "Nobody wrote a note about a student yet."), ground: .unwritten)
         }
-      } header: {
-        SectionTitle(Text(StudentParts.notesTitle), alignment: .center) {
-          if canWrite {
-            Button {
-              notes.start(
-                .init(
-                  personID: page.personID, name: page.name, kinds: read.kinds.map(NoteKind.init),
-                  hasFamilies: read.hasFamilies))
-            } label: {
-              Label {
-                Text("Add a note", tableName: "Teacher")
-              } icon: {
-                Image(systemName: "plus")
-              }
+        .listBlock()
+      }
+
+      ForEach(read.notes, id: \.id) { note in
+        let kind = NoteKind(note.kind).name
+        let words = note.words.flatMap { $0.isEmpty ? nil : $0 }
+
+        ListRow(
+          words ?? kind,
+          descriptionFacts: [words == nil ? nil : kind, note.writtenBy].compactMap(\.self),
+          valuePart: .declared
+        ) {
+          EmptyView()
+        } trailing: {
+          HStack(spacing: 8) {
+            if note.familySees {
+              Image(systemName: "person.2")
+                .foregroundStyle(.mutedForeground)
+                .accessibilityLabel(Text("Their family can read it", tableName: "Teacher"))
             }
-            .buttonStyle(.ghost.onEdge(isStacked ? .leading : .trailing))
-            .controlSize(.small)
+            DayDetail(words: PlanDate.text(note.day, today: read.today))
           }
         }
       }
@@ -299,19 +521,16 @@ private struct Family: View {
   let person: SeenPerson
 
   var body: some View {
-    let isSilent = person.student.hears?.isEmpty == true
+    Section {
+      if person.student.hears?.isEmpty == true {
+        NobodyInFamily(schoolID: person.schoolId).listBlock()
+      }
 
-    if !family.isEmpty || isSilent {
-      Section {
-        if isSilent { NobodyInFamily(schoolID: person.schoolId).listBlock() }
-
-        ForEach(family, id: \.id) { one in
-          ListRow(one.name.full, description: Text(verbatim: words(one))) {
-            Face(initials: one.name.initials)
-          }
+      ForEach(family, id: \.id) { one in
+        ListRow(one.name.full, description: Text(verbatim: words(one))) {
+          PersonFace(
+            person: FacePerson(id: one.adultId, initials: one.name.initials), size: 40)
         }
-      } header: {
-        SectionTitle(Text(StudentParts.familyTitle))
       }
     }
   }

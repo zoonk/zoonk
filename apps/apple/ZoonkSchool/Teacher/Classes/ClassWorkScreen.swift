@@ -1,0 +1,242 @@
+import SwiftUI
+import ZoonkSchoolsAPI
+
+/// What a class was given, each by its picture with how much of it came in.
+struct ClassWorkPage: SchoolPage {
+  let classID: String
+  let className: String
+
+  var failureScreen: FailureScreen { .classes }
+  var screen: some View { ClassWorkScreen(page: self) }
+
+  static func title(_ hasLessons: Bool) -> String {
+    hasLessons
+      ? String(
+        localized: "Their work", table: "Teacher",
+        comment: "[class-work] What a class was given to do.")
+      : String(localized: "Tests", table: "Teacher")
+  }
+}
+
+private typealias Given = ClassWork.WorkPayloadPayload
+
+private struct ClassWorkScreen: View {
+  /// More than a screen of cards, so a class with several subjects shows one at a time.
+  private static let many = 12
+
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @Environment(\.openURL) private var openURL
+  @State private var picked: String?
+
+  let page: ClassWorkPage
+
+  var body: some View {
+    let read = dependencies.teacher.tests.work[page.classID]
+
+    Group {
+      switch read.state {
+      case .loaded(let all): list(all)
+      case .failed, .empty: PageNotRead(read)
+      case .idle, .loading: PageLoading()
+      }
+    }
+    .barTitleAfterHero(ClassWorkPage.title(read.value?.hasLessons ?? true))
+    .loads(read)
+  }
+
+  private func list(_ all: ClassWork) -> some View {
+    let isLong = all.work.count > Self.many && all.subjects.count > 1
+    let current = isLong ? picked : nil
+    let shown = all.work.filter { current == nil || $0.classSubjectId == current }
+
+    return ZoonkList {
+      Section {
+        PageHeader(ClassWorkPage.title(all.hasLessons)) {
+          if all.mayGive, !all.work.isEmpty {
+            WebPageButton(
+              words: Text(GiveWork.words(all.hasLessons)),
+              page: giveAddress(current)
+            )
+            .buttonStyle(.mainAction)
+            .besideTitle()
+          }
+        }
+      }
+
+      if isLong {
+        Section { subjects(of: all, current: current).listBlock() }
+      }
+
+      Section {
+        if all.work.isEmpty {
+          SchoolShelf {
+            SchoolCover(
+              .kind(.giveWork),
+              title: String(localized: "Nothing given yet", table: "Teacher")
+            ) {
+              if all.mayGive {
+                WebPageButton(words: Text(GiveWork.words(all.hasLessons)), page: giveAddress(nil))
+                  .buttonStyle(.mainAction)
+              }
+            }
+          }
+          .listBlock()
+        } else {
+          GivenList(
+            work: shown.sorted {
+              ($0.place, $0.order(in: shown)) < ($1.place, $1.order(in: shown))
+            },
+            today: all.today, open: open
+          )
+          .listBlock()
+        }
+      }
+    }
+  }
+
+  private func giveAddress(_ subjectID: String?) -> URL {
+    WebAddress.school(
+      "classes/\(page.classID)/give", query: subjectID.map { ["subject": $0] } ?? [:])
+  }
+
+  /// The subjects something was given in. A second press shows all of them again.
+  private func subjects(of all: ClassWork, current: String?) -> some View {
+    SubjectRow(
+      subjects: all.subjects.filter { one in
+        all.work.contains { $0.classSubjectId == one.id }
+      }.map { one in
+        SubjectRow.Subject(
+          id: one.id, name: SchoolSubject.name(one.name.additionalProperties, in: all.languages),
+          art: .subject(one.key, languages: all.languages)
+        ) { picked = one.id == current ? nil : one.id }
+      }, current: current)
+  }
+
+  /// A phone reads a pile of papers and a class's cards. The rest of each is the web's page.
+  private func open(_ one: Given) {
+    if one.kind == .test, one.done < one.of, one.way == .paper {
+      router.open(PilePage(assignmentID: one.id, title: one.title))
+    } else if one.kind == .test, one.done < one.of, one.way == .cards {
+      router.open(
+        RoomPage(
+          classID: page.classID, className: page.className, classSubjectID: one.classSubjectId,
+          testID: one.id))
+    } else {
+      openURL(WebAddress.school("\(one.kind == .test ? "tests" : "given")/\(one.id)"))
+    }
+  }
+}
+
+extension Given {
+  /// Questions asked out loud, with nobody's hands counted.
+  private var isUncounted: Bool { kind == .quickCheck && done == 0 }
+
+  fileprivate var isAllIn: Bool { isUncounted || (of > 0 && done >= of && toCheck == 0) }
+
+  /// What waits for the teacher, then what's still coming in, then what's over.
+  fileprivate var place: Int { toCheck > 0 ? 0 : isAllIn ? 2 : 1 }
+
+  fileprivate func order(in all: [Given]) -> Int { all.firstIndex { $0.id == id } ?? 0 }
+
+  /// Work is due by a day, and a test is on it. What's over says its day alone, which tells two alike
+  /// apart.
+  fileprivate func day(today: String) -> String {
+    guard let dueOn, dueOn >= today else {
+      return SchoolDay.past(dueOn ?? givenOn, today: today).labelCased(.appLanguage)
+    }
+
+    return kind == .test
+      ? SchoolDay.test(
+        SchoolDay.near(dueOn, today: today), on: dueOn, opensOn: opensOn, today: today)
+      : String(
+        localized: "By \(SchoolDay.inLine(dueOn, today: today))", table: "Teacher",
+        comment: "When work is due. The variable is a weekday or a date.")
+  }
+}
+
+/// Rows on a phone and cards where there's room.
+private struct GivenList: View {
+  @Environment(\.horizontalSizeClass) private var sizeClass
+
+  let work: [Given]
+  let today: String
+  let open: (Given) -> Void
+
+  var body: some View {
+    if sizeClass == .regular {
+      Doors { ForEach(work, id: \.id) { card($0) } }
+    } else {
+      VStack(spacing: 0) { ForEach(work, id: \.id) { row($0) } }
+    }
+  }
+
+  private func art(_ one: Given) -> Art { .topic(one.picture, kind: one.kind.picture) }
+
+  private func line(_ one: Given) -> Text {
+    one.toCheck > 0
+      ? Text(
+        "\(one.toCheck) to check", tableName: "Today",
+        comment: "How much of what students handed in waits for their teacher to read it.")
+      : Text(verbatim: one.day(today: today))
+  }
+
+  @ViewBuilder private func mark(_ one: Given) -> some View {
+    if one.isAllIn {
+      DoneMark().typeStyle(.rowTitle)
+    } else {
+      ShareRing(share: one.of > 0 ? Double(one.done) / Double(one.of) : 0, size: 24)
+    }
+  }
+
+  private func row(_ one: Given) -> some View {
+    Button {
+      open(one)
+    } label: {
+      HStack(spacing: 12) {
+        ArtView(art: art(one), side: 44)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(withSigns: one.title)
+            .typeStyle(one.isAllIn ? .body : .rowTitle)
+            .foregroundStyle(one.isAllIn ? .mutedForeground : Color(.foreground))
+          line(one)
+            .typeStyle(one.toCheck > 0 ? .meta.weight(.medium) : .meta)
+            .foregroundStyle(one.toCheck > 0 ? Color(.foreground) : .mutedForeground)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        mark(one)
+      }
+      .padding(.vertical, 8)
+      .disclosureChevron()
+    }
+    .buttonStyle(.press)
+    .accessibilityElement(children: .combine)
+    .accessibilityValue(how(one))
+  }
+
+  private func card(_ one: Given) -> some View {
+    Button {
+      open(one)
+    } label: {
+      PictureCard(name: one.title, isQuiet: one.isAllIn) { side in
+        ArtView(art: art(one), side: side)
+      } corner: {
+        mark(one)
+      } foot: {
+        line(one)
+          .typeStyle(one.toCheck > 0 ? .meta.weight(.medium) : .meta)
+          .foregroundStyle(one.toCheck > 0 ? Color(.foreground) : .mutedForeground)
+      }
+    }
+    .buttonStyle(.press)
+    .accessibilityElement(children: .combine)
+    .accessibilityValue(how(one))
+  }
+
+  private func how(_ one: Given) -> Text {
+    Text(
+      "\(one.done) of \(one.of) did it", tableName: "Teacher",
+      comment: "How many students, of how many in the class.")
+  }
+}
