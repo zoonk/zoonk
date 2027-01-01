@@ -19,6 +19,8 @@ Build it with `gh workflow run apps-build.yml --ref <tag>`. No release builds th
 
 ## 2. Test both builds
 
+Testing on a machine other agents share: run `pnpm release:first` before you start, put `ZOONK_QUEUE_TICKET=release` before each of the release's own heavy commands, and run `pnpm release:first --done` as soon as the last device check ends, before you write it up ([a release goes first](../../guides/shared-machine.md#heavy-jobs-take-turns)).
+
 Install the store's own copy, never a local build: the iPhone app from TestFlight (an iPhone, or an Apple silicon Mac), the Android app from Play's internal testing (a phone, or an emulator with Google Play). Check that the version and build are the ones you picked. Install over the version learners have now, so you see what updating does to them.
 
 In each, with a test learner: open the app still signed in, play a lesson to its end, open Learn, Full plan and Practice, and try what this version changed. Then look for new crashes of that version in Sentry (`zoonk-ios`, `zoonk-android`): a phone's or a Mac's are under the environment `production`, a simulator's or an emulator's under `release-test`, with those of Play's robots that run on emulators.

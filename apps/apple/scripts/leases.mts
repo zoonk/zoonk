@@ -5,7 +5,7 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { listCrashReports } from "../../../scripts/dev/crash-reports.mts";
 import { openExclusiveLock, tryExclusiveLock } from "../../../scripts/dev/exclusive-lock.mts";
-import { type QueueTurn, waitForTurn } from "../../../scripts/dev/queue.mts";
+import { type QueueTurn, waitForRelease, waitForTurn } from "../../../scripts/dev/queue.mts";
 import { DEVICE_CLAIM_HELP, deviceClaims } from "./device-claims.mts";
 import { joinWaitLine } from "./simulator-wait-line.mts";
 import { type Simulator, TEMPORARY_TEST_SIMULATOR_NAME, listSimulators } from "./simulators.mts";
@@ -283,7 +283,7 @@ async function startQueuedLease(reservation: Reservation, options: LeaseOptions)
 
   try {
     // A waiter that cannot reserve a simulator never joins the heavy build queue.
-    turn = await waitForTurn();
+    turn = await waitForTurn({ holdsDevice: true });
     lease = startLease(reservation, options);
 
     if (lease) {
@@ -306,6 +306,7 @@ export async function leaseSimulator(
     throw new Error("ZOONK_SIMULATOR_WAIT_SECONDS must be a positive number.");
   }
 
+  await waitForRelease();
   const waitLine = path.join(leaseDirectory, "test-waiters");
   let waiting = options.automatic ? joinWaitLine(waitLine) : undefined;
   let started = performance.now();
