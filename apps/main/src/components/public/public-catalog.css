@@ -120,7 +120,7 @@
 }
 
 .st-crumb {
-  @apply hit-area hover:soft-link;
+  @apply hit-area-nearest hover:soft-link after:inset-0;
   position: relative;
   border-radius: 6px;
   outline: none;
