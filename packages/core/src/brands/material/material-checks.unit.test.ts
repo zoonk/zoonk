@@ -118,6 +118,19 @@ describe("what a page fences as a shell's", () => {
   });
 });
 
+const fence = (code: string) => `\`\`\`\n${code}\n\`\`\``;
+
+describe("what goes in the fields of a form", () => {
+  it("stays in the page's words, for each to be copied by itself", () => {
+    const fields = "Email: ana@example.com\nMessage: Does this work?";
+    const text = `Fill it in:\n\n${fence(fields)}\n\nThen ask:\n\n${fence("Show me: what came in")}`;
+    const { blocks, pages } = readMaterial([{ text, title: "", url: null }]);
+
+    expect(blocks.map(({ code }) => code)).toStrictEqual(["Show me: what came in"]);
+    expect(pages[0]?.pieces[0]).toMatchObject({ words: expect.stringContaining(fields) });
+  });
+});
+
 describe("a lesson of code held against its page", () => {
   it("passes what the page says, whole or in part", () => {
     const part = `const client = new Marlowick();\n⋯\nconsole.log(invoice.status);`;
@@ -146,6 +159,22 @@ describe("a lesson of code held against its page", () => {
       "MARLOWICK_KEY",
       "Settings",
     ]);
+  });
+
+  it("takes a file's path from a folder the page names apart, and from no other", () => {
+    const page = "Work in `starter/`. Then open `backend/main.py`.";
+    const folders = readMaterial([{ text: page, title: "", url: null }]);
+
+    const say = (path: string) =>
+      findMadeUp({
+        material: folders,
+        screens: [
+          { id: crypto.randomUUID(), link: null, text: `Open \`${path}\`.`, type: "words" },
+        ],
+      });
+
+    expect(say("starter/backend/main.py")).toStrictEqual([]);
+    expect(say("finished/backend/main.py")).toHaveLength(1);
   });
 
   it("lets a guess suppose something, and explains it only with what the page says", () => {

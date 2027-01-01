@@ -28,7 +28,7 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 
 `shows` says which blocks to put on the screen. You only name them; the exact lines are copied in for you.
 
-- `code`: the block's number. `lines`: the part this screen is about, as `4-10,14`, or empty for all of it. In a file they have, that's only what they add or change: a line they keep is shown around it, never in it. `marked`: the lines that matter when it's all of it, by the same numbers, or empty.
+- `code`: the block's number, and never that of a block that lists what goes in several fields of a form ("Email: … Message: …"): those are `copies` of a `words` screen. `lines`: the part this screen is about, as `4-10,14`, or empty for all of it. In a file they have, that's only what they add or change: a line they keep is shown around it, never in it. `marked`: the lines that matter when it's all of it, by the same numbers, or empty.
 - `file`: where the file is, when the block is that file's own code, doesn't say where, and the material does ("src/app.ts"). Otherwise empty, as for a list of folders.
 - `isPart`: true when the block is only some of a file they have, as when the material says what's above it or left out. People see that there's more, and never paste it over their own.
 - A command, then what it prints, go in the same `shows`, in that order.

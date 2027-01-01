@@ -64,9 +64,25 @@ export function toSaid({ blocks, pages }: Material): SaidIn {
 
 const CLOSED = /(?:\(\)|\s*\/?>)$/u;
 
+const PATH = /^[\w.@()[\]-]+(?:\/[\w.@()[\]-]+)+$/u;
+
+/** A page names its files from a folder it named before, and a lesson may say both as one path. */
+function saysPath({ exact }: Pick<SaidIn, "exact">, code: string): boolean {
+  const parts = PATH.test(code) ? code.split("/") : [];
+
+  return parts.some(
+    (_part, at) =>
+      at > 0 &&
+      exact.includes(`${parts.slice(0, at).join("/")}/`) &&
+      exact.includes(parts.slice(at).join("/")),
+  );
+}
+
 /** A function is often named as `send()` and a tag as `<time>`, where the page has more in them. */
-export const saysCode = ({ exact }: SaidIn, code: string) =>
-  exact.includes(toPlain(code).replace(CLOSED, ""));
+export function saysCode(said: Pick<SaidIn, "exact">, code: string): boolean {
+  const plain = toPlain(code).replace(CLOSED, "");
+  return said.exact.includes(plain) || saysPath(said, plain);
+}
 
 export const saysName = ({ loose }: SaidIn, name: string) =>
   loose.includes(toPlain(name).toLowerCase());
