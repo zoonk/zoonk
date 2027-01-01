@@ -1,5 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getClass } from "@zoonk/core/schools/day/get-day";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getExtracted } from "next-intl/server";
@@ -49,7 +50,11 @@ async function LanguageWeek({ params, searchParams }: PageProps) {
   }
 
   if (!personId) {
-    return <Roster report={report} classSubjectId={classSubjectId} index={index} />;
+    const { name } = readyOrMissing(await getClass({ classId: report.classId }));
+
+    return (
+      <Roster className={name} report={report} classSubjectId={classSubjectId} index={index} />
+    );
   }
 
   const student = selected.students.find((one) => one.personId === personId);

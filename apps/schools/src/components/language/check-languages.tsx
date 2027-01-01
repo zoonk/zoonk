@@ -239,30 +239,32 @@ export function CheckLanguages({
                 <ListRowTitle>{one.name}</ListRowTitle>
                 <ListRowDescription>{toCount(one)}</ListRowDescription>
               </ListRowContent>
-              {!one.isHere && seen.grades.length > 1 && (
-                <ClassGrade
-                  {...shared}
-                  classKey={one.key}
-                  // A small class follows the grade of the one it's from.
-                  key={one.gradeKeys.join(" ")}
-                  name={one.name}
-                  saved={one.gradeKeys}
-                />
-              )}
-              {hasLanguages && (
-                <ClassLanguage
-                  duolingo={duolingo}
-                  languages={languages}
-                  one={one}
-                  onPick={(what, code) =>
-                    setPicked((before) => ({
-                      ...before,
-                      [what]: { ...before[what], [one.key]: code },
-                    }))
-                  }
-                  picked={picked}
-                />
-              )}
+              <div className="flex w-full flex-wrap gap-2 *:min-w-36 *:flex-1 empty:hidden sm:w-auto">
+                {!one.isHere && seen.grades.length > 1 && (
+                  <ClassGrade
+                    {...shared}
+                    classKey={one.key}
+                    // A small class follows the grade of the one it's from.
+                    key={one.gradeKeys.join(" ")}
+                    name={one.name}
+                    saved={one.gradeKeys}
+                  />
+                )}
+                {hasLanguages && (
+                  <ClassLanguage
+                    duolingo={duolingo}
+                    languages={languages}
+                    one={one}
+                    onPick={(what, code) =>
+                      setPicked((before) => ({
+                        ...before,
+                        [what]: { ...before[what], [one.key]: code },
+                      }))
+                    }
+                    picked={picked}
+                  />
+                )}
+              </div>
             </ListRow>
           ))}
         </ListGroup>

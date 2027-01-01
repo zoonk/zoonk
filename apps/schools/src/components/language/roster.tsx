@@ -1,7 +1,6 @@
 "use client";
-import { Pager } from "@/components/look/pager";
 import { StudentWall } from "@/components/look/student-wall";
-import { ThingHead } from "@/components/look/thing-head";
+import { WeekSteps } from "@/components/week/week-steps";
 import { getClassPath } from "@/lib/school-paths";
 import { toCsv } from "@/lib/to-csv";
 import { type LanguageWeeks } from "@zoonk/core/schools/language/language-weeks";
@@ -23,10 +22,12 @@ function group({ minutes, target }: WeekStudent) {
 }
 
 export function Roster({
+  className,
   classSubjectId,
   report,
   index,
 }: {
+  className: string;
   classSubjectId: string;
   report: LanguageWeeks;
   index: number;
@@ -43,6 +44,7 @@ export function Roster({
   const { done, count } = classProgress(week);
   const path = `/classes/language/${classSubjectId}`;
   const earlier = weeks[index + 1];
+  const later = weeks[index - 1];
   const date = format(week.from);
 
   function download() {
@@ -59,13 +61,17 @@ export function Roster({
 
   const title = index === 0 ? t("Minutes this week") : t("Week of {date}", { date });
 
-  const back = index
-    ? { href: path, label: t("This week") }
-    : { href: getClassPath(report.classId), label: t("Class") };
-
   return (
     <PlaceChildPage
-      back={back}
+      action={
+        weeks.length > 1 && (
+          <WeekSteps
+            after={later && `${path}?week=${later.from}`}
+            before={earlier && `${path}?week=${earlier.from}`}
+          />
+        )
+      }
+      back={{ href: getClassPath(report.classId), label: className }}
       actions={
         report.canExport && (
           <TaskHeaderMenu>
@@ -76,19 +82,8 @@ export function Roster({
           </TaskHeaderMenu>
         )
       }
-      header={
-        <ThingHead
-          title={title}
-          readout={readout}
-          line={
-            <Pager
-              current={index + 1}
-              of={weeks.length}
-              open={{ href: earlier ? `${path}?week=${earlier.from}` : path }}
-            />
-          }
-        />
-      }
+      subtitle={readout}
+      title={title}
     >
       <StudentWall
         students={week.students
