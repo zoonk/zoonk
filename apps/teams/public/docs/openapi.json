@@ -3899,8 +3899,7 @@
                                     "elsewhere",
                                     "here",
                                     "inPerson",
-                                    "noCourse",
-                                    "soon"
+                                    "noCourse"
                                   ]
                                 }
                               },
@@ -5223,8 +5222,7 @@
                               "elsewhere",
                               "here",
                               "inPerson",
-                              "noCourse",
-                              "soon"
+                              "noCourse"
                             ]
                           },
                           "title": {

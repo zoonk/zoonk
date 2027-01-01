@@ -73,6 +73,11 @@ function countTold(world: TeamsWorld) {
   return world.db.$count(tables.teamsMessages, matching.teamsMessages({ kind: "given" }));
 }
 
+async function readAsks(cardId: string) {
+  const ours = await readOurCourse({ cardId, locale: "en" });
+  return { course: ours?.course, jobs: (await listLawJobs(cardId)).length };
+}
+
 const BRAZIL = { country: "BR", languages: ["pt"], region: undefined };
 
 describe("a law's course nobody wrote yet", () => {
@@ -112,11 +117,7 @@ describe("a law's course nobody wrote yet", () => {
 
     await giveIt(company);
 
-    await expect(listLawJobs(CARD)).resolves.toHaveLength(1);
-
-    await expect(readOurCourse({ cardId: CARD, locale: "en" })).resolves.toMatchObject({
-      course: "writing",
-    });
+    await expect(readAsks(CARD)).resolves.toStrictEqual({ course: "writing", jobs: 1 });
   });
 
   it("is written once for everybody who gives it at the same second, and on nobody's bill", async () => {
@@ -441,11 +442,7 @@ describe("a law newer than our last daily round", () => {
     await giveIt(company);
 
     await expect(listWorks(company)).resolves.toStrictEqual([]);
-    await expect(listLawJobs(CARD)).resolves.toHaveLength(1);
-
-    await expect(readOurCourse({ cardId: CARD, locale: "en" })).resolves.toMatchObject({
-      course: "writing",
-    });
+    await expect(readAsks(CARD)).resolves.toStrictEqual({ course: "writing", jobs: 1 });
   });
 });
 

@@ -86,6 +86,7 @@ msgstr "Corsi"
 #: src/components/lesson/lesson-to-come.tsx
 #: src/components/people/link-open.tsx
 #: src/components/required/find-certificate.tsx
+#: src/components/required/requirement.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Ricontrolla"
@@ -896,6 +897,7 @@ msgstr "Nessun risultato"
 #: src/components/courses/shelf/course-shelf.tsx
 #: src/components/courses/shelf/zoonk-shelves.tsx
 #: src/components/path/new-month.tsx
+#: src/components/required/requirement.tsx
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "Stiamo preparando…"
@@ -2040,6 +2042,7 @@ msgstr "Chi lo tiene aggiornato?"
 #: src/components/courses/course-part.tsx
 #: src/components/courses/draft/lesson-cards.tsx
 #: src/components/courses/language-row.tsx
+#: src/components/required/law-course.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
 msgstr "Preparazione non riuscita"
@@ -2298,6 +2301,7 @@ msgstr "È pronto"
 #. A menu item. Opens the lessons of a course.
 #: src/components/courses/draft/draft-body.tsx
 #: src/components/courses/lessons-section.tsx
+#: src/components/required/law-course.tsx
 #: src/components/required/requirement-menu.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
@@ -3406,11 +3410,11 @@ msgctxt "GbTwqT"
 msgid "{count, plural, one {{names} reads {language} and gets it in {instead} for now} other {{names} read {language} and get it in {instead} for now}}"
 msgstr "{count, plural, one {{names} legge in {language} e per ora lo riceve in {instead}} other {{names} leggono in {language} e per ora lo ricevono in {instead}}}"
 
-#. Under who gets a course: nobody can take it before its first lessons are written, which has just begun.
+#. Under who gets a course that isn't written yet: giving it starts that, and nobody can take it before.
 #: src/components/give/give-notes.tsx
-msgctxt "HW57jB"
-msgid "Its first lessons are being written. People get it once they’re there."
-msgstr "Stiamo preparando le prime lezioni. Le persone riceveranno il corso appena ci saranno."
+msgctxt "LUpJMP"
+msgid "It isn’t written yet. People get it as soon as it is."
+msgstr ""
 
 #. Before giving a course that's only in {language}, when the company said some of its people read others. {others} is one language or more.
 #: src/components/give/give-notes.tsx
@@ -3729,7 +3733,7 @@ msgctxt "hJG5lz"
 msgid "{names} get it the day each of them starts"
 msgstr "{names} lo ricevono nel rispettivo primo giorno di lavoro"
 
-#. A course was just given whose first lessons are still being written.
+#. A course was just given that's still being written.
 #: src/components/give/use-give-it.ts
 msgctxt "hDWQzc"
 msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
@@ -4862,12 +4866,6 @@ msgstr "Non abbiamo ancora un corso su questo argomento. Quando il tuo personale
 msgctxt "xtPKs5"
 msgid "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates."
 msgstr "Questi argomenti deve insegnarli una persona, quindi non abbiamo un corso. Registra chi li ha insegnati e quando: noi conserviamo le date."
-
-#. Answers “What does it have to cover?”, over the list, for a training whose course we haven't finished writing.
-#: src/components/laws/law-questions.tsx
-msgctxt "WBm5k_"
-msgid "Our course on it isn’t ready yet. Give it another way for now, record who took it and when, and we keep the dates."
-msgstr "Il nostro corso sull’argomento non è ancora pronto. Per ora organizza la formazione in un altro modo e registra chi l’ha seguita e quando: noi conserviamo le date."
 
 #. Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has.
 #: src/components/laws/law-questions.tsx
@@ -6289,29 +6287,17 @@ msgctxt "dCTkP_"
 msgid "What the law asks, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
 msgstr "Cosa chiede la legge, in parole semplici. Questa formazione deve tenerla una persona, e Zoonk tiene traccia di chi l’ha seguita e di quando va ripetuta."
 
-#. Under the name of a law on training, while our course on it isn't written.
-#: src/components/pages/law-page.tsx
-msgctxt "S20y1l"
-msgid "What the law asks, in plain words, with a link to the official text."
-msgstr "Cosa chiede la legge, in parole semplici, con un link al testo ufficiale."
-
-#. Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.
-#: src/components/pages/law-page.tsx
-msgctxt "hsPHUl"
-msgid "No law orders it for every company. Zoonk says what the official texts do, in plain words."
-msgstr "Nessuna legge la impone a tutte le aziende. Zoonk ti spiega in parole semplici cosa dicono i testi ufficiali."
-
 #. Under the name of a law on training.
 #: src/components/pages/law-page.tsx
-msgctxt "8EP1zE"
-msgid "What the law asks, in plain words, and a Zoonk course ready to give to your team."
-msgstr "Cosa chiede la legge, in parole semplici, e un corso Zoonk pronto da assegnare al tuo team."
+msgctxt "KKxVI6"
+msgid "What the law asks, in plain words, and a Zoonk course to give to your team."
+msgstr ""
 
 #. Under the name of a training that official guides speak of and no law orders for every company.
 #: src/components/pages/law-page.tsx
-msgctxt "ZLVHm8"
-msgid "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course ready to give to your team."
-msgstr "Nessuna legge la impone a tutte le aziende. Ecco cosa dicono i testi ufficiali, in parole semplici, e un corso Zoonk pronto da assegnare al tuo team."
+msgctxt "vS9Lm5"
+msgid "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course to give to your team."
+msgstr ""
 
 #. Over a page about a training some places order by law, when we don't know which ones do: “Serving alcohol: does the law ask?”. <em> marks the part on its own line.
 #: src/components/pages/law-page.tsx
@@ -10237,12 +10223,6 @@ msgctxt "gMpixU"
 msgid "Last on {day}"
 msgstr "Ultima volta: {day}"
 
-#. Beside a course on a law that we're still writing.
-#: src/components/required/no-course.tsx
-msgctxt "dP8fUZ"
-msgid "Soon"
-msgstr "In arrivo"
-
 #. Beside a training a law asks for that Zoonk has no course on.
 #: src/components/required/no-course.tsx
 msgctxt "hDFrMo"
@@ -10260,12 +10240,6 @@ msgstr "Svolto in altro modo"
 msgctxt "V5_sRU"
 msgid "We don’t have this course yet. When your people take it somewhere else, record who and when, and we’ll keep the dates."
 msgstr "Non abbiamo ancora questo corso. Quando il tuo personale lo segue altrove, registra chi e quando: alle date penseremo noi."
-
-#. On the page of a course on a law that we haven't finished writing.
-#: src/components/required/no-course.tsx
-msgctxt "AfgeO6"
-msgid "We’re still writing this course. If your people take it another way, record who and when, and we’ll keep the dates."
-msgstr "Stiamo ancora preparando questo corso. Se il tuo personale lo segue in un altro modo, registra chi e quando, e noi terremo traccia delle date."
 
 #. On the page of a training whose law sets more hours than our course has.
 #: src/components/required/no-course.tsx
@@ -10837,6 +10811,12 @@ msgstr "Non ancora assegnato"
 msgctxt "AitrJM"
 msgid "What the law asks in {place}"
 msgstr "{place}: cosa chiede la legge"
+
+#. Under a course the company gave to people before all of it was written.
+#: src/components/required/requirement.tsx
+msgctxt "0w9LZ3"
+msgid "People get it once it’s ready"
+msgstr ""
 
 #. Row that opens the page where somebody records who took a training outside Zoonk.
 #: src/components/required/requirement.tsx
@@ -11778,12 +11758,6 @@ msgstr "calmare un cliente arrabbiato…"
 msgctxt "plO4Qa"
 msgid "Give it to my team"
 msgstr "Assegna al mio team"
-
-#. Over the lessons of a course on a law whose lessons we haven't finished writing.
-#: src/components/try/tried-course.tsx
-msgctxt "51Qax5"
-msgid "We’re still writing these lessons."
-msgstr "Stiamo ancora preparando queste lezioni."
 
 #. Over the lessons of one of our courses, when some of them aren't written yet.
 #: src/components/try/tried-course.tsx

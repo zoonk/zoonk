@@ -1,4 +1,5 @@
 import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { findRequirement } from "../../requirements/requirements";
 import { systemDb } from "../access/system-db";
 import { keepOurTrainings } from "../required/keep-our-trainings";
@@ -22,9 +23,11 @@ export async function writeOurTrainings(...cardIds: readonly string[]): Promise<
 
   const courseIds = trainings.flatMap(({ editions }) => editions.map(({ courseId }) => courseId));
 
+  const { id: iconId } = foundRow(await lessonIconFixture());
+
   await db
     .update(tables.lessons)
-    .set({ contentStatus: "completed" })
+    .set({ contentStatus: "completed", iconId })
     .where(matching.lessons({ homeChapter: { homeCourseId: { in: [...courseIds] } } }));
 
   await keepOurTrainings({ cards });
