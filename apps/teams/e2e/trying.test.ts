@@ -533,5 +533,5 @@ test("a visitor's lesson goes on where they were, and closing it comes back to i
   await page.getByRole("link", { name: "Leave" }).click();
 
   await expect(page).toHaveURL(/\/start\?need=calm%20angry%20customers$/u);
-  await expect(page.getByRole("heading", { name: /just wrote to you$/u })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Answer /u })).toBeVisible();
 });

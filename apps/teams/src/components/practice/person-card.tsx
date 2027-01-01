@@ -7,17 +7,24 @@ import { getFirstName } from "@zoonk/utils/first-name";
 
 const FACE = 168;
 
-/** The head of a practice's page: who it is, what they say first and who they are to whoever answers. */
+/** Somebody to practice with: what they say first, who it is and who they are to whoever answers. */
 export function PersonCard({
+  children,
+  isPart = false,
   person,
   says,
   starts,
 }: {
+  /** What can be done with them, under who they are. */
+  children?: React.ReactNode;
+  /** On a page with a title of its own. */
+  isPart?: boolean;
   person: PracticePerson;
   says: string;
   starts: "annoyed" | "listening";
 }) {
   const ground = getGround("conversation");
+  const name = getFirstName(person.name);
 
   return (
     <header
@@ -30,9 +37,14 @@ export function PersonCard({
       <PracticeBubble className="text-base">{says}</PracticeBubble>
       <PracticeFace mood={starts} person={person} size={FACE} />
       <div className="flex flex-col gap-1">
-        <PageTitle>{getFirstName(person.name)}</PageTitle>
+        {isPart ? (
+          <h2 className="text-2xl font-semibold tracking-tight">{name}</h2>
+        ) : (
+          <PageTitle>{name}</PageTitle>
+        )}
         <p className="text-muted-foreground text-sm first-letter:uppercase">{person.relation}</p>
       </div>
+      {children}
     </header>
   );
 }

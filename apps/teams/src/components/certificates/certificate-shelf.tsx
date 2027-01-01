@@ -65,11 +65,12 @@ function Paper({
   );
 }
 
-function useStanding() {
+/** The one fact under each: that it's being checked, the last day it's good or the day it was earned. */
+function useFact() {
   const t = useExtracted();
   const day = useRecordDay();
 
-  return ({ isWaiting, validUntil }: Shown) => {
+  return ({ doneOn, isWaiting, validUntil }: Shown): string => {
     if (isWaiting) {
       return t({
         description:
@@ -78,14 +79,13 @@ function useStanding() {
       });
     }
 
-    return (
-      validUntil &&
-      t({
-        description: "Under a certificate: the last day it's good.",
-        message: "Good until {day}",
-        values: { day: day(validUntil) },
-      })
-    );
+    return validUntil
+      ? t({
+          description: "Under a certificate: the last day it's good.",
+          message: "Good until {day}",
+          values: { day: day(validUntil) },
+        })
+      : day(doneOn);
   };
 }
 
@@ -99,13 +99,12 @@ export function CertificateShelf({
   company: Company;
   name: string;
 }) {
-  const day = useRecordDay();
-  const toStanding = useStanding();
+  const toFact = useFact();
 
   return (
     <CourseShelf>
       {certificates.map((certificate) => {
-        const { code, doneOn, id, picture, title } = certificate;
+        const { code, id, picture, title } = certificate;
 
         return (
           <CourseCover
@@ -122,8 +121,7 @@ export function CertificateShelf({
             picture={picture}
             title={title}
           >
-            <span className="font-mono">{day(doneOn)}</span>
-            <span>{toStanding(certificate)}</span>
+            {toFact(certificate)}
           </CourseCover>
         );
       })}
