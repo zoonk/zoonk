@@ -13214,7 +13214,7 @@ msgstr "Informiert {name}"
 #: src/components/settings/note-settings.tsx
 msgctxt "3fmIfj"
 msgid "Add your own"
-msgstr "Eigene hinzufügen"
+msgstr "Eigene Notiz"
 
 #. What a school would pay a month if it added lessons to its plan.
 #: src/components/settings/other-plan-words.tsx
