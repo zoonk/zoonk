@@ -1,0 +1,25 @@
+import { type ExamPage } from "@zoonk/core/exams/page/exam-page-contract";
+import { formatIsoDate } from "@zoonk/utils/date-format";
+import { getExtracted } from "next-intl/server";
+import { lang } from "next/root-params";
+
+/** The exam's next day in words, as its notice says it; null when no document names one. */
+export async function readExamDay({
+  examDate,
+  examDateExpected,
+}: Pick<ExamPage, "examDate" | "examDateExpected">): Promise<string | null> {
+  if (!examDate) {
+    return null;
+  }
+
+  const [t, locale] = await Promise.all([getExtracted("marketing"), lang()]);
+  const date = formatIsoDate({ isoDate: examDate, locale, today: examDate, year: "always" });
+
+  return examDateExpected
+    ? t({
+        description: "An exam's probable date, which its organizer can still move.",
+        message: "Expected {date}",
+        values: { date },
+      })
+    : date;
+}

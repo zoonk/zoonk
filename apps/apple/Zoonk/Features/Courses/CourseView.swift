@@ -63,11 +63,15 @@ private struct CourseLandingList: View {
       ZoonkList {
         pitch(beside: false)
         contents
-        CourseClosingSection(courseID: detail.course.id, goal: goal)
+        CourseClosingSection(course: detail.course, goal: goal)
       }
     }
     .pageGoalSwitch()
-    .pinnedStart { StartCourseButton(courseID: detail.course.id, chapterID: nil) }
+    .pinnedStart {
+      StartCourseButton(
+        courseID: detail.course.id, chapterID: nil,
+        job: detail.course.exam.flatMap { $0.jobs.count == 1 ? $0.jobs.first?.name : nil })
+    }
   }
 
   @ViewBuilder
@@ -212,7 +216,7 @@ private struct CourseHeroSection: View {
         PlanLine(start: .course)
 
         CatalogStartActions(
-          courseID: detail.course.id,
+          courseID: detail.course.id, exam: detail.course.exam,
           tryLessonID: beside ? nil : detail.course.tryLesson?.lessonId
         )
         .padding(.top, 4)
@@ -354,7 +358,7 @@ extension CheckLine where Content == Text {
 }
 
 private struct CourseClosingSection: View {
-  let courseID: String
+  let course: Course
   let goal: LearnerGoal?
 
   var body: some View {
@@ -366,7 +370,7 @@ private struct CourseClosingSection: View {
       ) {
         EmptyView()
       } start: {
-        CatalogStartActions(courseID: courseID, tryLessonID: nil)
+        CatalogStartActions(courseID: course.id, exam: course.exam, tryLessonID: nil)
       }
     } else {
       CatalogClosing(
@@ -377,7 +381,7 @@ private struct CourseClosingSection: View {
           "A few quick questions, then your plan and your first lesson.", tableName: "Courses",
           comment: "Under a course page's last call")
       } start: {
-        CatalogStartActions(courseID: courseID, tryLessonID: nil)
+        CatalogStartActions(courseID: course.id, exam: course.exam, tryLessonID: nil)
       }
     }
   }

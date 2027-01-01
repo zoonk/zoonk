@@ -103,6 +103,10 @@ final class AppNavigationTests: XCTestCase {
         "https://www.zoonk.com/start/course/c1?chapter=ch1",
         .route(.courseStart(courseId: "c1", chapterId: "ch1"))
       ),
+      (
+        "https://www.zoonk.com/start/course/c1?job=T%C3%A9cnico",
+        .route(.courseStart(courseId: "c1", job: "Técnico"))
+      ),
       ("https://www.zoonk.com/start/g1", .route(.goalSetup(goalId: "g1"))),
       ("https://www.zoonk.com/start?draft=d1", .route(.startGoal(draftId: "d1"))),
       ("https://www.zoonk.com/de/plan-link/p1", .route(.planLink(planId: "p1"))),

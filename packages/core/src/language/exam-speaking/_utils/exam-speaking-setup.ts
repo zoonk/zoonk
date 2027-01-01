@@ -99,10 +99,11 @@ export async function findExamSpeakingSetup({
 }): Promise<ExamSpeakingSetup | null> {
   const goal = await db.query.goals.findFirst({
     where: { id: goalId, kind: { in: ["exam", "language"] }, userId },
-    with: { examBlueprint: { columns: { name: true } } },
+    with: { exam: { columns: { name: true } } },
   });
 
-  const format = goal ? await readGoalSpeakingFormat(goal) : null;
+  const format = goal ? await readGoalSpeakingFormat({ ...goal, examBlueprint: goal.exam }) : null;
+
   return goal && format ? { format, goal } : null;
 }
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { NAMED_EXAM } from "@/data/exams/_utils/named-exam";
 import { redactSourceTitle } from "@/data/sources/_utils/source-title";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
@@ -14,7 +15,7 @@ export async function getItem(itemId: string) {
     where: { id: itemId },
     with: {
       answerExplanations: { orderBy: { createdAt: "desc" } },
-      examBlueprint: { columns: { id: true, name: true } },
+      examBlueprint: NAMED_EXAM,
       skill: { columns: { id: true, language: true, name: true } },
       source: { columns: { id: true, title: true, visibility: true } },
     },

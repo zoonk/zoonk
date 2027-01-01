@@ -9,6 +9,7 @@ import {
 } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import "server-only";
+import { WITH_EXAM, toExamReading } from "../../library/exams/exam-reading";
 import {
   type LearnerExamBlueprint,
   toLearnerBlueprint,
@@ -56,7 +57,7 @@ export async function findOwnedChallenge({
         with: {
           plan: {
             with: {
-              goal: { with: { examBlueprint: true } },
+              goal: { with: { examBlueprint: { with: WITH_EXAM } } },
               items: { orderBy: { position: "asc" } },
             },
           },
@@ -72,7 +73,10 @@ export async function findOwnedChallenge({
   const { goal, items } = plan;
 
   const examBlueprint = goal.examBlueprint
-    ? await toLearnerBlueprint({ blueprint: goal.examBlueprint, language: goal.language })
+    ? await toLearnerBlueprint({
+        blueprint: toExamReading(goal.examBlueprint),
+        language: goal.language,
+      })
     : null;
 
   return {

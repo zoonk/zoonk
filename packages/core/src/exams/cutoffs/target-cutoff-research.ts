@@ -1,6 +1,7 @@
 import "server-only";
 import { type TargetCutoffFinding } from "@zoonk/ai/tasks/research/find-target-cutoff";
 import { db, tables } from "@zoonk/db";
+import { WITH_EXAM, toExamReading } from "../../library/exams/exam-reading";
 import { requireExamWording } from "../../library/exams/words/exam-publication";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { formatExamName } from "../exam-name";
@@ -23,10 +24,10 @@ export async function findTargetCutoffLookup({
   const goal = await db.query.goals.findFirst({
     columns: { details: true, kind: true },
     where: { id: goalId },
-    with: { examBlueprint: true },
+    with: { examBlueprint: { with: WITH_EXAM } },
   });
 
-  const blueprint = goal?.examBlueprint;
+  const blueprint = goal?.examBlueprint && toExamReading(goal.examBlueprint);
 
   if (goal?.kind !== "exam" || !blueprint || blueprint.ownerId) {
     return null;

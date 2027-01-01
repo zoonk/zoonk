@@ -16,7 +16,12 @@ import { postAsLearner } from "../lib/api/learner-api";
 import { loginHref } from "../lib/auth/login-href";
 import { toGoalStartFailure } from "../lib/goals/goal-limit-reason";
 import { getGoalOpensHref } from "../lib/goals/goal-opens-href";
-import { CHAPTER_PARAM, LOCALE_FIELD, getCourseStartHref } from "../lib/goals/goal-start-hrefs";
+import {
+  CHAPTER_PARAM,
+  JOB_PARAM,
+  LOCALE_FIELD,
+  getCourseStartHref,
+} from "../lib/goals/goal-start-hrefs";
 import { sentOnboardingMissionsSchema } from "../lib/onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "../lib/refused-input";
 import { readFirstLessonAction } from "./first-lesson-action";
@@ -49,6 +54,7 @@ export async function startCourseAction(
   input: Unchecked<{
     chapterId?: string | null;
     courseId: string;
+    job?: string;
     language: string;
     level?: StatedLevel | null;
     timeZone?: string;
@@ -96,7 +102,7 @@ export async function startCourseAction(
     };
   }
 
-  const existing = await findCoursePathStart(courseId);
+  const existing = await findCoursePathStart(courseId, start.job);
 
   return {
     goalId: goal.id,
@@ -136,13 +142,14 @@ function getFormDestination({
 export async function startCourseFormAction(formData: FormData): Promise<void> {
   const courseId = parseFormField(formData, "courseId") ?? "";
   const chapterId = parseFormField(formData, CHAPTER_PARAM) || null;
+  const job = parseFormField(formData, JOB_PARAM) || undefined;
   const language = parseFormField(formData, LOCALE_FIELD) ?? "";
   const locale = isValidLocale(language) ? language : DEFAULT_LOCALE;
 
-  const outcome = await startCourseAction({ chapterId, courseId, language: locale });
+  const outcome = await startCourseAction({ chapterId, courseId, job, language: locale });
 
   redirect({
-    href: getFormDestination({ locale, outcome, start: { chapterId, courseId } }),
+    href: getFormDestination({ locale, outcome, start: { chapterId, courseId, job } }),
     locale,
   });
 }

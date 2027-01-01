@@ -3,6 +3,7 @@ import "server-only";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 import { getExamName } from "../../exams/exam-name";
+import { toExamReading } from "../../library/exams/exam-reading";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 
 export type OtherExamGoal = { goalId: string; name: string; lessonIds: string[] };
@@ -17,7 +18,10 @@ export async function readOtherExamGoals(userId: string, goalId: string): Promis
     orderBy: { createdAt: "asc" },
     where: { id: { ne: goalId }, kind: "exam", status: { in: ["active", "paused"] }, userId },
     with: {
-      examBlueprint: { columns: { id: true, language: true, name: true, role: true } },
+      examBlueprint: {
+        columns: { id: true, language: true, role: true },
+        with: { exam: { columns: { name: true } } },
+      },
       plan: {
         columns: {},
         with: {
@@ -36,7 +40,10 @@ export async function readOtherExamGoals(userId: string, goalId: string): Promis
       .map(async ({ goal, plan }) => {
         const blueprint =
           goal.examBlueprint &&
-          (await toLearnerBlueprint({ blueprint: goal.examBlueprint, language: goal.language }));
+          (await toLearnerBlueprint({
+            blueprint: toExamReading(goal.examBlueprint),
+            language: goal.language,
+          }));
 
         return {
           goalId: goal.id,

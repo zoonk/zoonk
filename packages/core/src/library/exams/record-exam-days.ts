@@ -18,6 +18,7 @@ import {
 } from "./exam-days-check";
 import { isOfficialHost } from "./exam-days-host";
 import { needsOrganizerDays } from "./exam-learners";
+import { WITH_EXAM, toExamReading } from "./exam-reading";
 import { readBlueprintContent, toDateColumns } from "./save-exam-blueprint";
 import { requireExamWording } from "./words/exam-publication";
 
@@ -102,7 +103,10 @@ export async function findExamDaysLookup({
   examBlueprintId: string;
   weekly?: boolean;
 }): Promise<ExamDaysLookup | null> {
-  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
+  const blueprint = await db.query.examBlueprints.findFirst({
+    where: { id: examBlueprintId },
+    with: WITH_EXAM,
+  });
 
   if (!blueprint) {
     return null;
@@ -120,8 +124,8 @@ export async function findExamDaysLookup({
 
   return {
     board: blueprint.board,
-    country: blueprint.country,
-    exam: formatExamName(blueprint),
+    country: blueprint.exam.country,
+    exam: formatExamName(toExamReading(blueprint)),
     language: blueprint.language,
     year: getWantedYear({ edition, now }),
   };

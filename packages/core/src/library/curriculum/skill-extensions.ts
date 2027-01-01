@@ -18,6 +18,7 @@ import { getStandInLessons } from "../../plans/path/plan-units";
 import { CHAPTER_LESSONS } from "../../plans/path/stand-in-size";
 import { libraryRowsFor } from "../_utils/library-visibility";
 import { needsTool } from "../chapters/chapter-tools";
+import { WITH_EXAM } from "../exams/exam-reading";
 import { toLearnerExamGoal } from "../exams/words/learner-exam";
 import { type PrivateTo } from "../private-to";
 import {
@@ -268,7 +269,7 @@ export async function listSkillExtensions({
       userId: true,
     },
     where: { id: goalId },
-    with: { examBlueprint: true, plan: { columns: { graph: true } } },
+    with: { examBlueprint: { with: WITH_EXAM }, plan: { columns: { graph: true } } },
   });
 
   if (!goal?.plan || goal.status !== "active") {

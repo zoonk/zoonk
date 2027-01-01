@@ -6,6 +6,7 @@ import {
   type CourseOutlineNeed,
   toExamSkillAreas,
 } from "../library/curriculum/curriculum-scope";
+import { WITH_EXAM } from "../library/exams/exam-reading";
 import { toLearnerExamGoal } from "../library/exams/words/learner-exam";
 import { goalUsesTools } from "../plans/_utils/goal-uses-tools";
 import { joinOptionSkills } from "../plans/path/option-skills";
@@ -36,7 +37,7 @@ async function loadStandIns({
           primaryCourseId: true,
           targetLanguage: true,
         },
-        with: { examBlueprint: true },
+        with: { examBlueprint: { with: WITH_EXAM } },
       },
       items: {
         columns: { skillId: true },

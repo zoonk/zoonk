@@ -46,12 +46,12 @@ export const SOURCE_DOCUMENT = {
   table: sql`sources`,
 } satisfies IndexedDocument;
 
-export const EXAM_BLUEPRINT_DOCUMENT = {
+export const EXAM_DOCUMENT = {
   alias: sql`e`,
   indexed: sql`e.visibility = 'public'`,
   language: sql`e.language`,
-  parts: sql`ARRAY[e.name, e.board, e.role, replace(e.identity_key, '-', ' ')]`,
-  table: sql`exam_blueprints`,
+  parts: sql`ARRAY[e.name, replace(e.identity_key, '-', ' ')]`,
+  table: sql`exams`,
 } satisfies IndexedDocument;
 
 export const LESSON_ICON_DOCUMENT = {

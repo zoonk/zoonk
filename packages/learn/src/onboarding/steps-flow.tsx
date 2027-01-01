@@ -65,6 +65,13 @@ type StepsFlowProps = {
   tailor?: boolean;
 };
 
+/** An exam's choices come one screen at a time: which of its jobs, phases or papers, then that one's own. */
+function getScreenKey({ current, view }: FlowState): string {
+  return current === "examChoice"
+    ? [current, ...view.examChoices.map(({ group }) => group)].join(" ")
+    : current;
+}
+
 /** What the learner sees ahead: the steps whose answers are on their way are behind them. */
 function toShownState(state: FlowState): FlowState {
   return {
@@ -227,7 +234,7 @@ export function StepsFlow({
     state,
   });
 
-  useFocusTitleOnNewScreen(intro ? "intro" : state.current);
+  useFocusTitleOnNewScreen(intro ? "intro" : getScreenKey(state));
 
   const toCard = onBackToCard ? queue.leaveControl("card", restart.pending).onPress : undefined;
 

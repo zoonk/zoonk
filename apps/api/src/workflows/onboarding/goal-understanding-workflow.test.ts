@@ -70,7 +70,7 @@ async function storedExam(examName: string, { label = "Day 1", language = "en" }
       dates: [{ citation, date: "2099-11-08", kind: "exam", label, startTime: null }],
       year: 2099,
     },
-    identityKey: buildExamIdentityKey({ country: "BR", name: examName, ownerId: null, role: null }),
+    identityKey: buildExamIdentityKey({ country: "BR", name: examName, ownerId: null }),
     language,
     name: examName,
   });
@@ -101,7 +101,7 @@ async function spanishCertificate() {
     },
   });
 
-  vi.mocked(decideExamIdentity).mockResolvedValue({ id: blueprint.id, probability: 1 });
+  vi.mocked(decideExamIdentity).mockResolvedValue({ id: blueprint.examId, probability: 1 });
 
   const draft = await createDraft({ prompt: `pass the Spanish diploma in 2099 ${randomUUID()}` });
 
@@ -221,7 +221,7 @@ describe(goalUnderstandingWorkflow, () => {
       }),
     ]);
 
-    vi.mocked(decideExamIdentity).mockResolvedValue({ id: blueprint.id, probability: 1 });
+    vi.mocked(decideExamIdentity).mockResolvedValue({ id: blueprint.examId, probability: 1 });
 
     const draft = await createDraft({ prompt, userId: user.id });
 

@@ -103,6 +103,7 @@ class AppLinkTest {
             "/start/goal-1" to AppRoute.GoalSetup("goal-1"),
             "/start/course/course-1" to AppRoute.CourseStart("course-1"),
             "/start/course/course-1?chapter=chapter-2" to AppRoute.CourseStart("course-1", "chapter-2"),
+            "/start/course/course-1?job=T%C3%A9cnico" to AppRoute.CourseStart("course-1", job = "Técnico"),
             "/session" to AppRoute.Session(),
             "/session?block=block-1" to AppRoute.Session(blockId = "block-1"),
             "/session?goal=goal-1" to AppRoute.Session(goalId = "goal-1"),

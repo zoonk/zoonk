@@ -21,7 +21,7 @@ export async function saveNamedChoices(
     goal,
     structure,
     moving,
-  }: { goal: Goal & { plan: Plan | null }; structure: ExamStructure | undefined; moving: boolean },
+  }: { goal: Goal & { plan: Plan | null }; structure: ExamStructure | null; moving: boolean },
 ): Promise<boolean> {
   const { plan } = goal;
 

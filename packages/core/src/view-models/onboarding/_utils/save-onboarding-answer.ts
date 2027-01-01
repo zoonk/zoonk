@@ -16,6 +16,7 @@ import { applyPlanOperations } from "../../../plans/path/plan-operations";
 import { assertTargetDates } from "../../../plans/target-date-range";
 import { getAnsweredQuestions, isPlanQuestion } from "../onboarding-steps";
 import { settleExamChoices } from "./exam-choice-answer";
+import { readEntryAnswer, saveSaidEntry } from "./exam-entry-answer";
 import {
   type GoalAnswerInput,
   getCountryAnswerData,
@@ -86,8 +87,14 @@ export async function saveAnswerInputs({
     return { goalIds: [goal.id], status: "invalid" };
   }
 
-  await ensureGoalExamWords(goal);
-  const answer = await wordSubmittedSubjects({ goal, input });
+  const { input: read, said } = await readEntryAnswer({ goal, input });
+
+  await ensureGoalExamWords({
+    examBlueprintId: said?.examBlueprintId ?? goal.examBlueprintId,
+    language: goal.language,
+  });
+
+  const answer = await wordSubmittedSubjects({ goal, input: read });
 
   const result = await writeLearnerChange<OnboardingAnswerWrite>(
     { goalIds: [goal.id], planInputs: true, userId: goal.userId },
@@ -138,6 +145,12 @@ export async function saveAnswerInputs({
         }),
         answered: [...new Set([...getAnsweredQuestions(details), answer.question])],
       };
+
+      if (said) {
+        return (await saveSaidEntry(tx, { current, details: answeredDetails, said }))
+          ? { ...(await settleAnswer({ current, tx })), previousGoal: current, status: "saved" }
+          : unchanged({ status: "saved" });
+      }
 
       const choices = await settleExamChoices({
         before: current,

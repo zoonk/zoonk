@@ -11,6 +11,7 @@ import { oweAskedLessons } from "../follow-ups/owe-asked-lessons";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
+import { WITH_EXAM, toExamReading } from "../library/exams/exam-reading";
 import { requireExamWording } from "../library/exams/words/exam-publication";
 import { readLearnerExamStructure, toLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { lockSourceBlueprint } from "../plans/_utils/plan-source-publication";
@@ -55,10 +56,10 @@ export async function findCourseWeightsLookup({
   const goal = await db.query.goals.findFirst({
     columns: { details: true, kind: true },
     where: { id: goalId },
-    with: { examBlueprint: true },
+    with: { examBlueprint: { with: WITH_EXAM } },
   });
 
-  const blueprint = goal?.examBlueprint;
+  const blueprint = goal?.examBlueprint && toExamReading(goal.examBlueprint);
   const details = isJsonObject(goal?.details) ? goal.details : {};
   const target = blueprint ? getCutoffTarget({ details, role: blueprint.role }) : null;
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
@@ -104,7 +105,7 @@ async function copyToGoal({
   const goal = await db.query.goals.findFirst({
     columns: { language: true, userId: true },
     where: { id: goalId },
-    with: { examBlueprint: true },
+    with: { examBlueprint: { with: WITH_EXAM } },
   });
 
   if (!goal?.examBlueprint || goal.examBlueprint.id !== lookup.examBlueprintId) {
@@ -112,7 +113,7 @@ async function copyToGoal({
   }
 
   const blueprint = await toLearnerBlueprint({
-    blueprint: goal.examBlueprint,
+    blueprint: toExamReading(goal.examBlueprint),
     language: goal.language,
     wording: "store",
   });
