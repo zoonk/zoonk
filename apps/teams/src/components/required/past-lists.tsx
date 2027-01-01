@@ -1,3 +1,5 @@
+"use client";
+
 import { DocumentPage } from "@/components/look/document-page";
 import { SettleCard } from "@/components/look/settle-card";
 import { getRequiredPath } from "@/lib/required-paths";

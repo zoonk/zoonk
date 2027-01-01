@@ -122,13 +122,10 @@ function toFoundWork(activity: Activity, laws: readonly FoundLaw[]): FoundWork {
 /** With the one that shows the rest, a row on a laptop and three on a phone. */
 const FIRST_KINDS = 8;
 
-/** The kinds of work a place opens on: what its whole country asks of first, which no state picked later takes away. */
+/** The kinds of work a place opens on. */
 function listFirstKinds(place: FinderPlace, work: readonly FoundWork[]): readonly Activity[] {
   return work
     .filter(({ codes }) => codes.some((code) => code.startsWith(place)))
-    .toSorted(
-      (one, other) => Number(other.codes.includes(place)) - Number(one.codes.includes(place)),
-    )
     .slice(0, FIRST_KINDS)
     .map(({ activity }) => activity);
 }
