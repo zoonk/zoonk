@@ -186,7 +186,9 @@ export function ReportCards({
   const next = gaps[(index + 1) % gaps.length];
 
   const name = (one: Term) => readName({ language, languages, name: one.name });
-  const line = [className, readName({ language, languages, name: grades.subjectName })].join(" · ");
+  const subject = readName({ language, languages, name: grades.subjectName });
+  // A class that exists for one subject often has its name.
+  const line = [...new Set([className, subject])].join(" · ");
 
   return (
     <PlaceChildPage

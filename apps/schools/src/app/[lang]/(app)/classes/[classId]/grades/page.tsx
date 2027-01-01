@@ -7,7 +7,6 @@ import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getGradesPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getGrades, getSkillsToGrade } from "@zoonk/core/schools/marks/get-marks";
-import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -58,13 +57,7 @@ async function Grades({ params, searchParams }: Props) {
 
   return (
     <PlaceChildPage
-      back={{
-        href: getClassPath(classId),
-        label: [
-          seen.name,
-          readName({ language, languages: seen.languages, name: subject.name }),
-        ].join(" · "),
-      }}
+      back={{ href: getClassPath(classId), label: seen.name }}
       title={words?.marks ?? t({ description: "The marks students got.", message: "Grades" })}
     >
       {marked.length > 1 && (

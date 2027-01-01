@@ -252,10 +252,6 @@ export function getLessonPath(assignmentId: string) {
   return `/lesson/${assignmentId}` as const;
 }
 
-export function getSubjectPath(classSubjectId: string) {
-  return `/subjects/${classSubjectId}` as const;
-}
-
 export function getBoardPhotoPath({ name, sessionId }: { name: string; sessionId: string }) {
   return `/api/board-photos/${sessionId}/${name}` as const;
 }

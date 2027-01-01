@@ -6,6 +6,7 @@ import {
   type PictureState,
 } from "@zoonk/learn/_components/picture-card";
 import { pictureColumns } from "@zoonk/learn/_components/picture-columns";
+import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -85,12 +86,16 @@ function PickedMark() {
   );
 }
 
+/** In the ring's own 100 units: heavy enough to read at the size of a check. */
+const RING_STROKE = 15;
+
 /** One page to open, by its picture and its name. */
 export function Door({
   count,
   isLocked = false,
   isPicked = false,
   open,
+  progress,
   state,
   title,
   ...shown
@@ -111,6 +116,8 @@ export function Door({
   isPicked?: boolean;
   /** Left out, it can't be opened. */
   open?: PictureOpen;
+  /** How much of it is done, before all of it is. */
+  progress?: { label: string; share: number };
   /** `done` has its check. */
   state?: PictureState;
   title: string;
@@ -127,6 +134,12 @@ export function Door({
       mark={
         (isLocked && <LockMark />) ||
         (isPicked && <PickedMark />) ||
+        (progress && progress.share > 0 && (
+          <>
+            <ProgressRing className="size-5" share={progress.share} strokeWidth={RING_STROKE} />
+            <span className="sr-only">{progress.label}</span>
+          </>
+        )) ||
         (count && count.value > 0 && (
           <CountMark count={count.value} label={count.label} tone={count.tone} />
         ))

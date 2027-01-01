@@ -105,7 +105,7 @@ test("practice nobody has questions for opens what else a teacher can give those
   });
 
   await asSchool(schoolId, async (client) => {
-    await client.insert(tables.classSubjects).values({ classId, subjectKey: "art" });
+    await client.insert(tables.classSubjects).values({ classId, subjectKey: "science" });
   });
 
   const query = new URLSearchParams({
@@ -119,7 +119,7 @@ test("practice nobody has questions for opens what else a teacher can give those
   });
 
   await page.goto(`/classes/${classId}/give?${query.toString()}`);
-  await page.getByRole("link", { exact: true, name: "Art" }).click();
+  await page.getByRole("link", { exact: true, name: "Science" }).click();
   await page.getByRole("link", { name: "Something to hand in" }).click();
 
   await expect(page.getByRole("button", { name: "Any day" })).toBeVisible();

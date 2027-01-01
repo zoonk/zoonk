@@ -24,7 +24,7 @@ async function writeTest(page: Page, { classId }: { classId: string }): Promise<
       await page.getByRole("button", { name: "Write your own" }).click();
     }
 
-    await page.getByRole("textbox", { exact: true, name: "Your own question" }).fill(text);
+    await page.getByRole("textbox", { exact: true, name: "What do you ask?" }).fill(text);
     await page.getByRole("textbox", { name: "Answer A" }).fill(answers[0] ?? "");
     await page.getByRole("textbox", { name: "Answer B" }).fill(answers[1] ?? "");
     await page.getByRole("button", { name: "Add to the test" }).click();

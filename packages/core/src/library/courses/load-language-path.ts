@@ -124,11 +124,10 @@ export async function loadLanguagePath(courseId: string): Promise<LanguagePath |
     chapter.lessons.map(({ lesson }) => lesson),
   );
 
-  const written = all.filter(({ contentStatus }) => contentStatus === "completed");
-  const unwritten = all.filter((lesson) => !written.includes(lesson));
+  const unwritten = all.filter(({ contentStatus }) => contentStatus !== "completed");
 
   const [covers, claimed] = await Promise.all([
-    loadLessonCovers({ lessonIds: written.map(({ id }) => id) }),
+    loadLessonCovers({ lessonIds: all.map(({ id }) => id) }),
     listClaimed({ itemIds: unwritten.map(({ id }) => id), language, stage: course.stage }),
   ]);
 

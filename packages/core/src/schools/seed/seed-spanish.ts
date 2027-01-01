@@ -1,66 +1,163 @@
 import "server-only";
-import { db, foundRow, tables } from "@zoonk/db";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { StepKind, db, foundRow, tables } from "@zoonk/db";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
+import { z } from "zod";
+import { STEP_CONTRACT_VERSION } from "../../library/steps/contract/step-contract";
 import { workInSchool } from "../access/work-in-school";
 import { toCourseSubject } from "../classes/class-shape";
 import { getWeekStart } from "../goal/goal-rules";
 import { seededClassId, seededId, seededPersonId, seededSubjectId } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
 
-const lessons = [
-  {
-    title: "A new classmate",
-    words: [
-      ["hola", "hello"],
-      ["adiós", "goodbye"],
-      ["gracias", "thanks"],
-    ],
-  },
-  {
-    title: "In my bag",
-    words: [
-      ["el lápiz", "the pencil"],
-      ["el libro", "the book"],
-      ["el papel", "the paper"],
-    ],
-  },
-  {
-    title: "At lunch",
-    words: [
-      ["el pan", "the bread"],
-      ["la leche", "the milk"],
-      ["el agua", "the water"],
-    ],
-  },
-  {
-    title: "After school",
-    words: [
-      ["el parque", "the park"],
-      ["la bici", "the bike"],
-      ["la pelota", "the ball"],
-    ],
-  },
-] as const;
+const FILE = resolve(import.meta.dirname, "../../../fixtures/school-languages/en-es.json");
+/** In the schools app's public folder. */
+const MEDIA = "/made-up/spoken/";
+
+const soundSchema = z.object({ durationMs: z.int(), file: z.string(), model: z.string() });
+
+const sentenceSchema = z.object({
+  distractors: z.array(z.string()),
+  explanation: z.string(),
+  sentence: z.string(),
+  sound: soundSchema,
+  translation: z.string(),
+  translationDistractors: z.array(z.string()),
+});
+
+const wordSchema = z.object({
+  distractors: z.array(z.string()),
+  note: z.string().nullable(),
+  pronunciation: z.string(),
+  sound: soundSchema.nullable(),
+  tip: z.string().nullable(),
+  translation: z.string(),
+  use: z.string().nullable(),
+  word: z.string(),
+});
+
+const stepSchema = z.object({
+  content: z.looseObject({}),
+  kind: z.enum(StepKind),
+  sentence: z.string().nullable(),
+  word: z.string().nullable(),
+});
+
+const writtenSchema = z.object({
+  description: z.string(),
+  model: z.string(),
+  promptVersion: z.string(),
+  sentences: z.array(sentenceSchema),
+  steps: z.array(stepSchema),
+  /** The words of its tiles that aren't among its own. */
+  tiles: z.array(wordSchema.pick({ sound: true, word: true })),
+  words: z.array(wordSchema),
+});
+
+const plannedSchema = z.object({
+  canDo: z.string(),
+  description: z.string(),
+  minutes: z.int(),
+  picture: z.string().optional(),
+  title: z.string(),
+});
+
+const topicSchema = z.object({
+  description: z.string(),
+  lessons: z.array(plannedSchema),
+  title: z.string(),
+});
+
+/** What the writer and the voice made once for this pair of languages, kept as it came out. */
+const courseSchema = z.object({
+  /** The first topic's first three. */
+  lessons: z.array(writtenSchema),
+  topics: z.array(topicSchema),
+});
+
+type Course = z.output<typeof courseSchema>;
+type Lesson = z.output<typeof writtenSchema>;
 
 const name = "Spanish 1";
 const courseId = seededId(name, "course");
 const subjectKey = toCourseSubject(courseId);
 
-const chapters = lessons.map(({ title, words }, position) => ({
-  chapterId: seededId(name, title, "chapter"),
-  lessonId: seededId(name, title, "lesson"),
-  position,
-  title,
-  words,
-}));
+/** So a student placed in one of the next topics has something to open there: three cards, with no sound. */
+const STARTERS = [
+  [
+    ["el agua", "the water"],
+    ["la leche", "the milk"],
+    ["el jugo", "the juice"],
+  ],
+  [
+    ["el baño", "the restroom"],
+    ["la puerta", "the door"],
+    ["la escuela", "the school"],
+  ],
+  [
+    ["el lápiz", "the pencil"],
+    ["el libro", "the book"],
+    ["el papel", "the paper"],
+  ],
+] as const;
 
-async function seedLessons() {
-  const { id: organizationId } = foundRow(
-    await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
-  );
+/** As many topics as the class is spread over. */
+const REACHED = STARTERS.length + 1;
 
+function toStarter(words: (typeof STARTERS)[number]): Lesson {
+  return {
+    description: words.map(([, translation]) => translation).join(", "),
+    model: "school-sample",
+    promptVersion: "1",
+    sentences: [],
+    steps: words.map(([word]) => ({ content: {}, kind: "vocabulary", sentence: null, word })),
+    tiles: [],
+    words: words.map(([word, translation]) => ({
+      distractors: [],
+      note: null,
+      pronunciation: "",
+      sound: null,
+      tip: null,
+      translation,
+      use: null,
+      word,
+    })),
+  };
+}
+
+function placeTopics({ lessons: real, topics }: Course) {
+  return topics.map((topic, at) => ({
+    ...topic,
+    chapterId: seededId(name, topic.title, "chapter"),
+    lessons: topic.lessons.map((lesson, position) => {
+      const starter = at > 0 && position === 0 ? STARTERS[at - 1] : undefined;
+
+      return {
+        ...lesson,
+        lessonId: seededId(name, topic.title, lesson.title, "lesson"),
+        position,
+        written: (at === 0 && real[position]) || (starter && toStarter(starter)) || null,
+      };
+    }),
+    position: at,
+  }));
+}
+
+type Topic = ReturnType<typeof placeTopics>[number];
+
+const toAudio = (sound: z.output<typeof soundSchema> | null) =>
+  sound ? { audioModel: sound.model, audioUrl: `${MEDIA}${sound.file}` } : {};
+
+async function saveOutline({
+  organizationId,
+  topics,
+}: {
+  organizationId: string;
+  topics: readonly Topic[];
+}) {
   const written = {
     generatedAt: new Date(),
     model: "school-sample",
@@ -69,6 +166,7 @@ async function seedLessons() {
   };
 
   const course = { ...written, language: "en", stage: "youngTeens" as const, targetLanguage: "es" };
+  const level = "beginner" as const;
 
   await db
     .insert(tables.courses)
@@ -88,49 +186,53 @@ async function seedLessons() {
   await db
     .insert(tables.chapters)
     .values(
-      chapters.map(({ chapterId, position, title }) => ({
-        description: title,
+      topics.map(({ chapterId, description, position, title }) => ({
+        ...written,
+        description,
         homeCourseId: courseId,
         id: chapterId,
         identityKey: chapterId,
         language: "en",
-        level: "beginner" as const,
+        level,
         normalizedTitle: normalizeString(title),
         outlineStatus: "completed" as const,
         slug: `spanish-1-${position}`,
         title,
-        ...written,
       })),
     )
     .onConflictDoNothing();
 
   await db
     .insert(tables.courseChapters)
-    .values(
-      chapters.map(({ chapterId, position }) => ({
-        chapterId,
-        courseId,
-        level: "beginner" as const,
-        position,
-      })),
-    )
+    .values(topics.map(({ chapterId, position }) => ({ chapterId, courseId, level, position })))
     .onConflictDoNothing();
+
+  const placed = topics.flatMap(({ chapterId, lessons, position: at }) =>
+    lessons.map((lesson) => ({ ...lesson, at, chapterId })),
+  );
 
   await db
     .insert(tables.lessons)
     .values(
-      chapters.map(({ chapterId, lessonId, position, title }) => ({
+      placed.map(({ at, canDo, chapterId, lessonId, position, title, ...lesson }) => ({
         ...course,
-        contentStatus: "completed" as const,
-        description: title,
-        estimatedMinutes: 3,
+        canDo,
+        contentStatus: lesson.written ? ("completed" as const) : ("pending" as const),
+        description: lesson.written?.description ?? lesson.description,
+        estimatedMinutes: lesson.minutes,
         homeChapterId: chapterId,
         id: lessonId,
         identityKey: lessonId,
-        level: "beginner" as const,
+        level,
         normalizedTitle: normalizeString(title),
-        slug: `spanish-1-${position}`,
+        slug: `spanish-1-${at}-${position}`,
         specStatus: "completed" as const,
+        summary: lesson.written && {
+          ideas: lesson.written.words.map(({ translation, use, word }) => ({
+            label: word,
+            text: use ?? translation,
+          })),
+        },
         title,
       })),
     )
@@ -138,69 +240,146 @@ async function seedLessons() {
 
   await db
     .insert(tables.chapterLessons)
-    .values(chapters.map(({ chapterId, lessonId }) => ({ chapterId, lessonId, position: 0 })))
+    .values(placed.map(({ chapterId, lessonId, position }) => ({ chapterId, lessonId, position })))
     .onConflictDoNothing();
+}
 
-  const cards = chapters.flatMap(({ lessonId, words }) =>
-    words.map(([word, translation], position) => ({ lessonId, position, translation, word })),
+/** Its words and lines are everyone's, so one another sample saved first keeps its row. */
+async function saveVocabulary({
+  lessons,
+  organizationId,
+}: {
+  lessons: readonly Lesson[];
+  organizationId: string;
+}) {
+  const shared = { organizationId, targetLanguage: "es" };
+
+  const words = new Map(
+    lessons.flatMap((lesson) =>
+      [...lesson.tiles, ...lesson.words].map(({ sound, word }) => [word, toAudio(sound)] as const),
+    ),
+  );
+
+  const sentences = new Map(
+    lessons.flatMap((lesson) =>
+      lesson.sentences.map(({ sentence, sound }) => [sentence, toAudio(sound)] as const),
+    ),
   );
 
   await db
     .insert(tables.words)
+    .values([...words].map(([word, audio]) => ({ ...shared, ...audio, word })))
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.sentences)
+    .values([...sentences].map(([sentence, audio]) => ({ ...shared, ...audio, sentence })))
+    .onConflictDoNothing();
+
+  const [savedWords, savedSentences] = await Promise.all([
+    db.query.words.findMany({
+      columns: { id: true, word: true },
+      where: { ...shared, readingKey: "", word: { in: [...words.keys()] } },
+    }),
+    db.query.sentences.findMany({
+      columns: { id: true, sentence: true },
+      where: { ...shared, sentence: { in: [...sentences.keys()] } },
+    }),
+  ]);
+
+  return {
+    sentenceIds: new Map(savedSentences.map(({ id, sentence }) => [sentence, id])),
+    wordIds: new Map(savedWords.map(({ id, word }) => [word, id])),
+  };
+}
+
+async function saveLesson({
+  lesson: { model, promptVersion, sentences, steps, words },
+  lessonId,
+  sentenceIds,
+  wordIds,
+}: Awaited<ReturnType<typeof saveVocabulary>> & { lesson: Lesson; lessonId: string }) {
+  const written = { generatedAt: new Date(), lessonId, model, promptVersion, runId: courseId };
+
+  await db
+    .insert(tables.lessonWords)
     .values(
-      cards.map(({ word }) => ({
+      words.map(({ distractors, note, pronunciation, tip, translation, word }, position) => ({
         ...written,
-        id: seededId(name, word),
-        organizationId,
-        targetLanguage: "es",
-        word,
+        distractors,
+        note,
+        position,
+        pronunciation: pronunciation || null,
+        pronunciationTip: tip,
+        translation,
+        wordId: foundRow(wordIds.get(word)),
       })),
     )
     .onConflictDoNothing();
 
-  const saved = await db.query.words.findMany({
-    columns: { id: true, word: true },
-    where: {
-      organizationId,
-      readingKey: "",
-      targetLanguage: "es",
-      word: { in: cards.map(({ word }) => word) },
-    },
-  });
-
-  const rows = cards.map(({ lessonId, word, position, translation }) => ({
-    ...written,
-    lessonId,
-    position,
-    translation,
-    wordId: foundRow(saved.find((one) => one.word === word)).id,
-  }));
-
-  await db.insert(tables.lessonWords).values(rows).onConflictDoNothing();
+  if (sentences.length > 0) {
+    await db
+      .insert(tables.lessonSentences)
+      .values(
+        sentences.map(({ sentence, sound: _sound, ...line }, position) => ({
+          ...written,
+          ...line,
+          ordersOwedAt: null,
+          position,
+          sentenceId: foundRow(sentenceIds.get(sentence)),
+        })),
+      )
+      .onConflictDoNothing();
+  }
 
   await db
     .insert(tables.steps)
     .values(
-      rows.map(({ lessonId, wordId, position }) => ({
+      steps.map(({ content, kind, sentence, word }, position) => ({
         ...written,
-        content: {},
-        contractVersion: 1,
-        id: seededId(name, lessonId, wordId),
-        kind: "vocabulary" as const,
-        lessonId,
+        content,
+        contractVersion: STEP_CONTRACT_VERSION,
+        id: seededId(name, lessonId, String(position)),
+        kind,
         position,
-        wordId,
+        sentenceId: sentence && foundRow(sentenceIds.get(sentence)),
+        wordId: word && foundRow(wordIds.get(word)),
       })),
     )
     .onConflictDoNothing();
 }
 
+async function seedCourse(): Promise<Topic[]> {
+  const topics = placeTopics(courseSchema.parse(JSON.parse(await readFile(FILE, "utf8"))));
+
+  const { id: organizationId } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
+  );
+
+  await saveOutline({ organizationId, topics });
+
+  const written = topics.flatMap(({ lessons }) =>
+    lessons.flatMap(({ lessonId, written: lesson }) => (lesson ? [{ lesson, lessonId }] : [])),
+  );
+
+  const ids = await saveVocabulary({
+    lessons: written.map(({ lesson }) => lesson),
+    organizationId,
+  });
+
+  await Promise.all(written.map((one) => saveLesson({ ...ids, ...one })));
+  return topics;
+}
+
+/** A class of Spanish with the whole course it would have, four weeks in. Answers with its lessons' pictures. */
 export async function seedSpanish({
   classes,
   key,
   timeZone,
-}: Pick<SeededSchool, "classes" | "key" | "timeZone">) {
-  await seedLessons();
+}: Pick<SeededSchool, "classes" | "key" | "timeZone">): Promise<
+  { lessonId: string; picture: string }[]
+> {
+  const topics = await seedCourse();
   const classId = seededClassId(key, name);
   const classSubjectId = seededSubjectId(key, { name, subject: subjectKey });
   const teacher = seededPersonId(key, ["Grace", "Lin"]);
@@ -216,7 +395,7 @@ export async function seedSpanish({
     personId: seededPersonId(key, who),
   }));
 
-  const first = foundRow(chapters.at(0));
+  const first = foundRow(topics[0]?.lessons[0]);
   const assignmentId = seededId(key, name, "give");
 
   await workInSchool(seededId(key, "school"), async ({ db: client }) => {
@@ -275,7 +454,7 @@ export async function seedSpanish({
         students
           .filter(({ index }) => index > 0)
           .map(({ index, personId }) => ({
-            chapterId: chapters[index % chapters.length]?.chapterId,
+            chapterId: topics[index % REACHED]?.chapterId,
             courseId,
             personId,
           })),
@@ -324,4 +503,8 @@ export async function seedSpanish({
 
     await client.insert(tables.works).values(works).onConflictDoNothing();
   });
+
+  return topics.flatMap(({ lessons }) =>
+    lessons.flatMap(({ lessonId, picture }) => (picture ? [{ lessonId, picture }] : [])),
+  );
 }

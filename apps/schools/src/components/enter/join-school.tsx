@@ -145,7 +145,10 @@ function AlreadyIn({ invitation: { person, school } }: { invitation: SeenInvitat
     <SchoolDoor
       actions={
         <EnterLink href="/today" size="lg">
-          {t("Open")}
+          {t({
+            description: "On a button. Opens the school somebody is already in.",
+            message: "Go to your school",
+          })}
         </EnterLink>
       }
       school={school}

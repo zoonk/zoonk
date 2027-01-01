@@ -36,7 +36,10 @@ export async function ColleagueToday({
           <SchoolCover
             actions={
               <EnterLink href={`/asks?school=${schoolId}`} size="lg">
-                {t({ description: "[open-action] Opens what waits for someone.", message: "Open" })}
+                {t({
+                  description: "[button] Opens who asked for this person.",
+                  message: "See who",
+                })}
               </EnterLink>
             }
             ground="needed"
