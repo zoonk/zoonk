@@ -50,8 +50,9 @@ struct SearchScreen: View {
       }
     }
     .modifier(SearchTitle(isFieldPinned: horizontalSizeClass == .compact))
-    // On a phone the tab bar doesn't turn the search tab into a field, so it stays under the
-    // title; wider windows keep the system's place in the bar, which leaves the tabs reachable.
+    // A phone's field stays under the title from iOS 27; iOS 26 moves it into the tab bar whatever
+    // the placement. Wider windows keep the system's place in the bar, which leaves the tabs
+    // reachable.
     .searchable(
       text: $query,
       isPresented: $isSearching,
@@ -108,8 +109,8 @@ struct SearchScreen: View {
     groups.isEmpty ? [] : fallback.map { [$0] } ?? []
   }
 
-  /// On a phone the field is pinned under the bar, so the bar names the page; a header under the
-  /// field would head nothing.
+  /// On a phone the bar names the page: iOS 27 pins the field under it, and a header below the field
+  /// would head nothing.
   @ViewBuilder
   private var header: some View {
     if horizontalSizeClass != .compact {
@@ -187,21 +188,16 @@ struct SearchScreen: View {
             RowLink(
               value: CourseDestination.course(CourseReference(id: course.id, title: course.title))
             ) {
-              Label(course.title, systemImage: "book.closed")
+              ListRow(course.title) {
+                RowSymbol("book.closed")
+              }
             }
           }
 
           ForEach(results.chapters) { chapter in
             RowLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
-              Label {
-                VStack(alignment: .leading, spacing: 4) {
-                  Text(withSigns: chapter.title)
-                  Text(chapter.courseTitle)
-                    .typeStyle(.note)
-                    .foregroundStyle(.mutedForeground)
-                }
-              } icon: {
-                Image(systemName: "rectangle.stack")
+              ListRow(chapter.title, description: Text(chapter.courseTitle)) {
+                RowSymbol("rectangle.stack")
               }
             }
           }
@@ -321,7 +317,11 @@ private struct SearchTitle: ViewModifier {
 
   func body(content: Content) -> some View {
     if isFieldPinned {
-      content.navigationTitle(Text(AppTab.search.title))
+      content
+        .navigationTitle(Text(AppTab.search.title))
+        // Left to the system, iOS 27.3 draws the small title on the first opening and the large one
+        // on the next, which moves every row down.
+        .toolbarTitleDisplayMode(.inline)
     } else {
       content.barTitleAfterHero(String(localized: AppTab.search.title))
     }
