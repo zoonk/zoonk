@@ -73,6 +73,17 @@ const learnerSummaryGoalSchema = z
       }),
     displayName: z.string(),
     examDate: z.iso.date().nullable(),
+    examJob: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "Which of its exam page's `jobs` the goal is for, by name, so the page offers to continue that one and to start another; null for any other goal",
+      }),
+    examJobId: z
+      .string()
+      .nullable()
+      .meta({ description: "That job's `id` on the exam's page, the same in every language" }),
     id: uuidSchema(),
     isActive: z.boolean().meta({ description: "The goal the tabs show" }),
     isSettingUp: z
@@ -107,7 +118,7 @@ const learnerSummaryGoalSchema = z
       .optional()
       .meta({
         description:
-          "Courses whose start opens this goal, including its source and their editions.",
+          "Courses whose start opens this goal, including its source and their editions. An exam's page is in every goal on that exam, which `examJob` tells apart",
       }),
     status: z.enum(GoalStatus),
     targetLanguage: z.string().nullable(),

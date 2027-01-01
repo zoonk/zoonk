@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient, asc, desc, jsonAt, sameAs } from "@zoonk/db";
+import { WITH_EXAM } from "../../library/exams/exam-reading";
 import {
   type LearnerExamBlueprint,
   loadLearnerBlueprint,
@@ -74,7 +75,7 @@ async function loadWritingContext({
     const stored = await tx.query.goals.findFirst({
       columns: { language: true },
       where: { id: goalId, kind: "exam", userId },
-      with: { examBlueprint: true, plan: { columns: { settings: true } } },
+      with: { examBlueprint: { with: WITH_EXAM }, plan: { columns: { settings: true } } },
     });
 
     return stored && toLearnerExamGoal(stored, tx);

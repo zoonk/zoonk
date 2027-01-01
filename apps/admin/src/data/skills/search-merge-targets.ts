@@ -1,6 +1,8 @@
 import "server-only";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
+import { type AdminTarget } from "@/lib/admin-target";
+import { formatCount } from "@/lib/format";
 import { mergeTargetsOf } from "@zoonk/core/library/skills/skill-merge-scope";
 import { asc, count, db, matching, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
@@ -8,12 +10,10 @@ import { normalizeString } from "@zoonk/utils/string";
 
 const TARGETS_PER_SEARCH = 6;
 
-export type SkillMergeTarget = { id: string; learners: number; name: string };
-
 export async function searchSkillMergeTargets(
   duplicateId: string,
   query: string,
-): Promise<SkillMergeTarget[]> {
+): Promise<AdminTarget[]> {
   "use cache: private";
   await requireAdminRouteAccess();
 
@@ -46,5 +46,8 @@ export async function searchSkillMergeTargets(
 
   const learnersBySkill = new Map(learners.map((row) => [row.skillId, row.total]));
 
-  return skills.map((skill) => ({ ...skill, learners: learnersBySkill.get(skill.id) ?? 0 }));
+  return skills.map((skill) => ({
+    ...skill,
+    note: formatCount(learnersBySkill.get(skill.id) ?? 0, "learner"),
+  }));
 }

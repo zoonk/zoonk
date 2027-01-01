@@ -320,10 +320,12 @@ sealed interface AppRoute : NavKey {
         val nextSteps: Int = 0,
     ) : AppRoute
 
+    /** [job] is one of an exam page's jobs, phases or papers, by name. */
     @Serializable
     data class CourseStart(
         val courseId: String,
         val chapterId: String? = null,
+        val job: String? = null,
     ) : AppRoute
 
     /**

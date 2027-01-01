@@ -151,8 +151,8 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/find-domain-shares": { findDomainShares: vi.fn() },
   // A notice has the role it's read for, unless a test says otherwise.
   "@zoonk/ai/tasks/research/find-exam-roles": {
-    findExamRoles: vi.fn(async ({ role }: { role: string }) => ({
-      data: { asked: [role], roles: [role] },
+    findExamRoles: vi.fn(async ({ role }: { role: string | null }) => ({
+      data: { asked: role ? [role] : [], roles: role ? [role] : [] },
     })),
   },
   "@zoonk/ai/tasks/research/find-official-sources": { findOfficialSources: vi.fn() },

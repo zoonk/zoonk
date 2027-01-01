@@ -2,6 +2,7 @@ import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { toExamOutline } from "../../library/curriculum/exam-curriculum-outline";
 import { prunePlanNoticeGraph } from "../../library/curriculum/prune-plan-notice-graph";
+import { WITH_EXAM, toExamReading } from "../../library/exams/exam-reading";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanGraph, planGraphSchema } from "../../plans/path/plan-state";
 import { type Json, toJson } from "../_utils/resolved-change";
@@ -197,7 +198,7 @@ export const examGraph = collectionHandler({
 
     const row = await db.query.examSkillGraphs.findFirst({
       where: { id },
-      with: { examBlueprint: true },
+      with: { examBlueprint: { with: WITH_EXAM } },
     });
 
     if (!row) {
@@ -205,7 +206,12 @@ export const examGraph = collectionHandler({
     }
 
     const { language } = row;
-    const blueprint = await toLearnerBlueprint({ blueprint: row.examBlueprint, language }, db);
+
+    const blueprint = await toLearnerBlueprint(
+      { blueprint: toExamReading(row.examBlueprint), language },
+      db,
+    );
+
     const isShared = blueprint.ownerId === null && blueprint.visibility === "public";
 
     const problem = isShared

@@ -310,17 +310,25 @@ private func makeCatalogCourseSearchResult(
 private func makeExamPage(_ payload: Components.Schemas.ExamPage) -> ExamPage {
   ExamPage(
     board: payload.board, examDate: payload.examDate, examDateExpected: payload.examDateExpected,
+    jobs: payload.jobs.map { job in
+      ExamPage.Job(
+        board: job.board, examDate: job.examDate, examDateExpected: job.examDateExpected,
+        id: job.id, name: job.name, noticeURL: job.noticeUrl.flatMap(URL.init(string:)),
+        parts: job.parts.map(makeExamPagePart), questions: job.questions)
+    },
     noticeURL: payload.noticeUrl.flatMap(URL.init(string:)),
-    parts: payload.parts.map { part in
-      ExamPage.Part(
-        choices: part.choices.map {
-          ExamPage.Choice(
-            fewest: $0.fewest, name: $0.name, options: $0.options.map(makeExamPageSubject),
-            take: $0.take)
-        },
-        name: part.name, questions: part.questions,
-        subjects: part.subjects.map(makeExamPageSubject))
-    })
+    parts: payload.parts.map(makeExamPagePart))
+}
+
+private func makeExamPagePart(_ payload: Components.Schemas.ExamPagePart) -> ExamPage.Part {
+  ExamPage.Part(
+    choices: payload.choices.map {
+      ExamPage.Choice(
+        fewest: $0.fewest, name: $0.name, options: $0.options.map(makeExamPageSubject),
+        take: $0.take)
+    },
+    name: payload.name, questions: payload.questions,
+    subjects: payload.subjects.map(makeExamPageSubject))
 }
 
 private func makeExamPageSubject(

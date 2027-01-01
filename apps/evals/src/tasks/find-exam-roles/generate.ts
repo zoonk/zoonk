@@ -7,7 +7,8 @@ export type ExamRolesEvalInput = {
   documents: EvalDocument[];
   exam: string;
   language: string;
-  role: string;
+  /** Null when nobody said which of the exam's jobs they want. */
+  role: string | null;
 };
 
 export type ExamRolesEvalOutput = ExamRoles;

@@ -4,6 +4,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
 import { type ExamStructure, examEditionSchema, examStructureSchema } from "./blueprint-contract";
+import { WITH_EXAM, toExamReading } from "./exam-reading";
 import { needsPastQuestions } from "./subject-questions";
 import { requireExamWording } from "./words/exam-publication";
 
@@ -20,7 +21,11 @@ export async function findSubjectQuestionsLookup({
 }: {
   examBlueprintId: string;
 }): Promise<SubjectQuestionsLookup | null> {
-  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
+  const blueprint = await db.query.examBlueprints.findFirst({
+    where: { id: examBlueprintId },
+    with: WITH_EXAM,
+  });
+
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
 
   if (
@@ -34,7 +39,7 @@ export async function findSubjectQuestionsLookup({
 
   return {
     board: blueprint.board,
-    exam: formatExamName(blueprint),
+    exam: formatExamName(toExamReading(blueprint)),
     subjects: structure.subjects.map((subject) => subject.name),
     total:
       structure.mock?.totalQuestions ??

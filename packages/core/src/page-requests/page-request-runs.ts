@@ -1,8 +1,8 @@
 import "server-only";
 import { type PageRequest, db, eq, matching, tables } from "@zoonk/db";
 
-/** `examBlueprintId` is the exam whose page is up already, so its notice isn't read again. */
-export type StartedPageRequest = PageRequest & { examBlueprintId: string | null };
+/** `examId` is the exam whose page is up already, so its notice isn't read again. */
+export type StartedPageRequest = PageRequest & { examId: string | null };
 
 /** Internal workflow bridge. Null when nothing is owed, such as a second start of a finished run. */
 export async function beginPageRequest({
@@ -25,12 +25,12 @@ export async function beginPageRequest({
   const page =
     request.state === "ready" && request.courseId
       ? await db.query.courses.findFirst({
-          columns: { examBlueprintId: true },
+          columns: { examId: true },
           where: { id: request.courseId },
         })
       : null;
 
-  return { ...request, examBlueprintId: page?.examBlueprintId ?? null };
+  return { ...request, examId: page?.examId ?? null };
 }
 
 /**

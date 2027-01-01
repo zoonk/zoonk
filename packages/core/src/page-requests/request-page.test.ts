@@ -166,7 +166,7 @@ describe("an exam's page", () => {
   it("has one page per language, hidden until its copy is written", async () => {
     await aiOrganizationFixture();
     const blueprint = await examBlueprintFixture({ language: "en" });
-    const key = { examBlueprintId: blueprint.id, language: "en" };
+    const key = { examId: blueprint.examId, language: "en" };
 
     const [first, second] = await Promise.all([
       findOrCreateExamPage(key),
@@ -200,7 +200,7 @@ describe("an exam's page", () => {
     ]);
 
     await courseFixture({
-      examBlueprintId: withPage.id,
+      examId: withPage.examId,
       format: "exam",
       isPublished: true,
       visibility: "public",

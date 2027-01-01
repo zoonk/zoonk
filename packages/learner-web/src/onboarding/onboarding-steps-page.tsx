@@ -160,7 +160,7 @@ async function StepsContent({ params, searchParams }: Props) {
         initialPlan={initialPlan}
         initialTest={toInitialTest(result)}
         // The router keeps setup behind lesson 1, even when its return opens the same plan step.
-        key={`${goalId}:${tailor}:${opensOnPlan}:${onboarding.firstLesson?.status === "done"}`}
+        key={`${goalId}:${tailor}:${onboarding.firstLesson?.status === "done"}`}
         onboarding={onboarding}
         overview={query[OVERVIEW_PARAM] === "true"}
         questionsLeft={opensOnPlan && onboarding.canTailor}

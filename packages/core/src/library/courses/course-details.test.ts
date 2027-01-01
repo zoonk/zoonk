@@ -23,15 +23,19 @@ async function readCourse(courseId: string) {
     .then(foundRow);
 }
 
-/** An exam's page, whose copy is written from what its notice lists. */
-async function examCourse(attrs: Parameters<typeof courseFixture>[0]) {
-  const blueprint = await examBlueprintFixture({
+function examReading(name: string, attrs?: Parameters<typeof examBlueprintFixture>[0]) {
+  return examBlueprintFixture({
+    ...attrs,
     structure: blueprintStructure({
-      subjects: [subject("Reading", { topics: ["Finding the main idea"] })],
+      subjects: [subject(name, { topics: ["Finding the main idea"] })],
     }),
   });
+}
 
-  return courseFixture({ ...attrs, examBlueprintId: blueprint.id, format: "exam" });
+/** An exam's page, whose copy is written from what its notices list. */
+async function examCourse(attrs: Parameters<typeof courseFixture>[0]) {
+  const { examId } = await examReading("Reading", { role: "Auditor" });
+  return courseFixture({ detailsRunId: "run", ...attrs, examId, format: "exam" });
 }
 
 describe(writeCourseDetails, () => {
@@ -277,6 +281,30 @@ describe(writeCourseDetails, () => {
 
     expect(generateCourseDetails).not.toHaveBeenCalled();
     expect(stored.categories.map((item) => item.category)).toStrictEqual(["exams"]);
+  });
+
+  it("writes an exam's page again from every job once another one was read", async () => {
+    const page = await examCourse({
+      description: "An auditor's page",
+      detailsRunId: null,
+      landingPage: storedLandingPage,
+    });
+
+    await examReading("Writing", { examId: page.examId ?? "", role: "Analyst" });
+
+    await expect(writeCourseDetails({ courseId: page.id })).resolves.toBe("written");
+
+    const [written] = vi.mocked(generateCourseDetails).mock.calls;
+
+    expect(written?.[0].chapters.map(({ level, title }) => ({ level, title }))).toStrictEqual([
+      { level: "Auditor", title: "Reading" },
+      { level: "Analyst", title: "Writing" },
+    ]);
+
+    await expect(readCourse(page.id)).resolves.toMatchObject({
+      description: details.description,
+      detailsRunId: provenance.runId,
+    });
   });
 
   it("keeps a landing page stored in an older shape", async () => {

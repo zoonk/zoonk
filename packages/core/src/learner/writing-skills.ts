@@ -1,8 +1,9 @@
-import { type ExamBlueprint, type TransactionClient, db, sql } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import "server-only";
 import { isSameList } from "@zoonk/utils/same-list";
 import { normalizeString } from "@zoonk/utils/string";
 import { type ExamStructure } from "../library/exams/blueprint-contract";
+import { type ExamReading, WITH_EXAM } from "../library/exams/exam-reading";
 import {
   readLearnerExamStructure,
   toLearnerBlueprint,
@@ -90,7 +91,7 @@ async function readLegacySkills(planIds: string[], tx: TransactionClient) {
   const plans = await tx.query.plans.findMany({
     columns: { graph: true, id: true },
     where: { id: { in: [...planIds] } },
-    with: { goal: { columns: { language: true }, with: { examBlueprint: true } } },
+    with: { goal: { columns: { language: true }, with: { examBlueprint: { with: WITH_EXAM } } } },
   });
 
   const entries = await Promise.all(
@@ -177,7 +178,7 @@ export async function refreshBlueprintWritingSkills({
   blueprint,
   tx,
 }: {
-  blueprint: ExamBlueprint;
+  blueprint: Pick<ExamReading, "id" | "language" | "structure">;
   tx: TransactionClient;
 }) {
   const plans = await tx.query.plans.findMany({

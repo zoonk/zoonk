@@ -9741,6 +9741,12 @@ msgctxt "Y7fjZb"
 msgid "What score do you need?"
 msgstr "De qual pontuação você precisa?"
 
+#. The last choice under “Which position are you applying for?”, after the positions of a public-service exam that are listed. It opens a field to type another one.
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "-IMZQc"
+msgid "Another position"
+msgstr "Outro cargo"
+
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "22M_i9"
 msgid "Which exam?"
