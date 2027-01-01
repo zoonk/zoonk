@@ -21,7 +21,7 @@ export async function getMyPractices(company: string) {
   return askOwn(listMyPractices, { company, input: {} });
 }
 
-export async function getSituation({
+async function getSituation({
   company,
   situationId,
   workId,

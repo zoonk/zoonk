@@ -20,7 +20,6 @@ const SILENT_KINDS: readonly string[] = [
   "markLessonRead",
   "openProposalPart",
   "sayWhoIsOnList",
-  "sendToChat",
   "startPastTraining",
   "startPeopleList",
   "startStrangers",

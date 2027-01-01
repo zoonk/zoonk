@@ -166,7 +166,6 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
-  seeChat: { can: RUN, input: () => ({}) },
   seeClosing: { can: RUN, input: () => ({}) },
   seeDayOne: { can: RUN, input: () => ({}) },
   seeDaysAhead: { can: RUN, input: () => ({}) },
@@ -209,14 +208,6 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   sendInvitations: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },
-  sendToChat: {
-    can: RUN,
-    input: ({ refunds }) => ({
-      maxPeople: 5,
-      teamName: "Team",
-      what: { kind: "training", trainingId: refunds.trainingId },
-    }),
-  },
   setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
   startPeopleList: {
     can: RUN,

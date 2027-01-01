@@ -6,7 +6,6 @@ import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { give } from "@zoonk/core/teams/giving/give";
 import { listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { listTargets, previewGiving } from "@zoonk/core/teams/giving/preview-giving";
-import { sendToChat } from "@zoonk/core/teams/giving/send-to-chat";
 import { addPeopleFromList, readPeopleFrom } from "@zoonk/core/teams/joining/import-people";
 import { makeJoinLink } from "@zoonk/core/teams/joining/join-links";
 import { seeOffer } from "@zoonk/core/teams/money/see-offer";
@@ -96,10 +95,6 @@ export async function giveByLinkAction(
 
   const [groupId] = input.to.kind === "some" ? input.to.groupIds : [];
   return changeTeams(makeJoinLink, { company, input: { groupId, maxPeople: LINK_PEOPLE } });
-}
-
-export async function sendToChatAction(sent: Unchecked<Sent<typeof sendToChat>>) {
-  return changeSent(sendToChat, sent);
 }
 
 const newNamesSchema = z.object({
