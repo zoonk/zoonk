@@ -23,8 +23,7 @@ import "../company-lesson.css";
 
 const PHONE_WIDTH = 100;
 const COLUMN_WIDTH = 560;
-/** `.page-screen`'s own width, in rem. */
-const PAGE_WIDTH = 54;
+const PAGE_SCREEN_REM = 54;
 
 function getSize({ height, width }: PlayableStepImage): { height: number; width: number } {
   return height && width ? { height, width } : DRAWN_PICTURE_SIZE.scene;
@@ -46,7 +45,7 @@ function getSizes({ frame, isPage }: { frame: PictureArea; isPage: boolean }): s
   const larger = 1 / frame.width;
   const phone = String(Math.round(PHONE_WIDTH * larger));
   const column = String(Math.round(COLUMN_WIDTH * larger));
-  const page = String(Math.round(PAGE_WIDTH * larger));
+  const page = String(Math.round(PAGE_SCREEN_REM * larger));
 
   return [
     `(max-width: 640px) ${phone}vw`,
