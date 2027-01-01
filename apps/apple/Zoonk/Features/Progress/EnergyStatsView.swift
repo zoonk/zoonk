@@ -56,7 +56,7 @@ private struct EnergyCalendar: View {
     [Color.surface3] + (0..<10).map { Color.energy.opacity(0.25 + 0.06 * Double($0)) }
     + [Color.energy]
 
-  private static let legendShades = [1, 4, 6, 9, 11].map { shades[$0] }
+  private static let legendShades = [0.0, 25, 50, 75, 100].map { shades[CalendarSteps.energy($0)] }
 
   var body: some View {
     let today = PlanDate.today()

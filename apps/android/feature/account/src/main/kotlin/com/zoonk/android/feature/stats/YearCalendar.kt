@@ -39,6 +39,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -73,7 +74,8 @@ internal class CalendarLook(
     val low: String,
     val high: String,
     val spoken: @Composable (days: List<CalendarDay>, months: Int) -> String,
-    val legendShades: List<Float> = shades,
+    /** The bands the scale shows, from [low] to [high]. */
+    val legendBands: List<Int> = List(shades.size) { it + 1 },
 )
 
 /**
@@ -105,15 +107,14 @@ internal fun YearCalendar(
             NAMED_ROWS.associateWith { row -> firstWeek.getOrNull(row)?.let { weekdayNames(locale).short[it.date.dayOfWeek] }.orEmpty() }
         }
 
-    fun shade(opacity: Float) = look.color.copy(alpha = opacity)
-
-    fun fill(band: Int) = if (band == 0) track else shade(look.shades[band - 1])
+    fun fill(band: Int) = if (band == 0) track else look.color.copy(alpha = look.shades[band - 1])
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val measured = names.values.map { measurer.measure(it, labelStyle, maxLines = 1, softWrap = false).size }
         val density = LocalDensity.current
         val nameWidth = maxOf(WEEKDAYS_WIDTH, with(density) { measured.maxOf { it.width }.toDp() })
-        val beside = density.calendarSize(maxWidth - nameWidth - WEEKDAYS_GAP, weeks.size)
+        val namesEnd = with(density) { (nameWidth.roundToPx() + WEEKDAYS_GAP.roundToPx()).toDp() }
+        val beside = density.calendarSize(maxWidth - namesEnd, weeks.size)
         val named = with(density) { measured.maxOf { it.height }.toDp() } <= beside.cell * 2 + GAP
         val size = if (named) beside else density.calendarSize(maxWidth, weeks.size)
         val shown = weeks.takeLast(size.weeks)
@@ -121,7 +122,7 @@ internal fun YearCalendar(
         val spoken = look.spoken(shown.flatten(), if (size.recent) RECENT_MONTHS else YEAR_MONTHS)
         val list = rememberLazyListState(initialFirstVisibleItemIndex = shown.lastIndex)
 
-        val calendarWidth = size.width + if (named) nameWidth + WEEKDAYS_GAP else 0.dp
+        val calendarWidth = size.width + if (named) namesEnd else 0.dp
         Column(Modifier.width(calendarWidth), verticalArrangement = Arrangement.spacedBy(SECTION_TITLE_GAP)) {
             FlowRow(
                 Modifier.fillMaxWidth(),
@@ -131,7 +132,7 @@ internal fun YearCalendar(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 SectionHeader(stringResource(if (size.recent) R.string.stats_past_6_months else R.string.stats_past_year))
-                CalendarLegend(look.title, low = look.low, high = look.high, fills = look.legendShades.map(::shade))
+                CalendarLegend(look.title, low = look.low, high = look.high, fills = look.legendBands.map(::fill))
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(WEEKDAYS_GAP)) {
@@ -140,9 +141,8 @@ internal fun YearCalendar(
                     MonthLabels(
                         months =
                             remember(shown, locale) {
-                                monthLabelWeeks(shown.map { week -> week.map { it.date } }).map { (index, date) ->
-                                    index to
-                                        formatMonthName(date, locale)
+                                shown.mapIndexedNotNull { index, week ->
+                                    week.firstOrNull { it.date.dayOfMonth == 1 }?.let { index to formatMonthName(it.date, locale) }
                                 }
                             },
                         list = list,
@@ -160,10 +160,11 @@ internal fun YearCalendar(
                             horizontalArrangement = Arrangement.spacedBy(GAP),
                         ) {
                             itemsIndexed(shown, key = { _, week -> week.first().date.toEpochDay() }) { weekIndex, week ->
+                                val daySize = DpSize(size.weekWidths[weekIndex], size.cell)
                                 Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
                                     week.forEachIndexed { dayIndex, day ->
                                         val index = first + weekIndex * DAYS_PER_WEEK + dayIndex
-                                        CalendarCell(day, fill(day.band), size.cell, active = index == active) {
+                                        CalendarCell(day, fill(day.band), daySize, active = index == active) {
                                             inspector.inspect(chart, index)
                                         }
                                     }
@@ -204,7 +205,7 @@ private fun WeekdayNames(
 private fun CalendarCell(
     day: CalendarDay,
     fill: Color,
-    size: Dp,
+    size: DpSize,
     active: Boolean,
     onInspect: () -> Unit,
 ) {
@@ -243,15 +244,18 @@ private fun Density.dayBounds(
 
     return list.layoutInfo.visibleItemsInfo
         .firstOrNull { it.index == index / DAYS_PER_WEEK }
-        ?.let { IntRect(left = it.offset, top = top, right = it.offset + size, bottom = top + size) }
+        ?.let { IntRect(left = it.offset, top = top, right = it.offset + it.size, bottom = top + size) }
 }
 
 internal class CalendarSize(
     val cell: Dp,
-    val weeks: Int,
+    /** Some are a pixel wider than [cell], so every gap stays alike and the newest week ends where the column does. */
+    val weekWidths: List<Dp>,
     val recent: Boolean,
     val width: Dp,
-)
+) {
+    val weeks get() = weekWidths.size
+}
 
 /**
  * The whole year when its days stay at least [FITTED_CELL_MIN] wide; otherwise its last [RECENT_WEEKS]
@@ -263,25 +267,25 @@ internal fun Density.calendarSize(
     weeks: Int,
 ): CalendarSize {
     val gap = GAP.roundToPx()
+    val room = available.roundToPx()
 
-    fun fitted(count: Int) = ((available.roundToPx() + gap) / count - gap).coerceAtLeast(1)
+    fun widthOf(
+        count: Int,
+        cell: Int,
+    ) = (cell + gap) * count - gap
 
-    val year = fitted(weeks)
-    val recent = year < FITTED_CELL_MIN.roundToPx()
+    val recent = room < widthOf(weeks, FITTED_CELL_MIN.roundToPx())
     val count = if (recent) minOf(weeks, RECENT_WEEKS) else weeks
-    val cell = if (recent) fitted(count) else minOf(year, FITTED_CELL_MAX.roundToPx())
-    return CalendarSize(cell.toDp(), count, recent, (cell * count + gap * (count - 1)).toDp())
-}
+    val fitted = if (recent) room else minOf(room, widthOf(count, FITTED_CELL_MAX.roundToPx()))
+    val width = maxOf(fitted, widthOf(count, 1))
+    val starts = List(count + 1) { (width + gap) * it / count }
 
-/**
- * The weeks that carry a month's name: each week a month starts in, and the first week shown when its month
- * started before it and the next name is far enough away, so every column of the grid falls under a month.
- */
-internal fun monthLabelWeeks(weeks: List<List<LocalDate>>): List<Pair<Int, LocalDate>> {
-    val starts = weeks.mapIndexedNotNull { index, week -> week.firstOrNull { it.dayOfMonth == 1 }?.let { index to it } }
-    val lead = weeks.firstOrNull()?.firstOrNull() ?: return starts
-    val roomBefore = starts.firstOrNull()?.first ?: weeks.size
-    return if (roomBefore >= LEADING_MONTH_WEEKS) listOf(0 to lead) + starts else starts
+    return CalendarSize(
+        cell = ((width + gap) / count - gap).toDp(),
+        weekWidths = starts.zipWithNext { start, next -> (next - start - gap).toDp() },
+        recent = recent,
+        width = width.toDp(),
+    )
 }
 
 /**
@@ -376,16 +380,15 @@ internal fun energyLook(): CalendarLook {
         low = metricPercent(0.0, locale),
         high = metricPercent(FULL_ENERGY, locale),
         spoken = { _, _ -> stringResource(R.string.stats_energy_by_day) },
-        legendShades = ENERGY_LEGEND_SHADES,
+        legendBands = ENERGY_LEGEND,
     )
 }
 
-/** A day before the learner's first activity has no Energy, which isn't the same as an empty battery. */
+/** None without Energy or at 0%, where the square is as empty as the battery. */
 internal fun energyBand(energy: Double?): Int {
-    if (energy == null) return 0
-
     // Whole, as the headline and Learn read, so a day that says 100% is a solid one.
-    return 1 + (energy.roundToInt() / FULL_ENERGY * ENERGY_TENTHS).toInt()
+    val whole = energy?.roundToInt() ?: 0
+    return if (whole > 0) 1 + (whole / FULL_ENERGY * ENERGY_TENTHS).toInt() else 0
 }
 
 /**
@@ -414,10 +417,8 @@ private const val ENERGY_TENTHS = 10
  */
 private val ENERGY_SHADES = List(ENERGY_TENTHS) { 0.25f + 0.06f * it } + 1f
 
-private val ENERGY_LEGEND_SHADES = listOf(0, 3, 5, 8, ENERGY_TENTHS).map(ENERGY_SHADES::get)
+private val ENERGY_LEGEND = listOf(0.0, 25.0, 50.0, 75.0, FULL_ENERGY).map(::energyBand)
 
-/** Weeks a partial first month needs before the next month's name for its own to fit beside it. */
-private const val LEADING_MONTH_WEEKS = 3
 private val FITTED_CELL_MIN = 12.dp
 private val FITTED_CELL_MAX = 16.dp
 private val GAP = 2.dp

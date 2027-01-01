@@ -44,8 +44,8 @@ export type StatsCalendarLegend = {
   description?: string;
   high: string;
   low: string;
-  /** From the lightest to the darkest. */
-  shades: readonly string[];
+  /** From the lightest to the darkest, with none for the empty square. */
+  shades: readonly (string | null)[];
   title: string;
 };
 

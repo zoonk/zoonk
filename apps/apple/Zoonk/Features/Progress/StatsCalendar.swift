@@ -24,15 +24,11 @@ enum CalendarSteps {
     return max(1, Int((Double(seconds) / Double(maximumSeconds) * 4).rounded(.up)))
   }
 
-  /// A day before the learner's first activity has no Energy, which isn't the same as an empty
-  /// battery.
+  /// None without Energy or at 0%, where the square is as empty as the battery.
   static func energy(_ energy: Double?) -> Int {
-    guard let energy else {
-      return 0
-    }
-
     // Whole, as the headline and Learn read, so a day that says 100% is a solid one.
-    return 1 + min(10, Int(energy.rounded() / 10))
+    let whole = Int((energy ?? 0).rounded())
+    return whole > 0 ? 1 + min(10, whole / 10) : 0
   }
 
   static func defaultIndex(_ days: [CalendarDay]) -> Int {
@@ -134,8 +130,7 @@ struct StatsCalendar: View {
   }
 
   private var cell: Double {
-    let fitted = (gridSpace + gap) / Double(max(window.weeks, 1)) - gap
-    return min(max((fitted * displayScale).rounded(.down) / displayScale, 1), 24)
+    min(max((gridSpace + gap) / Double(max(window.weeks, 1)) - gap, 1), 24)
   }
 
   private var step: Double { cell + gap }
@@ -290,11 +285,16 @@ struct StatsCalendar: View {
       .foregroundStyle(Color.faint)
   }
 
+  /// Each edge on a whole pixel: every gap stays alike, and the newest week ends where the page does.
   private func square(_ index: Int) -> CGRect {
-    CGRect(
-      x: gridStart + Double(index / 7) * step,
-      y: headerHeight + Double(index % 7) * step,
-      width: cell, height: cell)
+    func pixel(_ length: Double) -> Double { (length * displayScale).rounded() / displayScale }
+
+    let x = gridStart + Double(index / 7) * step
+    let y = headerHeight + Double(index % 7) * step
+
+    return CGRect(
+      x: pixel(x), y: pixel(y),
+      width: pixel(x + cell) - pixel(x), height: pixel(y + cell) - pixel(y))
   }
 
   private var monthLabels: [(week: Int, text: String)] {

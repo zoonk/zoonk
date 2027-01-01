@@ -14,7 +14,13 @@ const TENTH = MAX_ENERGY / 10;
  * alone. They start at Activity's lightest: any paler and a learner's first week fades into the page.
  */
 const SHADES = ["25%", "31%", "37%", "43%", "49%", "55%", "61%", "67%", "73%", "79%", "100%"];
-const LEGEND_SHADES = ["25%", "43%", "55%", "73%", "100%"];
+/** Of every quarter, from the empty square at 0%. */
+const LEGEND_SHADES = [null, "37%", "55%", "67%", "100%"];
+
+/** None without Energy or at 0%, where the square is as empty as the battery. */
+function getShade(energy: number | null) {
+  return energy ? (SHADES[Math.floor(energy / TENTH)] ?? null) : null;
+}
 
 export async function EnergyCalendar({ days }: { days: EnergyDay[] }) {
   const [t, format, locale] = await Promise.all([getExtracted(), getFormatter(), getAppLocale()]);
@@ -43,7 +49,7 @@ export async function EnergyCalendar({ days }: { days: EnergyDay[] }) {
             values: { percentage: formatMetricPercent({ format, value: day.energy }) },
           }),
     ],
-    shade: day.energy === null ? null : (SHADES[Math.floor(day.energy / TENTH)] ?? null),
+    shade: getShade(day.energy),
   }));
 
   return (

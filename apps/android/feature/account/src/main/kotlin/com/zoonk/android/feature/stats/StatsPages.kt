@@ -502,7 +502,7 @@ private fun EnergyHowItWorks(changes: CurrentUserEnergyResponseEnergyChanges) {
             }
             ListDivider()
             EnergyChange(R.string.stats_wrong_answer, changes.incorrectAnswer) {
-                PlaceMark(R.drawable.ic_close, tint = MaterialTheme.colorScheme.error)
+                PlaceMark(R.drawable.ic_close, tint = MaterialTheme.zoonk.destructive)
             }
             ListDivider()
             EnergyChange(R.string.stats_day_without_study, changes.dayWithoutStudy) {
