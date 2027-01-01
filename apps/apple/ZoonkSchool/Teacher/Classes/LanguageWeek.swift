@@ -76,11 +76,9 @@ struct LanguageWeekSection: View {
     SchoolShelf {
       if asked == 0, report.canTeach {
         SchoolCover(
-          .kind(.minutes), title: String(localized: "How many minutes a week?", table: "Teacher"),
+          .kind(.minutes), title: String(localized: "How much practice a week?", table: "Teacher"),
           ground: .language, failure: failure
         ) {
-          EmptyView()
-        } fields: {
           AmountTiles(saving: change.running.flatMap { Int($0) }, pick: save)
         } note: {
           Button(action: openMinutes) {
@@ -100,11 +98,24 @@ struct LanguageWeekSection: View {
       comment: "How long each student practices a language each week.")
     let isAhead = asked > 0 && report.starts > week.from && week.progress.of == 0
 
+    let progress = week.progress
+
     return SchoolCover(
-      .faces(
-        week.students.prefix(3).map { FacePerson(id: $0.personId, initials: $0.name.initials) }),
-      title: week.didIt
-        ?? (asked > 0 ? weekly : String(localized: "No weekly goal", table: "Teacher")),
+      .drawing { side in
+        AnyView(
+          ZStack {
+            ShareRing(
+              share: progress.of > 0 ? Double(progress.done) / Double(progress.of) : 0, size: side,
+              weight: 0.07)
+            ArtView(art: .kind(.minutes), side: side * 0.6)
+          })
+      },
+      title: progress.of > 0
+        ? String(
+          localized: "\(progress.done) of \(progress.of) did their minutes", table: "Teacher",
+          comment:
+            "How many students, of how many in the class, did what they were asked this week.")
+        : asked > 0 ? weekly : String(localized: "No weekly goal", table: "Teacher"),
       line: isAhead
         ? LanguageStarts.words(report, week) : String(localized: "This week", table: "Teacher"),
       ground: .language
@@ -289,7 +300,9 @@ private struct LanguageStudentScreen: View {
       }
     }
     .barTitleAfterHero(page.name)
-    .loads([weeks] + (place.map { [$0] } ?? []))
+    .loads(
+      [weeks, dependencies.teacher.classes.people[page.personID]] + (place.map { [$0] } ?? [])
+    )
     .onVisitEnd { change.leave() }
   }
 
@@ -304,11 +317,14 @@ private struct LanguageStudentScreen: View {
         .drawing { side in
           AnyView(PersonFace(person: face, size: side * 0.82, share: student.share))
         },
-        title: chapter?.title
-          ?? String(
-            localized: "Practice", table: "Teacher",
-            comment: "[noun] A language, while no part of its course was begun."),
-        line: line(student, of: week), ground: .language,
+        title: title(student, of: week),
+        line: chapter.map {
+          String(
+            localized: "Working on: \($0.title)", table: "Teacher",
+            comment:
+              "Under how many minutes a student practiced. The variable is the part of their language course they're at."
+          )
+        }, ground: .language,
         failure: change.problem.map { _ in AmountTiles.notSaved }
       ) {
         if let before {
@@ -318,25 +334,48 @@ private struct LanguageStudentScreen: View {
             Text("Undo", tableName: "Teacher")
           }
           .buttonStyle(.mainAction)
+        } else if let classID = writesHome(student) {
+          Button {
+            router.open(NewMessagePage(to: .schoolClass(classID), personID: page.personID))
+          } label: {
+            Text(
+              "Write to their family", tableName: "Teacher",
+              comment: "[button] Writes a message to one student's family.")
+          }
+          .buttonStyle(.mainAction)
         }
       }
     }
   }
 
-  private func line(_ student: WeekStudent, of week: Week) -> String {
-    let minutes =
-      student.target > 0
+  /// The class to write from, for somebody who did less than they were asked and whose family hears.
+  private func writesHome(_ student: WeekStudent) -> String? {
+    let person = dependencies.teacher.classes.people[page.personID].value?.student
+    return student.minutes < student.target && person?.hears?.isEmpty == false
+      ? person?.classes.first?.id : nil
+  }
+
+  /// How much of what they were asked for, which is what the page is about.
+  private func title(_ student: WeekStudent, of week: Week) -> String {
+    let (minutes, target) = (student.minutes, student.target)
+    guard page.week != nil else {
+      return target > 0
+        ? String(
+          localized: "\(minutes) of \(target) minutes this week", table: "Teacher",
+          comment: "How many minutes a student practiced this week, of how many were asked.")
+        : String(
+          localized: "\(minutes) minutes this week", table: "Teacher",
+          comment: "How many minutes a student practiced this week.")
+    }
+
+    let date = PlanDate.text(week.from, today: week.from)
+    return target > 0
       ? String(
-        localized: "\(student.minutes) of \(student.target) minutes", table: "Teacher",
-        comment: "How many minutes a student practiced in a week, of how many were asked.")
+        localized: "\(minutes) of \(target) minutes the week of \(date)", table: "Teacher",
+        comment: "How many minutes a student practiced in an earlier week, of how many were asked.")
       : String(
-        localized: "\(student.minutes) minutes", table: "Teacher",
-        comment: "How many minutes a student practiced in a week.")
-    let when =
-      page.week == nil
-      ? String(localized: "this week", table: "Teacher")
-      : LanguageWords.weekOf(week, today: week.from)
-    return page.week == nil ? "\(minutes) \(when)" : [minutes, when].joinedFacts()
+        localized: "\(minutes) minutes the week of \(date)", table: "Teacher",
+        comment: "How many minutes a student practiced in an earlier week.")
   }
 
   private func undo(to chapter: String?, courseID: String) {

@@ -102,11 +102,6 @@ private struct NoClasses: View {
   }
 }
 
-/// A class's short name cut something, so it's written whole beside its circle.
-func isCut(_ name: String) -> Bool {
-  classMark(name) != name.filter { !$0.isWhitespace }
-}
-
 /// A teacher's classes, the one that's next first, each with what it's about and when.
 private struct OwnClasses: View {
   @Environment(SchoolDependencies.self) private var dependencies
@@ -129,13 +124,9 @@ private struct OwnClasses: View {
           $0.classId == one.classId && $0.day == next?.day && $0.starts == next?.starts
         }?.plans.first?.title
 
-        Door(
-          // What the circle had to cut is written whole, and says more than the topic.
-          isCut(one.className) ? one.className : topic ?? one.className,
-          art: .circle(
-            ClassCircle(
-              name: one.className, state: isOn ? .now : .plain, crest: crest(one.schoolId),
-              isOnCard: true)),
+        ClassCard(
+          name: one.className, about: topic ?? subject(one), state: isOn ? .now : .plain,
+          crest: crest(one.schoolId),
           line: isOn
             ? String(
               localized: "Now", table: "Teacher", comment: "A class is on at this moment.")
@@ -143,6 +134,15 @@ private struct OwnClasses: View {
         ) { router.open(ClassPage(classID: one.classId, name: one.className)) }
       }
     }
+  }
+
+  /// What they give there next, or the one thing they give there.
+  private func subject(_ one: TeacherToday.ClassesPayloadPayload) -> String? {
+    guard let first = one.subjects.first, one.next != nil || one.subjects.count == 1 else {
+      return nil
+    }
+    let languages = today.meetings.first { $0.schoolId == one.schoolId }?.languages ?? []
+    return SchoolSubject.name(first.subjectName.additionalProperties, in: languages)
   }
 
   private func when(
@@ -222,20 +222,16 @@ private struct SchoolClassList: View {
     let own = day.flatMap { day in
       day.day == day.today ? day.classes.first { $0.id == one.id } : nil
     }
-    let isCut = isCut(one.name)
     let here = own?.came.map {
       String(
         localized: "\($0.here) of \($0.of) here", table: "Look",
         comment: "[button] How many students are here, of how many in the class. Opens attendance.")
     }
 
-    return Door(
-      isCut ? one.name : one.teachers,
-      art: .circle(
-        ClassCircle(
-          name: one.name, state: own?.circle(at: dependencies.clock.now) ?? .plain,
-          needed: own?.unexplained ?? 0, isOnCard: true)),
-      line: here ?? (isCut && !one.teachers.isEmpty ? one.teachers : nil)
+    return ClassCard(
+      name: one.name, about: one.teachers,
+      state: own?.circle(at: dependencies.clock.now) ?? .plain, needed: own?.unexplained ?? 0,
+      line: here ?? (ClassCard.isCut(one.name) && !one.teachers.isEmpty ? one.teachers : nil)
     ) { router.open(ClassPage(classID: one.id, name: one.name)) }
   }
 }

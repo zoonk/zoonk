@@ -76,13 +76,17 @@ struct TownDay: View {
 
 extension Art {
   /// A school's mark where a picture goes.
-  fileprivate static func crest(_ school: TownSchool) -> Art {
+  static func crest(name: String, color: String?, url: String?) -> Art {
     .drawing { side in
+      // A mark grows with the words, and here it has a picture's size already.
       AnyView(
-        SchoolCrest(
-          name: school.name, color: school.color, url: school.crestUrl.flatMap(URL.init),
-          size: side * 0.86))
+        SchoolCrest(name: name, color: color, url: url.flatMap(URL.init), size: side * 0.86)
+          .dynamicTypeSize(.large))
     }
+  }
+
+  fileprivate static func crest(_ school: TownSchool) -> Art {
+    crest(name: school.name, color: school.color, url: school.crestUrl)
   }
 }
 
@@ -146,6 +150,10 @@ private struct TownSchoolCards: View {
 
   let schools: [TownSchool]
 
+  private let chevron = Text(Image(systemName: "chevron.forward"))
+    .foregroundStyle(.mutedForeground)
+    .accessibilityLabel(Text(verbatim: ""))
+
   var body: some View {
     let said = schools.compactMap(\.here?.value1)
 
@@ -173,7 +181,7 @@ private struct TownSchoolCards: View {
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(Text(verbatim: school.name))
           .accessibilityValue(
-            here.map { Text(verbatim: $0.hereWords) }
+            school.hereWords.map { Text(verbatim: $0) }
               ?? Text(
                 "No attendance yet", tableName: "Today",
                 comment: "Classes whose attendance nobody took yet.")
@@ -183,27 +191,19 @@ private struct TownSchoolCards: View {
       }
       .listBlock()
     } header: {
-      HStack {
-        Button {
-          router.open(TownSchoolsPage())
-        } label: {
-          HStack(spacing: 4) {
-            SectionTitle(Text("Schools", tableName: "Today"))
-            DisclosureChevron()
+      Button {
+        router.open(TownSchoolsPage())
+      } label: {
+        SectionTitle(Text("\(Text("Schools", tableName: "Today")) \(chevron)")) {
+          if !said.isEmpty {
+            Text(
+              verbatim: hereWords(
+                said.reduce(0) { $0 + $1.here }, of: said.reduce(0) { $0 + $1.of },
+                isSoFar: schools.contains(where: \.isSoFar)))
           }
-          .fixedSize()
-        }
-        Spacer(minLength: 8)
-        if !said.isEmpty {
-          Text(
-            verbatim: StudentsHere(
-              here: said.reduce(0) { $0 + $1.here }, of: said.reduce(0) { $0 + $1.of }
-            ).hereWords
-          )
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
         }
       }
+      .buttonStyle(.plain)
     }
   }
 }
@@ -237,29 +237,6 @@ private struct TownSchoolsScreen: View {
   }
 }
 
-/// A test a town's schools are taking, with its days and how many classes are done. The web's to open.
-struct TownTestRow: View {
-  let test: TownTest
-
-  var body: some View {
-    Link(destination: WebAddress.school("results/rounds/\(test.roundId)")) {
-      ListRow(test.title, description: Text(verbatim: test.days)) {
-        RowSymbol("list.clipboard")
-      } trailing: {
-        HStack(spacing: 8) {
-          Text(
-            "\(test.done) of \(test.of) classes", tableName: "Today",
-            comment: "How many classes finished a test, of all that have it."
-          )
-          .typeStyle(.meta)
-          Image(systemName: "arrow.up.right.square")
-        }
-      }
-    }
-    .foregroundStyle(.primary)
-  }
-}
-
 private struct TownSchools: View {
   @Environment(SchoolDependencies.self) private var dependencies
 
@@ -290,21 +267,6 @@ private struct TownSchools: View {
         }
       }
     }
-  }
-}
-
-/// How many came, big, over what was counted so far.
-struct HereToday: View {
-  let came: StudentsHere
-  let counted: Text
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      BigQuantity(came.words, style: .heroTitle)
-      counted.typeStyle(.body).foregroundStyle(.mutedForeground)
-    }
-    .accessibilityElement(children: .combine)
-    .accessibilityAddTraits(.isHeader)
   }
 }
 
@@ -409,14 +371,36 @@ extension TownSchool {
   }
 }
 
-extension StudentsHere {
-  /// "61 of 64 here".
-  fileprivate var hereWords: String {
-    String(
+/// "61 of 64 here", and "so far" while some class hasn't taken its attendance.
+func hereWords(_ here: Int, of: Int, isSoFar: Bool) -> String {
+  !isSoFar
+    ? String(
       localized: "\(here) of \(of) here", table: "Look",
       comment: "[button] How many students are here, of how many in the class. Opens attendance.")
+    : String(
+      localized: "\(here) of \(of) here so far", table: "Look",
+      comment:
+        "How many students are at school today, of those counted, while some classes took no attendance yet."
+    )
+}
+
+/// Whether some class of a school that has classes today hasn't said who's here. A school that takes none
+/// never is.
+func isSoFar(_ here: StudentsHere?, of students: Int?, lateAt: Date?) -> Bool {
+  here.map { one in students.map { one.of < $0 } ?? false } ?? (lateAt != nil)
+}
+
+extension TownSchool {
+  fileprivate var isSoFar: Bool {
+    ZoonkSchool.isSoFar(here?.value1, of: students, lateAt: lateAt)
   }
 
+  fileprivate var hereWords: String? {
+    here.map { ZoonkSchool.hereWords($0.value1.here, of: $0.value1.of, isSoFar: isSoFar) }
+  }
+}
+
+extension StudentsHere {
   /// "61 of 64".
   var words: String {
     String(
@@ -426,15 +410,10 @@ extension StudentsHere {
 }
 
 extension TownTest {
-  fileprivate var classesDone: String {
+  var classesDone: String {
     String(
-      localized: "\(done) of \(of) classes", table: "Today",
-      comment: "How many classes finished a test, of all that have it.")
-  }
-
-  fileprivate var days: String {
-    SchoolDay.test(
-      SchoolDay.near(lastDay, today: today), on: lastDay, opensOn: firstDay, today: today)
+      localized: "\(done) of \(of) classes took it", table: "Today",
+      comment: "How many classes took a test, of all that have it.")
   }
 }
 

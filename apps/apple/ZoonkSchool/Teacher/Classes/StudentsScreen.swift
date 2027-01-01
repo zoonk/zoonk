@@ -51,14 +51,14 @@ private struct SeenStudents: View {
       } else {
         if let failed { Section { PartNotRead(read: failed.read).listBlock() } }
         if !groups.isEmpty { Section { StuckCover(seen: seen, groups: groups).listBlock() } }
-        Section { StudentTiles(students: seen.students.map(tile)).listBlock() }
+        Section { FaceWall(people: seen.students.map(face)).listBlock() }
       }
     }
     .loads(learned.map(\.read), refreshable: false)
   }
 
-  private func tile(_ student: SeenClass.StudentsPayloadPayload) -> StudentTiles.Student {
-    StudentTiles.Student(
+  private func face(_ student: SeenClass.StudentsPayloadPayload) -> FaceWall.Person {
+    FaceWall.Person(
       id: student.personId, name: ShownName(student.name),
       notes: TileNotes(alerts: student.alerts, number: isNumbered ? student.number : nil)
     ) { router.open(StudentPage(personID: student.personId, name: student.name.full)) }
@@ -165,14 +165,17 @@ private struct StuckCover: View {
   /// Opens what helps. It gives nothing by itself.
   @ViewBuilder private func help(_ one: StuckGroup) -> some View {
     if seen.mayGiveWork(in: one.subjectID) {
+      let hasPractice = one.group.hasPractice
       WebPageButton(
-        words: Text(
-          "Find them practice", tableName: "Teacher",
-          comment:
-            "[button] Opens practice that would help a few students, for their teacher to choose from."
-        ),
+        words: hasPractice
+          ? Text(
+            "Find them practice", tableName: "Teacher",
+            comment:
+              "[button] Opens practice that would help a few students, for their teacher to choose from."
+          )
+          : Text("Teach it again", tableName: "Teacher"),
         page: seen.address(
-          "give",
+          hasPractice ? "give" : "plan/skill",
           query: [
             "for": one.group.personIds.joined(separator: ","), "skill": one.group.skillId,
             "subject": one.subjectID,

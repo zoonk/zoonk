@@ -158,14 +158,9 @@ struct ClassCircles: View {
         }
         .listBlock()
       } header: {
-        HStack {
-          SectionTitle(
-            Text(
-              "Classes", tableName: "Today", comment: "The groups of students a school teaches."))
-          detail(on: date, isToday: isToday)
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-        }
+        SectionTitle(
+          Text("Classes", tableName: "Today", comment: "The groups of students a school teaches.")
+        ) { detail(on: date, isToday: isToday) }
       }
     }
   }
@@ -176,7 +171,9 @@ struct ClassCircles: View {
         verbatim: PlanDate.format(date, .row, today: day.today, weekday: true)
           .labelCased(.appLanguage))
     } else if let came = day.came {
-      Text("\(came.here) of \(came.of) here", tableName: "Look")
+      Text(
+        verbatim: hereWords(
+          came.here, of: came.of, isSoFar: day.classes.contains { $0.came == nil }))
     }
   }
 

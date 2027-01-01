@@ -85,13 +85,8 @@ private struct ClassWorkScreen: View {
           }
           .listBlock()
         } else {
-          GivenList(
-            work: shown.sorted {
-              ($0.place, $0.order(in: shown)) < ($1.place, $1.order(in: shown))
-            },
-            today: all.today, open: open
-          )
-          .listBlock()
+          GivenList(work: shown, today: all.today, open: open)
+            .listBlock()
         }
       }
     }
@@ -136,16 +131,22 @@ extension Given {
 
   fileprivate var isAllIn: Bool { isUncounted || (of > 0 && done >= of && toCheck == 0) }
 
-  /// What waits for the teacher, then what's still coming in, then what's over.
-  fileprivate var place: Int { toCheck > 0 ? 0 : isAllIn ? 2 : 1 }
-
-  fileprivate func order(in all: [Given]) -> Int { all.firstIndex { $0.id == id } ?? 0 }
-
-  /// Work is due by a day, and a test is on it. What's over says its day alone, which tells two alike
-  /// apart.
+  /// What the day is: the one it's due by, was due or, where nobody set one, was given.
   fileprivate func day(today: String) -> String {
-    guard let dueOn, dueOn >= today else {
-      return SchoolDay.past(dueOn ?? givenOn, today: today).labelCased(.appLanguage)
+    guard let dueOn else {
+      return String(
+        localized: "Given \(SchoolDay.past(givenOn, today: today))", table: "Teacher",
+        comment: "When a class was given some work, such as “Given Tuesday” or “Given Fri, Dec 4”.")
+    }
+    guard dueOn >= today else {
+      let day = SchoolDay.past(dueOn, today: today)
+      return kind == .test
+        ? String(
+          localized: "Was on \(day)", table: "Teacher",
+          comment: "When a test was. The variable is a weekday or a date.")
+        : String(
+          localized: "Due \(day)", table: "Teacher",
+          comment: "When work was due, once that day passed. The variable is a date.")
     }
 
     return kind == .test
@@ -157,19 +158,29 @@ extension Given {
   }
 }
 
-/// Rows on a phone and cards where there's room.
+/// Rows on a phone and cards where there's room: all of what waits for the teacher, then the newest of
+/// the rest.
 private struct GivenList: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.stacksContent) private var isStacked
 
   let work: [Given]
   let today: String
   let open: (Given) -> Void
 
   var body: some View {
+    let waiting = work.filter { $0.toCheck > 0 }
+    let rest = work.filter { $0.toCheck == 0 }
+
     if sizeClass == .regular {
-      Doors { ForEach(work, id: \.id) { card($0) } }
+      FirstDoors(waiting + rest, id: \.id, most: waiting.count + mostFirstRows) {
+        card($0)
+      }
     } else {
-      VStack(spacing: 0) { ForEach(work, id: \.id) { row($0) } }
+      VStack(spacing: 0) {
+        ForEach(waiting, id: \.id) { row($0) }
+        FirstRows(rest, id: \.id) { row($0) }
+      }
     }
   }
 
@@ -183,11 +194,19 @@ private struct GivenList: View {
       : Text(verbatim: one.day(today: today))
   }
 
+  /// How many did it, and a check once it's over.
   @ViewBuilder private func mark(_ one: Given) -> some View {
     if one.isAllIn {
       DoneMark().typeStyle(.rowTitle)
     } else {
-      ShareRing(share: one.of > 0 ? Double(one.done) / Double(one.of) : 0, size: 24)
+      Text(
+        "\(one.done) of \(one.of)", tableName: "Today",
+        comment: "How many students are at school today, of the whole class."
+      )
+      .typeStyle(.meta.monospacedDigit())
+      .foregroundStyle(.mutedForeground)
+      .fixedSize()
+      .accessibilityHidden(true)
     }
   }
 
@@ -204,10 +223,11 @@ private struct GivenList: View {
           line(one)
             .typeStyle(one.toCheck > 0 ? .meta.weight(.medium) : .meta)
             .foregroundStyle(one.toCheck > 0 ? Color(.foreground) : .mutedForeground)
+          if isStacked { mark(one) }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        mark(one)
+        if !isStacked { mark(one) }
       }
       .padding(.vertical, 8)
       .disclosureChevron()

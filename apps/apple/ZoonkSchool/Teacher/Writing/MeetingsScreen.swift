@@ -21,8 +21,8 @@ private struct MeetingsScreen: View {
   let schoolID: String
 
   private let title = LocalizedStringResource(
-    "Meetings", table: "Teacher",
-    comment: "[families] When a teacher meets students' families, one after another.")
+    "When can you meet families?", table: "Teacher",
+    comment: "Asks a teacher which hours they can talk with families in.")
 
   private var zone: String {
     sessions.current?.who.schools.first { $0.id == schoolID }?.timeZone ?? TimeZone.gmt.identifier
@@ -151,21 +151,25 @@ private struct MeetingWeek: View {
 
       Grid(horizontalSpacing: 6, verticalSpacing: 6) {
         GridRow {
-          Color.clear.frame(width: 44, height: 1)
+          Color.clear.frame(width: 56, height: 1)
           ForEach(days, id: \.self) { day in
             Text(verbatim: dayWords(day))
               .typeStyle(.meta.weight(.medium))
+              .dynamicTypeSize(...DynamicTypeSize.large)
               .multilineTextAlignment(.center)
               .frame(maxWidth: .infinity)
           }
         }
         ForEach(first...last, id: \.self) { hour in
           GridRow(alignment: .top) {
-            Text(verbatim: PlanDate.clockTime(minutes: hour * 60))
+            // All of them with AM or PM where one needs it, as the last one does.
+            Text(verbatim: PlanDate.timeOfDay(minutes: hour * 60))
               .typeStyle(.data)
               .dynamicTypeSize(...DynamicTypeSize.large)
               .foregroundStyle(.mutedForeground)
-              .frame(width: 44, alignment: .leading)
+              .lineLimit(1)
+              .minimumScaleFactor(0.7)
+              .frame(width: 56, alignment: .leading)
               .padding(.top, 4)
             ForEach(days, id: \.self) { day in
               let one = WeekHour(day: day, hour: hour)
@@ -183,7 +187,7 @@ private struct MeetingWeek: View {
             "Other hours", tableName: "Teacher",
             comment: "[button] Shows the hours of a day before the ones a teacher can pick.")
         }
-        .buttonStyle(.ghost.onEdge(.leading))
+        .buttonStyle(.outline)
       }
     }
   }
@@ -218,6 +222,8 @@ private struct MeetingWeek: View {
               : here.isEmpty ? Color.muted.opacity(0.6) : Color.success.opacity(0.15))
         if isPicked {
           Image(systemName: "checkmark").foregroundStyle(Color(.background))
+        } else if !here.isEmpty, who.isEmpty {
+          Image(systemName: "checkmark").foregroundStyle(.successText)
         } else {
           FlowLayout(spacing: 2, rowAlignment: .center) {
             ForEach(here.filter { $0.childId != nil }, id: \.id) { one in

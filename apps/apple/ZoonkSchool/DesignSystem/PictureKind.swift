@@ -39,6 +39,7 @@ enum PictureKind: CaseIterable {
   case school
   case sick
   case somethingElse
+  case spreadsheet
   case talk
   case test
   case theirWork
@@ -88,6 +89,7 @@ enum PictureKind: CaseIterable {
     case .school: "school-building"
     case .sick: "thermometer"
     case .somethingElse: "pencil"
+    case .spreadsheet: "computer"
     case .talk: "speech-bubble"
     case .test: "exam-paper"
     case .theirWork: "notebook"

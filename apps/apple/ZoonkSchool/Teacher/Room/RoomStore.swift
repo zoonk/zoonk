@@ -243,7 +243,7 @@ extension Room {
         Choice(id: $0.id, name: ["en": $0.name], picture: $0.picture?.url)
       },
       lessons: room.lessons.map { Titled(id: $0.id, title: $0.title, picture: $0.picture?.url) },
-      topics: room.topics.map { Titled(id: $0.id, title: $0.title, picture: $0.picture?.url) },
+      topic: room.topic.map { Titled(id: $0.id, title: $0.title, picture: $0.picture?.url) },
       teams: room.teams,
       set: room.set.map {
         Questions(

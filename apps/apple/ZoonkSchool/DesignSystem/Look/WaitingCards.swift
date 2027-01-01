@@ -60,23 +60,9 @@ struct SchoolShelf<Cover: View>: View {
 
   private func shown(_ most: Int) -> [WaitingThing] {
     guard things.count > most else { return things }
-    let more = things.count - most
     return things.prefix(most) + [
       WaitingThing(
-        id: "more",
-        art: .drawing { side in
-          AnyView(
-            Image(systemName: "ellipsis")
-              .resizable().scaledToFit()
-              .foregroundStyle(.mutedForeground)
-              .frame(width: side * 0.3)
-              .frame(width: side * 0.8, height: side * 0.8)
-              .background(most == 2 ? Color.muted : Color(.background), in: .circle))
-        },
-        title: String(
-          localized: "waitingMore", defaultValue: "\(more) more", table: "Look",
-          comment:
-            "[button] Opens the list of everything that waits for somebody, past the first ones."),
+        id: "more", art: .more(onCard: most != 2), title: MoreDoor.words(things.count - most),
         open: openAll)
     ]
   }

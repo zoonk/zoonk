@@ -56,9 +56,11 @@ struct PillButton<Label: View>: View {
 struct ShareRing: View {
   let share: Double
   let size: CGFloat
+  /// Of its size. One as large as a picture is thinner.
+  var weight: CGFloat = 0.17
 
   var body: some View {
-    let line = size * 0.17
+    let line = size * weight
     ZStack {
       Circle().stroke(.surface3, lineWidth: line)
       Circle().trim(from: 0, to: min(1, max(0, share)))

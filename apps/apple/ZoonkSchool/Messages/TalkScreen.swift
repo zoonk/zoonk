@@ -213,6 +213,7 @@ private struct About: View {
         }
         .buttonStyle(.plain)
       }
+      // For whoever has more than one.
       if let school { SchoolLine(school: school) }
     }
   }

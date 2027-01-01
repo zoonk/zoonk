@@ -230,7 +230,7 @@ extension SentMessage.FamiliesPayloadPayload {
 }
 
 extension SentMessage {
-  /// "All of 7B", "15 in 7B", or everyone.
+  /// "All of 7B", "15 families in 7B", or everyone.
   fileprivate var title: String {
     guard let audience = audience?.value1 else {
       return String(localized: "Message", table: "Teacher")
@@ -248,7 +248,7 @@ extension SentMessage {
         comment:
           "A message goes to every family of one class. The variable is the class, such as 7B.")
       : String(
-        localized: "\(audience.count) in \(className)", table: "Teacher",
+        localized: "\(audience.count) families in \(className)", table: "Teacher",
         comment:
           "A message went to the families of some students of one class: how many, then the class, such as 7B."
       )

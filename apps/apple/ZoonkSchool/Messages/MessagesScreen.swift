@@ -136,7 +136,7 @@ private struct TalkRow: View {
         .compactMap(\.self).joinedFacts())
   }
 
-  /// "All of 7B", "15 in 7B", or everyone.
+  /// "All of 7B", "15 families in 7B", or everyone.
   private func audience(_ audience: MessageAudience) -> String {
     guard let className = audience.className else {
       return String(
@@ -149,7 +149,7 @@ private struct TalkRow: View {
         localized: "All of \(className)", table: "Messages",
         comment: "A message went to every family of one class, such as 7B.")
       : String(
-        localized: "\(audience.count) in \(className)", table: "Messages",
+        localized: "\(audience.count) families in \(className)", table: "Messages",
         comment: "A message went to the families of some students of one class, such as 7B.")
   }
 }

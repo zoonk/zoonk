@@ -33,41 +33,55 @@ private struct TownSchoolScreen: View {
   }
 }
 
-/// Who runs it, its day and its classes, the town's tests there and what the web draws of its results.
+/// Who runs it, its classes and who's here, the town's tests there and what the web draws of its results.
 private struct TownSchoolParts: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(\.openURL) private var openURL
 
   let school: SeenTownSchool
 
+  private var isLate: Bool { school.lateAt.map { $0 <= dependencies.clock.now } ?? false }
+
   var body: some View {
     ZoonkList {
-      Section { PageHeader(school.name).listBlock() }
-
-      if let leaders = school.leaders {
-        Section {
-          if leaders.isEmpty {
-            needLine(
-              String(
-                localized: "No principal yet", table: "Today",
-                comment: "A school whose town never invited who runs it.")
-            )
-            .typeStyle(.meta)
-            .listBlock()
-          }
-          ForEach(leaders, id: \.id) { LeaderRow(leader: $0) }
-        }
-      }
+      Section { head }
 
       Section {
-        today.listBlock()
-        ForEach(classes, id: \.id) { ClassRow(one: $0, school: school) }
+        if school.classes.isEmpty {
+          Text(verbatim: SchoolNeed.noStudents.words)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+            .listBlock()
+        } else {
+          FlowLayout(spacing: 20) { ForEach(classes, id: \.id, content: circle) }.listBlock()
+        }
+      } header: {
+        SectionTitle(
+          Text("Classes", tableName: "Today", comment: "The groups of students a school teaches.")
+        ) {
+          if let here = school.here?.value1 {
+            Text(
+              verbatim: hereWords(
+                here.here, of: here.of,
+                isSoFar: isSoFar(here, of: school.students, lateAt: school.lateAt)))
+          } else if isLate {
+            Text(
+              "No attendance yet", tableName: "Today",
+              comment: "Classes whose attendance nobody took yet.")
+          }
+        }
       }
 
       if !school.tests.isEmpty {
         Section {
-          ForEach(school.tests, id: \.roundId) { TownTestRow(test: $0) }
-        } header: {
-          SectionTitle(Text("Tests", tableName: "Today"))
+          Doors {
+            ForEach(school.tests, id: \.roundId) { test in
+              Door(test.title, kind: .test, line: test.classesDone, isOnWeb: true) {
+                openURL(WebAddress.school("results/rounds/\(test.roundId)"))
+              }
+            }
+          }
+          .listBlock()
         }
       }
 
@@ -95,6 +109,31 @@ private struct TownSchoolParts: View {
     }
   }
 
+  @ViewBuilder private var head: some View {
+    let leaders = school.leaders ?? []
+
+    TitleBlock {
+      ThingHead(
+        school.name, art: .crest(name: school.name, color: school.color, url: school.crestUrl),
+        line: leaders.first.map(\.line)
+          ?? (school.leaders == nil
+            ? nil
+            : String(
+              localized: "No principal yet", table: "Today",
+              comment: "A school whose town never invited who runs it.")))
+    } about: {
+      ForEach(leaders, id: \.id) { leader in
+        VStack(alignment: .leading, spacing: 8) {
+          if leader.id != leaders.first?.id {
+            Text(verbatim: leader.line).typeStyle(.body).foregroundStyle(.mutedForeground)
+          }
+          Reach(leader: leader)
+        }
+        .padding(.top, 10)
+      }
+    }
+  }
+
   /// From the first grade on.
   private var classes: [TownClass] {
     let order = school.grades.map(\.key)
@@ -104,84 +143,72 @@ private struct TownSchoolParts: View {
       .map(\.element)
   }
 
-  @ViewBuilder private var today: some View {
-    if let came = school.here?.value1 {
-      HereToday(
-        came: came,
-        counted: Text(
-          "here, in the \(school.counted) classes counted so far", tableName: "Today",
-          comment: "Under how many students are at school. Not every class has said yet."))
-    } else if let lateAt = school.lateAt, lateAt <= dependencies.clock.now {
-      needLine(SchoolNeed.attendance.words).typeStyle(.meta)
+  /// How many of it are here, or how many it has while nobody said.
+  private func circle(_ one: TownClass) -> some View {
+    let here = one.here?.value1
+
+    return VStack(spacing: 6) {
+      ClassCircle(name: one.name, state: here == nil && isLate ? .untaken : .plain, size: 72)
+      Text(verbatim: here?.words ?? one.students?.formatted() ?? " ")
+        .typeStyle(.meta.monospacedDigit())
+        .foregroundStyle(.mutedForeground)
     }
-    if school.classes.isEmpty {
-      needLine(SchoolNeed.noStudents.words).typeStyle(.meta)
-    }
+    .accessibilityElement(children: .combine)
   }
 }
 
-private struct LeaderRow: View {
+/// The call and the email that reach whoever runs a school.
+private struct Reach: View {
   @Environment(\.openURL) private var openURL
 
   let leader: Leader
 
   var body: some View {
-    ListRow(
-      leader.name,
-      description: Text("Principal", tableName: "Today", comment: "A job at a school."),
-      footnote: leader.isIn ? nil : needLine(notIn)
-    ) {
-      PersonFace(person: FacePerson(id: leader.id, name: leader.name), size: 40)
-    } trailing: {
-      HStack(spacing: 8) {
-        if let phone = leader.phone {
-          reach("tel:\(phone.filter { !$0.isWhitespace })", symbol: "phone") {
-            Text(
-              "Call \(leader.name)", tableName: "Today",
-              comment: "[phone] Opens the phone's own dialer on a principal's number.")
-          }
+    FlowLayout(spacing: 8) {
+      if let phone = leader.phone {
+        button("tel:\(phone.filter { !$0.isWhitespace })", symbol: "phone") {
+          Text(
+            "Call \(leader.name)", tableName: "Today",
+            comment: "[phone] Opens the phone's own dialer on a principal's number.")
         }
-        if let email = leader.email {
-          reach("mailto:\(email)", symbol: "envelope") {
-            Text("Email \(leader.name)", tableName: "Today")
-          }
+        .buttonStyle(.mainAction)
+      }
+      if let email = leader.email {
+        let words = Text(
+          "Email", tableName: "Today", comment: "An empty box for an email address.")
+
+        if leader.phone == nil {
+          button("mailto:\(email)", symbol: "envelope") { words }.buttonStyle(.mainAction)
+        } else {
+          button("mailto:\(email)", symbol: "envelope") { words }.buttonStyle(.outline)
         }
       }
     }
   }
 
-  private var notIn: String {
-    String(
-      localized: "Hasn’t signed in yet", table: "Today",
-      comment: "Of a school's principal who was invited and never came in.")
-  }
-
-  private func reach(_ address: String, symbol: String, @ViewBuilder label: () -> Text) -> some View
+  private func button(_ address: String, symbol: String, @ViewBuilder label: () -> Text)
+    -> some View
   {
     Button {
       if let url = URL(string: address) { openURL(url) }
     } label: {
       Label(title: label) { Image(systemName: symbol) }
-        .labelStyle(.iconOnly)
     }
-    .buttonStyle(.outline)
+    .accessibilityLabel(
+      symbol == "envelope" ? Text("Email \(leader.name)", tableName: "Today") : label())
   }
 }
 
-private struct ClassRow: View {
-  let one: TownClass
-  let school: SeenTownSchool
-
-  var body: some View {
-    let grades = school.grades.filter { one.gradeKeys.contains($0.key) }
-      .map { SchoolSubject.name($0.name.additionalProperties, in: school.languages) }
-      .joined(separator: ", ")
-
-    ListRow(
-      one.name, descriptionFacts: [grades, one.students.map(students) ?? ""].filter { !$0.isEmpty }
-    ) {
-    } trailing: {
-      if let came = one.here?.value1 { CameToday(came: came) }
-    }
+extension Leader {
+  /// "Dana Whitlock · (555) 555-0123".
+  fileprivate var line: String {
+    [
+      name, phoneShown,
+      isIn
+        ? nil
+        : String(
+          localized: "Hasn’t signed in yet", table: "Today",
+          comment: "Of a school's principal who was invited and never came in."),
+    ].compactMap(\.self).filter { !$0.isEmpty }.joinedFacts()
   }
 }

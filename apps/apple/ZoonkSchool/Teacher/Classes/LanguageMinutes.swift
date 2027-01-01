@@ -28,6 +28,8 @@ struct AmountTiles: View {
             Text(amount, format: .number).typeStyle(.pageTitle)
             Text("minutes", tableName: "Teacher", comment: "Under a number of minutes, such as 20.")
               .typeStyle(.small)
+              .lineLimit(1)
+              .minimumScaleFactor(0.4)
           }
           .foregroundStyle(isOn ? Color(.background) : Color(.foreground))
           .coveredBySpinner(amount == saving)
@@ -45,7 +47,8 @@ struct AmountTiles: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
       }
     }
-    .frame(maxWidth: 384)
+    // On a card of its own, the cover's buttons stop at their words.
+    .frame(minWidth: isOnCard ? 320 : nil, maxWidth: 384)
   }
 }
 
@@ -92,7 +95,7 @@ private struct LanguageMinutesSheet: View {
           AmountTiles(picked: amount) { typed = "\($0)" }
           LineField(
             text: Binding(get: { text }, set: { typed = $0 }),
-            title: Text("Another amount", tableName: "Teacher"), limit: 3, keyboard: .numberPad)
+            title: Text("Another amount", tableName: "Teacher"), limit: 6, keyboard: .numberPad)
           QuietDisclosure(label: whomLabel) { faces }
           ownAmounts
           if let report, let week = report.weeks.first, report.starts > week.from {

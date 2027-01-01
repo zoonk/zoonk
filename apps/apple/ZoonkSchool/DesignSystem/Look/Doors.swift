@@ -74,6 +74,13 @@ struct Door: View {
     let label: String
   }
 
+  /// How much of it somebody did, drawn while it's begun and not done.
+  struct Progress {
+    let share: Double
+    /// What it is, for VoiceOver.
+    let label: String
+  }
+
   let title: String
   let art: Art
   /// One small thing under its name.
@@ -89,6 +96,7 @@ struct Door: View {
   var isBusy = false
   /// Its page is the web's, in the browser.
   var isOnWeb = false
+  var progress: Progress?
   /// Nil can't be opened.
   let open: (() -> Void)?
 
@@ -97,7 +105,7 @@ struct Door: View {
   init(
     _ title: String, art: Art, line: String? = nil, count: Count? = nil, isLocked: Bool = false,
     isPicked: Bool = false, isDone: Bool = false, isWritten: Bool = true, isBusy: Bool = false,
-    isOnWeb: Bool = false, open: (() -> Void)?
+    isOnWeb: Bool = false, progress: Progress? = nil, open: (() -> Void)?
   ) {
     self.title = title
     self.art = art
@@ -109,6 +117,7 @@ struct Door: View {
     self.isWritten = isWritten
     self.isBusy = isBusy
     self.isOnWeb = isOnWeb
+    self.progress = progress
     self.open = open
   }
 
@@ -157,6 +166,8 @@ struct Door: View {
     }
   }
 
+  private var begun: Progress? { progress.flatMap { $0.share > 0 ? $0 : nil } }
+
   @ViewBuilder private var corner: some View {
     if isBusy {
       ProgressView().controlSize(.small)
@@ -164,6 +175,8 @@ struct Door: View {
       Image(systemName: "lock").typeStyle(.rowTitle).foregroundStyle(.mutedForeground)
     } else if isPicked || isDone {
       DoneMark().typeStyle(.rowTitle)
+    } else if let begun {
+      ShareRing(share: begun.share, size: 20)
     } else if let count, count.value > 0 {
       CountMark(count: count.value, tone: count.tone)
     } else if isOnWeb {
@@ -180,7 +193,7 @@ struct Door: View {
       } else if isDone {
         String(localized: "Done", table: "Look", comment: "Said after the name of what's finished.")
       } else {
-        count.flatMap { $0.value > 0 ? $0.label : nil }
+        begun?.label ?? count.flatMap { $0.value > 0 ? $0.label : nil }
       }
     return [title, line, mark].compactMap(\.self).joined(separator: ", ")
   }
