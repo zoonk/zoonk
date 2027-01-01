@@ -48,14 +48,16 @@ private struct SchoolDoors: View {
             if let list { classes(list) }
             door(
               String(localized: "Students", table: "Places"), .loginCard, students,
-              counts?.students, page: "people/students")
+              counts.map { Int($0.students) }, page: "people/students")
             if let families {
               door(
-                String(localized: "Families", table: "Places"), .home, families, counts?.families,
+                String(localized: "Families", table: "Places"), .home, families,
+                counts.map { Int($0.families) },
                 page: "people/families")
             }
             door(
-              String(localized: "Staff", table: "Places"), .helpers, staff, counts?.staff,
+              String(localized: "Staff", table: "Places"), .helpers, staff,
+              counts.map { Int($0.staff) },
               page: "people/staff")
           }
           .listBlock()
@@ -86,14 +88,14 @@ private struct SchoolDoors: View {
   }
 
   private func door(
-    _ title: String, _ kind: PictureKind, _ read: Resource<SchoolPeople>, _ count: Double?,
+    _ title: String, _ kind: PictureKind, _ read: Resource<SchoolPeople>, _ count: Int?,
     page: String
   ) -> some View {
     let people = read.value?.people.prefix(3).map { FacePerson(id: $0.id, name: $0.name) } ?? []
 
     return Door(
       title, art: people.isEmpty && !read.isOnItsWay ? .kind(kind) : .faces(people),
-      line: line(count.map { Int($0) }, read), isOnWeb: true
+      line: line(count, read), isOnWeb: true
     ) { openURL(WebAddress.school(page)) }
   }
 
