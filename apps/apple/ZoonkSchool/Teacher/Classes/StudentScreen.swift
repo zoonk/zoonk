@@ -419,7 +419,7 @@ private struct Knows: View {
 
     ForEach(learning.subjects, id: \.key) { subject in
       Section {
-        FirstRows(items: subject.toLearn, id: \.id) { skill in
+        FirstRows(subject.toLearn, id: \.id) { skill in
           if let seen, seen.may.giveWork {
             Link(destination: seen.practice(skill.id, in: subject.key, for: personID)) {
               row(skill.name, isGiven: true)
