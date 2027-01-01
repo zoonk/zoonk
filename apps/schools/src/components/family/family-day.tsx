@@ -91,7 +91,7 @@ export async function FamilyDay({ isOnly }: { isOnly: boolean }) {
       {isOnly && only && others.length === 0 ? (
         <div className="flex flex-col gap-6 pt-1">
           <ChildHead child={only} timeZone={zoneOf(only.schoolId)} />
-          <ChildDoors child={only} />
+          <ChildDoors child={only} isOnToday />
         </div>
       ) : (
         <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">

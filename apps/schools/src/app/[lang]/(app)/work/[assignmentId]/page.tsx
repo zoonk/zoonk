@@ -3,7 +3,7 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { getKindPicture, getSubjectPicture } from "@/components/look/kind-stickers";
 import { ThingHead } from "@/components/look/thing-head";
 import { WithOwnStudent } from "@/components/student-app/with-own-student";
-import { TestDays } from "@/components/tests/use-test-days";
+import { GivenDay } from "@/components/work/given-day";
 import { HandIn } from "@/components/work/hand-in";
 import { TeacherReply } from "@/components/work/teacher-reply";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -69,7 +69,11 @@ async function OwnWork({ back, params }: Props & { back: Back }) {
           }
           line={
             work.is === "handIn" &&
-            work.dueOn && <TestDays day={work.dueOn} opensOn={null} today={work.today} />
+            work.dueOn && (
+              <GivenDay
+                given={{ days: null, dueOn: work.dueOn, id: assignmentId, today: work.today }}
+              />
+            )
           }
           title={work.title}
         />
