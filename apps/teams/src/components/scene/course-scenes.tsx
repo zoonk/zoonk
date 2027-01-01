@@ -38,13 +38,6 @@ export function WallScene() {
         phone={[16, 232, 172, 4]}
         title={t("Your first month as a lead")}
       />
-      <CoverPiece
-        at={[252, 644, 320, -5]}
-        layer={5}
-        picture="megaphone"
-        phone={null}
-        title={t("Say it to a whole room")}
-      />
     </Scene>
   );
 }

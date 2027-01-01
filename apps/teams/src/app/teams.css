@@ -956,6 +956,7 @@
 
   @media (width < 64rem) {
     margin-top: 22px;
+    padding-bottom: 0;
 
     /* Two rows that scroll sideways, past the column's margins. */
     & > div {

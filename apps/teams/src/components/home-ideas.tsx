@@ -11,7 +11,6 @@ export function SubjectIdea() {
 
   return (
     <IdeaField
-      clip
       headline={t.rich({
         description:
           "On the teams' site: a company asks for training on any subject. <em> marks the part on its own line.",
