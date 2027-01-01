@@ -1,4 +1,5 @@
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
+import { AppPageHistory } from "@zoonk/learner-web/frame/app-page-history";
 
 /**
  * Explore courses and the public course, chapter and lesson pages: marketing pages in the public
@@ -6,5 +7,10 @@ import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
  * browser. Their client parts share the app's catalogs, as they did inside the app's frame.
  */
 export default function CoursesLayout({ children }: LayoutProps<"/[lang]">) {
-  return <ClientMessagesProvider scope="learn">{children}</ClientMessagesProvider>;
+  return (
+    <ClientMessagesProvider scope="learn">
+      <AppPageHistory />
+      {children}
+    </ClientMessagesProvider>
+  );
 }

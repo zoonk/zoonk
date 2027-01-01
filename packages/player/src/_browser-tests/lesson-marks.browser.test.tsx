@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { answerRightAndContinue, next } from "../_test-utils/check-answers";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { buildLesson } from "../preview/preview-lesson";
 import { contentStep, teachingStep } from "../preview/preview-steps";
 
@@ -193,7 +194,7 @@ describe("lesson marks", () => {
 
     const text = playableStepContent.explanation.text.replaceAll("**", "");
 
-    await expect.element(page.getByText(text, { exact: true })).toBeVisible();
+    await expect.element(shownText(text, { exact: true })).toBeVisible();
 
     await expect.element(strip()).not.toBeInTheDocument();
     await expect.element(page.getByText("Example", { exact: true })).not.toBeInTheDocument();

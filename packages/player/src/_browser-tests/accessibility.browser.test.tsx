@@ -18,6 +18,7 @@ import {
   buildAdapters,
   renderLessonPlayer,
 } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { stubTutorApi } from "../_test-utils/tutor-api";
 import { buildTutor } from "../_test-utils/tutor-config";
 import { type LessonPlayerSlots } from "../lesson/lesson-player-context";
@@ -156,7 +157,7 @@ describe("lesson player accessibility", () => {
 
       await pick("3", "No");
       await enterTo(verdictLine("Good guess!"));
-      await enterTo(page.getByText("A cloud, not a little ball"));
+      await enterTo(shownText("A cloud, not a little ball"));
 
       await expectAccessibleLayer({
         button: "Ask Pip",
@@ -176,7 +177,7 @@ describe("lesson player accessibility", () => {
       await pick("3", "No");
       await enterTo(verdictLine("Good guess!"));
       await expectAccessibleScreen("a guess's reveal");
-      await enterTo(page.getByText("A cloud, not a little ball"));
+      await enterTo(shownText("A cloud, not a little ball"));
 
       await enterTo(page.getByRole("heading", { name: 'What does the electron "cloud" show?' }));
       await pick("1", "The electron's exact path");

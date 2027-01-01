@@ -51,6 +51,29 @@ class SessionStoreTest {
         }
 
     @Test
+    fun comingBackShowsAPhotoChangedElsewhereButNeverOverOneChangedHereMeanwhile() =
+        runTest {
+            val ana = AuthenticatedSession(ANA, "token-a", "local-a")
+            credentials.stored = StoredSession(ana)
+            val sessions = store().apply { restore() }
+
+            fun photo() =
+                (sessions.state.value as SessionState.SignedIn)
+                    .account.user.image
+            api.photo = "elsewhere"
+            sessions.readAccountAgain()
+            assertEquals("elsewhere", photo())
+
+            api.gate = CompletableDeferred()
+            val reading = async { sessions.readAccountAgain() }
+            runCurrent()
+            sessions.showPhoto(ana, "here")
+            api.gate?.complete(Unit)
+            reading.await()
+            assertEquals("here", photo())
+        }
+
+    @Test
     fun aRefusedStoredTokenIsClearedAndAnUnreachableOneIsKept() =
         runTest {
             credentials.stored = StoredSession(AuthenticatedSession(ANA, "expired", "local-a"))

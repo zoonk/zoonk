@@ -731,15 +731,8 @@ final class SessionStoreTests: XCTestCase {
   @MainActor
   func testRefreshShowsPlusBoughtElsewhereWhileAnotherReadIsOnItsWay() async {
     let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
-    let session = makeSession(
-      api: api,
-      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-
-    let earlierRead = RequestGate<CurrentAccount>()
-    api.currentAccountHandler = { _ in try await earlierRead.load() }
-    let earlierTask = Task { await session.reconcileSynchronizedCredential() }
-    await earlierRead.waitUntilStarted()
+    let session = await restoredSession(api)
+    let (earlierRead, earlierTask) = await startRead(of: session, api)
 
     let subscribedAccount = makeAccount(
       subscription: AccountSubscription(plan: "plus", provider: "google", status: "active"))
@@ -752,6 +745,19 @@ final class SessionStoreTests: XCTestCase {
     await earlierTask.value
 
     XCTAssertEqual(session.account, subscribedAccount)
+  }
+
+  @MainActor
+  func testAReadSentBeforeAPhotoChangedNeverBringsTheOldOneBack() async {
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
+    let session = await restoredSession(api)
+    let (earlierRead, earlierTask) = await startRead(of: session, api)
+
+    session.showPhoto("https://zoonk.test/new.webp")
+    earlierRead.resume(returning: makeAccount())
+    await earlierTask.value
+
+    XCTAssertEqual(session.account?.user.image, "https://zoonk.test/new.webp")
   }
 
   @MainActor
@@ -780,19 +786,8 @@ final class SessionStoreTests: XCTestCase {
       appleSubscriptionResult: .success(
         AppleSubscriptionSynchronization(account: subscribedAccount, isActive: true)),
       currentAccountResult: .success(freeAccount))
-    let session = makeSession(
-      api: api,
-      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-
-    let credentialRefresh = RequestGate<CurrentAccount>()
-    api.currentAccountHandler = { _ in
-      try await credentialRefresh.load()
-    }
-    let refreshTask = Task {
-      await session.reconcileSynchronizedCredential()
-    }
-    await credentialRefresh.waitUntilStarted()
+    let session = await restoredSession(api)
+    let (credentialRefresh, refreshTask) = await startRead(of: session, api)
 
     let result = await session.synchronizeAppleSubscription(
       signedTransaction: "signed-transaction",
@@ -826,14 +821,7 @@ final class SessionStoreTests: XCTestCase {
     }
     await appleSynchronization.waitUntilStarted()
 
-    let credentialRefresh = RequestGate<CurrentAccount>()
-    api.currentAccountHandler = { _ in
-      try await credentialRefresh.load()
-    }
-    let refreshTask = Task {
-      await session.reconcileSynchronizedCredential()
-    }
-    await credentialRefresh.waitUntilStarted()
+    let (credentialRefresh, refreshTask) = await startRead(of: session, api)
 
     appleSynchronization.resume(
       returning: AppleSubscriptionSynchronization(
@@ -1225,6 +1213,25 @@ final class SessionStoreTests: XCTestCase {
 
     XCTAssertTrue(session.state.isSignedOut)
     XCTAssertEqual(api.passkeySignInGuestTokens, [])
+  }
+
+  @MainActor
+  private func restoredSession(_ api: SessionStoreAPIStub) async -> SessionStore {
+    let session = makeSession(
+      api: api, credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
+    await session.restore()
+    return session
+  }
+
+  @MainActor
+  private func startRead(of session: SessionStore, _ api: SessionStoreAPIStub) async
+    -> (RequestGate<CurrentAccount>, Task<Void, Never>)
+  {
+    let read = RequestGate<CurrentAccount>()
+    api.currentAccountHandler = { _ in try await read.load() }
+    let task = Task { await session.reconcileSynchronizedCredential() }
+    await read.waitUntilStarted()
+    return (read, task)
   }
 
   @MainActor

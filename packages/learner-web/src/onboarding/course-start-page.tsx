@@ -51,6 +51,12 @@ import { OnboardingNotFound } from "./onboarding-not-found";
 
 type Props = RouteProps<"courseId">;
 
+/** Where ✕ leads when no page of ours is behind: each app has its courses at addresses of its own. */
+type LeaveHrefs = {
+  coursesHref: string;
+  getCoursePageHref: (address: { brandSlug: string; courseSlug: string }) => string;
+};
+
 const PREVIEW_CHAPTERS = 4;
 
 const LIMIT_REASONS = new Set<string>(GOAL_LIMIT_REASONS);
@@ -165,14 +171,15 @@ async function loadCourseStart(courseId: string, language: string, asked: string
 }
 
 type CourseStartViewProps = {
+  backHref: string;
   hasSession: boolean;
   screen: React.ComponentProps<typeof CourseStartScreen>;
 };
 
-function CourseStartView({ hasSession, screen }: CourseStartViewProps) {
+function CourseStartView({ backHref, hasSession, screen }: CourseStartViewProps) {
   return (
     <OnboardingPage
-      backHref="/courses"
+      backHref={backHref}
       barEnd={hasSession ? null : <LoginBarLink className="lg:hidden" edge="end" />}
     >
       <CourseStartScreen {...screen} />
@@ -200,7 +207,12 @@ async function FreshCourseStart({ locale, ...view }: CourseStartViewProps & { lo
   );
 }
 
-async function CourseStartContent({ params, searchParams }: Props) {
+async function CourseStartContent({
+  coursesHref,
+  getCoursePageHref,
+  params,
+  searchParams,
+}: LeaveHrefs & Props) {
   const t = await getExtracted();
   const [{ courseId, lang }, query] = await Promise.all([params, searchParams]);
 
@@ -274,20 +286,29 @@ async function CourseStartContent({ params, searchParams }: Props) {
     ),
   };
 
-  const cached = <CourseStartView hasSession={hasSession} screen={screen} />;
+  const { isPublished, organization, slug, visibility } = course;
+
+  // Only a published, public course has a page of its own.
+  const backHref =
+    organization && isPublished && visibility === "public"
+      ? getCoursePageHref({ brandSlug: organization.slug, courseSlug: slug })
+      : coursesHref;
+
+  const view = { backHref, hasSession, screen };
+  const cached = <CourseStartView {...view} />;
 
   return isStartBlocked(screen.initialFailure) ? (
     <Suspense fallback={cached}>
-      <FreshCourseStart hasSession={hasSession} locale={lang} screen={screen} />
+      <FreshCourseStart {...view} locale={lang} />
     </Suspense>
   ) : (
     cached
   );
 }
 
-function CourseStartSkeleton() {
+function CourseStartSkeleton({ coursesHref }: Pick<LeaveHrefs, "coursesHref">) {
   return (
-    <OnboardingPage backHref="/courses">
+    <OnboardingPage backHref={coursesHref}>
       <OnboardingFrame>
         <OnboardingColumn aria-busy="true">
           <OnboardingHeading>
@@ -310,9 +331,9 @@ function CourseStartSkeleton() {
 }
 
 /** The page only asks and shows its start button: crawlers follow links too. */
-export function CourseStartPage(props: Props) {
+export function CourseStartPage(props: LeaveHrefs & Props) {
   return (
-    <Suspense fallback={<CourseStartSkeleton />}>
+    <Suspense fallback={<CourseStartSkeleton coursesHref={props.coursesHref} />}>
       <CourseStartContent {...props} />
     </Suspense>
   );
