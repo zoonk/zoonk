@@ -26,6 +26,7 @@ export function StudentDoors({
   doors,
   personId,
   seesGrades,
+  seesPapers,
 }: {
   classId: string | undefined;
   className: string | undefined;
@@ -35,6 +36,8 @@ export function StudentDoors({
   doors: readonly StudentDoor[];
   personId: string;
   seesGrades: boolean;
+  /** Every subject's grades at once, which a teacher of one subject doesn't have. */
+  seesPapers: boolean;
 }) {
   const t = useExtracted();
   const names = usePartNames();
@@ -58,17 +61,17 @@ export function StudentDoors({
         </Door>
       ))}
       {seesGrades && classId && (
-        <>
-          <Door kind="grades" open={{ href: getGradesPath({ classId }) }} title={t("Grades")} />
-          <Door
-            kind="reportCard"
-            open={{ href: getPapersPath(classId, personId) }}
-            title={t({
-              description: "A student's grades of a term, on paper.",
-              message: "Report card",
-            })}
-          />
-        </>
+        <Door kind="grades" open={{ href: getGradesPath({ classId }) }} title={t("Grades")} />
+      )}
+      {seesPapers && classId && (
+        <Door
+          kind="reportCard"
+          open={{ href: getPapersPath(classId, personId) }}
+          title={t({
+            description: "A student's grades of a term, on paper.",
+            message: "Report card",
+          })}
+        />
       )}
     </Doors>
   );

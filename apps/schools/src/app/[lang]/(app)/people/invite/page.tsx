@@ -3,6 +3,7 @@ import { AskedToJoin } from "@/components/invite/asked-to-join";
 import { EveryoneIsIn } from "@/components/invite/everyone-is-in";
 import { InviteFamilies } from "@/components/invite/invite-families";
 import { InviteStaff } from "@/components/invite/invite-staff";
+import { CircleRow } from "@/components/school/circle-row";
 import { type getCurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -15,7 +16,6 @@ import {
   getStaffToInvite,
 } from "@zoonk/core/schools/roles/get-access";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
-import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
@@ -103,18 +103,24 @@ async function FamiliesByClass({
   return current ? (
     <>
       {classes.length > 1 && (
-        <PageTabs label={t("Who to invite")}>
-          {classes.map(({ id, name, notIn }) => (
-            <PageTab
-              count={notIn > 0 ? notIn : undefined}
-              current={id === current.id}
-              href={`/people/invite?class=${id}`}
-              key={id}
-            >
-              {name}
-            </PageTab>
-          ))}
-        </PageTabs>
+        <CircleRow
+          classes={classes.map(({ id, name, notIn }) => ({
+            count: {
+              label: t({
+                description:
+                  "Said by a screen reader after a class's name: how many of its families nobody let in yet.",
+                message:
+                  "{count, plural, one {, # family to invite} other {, # families to invite}}",
+                values: { count: notIn },
+              }),
+              value: notIn,
+            },
+            href: `/people/invite?class=${id}`,
+            id,
+            name,
+          }))}
+          pickedId={current.id}
+        />
       )}
       <Families classId={current.id} className={current.name} school={school} />
     </>

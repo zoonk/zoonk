@@ -1,7 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
+import { PersonHealth } from "@/components/people/person-health";
 import { listParts } from "@/components/person/list-parts";
-import { PartBody } from "@/components/person/part-body";
+import { PartAction, PartBody } from "@/components/person/part-body";
 import { PartTitle } from "@/components/person/part-title";
 import { getPersonPartPath, isPersonPart } from "@/lib/person-paths";
 import { readPerson } from "@/lib/read-person";
@@ -27,7 +28,7 @@ async function Part({ params, searchParams }: Props) {
     return notFound();
   }
 
-  const read = await readPerson(personId);
+  const [t, read] = await Promise.all([getExtracted(), readPerson(personId)]);
 
   if (!read) {
     return <SignInGate next={getPersonPartPath({ part, personId })} />;
@@ -38,15 +39,35 @@ async function Part({ params, searchParams }: Props) {
     return notFound();
   }
 
+  const back = { href: getStudentPath(personId), label: read.person.name };
+
+  if (part === "health") {
+    return (
+      <PersonHealth back={back} canChange={read.areas.health === "change"} personId={personId} />
+    );
+  }
+
+  const asked = { ask: typeof ask === "string" ? ask : undefined, part, read };
+
   return (
     <PlaceChildPage
-      back={{ href: getStudentPath(personId), label: read.person.name }}
+      action={
+        <Suspense fallback={null}>
+          <PartAction {...asked} />
+        </Suspense>
+      }
+      // What each adult may do is one press further, inside the family.
+      back={
+        part === "can"
+          ? { href: getPersonPartPath({ part: "family", personId }), label: t("Family") }
+          : back
+      }
       className="gap-8"
       measure="column"
       title={<PartTitle part={part} />}
     >
       <Suspense fallback={<Skeleton className="h-40 rounded-xl" />}>
-        <PartBody ask={typeof ask === "string" ? ask : undefined} part={part} read={read} />
+        <PartBody {...asked} />
       </Suspense>
     </PlaceChildPage>
   );

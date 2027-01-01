@@ -2,85 +2,62 @@
 
 import { openHealthAction, settleAskedAlertAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
-import {
-  type AskedAlert,
-  type HealthKind,
-  type HealthNote,
-} from "@zoonk/core/schools/people/health-notes";
+import { type AskedAlert, type HealthNote } from "@zoonk/core/schools/people/health-notes";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRow,
-  ListRowButton,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection } from "@zoonk/learn/_components/page";
+import { PictureCard } from "@zoonk/learn/_components/picture-card";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
-import {
-  CircleAlertIcon,
-  LockIcon,
-  type LucideIcon,
-  MessageCircleIcon,
-  PillIcon,
-  PlusIcon,
-  StethoscopeIcon,
-  StickyNoteIcon,
-  UtensilsIcon,
-} from "lucide-react";
+import { LockIcon, MessageCircleIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { Doors } from "../look/doors";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 import { useSecondStep } from "../second-step/second-step-provider";
 import { type HealthDraft, HealthNoteSheet, useKindNames } from "./health-note-sheet";
 
 const NEW_NOTE: HealthDraft = { isAlert: true, kind: "allergy", words: "" };
 
-const ICONS: Record<HealthKind, LucideIcon> = {
-  allergy: CircleAlertIcon,
-  condition: StethoscopeIcon,
-  diet: UtensilsIcon,
-  medicine: PillIcon,
-  other: StickyNoteIcon,
-};
-
-function NoteRow({ note, onOpen }: { note: HealthNote; onOpen: (() => void) | null }) {
+/** What to know, as a card: amber for what everyone with the student sees, locked for what stays here. */
+function NoteCard({ note, onOpen }: { note: HealthNote; onOpen: (() => void) | null }) {
   const t = useExtracted();
   const names = useKindNames();
-  const Icon = ICONS[note.kind];
 
-  const inside = (
-    <>
-      <ListRowIcon className={note.isAlert ? "text-warning" : undefined}>
-        <Icon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle className="whitespace-pre-line">{note.words}</ListRowTitle>
-        <ListRowDescription>
-          {[
-            names[note.kind],
-            note.isAlert
-              ? t({
-                  description: "Beside a note about a child's health.",
-                  message: "Everyone who’s with them sees it",
-                })
-              : t({
-                  description:
-                    "Beside a note about a child's health that only a few people at school may open.",
-                  message: "Only here",
-                }),
-          ].join(" · ")}
-        </ListRowDescription>
-      </ListRowContent>
-    </>
-  );
+  const seenBy = note.isAlert
+    ? t({
+        description: "Beside a note about a child's health.",
+        message: "Everyone who’s with them sees it",
+      })
+    : t({
+        description:
+          "Beside a note about a child's health that only a few people at school may open.",
+        message: "Only here",
+      });
 
-  return onOpen ? (
-    <ListRowButton onClick={onOpen}>{inside}</ListRowButton>
-  ) : (
-    <ListRow>{inside}</ListRow>
+  return (
+    <PictureCard
+      chevron={false}
+      ground={note.isAlert ? "attention" : "neutral"}
+      mark={
+        !note.isAlert && <LockIcon aria-hidden="true" className="text-muted-foreground size-4" />
+      }
+      open={onOpen ? { onClick: onOpen } : undefined}
+      picture={getKindPicture("health")}
+      title={<span className="whitespace-pre-line">{note.words}</span>}
+    >
+      {`${names[note.kind]} · ${seenBy}`}
+    </PictureCard>
   );
 }
 
@@ -128,7 +105,15 @@ function AskedRow({
  * What the school wrote about a student's health. It's asked for once the page is open, since each opening is written
  * down, and until then it says nothing about whether there's anything.
  */
-export function PersonHealth({ canChange, personId }: { canChange: boolean; personId: string }) {
+export function PersonHealth({
+  back,
+  canChange,
+  personId,
+}: {
+  back: { href: string; label: string };
+  canChange: boolean;
+  personId: string;
+}) {
   const t = useExtracted();
   const onFailed = useChangeSaveFailed();
   const withSecondStep = useSecondStep();
@@ -157,9 +142,25 @@ export function PersonHealth({ canChange, personId }: { canChange: boolean; pers
     openFirst();
   }, []);
 
+  const isEmpty = notes !== null && asked.length + notes.length === 0;
+  const add = { "aria-haspopup": "dialog", onClick: () => setDraft(NEW_NOTE), size: "lg" } as const;
+
   return (
-    <PageSection>
-      {notes && asked.length + notes.length > 0 && (
+    <PlaceChildPage
+      action={
+        notes &&
+        !isEmpty &&
+        canChange && (
+          <Button {...add} icon={<PlusIcon aria-hidden="true" />} variant="outline">
+            {t("Add something to know")}
+          </Button>
+        )
+      }
+      back={back}
+      className="gap-8"
+      title={t({ description: "A section about a student's health.", message: "Health" })}
+    >
+      {asked.length > 0 && (
         <ListGroup>
           {asked.map((one) => (
             <AskedRow
@@ -173,13 +174,24 @@ export function PersonHealth({ canChange, personId }: { canChange: boolean; pers
               personId={personId}
             />
           ))}
-          {notes.map((note) => (
-            <NoteRow key={note.id} note={note} onOpen={canChange ? () => setDraft(note) : null} />
-          ))}
         </ListGroup>
       )}
-      {notes?.length === 0 && !canChange && (
-        <p className="text-muted-foreground text-sm">{t("Nothing written")}</p>
+      {notes && notes.length > 0 && (
+        <Doors>
+          {notes.map((note) => (
+            <NoteCard key={note.id} note={note} onOpen={canChange ? () => setDraft(note) : null} />
+          ))}
+        </Doors>
+      )}
+      {isEmpty && (
+        <CoverShelf>
+          <SchoolCover
+            actions={canChange && <EnterButton {...add}>{t("Add something to know")}</EnterButton>}
+            ground="unwritten"
+            picture={getKindPicture("health")}
+            title={t("Nothing written")}
+          />
+        </CoverShelf>
       )}
       {!notes && (
         <Button
@@ -190,16 +202,6 @@ export function PersonHealth({ canChange, personId }: { canChange: boolean; pers
           variant="outline"
         >
           {t({ description: "[open-action] Opens what waits for someone.", message: "Open" })}
-        </Button>
-      )}
-      {notes && canChange && (
-        <Button
-          className="self-start"
-          icon={<PlusIcon aria-hidden="true" />}
-          onClick={() => setDraft(NEW_NOTE)}
-          variant="outline"
-        >
-          {t("Add something to know")}
         </Button>
       )}
       {draft && (
@@ -217,6 +219,6 @@ export function PersonHealth({ canChange, personId }: { canChange: boolean; pers
           personId={personId}
         />
       )}
-    </PageSection>
+    </PlaceChildPage>
   );
 }

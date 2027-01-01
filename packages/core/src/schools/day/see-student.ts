@@ -116,6 +116,8 @@ export const seeStudentFamily = defineSchoolRead({
   name: "seeStudentFamily",
   output: z.array(
     z.object({
+      /** The adult's own id, which a talk with them has too. */
+      adultId: z.string(),
       id: z.string(),
       mayPickUp: z.boolean(),
       name: shownNameSchema,
@@ -130,6 +132,7 @@ export const seeStudentFamily = defineSchoolRead({
     });
 
     return guardians.map(({ adult, id, mayPickUp, relation }) => ({
+      adultId: adult.id,
       id,
       mayPickUp,
       name: nameClassmates([adult])(adult),
