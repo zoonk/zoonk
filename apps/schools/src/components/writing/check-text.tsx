@@ -51,6 +51,13 @@ function findSuggested({
 
   return {
     isNote: (words: string) => isOpen && words !== "" && words === note,
+    isPassage: ({ id, span }: DecidedPoint) =>
+      isOpen &&
+      span !== null &&
+      points.some(
+        (point) =>
+          point.id === id && point.span?.start === span.start && point.span.end === span.end,
+      ),
     isReason: ({ id, reason }: DecidedPoint) =>
       isOpen && reason !== "" && points.some((point) => point.id === id && point.reason === reason),
   };
@@ -187,7 +194,8 @@ export function CheckText({
       side={
         point && row ? (
           <PointStep
-            isSuggested={suggested.isReason(point)}
+            isPassageByAi={suggested.isPassage(point)}
+            isReasonByAi={suggested.isReason(point)}
             key={point.id}
             onGrade={grade}
             onReason={(reason) => change(point.id, { reason })}

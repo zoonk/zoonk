@@ -54,7 +54,14 @@ export function PickHelper({
   );
 }
 
-export function OneHelper({ helper }: { helper: Helper }) {
+export function OneHelper({
+  heard,
+  helper,
+}: {
+  /** What the button under them does, for whoever doesn't read it. */
+  heard: string;
+  helper: Helper;
+}) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
       <PersonFace isNamed person={toFace(helper)} size={208} />
@@ -62,7 +69,7 @@ export function OneHelper({ helper }: { helper: Helper }) {
         <PageTitle variant="headline">{helper.shortName}</PageTitle>
         {helper.place && <p className="text-muted-foreground text-lg">{helper.place}</p>}
       </div>
-      <HearWords words={[helper.shortName, helper.place ?? ""]} />
+      <HearWords words={[heard, helper.place ?? ""]} />
     </div>
   );
 }
