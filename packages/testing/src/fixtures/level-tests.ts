@@ -35,6 +35,26 @@ export function levelTestQuestions<Level extends string>(
   );
 }
 
+/** Two reading and two listening questions per level with two right options, which settle a doubtful result. */
+export function levelTestConfirmations<Level extends string>(
+  levels: readonly Level[],
+  { options = ["a", "b", "c", "d", "e"] }: { options?: string[] } = {},
+) {
+  return levels.flatMap((level) =>
+    (["reading", "listening"] as const).flatMap((skill) =>
+      [0, 1].map((index) => ({
+        answerIndices: [0, 2],
+        id: `confirm-${skill}-${level}-${index}`,
+        level,
+        options,
+        passage: `${skill} ${level} ${index}`,
+        question: "What does it say?",
+        skill,
+      })),
+    ),
+  );
+}
+
 /** A stored placement bank of `levelTestQuestions` for a pair no other test uses. */
 export async function levelTestBankFixture({ levels }: { levels: readonly string[] }) {
   const pair = { language: fixtureLanguageCode(), targetLanguage: "ja" };

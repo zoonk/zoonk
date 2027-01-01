@@ -24,3 +24,18 @@ export function makeSchool(
     ...school,
   });
 }
+
+/** A teacher who starts alone, with no class yet. */
+export function makeSpaceAlone({
+  email,
+  ...school
+}: Pick<Partial<SeededSchool>, "place"> & { email: string }): Promise<string> {
+  return makeSchool({
+    classes: [],
+    confirmed: false,
+    kind: "solo",
+    name: "Teresa’s class",
+    staff: [{ email, name: ["Teresa", "Orr"], role: "teacherAlone" }],
+    ...school,
+  });
+}
