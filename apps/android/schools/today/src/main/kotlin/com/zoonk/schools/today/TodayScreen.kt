@@ -123,7 +123,9 @@ private fun AdultDay(
             }
 
             is LoadState.Failed -> {
-                DidNotLoad(onRetry = { scope.launch { classes.refresh() } })
+                if (!it.hasClasses || !isOffline || classesRead.error != ApiError.Network) {
+                    DidNotLoad(onRetry = { scope.launch { classes.refresh() } })
+                }
             }
 
             // Whoever teaches has their own day to look at, and may never have the school's.

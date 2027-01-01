@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
@@ -56,13 +57,14 @@ fun ClassCircle(
     needed: Int = 0,
     crest: ShownSchool? = null,
     isNamed: Boolean = false,
+    plainColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     art: (@Composable (Dp) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val blue = colors.tertiary
     val fill =
         when (state) {
-            CircleState.Plain -> colors.surfaceContainerHigh
+            CircleState.Plain -> plainColor
             CircleState.Picked -> colors.onSurface
             CircleState.Done, CircleState.Accounted -> blue.copy(alpha = 0.15f)
             else -> colors.surface
