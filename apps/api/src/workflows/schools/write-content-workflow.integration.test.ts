@@ -37,6 +37,7 @@ vi.mock("@zoonk/ai/batched-call", () => ({ isBatchPending: vi.fn(), takeCallTurn
 vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearchTerms: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/items/solve-items", () => ({ solveItems: vi.fn() }));
 
+// copied-on-purpose: these run before every import, so no shared file can hold them.
 vi.mock("@zoonk/ai/tasks/language/check-level-test-questions", async (importOriginal) => {
   const { checkLikeTheKeys } = await import("@zoonk/ai/tasks/language/_test-utils/level-test-bank");
   return { ...(await importOriginal<object>()), checkLevelTestQuestions: vi.fn(checkLikeTheKeys) };
@@ -101,6 +102,27 @@ async function paid<T>({ analytics }: Analytics, data: T) {
   return { ...taskResult(data), userPrompt: "" };
 }
 
+type ClaimedItem = Parameters<typeof claimWriting>[0]["items"][number];
+
+/** One thing to write, on the bill of a school nobody else has. */
+async function claimOne({ canWait = false, item }: { canWait?: boolean; item: ClaimedItem }) {
+  const organizationId = randomUUID();
+
+  const claim = await claimWriting({
+    canWait,
+    items: [item],
+    payment: { limits: [], organizationId, payer: "contract", subscriptionId: randomUUID() },
+  });
+
+  const key = claim.status === "claimed" ? claim.runs[0] : undefined;
+
+  if (!key) {
+    throw new Error("Expected a claim");
+  }
+
+  return { key, organizationId };
+}
+
 async function claimItem(
   pieces: ("classPlan" | "lessons" | "writingTask")[],
   {
@@ -111,29 +133,19 @@ async function claimItem(
 ) {
   const { itemIds } = await makeCurriculum({ items: 1, place: "BR", ...curriculum });
   const [itemId = ""] = itemIds;
-  const organizationId = randomUUID();
 
-  const claim = await claimWriting({
+  const { key, organizationId } = await claimOne({
     canWait,
-    items: [
-      {
-        gradeKey: "6",
-        itemId,
-        language,
-        minutes: 50,
-        pieces,
-        stage: "youngTeens",
-        subjectKey: "math",
-      },
-    ],
-    payment: { limits: [], organizationId, payer: "contract", subscriptionId: randomUUID() },
+    item: {
+      gradeKey: "6",
+      itemId,
+      language,
+      minutes: 50,
+      pieces,
+      stage: "youngTeens",
+      subjectKey: "math",
+    },
   });
-
-  const key = claim.status === "claimed" ? claim.runs[0] : undefined;
-
-  if (!key) {
-    throw new Error("Expected a claim");
-  }
 
   const readRows = () =>
     db.query.contentWritings.findMany({ orderBy: { piece: "asc" }, where: { itemId } });
@@ -466,34 +478,23 @@ describe("writing what a school asked for", () => {
 
   it("writes the questions of a language's check with the app's own writer, on the bill of the school that asked", async () => {
     const pair = { language: `x${randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
-    const organizationId = randomUUID();
 
     vi.mocked(generateLevelTestBankPart).mockImplementation(async ({ analytics, level, part }) => {
       await paid({ analytics }, null);
       return writtenPart({ level, part, passage: pair.language });
     });
 
-    const claim = await claimWriting({
-      canWait: false,
-      items: [
-        {
-          gradeKey: "7",
-          itemId: randomUUID(),
-          language: pair.language,
-          minutes: 0,
-          pieces: ["levelTest"],
-          stage: null,
-          subjectKey: pair.targetLanguage,
-        },
-      ],
-      payment: { limits: [], organizationId, payer: "contract", subscriptionId: randomUUID() },
+    const { key, organizationId } = await claimOne({
+      item: {
+        gradeKey: "7",
+        itemId: randomUUID(),
+        language: pair.language,
+        minutes: 0,
+        pieces: ["levelTest"],
+        stage: null,
+        subjectKey: pair.targetLanguage,
+      },
     });
-
-    const key = claim.status === "claimed" ? claim.runs[0] : undefined;
-
-    if (!key) {
-      throw new Error("Expected a claim");
-    }
 
     const started = await start(writeContentWorkflow, [key]);
     await wakeUntilEnded(started);

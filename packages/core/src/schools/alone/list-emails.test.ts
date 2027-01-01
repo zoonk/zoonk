@@ -6,11 +6,12 @@ import {
   makeTeacherAlone,
 } from "../_test-utils/teacher-alone";
 import { ready } from "../_test-utils/test-school";
-import { changeSchool } from "../access/run-school-capability";
+import { askSchool, changeSchool } from "../access/run-school-capability";
 import { unseal } from "../access/seal";
 import { bring } from "../imports/_test-utils/bring";
 import { listStudentEmails } from "../imports/_test-utils/list-student-emails";
 import { answerImport, saveImport } from "../imports/import-capabilities";
+import { seeImport } from "../imports/see-import";
 
 vi.mock("@zoonk/auth", () => import("../../../../auth/src/testing"));
 
@@ -66,6 +67,37 @@ describe("a list a teacher alone brings", { timeout: 60_000 }, () => {
 
     await expect(readEmails(alone)).resolves.toStrictEqual([]);
     await expect(readContent(alone, importId)).resolves.not.toContain("@");
+  });
+
+  it("asks what they teach, and gives the classes it makes that and nothing else", async () => {
+    const { schoolId, within } = await makeTeacherAlone({ classes: [], place: "BR" });
+    const importId = await bring(schoolId, "Nome,Turma\nAna Lima,9A\nDavi Luz,7B");
+
+    const readOffered = async () => {
+      const seen = await ready(askSchool(seeImport, { importId, schoolId }));
+      return seen?.doubts.teaches.map(({ key }) => key) ?? [];
+    };
+
+    await expect(readOffered()).resolves.toStrictEqual(expect.arrayContaining(["math", "science"]));
+
+    await ready(
+      changeSchool(answerImport, { answers: { teaches: ["science"] }, importId, schoolId }),
+    );
+
+    await expect(readOffered()).resolves.toStrictEqual([]);
+
+    await ready(changeSchool(saveImport, { importId, schoolId }));
+
+    const subjects = await within((client) =>
+      client.query.classSubjects.findMany({
+        columns: { subjectKey: true },
+        with: { schoolClass: { columns: { name: true } } },
+      }),
+    );
+
+    expect(
+      subjects.map(({ schoolClass, subjectKey }) => `${schoolClass.name} ${subjectKey}`).toSorted(),
+    ).toStrictEqual(["7B science", "9A science"]);
   });
 
   it("keeps no email before we approve the teacher, and the same list brings it after", async () => {

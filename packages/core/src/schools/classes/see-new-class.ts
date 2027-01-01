@@ -1,13 +1,9 @@
 import "server-only";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
 import { localizedSchema } from "../places/place-schema";
-import { yearRulesSchema } from "../places/year-schema";
-import { pickCurrentYear } from "../years/current-year";
-import { findYearFor } from "../years/first-year";
+import { readCurrentRules } from "../years/current-rules";
 import { takesTypedNames } from "./make-class";
 import { listSubjectKeys } from "./subject-keys";
 
@@ -28,13 +24,7 @@ export const seeNewClass = defineSchoolRead({
     takesNames: z.boolean(),
   }),
   run: async ({ db, now, school }) => {
-    const years = await db.query.schoolYears.findMany({ where: { state: { ne: "closed" } } });
-    const day = getSchoolDay({ now, timeZone: school.timeZone });
-    const current = pickCurrentYear({ day, years });
-
-    const rules = current
-      ? yearRulesSchema.parse(current.rules)
-      : findYearFor({ day: getIsoDay({ now, timeZone: school.timeZone }), ...school });
+    const rules = await readCurrentRules({ db, now, school });
 
     return {
       grades: (rules?.stages ?? [])

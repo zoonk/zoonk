@@ -22,6 +22,7 @@ export const answersSchema = z.object({
     }),
   ),
   samePerson: z.record(z.string(), z.boolean()),
+  teaches: z.array(z.string()).min(1).optional(),
 }) satisfies z.ZodType<ListAnswers>;
 
 /** What a heading was said to mean, by a person or a model. */

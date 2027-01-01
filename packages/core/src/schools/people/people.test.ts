@@ -326,15 +326,22 @@ describe("the people of a school", () => {
     expect(before).toMatchObject({ data: [{ maySee: false }, { maySee: true }] });
 
     await world.as("office", () =>
-      changeSchool(changeCustody, {
-        adultId,
-        getsMessages: false,
-        mayPickUp: false,
-        maySee: false,
-        personId,
-        relation: "mother",
-      }),
+      changeSchool(changeCustody, { adultId, change: { maySee: false }, personId }),
     );
+
+    // Somebody else had the same child open from before, and presses another switch of it.
+    await expect(
+      world.as("principal", () =>
+        changeSchool(changeCustody, {
+          adultId,
+          change: { getsMessages: true, mayPickUp: false },
+          personId,
+        }),
+      ),
+    ).resolves.toMatchObject({
+      data: { getsMessages: false, mayPickUp: false, maySee: false },
+      status: "ready",
+    });
 
     await expect(openAs("mother")).resolves.toStrictEqual({ status: "notFound" });
     await expect(openAs("motherByPhone")).resolves.toStrictEqual({ status: "notFound" });

@@ -1,6 +1,5 @@
 "use client";
 
-import { LanguageDoubt } from "@/components/language/language-doubt";
 import { answerImportAction, saveImportAction } from "@/lib/setup-actions";
 import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
@@ -20,8 +19,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted, useFormatter } from "next-intl";
 import { useTransition } from "react";
-import { ClassDoubts, NoClassDoubt } from "./class-doubts";
-import { EmailDoubt, GradeDoubts, PairDoubt, SharedNameDoubt } from "./grade-doubts";
+import { getFirstQuestion } from "./first-question";
 import { RowDoubts } from "./row-doubts";
 import { SamePersonDoubts } from "./same-person-doubts";
 import { StepPage, type StepSchool } from "./step-page";
@@ -133,7 +131,7 @@ export function PeopleFound({
   const { change, pending: isSaving } = useImportChange();
   const { doubts } = seen;
 
-  function answer(_id: string, answers: Partial<ListAnswers>) {
+  function answer(answers: Partial<ListAnswers>) {
     startAnswering(async () => {
       const { data } = await safeAsync(() => answerImportAction({ importId, schoolId }, answers));
 
@@ -152,17 +150,13 @@ export function PeopleFound({
       () => router.push("/today"),
     );
 
-  const shared = { grades: seen.grades, languages, onAnswer: answer };
-  const question = firstQuestion({ doubts, shared });
+  const question = getFirstQuestion({
+    asking: { busy: answering, grades: seen.grades, languages, onAnswer: answer, school },
+    doubts,
+  });
 
   if (question) {
-    return (
-      <StepPage school={school} picture="writing" title={t("Check your list")}>
-        <fieldset disabled={answering} aria-busy={answering} className="min-w-0">
-          {question}
-        </fieldset>
-      </StepPage>
-    );
+    return question;
   }
 
   return (
@@ -193,41 +187,4 @@ export function PeopleFound({
       <LeftBehind alone={alone} {...seen} />
     </StepPage>
   );
-}
-
-export function firstQuestion({
-  shared,
-  doubts,
-}: {
-  shared: Omit<React.ComponentProps<typeof ClassDoubts>, "classes">;
-  doubts: SeenImport["doubts"];
-}) {
-  if (doubts.noClass > 0) {
-    return <NoClassDoubt {...shared} students={doubts.noClass} />;
-  }
-
-  if (doubts.pair) {
-    return <PairDoubt {...shared} doubt={doubts.pair} />;
-  }
-
-  if (doubts.sharedName) {
-    return <SharedNameDoubt name={doubts.sharedName.name} onAnswer={shared.onAnswer} />;
-  }
-
-  if (doubts.emails) {
-    return <EmailDoubt email={doubts.emails} onAnswer={shared.onAnswer} />;
-  }
-
-  if (doubts.language) {
-    return <LanguageDoubt onAnswer={shared.onAnswer} />;
-  }
-
-  const [one] = doubts.classes;
-
-  if (one) {
-    return <ClassDoubts {...shared} key={one.key} classes={[one]} />;
-  }
-
-  const [grade] = doubts.grades;
-  return grade ? <GradeDoubts {...shared} key={grade.key} doubts={[grade]} /> : null;
 }
