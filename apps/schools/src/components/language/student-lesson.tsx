@@ -248,6 +248,9 @@ function ReviewQuestion({
   );
 }
 
+/** In the ring's own 100 units: heavy enough to read beside a line of words. */
+const RING_STROKE = 15;
+
 function PracticeRing({ minutes, target }: { minutes: number; target: number }) {
   const t = useExtracted();
 
@@ -268,7 +271,11 @@ function PracticeRing({ minutes, target }: { minutes: number; target: number }) 
   return (
     <span className="inline-flex items-center gap-2">
       {amount}
-      <ProgressRing className="size-6" share={Math.min(1, minutes / target)} strokeWidth={3} />
+      <ProgressRing
+        className="size-6"
+        share={Math.min(1, minutes / target)}
+        strokeWidth={RING_STROKE}
+      />
     </span>
   );
 }
