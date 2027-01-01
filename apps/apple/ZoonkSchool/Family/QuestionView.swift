@@ -7,8 +7,10 @@ struct QuestionView: View {
   let message: SeenMessage
   let messages: FamilyMessages
   let flow: AnswerFlow
-  /// The page is already headed by whoever sent it.
+  /// The page is already headed by whoever sent it, over what the two of them said with its days.
   var isUnderName = false
+  /// Opens what else they asked and nobody answered yet, once this is.
+  var next: (() -> Void)?
   /// The page about one child, past a code for whoever came by the link.
   let openReport: (_ childID: String) -> Void
 
@@ -53,9 +55,11 @@ struct QuestionView: View {
           .controlSize(.large)
         }
 
-        if message.answer != nil || isAlarm {
+        // A time they took is what says so for a meeting.
+        if message.kind != .meeting, message.answer != nil || isAlarm {
           AfterAnswerLine(message: message, isAlarm: isAlarm)
         }
+        if message.kind != .meeting, message.answer != nil { NextQuestion(open: next) }
 
         if !isOver { ways }
 
@@ -65,10 +69,12 @@ struct QuestionView: View {
       if !isOver, AskedMessage.takesWords(kind) { SayMore(message: message, flow: flow) }
 
       AccessibilityStack(alignment: .firstTextBaseline, spacing: 16) {
-        Text(verbatim: SchoolDay.moment(message.sentAt, in: message.timeZone))
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-          .frame(maxWidth: .infinity, alignment: .leading)
+        if !isUnderName {
+          Text(verbatim: SchoolDay.moment(message.sentAt, in: message.timeZone))
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
         OriginalWords(message: message)
       }
     }
@@ -99,10 +105,29 @@ struct QuestionView: View {
       }
 
       if message.kind == .meeting {
-        MeetingTimes(times: messages.times(message.id), flow: flow)
+        MeetingTimes(times: messages.times(message.id), flow: flow, next: next)
       }
     }
     .frame(maxWidth: 576, alignment: .leading)
+  }
+}
+
+/// What else the same person asked, which on a phone is further down than anybody looks.
+struct NextQuestion: View {
+  let open: (() -> Void)?
+
+  var body: some View {
+    if let open {
+      Button(action: open) {
+        Text(
+          "Next question", tableName: "Family",
+          comment:
+            "[button] Under a question a family just answered: opens the other one they were asked."
+        )
+      }
+      .buttonStyle(.mainAction)
+      .controlSize(.large)
+    }
   }
 }
 

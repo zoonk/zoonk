@@ -15,6 +15,11 @@ private typealias HelpLine = OwnTalk.LinesPayloadPayload
 extension Helper {
   fileprivate var face: FacePerson { FacePerson(id: personId, initials: initials) }
   fileprivate var said: [String] { [shortName, place].compactMap(\.self) }
+  fileprivate var ask: String {
+    String(
+      localized: "Ask \(shortName) to come", table: "Study",
+      comment: "[button] A student asks an adult at school to come and talk. %@ is the adult.")
+  }
 }
 
 extension HelpLine {
@@ -60,12 +65,7 @@ private struct AskToTalkScreen: View {
         }
       }
       .background(Color(.background).ignoresSafeArea())
-      .barName(
-        Text(
-          "Who do you want to talk to?", tableName: "Study",
-          comment:
-            "Read aloud over the adults a student may ask for: the page has only their faces.")
-      )
+      .barName(Text(verbatim: PickHelper.question))
       .toolbar(removing: .title)
       .taskClose {
         Button(action: close) {
@@ -132,11 +132,18 @@ private struct AskToTalkScreen: View {
 
 /// The adults the school named, for a child who may read none of their names.
 private struct PickHelper: View {
+  static var question: String {
+    String(
+      localized: "Who do you want to talk to?", table: "Study",
+      comment:
+        "Asks a student which of two adults at school should come. Their faces are under it.")
+  }
+
   let helpers: [Helper]
   let pick: (Helper) -> Void
 
   var body: some View {
-    ScrollView {
+    QuestionPage(Self.question, art: .kind(.askAdult)) {
       LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 16)], spacing: 16) {
         ForEach(helpers, id: \.personId) { helper in
           Button {
@@ -156,7 +163,6 @@ private struct PickHelper: View {
           .overlay(alignment: .topTrailing) { Hear(words: helper.said).padding(16) }
         }
       }
-      .taskColumn()
     }
   }
 }
@@ -192,7 +198,8 @@ private struct OneHelper: View {
     MiddleColumn {
       PersonFace(person: helper.face, size: 208)
       Names(helper: helper, style: .heroTitle)
-      Hear(words: helper.said)
+      // What the button under them does, for whoever doesn't read it.
+      Hear(words: [helper.ask, helper.place].compactMap(\.self))
     }
   }
 }
@@ -206,9 +213,7 @@ private struct AskButton: View {
   let ask: () -> Void
 
   var body: some View {
-    let words = Text(
-      "Ask \(helper.shortName) to come", tableName: "Study",
-      comment: "[button] A student asks an adult at school to come and talk. %@ is the adult.")
+    let words = Text(verbatim: helper.ask)
 
     if sessions.current?.who.isGrownUp == true {
       BusyButton(isBusy: isBusy, action: ask) { words }.buttonStyle(.mainAction)

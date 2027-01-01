@@ -110,7 +110,7 @@ struct StudentNow<First: View, After: View>: View {
         line: [
           isSubject
             ? nil : SchoolSubject.name(now.subject.name.additionalProperties, in: languages),
-          dueDay(now),
+          dueLine(now),
         ].compactMap(\.self).joinedFacts(),
         failure: opener.hasFailed(now) ? NotSavedLine.words : nil
       ) {
@@ -157,9 +157,6 @@ struct StudentNow<First: View, After: View>: View {
 
   private var cards: [Card] {
     var cards: [Card] = []
-    let checked = String(
-      localized: "Your teacher checked it", table: "Today",
-      comment: "Under a student's work on their Today: there's something to read about it.")
     let hasLanguage = day.languageNow(in: languages) != nil
 
     if let days = day.daysMissed, day.now != nil || hasLanguage {
@@ -170,9 +167,9 @@ struct StudentNow<First: View, After: View>: View {
             router.open(CatchUpPage())
           }))
     }
-    cards += day.replies.map { card($0, line: checked) }
+    cards += day.replies.map { card($0, line: Self.checked) }
     cards += day.due.map {
-      card($0, line: $0.hasWords ? checked : dueDay($0))
+      card($0, line: dueLine($0))
     }
     cards += day.tests.map { card($0, line: testLine($0)) }
     cards += events.map { event in
@@ -211,14 +208,23 @@ struct StudentNow<First: View, After: View>: View {
         localized: "With your teacher", table: "Today",
         comment: "A test a student missed, which only their teacher can give them.")
     }
-    return dueDay(item)
-  }
-
-  /// A day that passed isn't shown: something late is simply next.
-  private func dueDay(_ item: StudentItem) -> String? {
     guard let last = item.dueOn, last >= today else { return nil }
     return SchoolDay.test(
       SchoolDay.inLine(last, today: today), on: last, opensOn: item.opensOn, today: today
     ).labelCased(.appLanguage)
+  }
+
+  private static var checked: String {
+    String(
+      localized: "Your teacher checked it", table: "Today",
+      comment: "On a student's Today, under work of theirs that came back from their teacher.")
+  }
+
+  /// A day that passed isn't shown: something late is simply next.
+  private func dueLine(_ item: StudentItem) -> String? {
+    if item.hasWords { return Self.checked }
+    // A test is on its days, and anything else is done by its own.
+    if item.kind == .test { return testLine(item) }
+    return item.dueOn.flatMap { $0 >= today ? SchoolDay.by($0, today: today) : nil }
   }
 }

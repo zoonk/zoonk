@@ -93,6 +93,11 @@ struct StartButton: View {
       if item.isStarted {
         Text(
           "Continue", tableName: "Study", comment: "Goes on with work already begun.")
+      } else if item.hasWords {
+        Text(
+          "See it", tableName: "Study",
+          comment:
+            "[button] Opens work that came back from their teacher, with what the teacher wrote.")
       } else {
         StartLabel()
       }

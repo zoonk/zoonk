@@ -355,7 +355,7 @@ private struct Conversations: View {
         ForEach(talks, id: \.id) { talk in
           TalkLink(
             talk: talk,
-            about: teachers.first { $0.id == talk.withId }.flatMap(subject).map { [$0] } ?? [],
+            about: [], subject: teachers.first { $0.id == talk.withId }.flatMap(subject),
             school: school)
         }
 

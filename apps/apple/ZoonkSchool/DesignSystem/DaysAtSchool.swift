@@ -12,7 +12,9 @@ struct DaysAtSchool: View {
 
   let read: StudentDays
   /// Nil where the page or the sheet says it already.
-  var title: Text? = Text("Days at school", tableName: "School")
+  var title: Text? = Text(
+    "Days away", tableName: "School",
+    comment: "Opens the days a student was away or late.")
 
   var body: some View {
     if read.days.contains(where: { ![.ahead, .notTaken, .unrecognized].contains($0.state) }) {

@@ -14,12 +14,14 @@ struct MessagesScreen: View {
       switch store.talks.state {
       case .loaded(let talks):
         let isSeveral = Set(talks.map(\.schoolId)).count > 1
+        let teacherIDs = teacherIDs
 
         PlacePage(.messages, action: { StartWriting() }) {
           Section {
             ForEach(talks, id: \.id) { talk in
               TalkLink(
                 talk: talk, about: talk.children,
+                isTeacher: talk.withId.map(teacherIDs.contains) == true,
                 school: person.schools.first { $0.id == talk.schoolId }, saysSchool: isSeveral)
             }
           }
@@ -39,7 +41,22 @@ struct MessagesScreen: View {
       case .idle, .loading: PageLoading().barTitleAfterHero(title)
       }
     }
-    .loads(store.talks)
+    .loads([store.talks] + familyReads)
+  }
+
+  private var childIDs: [String] {
+    person.hasFamily || person.kind == .family
+      ? dependencies.today.family.value?.children.map(\.id) ?? [] : []
+  }
+
+  /// Their children, and whoever teaches each, to say so beside their name.
+  private var familyReads: [any CachedResource] {
+    guard person.hasFamily || person.kind == .family else { return [] }
+    return [dependencies.today.family] + childIDs.map(dependencies.family.teachers)
+  }
+
+  private var teacherIDs: Set<String> {
+    Set(childIDs.flatMap { dependencies.family.teachers($0).value?.map(\.id) ?? [] })
   }
 
   private var title: String { String(localized: SchoolPlace.messages.title) }
@@ -50,8 +67,12 @@ struct TalkLink: View {
   @Environment(SchoolRouter.self) private var router
 
   let talk: ListedTalk
-  /// After who it's with: the children, or on a child's page what they teach.
+  /// After who it's with. Empty on a page about that child.
   let about: [String]
+  /// What they teach that child, on their page.
+  var subject: String?
+  /// They teach the child of whoever reads it.
+  var isTeacher = false
   let school: SchoolHere?
   /// Whose school it is, where the list has several.
   var saysSchool = false
@@ -64,8 +85,11 @@ struct TalkLink: View {
         router.open(SentMessagePage(deliveryID: talk.id))
       }
     } label: {
-      TalkRow(talk: talk, about: about, school: school, saysSchool: saysSchool)
-        .disclosureChevron()
+      TalkRow(
+        talk: talk, about: about, subject: subject, isTeacher: isTeacher, school: school,
+        saysSchool: saysSchool
+      )
+      .disclosureChevron()
     }
     .tint(.primary)
   }
@@ -77,6 +101,8 @@ private struct TalkRow: View {
 
   let talk: ListedTalk
   let about: [String]
+  let subject: String?
+  let isTeacher: Bool
   let school: SchoolHere?
   let saysSchool: Bool
 
@@ -104,7 +130,10 @@ private struct TalkRow: View {
   private var title: Text {
     if let audience = talk.audience { return Text(verbatim: self.audience(audience.value1)) }
     guard let name = talk.name else { return Text(verbatim: school?.name ?? "") }
-    return Text(verbatim: talkName(name, relation: talk.relation, of: about.first))
+    let relation = talk.relation ?? (isTeacher ? "teacher" : nil)
+    return Text(
+      verbatim: [talkName(name, relation: relation, of: about.first), subject]
+        .compactMap(\.self).joinedFacts())
   }
 
   /// "All of 7B", "15 in 7B", or everyone.
@@ -125,8 +154,8 @@ private struct TalkRow: View {
   }
 }
 
-/// Who somebody is to a child comes before what they wrote: "Jill Moss, Ava’s mother". `relation` is nil
-/// for somebody who works at the school.
+/// Who somebody is to a child comes before what they wrote: "Jill Moss, Ava’s mother". `relation` is
+/// `teacher` for the child's own, and nil for anybody else who works at the school.
 func talkName(_ name: String, relation: String?, of child: String?) -> String {
   guard let child else { return name }
 
@@ -143,17 +172,21 @@ func talkName(_ name: String, relation: String?, of child: String?) -> String {
     String(localized: "\(name), \(child)’s guardian", table: "Messages", comment: whoTheyAre)
   case "mother":
     String(localized: "\(name), \(child)’s mother", table: "Messages", comment: whoTheyAre)
+  case "teacher":
+    String(localized: "\(name), \(child)’s teacher", table: "Messages", comment: whoTheyAre)
   case "uncle":
     String(localized: "\(name), \(child)’s uncle", table: "Messages", comment: whoTheyAre)
   default:
     String(
       localized: "\(name), about \(child)", table: "Messages",
-      comment: "Who a conversation is with, somebody at the school, and the student it's about.")
+      comment:
+        "Who somebody is, or who a conversation is with: somebody at the school who isn't their teacher, and the student it's about."
+    )
   }
 }
 
 private let whoTheyAre: StaticString =
-  "Who a conversation is with: an adult, and who they are to a student."
+  "Who somebody is, or who a conversation is with: an adult, and who they are to a student."
 
 extension ListedTalk {
   /// "Jill Moss, Ava’s mother".

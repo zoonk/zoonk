@@ -16,22 +16,7 @@ private struct WhoIsAway: View {
       localized: "Who’s away or late?", table: "Family",
       comment: "Asks a parent which of their children won't come to school or comes later.")
 
-    ZoonkList {
-      Section {
-        PageHeader(title).listBlock()
-        Doors {
-          ForEach(children, id: \.id) { child in
-            Door(child.name, art: .faces([child.face])) {
-              router.open(WhyAwayPage(childID: child.id))
-            }
-          }
-        }
-        .followsBlock()
-        .listRowSeparator(.hidden)
-        .listBlock()
-      }
-    }
-    .barTitleAfterHero(title)
+    PickChild(title: title, children: children) { router.open(WhyAwayPage(childID: $0.id)) }
   }
 
   private var children: [FamilyChild] {
@@ -122,6 +107,8 @@ private struct AwayDaysScreen: View {
   let reason: AwayReason
 
   @State private var days: AwayDays
+  /// The first day is picked for them, so the first one they press takes its place.
+  @State private var isSuggested = true
   @State private var isOther: Bool
   @State private var words = ""
   @State private var change = OneChange()
@@ -210,7 +197,8 @@ private struct AwayDaysScreen: View {
   /// A day after the ones picked goes on to it, one before starts there, and one of them is alone
   /// again.
   private func press(_ day: Date) {
-    if isLater || (day >= days.starts && day <= days.ends) {
+    if isLater || isSuggested || (day >= days.starts && day <= days.ends) {
+      isSuggested = false
       days.start(on: day)
       days.end(on: day)
     } else if day > days.ends {

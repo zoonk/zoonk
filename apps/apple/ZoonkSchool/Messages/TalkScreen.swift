@@ -119,10 +119,15 @@ private struct TalkView: View {
           .listRowSeparator(.hidden)
 
           if let question {
-            AskedInTalk(deliveryID: question.deliveryId, messages: dependencies.familyMessages)
-              .id(question.deliveryId)
-              .followsBlock()
-              .listBlock()
+            AskedInTalk(
+              deliveryID: question.deliveryId, messages: dependencies.familyMessages,
+              // What else they asked, once this one is answered.
+              nextID: waiting.first { one in said.contains { $0.deliveryId == one.deliveryId } }?
+                .deliveryId
+            )
+            .id(question.deliveryId)
+            .followsBlock()
+            .listBlock()
           }
         }
 
@@ -219,11 +224,13 @@ private struct AskedInTalk: View {
 
   let deliveryID: String
   let messages: FamilyMessages
+  let nextID: String?
   @State private var flow: AnswerFlow
 
-  init(deliveryID: String, messages: FamilyMessages) {
+  init(deliveryID: String, messages: FamilyMessages, nextID: String?) {
     self.deliveryID = deliveryID
     self.messages = messages
+    self.nextID = nextID
     _flow = State(initialValue: AnswerFlow(messages.answering(deliveryID)))
   }
 
@@ -233,7 +240,10 @@ private struct AskedInTalk: View {
     Group {
       switch read.state {
       case .loaded(let message):
-        QuestionView(message: message, messages: messages, flow: flow, isUnderName: true) {
+        QuestionView(
+          message: message, messages: messages, flow: flow, isUnderName: true,
+          next: nextID.map { id in { router.open(TalkPage(deliveryID: id)) } }
+        ) {
           router.open(ReportPage(childID: $0))
         }
       case .failed: PartNotRead(read: read)
@@ -287,7 +297,8 @@ private struct SaidView: View {
       if let answer = said.answer?.value1, picked != nil || !answer.papers.isEmpty {
         side(isMine: !said.isMine) {
           if let picked {
-            SaidBubble(words: picked, language: said.language, isMine: !said.isMine)
+            SaidBubble(
+              words: picked, language: said.language, isMine: !said.isMine, isPressed: true)
           }
 
           if !answer.papers.isEmpty {
@@ -349,15 +360,22 @@ private struct SaidBubble: View {
   let words: String
   let language: String
   let isMine: Bool
+  /// An answer somebody pressed, and not words they typed.
+  var isPressed = false
 
   var body: some View {
     ShareRow(share: 0.85, edge: isMine ? .trailing : .leading) {
-      Text(verbatim: words)
-        .typeStyle(.reading)
-        .multilineTextAlignment(.leading)
-        .textSelection(.enabled)
-        .wordedIn(language)
-        .saidBubble(isMine: isMine)
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        if isPressed {
+          Image(systemName: "checkmark").imageScale(.small).accessibilityHidden(true)
+        }
+        Text(verbatim: words)
+          .multilineTextAlignment(.leading)
+          .textSelection(.enabled)
+      }
+      .typeStyle(.reading)
+      .wordedIn(language)
+      .saidBubble(isMine: isMine)
     }
   }
 }

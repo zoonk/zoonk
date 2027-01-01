@@ -5,6 +5,8 @@ import ZoonkSchoolsAPI
 struct MeetingTimes: View {
   let times: Resource<OfferedTimes>
   let flow: AnswerFlow
+  /// Opens what else they were asked, once they have a time.
+  let next: (() -> Void)?
 
   /// They have one and want another.
   @State private var isPicking = false
@@ -14,8 +16,11 @@ struct MeetingTimes: View {
       switch times.state {
       case .loaded(let offered):
         if let taken = offered.taken, !isPicking {
-          BookedTime(taken: taken, timeZone: offered.timeZone, flow: flow, reread: reread) {
-            isPicking = true
+          VStack(alignment: .leading, spacing: 20) {
+            BookedTime(taken: taken, timeZone: offered.timeZone, flow: flow, reread: reread) {
+              isPicking = true
+            }
+            NextQuestion(open: next)
           }
         } else if offered.times.isEmpty {
           Text(

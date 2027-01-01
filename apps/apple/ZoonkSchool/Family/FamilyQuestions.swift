@@ -190,17 +190,7 @@ private struct Question: View {
 
     let teaches =
       dependencies.family.teachers(child.id).value?.contains { $0.id == from.id } == true
-    return teaches
-      ? String(
-        localized: "\(from.name), \(child.name)’s teacher", table: "Family",
-        comment:
-          "Who asks a family something: the first is the teacher and the second what the family calls their child."
-      )
-      : String(
-        localized: "\(from.name), about \(child.name)", table: "Family",
-        comment:
-          "Who asks a family something: the first works at the school, and it's about the second, their child."
-      )
+    return talkName(from.name, relation: teaches ? "teacher" : nil, of: child.name)
   }
 
   private func open() {

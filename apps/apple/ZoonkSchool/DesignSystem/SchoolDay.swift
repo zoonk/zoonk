@@ -48,6 +48,13 @@ enum SchoolDay {
     return opensOn > today ? "\(coming(opensOn, today: today)) – \(last)" : until(last)
   }
 
+  /// When work is due, a day that's still ahead: "By Friday", "By Tue, Jan 19".
+  static func by(_ day: String, today: String) -> String {
+    String(
+      localized: "By \(inLine(day, today: today))", table: "Teacher",
+      comment: "When work is due. The variable is a weekday or a date.")
+  }
+
   /// `last` is written for the middle of a line.
   static func until(_ last: String) -> String {
     String(

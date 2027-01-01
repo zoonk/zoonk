@@ -61,10 +61,10 @@ private struct OwnWorkScreen: View {
   private func head(_ work: OwnWork) -> ThingHead<EmptyView> {
     switch work {
     case .toHandIn(let work):
-      let day = work.dueOn.map { last in
-        SchoolDay.test(
-          SchoolDay.inLine(last, today: work.today), on: last, opensOn: nil, today: work.today
-        ).labelCased(.appLanguage)
+      let day = work.dueOn.map {
+        $0 >= work.today
+          ? SchoolDay.by($0, today: work.today)
+          : SchoolDay.inLine($0, today: work.today).labelCased(.appLanguage)
       }
       return ThingHead(
         work.title,
@@ -167,6 +167,7 @@ extension HandInFlow.Trouble {
 private struct HandInSections: View {
   let work: WorkToHandIn
   let task: HandInTask
+  @Environment(SchoolSessions.self) private var sessions
   @Bindable var flow: HandInFlow
   let isOpen: Bool
   let recorder: VoiceRecorder
@@ -184,6 +185,18 @@ private struct HandInSections: View {
     !isOpen && task.state != .handedIn && work.reply?.points.isEmpty == false
   }
 
+  /// One short line is the whole of its title, and isn't said again under it, except aloud to a child
+  /// who doesn't read yet.
+  private var isAllInTitle: Bool {
+    sessions.current?.who.isYoung != true
+      && Self.withoutEnd(work.prompt) == Self.withoutEnd(work.title)
+  }
+
+  private static func withoutEnd(_ words: String) -> Substring {
+    let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
+    return words.dropLast(words.reversed().prefix { ".!:;,…".contains($0) }.count)
+  }
+
   var body: some View {
     if let reply = work.reply, task.state != .handedIn {
       if !reply.words.isEmpty {
@@ -193,7 +206,7 @@ private struct HandInSections: View {
     }
 
     // The parts of one page, a page's gap apart, rather than rows of one list.
-    if !work.prompt.isEmpty, !isInReply {
+    if !work.prompt.isEmpty, !isInReply, !isAllInTitle {
       Section {
         HStack(alignment: .top, spacing: 16) {
           Text(verbatim: work.prompt)

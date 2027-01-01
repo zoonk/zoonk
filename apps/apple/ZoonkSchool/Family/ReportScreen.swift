@@ -183,7 +183,9 @@ enum ReportPart: CaseIterable {
 
   fileprivate var title: LocalizedStringResource {
     switch self {
-    case .days: LocalizedStringResource("Days at school", table: "School")
+    case .days:
+      LocalizedStringResource(
+        "Days away", table: "School", comment: "Opens the days a student was away or late.")
     case .earlier:
       LocalizedStringResource(
         "Earlier", table: "Family",

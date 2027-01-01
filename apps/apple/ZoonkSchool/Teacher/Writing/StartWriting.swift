@@ -2,7 +2,8 @@ import SwiftUI
 import ZoonkSchoolsAPI
 
 /// Beside a school's messages, for whoever writes to families at the school the menu shows: a new one,
-/// which starts with whom it's for, and the times a teacher can meet.
+/// which starts with whom it's for, and the times a teacher can meet. Anybody else writes about a child
+/// of theirs.
 struct StartWriting: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolSessions.self) private var sessions
@@ -33,18 +34,14 @@ struct StartWriting: View {
           Button {
             router.open(WhoIsItForPage(schoolID: school.id))
           } label: {
-            Label {
-              Text(
-                "Write", tableName: "Teacher",
-                comment: "On the page of messages: writes to families.")
-            } icon: {
-              Image(systemName: "pencil")
-            }
+            WriteLabel()
           }
           .buttonStyle(.outline)
         }
         .loads(classes, refreshable: false, retriesAFailure: true)
       }
+    } else {
+      WriteToSchool()
     }
   }
 }
