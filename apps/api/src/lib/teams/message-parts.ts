@@ -6,6 +6,8 @@ import { getExtracted } from "next-intl/server";
 
 export type MessageWords = {
   action: { label: string; path: string };
+  /** What it's about when that's several things: they're its headings, in place of the subject's. */
+  items?: readonly { day: string | null; title: string }[];
   lines: string[];
   note?: string;
   subject: string;

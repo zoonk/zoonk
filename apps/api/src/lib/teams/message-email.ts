@@ -50,6 +50,15 @@ function renderMark({ color, logo, name }: TeamsEmail["company"]): string {
   return `<div style="width:32px;height:32px;line-height:32px;border-radius:7px;background:${escapeHtml(fill)};color:${inkOn(fill)};text-align:center;font-size:13px;font-weight:600">${escapeHtml(getInitials(name))}</div>`;
 }
 
+function renderItems(items: NonNullable<MessageWords["items"]>): string {
+  return items
+    .map(({ day, title }) => {
+      const under = day ? `<span style="color:${MUTED}">${escapeHtml(day)}</span>` : "";
+      return `<p style="margin:0 0 16px"><strong style="display:block;font-size:17px;line-height:1.35;font-weight:600;text-wrap:balance">${escapeHtml(title)}</strong>${under}</p>`;
+    })
+    .join("");
+}
+
 function render({
   company,
   url,
@@ -59,13 +68,15 @@ function render({
   url: string;
   words: MessageWords;
 }) {
-  const { action, lines, note, subject, title = subject } = words;
+  const { action, items, lines, note, subject, title = subject } = words;
 
   const paragraphs = lines
     .map((line) => `<p style="margin:0 0 12px">${escapeHtml(line).replaceAll("\n", "<br />")}</p>`)
     .join("");
 
-  return `<div style="${FONT};font-size:15px;line-height:1.6;color:${INK};max-width:480px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 28px"><tr><td>${renderMark(company)}</td><td style="padding-left:12px;font-weight:600">${escapeHtml(company.name)}</td></tr></table><h1 style="font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px">${escapeHtml(title)}</h1>${paragraphs}<p style="margin:24px 0 0"><a href="${escapeHtml(url)}" style="${BUTTON}">${escapeHtml(action.label)}</a></p>${note ? `<p style="margin:28px 0 0;font-size:12px;color:${MUTED}">${escapeHtml(note)}</p>` : ""}</div>`;
+  const heading = `<h1 style="font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px;text-wrap:balance">${escapeHtml(title)}</h1>`;
+
+  return `<div style="${FONT};font-size:15px;line-height:1.6;color:${INK};max-width:480px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 28px"><tr><td>${renderMark(company)}</td><td style="padding-left:12px;font-weight:600">${escapeHtml(company.name)}</td></tr></table>${items ? "" : heading}${paragraphs}${items ? renderItems(items) : ""}<p style="margin:24px 0 0"><a href="${escapeHtml(url)}" style="${BUTTON}">${escapeHtml(action.label)}</a></p>${note ? `<p style="margin:28px 0 0;font-size:12px;color:${MUTED}">${escapeHtml(note)}</p>` : ""}</div>`;
 }
 
 function writeMessage<Kind extends TeamsMessageKind>(
@@ -119,8 +130,9 @@ export async function sendTeamsEmail(message: TeamsEmail): Promise<"refused" | "
     htmlBody: render({ company: message.company, url, words }),
     subject: words.subject,
     textBody: [
-      words.title ?? words.subject,
+      ...(words.items ? [] : [words.title ?? words.subject]),
       ...words.lines,
+      ...(words.items ?? []).map(({ day, title }) => (day ? `${title}\n${day}` : title)),
       `${words.action.label}: ${url}`,
       ...(words.note ? [words.note] : []),
     ].join("\n\n"),
