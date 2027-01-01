@@ -147,7 +147,7 @@ test("five wrong tries send a child to their teacher, whose Today says who can�
 
   await expect(teacher.getByRole("heading", { name: /Ava Moss can’t log in/u })).toBeVisible();
 
-  await teacher.getByRole("link", { exact: true, name: "Open" }).click();
+  await teacher.getByRole("link", { name: "Help Ava Moss" }).click();
 
   await expect(teacher.getByRole("button", { name: /Ava Moss.*Can’t get in/u })).toBeVisible();
 

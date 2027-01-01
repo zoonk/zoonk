@@ -17,9 +17,11 @@ import { getGuesses } from "@zoonk/core/schools/work/get-guesses";
 import { getTextsToGive } from "@zoonk/core/schools/work/get-texts-to-give";
 import { getGiveMenu, getToGive } from "@zoonk/core/schools/work/get-to-give";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
@@ -93,6 +95,30 @@ async function KindShelf({ kind, ...to }: For & { kind: "lesson" | "practice" | 
   );
 }
 
+async function OnlyTests({
+  classId,
+  classSubjectId,
+  seen: { languages, name },
+  subjects,
+}: For & { seen: SeenClass; subjects: SeenClass["subjects"] }) {
+  const [t, menu] = await Promise.all([getExtracted(), getGiveMenu({ classSubjectId })]);
+
+  return (
+    <PlaceChildPage
+      back={{ href: getClassPath(classId), label: name }}
+      title={t({ description: "Something a teacher may give a class.", message: "A test" })}
+    >
+      <GiveSubjects
+        classId={classId}
+        current={classSubjectId}
+        languages={languages}
+        subjects={subjects}
+      />
+      <GiveTest classSubjectId={classSubjectId} menu={readyOrMissing(menu) ?? notFound()} />
+    </PlaceChildPage>
+  );
+}
+
 async function TextShelf(to: For) {
   const { classId, classSubjectId, forIds } = to;
   const texts = readyOrMissing(await getTextsToGive({ classSubjectId })) ?? notFound();
@@ -130,12 +156,15 @@ async function PickedOne({
 /** The best guess, already filled in, and everything else a press away. */
 async function BestGuess({
   asked,
+  isAfterClass,
   seen: { languages, name },
   subjects,
   ...to
 }: For & {
   /** Which of the groups that are stuck, from 1. */
   asked: number;
+  /** They just ended the class, and may have nothing to give. */
+  isAfterClass: boolean;
   seen: SeenClass;
   subjects: SeenClass["subjects"];
 }) {
@@ -170,6 +199,16 @@ async function BestGuess({
 
   return (
     <PlaceChildPage
+      action={
+        isAfterClass && (
+          <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/today">
+            {t({
+              description: "[button] Ends a class without giving it homework.",
+              message: "Not today",
+            })}
+          </LearnLink>
+        )
+      }
       back={{ href: getClassPath(classId), label: name }}
       title={t({
         description: "Over what a teacher may give a class. {name} is the class, such as 6A.",
@@ -264,19 +303,25 @@ async function Give({ params, searchParams }: Props) {
     return <OwnWork {...to} make={make === "file" ? "file" : "writing"} taskId={taskId} />;
   }
 
-  // A school without our lessons gives tests with its own questions.
-  if (make === "test" || !seen.hasLessons) {
-    return <KindShelf {...to} kind="test" />;
+  // A school without our lessons gives tests with its own questions, so they're the whole page.
+  if (!seen.hasLessons) {
+    return <OnlyTests {...to} seen={seen} subjects={subjects} />;
   }
 
-  if (make === "lesson" || make === "practice") {
+  if (make === "lesson" || make === "practice" || make === "test") {
     return <KindShelf {...to} kind={make} />;
   }
 
   return make === "readAloud" ? (
     <TextShelf {...to} />
   ) : (
-    <BestGuess {...to} asked={Number(query.guess) || 1} seen={seen} subjects={subjects} />
+    <BestGuess
+      isAfterClass={query.after === "class"}
+      {...to}
+      asked={Number(query.guess) || 1}
+      seen={seen}
+      subjects={subjects}
+    />
   );
 }
 

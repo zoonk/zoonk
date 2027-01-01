@@ -11,7 +11,7 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
-import { toPicture } from "./demo-plan-story";
+import { toPicture } from "./lesson-picture";
 import { SchoolApp } from "./school-app";
 import { CLASS_ID, toId, toShownName, useCast } from "./school-data";
 import { StudentScreen } from "./school-student";
@@ -47,6 +47,7 @@ function useMainLanguage() {
 
 /** What came back from Duolingo's reports: each class with its students and its language. */
 export function DuolingoClasses() {
+  const { look } = useCast();
   const languages = useTaught();
   const [first, second, third] = languages;
 
@@ -66,7 +67,7 @@ export function DuolingoClasses() {
       <CheckLanguages
         importId={toId(1)}
         languages={languages}
-        schoolId={toId(1)}
+        school={{ ...look, id: toId(1) }}
         seen={{
           classes: classes.map(({ name, students }) => ({ key: name, name, names: [], students })),
           counts: { classes: classes.length, families: 0, known: 0, staff: 0, students: 91 },

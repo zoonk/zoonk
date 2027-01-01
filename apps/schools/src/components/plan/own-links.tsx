@@ -157,7 +157,13 @@ export function EditOwnLinks({
           ))}
         </ListGroup>
       )}
-      <Button disabled={busy} onClick={() => setIsAdding(true)} size="lg" variant="ghost">
+      <Button
+        disabled={busy}
+        edge="start"
+        onClick={() => setIsAdding(true)}
+        size="lg"
+        variant="ghost"
+      >
         <LinkIcon aria-hidden="true" data-icon="inline-start" />
         {t("Add a link")}
       </Button>

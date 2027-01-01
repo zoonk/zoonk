@@ -251,7 +251,6 @@ export function NewMessage({
 
     if (answer?.status === "ready") {
       router.push("/messages");
-      router.refresh();
     } else {
       showErrorToast(t("It’s already on its way"));
     }

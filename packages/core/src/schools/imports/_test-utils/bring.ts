@@ -16,14 +16,14 @@ export async function bring(schoolId: string, file: UglyFile | string): Promise<
     throw new Error(`${started.status} ${read.status}`);
   }
 
-  const { importId, keepsRecords, place: code, settings } = started.data;
+  const { importId, keepsEmails, keepsRecords, place: code, settings } = started.data;
   const place = findPlace({ changes: settings, code });
 
   await changeSchool(fillImport, {
     chosen: {},
     importId,
     schoolId,
-    ...keepNeeded({ chosen: {}, keepsRecords, place, sheets: read.sheets }),
+    ...keepNeeded({ chosen: {}, keepsEmails, keepsRecords, place, sheets: read.sheets }),
   });
 
   return importId;

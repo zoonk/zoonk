@@ -32,13 +32,20 @@ export type FollowedCourse = z.output<typeof followedCourseSchema>;
 
 type Asked = {
   gradeKey: string;
+  /** Where a topic is from, for a class that follows nothing. */
+  otherwise?: string;
   rules: YearRules;
   subject: { grades: unknown; subjectKey: string };
 };
 
 /** The course a grade's curriculum has in one subject. Null without one, or for a child nobody writes for. */
-export function getOfficialCourse({ gradeKey, rules, subject }: Asked): OfficialCourse | null {
-  const curriculum = findFollowed({ gradeKey, rules, subject });
+export function getOfficialCourse({
+  gradeKey,
+  otherwise,
+  rules,
+  subject,
+}: Asked): OfficialCourse | null {
+  const curriculum = findFollowed({ gradeKey, rules, subject }) ?? otherwise;
   const grades = rules.stages.flatMap((stage) => stage.grades);
   const age = grades.find(({ key }) => key === gradeKey)?.age;
   const stage = age === undefined ? undefined : pickStage(age);

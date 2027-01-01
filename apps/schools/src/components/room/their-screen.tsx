@@ -6,8 +6,11 @@ function listLetters(half: string) {
   return Array.from(half, (letter, index) => ({ key: `${letter}${index}`, letter }));
 }
 
-/** The room's computer as whoever types on it sees it: the address in its bar and the code in its boxes. */
-export function TheirScreen({ address, code }: { address: string; code: string | null }) {
+/**
+ * The room's computer as whoever types on it sees it: the address in its bar and the code in its boxes. Only a press
+ * opens it, so there's always a browser to say the address.
+ */
+export function TheirScreen({ code }: { code: string | null }) {
   const t = useExtracted();
   const shown = code ? showCode(code) : null;
 
@@ -21,7 +24,7 @@ export function TheirScreen({ address, code }: { address: string; code: string |
             <span className="bg-foreground/15 size-2 rounded-full" />
           </span>
           <span className="bg-background min-w-0 flex-1 rounded-md px-2.5 py-1 font-mono text-sm wrap-anywhere">
-            {address}
+            {`${globalThis.location.host}/board`}
           </span>
         </div>
         <div

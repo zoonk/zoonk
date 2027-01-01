@@ -93,6 +93,9 @@ export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made:
 
   const saved = can.contacts ? await saveContacts({ adults, ids, saving }) : [];
   const guardians = can.custody ? await saveGuardians({ ids, saving }) : [];
+  const enrollments = await saveEnrollments({ classes, ids, saving });
+
+  // With a teacher alone, the class they're in says whether they may have one.
   const studentEmails = can.contacts ? await saveEmails({ ids, saving }) : [];
 
   const contacts = await settleSharedEmails(db, {
@@ -101,7 +104,6 @@ export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made:
     emailIds: studentEmails,
   });
 
-  const enrollments = await saveEnrollments({ classes, ids, saving });
   await followRoundsAgain(saving.db, new Date());
 
   return {

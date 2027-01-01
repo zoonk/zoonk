@@ -25,7 +25,7 @@ test("somebody who asks to join is one press from their invitation on Today", as
 
   await expect(page.getByRole("heading", { name: "Max Stray wants to join" })).toBeVisible();
 
-  await page.getByRole("link", { exact: true, name: "Open" }).click();
+  await page.getByRole("link", { name: "Answer Max Stray" }).click();
 
   const sheet = page.getByRole("dialog", { name: "Max Stray" });
 

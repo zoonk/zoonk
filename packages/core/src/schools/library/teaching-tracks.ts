@@ -56,9 +56,9 @@ export function followsItem(item: LibraryItem, track: TeachingTrack): boolean {
   );
 }
 
-/** A class can go back to an earlier grade's topic of its subject, or ahead to a later one's. */
+/** A class can have a topic of another grade of its subject, and any of them without following a curriculum. */
 export function canHaveItem(item: LibraryItem, track: TeachingTrack): boolean {
-  return item.isOffered && track.curriculum !== null && item.subjectKeys.includes(track.subjectKey);
+  return item.isOffered && item.subjectKeys.includes(track.subjectKey);
 }
 
 /** What somebody teaches at one school with our library. It isn't there without our lessons. */

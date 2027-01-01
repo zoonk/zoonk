@@ -216,7 +216,8 @@ async function Class({ params, searchParams }: Props) {
   }
 
   const { data: seen } = answer;
-  const { attendance, name, schoolId, subjects } = seen;
+  const { name, schoolId, students, subjects } = seen;
+  const attendance = students.length > 0 ? seen.attendance : null;
 
   const [day, missing, stuck, stages, words, { exports }] = await Promise.all([
     readDay(seen),

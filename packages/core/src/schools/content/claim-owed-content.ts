@@ -101,8 +101,9 @@ async function wishForItem({
       .findFirst({
         columns: { gradeKeys: true, isWriting: true, subjectKeys: true },
         where: { id: work.rowId, schoolId: SHARED_LIBRARY },
+        with: { framework: { columns: { publisherId: true } } },
       })
-      .then((row) => row ?? null),
+      .then((row) => (row ? { ...row, curriculum: row.framework.publisherId } : null)),
   );
 
   // A school's own curriculum is its own: nothing written from it would be everyone's.
