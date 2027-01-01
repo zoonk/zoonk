@@ -75,7 +75,7 @@ export function PracticeCard({
           size="var(--practice-face)"
           state={state}
         />
-        <span className="text-muted-foreground col-start-2 row-start-3 mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs @xl/practice:col-start-1 @xl/practice:mt-3 @xl/practice:justify-center">
+        <span className="text-muted-foreground col-start-2 row-start-3 mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs @xl/practice:col-start-1 @xl/practice:mt-3 @xl/practice:justify-center @xl/practice:self-start">
           {who}
           {children}
         </span>
