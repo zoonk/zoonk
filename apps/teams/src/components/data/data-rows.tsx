@@ -2,13 +2,9 @@ import { getCompanyPath } from "@/lib/company-paths";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
-  ListRow,
-  ListRowBody,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
@@ -22,39 +18,33 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { ValueRow } from "../settings/value-row";
 import { ProofFiles } from "./proof-files";
 
-type Taken = { href: string; icon: LucideIcon; label: string; what: string };
+type Taken = { href: string; icon: LucideIcon; label: string };
 
 /** Each file is a link of the browser's own, so it downloads with nothing else running. */
 export async function TakeRows({ company }: { company: string }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
   const rows: Taken[] = [
-    {
-      href: `/api/data/${company}/courses`,
-      icon: BookOpenIcon,
-      label: t("Courses"),
-      what: t("Every lesson, word for word"),
-    },
+    { href: `/api/data/${company}/courses`, icon: BookOpenIcon, label: t("Courses") },
     {
       href: `/api/tables/training?company=${company}`,
       icon: UsersIcon,
       label: t("People and what they finished"),
-      what: t("A spreadsheet"),
     },
   ];
 
   return (
     <ListGroup>
-      {rows.map(({ href, icon: Icon, label, what }) => (
+      {rows.map(({ href, icon: Icon, label }) => (
         <a className={LIST_ROW_INTERACTIVE_CLASS} download href={href} key={href}>
           <ListRowIcon>
             <Icon aria-hidden="true" />
           </ListRowIcon>
           <ListRowContent>
             <ListRowTitle>{label}</ListRowTitle>
-            <ListRowDescription>{what}</ListRowDescription>
           </ListRowContent>
           <DownloadIcon
             aria-hidden="true"
@@ -96,18 +86,10 @@ export async function KeptRows() {
 
   return (
     <ListGroup>
-      {rows.map(({ icon: Icon, label, long }) => (
-        <ListRow key={label}>
-          <ListRowIcon>
-            <Icon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowBody>
-            <ListRowContent>
-              <ListRowTitle>{label}</ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>{long}</ListRowTrailing>
-          </ListRowBody>
-        </ListRow>
+      {rows.map(({ icon, label, long }) => (
+        <ValueRow icon={icon} key={label} name={label}>
+          {long}
+        </ValueRow>
       ))}
     </ListGroup>
   );

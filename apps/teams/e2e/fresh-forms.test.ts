@@ -69,7 +69,11 @@ test("a second room starts empty, and only whoever is picked then gets a record"
   const [ana, bo, cy] = [`Ana ${tag}`, `Bo ${tag}`, `Cy ${tag}`];
   await addColleagues(company, [ana, bo, cy]);
 
-  const open = () => page.getByRole("link", { name: "Record a class" }).click();
+  const open = async () => {
+    await page.getByRole("button", { exact: true, name: "More" }).click();
+    await page.getByRole("menuitem", { name: "Record a class" }).click();
+  };
+
   const press = (name: string) => page.getByRole("button", { name }).click();
 
   await page.goto(`/c/${company}/courses/${trainingId}`);

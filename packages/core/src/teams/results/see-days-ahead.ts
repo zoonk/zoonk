@@ -119,7 +119,7 @@ async function readCourses(
 export const seeDaysAhead = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeDaysAhead",
-  needs: "runs",
+  needs: "leads",
   output: z.object({
     /** The next ones that hold something, today left out. */
     days: z.array(heldSchema.extend({ day: z.date() })),
@@ -145,7 +145,11 @@ export const seeDaysAhead = defineTeamsRead({
         },
       }),
       countLearners(db, { periodDays: DAYS_PER_WEEK, periods: 1, today }),
-      db.countThere(),
+      // Only whom this person reaches, as every other number here.
+      db.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({ leftOn: { isNull: true }, stays: { toDay: { isNull: true } } }),
+      ),
     ]);
 
     const soon = starting.filter(

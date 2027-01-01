@@ -8,19 +8,22 @@ import { useChange } from "@/components/use-change";
 import { changeCompanyAction, sendLogoAction } from "@/lib/actions/company-actions";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
-import {
-  ListGroup,
-  ListRowBody,
-  ListRowButton,
-  ListRowContent,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LogoField } from "@zoonk/learner-web/company/logo-field";
 import { LOCALE_LABELS } from "@zoonk/utils/locale";
+import {
+  BriefcaseIcon,
+  LanguagesIcon,
+  MapPinIcon,
+  MessageSquareOffIcon,
+  MessageSquareQuoteIcon,
+  PaletteIcon,
+  TagIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ValueRow } from "./value-row";
 
 type WordsId = "wordsItAvoids" | "wordsItUses";
 
@@ -35,28 +38,6 @@ function toWords(text: string): string[] {
         .filter(Boolean),
     ),
   ];
-}
-
-function Fact({
-  children,
-  label,
-  onEdit,
-}: {
-  /** What it is now, or nothing while nobody said. */
-  children?: React.ReactNode;
-  label: string;
-  onEdit: () => void;
-}) {
-  return (
-    <ListRowButton onClick={onEdit}>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle>{label}</ListRowTitle>
-        </ListRowContent>
-        {children && <ListRowTrailing className="font-sans text-sm">{children}</ListRowTrailing>}
-      </ListRowBody>
-    </ListRowButton>
-  );
 }
 
 export function CompanySettings({
@@ -107,50 +88,71 @@ export function CompanySettings({
         }}
       />
       <ListGroup>
-        <Fact
-          label={t({
+        <ValueRow
+          className="font-sans text-sm"
+          icon={TagIcon}
+          name={t({
             description: "[item-name] What a company is called.",
             id: "itemName",
             message: "Name",
           })}
-          onEdit={() => setEditing("name")}
+          open={{ onClick: () => setEditing("name") }}
         >
           {facts.name}
-        </Fact>
-        <Fact label={t("Color")} onEdit={() => setEditing("color")}>
+        </ValueRow>
+        <ValueRow
+          icon={PaletteIcon}
+          name={t("Color")}
+          open={{ onClick: () => setEditing("color") }}
+        >
           {facts.color && (
             <span
               className="ring-foreground/10 block size-5 rounded-full ring-1 ring-inset"
               style={{ backgroundColor: facts.color }}
             />
           )}
-        </Fact>
-        <Fact label={t("Where you work")} onEdit={() => setEditing("place")}>
+        </ValueRow>
+        <ValueRow
+          className="font-sans text-sm"
+          icon={MapPinIcon}
+          name={t("Where you work")}
+          open={{ onClick: () => setEditing("place") }}
+        >
           {getPlaceName({ facts, locale })}
-        </Fact>
-        <Fact
-          label={t({
+        </ValueRow>
+        <ValueRow
+          className="font-sans text-sm"
+          icon={BriefcaseIcon}
+          name={t({
             description: "Setting: the kinds of work at a company, such as shops and forklifts.",
             message: "Kinds of work",
           })}
-          onEdit={() => setEditing("work")}
+          open={{ onClick: () => setEditing("work") }}
         >
           {facts.work.map((kind) => workWords[kind]).join(", ")}
-        </Fact>
-        <Fact
-          label={t({
+        </ValueRow>
+        <ValueRow
+          className="font-sans text-sm"
+          icon={LanguagesIcon}
+          name={t({
             description: "[language-list] Setting: the languages a company's people read.",
             id: "languageList",
             message: "Languages",
           })}
-          onEdit={() => setEditing("languages")}
+          open={{ onClick: () => setEditing("languages") }}
         >
           {facts.languages.map((language) => LOCALE_LABELS[language]).join(", ")}
-        </Fact>
+        </ValueRow>
         {(["wordsItUses", "wordsItAvoids"] as const).map((id) => (
-          <Fact key={id} label={labels[id]} onEdit={() => setWriting(id)}>
+          <ValueRow
+            className="font-sans text-sm"
+            icon={id === "wordsItUses" ? MessageSquareQuoteIcon : MessageSquareOffIcon}
+            key={id}
+            name={labels[id]}
+            open={{ onClick: () => setWriting(id) }}
+          >
             {words[id].join(", ")}
-          </Fact>
+          </ValueRow>
         ))}
       </ListGroup>
       {editing && (

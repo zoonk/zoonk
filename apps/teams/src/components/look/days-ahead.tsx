@@ -19,22 +19,29 @@ export function DaysAhead({ className, ...props }: React.ComponentProps<"ol">) {
   );
 }
 
-/** One day: what it's called, then what it holds. */
+/** One day: what it's called, then what it holds, side by side, so a full day is a wide one and never a tower. */
 export function DayAhead({
   children,
   day,
+  holds = 1,
   isToday = false,
+  more,
 }: {
   children?: React.ReactNode;
   /** As short as it's said: "Today", "Wed", "Jan 7". */
   day: string;
+  /** How many things `children` is. */
+  holds?: number;
   isToday?: boolean;
+  /** Beside its name: how many it holds beyond these. */
+  more?: React.ReactNode;
 }) {
   return (
     <li
       aria-current={isToday ? "date" : undefined}
-      className="group/day relative flex min-w-0 flex-col gap-3 pe-5 pt-9 pb-1"
+      className="group/day relative flex min-w-0 flex-col gap-3 pt-9 pb-1"
       data-slot="day-ahead"
+      style={{ gridColumn: `span ${holds}` }}
     >
       <span
         aria-hidden="true"
@@ -49,15 +56,23 @@ export function DayAhead({
             : "bg-background ring-surface-3 inset-s-0 ring-2 ring-inset",
         )}
       />
-      <span
-        className={cn(
-          "font-mono text-xs tabular-nums",
-          isToday ? "font-medium" : "text-muted-foreground",
-        )}
-      >
-        {day}
+      <span className="flex items-baseline gap-3 text-xs">
+        <span
+          className={cn(
+            "font-mono tabular-nums",
+            isToday ? "font-medium" : "text-muted-foreground",
+          )}
+        >
+          {day}
+        </span>
+        {more}
       </span>
-      {children}
+      <div
+        className="grid flex-1 items-start *:pe-5"
+        style={{ gridTemplateColumns: `repeat(${holds}, minmax(0, 1fr))` }}
+      >
+        {children}
+      </div>
     </li>
   );
 }

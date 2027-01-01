@@ -3,7 +3,6 @@
 import {
   ListRowButton,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
@@ -37,13 +36,6 @@ export function ProofFiles({ pagesHref, tableHref }: { pagesHref: string; tableH
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>{t("Proof of training")}</ListRowTitle>
-              <ListRowDescription>
-                {t({
-                  description:
-                    "Under a company's proof of training: the two kinds of file it downloads as.",
-                  message: "A page for each person, or a spreadsheet",
-                })}
-              </ListRowDescription>
             </ListRowContent>
             <DownloadIcon
               aria-hidden="true"

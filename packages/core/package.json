@@ -1573,7 +1573,6 @@
     "./teams/results/say-still-right": "./src/teams/results/say-still-right.ts",
     "./teams/results/see-days-ahead": "./src/teams/results/see-days-ahead.ts",
     "./teams/results/see-home": "./src/teams/results/see-home.ts",
-    "./teams/results/see-my-team": "./src/teams/results/see-my-team.ts",
     "./teams/results/see-person": "./src/teams/results/see-person.ts",
     "./teams/results/see-progress": "./src/teams/results/see-progress.ts",
     "./teams/results/see-written": "./src/teams/results/see-written.ts",

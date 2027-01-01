@@ -7,9 +7,6 @@ import {
   ListRow,
   ListRowChevronSpace,
   ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -19,7 +16,6 @@ import {
   BookOpenIcon,
   CircleHelpIcon,
   FileTextIcon,
-  type LucideIcon,
   MessageCircleIcon,
   PhoneIcon,
   SparklesIcon,
@@ -27,6 +23,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { ValueRow } from "../settings/value-row";
 import { useKindNames } from "./kind-names";
 import { useDays } from "./use-days";
 import { useMoney } from "./use-money";
@@ -45,28 +42,6 @@ const KINDS = [
   ["help", CircleHelpIcon],
 ] as const;
 
-function AmountRow({
-  amount,
-  icon: Icon,
-  name,
-}: {
-  amount: string;
-  icon: LucideIcon;
-  name: string;
-}) {
-  return (
-    <ListRow>
-      <ListRowIcon>
-        <Icon />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{name}</ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing className={AMOUNT_CLASS}>{amount}</ListRowTrailing>
-    </ListRow>
-  );
-}
-
 /**
  * What a month has beside its people, each with what it adds to the total. By kind only when all of the AI is on the
  * bill: part of it may be inside a price that was agreed.
@@ -81,29 +56,31 @@ export function OtherLines({ month }: { month: BillMonth }) {
   return (
     <>
       {fixedCents > 0 && (
-        <AmountRow
-          amount={money(fixedCents)}
+        <ValueRow
           icon={FileTextIcon}
+          isStrong
           name={t({
             description: "On a bill: the price a company agreed on with us, for everybody.",
             message: "The price you agreed on",
           })}
-        />
+        >
+          {money(fixedCents)}
+        </ValueRow>
       )}
       {byKind &&
         KINDS.map(([kind, icon]) => {
           const cents = byKind[kind];
 
           return cents ? (
-            <AmountRow amount={money(cents)} icon={icon} key={kind} name={names[kind]} />
+            <ValueRow icon={icon} isStrong key={kind} name={names[kind]}>
+              {money(cents)}
+            </ValueRow>
           ) : null;
         })}
       {!byKind && ai.owedCents > 0 && (
-        <AmountRow
-          amount={money(ai.owedCents)}
-          icon={SparklesIcon}
-          name={t("New content and practice")}
-        />
+        <ValueRow icon={SparklesIcon} isStrong name={t("New content and practice")}>
+          {money(ai.owedCents)}
+        </ValueRow>
       )}
     </>
   );
@@ -116,33 +93,17 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
 
   return (
     <ListGroup>
-      <ListRowLink
-        href={
-          personCents === null ? getCompanyPath(company, "/people") : getBillHref(company, month)
-        }
+      <ValueRow
+        icon={UsersIcon}
+        isStrong
+        name={t("{count, plural, one {# person} other {# people}}", { count: people.count })}
+        open={{
+          href:
+            personCents === null ? getCompanyPath(company, "/people") : getBillHref(company, month),
+        }}
       >
-        <ListRowIcon>
-          <UsersIcon />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle>
-            {t("{count, plural, one {# person} other {# people}}", { count: people.count })}
-          </ListRowTitle>
-          {personCents !== null && (
-            <ListRowDescription>
-              {t({
-                description:
-                  "Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.",
-                message: "{price} each, by the day",
-                values: { price: money(personCents) },
-              })}
-            </ListRowDescription>
-          )}
-        </ListRowContent>
-        {personCents !== null && (
-          <ListRowTrailing className={AMOUNT_CLASS}>{money(people.cents)}</ListRowTrailing>
-        )}
-      </ListRowLink>
+        {personCents !== null && money(people.cents)}
+      </ValueRow>
       <OtherLines month={month} />
     </ListGroup>
   );
@@ -154,22 +115,19 @@ function PastBill({ company, month }: { company: string; month: BillMonth }) {
   const { toDays } = useDays();
 
   return (
-    <ListRowLink href={getBillHref(company, month)}>
-      <ListRowContent>
-        <ListRowTitle>{toDays(month)}</ListRowTitle>
-        {month.isUnpaid && (
-          <ListRowDescription className="text-warning-text flex items-center gap-1.5">
-            <TriangleAlertIcon aria-hidden="true" className="text-warning size-4 shrink-0" />
-            {t({
-              description:
-                "On a list of a company's bills, under one whose card was refused. Its own page pays it.",
-              message: "Not paid",
-            })}
-          </ListRowDescription>
-        )}
-      </ListRowContent>
-      <ListRowTrailing className={AMOUNT_CLASS}>{money(month.totalCents)}</ListRowTrailing>
-    </ListRowLink>
+    <ValueRow isStrong name={toDays(month)} open={{ href: getBillHref(company, month) }}>
+      {month.isUnpaid && (
+        <span className="text-warning-text flex items-center gap-1.5 font-sans">
+          <TriangleAlertIcon aria-hidden="true" className="text-warning size-4 shrink-0" />
+          {t({
+            description:
+              "On a list of a company's bills, beside one whose card was refused. Its own page pays it.",
+            message: "Not paid",
+          })}
+        </span>
+      )}
+      {money(month.totalCents)}
+    </ValueRow>
   );
 }
 
@@ -184,23 +142,20 @@ function Received({ payment }: { payment: Bill["received"][number] }) {
     <ListRow>
       <ListRowContent>
         <ListRowTitle>
-          {t({
-            description:
-              "On a list of a company's bills: money we received. {day} is a day, such as Jan 5.",
-            message: "Paid {day}",
-            values: { day: day(toIsoDay(paidOn)) },
-          })}
+          {startsOn
+            ? t({
+                description:
+                  "On a list of a company's bills: money we received for a plan that hasn't started. {day} is the day it came, such as Jan 5, and {start} the plan's first day, such as Feb 1.",
+                message: "Paid {day}, from {start}",
+                values: { day: day(toIsoDay(paidOn)), start: day(toIsoDay(startsOn)) },
+              })
+            : t({
+                description:
+                  "On a list of a company's bills: money we received. {day} is a day, such as Jan 5.",
+                message: "Paid {day}",
+                values: { day: day(toIsoDay(paidOn)) },
+              })}
         </ListRowTitle>
-        {startsOn && (
-          <ListRowDescription>
-            {t({
-              description:
-                "Under “Paid Jan 5” on a list of a company's bills: the plan it paid for hasn't started. {day} is its first day, such as Feb 1.",
-              message: "For the plan from {day}",
-              values: { day: day(toIsoDay(startsOn)) },
-            })}
-          </ListRowDescription>
-        )}
       </ListRowContent>
       <ListRowTrailing className={AMOUNT_CLASS}>{money(cents)}</ListRowTrailing>
       <ListRowChevronSpace />

@@ -35,7 +35,7 @@ function More({ company, count }: { company: string; count: number }) {
   return (
     count > 0 && (
       <LearnLink
-        className="text-muted-foreground hover:text-foreground text-sm"
+        className="text-muted-foreground hover:text-foreground hit-area relative"
         href={getCompanyPath(company, "/courses")}
       >
         {t({
@@ -66,14 +66,10 @@ function Learned({ count, people }: NonNullable<Seen["learned"]>) {
   );
 }
 
+const countHeld = ({ courses, starts }: Seen["now"]) => courses.length + starts.length;
+
 /** Who starts on a day comes first, then the courses it's for. */
-function Held({
-  company,
-  held: { courses, more, starts },
-}: {
-  company: string;
-  held: Seen["now"];
-}) {
+function Held({ company, held: { courses, starts } }: { company: string; held: Seen["now"] }) {
   const t = useExtracted();
 
   return (
@@ -93,7 +89,6 @@ function Held({
       {courses.map((course) => (
         <CourseDay company={company} course={course} key={course.id} />
       ))}
-      <More company={company} count={more} />
     </>
   );
 }
@@ -109,12 +104,22 @@ export function HomeDays({ company, days, learned, now, today }: Seen & { compan
 
   return (
     <DaysAhead>
-      <DayAhead day={t("Today")} isToday>
+      <DayAhead
+        day={t("Today")}
+        holds={Math.max(1, countHeld(now) + (learned ? 1 : 0))}
+        isToday
+        more={<More company={company} count={now.more} />}
+      >
         {learned && <Learned {...learned} />}
         <Held company={company} held={now} />
       </DayAhead>
       {days.map(({ day, ...held }) => (
-        <DayAhead day={toDay(day)} key={toIsoDay(day)}>
+        <DayAhead
+          day={toDay(day)}
+          holds={countHeld(held)}
+          key={toIsoDay(day)}
+          more={<More company={company} count={held.more} />}
+        >
           <Held company={company} held={held} />
         </DayAhead>
       ))}

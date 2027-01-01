@@ -76,7 +76,7 @@ function MoreLines({ lines }: { lines: readonly Line[] }) {
 
   return (
     <details className="group">
-      <summary className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex w-fit cursor-pointer list-none items-center gap-1 rounded-md text-sm outline-none select-none focus-visible:ring-[3px] [&::-webkit-details-marker]:hidden">
+      <summary className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 hit-area relative flex w-fit cursor-pointer list-none items-center gap-1 rounded-md text-sm outline-none select-none focus-visible:ring-[3px] [&::-webkit-details-marker]:hidden">
         {t({
           description:
             "[more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.",

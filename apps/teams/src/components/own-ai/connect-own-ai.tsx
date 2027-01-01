@@ -6,12 +6,12 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { AIToolIcon } from "@zoonk/ui/components/ai-tool-icon";
 import { Button } from "@zoonk/ui/components/button";
+import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { getClaudeInstallUrl } from "@zoonk/utils/company-ai-tools";
 import { ExternalLinkIcon, PlugIcon } from "lucide-react";
@@ -22,6 +22,21 @@ const CLAUDE = "Claude";
 export function ConnectOwnAi() {
   const t = useExtracted();
   const { copy, isCopied } = useClipboard();
+
+  const copyAddress = async () => {
+    if (!(await copy(MCP_URL))) {
+      showErrorToast(t("We couldn’t copy the link."));
+      return;
+    }
+
+    showSuccessToast(
+      t({
+        description:
+          "Said as somebody copies the address that connects an AI, such as ChatGPT, to their company: what to do with it there.",
+        message: "Add a connector with it in your AI",
+      }),
+    );
+  };
 
   return (
     <ListGroup>
@@ -49,13 +64,6 @@ export function ConnectOwnAi() {
         </ListRowIcon>
         <ListRowContent>
           <ListRowTitle>{t("ChatGPT, Grok, Muse and others")}</ListRowTitle>
-          <ListRowDescription>
-            {t({
-              description:
-                "How to connect an AI: its settings for connections ask for an address, which the button beside this copies.",
-              message: "Add a connector with this address",
-            })}
-          </ListRowDescription>
         </ListRowContent>
         <Button
           aria-label={
@@ -67,7 +75,7 @@ export function ConnectOwnAi() {
                   message: "Copy the address",
                 })
           }
-          onClick={() => void copy(MCP_URL)}
+          onClick={() => void copyAddress()}
           size="sm"
           variant="outline"
         >

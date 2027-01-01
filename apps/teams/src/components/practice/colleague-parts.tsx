@@ -3,6 +3,7 @@
 import { type seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { Checklist } from "@zoonk/learn/_components/checklist";
+import { getGround } from "@zoonk/learn/_components/ground";
 import {
   ListGroup,
   ListRow,
@@ -11,12 +12,14 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { underBarOf } from "./face-header";
 import { QuietLine, TheirWords } from "./practice-parts";
+import { ScriptHead } from "./script-head";
 
 export type Part = Pick<
   z.output<typeof seeColleaguePart.output>,
@@ -27,38 +30,51 @@ type Place = { exitHref: string; footer: React.ReactNode; partner?: string | nul
 
 export function PartFacts({ hides, limit, wants }: Pick<Part, "hides" | "limit" | "wants">) {
   const t = useExtracted();
+  const { className, style } = getGround("neutral");
+
+  const facts = [
+    {
+      sticker: "heart shape",
+      title: t({
+        description: "Label over what the invented person wants. “You” is whoever plays her.",
+        message: "You want",
+      }),
+      words: wants,
+    },
+    {
+      sticker: "puzzle piece",
+      title: t({
+        description:
+          "Label over the invented person's secret. “You” plays her, and “they” is the colleague who answers.",
+        message: "You say it only if they ask",
+      }),
+      words: hides,
+    },
+    {
+      sticker: "hand",
+      title: t({
+        description:
+          "Label over the least the invented person accepts. “You” is whoever plays her.",
+        message: "You never say your limit",
+      }),
+      words: limit,
+    },
+  ] as const;
 
   return (
-    <dl className="flex flex-col gap-4">
-      <div>
-        <dt className="text-muted-foreground text-sm">
-          {t({
-            description: "Label over what the invented person wants. “You” is whoever plays her.",
-            message: "You want",
-          })}
-        </dt>
-        <dd>{wants}</dd>
-      </div>
-      <div>
-        <dt className="text-muted-foreground text-sm">
-          {t({
-            description:
-              "Label over the invented person's secret. “You” plays her, and “they” is the colleague who answers.",
-            message: "You say it only if they ask",
-          })}
-        </dt>
-        <dd>{hides}</dd>
-      </div>
-      <div>
-        <dt className="text-muted-foreground text-sm">
-          {t({
-            description:
-              "Label over the least the invented person accepts. “You” is whoever plays her.",
-            message: "You never say your limit",
-          })}
-        </dt>
-        <dd>{limit}</dd>
-      </div>
+    <dl className="flex flex-col gap-3">
+      {facts.map(({ sticker, title, words }) => (
+        <div
+          className={cn("flex flex-col gap-2 rounded-xl p-4", className)}
+          key={sticker}
+          style={style}
+        >
+          <dt>
+            <ScriptHead sticker={sticker} title={title} />
+          </dt>
+          <dd className="text-pretty">{words}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

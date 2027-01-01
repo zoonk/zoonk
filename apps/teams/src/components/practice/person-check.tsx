@@ -2,12 +2,10 @@
 
 import { PracticeFace } from "@/components/look/practice-face";
 import { SettleCard } from "@/components/look/settle-card";
-import { getSituationPagePath } from "@/lib/practice-paths";
 import { type seeSituationPage } from "@zoonk/core/practice/situations";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -133,14 +131,6 @@ export function PersonToSettle({ company, situation }: Props) {
             message: "Undo the changes",
           })}
         </Button>
-      )}
-      {problems.length > 0 && (
-        <LearnLink
-          className={buttonVariants({ size: "lg" })}
-          href={`${getSituationPagePath({ company, situationId: id })}/edit`}
-        >
-          {t("Edit")}
-        </LearnLink>
       )}
     </SettleCard>
   );

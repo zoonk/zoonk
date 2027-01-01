@@ -12,10 +12,11 @@ import { type GivenRole } from "@zoonk/core/teams/settings/roles";
 import {
   ListGroup,
   ListRow,
+  ListRowBody,
   ListRowContent,
-  ListRowDescription,
   ListRowPicture,
   ListRowTitle,
+  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { Button } from "@zoonk/ui/components/button";
@@ -148,6 +149,7 @@ function AddToRole({
           onPick={({ id: personId }) => give({ groupId, onReady: () => setOpen(false), personId })}
           title={words[role].name}
         >
+          <p className="text-muted-foreground text-sm">{words[role].can}</p>
           {role === "leads" && (
             <TeamField
               label={t("Which team?")}
@@ -177,7 +179,6 @@ export function RolePeople({
 }) {
   const t = useExtracted();
   const format = useFormatter();
-  const { can } = useRoleWords()[role];
   const canChange = role === "owns" ? isOwner : role !== "leads" || groups.length > 0;
 
   // Leading two teams is two rows, since each is given and taken by itself.
@@ -188,7 +189,6 @@ export function RolePeople({
 
   return (
     <>
-      <p className="text-muted-foreground text-sm">{can}</p>
       {rows.length === 0 ? (
         <EmptyPlace
           icon={KeyRoundIcon}
@@ -205,14 +205,16 @@ export function RolePeople({
               <ListRowPicture>
                 <PersonFace isNamed person={toFacePerson(person)} size="100cqw" />
               </ListRowPicture>
-              <ListRowContent>
-                <ListRowTitle>{person.name}</ListRowTitle>
+              <ListRowBody>
+                <ListRowContent>
+                  <ListRowTitle>{person.name}</ListRowTitle>
+                </ListRowContent>
                 {person.teams.length > 0 && (
-                  <ListRowDescription>
+                  <ListRowTrailing>
                     {format.list(person.teams.map(({ name }) => name))}
-                  </ListRowDescription>
+                  </ListRowTrailing>
                 )}
-              </ListRowContent>
+              </ListRowBody>
               {canChange && (
                 <TakeRole company={company} groups={groups} person={person} role={role} />
               )}

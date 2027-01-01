@@ -95,7 +95,7 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
 
   await expect(lesson.getByRole("heading", { name: "You finished Safe lifting" })).toBeVisible();
 
-  await page.goto(`/c/${company}`);
+  await page.goto(`/c/${company}/team`);
   await page.getByRole("link", { name: worker }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: worker })).toBeVisible();
