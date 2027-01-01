@@ -7,4 +7,5 @@
     <string name="school_language_review">Review words</string>
     <string name="school_language_know">I know some %1$s</string>
     <string name="school_language_unsure">I don’t know</string>
+    <string name="school_language_week_minutes">%1$d of %2$d min</string>
 </resources>

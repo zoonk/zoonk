@@ -92,12 +92,12 @@ class TalksStore(
     fun talk(deliveryId: UUID): Resource<SeeThreadOutput> = threads[deliveryId]
 
     /** Says these were read, and takes the talk's mark off the list. Nobody is told when it fails: the next opening says it again. */
-    suspend fun read(
-        talkId: UUID,
-        deliveryIds: List<UUID>,
-    ) {
-        deliveryIds.forEach { id -> cache.mutate(shows = null) { api.opened(it, id) } }
-        talks.update { all -> all.map { if (it.id == talkId.toString()) it.copy(isNew = false) else it } }
+    suspend fun read(thread: SeeThreadOutput) {
+        val ids = thread.messages.mapTo(mutableSetOf()) { it.deliveryId }
+        thread.messages.filter { !it.isMine && !it.isOpened }.forEach { message ->
+            cache.mutate(shows = null) { api.opened(it, UUID.fromString(message.deliveryId)) }
+        }
+        talks.update { all -> all.map { if (it.isNew && it.id in ids) it.copy(isNew = false) else it } }
     }
 
     suspend fun write(

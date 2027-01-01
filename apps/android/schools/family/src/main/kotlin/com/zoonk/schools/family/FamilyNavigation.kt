@@ -124,7 +124,7 @@ fun AboutChild(
 }
 
 @Composable
-private fun schoolOf(child: ListChildrenOutputInner): WhoAmIOutputSchoolsInner? =
+internal fun schoolOf(child: ListChildrenOutputInner): WhoAmIOutputSchoolsInner? =
     LocalPeopleHere.current.current
         ?.who
         ?.schools

@@ -49,10 +49,14 @@ import com.zoonk.android.R as ZoonkR
 fun WriteMenu(
     app: SchoolsContainer,
     navigator: SchoolNavigator,
+    family: @Composable () -> Unit,
 ) {
     val here = LocalPeopleHere.current
-    val school = here.school?.takeIf { it.keepsRecords && it.areas["messages"] == SchoolAreaAction.CHANGE } ?: return
-    if (here.current?.kind != WhoAmIOutput.Kind.ADULT) return
+    val school = here.school?.takeIf { it.keepsRecords && it.areas["messages"] == SchoolAreaAction.CHANGE }
+    if (school == null || here.current?.kind != WhoAmIOutput.Kind.ADULT) {
+        family()
+        return
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { navigator.open(MeetingsPage(school.id)) }) {
             Icon(painterResource(ZoonkR.drawable.ic_calendar_month), stringResource(R.string.school_meetings))

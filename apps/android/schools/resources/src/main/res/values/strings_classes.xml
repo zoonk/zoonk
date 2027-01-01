@@ -37,7 +37,6 @@
     <string name="school_student_page_written">The page they wrote</string>
     <!-- A switch: whether a child's family can see the page they wrote, with what they can do now. -->
     <string name="school_student_family_sees">Their family can see it</string>
-    <string name="school_student_days">Days at school</string>
     <!-- On a student's page, when they came every day of this term, and on time. -->
     <string name="school_student_here_every_day">Here every day</string>
     <!-- Beside a day: a student didn't come to school then. -->

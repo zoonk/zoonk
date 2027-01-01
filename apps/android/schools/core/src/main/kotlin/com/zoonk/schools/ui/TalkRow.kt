@@ -30,8 +30,10 @@ fun talkName(
     name: String,
     child: String?,
     relation: String?,
+    isTeacher: Boolean = false,
 ): String {
     if (child == null) return name
+    if (isTeacher) return stringResource(R.string.school_family_teacher, name, child)
     val label =
         when (relation) {
             "aunt" -> R.string.school_messages_aunt
@@ -53,11 +55,12 @@ fun TalkRow(
     school: WhoAmIOutputSchoolsInner?,
     /** The list has more than one school, so each says its own. */
     isSeveral: Boolean,
+    isTeacher: Boolean = false,
     onOpen: () -> Unit,
 ) {
     val name = talk.audience?.let { audienceName(it) } ?: talk.name ?: school?.name.orEmpty()
     ListRow(
-        headline = { Text(if (talk.audience == null) talkName(name, talk.children.firstOrNull(), talk.relation) else name) },
+        headline = { Text(if (talk.audience == null) talkName(name, talk.children.firstOrNull(), talk.relation, isTeacher) else name) },
         onClick = onOpen,
         leading = { Who(talk, school) },
         supporting = {

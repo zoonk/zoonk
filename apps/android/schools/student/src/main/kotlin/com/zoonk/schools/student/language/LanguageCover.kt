@@ -93,13 +93,15 @@ private fun NextLesson(
         picture = lesson?.picture,
         ground = CoverGround.Language,
         chip = {
-            if (week.target > 0) {
+            if (week.target <= 0) {
+                Text(stringResource(R.string.school_today_minutes, week.minutes))
+            } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     val done = week.minutes >= week.target
                     if (done) {
                         DoneMark()
                     } else {
-                        Text(stringResource(R.string.school_today_minutes, week.minutes))
+                        Text(stringResource(R.string.school_language_week_minutes, week.minutes, week.target))
                     }
                     ProgressMark(
                         (week.minutes.toFloat() / week.target).coerceAtMost(1f),

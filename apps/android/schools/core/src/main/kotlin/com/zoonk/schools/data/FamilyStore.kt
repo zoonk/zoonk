@@ -44,7 +44,6 @@ data class ChildDetails(
     val days: SeeStudentDaysOutput,
     /** What a teacher wrote for the family too. */
     val notes: List<SeeNotesOutputNotesInner>,
-    val teachers: List<SeeTeachersOutputInner>,
     /** What the school shared about how they're doing. Null before anything was. */
     val report: OpenReportOutput?,
     /** The last page they wrote that their teacher showed, while they learn to. Null before one was. */
@@ -63,6 +62,11 @@ interface FamilyApi {
         session: AuthenticatedSession,
         childId: UUID,
     ): ChildDetails
+
+    suspend fun teachers(
+        session: AuthenticatedSession,
+        childId: UUID,
+    ): List<SeeTeachersOutputInner>
 
     suspend fun details(
         session: AuthenticatedSession,
@@ -145,11 +149,15 @@ class LiveFamilyApi(
         coroutineScope {
             val days = async { api.ask(session) { attendance.seeStudentDays(SeeStudentDaysInput(childId)) }.data }
             val written = async { api.ask(session) { notes.seeNotes(SeeNotesInput(childId)) }.data.notes }
-            val taughtBy = async { api.ask(session) { messages.seeTeachers(SeeTeachersInput(childId)) }.data }
             val shared = async { api.ask(session) { tasks.openReport(OpenReportInput(childId)) }.data }
             val writing = async { api.ask(session) { learning.seeShownWriting(SeeShownWritingInput(childId)) }.data }
-            ChildDetails(days.await(), written.await(), taughtBy.await(), shared.await(), writing.await())
+            ChildDetails(days.await(), written.await(), shared.await(), writing.await())
         }
+
+    override suspend fun teachers(
+        session: AuthenticatedSession,
+        childId: UUID,
+    ): List<SeeTeachersOutputInner> = api.ask(session) { messages.seeTeachers(SeeTeachersInput(childId)) }.data
 
     override suspend fun reportCard(
         session: AuthenticatedSession,
@@ -241,6 +249,11 @@ class FamilyStore(
 ) {
     private val children: KeyedResources<UUID, ChildDetails> =
         cache.keyed(Audience.SignedIn, setOf(SchoolDomain.Family), maxAge = FRESH) { session, id -> api.child(session!!, id) }
+
+    private val taughtBy: KeyedResources<UUID, List<SeeTeachersOutputInner>> =
+        cache.keyed(Audience.SignedIn, setOf(SchoolDomain.Family), maxAge = FRESH) { session, id -> api.teachers(session!!, id) }
+
+    fun teachers(id: UUID): Resource<List<SeeTeachersOutputInner>> = taughtBy[id]
 
     private val kept: KeyedResources<UUID, FamilyDetails> =
         cache.keyed(Audience.SignedIn, setOf(SchoolDomain.Family), maxAge = FRESH) { session, id -> api.details(session!!, id) }

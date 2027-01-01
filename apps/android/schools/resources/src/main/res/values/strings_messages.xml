@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="school_messages">Messages</string>
+    <plurals name="school_messages_earlier">
+        <item quantity="one">%1$d earlier</item>
+        <item quantity="other">%1$d earlier</item>
+    </plurals>
     <string name="school_messages_none">No messages yet</string>
     <!-- A message nobody read yet. -->
     <string name="school_messages_new">New</string>

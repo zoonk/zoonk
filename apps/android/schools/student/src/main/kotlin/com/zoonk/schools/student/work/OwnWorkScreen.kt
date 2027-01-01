@@ -38,6 +38,7 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeHandInOutput
 import com.zoonk.schools.api.models.SeeHandInOutput.State
@@ -55,7 +56,9 @@ import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.ThingHead
 import com.zoonk.schools.ui.showNearDay
+import com.zoonk.schools.ui.showPastDay
 import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
 import com.zoonk.android.R as ZoonkR
 
 private const val MAX_TEXT = 20_000
@@ -83,12 +86,27 @@ internal fun OwnWorkScreen(
         work,
         navigator = navigator,
         heading = { shown ->
-            ThingHead(page.title, art = { size ->
-                when (shown) {
-                    is OwnWork.ToHandIn -> SubjectPicture(shown.task.subjectKey, size, shown.task.languages)
-                    is OwnWork.Replied -> KindPicture(PictureKind.Message, size, picture = shown.reply.picture)
-                }
-            })
+            val task = (shown as? OwnWork.ToHandIn)?.task
+            ThingHead(
+                page.title,
+                line = task?.dueOn?.let { showDue(it.toJavaLocalDate(), task.today.toJavaLocalDate()) },
+                art = { size ->
+                    when (shown) {
+                        is OwnWork.ToHandIn -> {
+                            if (shown.task.readFor != null) {
+                                KindPicture(PictureKind.Writing, size)
+                            } else {
+                                SubjectPicture(shown.task.subjectKey, size, shown.task.languages)
+                            }
+                        }
+
+                        is OwnWork.Replied -> {
+                            val lesson = shown.reply.kind == SeeOwnReplyOutput.Kind.LESSON
+                            KindPicture(if (lesson) PictureKind.Lesson else PictureKind.Practice, size, picture = shown.reply.picture)
+                        }
+                    }
+                },
+            )
         },
         bottomBar = { shown ->
             when (shown) {
@@ -173,14 +191,9 @@ private fun HandIn(
         if (reply != null && task.state != State.HANDED_IN) {
             if (reply.words.isNotEmpty()) TeacherWords(reply.words, reply.from)
         }
-        if (isOpen) {
-            task.dueOn?.let {
-                Text(showNearDay(it.toJavaLocalDate(), task.today.toJavaLocalDate()), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
         if (marked != null) {
             TextReply(marked, task.prompt, task.text, showText = !isOpen)
-        } else if (task.prompt.isNotEmpty()) {
+        } else if (task.prompt.isNotEmpty() && task.prompt.withoutEnd() != task.title.withoutEnd()) {
             Text(task.prompt, style = MaterialTheme.typography.bodyLarge)
         }
         if (task.texts.isNotEmpty()) TextsFirst(task.texts, startsOpen = isOpen && task.text.isEmpty())
@@ -200,6 +213,19 @@ private fun HandIn(
         if (task.state == State.HANDED_IN) WithTeacher()
     }
 }
+
+@Composable
+internal fun showDue(
+    day: LocalDate,
+    today: LocalDate,
+): String =
+    if (day < today) {
+        stringResource(R.string.school_class_due, showPastDay(day, today, currentLocale()))
+    } else {
+        stringResource(R.string.school_class_by, showNearDay(day, today))
+    }
+
+private fun String.withoutEnd(): String = trim().trimEnd('.', '!', ':', ';', ',', '…')
 
 @Composable
 private fun WithTeacher() {

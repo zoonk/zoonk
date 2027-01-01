@@ -10,6 +10,7 @@ import com.zoonk.schools.attendance.attendanceEntries
 import com.zoonk.schools.classes.ClassesScreen
 import com.zoonk.schools.classes.classesEntries
 import com.zoonk.schools.data.PeopleHere
+import com.zoonk.schools.family.FamilyWrite
 import com.zoonk.schools.family.familyEntries
 import com.zoonk.schools.messages.TalksScreen
 import com.zoonk.schools.messages.messagesEntries
@@ -65,7 +66,13 @@ internal fun schoolEntries(
                 }
 
                 Place.Messages -> {
-                    TalksScreen(app.talks, schoolsHere(), actions = { WriteMenu(app, navigator) }) {
+                    TalksScreen(
+                        app,
+                        schoolsHere(),
+                        actions = { children ->
+                            WriteMenu(app, navigator) { FamilyWrite(app, children, navigator::openTalk) }
+                        },
+                    ) {
                         // What went to many is a page of who read it, and never a talk.
                         if (it.audience == null) navigator.openTalk(it.id) else navigator.open(SentMessagePage(it.id))
                     }

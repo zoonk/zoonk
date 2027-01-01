@@ -64,7 +64,7 @@ fun DaysAtSchool(
     if (ahead == null && !isTaken) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            SectionHeader(stringResource(R.string.school_student_days), Modifier.weight(1f))
+            SectionHeader(stringResource(R.string.school_student_away), Modifier.weight(1f))
             term?.let { DayDetail(it) }
         }
         ahead?.invoke(this)
