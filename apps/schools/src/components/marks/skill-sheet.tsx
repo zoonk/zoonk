@@ -99,11 +99,13 @@ export function SkillRows({
  */
 export function SkillSheet({
   grades,
+  onAdded,
   onClose,
   skills,
   termKey,
 }: {
   grades: SeenGrades;
+  onAdded: () => void;
   onClose: () => void;
   skills: readonly SkillToGrade[];
   termKey: string;
@@ -130,7 +132,7 @@ export function SkillSheet({
       onClose={onClose}
       onSubmit={() =>
         change(() => addSkillColumnsAction({ classSubjectId, habits: ways, itemIds, termKey }), {
-          onDone: onClose,
+          onDone: onAdded,
         })
       }
       title={t("What do you grade?")}

@@ -8146,6 +8146,12 @@ msgstr "Idioma que leem em casa"
 
 #: src/components/language/language-cover.tsx
 #: src/components/language/minutes-sheet.tsx
+msgctxt "FmIIc5"
+msgid "Starts {date}"
+msgstr "A partir de {date}"
+
+#: src/components/language/language-cover.tsx
+#: src/components/language/minutes-sheet.tsx
 msgctxt "ErDu9-"
 msgid "Another amount"
 msgstr "Outra quantidade"
@@ -8165,12 +8171,6 @@ msgstr "{count, plural, one {# minuto} other {# minutos}} por semana"
 msgctxt "R5Imbq"
 msgid "No weekly goal"
 msgstr "Sem meta semanal"
-
-#: src/components/language/language-cover.tsx
-#: src/components/language/minutes-sheet.tsx
-msgctxt "FmIIc5"
-msgid "Starts {date}"
-msgstr "A partir de {date}"
 
 #. On a language class's page, over “This week”: how many of its students practiced all the minutes their teacher asks for.
 #: src/components/language/language-cover.tsx
@@ -8262,11 +8262,6 @@ msgstr "Escrever para a família"
 msgctxt "2XDuH4"
 msgid "Everyone"
 msgstr "Todo mundo"
-
-#: src/components/language/minutes-sheet.tsx
-msgctxt "yxz_Xk"
-msgid "Whom it’s for"
-msgstr "Para quem é"
 
 #. In a sheet that sets how many minutes a class practices each week: the students who have another amount, such as “Ana and Ben: 10 minutes a week”.
 #: src/components/language/minutes-sheet.tsx
@@ -8743,11 +8738,11 @@ msgctxt "EohIkt"
 msgid "This school year is closed."
 msgstr "Este ano letivo está fechado."
 
-#. Everything a class was given to do.
+#. A column of grades made of everything a class was given to do.
 #: src/components/marks/column-sheets.tsx
-msgctxt "0DUbiY"
-msgid "Homework"
-msgstr "Tarefa de casa"
+msgctxt "zp8A4_"
+msgid "All homework"
+msgstr "Todas as tarefas"
 
 #: src/components/marks/column-sheets.tsx
 msgctxt "ifXil_"

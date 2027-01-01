@@ -8146,6 +8146,12 @@ msgstr "家庭で読む言語"
 
 #: src/components/language/language-cover.tsx
 #: src/components/language/minutes-sheet.tsx
+msgctxt "FmIIc5"
+msgid "Starts {date}"
+msgstr "{date}から"
+
+#: src/components/language/language-cover.tsx
+#: src/components/language/minutes-sheet.tsx
 msgctxt "ErDu9-"
 msgid "Another amount"
 msgstr "ほかの時間"
@@ -8165,12 +8171,6 @@ msgstr "週{count, plural, other {#分}}"
 msgctxt "R5Imbq"
 msgid "No weekly goal"
 msgstr "週の目標なし"
-
-#: src/components/language/language-cover.tsx
-#: src/components/language/minutes-sheet.tsx
-msgctxt "FmIIc5"
-msgid "Starts {date}"
-msgstr "{date}から"
 
 #. On a language class's page, over “This week”: how many of its students practiced all the minutes their teacher asks for.
 #: src/components/language/language-cover.tsx
@@ -8262,11 +8262,6 @@ msgstr "保護者にメッセージを書く"
 msgctxt "2XDuH4"
 msgid "Everyone"
 msgstr "全員"
-
-#: src/components/language/minutes-sheet.tsx
-msgctxt "yxz_Xk"
-msgid "Whom it’s for"
-msgstr "対象の生徒"
 
 #. In a sheet that sets how many minutes a class practices each week: the students who have another amount, such as “Ana and Ben: 10 minutes a week”.
 #: src/components/language/minutes-sheet.tsx
@@ -8743,11 +8738,11 @@ msgctxt "EohIkt"
 msgid "This school year is closed."
 msgstr "この年度は締められています。"
 
-#. Everything a class was given to do.
+#. A column of grades made of everything a class was given to do.
 #: src/components/marks/column-sheets.tsx
-msgctxt "0DUbiY"
-msgid "Homework"
-msgstr "宿題"
+msgctxt "zp8A4_"
+msgid "All homework"
+msgstr "すべての宿題"
 
 #: src/components/marks/column-sheets.tsx
 msgctxt "ifXil_"

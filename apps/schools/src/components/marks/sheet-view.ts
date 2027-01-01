@@ -211,6 +211,23 @@ export function hasGrades({
   );
 }
 
+/** Whether anybody has a grade in a term yet. Something added to grade a minute ago is only where grades will go. */
+export function isGraded({
+  columns,
+  students,
+  term,
+}: {
+  columns: readonly GradeColumn[];
+  students: readonly GradeStudent[];
+  term: SeenGrades["terms"][number];
+}): boolean {
+  return students.some(
+    ({ cells, terms }) =>
+      typeof terms[term.key]?.value === "number" ||
+      columns.some(({ id }) => cells[id]?.state === "given"),
+  );
+}
+
 export function hasOverall({
   grades,
   students,

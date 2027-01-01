@@ -23,6 +23,7 @@ import { type useMarkSaver } from "./use-mark-saver";
 export function TermSheets({
   columns,
   grades,
+  onAdded,
   onClose,
   save,
   sheet,
@@ -33,6 +34,8 @@ export function TermSheets({
 }: Pick<ReturnType<typeof useMarkSaver>, "save"> & {
   columns: readonly GradeColumn[];
   grades: SeenGrades;
+  /** Something new to grade is saved. */
+  onAdded: () => void;
   onClose: () => void;
   sheet: OpenedSheet | null;
   skills: readonly SkillToGrade[];
@@ -48,7 +51,16 @@ export function TermSheets({
 
   if (sheet.is === "add") {
     const Sheet = isAllBySkill(grades) ? SkillSheet : AddColumnSheet;
-    return <Sheet grades={grades} onClose={onClose} skills={skills} termKey={term.key} />;
+
+    return (
+      <Sheet
+        grades={grades}
+        onAdded={onAdded}
+        onClose={onClose}
+        skills={skills}
+        termKey={term.key}
+      />
+    );
   }
 
   if (sheet.is === "column") {
