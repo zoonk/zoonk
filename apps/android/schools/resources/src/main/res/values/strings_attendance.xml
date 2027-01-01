@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="school_attendance_title">Who’s away?</string>
     <!-- %1$s is a class. -->
     <string name="school_attendance_not_saved">%1$s’s attendance couldn’t be saved. Take it again.</string>
@@ -41,5 +41,7 @@
     <!-- [button] Takes attendance from the paper cards a class holds up. -->
     <string name="school_attendance_use_cards">Use their cards</string>
     <!-- [button] Closes the camera and shows which students no card was seen of. -->
-    <string name="school_attendance_see_missing">See who’s missing</string>
+    <string name="school_attendance_see_missing">See who’s away</string>
+    <!-- Said by a screen reader, how many students are away, of how many in the class. -->
+    <string name="school_attendance_away_count" tools:ignore="PluralsCandidate">%1$d of %2$d away</string>
 </resources>

@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +30,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -113,6 +116,7 @@ private fun Roll(
     onBack: () -> Unit,
 ) {
     val title = stringResource(R.string.school_attendance_title)
+    val layout = remember(model.place, roll.day, roll.slot?.slot) { RollAlerts() }
     val seen = model.seen
     if (seen != null) return RollCards(roll, seen, onSeen = model::see, onCancel = model::closeCards) { model.keepCards(roll, base) }
     val marks = model.marksOver(base)
@@ -120,6 +124,7 @@ private fun Roll(
     val mayTake = roll.isOpen && roll.canChange
     val picked = roll.students.firstOrNull { it.enrollmentId == model.pickedId }
     val padding = pagePadding()
+    val delayed = roll.students.filter { layout.inBar(it.enrollmentId, it.alerts) }
 
     PageScaffold(
         onBack = onBack,
@@ -136,6 +141,21 @@ private fun Roll(
         bottomBar =
             if (mayTake) {
                 {
+                    if (delayed.isNotEmpty() || isOffline) {
+                        Column(
+                            Modifier
+                                .heightIn(max = 112.dp)
+                                .verticalScroll(rememberScrollState())
+                                .semantics { liveRegion = LiveRegionMode.Polite },
+                        ) {
+                            for (student in delayed) {
+                                Text(factsLine(student.name.full, *student.alerts.toTypedArray()), color = MaterialTheme.zoonk.warningText)
+                            }
+                            if (isOffline) {
+                                Text(stringResource(R.string.school_attendance_alerts_offline), color = MaterialTheme.zoonk.warningText)
+                            }
+                        }
+                    }
                     Said(roll, marks, base.isTaken, picked) { code -> picked?.let { model.mark(base, it.enrollmentId, code) } }
                     TaskActions { main ->
                         Button(
@@ -162,21 +182,24 @@ private fun Roll(
             wide("title") {
                 Column(Modifier.padding(bottom = 14.dp), Arrangement.spacedBy(16.dp)) {
                     Title(roll, title, missing)
-                    if (isOffline && roll.isOpen) {
+                    if (isOffline && roll.isOpen && !mayTake) {
                         Text(stringResource(R.string.school_attendance_alerts_offline), color = MaterialTheme.zoonk.warningText)
                     }
                     if (roll.slots.size > 1) Slots(roll, onPick = { model.open(roll.day, it) })
-                    if (base.waiting?.wasTried == true) SavedOnPhone()
-                    Found(roll.students.filter { it.found?.words != null && !roll.codes.of(marks[it.enrollmentId]).isHere })
                 }
             }
             if (roll.isOpen) {
                 items(roll.students, key = { it.enrollmentId }, contentType = { "face" }) { student ->
                     val code = roll.codes.of(marks[student.enrollmentId])
-                    Student(student, code, roll.languages, enabled = roll.canChange) {
+                    val alerts = student.alerts.takeUnless { student in delayed }.orEmpty()
+                    Student(student, code, roll.languages, alerts, enabled = roll.canChange) {
+                        layout.onTap { roll.students.associate { it.enrollmentId to it.alerts } }
                         model.mark(base, student.enrollmentId, if (code == null) roll.codes.away else null)
                     }
                 }
+                if (base.waiting?.wasTried == true) wide("saved") { SavedOnPhone() }
+                val found = roll.students.filter { it.found?.words != null && !roll.codes.of(marks[it.enrollmentId]).isHere }
+                if (found.isNotEmpty()) wide("found") { Found(found) }
             } else {
                 wide("closed") {
                     Text(
@@ -187,6 +210,23 @@ private fun Roll(
                 }
             }
         }
+    }
+}
+
+/** A late health alert goes above Done, where it cannot move a face under a finger. */
+internal class RollAlerts {
+    private var atFirstTap: Map<String, List<String>>? = null
+
+    fun onTap(shown: () -> Map<String, List<String>>) {
+        if (atFirstTap == null) atFirstTap = shown()
+    }
+
+    fun inBar(
+        id: String,
+        alerts: List<String>,
+    ): Boolean {
+        val shown = atFirstTap ?: return false
+        return alerts.isNotEmpty() && shown[id] != alerts
     }
 }
 
@@ -210,9 +250,13 @@ private fun Title(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PageTitleRow(title) {
             if (roll.isOpen) {
+                val label = stringResource(R.string.school_attendance_away_count, missing, roll.students.size)
                 Readout(
                     missing.toString(),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    Modifier.clearAndSetSemantics {
+                        contentDescription = label
+                        liveRegion = LiveRegionMode.Polite
+                    },
                     MaterialTheme.typography.displaySmall,
                 )
             }
@@ -253,7 +297,7 @@ private fun Slots(
                 leading = if (slot.isTaken) ({ DoneMark() }) else null,
             )
         }
-    FilterChips(tabs, roll.className, onSelect = { key -> key?.toLong()?.let(onPick) })
+    FilterChips(tabs, roll.className, onSelect = { key -> key?.toLong()?.takeUnless { it == roll.slot?.slot }?.let(onPick) })
 }
 
 @Composable
@@ -261,6 +305,7 @@ private fun Student(
     student: SeeRollOutputStudentsInner,
     code: SeeRollOutputCodesInner?,
     languages: List<String>,
+    alerts: List<String>,
     enabled: Boolean,
     onPress: () -> Unit,
 ) {
@@ -295,7 +340,7 @@ private fun Student(
                 student.told != null -> ZoonkR.drawable.ic_home
                 else -> null
             },
-        alerts = student.alerts,
+        alerts = alerts,
         personId = student.personId,
     )
 }
