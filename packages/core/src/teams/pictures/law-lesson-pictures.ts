@@ -5,7 +5,7 @@ import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type Requirement } from "../../requirements/requirement-contract";
 
 /** The same at the end of every law's course. */
-export const LAST_QUESTIONS_PICTURE = "exam paper";
+const LAST_QUESTIONS_PICTURE = "exam paper";
 
 /** Each lesson's picture from its law's card, in the card's order, written or not. After them come the last questions. */
 export async function readLawLessonPictures({
