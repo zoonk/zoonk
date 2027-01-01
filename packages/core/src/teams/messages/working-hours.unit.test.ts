@@ -13,16 +13,17 @@ function moment(after: string, hours = office) {
   return getWorkingMoment({ after: new Date(after), hours, timeZone }).toISOString();
 }
 
+function isOneOfHours(from: string, to: string): boolean {
+  return workingHoursSchema.safeParse({ days: [1], from, to }).success;
+}
+
 describe("when a message may leave", () => {
   it("is never in less than an hour, which could pass between two runs", () => {
-    const from = (clock: string, to: string) =>
-      workingHoursSchema.safeParse({ days: [1], from: clock, to }).success;
-
-    expect([from("09:06", "09:19"), from("09:00", "10:00"), from("10:00", "09:00")]).toStrictEqual([
-      false,
-      true,
-      false,
-    ]);
+    expect([
+      isOneOfHours("09:06", "09:19"),
+      isOneOfHours("09:00", "10:00"),
+      isOneOfHours("10:00", "09:00"),
+    ]).toStrictEqual([false, true, false]);
   });
 
   it("leaves at once inside working hours, and waits for the next working morning otherwise", () => {

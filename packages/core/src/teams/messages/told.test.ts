@@ -168,6 +168,7 @@ describe("what somebody was given", () => {
     const soon = new Date(OPEN.getTime() + MS_PER_MINUTE);
     await giveCarla(world, { what: task("Find the folders") });
 
+    await expect(listWaiting(world)).resolves.toHaveLength(2);
     await expect(listDueMessages(soon, organizationId)).resolves.not.toContain(id);
     await expect(hear(world, soon)).resolves.toStrictEqual([]);
 

@@ -309,7 +309,8 @@ export async function giveMissing(
   await oweGiven(tx, {
     now,
     organizationId,
-    works: [...works.filter(({ toldAt }) => toldAt === null), ...untold],
+    // The last of each person's names their message, and one being sent has an older one's name.
+    works: [...untold, ...works.filter(({ toldAt }) => toldAt === null)],
   });
 }
 
