@@ -54,6 +54,7 @@ export function CheckFrame({
               variant="ghost"
             />
           )}
+          {menu}
           {total > 1 && !menu && (
             <span className="text-muted-foreground text-sm whitespace-nowrap tabular-nums">
               {t({
