@@ -163,17 +163,6 @@ export function PersonBar({ company, situation }: Props) {
   return (
     <BottomBar>
       <BottomBarActions>
-        {test === null && (
-          <span className="text-muted-foreground self-center text-sm" role="status">
-            {isWaiting
-              ? t({
-                  description:
-                    "Beside “It’s ready”, for about a minute: an AI plays the conversation, to see that it's fair, before anybody gets it.",
-                  message: "Playing it first, to see that it’s fair…",
-                })
-              : cost}
-          </span>
-        )}
         {(byPhone || costs.chatsOn) && (
           <Button
             busy={tries.isBusy}
@@ -189,13 +178,24 @@ export function PersonBar({ company, situation }: Props) {
           </Button>
         )}
         {test === null && (
-          <EnterButton busy={isBusy} onClick={check}>
-            {t({
-              description:
-                "A button. Whoever wrote it says a course or a conversation is ready for people.",
-              message: "It’s ready",
-            })}
-          </EnterButton>
+          <div className="flex items-center gap-3 lg:ms-4">
+            <span className="text-muted-foreground min-w-0 text-sm" role="status">
+              {isWaiting
+                ? t({
+                    description:
+                      "Beside “It’s ready”, for about a minute: an AI plays the conversation, to see that it's fair, before anybody gets it.",
+                    message: "Playing it first, to see that it’s fair…",
+                  })
+                : cost}
+            </span>
+            <EnterButton busy={isBusy} className="max-lg:grow" onClick={check}>
+              {t({
+                description:
+                  "A button. Whoever wrote it says a course or a conversation is ready for people.",
+                message: "It’s ready",
+              })}
+            </EnterButton>
+          </div>
         )}
       </BottomBarActions>
     </BottomBar>

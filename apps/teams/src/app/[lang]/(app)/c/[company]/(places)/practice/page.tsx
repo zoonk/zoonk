@@ -1,6 +1,6 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
-import { PracticeCards } from "@/components/look/practice-card";
+import { PRACTICE_CARD_ROWS_CLASS, PracticeCards } from "@/components/look/practice-card";
 import { GivenCover } from "@/components/practice/given-cover";
 import { ReadyField } from "@/components/practice/ready-field";
 import { ShownRows } from "@/components/practice/shown-rows";
@@ -100,8 +100,8 @@ async function PracticesSkeleton() {
     <CompanyRootPage title={await getTitle()}>
       <PracticeCards aria-hidden="true">
         {Array.from({ length: CARDS }, (_, index) => (
-          <li className="flex" key={index}>
-            <Skeleton className="min-h-26 flex-1 rounded-xl @xl/practice:min-h-64" />
+          <li className={PRACTICE_CARD_ROWS_CLASS} key={index}>
+            <Skeleton className="min-h-26 flex-1 rounded-xl @xl/practice:row-span-3 @xl/practice:min-h-64" />
           </li>
         ))}
       </PracticeCards>
