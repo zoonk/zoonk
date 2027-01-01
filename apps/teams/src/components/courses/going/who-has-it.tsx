@@ -4,6 +4,7 @@ import { useDayWords } from "@/components/given/day";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { getPersonPath } from "@/lib/lead-paths";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
+import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -55,6 +56,9 @@ function useTeamName() {
     });
 }
 
+/** The ones with most to go. The others are one press away, so the lessons stay near. */
+const FIRST_TEAMS = 8;
+
 /** Too many to show as faces, so each team is a bar, and pressing one names its people. */
 export function TeamBars({
   company,
@@ -70,11 +74,12 @@ export function TeamBars({
   const t = useExtracted();
   const nameOf = useTeamName();
   const [open, setOpen] = useState<(typeof teams)[number] | null>(null);
+  const [isWhole, setIsWhole] = useState(teams.length <= FIRST_TEAMS + 1);
 
   return (
     <>
       <ul className="flex flex-col">
-        {teams.map((team) => (
+        {(isWhole ? teams : teams.slice(0, FIRST_TEAMS)).map((team) => (
           <li key={team.id ?? "none"}>
             <button
               className="hover:bg-muted/70 focus-visible:ring-ring/50 -mx-2 flex min-h-14 w-[calc(100%+1rem)] flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg px-2 py-2 text-start outline-none focus-visible:ring-[3px]"
@@ -99,6 +104,21 @@ export function TeamBars({
           </li>
         ))}
       </ul>
+      {!isWhole && (
+        <Button
+          className="-mt-6 w-fit"
+          edge="start"
+          onClick={() => setIsWhole(true)}
+          variant="ghost"
+        >
+          {t({
+            description:
+              "A button under a few of a company's teams. {count} is how many there are, such as 125.",
+            message: "See all {count, number}",
+            values: { count: teams.length },
+          })}
+        </Button>
+      )}
       {open && (
         <EverybodySheet
           company={company}

@@ -1,5 +1,6 @@
 import { CourseArt } from "@zoonk/learn/_components/course-cover";
 import { PageTitle } from "@zoonk/learn/_components/page";
+import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Opens, OpensBox } from "./opens";
 
@@ -87,6 +88,9 @@ export function HeadCount({
         open={open}
       >
         {words}
+        {open && (
+          <ChevronRightIcon aria-hidden="true" className="ms-1 inline size-4 align-text-bottom" />
+        )}
       </OpensBox>
     </p>
   );

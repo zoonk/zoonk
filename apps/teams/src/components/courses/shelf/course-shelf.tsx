@@ -31,17 +31,21 @@ const ORDERS = { name: byName, nextDay: byNextDay } as const;
 
 type Order = keyof typeof ORDERS;
 
-function UnderCover({ today, under }: { today: Date; under: NonNullable<Under> }) {
-  const t = useExtracted();
+function NextDay({ day, today }: { day: Date; today: Date }) {
   const toDay = useDayWords(today);
+  return <span className="font-mono tabular-nums">{toDay(day)}</span>;
+}
+
+function UnderCover({ today, under }: { today: Date | null; under: NonNullable<Under> }) {
+  const t = useExtracted();
 
   switch (under.kind) {
     case "people":
       return (
         <>
           <PeopleMeter done={under.done} total={under.people} underWay={under.started} />
-          {under.dueOn && under.done < under.people && (
-            <span className="font-mono tabular-nums">{toDay(under.dueOn)}</span>
+          {today && under.dueOn && under.done < under.people && (
+            <NextDay day={under.dueOn} today={today} />
           )}
         </>
       );
@@ -114,7 +118,7 @@ function toHref(company: string, { id, kind }: OnShelf): string {
   return kind === "month" ? getPathPath(company, id) : getCoursePath({ company, trainingId: id });
 }
 
-function Cover({ company, item, today }: { company: string; item: OnShelf; today: Date }) {
+function Cover({ company, item, today }: { company: string; item: OnShelf; today: Date | null }) {
   const t = useExtracted();
   const color = useCompany()?.current.color;
   const words = useChipWords();
@@ -202,7 +206,8 @@ export function Shelf({
   company: string;
   items: readonly OnShelf[];
   tabs?: React.ReactNode;
-  today: Date;
+  /** Null for whoever leads nobody, who sees no days. */
+  today: Date | null;
 }) {
   const [order, setOrder] = useState<Order>("nextDay");
   const isMany = items.length > MANY;

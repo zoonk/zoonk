@@ -1,3 +1,4 @@
+import { LESSONS_ACROSS } from "@/components/courses/draft/lesson-cards";
 import { SettleStillRight } from "@/components/courses/draft/settle-still-right";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getKeptCourse } from "@/lib/keep-right";
@@ -30,7 +31,7 @@ export async function KeptPage({ company, trainingId }: { company: string; train
           trainingId={trainingId}
         />
       )}
-      <PictureCards>
+      <PictureCards most={LESSONS_ACROSS}>
         {lessons.map(({ id, picture, title: name }) => (
           <PictureCard
             key={id}

@@ -100,7 +100,7 @@ export function DraftBar({
   const [first] = training.editions;
   const isWhole = isSettled && (first?.lessons.length ?? 0) > 0 && training.stage === "written";
 
-  const ask = canChange(training) && (
+  const ask = training.stage === "written" && canChange(training) && (
     <AskForChange company={company} cost={cost} trainingId={training.id} />
   );
 

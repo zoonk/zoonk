@@ -16,6 +16,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { Undo2Icon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { LESSONS_ACROSS } from "../draft/lesson-cards";
 import { type SeenTraining } from "../seen-training";
 import { useCourseRefusals } from "../use-refusals";
 import { type WritingCost, useWritingPrice } from "../writing-price";
@@ -93,7 +94,7 @@ function WriteBar({ company, cost, kept, trainingId }: OfCourse & { kept: readon
   return (
     <BottomBar>
       <BottomBarActions>
-        <span className="text-muted-foreground text-sm">
+        <span className="text-muted-foreground me-2 text-sm">
           {isBlocked ? refusals.noPlan : toPrice(kept.length)}
         </span>
         {isBlocked ? (
@@ -144,7 +145,7 @@ function BeingNamed({ hasDocuments }: { hasDocuments: boolean }) {
       <p className="sr-only" role="status">
         {hasDocuments ? t("Reading your files…") : t("Planning the lessons…")}
       </p>
-      <PictureCards aria-hidden="true">
+      <PictureCards aria-hidden="true" most={LESSONS_ACROSS}>
         {PLACES.map((place) => (
           <PictureCardSkeleton key={place} />
         ))}
@@ -193,7 +194,7 @@ export function NewLessons({
         )}
         {!hasFailed && !isNamed && <BeingNamed hasDocuments={documents.length > 0} />}
         {isNamed && (
-          <PictureCards>
+          <PictureCards most={LESSONS_ACROSS}>
             {lessons.map((lesson) => (
               <NewLesson
                 isOut={out.has(lesson.id)}
