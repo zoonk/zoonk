@@ -129,7 +129,7 @@ describe("a message's link at the phones' door", { timeout: 60_000 }, () => {
     expect(given).toStrictEqual({ files: [deliveryId], voices: [deliveryId] });
 
     // A link nobody signed gives neither, by the session beside it or not.
-    const madeUp = `${link.slice(0, -2)}AA`;
+    const madeUp = `${link.slice(0, -1)}${link.endsWith("A") ? "B" : "A"}`;
     const refused = [await hear(deliveryId, madeUp), await hear(deliveryId, "")];
     const unsent = await send("sendAnswerFile", { deliveryId }, madeUp);
 
