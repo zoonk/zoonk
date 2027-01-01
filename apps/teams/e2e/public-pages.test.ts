@@ -129,6 +129,11 @@ test("the example month follows the team's size and the calls it turns off", asy
   await expect(page.getByText("$56", { exact: true })).toBeVisible();
 
   const people = page.getByRole("slider", { name: "People in your team" });
+  await people.press("ArrowRight");
+  await people.press("ArrowRight");
+
+  await expect(page.getByRole("heading", { name: "12 people" })).toBeVisible();
+
   await people.press("End");
 
   await expect(page.getByText("$1,112", { exact: true })).toBeVisible();
