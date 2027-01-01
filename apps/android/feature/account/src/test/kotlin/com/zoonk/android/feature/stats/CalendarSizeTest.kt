@@ -20,9 +20,8 @@ class CalendarSizeTest {
         assertEquals(26, size.weeks)
         assertTrue(size.recent)
         with(density) {
-            val grid = size.cell.roundToPx() * 26 + 2.dp.roundToPx() * 25
-            assertEquals(grid, size.width.roundToPx())
-            assertTrue(grid <= 322.dp.roundToPx() && grid > 322.dp.roundToPx() - 26)
+            assertEquals(322.dp.roundToPx(), size.weekWidths.sumOf { it.roundToPx() } + 2.dp.roundToPx() * 25)
+            assertTrue(size.weekWidths.all { it.roundToPx() - size.cell.roundToPx() in 0..1 })
         }
     }
 
@@ -30,7 +29,6 @@ class CalendarSizeTest {
     @Test fun aTabletsRecentWeeksFillItsColumnWithOneGap() {
         val size = Density(1f).calendarSize(650.dp, weeks = 53)
         assertEquals(26, size.weeks)
-        val grid = size.cell * 26 + 2.dp * 25
-        assertTrue(grid <= 650.dp && grid > 650.dp - 26.dp)
+        assertEquals(650f, size.weekWidths.sumOf { it.value.toInt() } + 2f * 25)
     }
 }

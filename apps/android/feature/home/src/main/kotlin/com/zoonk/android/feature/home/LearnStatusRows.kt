@@ -1,10 +1,14 @@
 package com.zoonk.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -13,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.language.LanguagePracticeNotice
@@ -37,6 +42,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.EnergyBattery
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -50,10 +56,47 @@ import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.comesBackDay
 import com.zoonk.android.ui.components.revealWhenShown
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnQuietRow
 import com.zoonk.api.models.OnboardingMissions
+
+/** Main's `HomeEnergy`. */
+@Composable
+internal fun LearnEnergy(
+    aside: LearnAsideState,
+    besideLessons: Boolean,
+) {
+    val energy = aside.buddy.energy ?: return
+    val share = energy / PERCENT
+    ListRow(
+        headline = { Text(stringResource(R.string.stats_energy)) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        onClick = { aside.actions.navigate(AppRoute.StatsEnergy) },
+        leading = {
+            val battery: @Composable (Dp) -> Unit = { EnergyBattery(share.toFloat(), Modifier.requiredWidth(it)) }
+            if (besideLessons) {
+                RowPicture { battery(rowMarkSize() * 1.5f) }
+            } else {
+                // Wider than the missions' marks under it, it reaches into the gap after it, so the words start on one edge.
+                Box(Modifier.size(rowMarkSize()).wrapContentWidth(Alignment.Start, unbounded = true), contentAlignment = Alignment.Center) {
+                    battery(rowMarkSize() * 1.25f)
+                }
+            }
+        },
+        meta = {
+            Text(
+                formatPercent(share, currentLocale()),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
+            )
+        },
+    )
+}
 
 @Composable
 internal fun LearnMissions(
@@ -237,3 +280,5 @@ internal fun QuietRow(
     )
     if (aside.failed() == tap) InlineFailure(stringResource(R.string.learn_step_open_failed), Modifier.revealWhenShown())
 }
+
+private const val PERCENT = 100

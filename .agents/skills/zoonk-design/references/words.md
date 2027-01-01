@@ -37,6 +37,6 @@ A name over or beside a mark, a unit or a noun added to a number, a short label 
 
 ## Nothing owed
 
-Studying a little is always a win, so no screen, reminder or email reports a debt, a miss or a shortfall, and a day without study has no word or mark of its own: an empty ring. Say what comes next instead ("Next up: Fractions"). A result leads with what the learner earned, and a minimum they didn't reach is one neutral line ("Minimum: 60"). The next few lessons have no name on screen: they go by what they teach, their chapter's or topic's title, never "block" or a block number.
+Studying a little is always a win, so no screen, reminder or email reports a debt, a miss or a shortfall, and a day without study has no word or mark of its own: an empty ring. The one place it has a word is the Energy page's "How it works", where it's what lowers Energy. Say what comes next instead ("Next up: Fractions"). A result leads with what the learner earned, and a minimum they didn't reach is one neutral line ("Minimum: 60"). The next few lessons have no name on screen: they go by what they teach, their chapter's or topic's title, never "block" or a block number.
 
 The words it rules out, and the few exceptions with their reasons, are the `noDebtWords` rule in `scripts/verify/rules/catalog.mts`, which `pnpm verify:catalog` runs on every English string.

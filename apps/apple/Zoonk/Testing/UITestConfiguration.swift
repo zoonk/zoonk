@@ -100,7 +100,7 @@
 
   private struct UITestProgressSnapshot: Decodable, Sendable {
     let activity: ActivityProgress
-    let energy: EnergyProgress?
+    let energy: EnergyProgress
     let level: LevelProgress?
     let patterns: ScorePatterns?
     let score: ScoreProgress?
@@ -299,7 +299,7 @@
       return snapshot.activity
     }
 
-    func getEnergy(token: String) async throws -> EnergyProgress? {
+    func getEnergy(token: String) async throws -> EnergyProgress {
       snapshot.energy
     }
 

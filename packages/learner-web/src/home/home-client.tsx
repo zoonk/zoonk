@@ -168,7 +168,7 @@ export function HomeClient({
     served: data.picked,
   });
 
-  const { company, homeHref } = useLearnerSite();
+  const { company, homeHref, places } = useLearnerSite();
   const taps = useStopTaps({ goalId, learner: userId, onNext: refresh });
   const focusTestActions = useFocusTestSuggestionActions(goalId);
 
@@ -216,6 +216,7 @@ export function HomeClient({
           chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
           collectionHref: MENU_URLS.collection,
           courseHref: getCourseHref,
+          energyHref: places.energy,
           examHref: "/exam",
           fightHref: getFightHref,
           keepStudying: async () => {

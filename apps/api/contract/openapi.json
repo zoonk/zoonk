@@ -89165,9 +89165,29 @@
         "type": "object",
         "properties": {
           "energy": {
-            "nullable": true,
             "type": "object",
             "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "correctAnswer": {
+                    "type": "number"
+                  },
+                  "dayWithoutStudy": {
+                    "type": "number"
+                  },
+                  "incorrectAnswer": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "correctAnswer",
+                  "dayWithoutStudy",
+                  "incorrectAnswer"
+                ],
+                "additionalProperties": false,
+                "description": "Points of Energy, out of 100, that one of each adds, or takes when negative. A day without study counts once it ends"
+              },
               "currentEnergy": {
                 "type": "number",
                 "minimum": 0,
@@ -89222,6 +89242,7 @@
               }
             },
             "required": [
+              "changes",
               "currentEnergy",
               "days",
               "insights"

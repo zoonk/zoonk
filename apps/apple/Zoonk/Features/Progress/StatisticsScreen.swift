@@ -207,7 +207,7 @@ struct StatRow<Mark: View, Drawing: View>: View {
 
         amount
           .layoutPart(.value, text: amount)
-          .typeStyle(.rowTitle)
+          .typeStyle(.data.weight(.medium))
           .foregroundStyle(Color(.foreground))
           // Beside the words, every value as wide as the widest, so the drawings end on one
           // edge; stacked under the words, on their edge.

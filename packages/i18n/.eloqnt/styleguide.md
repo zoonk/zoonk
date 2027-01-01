@@ -34,7 +34,7 @@ Zoonk helps anyone learn anything, especially first-time learners in small towns
 ## Plan language
 
 - A plan's states are “Finished” (the learner completed it) and “Paused”. A plan has no state against time: no translation says a learner is behind, ahead, late or up to date.
-- Nothing reports a debt, a miss or a shortfall: never add “missed”, “catch up”, “overdue”, “left” as what's owed, or a count of what was skipped where the English has none. A day without study has no word at all.
+- Nothing reports a debt, a miss or a shortfall: never add “missed”, “catch up”, “overdue”, “left” as what's owed, or a count of what was skipped where the English has none. A day without study has no word at all, except where the Energy page lists what changes Energy.
 - The next few lessons have no name of their own: a string names them by what they teach (their chapter or topic), never with a word for a group or a number.
 - “Skipped”: a lesson out of the plan, because the learner skipped it or a test showed they knew it. It uses the word for “Skip”, never the word for “Known”.
 - Write proposed changes as proposals and applied changes as done. A sentence that says what a plan change does is shown for both, so keep it in the present.
