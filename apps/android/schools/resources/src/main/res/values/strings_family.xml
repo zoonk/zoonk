@@ -38,6 +38,7 @@
     <string name="school_family_file_not_sent">That file didn’t get through. Try again.</string>
     <string name="school_family_voice">Answer by voice</string>
     <string name="school_family_voice_stop">Stop recording</string>
+    <string name="school_family_meet_keep">Keep the one I have</string>
     <string name="school_family_meet_another">Another time</string>
     <!-- [button] Cancels a meeting with a teacher. -->
     <string name="school_family_meet_cancel">Can’t go</string>

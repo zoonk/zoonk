@@ -34,6 +34,7 @@ import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
@@ -71,13 +72,14 @@ internal fun MeetingTimes(
     when (val shown = state) {
         is LoadState.Loaded -> {
             val taken = shown.value.taken
+            val hasOthers = shown.value.times.isNotEmpty()
             when {
-                taken != null && !isPicking -> {
-                    Booked(taken, shown.value.timeZone, model, onChange = { isPicking = true })
+                taken != null && (!isPicking || !hasOthers) -> {
+                    Booked(taken, shown.value.timeZone, model, hasOthers, onChange = { isPicking = true })
                     NextQuestion(onNext)
                 }
 
-                shown.value.times.isEmpty() -> {
+                !hasOthers -> {
                     Text(stringResource(R.string.school_family_meet_none), style = MaterialTheme.typography.bodyLarge)
                 }
 
@@ -85,6 +87,11 @@ internal fun MeetingTimes(
                     OfferedTimes(shown.value, model.busy != null) { slotId ->
                         isPicking = false
                         model.book(slotId)
+                    }
+                    if (taken != null) {
+                        TextButton(onClick = { isPicking = false }, edge = ButtonEdge.Start) {
+                            Text(stringResource(R.string.school_family_meet_keep))
+                        }
                     }
                 }
             }
@@ -140,6 +147,7 @@ private fun Booked(
     taken: SeeMeetingTimesOutputTaken,
     timeZone: String,
     model: AnswerViewModel,
+    hasOthers: Boolean,
     onChange: () -> Unit,
 ) {
     val at = taken.startsAt.toJavaInstant()
@@ -154,8 +162,10 @@ private fun Booked(
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onChange, enabled = model.busy == null) {
-                    Text(stringResource(R.string.school_family_meet_another))
+                if (hasOthers) {
+                    OutlinedButton(onClick = onChange, enabled = model.busy == null) {
+                        Text(stringResource(R.string.school_family_meet_another))
+                    }
                 }
                 TextButton(onClick = { model.book(null) }, busy = model.busy == AnswerViewModel.GIVE_BACK) {
                     Text(stringResource(R.string.school_family_meet_cancel))
