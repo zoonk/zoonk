@@ -103,15 +103,7 @@
         <item quantity="one">Offer %1$d hour</item>
         <item quantity="other">Offer %1$d hours</item>
     </plurals>
-    <plurals name="school_meetings_limit">
-        <item quantity="one">Pick up to %1$d separate block of time.</item>
-        <item quantity="other">Pick up to %1$d separate blocks of time.</item>
-    </plurals>
     <string name="school_writing_replied">Wrote back</string>
     <!-- A student whose family somebody writes to. -->
     <string name="school_writing_family">%1$s’s family</string>
-    <!-- TalkBack, the state of an hour on a teacher’s meeting calendar. -->
-    <string name="school_meetings_taken">Taken</string>
-    <string name="school_meetings_hour_offered">Offered</string>
-    <string name="school_meetings_available">Free</string>
 </resources>

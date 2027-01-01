@@ -36,7 +36,7 @@
     <!-- Above a certificate's code, which proves it's real. -->
     <string name="school_certificate_check">Verify this certificate</string>
     <string name="school_certificates">Certificates</string>
-    <!-- [start-button] Begins a lesson, a practice or a task. -->
+    <!-- [button] Opens work that came back from their teacher, with what the teacher wrote. -->
     <string name="school_study_see">See it</string>
     <!-- [start-button] Starts a lesson, a practice or a task. -->
     <string name="school_study_start">Start</string>
@@ -105,8 +105,6 @@
     <!-- A student took a photo of their page, and no more photos are turned into text for them today. The photo itself is kept. -->
     <string name="school_work_type_page">Type this page, or hand in your paper</string>
     <string name="school_work_check_page">Read it through and fix what the photo got wrong</string>
-    <!-- [button] A student wrote on paper and takes a photo of the page. -->
-    <string name="school_work_photo_of_page">Photo of my page</string>
     <!-- [noun] A picture a student hands in. -->
     <string name="school_work_add_photo">Photo</string>
     <!-- [noun] A document a student hands in. -->

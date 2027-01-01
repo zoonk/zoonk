@@ -145,8 +145,8 @@ private fun AskRow(
                     val mark =
                         when (doubt.bubbles[choice].state) {
                             BubbleState.Filled -> R.string.school_tests_marked
-                            BubbleState.Empty -> R.string.school_tests_blank
-                            BubbleState.Doubtful -> R.string.school_tests_unclear
+                            BubbleState.Empty -> R.string.school_tests_not_marked
+                            BubbleState.Doubtful -> R.string.school_tests_light
                         }
                     val spoken = stringResource(mark)
                     OutlinedButton(

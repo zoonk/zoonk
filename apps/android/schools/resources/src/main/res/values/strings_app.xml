@@ -72,7 +72,8 @@
     <!-- [noun] Opens what a class is going to be taught. -->
     <string name="school_place_plan">Plan</string>
     <string name="school_place_teaching">What are you teaching?</string>
-    <string name="school_place_bill">Your plan</string>
+    <!-- [billing] What a school pays for and how much. -->
+    <string name="school_place_bill">Plan</string>
     <string name="school_place_add">Add</string>
     <string name="school_place_find">A name or a class</string>
     <string name="school_class_add_subject">Add a subject</string>
