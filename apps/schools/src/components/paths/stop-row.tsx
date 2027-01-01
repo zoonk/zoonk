@@ -6,6 +6,7 @@ import { type FoundStop } from "@zoonk/core/schools/paths/path-contract";
 import { ListLoadError } from "@zoonk/learn/_components/list-load-error";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -13,8 +14,14 @@ import { useState, useTransition } from "react";
 import { type StopQuestions, readStopQuestionsAction } from "./path-actions";
 import { StopPicture, useStopKinds } from "./stop-picture";
 
-const OPEN_CLASS =
-  "hover:bg-muted/70 focus-visible:ring-ring/50 -mx-2 flex min-w-0 flex-1 items-center gap-4 rounded-xl px-2 py-2.5 text-start outline-none focus-visible:ring-[3px]";
+/** With large letters on a phone the words get the whole width, under the picture, and the button stays over its end. */
+const SHOWN_CLASS =
+  "flex min-w-0 flex-1 items-center gap-4 py-2.5 @max-[15rem]:flex-wrap @max-[15rem]:gap-y-3";
+
+const OPEN_CLASS = cn(
+  SHOWN_CLASS,
+  "hover:bg-muted/70 focus-visible:ring-ring/50 -mx-2 rounded-xl px-2 text-start outline-none focus-visible:ring-[3px]",
+);
 
 /** How long a lesson takes, how many questions a practice has, or that nobody wrote it yet. */
 function useStopLine() {
@@ -135,7 +142,7 @@ export function StopRow({
   const shown = (
     <>
       <StopPicture className="size-13" stop={stop} />
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col @max-[15rem]:order-last @max-[15rem]:basis-full">
         <span className="leading-5 font-medium wrap-anywhere">{stop.title}</span>
         <span className="text-muted-foreground text-sm">{sayLine(stop)}</span>
       </span>
@@ -145,8 +152,8 @@ export function StopRow({
   const canOpen = stop.state === "ready";
 
   return (
-    <li className="flex flex-col">
-      <div className="flex items-center gap-3">
+    <li className="@container flex flex-col">
+      <div className="relative flex items-center gap-3">
         {canOpen && stop.lessonId && (
           <LearnLink
             className={OPEN_CLASS}
@@ -169,8 +176,12 @@ export function StopRow({
             />
           </button>
         )}
-        {!canOpen && <div className="flex min-w-0 flex-1 items-center gap-4 py-2.5">{shown}</div>}
-        {action}
+        {!canOpen && <div className={SHOWN_CLASS}>{shown}</div>}
+        {action && (
+          <span className="shrink-0 @max-[15rem]:absolute @max-[15rem]:inset-e-0 @max-[15rem]:top-4">
+            {action}
+          </span>
+        )}
       </div>
       {isOpen && isReading && <Skeleton className="mb-3 h-24 rounded-lg" />}
       {isOpen && !isReading && questions && <Questions questions={questions} />}
