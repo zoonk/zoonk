@@ -843,6 +843,7 @@
         "packages/core/src/teams/work/give-missing.ts",
         "packages/core/src/teams/writing/claim-free-course.ts",
         "packages/core/src/teams/writing/course-work.ts",
+        "packages/core/src/teams/writing/list-languages-to-write.ts",
         "packages/core/src/teams/writing/settle-editions.ts",
         "packages/core/src/teams/writing/write-anew.ts",
         "packages/db/src/anonymous-records.ts",

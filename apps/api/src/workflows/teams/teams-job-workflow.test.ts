@@ -8,7 +8,6 @@ import { type TeamsJob, type WritingPayer, getTeamsJobTurn } from "@zoonk/core/t
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { HookConflictError } from "workflow/errors";
 import {
@@ -30,6 +29,7 @@ import { noteCourseChange } from "../../../../../packages/core/src/teams/trainin
 import { findPointCourse } from "../../../../../packages/core/src/teams/trainings/points/read-points";
 import { openWork } from "../../../../../packages/core/src/teams/writing/course-work";
 import { holdReading } from "../../../../../packages/core/src/teams/writing/hold-reading";
+import { listLanguagesToWrite } from "../../../../../packages/core/src/teams/writing/list-languages-to-write";
 import { requestWriting } from "../../../../../packages/core/src/teams/writing/request-writing";
 import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
@@ -149,6 +149,11 @@ async function askedLanguage({ limit }: { limit?: number } = {}) {
     organizationId,
     trainingId,
   };
+}
+
+async function listWaiting(organizationId: string) {
+  const jobs = await listLanguagesToWrite();
+  return jobs.filter(({ payer }) => payer.organizationId === organizationId);
 }
 
 function mockOutline(): void {
@@ -507,6 +512,36 @@ describe(teamsJobWorkflow, () => {
     await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
   });
 
+  it("ends a language its bill has no room for, and goes on with it once it has", async () => {
+    const { job, organizationId } = await askedLanguage({ limit: 1.5 });
+    mockOutline();
+
+    await teamsJobWorkflow(job);
+
+    expect(listWritings()).toHaveLength(1);
+
+    const setLimit = (aiLimitMicros: bigint) =>
+      db
+        .update(tables.teamsCompanies)
+        .set({ aiLimitMicros })
+        .where(eq(tables.teamsCompanies.organizationId, organizationId));
+
+    await setLimit(1n);
+
+    await expect(listWaiting(organizationId)).resolves.toStrictEqual([]);
+
+    await setLimit(50_000_000n);
+
+    const [waiting] = await listWaiting(organizationId);
+
+    expect(waiting).toMatchObject({ courseId: job.courseId, requestId: job.requestId });
+
+    await teamsJobWorkflow(foundRow(waiting));
+
+    expect(new Set(listWritings().map(({ lessonId }) => lessonId)).size).toBe(2);
+    await expect(listWaiting(organizationId)).resolves.toStrictEqual([]);
+  });
+
   it("leaves a language to whoever wrote the rest of it while it waited for room", async () => {
     const { job, organizationId, trainingId } = await askedLanguage({ limit: 1.5 });
     mockOutline();
@@ -522,14 +557,14 @@ describe(teamsJobWorkflow, () => {
         words: TYPED,
       });
 
-    vi.mocked(sleep).mockImplementation(async () => {
-      await db
-        .update(tables.lessons)
-        .set({ contentStatus: "completed" })
-        .where(matching.lessons({ homeChapter: { homeCourseId: job.courseId } }));
-    });
-
     await teamsJobWorkflow(job);
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(matching.lessons({ homeChapter: { homeCourseId: job.courseId } }));
+
+    await teamsJobWorkflow({ ...job, isResumed: true });
 
     expect(listWritings()).toHaveLength(1);
     // Whoever wrote the rest looked for lost rules already.

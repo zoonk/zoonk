@@ -1,6 +1,7 @@
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { settle } from "../_shared/workflow-report";
 import { startWaitingRewrites } from "../lessons/start-approved-rewrites";
+import { startWaitingLanguages } from "../teams/start-waiting-languages";
 import {
   hearPausesStep,
   keepPagesOwnedStep,
@@ -41,7 +42,7 @@ export async function companyBillsWorkflow() {
   ]);
 
   // After the bills, so a new month's room counts.
-  await startWaitingRewrites();
+  await settle("waitingWork", [startWaitingRewrites(), startWaitingLanguages()]);
 
   return { companies: companies.length };
 }

@@ -1638,6 +1638,7 @@
     "./teams/writing/course-work": "./src/teams/writing/course-work.ts",
     "./teams/writing/hold-named-lessons": "./src/teams/writing/hold-named-lessons.ts",
     "./teams/writing/hold-reading": "./src/teams/writing/hold-reading.ts",
+    "./teams/writing/list-languages-to-write": "./src/teams/writing/list-languages-to-write.ts",
     "./teams/writing/open-draft-lesson": "./src/teams/writing/open-draft-lesson.ts",
     "./teams/writing/settle-editions": "./src/teams/writing/settle-editions.ts",
     "./users/current-user": "./src/users/current-user.ts",
