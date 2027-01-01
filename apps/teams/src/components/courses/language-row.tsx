@@ -79,7 +79,7 @@ function LanguageSteps({
       <div className="flex flex-col gap-2">
         <TryAgain ask={update} size="lg" />
         <p className="text-muted-foreground text-center text-xs">
-          {toPrice(countToWrite(edition))}
+          {toPrice(countToWrite(edition), { isTranslation: true })}
         </p>
       </div>
     );
@@ -105,7 +105,9 @@ function LanguageSteps({
             })}
           </Button>
           {toWrite > 0 && (
-            <p className="text-muted-foreground text-center text-xs">{toPrice(toWrite)}</p>
+            <p className="text-muted-foreground text-center text-xs">
+              {toPrice(toWrite, { isTranslation: true })}
+            </p>
           )}
         </div>
       )}
