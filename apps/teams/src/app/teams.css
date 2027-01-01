@@ -272,8 +272,7 @@
 }
 
 /* A page of somebody's document, as large as a cover. */
-.teams-page > [aria-hidden],
-.teams-page > :has(> [aria-hidden]) {
+.teams-page > span {
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 4;
@@ -282,16 +281,16 @@
   border-radius: inherit;
   box-shadow: none;
 
-  & > [aria-hidden] > span {
+  & > span > span {
     height: 3cqw;
   }
 
-  & > [aria-hidden] > .bg-warning\/60 {
+  & > span > .bg-warning\/60 {
     height: 8cqw;
     border-radius: 1.5cqw;
   }
 
-  & > [aria-hidden] > :last-child {
+  & > span > .font-mono {
     display: none;
   }
 }
@@ -348,7 +347,7 @@
   display: grid;
   padding-block: calc(40 * var(--u)) calc(110 * var(--u));
 
-  & > .st-card:last-child {
+  & > .teams-law-day {
     position: absolute;
     right: calc(-10 * var(--u));
     bottom: calc(10 * var(--u));
@@ -384,7 +383,7 @@
   @media (width < 64rem) {
     padding: 24px var(--st-margin) calc(var(--st-shoulder) + 112px);
 
-    & > .st-card:last-child {
+    & > .teams-law-day {
       right: 24px;
       bottom: calc(var(--st-shoulder) + 24px);
       padding: 16px 20px;

@@ -1069,6 +1069,57 @@ msgctxt "iK99wP"
 msgid "Tell it why"
 msgstr "AIに理由を伝える"
 
+#. Under a team: how many people get a course, now and later.
+#: src/components/approve/for-whom.tsx
+msgctxt "oPJALU"
+msgid "{count, plural, one {# person, and whoever joins later} other {# people, and whoever joins later}}"
+msgstr "{count, plural, other {#人と、今後加わる人}}"
+
+#: src/components/approve/for-whom.tsx
+#: src/components/billing/bill-lines.tsx
+#: src/components/billing/one-bill.tsx
+#: src/components/people/new-teams.tsx
+#: src/components/people/team-cards.tsx
+#: src/components/required/loose-row.tsx
+#: src/components/required/loose-trainings.tsx
+#: src/components/required/paper-rows.tsx
+#: src/components/required/past-kind.tsx
+#: src/components/required/past-lists.tsx
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, other {#人}}"
+
+#. By when a new person has to do something: so many months after they start.
+#: src/components/approve/for-whom.tsx
+msgctxt "zSyU9Z"
+msgid "{count, plural, one {# month after they start} other {# months after they start}}"
+msgstr "{count, plural, other {開始から#か月後}}"
+
+#. When a course is for. {day} is a date, such as Jan 8, or a weekday.
+#: src/components/approve/for-whom.tsx
+msgctxt "jQX32w"
+msgid "by {day}"
+msgstr "{day}まで"
+
+#. When a course is for, counted from each person's first day at work.
+#: src/components/approve/for-whom.tsx
+msgctxt "fMuVVO"
+msgid "{count, plural, one {# day after they start} other {# days after they start}}"
+msgstr "{count, plural, other {開始から#日後}}"
+
+#. A button. Marks every person of a list.
+#: src/components/approve/for-whom.tsx
+#: src/components/people/listed-people.tsx
+msgctxt "9pxiR4"
+msgid "Everybody"
+msgstr "全員"
+
+#. [audience] Title over who gets what an AI made.
+#: src/components/approve/for-whom.tsx
+msgctxt "documentAudience"
+msgid "For"
+msgstr "対象"
+
 #. Title over the words written on a lesson's picture, where some of them change.
 #: src/components/approve/proposal.tsx
 msgctxt "IiGe0_"
@@ -1119,57 +1170,6 @@ msgstr "チームが提案できること"
 msgctxt "IVG59G"
 msgid "What your people practice"
 msgstr "チームが練習すること"
-
-#. Under a team: how many people get a course, now and later.
-#: src/components/approve/proposal.tsx
-msgctxt "oPJALU"
-msgid "{count, plural, one {# person, and whoever joins later} other {# people, and whoever joins later}}"
-msgstr "{count, plural, other {#人と、今後加わる人}}"
-
-#: src/components/approve/proposal.tsx
-#: src/components/billing/bill-lines.tsx
-#: src/components/billing/one-bill.tsx
-#: src/components/people/new-teams.tsx
-#: src/components/people/team-cards.tsx
-#: src/components/required/loose-row.tsx
-#: src/components/required/loose-trainings.tsx
-#: src/components/required/paper-rows.tsx
-#: src/components/required/past-kind.tsx
-#: src/components/required/past-lists.tsx
-msgctxt "wvpAzz"
-msgid "{count, plural, one {# person} other {# people}}"
-msgstr "{count, plural, other {#人}}"
-
-#. By when a new person has to do something: so many months after they start.
-#: src/components/approve/proposal.tsx
-msgctxt "zSyU9Z"
-msgid "{count, plural, one {# month after they start} other {# months after they start}}"
-msgstr "{count, plural, other {開始から#か月後}}"
-
-#. When a course is for. {day} is a date, such as Jan 8, or a weekday.
-#: src/components/approve/proposal.tsx
-msgctxt "jQX32w"
-msgid "by {day}"
-msgstr "{day}まで"
-
-#. When a course is for, counted from each person's first day at work.
-#: src/components/approve/proposal.tsx
-msgctxt "fMuVVO"
-msgid "{count, plural, one {# day after they start} other {# days after they start}}"
-msgstr "{count, plural, other {開始から#日後}}"
-
-#. A button. Marks every person of a list.
-#: src/components/approve/proposal.tsx
-#: src/components/people/listed-people.tsx
-msgctxt "9pxiR4"
-msgid "Everybody"
-msgstr "全員"
-
-#. [audience] Title over who gets what an AI made.
-#: src/components/approve/proposal.tsx
-msgctxt "documentAudience"
-msgid "For"
-msgstr "対象"
 
 #. What somebody wrote when they turned down what an AI asked for.
 #: src/components/approve/proposal.tsx
@@ -3445,14 +3445,6 @@ msgctxt "cHI_WH"
 msgid "Or somebody by name"
 msgstr "または名前で探す"
 
-#. Beside a button that gives a course to people who aren't at the company yet: what they add to its bill. {price} is a price, such as $10.
-#. Over the button that adds people to a company. {price} is what they add to its bill.
-#: src/components/give/give-to-new.tsx
-#: src/components/people/bring-people.tsx
-msgctxt "_ELOui"
-msgid "{price} more a month"
-msgstr "月々{price}の追加"
-
 #. A switch: people who join a team later get it too. {name} is the team.
 #: src/components/give/give-to-them.tsx
 msgctxt "SnyxfG"
@@ -3644,6 +3636,7 @@ msgstr "勤務先のメールアドレス"
 
 #. Over fields for the names and emails of whoever gets a course, at a company with nobody in it yet.
 #: src/components/give/new-names.tsx
+#: src/components/give/who-they-are.tsx
 msgctxt "-F9CZK"
 msgid "Who gets it?"
 msgstr "誰に割り当てますか？"
@@ -3753,6 +3746,14 @@ msgstr "{count, plural, other {#人に配信中です}}"
 msgctxt "RjhLmD"
 msgid "{count, plural, =0 {Whoever joins gets it} one {Given to # person} other {Given to # people}}"
 msgstr "{count, plural, =0 {これから参加する人に割り当てられます} other {#人に割り当てました}}"
+
+#. Beside a button that gives a course to people who aren't at the company yet: what they add to its bill. {price} is a price, such as $10.
+#. Over the button that adds people to a company. {price} is what they add to its bill.
+#: src/components/give/use-new-price.ts
+#: src/components/people/bring-people.tsx
+msgctxt "_ELOui"
+msgid "{price} more a month"
+msgstr "月々{price}の追加"
 
 #. Part of a course at work: somebody has to teach it in person.
 #: src/components/given/asked-words.ts
@@ -5823,6 +5824,7 @@ msgstr "名前を伏せて送信"
 #: src/components/lesson/end-picture.tsx
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/returns-player.tsx
+#: src/components/people/people-found.tsx
 #: src/components/people/person-picker.tsx
 #: src/components/practice/practice-end.tsx
 #: src/components/practice/practice-help.tsx
@@ -7650,6 +7652,18 @@ msgstr "{count, plural, other {#人は変更なし}}"
 msgctxt "L4-Xik"
 msgid "Is “{team}” the same team as “{other}”?"
 msgstr "「{team}」と「{other}」は同じチームですか？"
+
+#. Under a question on whether two people with the same name are one person. {email} is the email we have and {other} the one somebody just typed.
+#: src/components/people/list-questions.tsx
+msgctxt "6GSEEV"
+msgid "You have {email}, and typed {other}"
+msgstr ""
+
+#. A question with yes or no: somebody typed a person by the name of one who's at the company already, with another email.
+#: src/components/people/list-questions.tsx
+msgctxt "TtfukD"
+msgid "Is this the same {name}?"
+msgstr ""
 
 #. Under somebody's name on a list, whose email there belongs to another person. {name} is that other person.
 #: src/components/people/list-questions.tsx

@@ -1,10 +1,7 @@
 "use client";
 
-import { countOnPlan } from "@/components/billing/count-on-plan";
-import { StartPaying } from "@/components/billing/start-paying";
 import { type PeopleList } from "@/components/people/list-questions";
 import { useChange } from "@/components/use-change";
-import { getGivePath } from "@/lib/give-paths";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { useState } from "react";
 import { bringNewAction } from "./give-actions";
@@ -12,19 +9,14 @@ import { GiveFooter } from "./give-footer";
 import { GiveLink } from "./give-link";
 import { type FormProps, LinkButton } from "./give-parts";
 import { GiveWhen } from "./give-when";
-import { type Thing } from "./giving";
 import { type NewName, NewNames, listWritten, toNewName } from "./new-names";
 import { PickLawGroup } from "./pick-law-group";
 import { toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
 import { useNewPrice } from "./use-new-price";
+import { usePlanFirst } from "./use-plan-first";
 import { useTerms } from "./use-terms";
 import { WhoTheyAre } from "./who-they-are";
-
-/** Where they come back to from paying. A language has no page of its own here, so its bill opens. */
-function toPage(thing: Thing): string | undefined {
-  return thing.kind === "training" || thing.kind === "situation" ? getGivePath(thing) : undefined;
-}
 
 /** For a company with nobody else in it: whoever it's for comes in with it. */
 export function GiveToNew({ choices, company, from, onBack, onDone, today, what }: FormProps) {
@@ -36,10 +28,8 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
   const [asked, setAsked] = useState<PeopleList | null>(null);
 
   const offer = choices?.offer ?? null;
-  const needsPlan = offer?.isPaying === false;
-  const [isPaying, setIsPaying] = useState(false);
 
-  const { giveIt, link, pending, sendToChat } = useGiveIt({
+  const { giveIt, isLinking, link, pending, sendToChat } = useGiveIt({
     arriving: 0,
     company,
     onDone,
@@ -49,6 +39,7 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
 
   const written = listWritten(names);
   const price = useNewPrice(offer, written.length);
+  const { plan, planFirst } = usePlanFirst({ added: written.length, company, offer, thing });
 
   const { askFirst, giving, lawDueIn, left, question, toldOn, when } = useTerms({
     choices,
@@ -62,9 +53,9 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
 
   // With no plan they wait, and come in the moment it starts.
   const giveThem = (personIds: string[]) =>
-    needsPlan
-      ? setIsPaying(true)
-      : giveIt({ ...giving, to: { groupIds: [], kind: "some", personIds }, whoeverJoins: false });
+    planFirst(() =>
+      giveIt({ ...giving, to: { groupIds: [], kind: "some", personIds }, whoeverJoins: false }),
+    );
 
   const bringThem = () =>
     bringing.change(
@@ -75,17 +66,6 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
           "list" in brought ? setAsked(brought.list) : giveThem(brought.personIds),
       },
     );
-
-  const paying = offer && (
-    <StartPaying
-      company={company}
-      offer={offer}
-      onOpenChange={setIsPaying}
-      open={isPaying}
-      page={toPage(thing)}
-      people={countOnPlan(offer, written.length)}
-    />
-  );
 
   if (link) {
     return <GiveLink offer={offer} path={link} what={what} />;
@@ -103,7 +83,7 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
           onBrought={giveThem}
           onRead={setAsked}
         />
-        {paying}
+        {plan}
       </>
     );
   }
@@ -128,8 +108,8 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
           withDaysIn={false}
         />
         <LinkButton
-          busy={pending}
-          onClick={() => askFirst(() => (needsPlan ? setIsPaying(true) : sendToChat(giving)))}
+          busy={isLinking}
+          onClick={() => askFirst(() => planFirst(() => sendToChat(giving)))}
         />
       </DrawerContent>
       <GiveFooter
@@ -151,7 +131,7 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
         whoeverJoins={false}
       />
       {question}
-      {paying}
+      {plan}
     </>
   );
 }
