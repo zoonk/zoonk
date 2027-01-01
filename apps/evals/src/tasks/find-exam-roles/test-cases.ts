@@ -75,7 +75,7 @@ export const TEST_CASES: ExamRolesCase[] = [
   },
   {
     /** Candidates sign up for a block of jobs, so some name only that. */
-    expected: { asked: ["Bloco Temático 3"] },
+    expected: { asked: ["Bloco Temático 3", "Ciências, Dados e Tecnologia"] },
     id: "pt-cnu-2025-block",
     userInput: {
       documents: CNU_2025_DOCUMENTS,
@@ -106,7 +106,7 @@ export const TEST_CASES: ExamRolesCase[] = [
     },
   },
   {
-    expected: { asked: ["Ciência de Dados"] },
+    expected: { asked: ["Ciência de Dados"], leavesOut: ["Especialidade"] },
     id: "pt-cgu-2026-everyday-name",
     userInput: {
       documents: [CGU_2026_NOTICE],
@@ -127,7 +127,7 @@ export const TEST_CASES: ExamRolesCase[] = [
     },
   },
   {
-    expected: { asked: ["Museólogo"] },
+    expected: { asked: ["Museólogo"], leavesOut: ["Cargo", "Especialidade"] },
     id: "pt-camara-2026-profession",
     userInput: {
       documents: [CAMARA_2026_NOTICE],
@@ -176,7 +176,7 @@ export const TEST_CASES: ExamRolesCase[] = [
   },
   {
     /** Lei nº 15.141/2025 renamed the analysts, and the notice doesn't say so: only Sonnet knows. */
-    expected: { asked: ["Auditor"] },
+    expected: { asked: ["Auditor"], leavesOut: ["Perfil", "Banco Central"] },
     id: "pt-bcb-2026-renamed-job",
     userInput: {
       documents: [BCB_2026_AUDITOR_NOTICE],
@@ -196,7 +196,11 @@ export const TEST_CASES: ExamRolesCase[] = [
     },
   },
   {
-    expected: { asked: ["Auditor-Fiscal"], lists: ["Analista-Tributário"] },
+    expected: {
+      asked: ["Auditor-Fiscal"],
+      leavesOut: ["Receita Federal"],
+      lists: ["Analista-Tributário"],
+    },
     id: "pt-receita-2026-short-name",
     userInput: {
       documents: [RECEITA_2026_NOTICE],
@@ -269,5 +273,82 @@ export const TEST_CASES: ExamRolesCase[] = [
     expected: { asked: ["физик"] },
     id: "ru-ege-2027-paper",
     userInput: { documents: EGE_PHYSICS_DOCUMENTS, exam: "ЕГЭ", language: "ru", role: "Физика" },
+  },
+  {
+    /** Two jobs in one notice, each of which the exam's page starts on its own. */
+    expected: {
+      asked: null,
+      job: null,
+      leavesOut: ["Receita Federal"],
+      lists: ["Auditor-Fiscal", "Analista-Tributário"],
+    },
+    id: "pt-receita-2026-no-role",
+    userInput: {
+      documents: [RECEITA_2026_NOTICE],
+      exam: "Concurso Público da Receita Federal do Brasil",
+      language: "pt",
+      role: null,
+    },
+  },
+  {
+    /** One job in four profiles: the reading is the job's, and the profile is chosen inside it. */
+    expected: {
+      asked: null,
+      job: ["Auditor"],
+      leavesOut: ["Perfil", "Banco Central"],
+      lists: ["Política Econômica", "Segurança Cibernética"],
+    },
+    id: "pt-bcb-2026-no-role",
+    userInput: {
+      documents: [BCB_2026_AUDITOR_NOTICE],
+      exam: "Concurso do Banco Central do Brasil",
+      language: "pt",
+      role: null,
+    },
+  },
+  {
+    expected: {
+      asked: null,
+      job: ["Analista Judiciário"],
+      lists: ["Contabilidade", "Banco de Dados"],
+    },
+    id: "pt-tjpb-2026-no-role",
+    userInput: {
+      documents: [TJPB_2026_NOTICE],
+      exam: "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+      language: "pt",
+      role: null,
+    },
+  },
+  {
+    /** Held in phases, yet it fills one job. */
+    expected: { asked: null, job: ["Diplomata", "Terceiro Secretário"] },
+    id: "pt-cacd-2026-no-role",
+    userInput: {
+      documents: [CACD_2026_NOTICE],
+      exam: "Concurso de Admissão à Carreira de Diplomata (CACD)",
+      language: "pt",
+      role: null,
+    },
+  },
+  {
+    expected: { asked: null, listsNone: true },
+    id: "pt-oab-48-no-role",
+    userInput: {
+      documents: [OAB_48_NOTICE],
+      exam: "OAB Exame de Ordem Unificado",
+      language: "pt",
+      role: null,
+    },
+  },
+  {
+    expected: { asked: null, listsNone: true },
+    id: "en-fe-no-role",
+    userInput: { documents: FE_DOCUMENTS, exam: "FE Exam", language: "en", role: null },
+  },
+  {
+    expected: { asked: null, listsNone: true },
+    id: "ru-ege-2027-no-role",
+    userInput: { documents: EGE_PHYSICS_DOCUMENTS, exam: "ЕГЭ", language: "ru", role: null },
   },
 ];

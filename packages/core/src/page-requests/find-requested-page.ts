@@ -2,7 +2,8 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { normalizeString } from "@zoonk/utils/string";
-import { getExamNoticeUrl } from "../library/exams/exam-identity";
+import { readNoticeUrl } from "../library/exams/exam-identity";
+import { listExamReadings } from "../library/exams/find-exam-job";
 import { findCourseByTitle } from "../library/identity/kinds/course-identity";
 import { findNamedInstrument } from "./_utils/named-instrument";
 import { findNamedLanguage } from "./_utils/named-language";
@@ -13,7 +14,7 @@ async function findExamPageId({ country, language, name }: PageRequestInput) {
   const page = await db.query.courses.findFirst({
     columns: { id: true },
     where: {
-      examBlueprint: { country: { in: [ANY_COUNTRY, ...(country ? [country] : [])] } },
+      exam: { country: { in: [ANY_COUNTRY, ...(country ? [country] : [])] } },
       format: "exam",
       language,
       normalizedTitle: normalizeString(name),
@@ -75,7 +76,7 @@ async function findEarlierRequest({ country, kind, language, name }: PageRequest
 }
 
 /**
- * Internal: staff bring a notice its exam's page wasn't read from, such as a new edition's, so the
+ * Internal: staff bring a notice none of the exam's was read from, such as a new edition's, so the
  * page they'd get back is out of date.
  */
 export async function bringsNewNotice({
@@ -90,18 +91,20 @@ export async function bringsNewNotice({
   }
 
   const [course, read] = await Promise.all([
-    db.query.courses.findFirst({ columns: { examBlueprintId: true }, where: { id: page.id } }),
+    db.query.courses.findFirst({ columns: { examId: true }, where: { id: page.id } }),
     db.query.pageRequests.findFirst({
       columns: { id: true },
       where: { courseId: page.id, noticeUrl, state: "ready" },
     }),
   ]);
 
-  if (read || !course?.examBlueprintId) {
+  if (read || !course?.examId) {
     return false;
   }
 
-  return (await getExamNoticeUrl(course.examBlueprintId)) !== noticeUrl;
+  const readings = await listExamReadings({ examId: course.examId, languages: [page.language] });
+
+  return readings.every((reading) => readNoticeUrl(reading) !== noticeUrl);
 }
 
 /** Internal: a page by the same name, found without a model, so asking for it again costs nothing. */

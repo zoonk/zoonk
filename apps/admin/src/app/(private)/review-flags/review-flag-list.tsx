@@ -2,6 +2,7 @@ import { AdminSection, AdminSectionEmpty, AdminSectionSkeleton } from "@/compone
 import { Link } from "@/components/link";
 import { type AdminReviewFlag, listOpenReviewFlags } from "@/data/review-flags/list-review-flags";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
+import { examName } from "@/lib/exam-name";
 import { formatDate, toWords } from "@/lib/format";
 import { getItemLabel } from "@/lib/item-label";
 import { FactSegments } from "@zoonk/ui/components/fact-segments";
@@ -46,9 +47,9 @@ async function NoticeFacts({ notice }: { notice: AdminReviewFlag["notice"] }) {
     <>
       <Link
         className={`${LINK_CLASS} text-foreground`}
-        href={exam ? `/exams/${exam.id}` : `/sources/${notice.source.id}`}
+        href={exam ? `/exams/jobs/${exam.id}` : `/sources/${notice.source.id}`}
       >
-        {exam ? exam.name : notice.source.title}
+        {exam ? examName(exam) : notice.source.title}
       </Link>
       {" · "}
       {formatDate(notice.createdAt, { timeZone })}

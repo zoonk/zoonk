@@ -3,6 +3,7 @@ import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
 import { ProvenanceLine } from "@/components/provenance";
 import { type AdminChangeNotice } from "@/data/sources/list-change-notices";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
+import { examName } from "@/lib/exam-name";
 import { formatDateTime } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
 
@@ -47,8 +48,8 @@ export async function ChangeNoticeTable({
           {showExam ? (
             <TableCell>
               {notice.examBlueprint ? (
-                <AdminTableRowLink href={`/exams/${notice.examBlueprint.id}`}>
-                  {notice.examBlueprint.name}
+                <AdminTableRowLink href={`/exams/jobs/${notice.examBlueprint.id}`}>
+                  {examName(notice.examBlueprint)}
                 </AdminTableRowLink>
               ) : (
                 "—"

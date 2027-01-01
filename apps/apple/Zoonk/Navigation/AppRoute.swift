@@ -86,7 +86,8 @@ enum AppRoute: Hashable, Identifiable {
   /// `tailor` opens every setup question still left, also once lesson 1 was started.
   case goalSetup(goalId: String, tailor: Bool = false)
   case companyLesson(CompanyLessonPlace)
-  case courseStart(courseId: String, chapterId: String? = nil)
+  /// `job` is one of an exam page's jobs, phases or papers, by name.
+  case courseStart(courseId: String, chapterId: String? = nil, job: String? = nil)
   case explain(goalId: String)
   case planLink(planId: String)
   /// The whole onboarding missions one write just finished, played once over where the press went.

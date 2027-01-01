@@ -1,7 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { readBlueprintContent } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
-import { type Course, type ExamBlueprint, type Skill, type Source, type tables } from "@zoonk/db";
+import {
+  type Course,
+  type Exam,
+  type ExamBlueprint,
+  type Skill,
+  type Source,
+  type tables,
+} from "@zoonk/db";
 import { z } from "zod";
 
 type BlueprintWords = typeof tables.examBlueprintWords.$inferSelect;
@@ -131,6 +138,11 @@ export function readProduction(examBlueprintId: string) {
     throw new Error("Only a shared exam's notice is read again.");
   }
 
+  const { record: exam } = staff({
+    args: ["staff", "get", "Exam", blueprint.examId],
+    schema: z.object({ record: z.custom<Exam>() }),
+  });
+
   const content = readBlueprintContent(blueprint);
 
   const ids = [...new Set([blueprint.sourceId, ...(content.edition.sourceIds ?? [])])].filter(
@@ -162,7 +174,7 @@ export function readProduction(examBlueprintId: string) {
     schema: z.object({ records: z.array(z.custom<BlueprintWords>()) }),
   });
 
-  return { blueprint, content, graphs: readGraphs(examBlueprintId), sources, words };
+  return { blueprint, content, exam, graphs: readGraphs(examBlueprintId), sources, words };
 }
 
 export type Production = ReturnType<typeof readProduction>;

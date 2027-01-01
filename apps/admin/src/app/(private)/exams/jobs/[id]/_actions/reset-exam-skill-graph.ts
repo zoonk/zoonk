@@ -26,6 +26,6 @@ export async function resetExamSkillGraphAction(formData: FormData): Promise<Sta
     return { approval: null, error: "This exam has no skill graph to reset." };
   }
 
-  revalidatePath(`/exams/${examBlueprintId}`);
+  revalidatePath(`/exams/jobs/${examBlueprintId}`);
   return { approval: null, error: null };
 }

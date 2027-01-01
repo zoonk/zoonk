@@ -436,10 +436,7 @@ export const relations = defineRelations(tables, (r) => ({
     categories: r.many.courseCategories({ from: r.courses.id, to: r.courseCategories.courseId }),
     certificates: r.many.certificates({ from: r.courses.id, to: r.certificates.courseId }),
     courseChapters: r.many.courseChapters({ from: r.courses.id, to: r.courseChapters.courseId }),
-    examBlueprint: r.one.examBlueprints({
-      from: r.courses.examBlueprintId,
-      to: r.examBlueprints.id,
-    }),
+    exam: r.one.exams({ from: r.courses.examId, to: r.exams.id }),
     family: r.one.courseFamilies({ from: r.courses.familyId, to: r.courseFamilies.id }),
     goFurtherLessons: r.many.lessons({ from: r.courses.id, to: r.lessons.goFurtherCourseId }),
     goals: r.many.goals({ from: r.courses.id, to: r.goals.primaryCourseId }),
@@ -495,6 +492,7 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.examBlueprints.id,
       to: r.examCourseWeights.examBlueprintId,
     }),
+    exam: r.one.exams({ from: r.examBlueprints.examId, optional: false, to: r.exams.id }),
     examResults: r.many.examResults({
       from: r.examBlueprints.id,
       to: r.examResults.examBlueprintId,
@@ -504,7 +502,6 @@ export const relations = defineRelations(tables, (r) => ({
     items: r.many.items({ from: r.examBlueprints.id, to: r.items.examBlueprintId }),
     mockExams: r.many.mockExams({ from: r.examBlueprints.id, to: r.mockExams.examBlueprintId }),
     owner: r.one.users({ from: r.examBlueprints.ownerId, to: r.users.id }),
-    pages: r.many.courses({ from: r.examBlueprints.id, to: r.courses.examBlueprintId }),
     skillGraphs: r.many.examSkillGraphs({
       from: r.examBlueprints.id,
       to: r.examSkillGraphs.examBlueprintId,
@@ -541,6 +538,14 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.examBlueprints.id,
     }),
   },
+  exams: {
+    goals: r.many.goals({ from: r.exams.id, to: r.goals.examId }),
+    mergedExams: r.many.exams({ from: r.exams.id, to: r.exams.mergedIntoId }),
+    mergedInto: r.one.exams({ from: r.exams.mergedIntoId, to: r.exams.id }),
+    owner: r.one.users({ from: r.exams.ownerId, to: r.users.id }),
+    pages: r.many.courses({ from: r.exams.id, to: r.courses.examId }),
+    readings: r.many.examBlueprints({ from: r.exams.id, to: r.examBlueprints.examId }),
+  },
   feedback: {
     contentFixes: r.many.contentFixes({ from: r.feedback.id, to: r.contentFixes.feedbackId }),
     user: r.one.users({ from: r.feedback.userId, to: r.users.id }),
@@ -576,6 +581,7 @@ export const relations = defineRelations(tables, (r) => ({
     certificates: r.many.certificates({ from: r.goals.id, to: r.certificates.goalId }),
     currentFor: r.many.brandPeople({ from: r.goals.id, to: r.brandPeople.currentGoalId }),
     evaluationRuns: r.many.evaluationRuns({ from: r.goals.id, to: r.evaluationRuns.goalId }),
+    exam: r.one.exams({ from: r.goals.examId, to: r.exams.id }),
     examBlueprint: r.one.examBlueprints({ from: r.goals.examBlueprintId, to: r.examBlueprints.id }),
     examResult: r.one.examResults({ from: r.goals.id, to: r.examResults.goalId }),
     goalSources: r.many.goalSources({ from: r.goals.id, to: r.goalSources.goalId }),

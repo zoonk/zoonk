@@ -7,7 +7,8 @@ import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getWritingSkillIds } from "../../learner/writing-skills";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
-import { buildExamIdentityKey } from "../../library/exams/exam-identity";
+import { toReadingIdentity } from "../../library/exams/exam-identity";
+import { type ExamReading } from "../../library/exams/exam-reading";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
 import { findTaskSubjects } from "../../library/exams/written-task-subjects";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
@@ -83,23 +84,18 @@ function rereadStructure(structure: ExamStructure, reword = false): ExamStructur
 }
 
 async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
-  const identity = {
-    board: "Cebraspe",
-    country: "BR",
-    language: "pt",
-    name: "CGU",
-    ownerId: null,
-    role: `Auditor Federal de Finanças e Controle ${crypto.randomUUID()}`,
-  };
-
   const source = await sourceFixture();
 
-  let blueprint = await examBlueprintFixture({
-    ...identity,
-    identityKey: buildExamIdentityKey(identity),
+  let blueprint: ExamReading = await examBlueprintFixture({
+    board: "Cebraspe",
+    language: "pt",
+    name: "CGU",
+    role: "Auditor Federal de Finanças e Controle",
     sourceId: source.id,
     structure: SAVED,
   });
+
+  const identity = toReadingIdentity(blueprint);
 
   const read = (structure: ExamStructure) =>
     saveExamBlueprint({

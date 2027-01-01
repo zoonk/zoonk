@@ -453,7 +453,7 @@ object AppLink {
                     }
 
                     first == "start" && second == "course" -> {
-                        AppRoute.CourseStart(courseId = third, chapterId = query["chapter"])
+                        AppRoute.CourseStart(courseId = third, chapterId = query["chapter"], job = query["job"])
                     }
 
                     else -> {

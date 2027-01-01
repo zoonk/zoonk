@@ -1,14 +1,12 @@
 import { AdminCheckDate } from "@/components/admin-check-date";
 import { AdminSection } from "@/components/admin-section";
-import { CopyLinkButton } from "@/components/copy-link-button";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { Link } from "@/components/link";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
 import { StateMark } from "@/components/state-mark";
-import { type AdminExam } from "@/data/exams/get-exam";
+import { type AdminExamJob } from "@/data/exams/get-exam-job";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { countryName } from "@/lib/country-name";
-import { getCoursePageUrl } from "@/lib/course-page-url";
 import { formatCount, formatDateTime, formatDay } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
@@ -18,7 +16,7 @@ import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { BrainCircuitIcon, CalendarIcon, ListChecksIcon, TargetIcon } from "lucide-react";
-import { formatExamDate } from "../_utils/format-exam-date";
+import { formatExamDate } from "../../_utils/format-exam-date";
 
 /** How far the exam's day is from staff's today, in whole calendar days. */
 function daysAway({
@@ -40,7 +38,7 @@ function daysAway({
   return days > 0 ? `In ${formatCount(days, "day")}` : `${formatCount(-days, "day")} ago`;
 }
 
-export async function ExamTotals({ exam }: { exam: AdminExam }) {
+export async function ExamTotals({ exam }: { exam: AdminExamJob }) {
   const [now, timeZone] = await Promise.all([getRequestInstant(), getAdminTimeZone()]);
   const skills = exam.skillGraph ? parsePlanGraph(exam.skillGraph.graph).skills.length : 0;
 
@@ -60,7 +58,7 @@ export async function ExamTotals({ exam }: { exam: AdminExam }) {
 
       <StatTile
         detail={exam.skillGraph ? null : <StateMark state="planned">Not written yet</StateMark>}
-        href={exam.skillGraph ? `/exams/${exam.id}?tab=graph` : undefined}
+        href={exam.skillGraph ? `/exams/jobs/${exam.id}?tab=graph` : undefined}
         icon={<BrainCircuitIcon />}
         title="Skills"
         value={skills.toLocaleString("en")}
@@ -86,7 +84,7 @@ export async function ExamTotals({ exam }: { exam: AdminExam }) {
  * The dates the notice gives, in its own words. When it lists none, the registration deadline:
  * the exam's own date is the tile above.
  */
-export function ExamEditionDates({ exam }: { exam: AdminExam }) {
+export function ExamEditionDates({ exam }: { exam: AdminExamJob }) {
   const edition = examEditionSchema.safeParse(exam.edition).data;
   const dates = edition?.dates ?? [];
 
@@ -118,35 +116,7 @@ export function ExamEditionDates({ exam }: { exam: AdminExam }) {
   );
 }
 
-/** Its page in each language, once there is one: the header copies the only one's link. */
-export function ExamPages({ exam }: { exam: AdminExam }) {
-  if (exam.pages.length === 0) {
-    return null;
-  }
-
-  return (
-    <AdminSection title={exam.pages.length > 1 ? "Pages" : "Page"}>
-      <DetailFields>
-        {exam.pages.map((page) => (
-          <DetailField key={page.id} label={languageName(page.language)} mono={false}>
-            <span className="flex flex-wrap items-center justify-between gap-2">
-              <Link className={LINK_CLASS} href={`/courses/${page.id}`}>
-                {page.title}
-              </Link>
-              {page.isPublished ? (
-                <CopyLinkButton link={getCoursePageUrl(page)} name={page.title} />
-              ) : (
-                <StateMark state="archived">Hidden</StateMark>
-              )}
-            </span>
-          </DetailField>
-        ))}
-      </DetailFields>
-    </AdminSection>
-  );
-}
-
-export function ExamChecking({ exam }: { exam: AdminExam }) {
+export function ExamChecking({ exam }: { exam: AdminExamJob }) {
   return (
     <AdminSection title="Checking for changes">
       <DetailFields>
@@ -167,16 +137,18 @@ export function ExamChecking({ exam }: { exam: AdminExam }) {
   );
 }
 
-export async function ExamDetails({ exam }: { exam: AdminExam }) {
+export async function ExamDetails({ exam }: { exam: AdminExamJob }) {
   const timeZone = await getAdminTimeZone();
 
   return (
     <AdminSection title="Details">
       <DetailFields>
-        <DetailField label="Identity key">{exam.identityKey}</DetailField>
+        <DetailField label="Identity key">
+          {[exam.exam.identityKey, exam.roleKey].filter(Boolean).join(" · ")}
+        </DetailField>
         <DetailField label="Board">{exam.board}</DetailField>
         <DetailField label="Role">{exam.role || "—"}</DetailField>
-        <DetailField label="Country">{countryName(exam.country)}</DetailField>
+        <DetailField label="Country">{countryName(exam.exam.country)}</DetailField>
         <DetailField label="Language">{languageName(exam.language)}</DetailField>
         <DetailField label="Good until" mono={false}>
           {exam.validUntil ? formatDateTime(exam.validUntil, { timeZone }) : null}

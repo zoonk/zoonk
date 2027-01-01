@@ -6,7 +6,7 @@ function recent(code: string, id: string) {
   return {
     contentCountry: code,
     details: {},
-    examBlueprint: null,
+    exam: null,
     id,
     kind: "learn" as const,
     language: "pt",

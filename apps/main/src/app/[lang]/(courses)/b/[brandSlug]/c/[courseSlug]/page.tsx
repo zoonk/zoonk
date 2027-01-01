@@ -5,11 +5,13 @@ import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getCourseUrl } from "@/lib/public/public-canonical";
 import { parseCourseSearchText } from "@zoonk/core/courses/course-landing-page";
 import { listCourseEditionLinks } from "@zoonk/core/courses/list-published-course-editions";
+import { type ExamPage } from "@zoonk/core/exams/page/exam-page-contract";
 import { getExamPage } from "@zoonk/core/exams/page/get-exam-page";
 import {
   NotFoundPage,
   getNotFoundMetadata,
 } from "@zoonk/learner-web/components/errors/not-found-page";
+import { permanentRedirect } from "@zoonk/learner-web/i18n/navigation";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -46,6 +48,13 @@ async function getEditionAlternates(courseId: string): Promise<Record<string, st
   );
 }
 
+/** The year every job, phase or paper with a known day is held in. */
+function findExamYear({ examDate, jobs }: ExamPage): string | null {
+  const days = [examDate, ...jobs.map((job) => job.examDate)].filter((day) => day !== null);
+  const [year, ...others] = new Set(days.map((day) => String(new Date(day).getUTCFullYear())));
+  return others.length === 0 ? (year ?? null) : null;
+}
+
 /** What people type to find the page; an exam's year with it, which candidates search by. */
 async function getSearchText(course: LibraryCourseRoute["course"], locale: string) {
   const search = parseCourseSearchText(course.landingPage);
@@ -55,7 +64,7 @@ async function getSearchText(course: LibraryCourseRoute["course"], locale: strin
   }
 
   const [t, exam] = await Promise.all([getExtracted({ locale }), getExamPage(course)]);
-  const year = exam?.examDate && String(new Date(exam.examDate).getUTCFullYear());
+  const year = exam && findExamYear(exam);
 
   return {
     description: t({
@@ -133,11 +142,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return getNotFoundMetadata();
   }
 
-  return getLibraryCourseMetadata({ locale: lang, params: routeParams, route });
+  return route.kind === "redirect"
+    ? {}
+    : getLibraryCourseMetadata({ locale: lang, params: routeParams, route });
 }
 
 export default async function CoursePage({ params }: Props) {
   const { lang, ...routeParams } = await params;
+  const locale = getSupportedLocaleFromLanguage(lang);
   const route = await resolveCourseRoute(routeParams);
 
   if (route.kind === "notFound") {
@@ -148,11 +160,9 @@ export default async function CoursePage({ params }: Props) {
     );
   }
 
-  return (
-    <LibraryCoursePage
-      locale={getSupportedLocaleFromLanguage(lang)}
-      params={routeParams}
-      route={route}
-    />
-  );
+  if (route.kind === "redirect") {
+    return permanentRedirect({ href: route.href, locale });
+  }
+
+  return <LibraryCoursePage locale={locale} params={routeParams} route={route} />;
 }

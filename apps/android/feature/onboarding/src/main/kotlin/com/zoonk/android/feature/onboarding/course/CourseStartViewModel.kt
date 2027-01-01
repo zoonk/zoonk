@@ -60,13 +60,14 @@ internal class CourseStartViewModel(
         courseId: String,
         chapterId: String?,
         language: String,
+        job: String? = null,
     ) {
         if (isStarting) return
         isStarting = true
         startFailure.clear()
         val asked = visit.number
         viewModelScope.launch {
-            when (val outcome = store.startCourse(courseId, chapterId, level.takeIf { chapterId == null }, language)) {
+            when (val outcome = store.startCourse(courseId, chapterId, level.takeIf { chapterId == null }, language, job)) {
                 is WriteOutcome.Done -> {
                     started = outcome.value
                     return@launch

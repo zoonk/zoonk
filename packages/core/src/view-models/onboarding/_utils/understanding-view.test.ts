@@ -182,6 +182,7 @@ describe(toUnderstandingView, () => {
     const cardFor = (examMonth: number) =>
       cardOf({
         found: (lookup) => ({
+          examId: null,
           lookup,
           searched: [],
           stored: { blueprintId, dates: [NOTICE_DAY], pastYear: false },
@@ -209,6 +210,7 @@ describe(toUnderstandingView, () => {
   it("forgets a year whose exam is already over, so the next sitting is the exam's date everywhere", async () => {
     const card = await cardOf({
       found: (lookup) => ({
+        examId: null,
         lookup,
         searched: [],
         stored: { blueprintId: randomUUID(), dates: [NOTICE_DAY], pastYear: true },

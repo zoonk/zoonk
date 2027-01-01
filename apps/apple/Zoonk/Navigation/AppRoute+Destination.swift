@@ -253,8 +253,8 @@ extension AppRoute {
       MissionDoneScreen(moments: moments)
     case .companyLesson(let place):
       CompanyLessonScreen(place: place)
-    case .courseStart(let courseId, let chapterId):
-      CourseStartScreen(courseId: courseId, chapterId: chapterId)
+    case .courseStart(let courseId, let chapterId, let job):
+      CourseStartScreen(courseId: courseId, chapterId: chapterId, job: job)
     case .explain(let goalId):
       ExplainScreen(goalId: goalId)
     case .planLink(let planId):
