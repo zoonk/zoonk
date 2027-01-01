@@ -241,7 +241,9 @@ struct Cover<Face: View, Tag: View, Chip: View, Fields: View, Actions: View, Not
 
       if chipsBeside, Chip.self != EmptyView.self {
         HStack(spacing: 12) {
-          shownLine(wide: wide).frame(maxWidth: .infinity, alignment: .leading)
+          if !line.isEmpty {
+            shownLine(wide: wide).frame(maxWidth: .infinity, alignment: .leading)
+          }
           chip
         }
       } else if !buttonsFirst, !line.isEmpty {
