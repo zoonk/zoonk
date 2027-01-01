@@ -73,6 +73,13 @@ const learnerSummaryGoalSchema = z
       }),
     displayName: z.string(),
     examDate: z.iso.date().nullable(),
+    examJob: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "Which of its exam page's `jobs` the goal is for, by name, so the page offers to continue that one and to start another; null for any other goal",
+      }),
     id: uuidSchema(),
     isActive: z.boolean().meta({ description: "The goal the tabs show" }),
     isSettingUp: z
@@ -82,13 +89,6 @@ const learnerSummaryGoalSchema = z
           "The goal's plan hasn't been shown yet, so continuing it opens its setup instead of Learn",
       }),
     kind: z.enum(GoalKind),
-    examJob: z
-      .string()
-      .nullable()
-      .meta({
-        description:
-          "Which of its exam page's `jobs` the goal is for, by name, so the page offers to continue that one and to start another; null for any other goal",
-      }),
     language: z
       .string()
       .meta({

@@ -166,7 +166,7 @@ async function OfficialGuide({ url }: { url: string }) {
   const t = await getExtracted("marketing");
 
   return (
-    <a className="st-more st-whole-more" href={url} rel="nofollow noopener" target="_blank">
+    <a className="st-more st-whole-more" href={url} rel="nofollow noreferrer" target="_blank">
       {t({
         description:
           "Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.",

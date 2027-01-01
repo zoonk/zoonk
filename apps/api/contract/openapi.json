@@ -81243,6 +81243,11 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "examJob": {
+            "nullable": true,
+            "description": "Which of its exam page's `jobs` the goal is for, by name, so the page offers to continue that one and to start another; null for any other goal",
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -81264,11 +81269,6 @@
               "language",
               "exam"
             ]
-          },
-          "examJob": {
-            "nullable": true,
-            "description": "Which of its exam page's `jobs` the goal is for, by name, so the page offers to continue that one and to start another; null for any other goal",
-            "type": "string"
           },
           "language": {
             "type": "string",
@@ -81344,11 +81344,11 @@
           "courseLevel",
           "displayName",
           "examDate",
+          "examJob",
           "id",
           "isActive",
           "isSettingUp",
           "kind",
-          "examJob",
           "language",
           "languageFlag",
           "rebuild",

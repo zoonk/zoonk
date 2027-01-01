@@ -8,8 +8,8 @@ import { signInLearner } from "../_test-utils/sign-in-learner";
 import { blueprintStructure, subject } from "../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../library/exams/blueprint-contract";
 import { loadResearchGoal } from "../library/sources/plan-research";
+import { readOnboarding } from "../view-models/_test-utils/read-onboarding";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
-import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { startCoursePath } from "./start-course-goal";
 
 const PROFILE = "Profile";
@@ -55,16 +55,6 @@ async function start(courseId: string, job?: string) {
   return started.goal;
 }
 
-async function readOnboarding(goalId: string) {
-  const result = await getPathOnboarding({ goalId });
-
-  if (result.status !== "ready") {
-    throw new Error(`Onboarding isn't ready: ${result.status}`);
-  }
-
-  return result.onboarding;
-}
-
 function pick(goalId: string, ...choices: { group: string; subjects: string[] }[]) {
   return answerPathOnboardingQuestion({ goalId, input: { choices, question: "examChoice" } });
 }
@@ -74,6 +64,7 @@ async function listOwed(goalId: string) {
     columns: { kind: true },
     where: { key: goalId },
   });
+
   return owed.map(({ kind }) => kind).toSorted();
 }
 
@@ -183,6 +174,7 @@ describe("starting one of an exam's jobs from its page", () => {
     });
 
     const { settings } = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
+
     expect(settings).toMatchObject({ examChoices: [{ group: "Job", subjects: ["Psychologist"] }] });
     await expect(readOnboarding(goal.id)).resolves.toMatchObject({ required: [] });
   });

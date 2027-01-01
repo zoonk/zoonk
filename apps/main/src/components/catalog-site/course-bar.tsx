@@ -17,6 +17,8 @@ import { ClosingBuddy } from "./closing-buddy";
 import { type CourseTone } from "./course-tone";
 import { type ExamJobStart } from "./exam-job-starts";
 
+const NO_JOBS: readonly ExamJobStart[] = [];
+
 function JobLink({ courseId, job: { day, name } }: { courseId: string; job: ExamJobStart }) {
   return (
     <Link
@@ -24,8 +26,10 @@ function JobLink({ courseId, job: { day, name } }: { courseId: string; job: Exam
       href={getCourseStartHref({ courseId, job: name })}
       rel="nofollow"
     >
-      <span>{name}</span>
-      {day && <small>{day}</small>}
+      <span>
+        {name}
+        {day && <small>{day}</small>}
+      </span>
       <ChevronRightIcon aria-hidden="true" />
     </Link>
   );
@@ -42,7 +46,7 @@ export async function CourseStart({
   chapterId,
   courseId,
   floating = true,
-  jobs = [],
+  jobs = NO_JOBS,
 }: {
   chapterId?: string | null;
   courseId: string;

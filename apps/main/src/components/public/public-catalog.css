@@ -241,7 +241,7 @@
     }
   }
 
-  /* One of an exam's jobs: its name leads, as the start it is. */
+  /* One of an exam's jobs: its name leads, as the start it is, with its own day under it. */
   & .st-job-go {
     gap: 16px;
     padding: 12px 18px 12px 24px;
@@ -253,8 +253,8 @@
       overflow-wrap: anywhere;
     }
 
-    & > small {
-      flex: none;
+    & small {
+      display: block;
       font-size: 16px;
       line-height: 22px;
       font-weight: 500;
@@ -267,6 +267,26 @@
       width: 20px;
       height: 20px;
       stroke-width: 2.25;
+    }
+
+    /* Under the plan they already have, the exam's other jobs are the quieter choice. */
+    .st-jobs-planned > & {
+      background: transparent;
+      color: inherit;
+      box-shadow: inset 0 0 0 1.5px color-mix(in oklch, currentColor 45%, transparent);
+
+      &:hover {
+        background: color-mix(in oklch, var(--st-go) 12%, transparent);
+      }
+
+      &:focus-visible {
+        box-shadow: 0 0 0 3px var(--st-accent);
+      }
+
+      & small {
+        color: var(--st-muted);
+        opacity: 1;
+      }
     }
   }
 
@@ -970,16 +990,31 @@
 
   & .st-efacts {
     margin: 0 0 20px;
+
+    & + div > .st-outline-group {
+      padding-top: 12px;
+    }
   }
 
   & > div > :first-child > .st-outline-group {
     padding-top: 8px;
   }
 
+  /* A job's name can be long, so its count goes under it where there's no room beside it. */
   @media (width < 64rem) {
-    & > summary > h3 {
-      font-size: 26px;
-      line-height: 32px;
+    & > summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 16px;
+
+      & > h3 {
+        font-size: 26px;
+        line-height: 32px;
+      }
+
+      & > svg {
+        grid-area: 1 / 2 / span 2;
+      }
     }
   }
 }

@@ -103,6 +103,7 @@ export const instant = {
         from: null,
         goal: null,
         goalId: null,
+        job: null,
         kind: null,
         language: null,
         lesson: null,

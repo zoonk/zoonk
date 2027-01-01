@@ -201,8 +201,7 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
       contentCountry,
       known: { examBlueprintId, examId },
       ownerId: isPrivate ? goal.userId : null,
-      // A job the plan leaves out is still the one the learner asked for.
-      plan: { ...plan, role: plan.role ?? goal.job },
+      plan,
     });
 
   const lookup = await findExam();

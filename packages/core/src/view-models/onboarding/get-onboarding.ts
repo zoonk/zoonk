@@ -6,7 +6,6 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
 import { opensOnUnwrittenPlan } from "../../goals/find-opening";
-import { findInstrumentChoice } from "../../goals/match-instrument";
 import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
 import { type OwnedGoal, findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -23,6 +22,7 @@ import {
   toProfileQuestionsView,
 } from "../../profile/questions/_utils/profile-question-state";
 import { getDateProblem } from "./_utils/date-problem";
+import { readGoalInstrument } from "./_utils/goal-instrument";
 import { readLessonOneHold } from "./_utils/lesson-one-hold";
 import { readLevelTestMinutes } from "./_utils/level-test-minutes";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
@@ -124,23 +124,6 @@ function readPickedCountry({
   return isJsonObject(details) && details.contentCountrySource === "picked"
     ? toCountryChoice({ code: contentCountry, language })
     : null;
-}
-
-async function readGoalInstrument({
-  kind,
-  language,
-  primaryCourseId,
-}: Pick<Goal, "kind" | "language" | "primaryCourseId">): Promise<OnboardingView["instrument"]> {
-  if (kind !== "learn" || !primaryCourseId) {
-    return null;
-  }
-
-  const course = await db.query.courses.findFirst({
-    columns: { instrument: true },
-    where: { id: primaryCourseId },
-  });
-
-  return findInstrumentChoice({ id: course?.instrument ?? null, language });
 }
 
 /** Whether the plan can be called ready yet, and whether lesson 1 comes only after it. */

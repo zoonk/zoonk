@@ -242,7 +242,11 @@ export function CourseJobSwitch({
   return (
     <div
       aria-label={t("Start course")}
-      className={cn("st-jobs", learner.status === "not-loaded" && "signed-in:invisible")}
+      className={cn(
+        "st-jobs",
+        goals.length > 0 && "st-jobs-planned",
+        learner.status === "not-loaded" && "signed-in:invisible",
+      )}
       role="group"
     >
       {goals.length > 0 && continueLink}

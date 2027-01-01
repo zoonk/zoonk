@@ -114,6 +114,20 @@ function StartHeading({
   );
 }
 
+/** What the form sends without JavaScript. */
+function StartFields({ chapter, course }: Pick<StartTarget, "chapter" | "course">) {
+  const locale = useAppLocale();
+
+  return (
+    <>
+      <input name="courseId" type="hidden" value={course.id} />
+      <input name={LOCALE_FIELD} type="hidden" value={locale} />
+      {chapter && <input name={CHAPTER_PARAM} type="hidden" value={chapter.id} />}
+      {course.job && <input name={JOB_PARAM} type="hidden" value={course.job} />}
+    </>
+  );
+}
+
 /** Without JavaScript the form starts a whole course without a level, and onboarding asks it. */
 function CourseStartForm({
   children,
@@ -131,7 +145,6 @@ function CourseStartForm({
 }) {
   const t = useExtracted();
   const formId = useId();
-  const locale = useAppLocale();
   const isMounted = useIsMounted();
   const learner = useLearnerSummary();
   const accountNote = hasAccount(learner) ? null : note;
@@ -207,10 +220,7 @@ function CourseStartForm({
       )}
 
       <form action={startCourseFormAction} className="flex flex-1 flex-col gap-6" id={formId}>
-        <input name="courseId" type="hidden" value={course.id} />
-        <input name={LOCALE_FIELD} type="hidden" value={locale} />
-        {chapter && <input name={CHAPTER_PARAM} type="hidden" value={chapter.id} />}
-        {course.job && <input name={JOB_PARAM} type="hidden" value={course.job} />}
+        <StartFields chapter={chapter} course={course} />
 
         {!blocked && children}
 
