@@ -80,6 +80,11 @@ async function Course({ params, searchParams }: Props) {
     );
   }
 
+  // Off the list, and nobody has it: there's nothing to do with it here.
+  if (making?.state === "retired" && !seen?.people) {
+    redirect({ href: getCompanyPath(address, "/courses"), locale: await getAppLocale() });
+  }
+
   if (making?.state === "draft" && making.editions.length > 0) {
     return <DraftPage color={color} company={company} training={making} />;
   }

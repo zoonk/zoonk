@@ -8,6 +8,7 @@ import { requestWriting } from "../writing/request-writing";
 import { createTraining } from "./create-training";
 import { listGivableChapterIds } from "./find-library-chapters";
 import { findTeachableCourse, listFirstLessons } from "./find-teachable-course";
+import { putAwayNames } from "./put-away";
 
 const MAX_TITLE = 80;
 const MAX_CHAPTERS = 10;
@@ -36,13 +37,15 @@ export const takeLibraryCourse = defineTeamsChange({
     /** Left out for the whole course. */
     chapterIds: z.array(uuidSchema()).min(1).max(MAX_CHAPTERS).optional(),
     courseId: uuidSchema(),
+    /** The draft whose page led here, which goes while it's only names. */
+    insteadOf: uuidSchema().optional(),
     title: z.string().trim().min(1).max(MAX_TITLE),
   }),
   name: "takeLibraryCourse",
   needs: "writes",
   output: z.object({ trainingId: uuidSchema(), writing: z.int() }),
   reach: "company",
-  run: async ({ actor, db, now, tx }, { chapterIds: picked, courseId, title }) => {
+  run: async ({ actor, db, now, tx }, { chapterIds: picked, courseId, insteadOf, title }) => {
     const { organizationId, personId, userId } = actor;
     // Kept by name, so a chapter added to ours later never changes what these people were given.
     const chapterIds = picked ?? (await listGivableChapterIds(tx, courseId));
@@ -60,8 +63,15 @@ export const takeLibraryCourse = defineTeamsChange({
       isWritten ? [] : [id],
     );
 
+    const putDraftAway = async () => {
+      if (insteadOf) {
+        await putAwayNames(tx, { now, organizationId, personId, trainingId: insteadOf, userId });
+      }
+    };
+
     if (same) {
       const { trainingId } = same;
+      await putDraftAway();
 
       return {
         aboutId: trainingId,
@@ -112,6 +122,8 @@ export const takeLibraryCourse = defineTeamsChange({
     if (written.status !== "owed") {
       return refuse(written.status);
     }
+
+    await putDraftAway();
 
     return {
       aboutId: trainingId,

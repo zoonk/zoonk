@@ -6,7 +6,10 @@ import { useExtracted } from "next-intl";
 
 export type ShelfTab = "documents" | "library" | "yours";
 
-/** `yours` is how many there are, once that's more than somebody sees at a glance. */
+/** More than somebody sees at a glance, so their number is worth a place on the tab. */
+const MANY = 20;
+
+/** `yours` is how many the company has. Before the first there's no tab for them, and Zoonk's stand in their place. */
 export function ShelfTabs({
   company,
   current,
@@ -14,24 +17,29 @@ export function ShelfTabs({
 }: {
   company: string;
   current: ShelfTab;
-  yours?: number;
+  yours: number;
 }) {
   const t = useExtracted();
 
   return (
     <PageTabs label={t("Courses")}>
+      {yours > 0 && (
+        <PageTab
+          count={yours > MANY ? yours : undefined}
+          current={current === "yours"}
+          href={getCompanyPath(company, "/courses")}
+        >
+          {t({
+            description: "[your-courses] A tab: the courses a company has.",
+            id: "yourCourses",
+            message: "Yours",
+          })}
+        </PageTab>
+      )}
       <PageTab
-        count={yours}
-        current={current === "yours"}
-        href={getCompanyPath(company, "/courses")}
+        current={current === "library" || (current === "yours" && yours === 0)}
+        href={getCompanyPath(company, LIBRARY_PATH)}
       >
-        {t({
-          description: "[your-courses] A tab: the courses a company has.",
-          id: "yourCourses",
-          message: "Yours",
-        })}
-      </PageTab>
-      <PageTab current={current === "library"} href={getCompanyPath(company, LIBRARY_PATH)}>
         {t({
           description: "Title over some of Zoonk's courses, on the page of a company's courses.",
           message: "From Zoonk",

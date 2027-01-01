@@ -3,6 +3,7 @@
 import { useCompany } from "@/components/app/company-context";
 import { useLanguageName } from "@/components/given/given-title";
 import { getCompanyPath } from "@/lib/company-paths";
+import { fromDraft } from "@/lib/draft-param";
 import { getLanguagePath, getLibraryCoursePath } from "@/lib/library-paths";
 import { getReadyLawPath } from "@/lib/required-paths";
 import { getCoursePath } from "@/lib/training-paths";
@@ -39,10 +40,12 @@ function useShown({
   company,
   fits,
   sorted,
+  trainingId,
 }: {
   company: string;
   fits: readonly Fit[];
   sorted: Sorted | null;
+  trainingId: string;
 }): Shown[] {
   const color = useCompany()?.current.color;
   const nameOf = useLanguageName();
@@ -64,7 +67,7 @@ function useShown({
       case "law":
         return {
           ground: "neutral",
-          href: getReadyLawPath(company, fit.cardId),
+          href: fromDraft(getReadyLawPath(company, fit.cardId), trainingId),
           id: fit.cardId,
           isTheirs: false,
           picture,
@@ -74,11 +77,10 @@ function useShown({
         return {
           chapterIds: fit.chapterIds,
           ground: "learn",
-          href: getLibraryCoursePath({
-            chapterId: fit.chapterId,
-            company,
-            isChapter: fit.isChapter,
-          }),
+          href: fromDraft(
+            getLibraryCoursePath({ chapterId: fit.chapterId, company, isChapter: fit.isChapter }),
+            trainingId,
+          ),
           id: fit.chapterId,
           isTheirs: false,
           picture: picture ?? getSticker("open book"),
@@ -191,7 +193,7 @@ export function WhatFits({
 }) {
   const t = useExtracted();
   const sorted = useMemo(() => readCarriedFit(trainingId), [trainingId]);
-  const shown = useShown({ company, fits, sorted });
+  const shown = useShown({ company, fits, sorted, trainingId });
   const [first] = shown;
 
   if (!first) {
