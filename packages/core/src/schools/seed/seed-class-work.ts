@@ -128,13 +128,11 @@ export async function answerPractice({
   isRight = missesEnds,
   key,
   students,
-  timeZone,
 }: Given & {
   answeredAt?: Date;
   assignmentId: string;
   isRight?: typeof missesEnds;
   students: readonly SeededName[];
-  timeZone: string;
 }) {
   const { content } = foundRow(
     await db.query.assignments.findFirst({ where: { id: assignmentId } }),
@@ -193,7 +191,6 @@ export async function answerPractice({
     ),
     assignmentId,
     db,
-    timeZone,
   });
 }
 
@@ -320,7 +317,6 @@ export async function seedClassWork({
       ...given,
       assignmentId: id("practice"),
       students: here.slice(1, -DAYS_AWAY),
-      timeZone: school.timeZone,
     });
   });
 }
@@ -351,7 +347,7 @@ export async function seedPractice({
   const teacherId = seededPersonId(key, teacher);
   const letter = FIRST_VERSION;
 
-  await workInSchool(seededId(key, "school"), async ({ db, school }) => {
+  await workInSchool(seededId(key, "school"), async ({ db }) => {
     await db
       .insert(tables.assignments)
       .values({
@@ -377,7 +373,6 @@ export async function seedPractice({
       key,
       students: classes.find(({ name }) => name === className)?.students ?? [],
       teacherId,
-      timeZone: school.timeZone,
     });
   });
 }

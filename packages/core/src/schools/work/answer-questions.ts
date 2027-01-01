@@ -46,23 +46,20 @@ async function holdQuestions(db: RecorderDb, assignmentId: string) {
 
 /**
  * A student's answers to what was given, from a screen, a card, a sheet or a teacher's tap, one or a whole
- * class at a time: read in each student's version, graded by code, saved once, and what they know worked
- * out again. An answer to a question their version doesn't ask is `refused`.
+ * class at a time: read in each student's version, graded by code and saved once. An answer to a question
+ * their version doesn't ask is `refused`.
  */
 export async function answerQuestions({
   answers,
   assignmentId,
   db,
   replaced,
-  timeZone,
 }: {
   answers: readonly ShownAnswer[];
   assignmentId: string;
   db: RecorderDb;
   /** Taken back for these: they said something else since. */
   replaced?: readonly WorkAnswer[];
-  /** The school's. */
-  timeZone: string;
 }): Promise<RecordedAnswer[]> {
   const { kind, questions, versions } = await holdQuestions(db, assignmentId);
   const byId = new Map(questions.map((question) => [question.id, question]));
@@ -91,6 +88,7 @@ export async function answerQuestions({
         usedHelp: shown.usedHelp ?? false,
       },
       answeredAt: shown.answeredAt,
+      itemId: question.itemId,
       markedById: shown.markedById,
       points: getQuestionPoints({ question, verdict }),
       question,
@@ -108,7 +106,6 @@ export async function answerQuestions({
     answers: graded.filter((answer) => answer !== null),
     db,
     replaced,
-    timeZone,
   });
 
   const outcomes = recorded.values();

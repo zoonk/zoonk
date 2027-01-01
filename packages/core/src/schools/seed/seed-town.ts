@@ -283,7 +283,6 @@ async function giveOne(
     key,
     students,
     teacherId,
-    timeZone,
   });
 }
 

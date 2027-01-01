@@ -64,7 +64,6 @@ async function findKeptPeople(
         { sessions: true },
         { consents: true },
         { notes: true },
-        { masteries: true },
         { absences: true },
         { concerns: true },
         { messagesAbout: true },

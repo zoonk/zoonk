@@ -43,7 +43,7 @@ export async function seedClassTest({
   const students = classes.find(({ name }) => name === className)?.students ?? [];
   const takenAt = new Date(Date.now() - DAYS_AGO * MS_PER_DAY);
 
-  await workInSchool(seededId(key, "school"), async ({ db, school }) => {
+  await workInSchool(seededId(key, "school"), async ({ db }) => {
     const { rules } = await readYear(db, seededId(key, "year"));
     const term = findCurrentTerm({ terms: rules.terms, today: toIsoDay(takenAt) });
 
@@ -68,15 +68,7 @@ export async function seedClassTest({
       })
       .onConflictDoNothing();
 
-    await answerPractice({
-      assignmentId,
-      classId,
-      db,
-      key,
-      students,
-      teacherId,
-      timeZone: school.timeZone,
-    });
+    await answerPractice({ assignmentId, classId, db, key, students, teacherId });
 
     const inTerm = { classId, classSubjectId, termKey: term?.key ?? "" };
 

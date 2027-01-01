@@ -13,6 +13,7 @@ import { appliedFixFixture } from "../../content-fixes/_test-utils/applied-fix";
 import { lessonPlace } from "../../lesson-player/_test-utils/lesson-place";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { deleteRetiredSteps } from "../../library/lessons/lesson-versions";
+import { readSkillLevels } from "../skills/read-skill-levels";
 import {
   SCHOOL_ZONE,
   answerAs,
@@ -465,7 +466,6 @@ describe("a lesson given to a student", () => {
         db: client,
         markedById: randomUUID(),
         points: null,
-        timeZone: SCHOOL_ZONE,
         verdict: "right",
       }),
     );
@@ -473,8 +473,16 @@ describe("a lesson given to a student", () => {
     await expect(readWork(schoolClass, work.id)).resolves.toMatchObject({ state: "finished" });
 
     await expect(
-      asSchool(schoolClass.schoolId, (client) => client.query.masteries.findMany()),
-    ).resolves.toMatchObject([{ reps: 2 }]);
+      asSchool(schoolClass.schoolId, (client) =>
+        readSkillLevels({
+          db: client,
+          now: new Date(),
+          personIds: schoolClass.enrollments.map(({ personId }) => personId),
+          school: { timeZone: SCHOOL_ZONE },
+          teaches: true,
+        }),
+      ),
+    ).resolves.toMatchObject([{ level: "knows", right: 2 }]);
   });
 
   it("comes back days later to the furthest screen, with nothing they wrote left open to read", async () => {

@@ -216,6 +216,7 @@ function keep(
       usedHelp: input.usedHelp ?? false,
     },
     answeredAt: receivedAt,
+    itemId: row.itemId,
     question: asked ?? {
       correctAnswer: null,
       format: step.kind,

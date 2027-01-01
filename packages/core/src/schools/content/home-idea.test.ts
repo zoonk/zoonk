@@ -3,6 +3,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { describe, expect, it, vi } from "vitest";
+import { addAnswers } from "../_test-utils/add-answers";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
@@ -74,11 +75,23 @@ async function makeFamily() {
 
     await db.update(tables.contacts).set({ language: "es" });
 
-    // Ava tried it and doesn't hold it yet. Ben does.
-    await db.insert(tables.masteries).values([
-      { personId: school.personId(AVA), reps: 2, skillId, state: "learning" },
-      { personId: school.personId(BEN), reps: 9, skillId, state: "mastered" },
-    ]);
+    const classId = school.classId("6A");
+
+    // Ava tried it and needs a hand with it. Ben knows it.
+    for (const [name, answers] of [
+      [AVA, "WW"],
+      [BEN, "RR"],
+    ] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await addAnswers(db, {
+        answers,
+        classId,
+        classSubjectId,
+        enrollmentId: school.enrollmentId(name),
+        personId: school.personId(name),
+        skillId,
+      });
+    }
 
     await db
       .insert(tables.classSessions)

@@ -85,7 +85,7 @@ export async function seedExam({
   const teacherId = seededPersonId(key, teacher);
   const takenAt = new Date(Date.now() - DAYS_AGO * MS_PER_DAY);
 
-  await workInSchool(seededId(key, "school"), async ({ db, school }) => {
+  await workInSchool(seededId(key, "school"), async ({ db }) => {
     await db
       .insert(tables.assignments)
       .values({
@@ -117,7 +117,6 @@ export async function seedExam({
       key,
       students: classes.find(({ name }) => name === className)?.students ?? [],
       teacherId,
-      timeZone: school.timeZone,
     });
   });
 }

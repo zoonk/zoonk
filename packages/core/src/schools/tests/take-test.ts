@@ -205,10 +205,7 @@ export const answerTest = defineSchoolChange({
   name: "answerTest",
   needsLessons: true,
   output: beatSchema,
-  run: async (
-    { db, now, school },
-    { answer, at, durationMs, questionId, submissionId, workId },
-  ) => {
+  run: async ({ db, now }, { answer, at, durationMs, questionId, submissionId, workId }) => {
     const { assignment, clock, isOver, work } = await holdRunning({ db, now, workId });
 
     if (isOver) {
@@ -256,7 +253,6 @@ export const answerTest = defineSchoolChange({
       assignmentId: assignment.id,
       db,
       replaced,
-      timeZone: school.timeZone,
     });
 
     if (recorded?.status === "refused") {

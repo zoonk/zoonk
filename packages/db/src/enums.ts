@@ -821,8 +821,9 @@ export const AssignmentKind = {
 } as const;
 export type AssignmentKind = (typeof AssignmentKind)[keyof typeof AssignmentKind];
 
-/** What a count of a school's answers is about. */
+/** What a count of a school's answers is about, or of its work when it's "use". */
 export const ResultTallyAbout = {
+  use: "use",
   whole: "whole",
   skill: "skill",
   question: "question",

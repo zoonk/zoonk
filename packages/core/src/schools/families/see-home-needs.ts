@@ -1,17 +1,16 @@
 import "server-only";
-import { asc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { readLanguageOf } from "../messages/read-message";
 import { readPlaceNow } from "../people/place-now";
 import { yearRulesSchema } from "../places/year-schema";
+import { listToLearn, readSkillLevels } from "../skills/read-skill-levels";
 import { getTeachingLanguage } from "../teaching/teaching-days";
-import { listKeptSkills } from "../tests/kept-skills";
 
 const MOST_SKILLS = 12;
 
-/** What a child tried and doesn't hold yet, the shakiest first, to find something to do at home about it. */
+/** What a child doesn't know yet, what needs a hand first, to find something to do at home about it. */
 export const seeHomeNeeds = defineSchoolRead({
   area: "marks",
   audiences: ["family"],
@@ -36,18 +35,12 @@ export const seeHomeNeeds = defineSchoolRead({
     const grades = rules.stages.flatMap((stage) => stage.grades);
     const age = grades.find(({ key }) => key === enrollment.gradeKey)?.age;
 
-    // What a test still open asks would say how they did in it.
-    const kept = await listKeptSkills({ db, now, personIds: [personId], school, teaches: false });
-
-    const shaky = await db.query.masteries.findMany({
-      columns: { skillId: true },
-      limit: MOST_SKILLS,
-      orderBy: (row) => [asc(row.stability), asc(row.skillId)],
-      where: {
-        NOT: { skillId: { in: kept.map(({ skillId }) => skillId) } },
-        personId,
-        state: "learning",
-      },
+    const levels = await readSkillLevels({
+      db,
+      now,
+      personIds: [personId],
+      school,
+      teaches: false,
     });
 
     return age === undefined
@@ -55,7 +48,9 @@ export const seeHomeNeeds = defineSchoolRead({
       : {
           age,
           language: await readLanguageOf(db, { personId: actor.personId, school }),
-          skillIds: shaky.map(({ skillId }) => skillId),
+          skillIds: listToLearn(levels)
+            .slice(0, MOST_SKILLS)
+            .map(({ skillId }) => skillId),
           taughtIn: getTeachingLanguage(rules.languages),
         };
   },

@@ -50,7 +50,6 @@ export async function answerLesson({
             },
           ],
           db,
-          timeZone,
         });
 
         const {

@@ -141,11 +141,6 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   },
   mark_columns: "nobodys",
   marks: "stays",
-  masteries: {
-    forget: (db, { ids }) =>
-      db.delete(tables.masteries).where(matching.masteries({ personId: { in: ids } })),
-    whenOld: true,
-  },
   meeting_slots: {
     forget: (db, { ids }) =>
       db.delete(tables.meetingSlots).where(matching.meetingSlots({ childId: { in: ids } })),

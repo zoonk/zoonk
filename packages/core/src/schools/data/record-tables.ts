@@ -25,7 +25,6 @@ export const RECORD_TABLES = [
   "reading_texts",
   "works",
   "work_answers",
-  "masteries",
   "class_sessions",
   "own_lessons",
   "training_lessons",

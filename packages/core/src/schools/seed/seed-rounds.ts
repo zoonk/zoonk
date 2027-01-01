@@ -55,7 +55,7 @@ async function giveCopies(
   const schoolId = seededId(key, "school");
   await matchRound({ now, rowId: roundId, schoolId });
 
-  await workInSchool(schoolId, async ({ db, school: { timeZone } }) => {
+  await workInSchool(schoolId, async ({ db }) => {
     for (const className of done) {
       const classId = seededClassId(key, className);
 
@@ -90,7 +90,6 @@ async function giveCopies(
           key,
           students: classes.find(({ name }) => name === className)?.students ?? [],
           teacherId: seededPersonId(key, givenBy),
-          timeZone,
         });
       }
     }

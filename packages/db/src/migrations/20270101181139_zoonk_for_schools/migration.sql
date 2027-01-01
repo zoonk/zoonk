@@ -20,7 +20,7 @@ CREATE TYPE "DeliveryState" AS ENUM('waiting', 'sending', 'sent', 'unreached', '
 CREATE TYPE "EnrollmentKind" AS ENUM('main', 'extra');
 CREATE TYPE "PersonNoteArea" AS ENUM('notes', 'health');
 CREATE TYPE "ReceiptOutcome" AS ENUM('done', 'refused', 'held');
-CREATE TYPE "ResultTallyAbout" AS ENUM('whole', 'skill', 'question', 'point');
+CREATE TYPE "ResultTallyAbout" AS ENUM('use', 'whole', 'skill', 'question', 'point');
 CREATE TYPE "SchoolAction" AS ENUM('see', 'change');
 CREATE TYPE "SchoolImportState" AS ENUM('reading', 'asking', 'saved', 'undone');
 CREATE TYPE "SchoolKeyKind" AS ENUM('board', 'classCode', 'card', 'pictures', 'invitation', 'reply');
@@ -30,7 +30,7 @@ CREATE TYPE "SchoolSessionKind" AS ENUM('student', 'family');
 CREATE TYPE "SchoolYearState" AS ENUM('draft', 'open', 'closed');
 CREATE TYPE "WorkState" AS ENUM('started', 'handedIn', 'finished');
 ALTER TYPE "ContentFixUnit" ADD VALUE 'official_item';
-ALTER TYPE "FollowUpKind" ADD VALUE 'correct_given_questions';
+ALTER TYPE "FollowUpKind" ADD VALUE 'correct_given_questions' BEFORE 'draft_company_lesson';
 CREATE TABLE "content_writings" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"item_id" uuid NOT NULL,
@@ -146,6 +146,7 @@ CREATE TABLE "assignments" (
 	"given_by_id" uuid,
 	"enrollment_ids" uuid[] DEFAULT '{}'::uuid[] NOT NULL,
 	"grade_key" text,
+	"path" jsonb,
 	"opens_at" timestamp(3),
 	"due_at" timestamp(3),
 	"rules" jsonb DEFAULT '{}' NOT NULL,
@@ -381,23 +382,6 @@ CREATE TABLE "marks" (
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
 ALTER TABLE "marks" ENABLE ROW LEVEL SECURITY;
-CREATE TABLE "masteries" (
-	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
-	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
-	"person_id" uuid NOT NULL,
-	"skill_id" uuid NOT NULL,
-	"state" "MasteryState" DEFAULT 'new'::"MasteryState" NOT NULL,
-	"stability" double precision DEFAULT 0 NOT NULL,
-	"difficulty" double precision DEFAULT 0 NOT NULL,
-	"due" timestamp(3),
-	"last_reviewed_at" timestamp(3),
-	"reps" integer DEFAULT 0 NOT NULL,
-	"lapses" integer DEFAULT 0 NOT NULL,
-	"recall_days" integer DEFAULT 0 NOT NULL,
-	"created_at" timestamp(3) DEFAULT now() NOT NULL,
-	"updated_at" timestamp(3) DEFAULT now() NOT NULL
-);
-ALTER TABLE "masteries" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "meeting_slots" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
@@ -516,6 +500,8 @@ CREATE TABLE "result_tallies" (
 	"about" "ResultTallyAbout" NOT NULL,
 	"about_key" text DEFAULT '' NOT NULL,
 	"students" integer NOT NULL,
+	"enrolled" integer DEFAULT 0 NOT NULL,
+	"done" integer DEFAULT 0 NOT NULL,
 	"asked" integer DEFAULT 0 NOT NULL,
 	"right" integer DEFAULT 0 NOT NULL,
 	"levels" integer[] DEFAULT '{}'::integer[] NOT NULL,
@@ -934,6 +920,7 @@ CREATE TABLE "work_answers" (
 	"person_id" uuid NOT NULL,
 	"skill_id" uuid,
 	"question_key" text NOT NULL,
+	"item_id" uuid,
 	"round" smallint DEFAULT 1 NOT NULL,
 	"question" jsonb,
 	"answer" jsonb,
@@ -1052,9 +1039,6 @@ CREATE UNIQUE INDEX "mark_columns_class_subject_id_key_key" ON "mark_columns" ("
 CREATE UNIQUE INDEX "mark_columns_school_id_class_id_id_key" ON "mark_columns" ("school_id","class_id","id");
 CREATE UNIQUE INDEX "marks_column_id_enrollment_id_key" ON "marks" ("column_id","enrollment_id");
 CREATE INDEX "marks_enrollment_id_idx" ON "marks" ("enrollment_id");
-CREATE UNIQUE INDEX "masteries_person_id_skill_id_key" ON "masteries" ("person_id","skill_id");
-CREATE INDEX "masteries_school_id_skill_id_idx" ON "masteries" ("school_id","skill_id");
-CREATE INDEX "masteries_skill_id_idx" ON "masteries" ("skill_id");
 CREATE INDEX "meeting_slots_child_id_idx" ON "meeting_slots" ("child_id");
 CREATE INDEX "meeting_slots_taken_by_id_idx" ON "meeting_slots" ("taken_by_id");
 CREATE UNIQUE INDEX "meeting_slots_teacher_id_starts_at_key" ON "meeting_slots" ("teacher_id","starts_at");
@@ -1181,7 +1165,6 @@ ALTER TABLE "mark_columns" ADD CONSTRAINT "mark_columns_school_id_assignment_id_
 ALTER TABLE "mark_columns" ADD CONSTRAINT "mark_columns_school_id_class_id_class_subject_id_fkey" FOREIGN KEY ("school_id","class_id","class_subject_id") REFERENCES "class_subjects"("school_id","class_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "marks" ADD CONSTRAINT "marks_school_id_class_id_column_id_fkey" FOREIGN KEY ("school_id","class_id","column_id") REFERENCES "mark_columns"("school_id","class_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "marks" ADD CONSTRAINT "marks_school_id_class_id_enrollment_id_fkey" FOREIGN KEY ("school_id","class_id","enrollment_id") REFERENCES "enrollments"("school_id","class_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "masteries" ADD CONSTRAINT "masteries_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "meeting_slots" ADD CONSTRAINT "meeting_slots_school_id_child_id_fkey" FOREIGN KEY ("school_id","child_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "meeting_slots" ADD CONSTRAINT "meeting_slots_school_id_teacher_id_fkey" FOREIGN KEY ("school_id","teacher_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "message_deliveries" ADD CONSTRAINT "message_deliveries_school_id_message_id_fkey" FOREIGN KEY ("school_id","message_id") REFERENCES "school_messages"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -1319,7 +1302,6 @@ SELECT protect_school_table('round_tests');
 SELECT protect_school_table('result_tallies');
 SELECT protect_school_table('works');
 SELECT protect_school_table('work_answers');
-SELECT protect_school_table('masteries');
 SELECT protect_school_table('attendance_rolls');
 SELECT protect_school_table('attendance_marks');
 SELECT protect_school_table('absences');
@@ -1459,13 +1441,6 @@ BEGIN
   DELETE FROM curriculum_item_skills link USING curriculum_item_skills kept
   WHERE link.skill_id = duplicate AND kept.skill_id = survivor AND kept.item_id = link.item_id;
   UPDATE curriculum_item_skills SET skill_id = survivor, updated_at = now() WHERE skill_id = duplicate;
-
-  -- The row with more practice behind it is the one that's kept.
-  DELETE FROM masteries known USING masteries other
-  WHERE known.person_id = other.person_id AND known.skill_id IN (duplicate, survivor)
-    AND other.skill_id IN (duplicate, survivor) AND other.skill_id <> known.skill_id
-    AND (other.reps > known.reps OR (other.reps = known.reps AND other.skill_id = survivor));
-  UPDATE masteries SET skill_id = survivor, updated_at = now() WHERE skill_id = duplicate;
 
   UPDATE work_answers SET skill_id = survivor, updated_at = now() WHERE skill_id = duplicate;
 END $$;

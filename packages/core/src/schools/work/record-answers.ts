@@ -3,20 +3,21 @@ import { randomUUIDv7 } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { type WorkAnswer, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type ReadsOf } from "../access/in-schools";
+import { oweTallies } from "../results/owe-tallies";
 import { type AskedQuestion } from "./asked-question";
 import { type GivenQuestion } from "./assignment-content";
 import { findCurrentSkills } from "./current-skills";
-import { followAnswers } from "./follow-answers";
 import { listGivenQuestions } from "./given-questions";
 import { sealWords } from "./own-words";
-import { type PersonSkill } from "./rebuild-mastery";
 import { type SavedAnswer, readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
 
-type RecorderDb = Parameters<typeof followAnswers>[0]["db"] & ReadsOf<"works">;
+type RecorderDb = ReadsOf<"assignments" | "workAnswers" | "works">;
 
 export type AnswerToRecord = Pick<WorkAnswer, "answeredAt" | "points" | "verdict" | "via"> & {
   answer: SavedAnswer;
+  /** The bank's question it was, so the same one asked again is known. */
+  itemId: string | null;
   /** Null when code decided. */
   markedById?: string | null;
   /** The question as they saw it. It's kept with the answer only when the given one says something else. */
@@ -63,27 +64,20 @@ function isMarked({ verdict }: Pick<WorkAnswer, "verdict">): boolean {
   return verdict === "right" || verdict === "wrong";
 }
 
-function getChangedSkills(answers: readonly WorkAnswer[]): PersonSkill[] {
-  return answers.flatMap(({ personId, skillId }) => (skillId ? [{ personId, skillId }] : []));
-}
-
 /**
  * Every answer a student gives in a school is saved here: from a screen, a card, a sheet or a teacher's
- * tap, one or a class at a time. It's saved once, whoever sends it again, and what the student knows
- * follows. The caller has already found the work, checked who's asking and graded the answer.
+ * tap, one or a class at a time. It's saved once, whoever sends it again. The caller has already found the
+ * work, checked who's asking and graded the answer.
  */
 export async function recordAnswers({
   answers,
   db,
   replaced = [],
-  timeZone,
 }: {
   answers: readonly AnswerToRecord[];
   db: RecorderDb;
   /** What the student had said before and took back, already out of the table. */
   replaced?: readonly WorkAnswer[];
-  /** The school's. */
-  timeZone: string;
 }): Promise<RecordedAnswer[]> {
   if (answers.length === 0) {
     return [];
@@ -96,8 +90,11 @@ export async function recordAnswers({
     answers.map((answer) => answer.skillId),
   );
 
+  // In order, so a sheet read in one moment keeps the order of its questions.
+  const ids = answers.map(() => randomUUIDv7()).toSorted();
+
   const rows = answers.map(
-    ({ markedById = null, question, round = 1, skillId, words, work, ...row }) => {
+    ({ markedById = null, question, round = 1, skillId, words, work, ...row }, index) => {
       const asked = toJson(question);
 
       const isAsGiven = isDeepStrictEqual(asked, given.get(`${work.assignmentId}:${question.id}`));
@@ -106,7 +103,7 @@ export async function recordAnswers({
         ...row,
         answer: toJson(row.answer),
         assignmentId: work.assignmentId,
-        id: randomUUIDv7(),
+        id: ids[index],
         markedById,
         personId: work.personId,
         question: isAsGiven ? null : asked,
@@ -152,26 +149,19 @@ export async function recordAnswers({
   );
 
   const changed = [...fresh, ...replaced.filter((answer) => isMarked(answer))];
-
-  await followAnswers({
-    assignmentIds: changed.map(({ assignmentId }) => assignmentId),
-    db,
-    pairs: getChangedSkills(changed),
-    timeZone,
-  });
+  await oweTallies(db, { assignmentIds: changed.map(({ assignmentId }) => assignmentId) });
 
   return recorded;
 }
 
-/** A word on an answer, first or changed. What the student knows is worked out again. */
+/** A word on an answer, first or changed. */
 export async function decideAnswer({
   answerId,
   db,
   markedById,
   points,
-  timeZone,
   verdict,
-}: Pick<Parameters<typeof recordAnswers>[0], "db" | "timeZone"> &
+}: Pick<Parameters<typeof recordAnswers>[0], "db"> &
   Pick<WorkAnswer, "points" | "verdict"> & {
     answerId: string;
     /** The teacher's. Null when the gate let a model read it. */
@@ -185,12 +175,7 @@ export async function decideAnswer({
       .returning(),
   );
 
-  await followAnswers({
-    assignmentIds: [answer.assignmentId],
-    db,
-    pairs: getChangedSkills([answer]),
-    timeZone,
-  });
+  await oweTallies(db, { assignmentIds: [answer.assignmentId] });
 
   const waiting = await db.$count(
     tables.workAnswers,
@@ -216,7 +201,7 @@ export async function decideAnswer({
 
 /**
  * What a sheet really says, when a person looked and the reading was wrong. Null for a blank. Only that one
- * answer changes, and what the student knows is worked out again.
+ * answer changes.
  */
 export async function rereadAnswer({
   answerId,
@@ -225,9 +210,8 @@ export async function rereadAnswer({
   markedById,
   picked,
   points,
-  timeZone,
   verdict,
-}: Pick<Parameters<typeof recordAnswers>[0], "db" | "timeZone"> &
+}: Pick<Parameters<typeof recordAnswers>[0], "db"> &
   Pick<SavedAnswer, "given" | "picked"> &
   Pick<WorkAnswer, "points" | "verdict"> & {
     answerId: string;
@@ -245,10 +229,5 @@ export async function rereadAnswer({
       .returning({ id: tables.workAnswers.id }),
   );
 
-  await followAnswers({
-    assignmentIds: [before.assignmentId],
-    db,
-    pairs: getChangedSkills([before]),
-    timeZone,
-  });
+  await oweTallies(db, { assignmentIds: [before.assignmentId] });
 }

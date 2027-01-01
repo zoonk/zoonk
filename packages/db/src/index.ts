@@ -73,7 +73,6 @@ export type {
   LiveCallConnection,
   Mark,
   MarkColumn,
-  Mastery,
   MediaAsset,
   MeetingSlot,
   MemoryFact,

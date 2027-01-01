@@ -1,7 +1,9 @@
+import { foundRow } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { addAnswers } from "../_test-utils/add-answers";
 import { answerFirst } from "../_test-utils/answer-first";
 import { ANA, BO, ready } from "../_test-utils/test-school";
 import { DURING, LAST_DAY, ROUND_DAY, type TownSchool, makeTown } from "../_test-utils/town";
@@ -78,6 +80,23 @@ describe("what a town's test shows, and to whom", () => {
     await sit(ANA);
     const enrollmentId = school.enrollmentId(ANA);
     const classSubjectId = school.subjectId("6A", "math");
+    const personId = school.personId(ANA);
+
+    // One answer says nothing of what she knows, so she has another from before the test.
+    await school.within(async (client) => {
+      const said = foundRow(
+        await client.query.workAnswers.findFirst({ where: { assignmentId, personId } }),
+      );
+
+      await addAnswers(client, {
+        answers: "R",
+        classId: school.classId("6A"),
+        classSubjectId,
+        enrollmentId,
+        personId,
+        skillId: said.skillId ?? "",
+      });
+    });
 
     const look = async () => {
       const { mayShare, students } = await ready(askSchool(seeTest, { assignmentId }));
@@ -114,8 +133,6 @@ describe("what a town's test shows, and to whom", () => {
     });
 
     // What the answers say a student knows is a result too.
-    const personId = school.personId(ANA);
-
     const listLearned = async () =>
       (await ready(askSchool(seeStudentLearning, { personId }))).subjects;
 

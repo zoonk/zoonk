@@ -115,8 +115,7 @@ export async function putKeyRight({
     return proposeFix({ assignmentId, at, db, questionId: question.id, right });
   }
 
-  const { timeZone } = school;
-  await fixTestQuestion({ assignmentId, at, by, db, questionId: question.id, right, timeZone });
+  await fixTestQuestion({ assignmentId, at, by, db, questionId: question.id, right });
   await sayKeyFixed({ assignment, db, question, right, school, which: sayWhichTest(assignment) });
   return true;
 }

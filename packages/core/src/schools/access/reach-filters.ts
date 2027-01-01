@@ -95,7 +95,6 @@ export type Listed =
   | "guardians"
   | "markColumns"
   | "marks"
-  | "masteries"
   | "meetingSlots"
   | "messageDeliveries"
   | "ownLessons"
@@ -316,7 +315,6 @@ export const REACH_FILTERS: { [Name in Listed]: (scope: Scope) => Filter<Name>[]
     ...bySubject(scope, (where) => ({ column: where })),
     { enrollment: { personId: { in: scope.personIds } } },
   ],
-  masteries: byPerson,
   // Free for anyone at the school to take, or their own. Who took another one is its teacher's.
   meetingSlots: ({ recipients, staffIds }) => [
     { teacherId: { in: staffIds } },

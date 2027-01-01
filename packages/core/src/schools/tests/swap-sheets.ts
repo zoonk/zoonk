@@ -6,7 +6,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
-import { followAnswers } from "../work/follow-answers";
+import { oweTallies } from "../results/owe-tallies";
 import { holdTest } from "./hold-test";
 
 /** Out of the way while two students' tries trade places. No test gives this many. */
@@ -27,7 +27,7 @@ async function moveWork(db: SchoolsDb, workId: string, to: Owner, nth: number) {
 
 /**
  * Two students wrote on each other's sheet, or one on a classmate's who wasn't there. Every answer goes to
- * whoever gave it, and what each of them knows is worked out again.
+ * whoever gave it.
  */
 export const swapSheets = defineSchoolChange({
   alsoChanges: ["learning", "marks", "results"],
@@ -83,18 +83,7 @@ export const swapSheets = defineSchoolChange({
       await moveWork(db, theirs.id, from, 1);
     }
 
-    const skillIds = new Set(
-      works.flatMap(({ answers }) => answers.flatMap(({ skillId }) => skillId ?? [])),
-    );
-
-    await followAnswers({
-      assignmentIds: [assignmentId],
-      db,
-      pairs: [from, to].flatMap(({ personId }) =>
-        [...skillIds].map((skillId) => ({ personId, skillId })),
-      ),
-      timeZone: school.timeZone,
-    });
+    await oweTallies(db, { assignmentIds: [assignmentId] });
 
     const settled = await closed.settle({ mayChangeClosed: may("see", "results"), why });
 

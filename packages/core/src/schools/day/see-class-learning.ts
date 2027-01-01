@@ -9,11 +9,11 @@ import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { findKeptSkills } from "../tests/kept-skills";
+import { readSkillLevels } from "../skills/read-skill-levels";
 import { listRunningTries } from "../tests/list-running-tries";
 import { readClassToGive } from "../work/given-to";
 import { getAgeToSuit, listStagesFor } from "../work/old-enough";
-import { type LatestAnswer, findNeeds, findStuckGroups } from "./find-groups";
+import { type LatestAnswer, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
 
 /** The class's latest work stands for the unit it's in. */
@@ -90,6 +90,7 @@ const pickedSchema = z.union([
     .transform(({ picked }) => picked),
 ]);
 
+/** What each student said the last time they were asked about each of these, in the last two weeks. */
 async function listLatestAnswers({
   assignmentIds,
   db,
@@ -122,15 +123,13 @@ async function listLatestAnswers({
     SELECT person_id AS "personId", skill_id AS "skillId", assignment_id AS "assignmentId",
       question_key AS "questionKey", answered_at AS "answeredAt", verdict = 'right' AS "isRight", answer
     FROM (
-      SELECT *, row_number() OVER (
-        PARTITION BY person_id, skill_id ORDER BY answered_at DESC, id DESC
-      ) AS place
+      SELECT *, rank() OVER (PARTITION BY person_id, skill_id ORDER BY answered_at DESC) AS place
       FROM work_answers
       WHERE assignment_id = ANY(${sql.param(assignmentIds)}::uuid[]) AND answered_at > ${since}::timestamp
         AND skill_id = ANY(${sql.param(skillIds)}::uuid[]) AND person_id = ANY(${sql.param(personIds)}::uuid[])
         AND verdict IN ('right', 'wrong') AND work_id <> ALL(${sql.param(running)}::uuid[])
     ) latest
-    WHERE place <= 2`)
+    WHERE place = 1`)
   ).rows;
 
   return rows.map(({ answer, ...row }) => ({
@@ -219,6 +218,9 @@ export const seeClassLearning = defineSchoolRead({
       return { groups: [], needs: {}, skills: [] };
     }
 
+    const levels = await readSkillLevels({ db, now, personIds, school, skillIds, teaches });
+    const needs = levels.filter(({ level }) => level === "needsHand");
+
     const latest = await listLatestAnswers({
       assignmentIds,
       db,
@@ -230,22 +232,18 @@ export const seeClassLearning = defineSchoolRead({
       teaches,
     });
 
-    // A test this person may not read yet says something newer, so what came before it says nothing.
-    const isKept = await findKeptSkills({ db, now, personIds, school, teaches });
-    const answers = latest.filter((answer) => !isKept(answer));
-
     const isHelped = await readHelped({
       classSubjectId,
       db,
       enrollmentOf: new Map(enrollments.map(({ id, personId }) => [personId, id])),
-      since: sinceDays(STUCK_DAYS),
+      since: sinceDays(UNIT_DAYS),
     });
 
-    const groups = findStuckGroups({ answers, students: personIds.length }).filter(
+    const groups = findStuckGroups({ latest, needs, students: personIds.length }).filter(
       (one) => !isHelped(one),
     );
 
-    const needs = findNeeds({ answers, groups }).filter(
+    const open = needs.filter(
       ({ answeredAt, personId }) => !isHelped({ answeredAt, personIds: [personId] }),
     );
 
@@ -270,7 +268,7 @@ export const seeClassLearning = defineSchoolRead({
         skillId,
       })),
       needs: Object.fromEntries(
-        [...Map.groupBy(needs, ({ personId }) => personId)].map(([personId, own]) => [
+        [...Map.groupBy(open, ({ personId }) => personId)].map(([personId, own]) => [
           personId,
           own.map(({ skillId }) => skillId),
         ]),

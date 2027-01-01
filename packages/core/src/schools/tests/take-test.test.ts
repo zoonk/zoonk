@@ -402,13 +402,13 @@ describe("a test on a screen", () => {
     const assignmentId = await giveOnScreens(school, null);
     const seeSheet = { assignmentId, enrollmentId: school.enrollmentId(ANA) };
 
-    const countKnown = () =>
+    const countSaid = () =>
       school.within((client) =>
         client.$count(
-          tables.masteries,
-          matching.masteries({
-            lastReviewedAt: { isNotNull: true },
+          tables.workAnswers,
+          matching.workAnswers({
             personId: school.personId(ANA),
+            verdict: { in: ["right", "wrong"] },
           }),
         ),
       );
@@ -423,7 +423,7 @@ describe("a test on a screen", () => {
       return { said: answered, workId: started.workId };
     });
 
-    await expect(countKnown()).resolves.toBe(1);
+    await expect(countSaid()).resolves.toBe(1);
     await expect(askSchool(seeStudentTest, seeSheet)).resolves.toMatchObject({ data: null });
 
     at(1);
@@ -441,7 +441,7 @@ describe("a test on a screen", () => {
       await ready(changeSchool(handInTest, { workId }));
     });
 
-    await expect(countKnown()).resolves.toBe(0);
+    await expect(countSaid()).resolves.toBe(0);
 
     const sheet = await ready(askSchool(seeStudentTest, seeSheet));
 

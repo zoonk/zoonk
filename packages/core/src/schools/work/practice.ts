@@ -170,7 +170,7 @@ export const answerPractice = defineSchoolChange({
   name: "answerPractice",
   needsLessons: true,
   output: z.object({ feedback: shaped("PracticeFeedback").nullable() }),
-  run: async ({ db, now, school }, { answer, durationMs, questionId, submissionId, workId }) => {
+  run: async ({ db, now }, { answer, durationMs, questionId, submissionId, workId }) => {
     const held = await holdWork(db, workId);
     const practice = held && (await readPractice(db, held.assignment.id));
     const asked = practice?.asked.find(({ question }) => question.id === questionId);
@@ -189,7 +189,6 @@ export const answerPractice = defineSchoolChange({
           : [],
       assignmentId: assignment.id,
       db,
-      timeZone: school.timeZone,
     });
 
     const saved =

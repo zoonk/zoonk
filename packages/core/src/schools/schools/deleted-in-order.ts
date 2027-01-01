@@ -2,7 +2,6 @@
 export const DELETED_IN_ORDER = [
   "work_answers",
   "works",
-  "masteries",
   "marks",
   "term_results",
   "mark_columns",

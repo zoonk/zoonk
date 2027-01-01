@@ -18,8 +18,8 @@ import { seal, unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { isSealed } from "../history/shown-changes";
 import { sealContent } from "../imports/import-content";
+import { readSkillLevels } from "../skills/read-skill-levels";
 import { sealWords } from "../work/own-words";
-import { rebuildMastery } from "../work/rebuild-mastery";
 import { deleteAsOwner } from "./as-owner";
 import { CHILD_RECORDS } from "./child-records";
 import { deleteClosedSchool, tendClosedSchool } from "./delete-closed-school";
@@ -242,8 +242,6 @@ async function writeFamily(world: SchoolWorld, word: string) {
           { at: DAY, choice: "sick", personId: adultId, step: "answered", words: seal(word) },
         ]),
       });
-
-    await database.insert(tables.masteries).values({ personId, skillId });
 
     // The first test somebody took alone when they joined, called after them.
     await database
@@ -592,37 +590,43 @@ describe("records whose time is over", () => {
     expect(left).not.toContain("NEVERANSWERED");
   });
 
-  it("leave what a student knows as it was, when it's worked out again", async () => {
+  it("leave what a student knows as it was", async () => {
     const { personId, schoolId } = world.home;
     const { id: skillId } = await skillFixture();
     keepFiles(await writeLife(world.home, "ZEBRAVOX"));
 
-    await workInSchool(schoolId, ({ db: database }) =>
-      database
+    await workInSchool(schoolId, async ({ db: database }) => {
+      await database
         .update(tables.workAnswers)
         .set({ skillId })
-        .where(eq(tables.workAnswers.personId, personId)),
-    );
+        .where(eq(tables.workAnswers.personId, personId));
 
-    const workOut = () =>
-      workInSchool(schoolId, async ({ db: database }) => {
-        const pairs = [{ personId, skillId }];
-        await rebuildMastery({ db: database, pairs, timeZone: "America/Chicago" });
+      // A test somebody is still taking says nothing of what they know.
+      await database
+        .update(tables.works)
+        .set({ state: "finished" })
+        .where(eq(tables.works.personId, personId));
+    });
 
-        return database.query.masteries.findMany({
-          columns: { difficulty: true, recallDays: true, reps: true, stability: true, state: true },
-          where: { personId, skillId },
-        });
-      });
+    const readLevels = () =>
+      workInSchool(schoolId, ({ db: database, school }) =>
+        readSkillLevels({
+          db: database,
+          now: YEARS_LATER,
+          personIds: [personId],
+          school,
+          teaches: true,
+        }),
+      );
 
-    const before = await workOut();
+    const before = await readLevels();
 
-    expect(before).toMatchObject([{ reps: 1 }]);
+    expect(before).toHaveLength(1);
 
     await forgetOldRecords({ now: YEARS_LATER, schoolId });
 
     await expect(readEverything(schoolId)).resolves.not.toContain("ZEBRAVOX");
-    await expect(workOut()).resolves.toStrictEqual(before);
+    await expect(readLevels()).resolves.toStrictEqual(before);
   });
 
   it("stay while a hold names them, for that student alone", async () => {

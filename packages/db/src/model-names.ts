@@ -126,7 +126,6 @@ export const MODEL_NAMES = {
   liveCallConnections: "LiveCallConnection",
   markColumns: "MarkColumn",
   marks: "Mark",
-  masteries: "Mastery",
   mediaAssets: "MediaAsset",
   meetingSlots: "MeetingSlot",
   members: "Member",

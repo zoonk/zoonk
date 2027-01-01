@@ -32,7 +32,6 @@ import {
   curriculumTextUse,
   deliveryState,
   enrollmentKind,
-  masteryState,
   personNoteArea,
   receiptOutcome,
   resultTallyAbout,
@@ -1296,6 +1295,8 @@ export const assignments = pgTable.withRLS(
     enrollmentIds: uuid("enrollment_ids").array().notNull().default([]),
     /** The one grade it's for, in a class that may have several. Null for all of them. */
     gradeKey: text("grade_key"),
+    /** Where it comes in one student's path, what the path is for and the answers it was made from. Null for any other work. */
+    path: jsonb(),
     opensAt: timestamp("opens_at", { precision: 3 }),
     dueAt: timestamp("due_at", { precision: 3 }),
     /** The clock, the tries, the versions. */
@@ -1444,6 +1445,10 @@ export const resultTallies = pgTable.withRLS(
     aboutKey: text("about_key").default("").notNull(),
     /** Different people, so two rows never add up. */
     students: integer().notNull(),
+    /** Of how many, when it's about what they did. */
+    enrolled: integer().default(0).notNull(),
+    /** How many pieces of work they finished, when it's about that. */
+    done: integer().default(0).notNull(),
     asked: integer().default(0).notNull(),
     right: integer().default(0).notNull(),
     /** How many students stand at each level of a point of writing, the first level first. */
@@ -1569,6 +1574,8 @@ export const workAnswers = pgTable.withRLS(
     skillId: uuid("skill_id"),
     /** The question's id in the assignment's content, or the lesson screen's. */
     questionKey: text("question_key").notNull(),
+    /** The bank's own question it was a copy of, by a plain id, so the same one asked twice is known. Null for any other. */
+    itemId: uuid("item_id"),
     round: smallint().default(1).notNull(),
     /** The question as they saw it, only when the assignment's own copy had changed by then. */
     question: jsonb(),
@@ -1613,52 +1620,6 @@ export const workAnswers = pgTable.withRLS(
   ],
 );
 export type WorkAnswer = typeof workAnswers.$inferSelect;
-
-/**
- * Made again from what they brought and their answers when one of those changes, so it's never the
- * only place a fact is.
- */
-export const masteries = pgTable.withRLS(
-  "masteries",
-  {
-    id: uuid()
-      .default(sql`uuidv7()`)
-      .primaryKey(),
-    schoolId: uuid("school_id")
-      .default(sql`((current_setting('app.school_id'::text))::uuid)`)
-      .notNull(),
-    personId: uuid("person_id").notNull(),
-    /** A plain id. */
-    skillId: uuid("skill_id").notNull(),
-    state: masteryState().default("new").notNull(),
-    stability: doublePrecision().default(0).notNull(),
-    difficulty: doublePrecision().default(0).notNull(),
-    due: timestamp({ precision: 3 }),
-    lastReviewedAt: timestamp("last_reviewed_at", { precision: 3 }),
-    reps: integer().default(0).notNull(),
-    lapses: integer().default(0).notNull(),
-    recallDays: integer("recall_days").default(0).notNull(),
-    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    updatedAt: timestamp("updated_at", { precision: 3 })
-      .defaultNow()
-      .$defaultFn(appNow)
-      .notNull()
-      .$onUpdate(appNow),
-  },
-  (t) => [
-    foreignKey({
-      columns: [t.schoolId, t.personId],
-      foreignColumns: [schoolPeople.schoolId, schoolPeople.id],
-      name: "masteries_school_id_person_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("cascade"),
-    uniqueIndex("masteries_person_id_skill_id_key").on(t.personId, t.skillId),
-    index("masteries_school_id_skill_id_idx").on(t.schoolId, t.skillId),
-    index("masteries_skill_id_idx").on(t.skillId),
-  ],
-);
-export type Mastery = typeof masteries.$inferSelect;
 
 export const attendanceRolls = pgTable.withRLS(
   "attendance_rolls",

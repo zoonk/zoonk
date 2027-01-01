@@ -9,6 +9,7 @@ import { toOptions } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { getRoom, getTestRoom } from "../room/get-room";
 import { saveRoom } from "../room/save-room";
+import { readSkillLevels } from "../skills/read-skill-levels";
 import { listMyWork } from "../student/list-my-work";
 import { storeSheet } from "../work/store-work-file";
 import { changeTest } from "./draft-test";
@@ -140,14 +141,19 @@ describe("a test on paper", () => {
     const sheet = await school.fill(assignmentId, ANA, { wrong: [0, 1, 2] });
     await ready(changeSchool(saveSheet, sheet));
 
-    const knows = () =>
+    const readLevels = () =>
       school.within((client) =>
-        client.query.masteries.findFirst({
-          where: { personId: school.personId(ANA), skillId: school.skillId },
+        readSkillLevels({
+          db: client,
+          now: new Date(),
+          personIds: [school.personId(ANA)],
+          school: { timeZone: "America/Chicago" },
+          teaches: true,
         }),
       );
 
-    const before = await knows();
+    await expect(readLevels()).resolves.toMatchObject([{ level: "needsHand", right: 0 }]);
+
     const { layouts } = await school.paperOf(assignmentId);
     const [row] = layouts.A ?? [];
 
@@ -161,7 +167,7 @@ describe("a test on paper", () => {
     );
 
     await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 1, of: 3 });
-    await expect(knows()).resolves.not.toMatchObject({ stability: before?.stability });
+    await expect(readLevels()).resolves.toMatchObject([{ level: "gettingThere", right: 1 }]);
   });
 
   it("tells two marks on a row from a row left blank, and neither is right", async () => {

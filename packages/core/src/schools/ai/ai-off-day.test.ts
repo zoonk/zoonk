@@ -268,7 +268,7 @@ async function takeTheTest(): Promise<void> {
       .returning(),
   );
 
-  await inSchool(async ({ db: client, school }) => {
+  await inSchool(async ({ db: client }) => {
     const { content } = foundRow(
       await client.query.assignments.findFirst({ where: { id: day.test } }),
     );
@@ -288,7 +288,6 @@ async function takeTheTest(): Promise<void> {
       ),
       assignmentId: day.test,
       db: client,
-      timeZone: school.timeZone,
     });
   });
 }

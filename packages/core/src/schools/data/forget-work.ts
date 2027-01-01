@@ -16,7 +16,7 @@ type WhoseWork = Deleting & {
 
 type Found = { files: string[]; id: string };
 
-/** What a saved answer says in words. The rest of it is how they answered, which what they know is worked out from. */
+/** What a saved answer says in words. The rest of it is how they answered, which says what they know. */
 const IN_WORDS = ["explanation", "picture"];
 
 /** Work that still has anything a student wrote, said or sent, or that was said back. */

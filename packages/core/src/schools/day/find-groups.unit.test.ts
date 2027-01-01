@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type LatestAnswer, findNeeds, findStuckGroups } from "./find-groups";
+import { type LatestAnswer, type Need, findStuckGroups } from "./find-groups";
 
 const at = (day: number) => new Date(Date.UTC(2026, 9, day));
 
@@ -16,15 +16,21 @@ function answer(personId: string, day: number, given: Partial<LatestAnswer> = {}
   };
 }
 
+const need = (personId: string, day = 2): Need => ({
+  answeredAt: at(day),
+  personId,
+  skillId: "ratios",
+});
+
 describe(findStuckGroups, () => {
   it("puts together who made the same wrong choice, and not who has got it right since", () => {
     const groups = findStuckGroups({
-      answers: [
+      latest: [
         ...["ana", "ben", "caio"].map((id) => answer(id, 1, { picked: 2 })),
-        answer("dora", 1, { picked: 2 }),
         answer("dora", 3, { isRight: true, picked: 0, questionKey: "q7" }),
         answer("eva", 1, { picked: 1 }),
       ],
+      needs: [],
       students: 26,
     });
 
@@ -38,16 +44,10 @@ describe(findStuckGroups, () => {
     ]);
   });
 
-  it("puts together who missed the same skill twice in a row, and asks for one group at a time", () => {
-    const twice = (id: string) => [answer(id, 1, { questionKey: "q1" }), answer(id, 2)];
-
+  it("puts together who needs a hand with one skill, the largest group first", () => {
     const groups = findStuckGroups({
-      answers: [
-        ...["ana", "ben", "caio", "dora"].flatMap((id) => twice(id)),
-        // Once isn't a pattern.
-        answer("eva", 2),
-        ...["fay", "gil", "hugo"].map((id) => answer(id, 4, { picked: 1, skillId: "percent" })),
-      ],
+      latest: ["fay", "gil", "hugo"].map((id) => answer(id, 4, { picked: 1, skillId: "percent" })),
+      needs: ["ana", "ben", "caio", "dora"].map((id) => need(id)),
       students: 26,
     });
 
@@ -57,32 +57,37 @@ describe(findStuckGroups, () => {
     ]);
   });
 
-  it("says nothing about two who guessed alike in a big class", () => {
-    const answers = ["ana", "ben"].map((id) => answer(id, 1, { picked: 2 }));
+  it("names a student once, by what they all said when they said the same", () => {
+    const groups = findStuckGroups({
+      latest: ["ana", "ben", "caio"].map((id) => answer(id, 2, { picked: 2 })),
+      needs: ["ana", "ben", "caio"].map((id) => need(id)),
+      students: 26,
+    });
 
-    expect(findStuckGroups({ answers, students: 26 })).toStrictEqual([]);
-    expect(findStuckGroups({ answers, students: 8 })).toHaveLength(1);
+    expect(groups.map(({ choice }) => choice?.picked)).toStrictEqual([2]);
   });
-});
 
-describe(findNeeds, () => {
-  it("names who missed a skill twice in a row or made a group's mistake, and nobody who missed it once", () => {
-    const answers = [
-      ...["ana", "ben", "caio"].map((id) => answer(id, 1, { picked: 2 })),
-      answer("dora", 1, { questionKey: "q2" }),
-      answer("dora", 2, { questionKey: "q3" }),
-      answer("eva", 1, { picked: 1 }),
-      answer("fay", 1, { questionKey: "q2" }),
-      answer("fay", 2, { isRight: true, questionKey: "q3" }),
-    ];
-
-    const needs = findNeeds({ answers, groups: findStuckGroups({ answers, students: 26 }) });
-
-    expect(needs.map(({ personId, skillId }) => [personId, skillId])).toStrictEqual([
-      ["ana", "ratios"],
-      ["ben", "ratios"],
-      ["caio", "ratios"],
-      ["dora", "ratios"],
+  it("names the same students once for two mistakes they made on one sheet", () => {
+    const sheet = ["ana", "ben", "caio"].flatMap((id) => [
+      answer(id, 2, { picked: 2 }),
+      answer(id, 2, { picked: 0, questionKey: "q2" }),
     ]);
+
+    const other = ["dora", "eva", "fay"].map((id) =>
+      answer(id, 2, { picked: 0, questionKey: "q2" }),
+    );
+
+    const groups = findStuckGroups({ latest: [...sheet, ...other], needs: [], students: 26 });
+
+    expect(groups.map(({ choice, personIds }) => [choice?.questionKey, personIds])).toStrictEqual([
+      ["q2", ["ana", "ben", "caio", "dora", "eva", "fay"]],
+    ]);
+  });
+
+  it("says nothing about two who guessed alike in a big class", () => {
+    const latest = ["ana", "ben"].map((id) => answer(id, 1, { picked: 2 }));
+
+    expect(findStuckGroups({ latest, needs: [], students: 26 })).toStrictEqual([]);
+    expect(findStuckGroups({ latest, needs: [], students: 8 })).toHaveLength(1);
   });
 });

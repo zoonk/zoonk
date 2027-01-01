@@ -1,15 +1,11 @@
 import "server-only";
-import { count, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
-import { findKeptSkills } from "../tests/kept-skills";
+import { readSkillLevels } from "../skills/read-skill-levels";
 
-/** One answer, right or wrong, says nothing about a student yet. */
-const FEWEST_ANSWERS = 2;
-const MOSTLY_RIGHT = 0.75;
 const MOST_SKILLS = 24;
 /** Fewer than this many students says nothing about a class. */
 const ENOUGH = 3;
@@ -43,46 +39,18 @@ export const seeStanding = defineSchoolRead({
 
     const personIds = students.map(({ personId }) => personId);
 
-    const rows =
-      skillIds.length === 0
-        ? []
-        : await db.query.masteries.findMany({
-            columns: { personId: true, skillId: true, state: true },
-            where: {
-              personId: { in: [...personIds] },
-              skillId: { in: [...skillIds] },
-              state: { ne: "new" },
-            },
-          });
-
-    const { personId: ofPerson, skillId: ofSkill, verdict: said } = tables.workAnswers;
-
-    const answers = await db
-      .select({ personId: ofPerson, skillId: ofSkill, total: count(), verdict: said })
-      .from(tables.workAnswers)
-      .where(matching.workAnswers({ personId: { in: personIds }, skillId: { in: [...skillIds] } }))
-      .groupBy(ofPerson, ofSkill, said);
-
-    const isKept = await findKeptSkills({ db, now, personIds, school, teaches });
-
-    // What's remembered for good takes days, and a class that got it right last week can still build on it.
-    const known = rows.flatMap(({ personId, skillId, state }) => {
-      const own = answers.filter((one) => one.personId === personId && one.skillId === skillId);
-      const all = own.reduce((sum, { total }) => sum + total, 0);
-      const right = own.find(({ verdict }) => verdict === "right")?.total ?? 0;
-      const isLearning = state === "learning";
-
-      return isKept({ personId, skillId }) || (isLearning && all < FEWEST_ANSWERS)
-        ? []
-        : [{ knows: !isLearning || right >= all * MOSTLY_RIGHT, personId, skillId }];
-    });
+    const levels = (
+      await readSkillLevels({ db, now, personIds, school, skillIds, teaches })
+    ).filter(({ level }) => level !== null);
 
     const people = await db.query.schoolPeople.findMany({
       columns: { id: true, languages: true },
       where: { id: { in: [...personIds] } },
     });
 
-    const learning = new Set(known.flatMap(({ knows, personId }) => (knows ? [] : [personId])));
+    const learning = new Set(
+      levels.flatMap(({ level, personId }) => (level === "knows" ? [] : [personId])),
+    );
 
     const byLanguage = Map.groupBy(
       people.flatMap(({ id, languages: [language] }) => (language ? [{ id, language }] : [])),
@@ -96,8 +64,8 @@ export const seeStanding = defineSchoolRead({
         students: students.filter(({ personId }) => own.some(({ id }) => id === personId)),
       })),
       skills: skillIds.flatMap((id) => {
-        const tried = known.filter(({ skillId }) => skillId === id);
-        const right = tried.filter(({ knows }) => knows);
+        const tried = levels.filter(({ skillId }) => skillId === id);
+        const right = tried.filter(({ level }) => level === "knows");
         return tried.length < ENOUGH ? [] : [{ id, knows: right.length, tried: tried.length }];
       }),
     };

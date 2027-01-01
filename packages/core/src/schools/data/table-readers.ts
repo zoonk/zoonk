@@ -31,7 +31,6 @@ export const TABLE_READERS: Record<
   guardians: (db, page) => db.query.guardians.findMany(page),
   mark_columns: (db, page) => db.query.markColumns.findMany(page),
   marks: (db, page) => db.query.marks.findMany(page),
-  masteries: (db, page) => db.query.masteries.findMany(page),
   meeting_slots: (db, page) => db.query.meetingSlots.findMany(page),
   message_deliveries: (db, page) => db.query.messageDeliveries.findMany(page),
   own_lessons: (db, page) => db.query.ownLessons.findMany(page),

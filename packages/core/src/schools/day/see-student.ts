@@ -7,7 +7,7 @@ import { nameCourses } from "../classes/name-courses";
 import { readPlaceNow } from "../people/place-now";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
-import { listKeptSkills } from "../tests/kept-skills";
+import { listToLearn, readSkillLevels } from "../skills/read-skill-levels";
 import { shownNameSchema } from "./see-class";
 import { nameClassmates } from "./shown-name";
 
@@ -51,7 +51,7 @@ export const seeStudentLearning = defineSchoolRead({
         known: z.int(),
         met: z.int(),
         name: localizedSchema,
-        /** The skills they met last and don't know yet, a few at most. */
+        /** The skills they don't know yet, the ones that need a hand first. */
         toLearn: z.array(skillSchema),
       }),
     ),
@@ -65,41 +65,41 @@ export const seeStudentLearning = defineSchoolRead({
 
     const { languages, subjects } = yearRulesSchema.parse(enrollment.schoolClass.year.rules);
 
-    const kept = await listKeptSkills({ db, now, personIds: [personId], school, teaches });
-
-    const rows = (
-      await db.execute<{ key: string; known: number; met: number; toLearn: string[] | null }>(sql`
-      SELECT subject.subject_key AS key, count(*)::int AS met,
-        count(*) FILTER (WHERE known.state IN ('solid', 'mastered'))::int AS known,
-        array_agg(met.skill_id ORDER BY met.last_at DESC, met.skill_id)
-          FILTER (WHERE known.state NOT IN ('solid', 'mastered')) AS "toLearn"
-      FROM (
-        SELECT given.class_subject_id, answer.skill_id, max(answer.answered_at) AS last_at
-        FROM work_answers answer
+    const { rows: asked } = await db.execute<{ key: string; skillId: string }>(sql`
+      SELECT DISTINCT subject.subject_key AS key, answer.skill_id AS "skillId"
+      FROM work_answers answer
         JOIN assignments given ON given.id = answer.assignment_id
-        WHERE answer.person_id = ${personId}::uuid AND given.class_id = ${enrollment.classId}::uuid
-          AND answer.skill_id IS NOT NULL AND answer.verdict IN ('right', 'wrong')
-          AND answer.skill_id <> ALL (${sql.param(kept.map(({ skillId }) => skillId))}::uuid[])
-        GROUP BY given.class_subject_id, answer.skill_id
-      ) met
-      JOIN class_subjects subject ON subject.id = met.class_subject_id
-      JOIN masteries known ON known.person_id = ${personId}::uuid AND known.skill_id = met.skill_id
-      GROUP BY subject.subject_key`)
-    ).rows;
+        JOIN class_subjects subject ON subject.id = given.class_subject_id
+      WHERE answer.person_id = ${personId}::uuid AND given.class_id = ${enrollment.classId}::uuid
+        AND answer.skill_id IS NOT NULL`);
+
+    const levels = await readSkillLevels({ db, now, personIds: [personId], school, teaches });
 
     const order = new Map(subjects.map(({ key }, index) => [key, index]));
     const names = new Map(subjects.map(({ key, name }) => [key, name]));
 
     return {
       languages,
-      subjects: rows
-        .toSorted((a, b) => (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0))
-        .map(({ toLearn, ...row }) => ({
-          ...row,
-          name: names.get(row.key) ?? { en: row.key },
-          // Its name comes after, since a skill is everyone's.
-          toLearn: (toLearn ?? []).map((id) => ({ id, name: "" })),
-        })),
+      subjects: [...Map.groupBy(asked, ({ key }) => key)]
+        .toSorted(([a], [b]) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
+        .flatMap(([key, met]) => {
+          const ids = new Set(met.map(({ skillId }) => skillId));
+          const own = levels.filter(({ level, skillId }) => level && ids.has(skillId));
+          const toLearn = listToLearn(own);
+
+          return own.length === 0
+            ? []
+            : [
+                {
+                  key,
+                  known: own.length - toLearn.length,
+                  met: own.length,
+                  name: names.get(key) ?? { en: key },
+                  // Its name comes after, since a skill is everyone's.
+                  toLearn: toLearn.map(({ skillId }) => ({ id: skillId, name: "" })),
+                },
+              ];
+        }),
     };
   },
   target: ({ personId }) => ({ person: personId }),

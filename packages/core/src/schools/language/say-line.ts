@@ -158,7 +158,7 @@ export const dismissSpokenLine = defineSchoolChange({
   name: "dismissSpokenLine",
   needsLessons: true,
   output: z.object({ dismissed: z.boolean() }),
-  run: async ({ db, school }, { workId, attemptId }) => {
+  run: async ({ db }, { workId, attemptId }) => {
     const held = await holdLessonWork(db, workId);
     const row = held?.answers.find((one) => one.submissionId === attemptId);
     const spokenRow = row && readLessonAnswer(row).answer?.kind === "spokenAnswer";
@@ -169,7 +169,6 @@ export const dismissSpokenLine = defineSchoolChange({
         db,
         markedById: null,
         points: null,
-        timeZone: school.timeZone,
         verdict: "practice",
       });
 

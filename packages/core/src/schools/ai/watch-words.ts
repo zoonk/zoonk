@@ -153,7 +153,7 @@ async function leaveToTeacher({
   rowId,
   schoolId,
 }: Pick<Watched, "at" | "is"> & Words & { isOff: boolean }): Promise<void> {
-  await workInSchool(schoolId, async ({ db, school }) => {
+  await workInSchool(schoolId, async ({ db }) => {
     const { answer, at: atNow, work } = await holdWords(db, rowId);
 
     if (atNow !== at) {
@@ -183,14 +183,7 @@ async function leaveToTeacher({
       return;
     }
 
-    await decideAnswer({
-      answerId: rowId,
-      db,
-      markedById: null,
-      points: null,
-      timeZone: school.timeZone,
-      verdict: "waiting",
-    });
+    await decideAnswer({ answerId: rowId, db, markedById: null, points: null, verdict: "waiting" });
 
     await db
       .update(tables.works)

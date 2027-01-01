@@ -189,7 +189,6 @@ export const saveSheet = defineSchoolChange({
       })),
       assignmentId,
       db,
-      timeZone: school.timeZone,
     });
 
     const fresh = answers.filter((_, index) => recorded[index]?.status === "recorded");
@@ -276,7 +275,6 @@ export const rereadSheet = defineSchoolChange({
       markedById: actor.personId,
       picked,
       points: getQuestionPoints({ question, verdict }),
-      timeZone: school.timeZone,
       verdict,
     });
 

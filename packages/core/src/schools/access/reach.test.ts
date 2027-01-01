@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Filter, db, foundRow, sql, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { addAnswers } from "../_test-utils/add-answers";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { defineSchoolList, defineSchoolRead } from "./define-school-capability";
 import { inSchools } from "./in-schools";
@@ -132,36 +133,30 @@ describe("what someone reaches", () => {
     expect(opened.flat().toSorted()).toStrictEqual(assignments);
   });
 
-  it("follows a skill merged into another, in every school, keeping the most practiced", async () => {
+  it("follows a skill merged into another, in every school", async () => {
     const { home, stranger } = world;
     const [duplicate, survivor] = [randomUUID(), randomUUID()];
 
-    await workInSchool(home.schoolId, ({ db: client }) =>
-      client.insert(tables.masteries).values([
-        { personId: home.personId, reps: 9, skillId: duplicate },
-        { personId: home.personId, reps: 2, skillId: survivor },
-      ]),
-    );
-
-    await workInSchool(stranger.schoolId, ({ db: client }) =>
-      client
-        .insert(tables.masteries)
-        .values({ personId: stranger.personId, reps: 4, skillId: duplicate }),
-    );
+    for (const one of [home, stranger]) {
+      // oxlint-disable-next-line no-await-in-loop -- Each is a school's own transaction.
+      await workInSchool(one.schoolId, ({ db: client }) =>
+        addAnswers(client, { ...one, answers: "R", skillId: duplicate }),
+      );
+    }
 
     await db.execute(sql`SELECT move_school_skill(${duplicate}::uuid, ${survivor}::uuid)`);
 
-    const known = await inSchools({ read: [home.schoolId, stranger.schoolId] }, (client) =>
-      client.query.masteries.findMany({
-        columns: { personId: true, reps: true, skillId: true },
-        orderBy: { reps: "asc" },
+    const moved = await inSchools({ read: [home.schoolId, stranger.schoolId] }, (client) =>
+      client.query.workAnswers.findMany({
+        columns: { personId: true, skillId: true },
         where: { skillId: { in: [duplicate, survivor] } },
       }),
     );
 
-    expect(known).toStrictEqual([
-      { personId: stranger.personId, reps: 4, skillId: survivor },
-      { personId: home.personId, reps: 9, skillId: survivor },
-    ]);
+    expect(new Set(moved.map(({ personId }) => personId))).toStrictEqual(
+      new Set([home.personId, stranger.personId]),
+    );
+
+    expect(moved.every(({ skillId }) => skillId === survivor)).toBe(true);
   });
 });

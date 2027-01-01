@@ -12,7 +12,6 @@ import { toJson } from "../work/to-json";
 import { oweTallies } from "./owe-tallies";
 import { oweAllTallies, tallyResults } from "./tally-results";
 
-const timeZone = "America/Los_Angeles";
 const HOLD_MS = 200;
 const DAY = 86_400_000;
 const RIGHT = 0;
@@ -60,9 +59,7 @@ async function giveClass() {
       });
 
     const send = (answers: readonly ShownAnswer[]) =>
-      asSchool(schoolId, (db) =>
-        answerQuestions({ answers, assignmentId: assignment.id, db, timeZone }),
-      );
+      asSchool(schoolId, (db) => answerQuestions({ answers, assignmentId: assignment.id, db }));
 
     return { answersOf, assignment, questions, send };
   };
@@ -159,7 +156,7 @@ describe(tallyResults, () => {
 
     const late = asSchool(schoolClass.schoolId, async (db) => {
       const answers = answersOf(1, [RIGHT]);
-      await answerQuestions({ answers, assignmentId: assignment.id, db, timeZone });
+      await answerQuestions({ answers, assignmentId: assignment.id, db });
       await setTimeout(HOLD_MS);
     });
 
@@ -260,7 +257,6 @@ describe(tallyResults, () => {
         assignmentId: assignment.id,
         db,
         question: { ...wheelQuestion({ right: WRONG, skillId: first.skillId }), id: first.id },
-        timeZone,
       });
 
       const found = [{ at: NOVEMBER.toISOString(), questionId: second.id, right: 1 }];

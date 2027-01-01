@@ -51,12 +51,7 @@ async function correctOne({
     return putKeyRight({ assignment, at: now, by: "zoonk", db, now, question, right, school });
   }
 
-  await correctQuestion({
-    assignmentId,
-    db,
-    question: toRightKey(question, right),
-    timeZone: school.timeZone,
-  });
+  await correctQuestion({ assignmentId, db, question: toRightKey(question, right) });
 
   await sayKeyFixed({ assignment, db, question, right, school, which: { title } });
   return true;
@@ -110,8 +105,7 @@ async function correctInSchool({
 
 /**
  * The key of a question in the bank was wrong and we fixed it. Every class of an open year that was given
- * it is put right: in a test everyone gets its points, and what each student knows is worked out again. A
- * test whose term is closed waits for a person.
+ * it is put right: in a test everyone gets its points. A test whose term is closed waits for a person.
  * Doing it twice changes nothing more.
  */
 export async function correctGivenQuestions(itemId: string): Promise<void> {

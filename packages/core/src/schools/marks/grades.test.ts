@@ -408,12 +408,7 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
     });
 
     await school.within((db) =>
-      correctQuestion({
-        assignmentId,
-        db,
-        question: { ...first!, everyoneGetsPoints: true },
-        timeZone: "America/Los_Angeles",
-      }),
+      correctQuestion({ assignmentId, db, question: { ...first!, everyoneGetsPoints: true } }),
     );
 
     await expect(readCell(AVA, columnId)).resolves.toMatchObject({

@@ -1,8 +1,8 @@
 import "server-only";
 import { type Filter, type WorkAnswer, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { oweTallies } from "../results/owe-tallies";
 import { askingKindSchema } from "./answer-questions";
 import { type GivenQuestion, readAssignmentContent } from "./assignment-content";
-import { followAnswers } from "./follow-answers";
 import { getQuestionPoints, gradeQuestion } from "./grade-question";
 import { openWords } from "./own-words";
 import { questionAnswerSchema } from "./question-answer";
@@ -27,14 +27,13 @@ function regrade(answer: WorkAnswer, question: GivenQuestion) {
 
 /**
  * The one change given questions ever take: a key that was wrong. Every answer to it is graded again and
- * keeps the question as that student saw it, and what each of them knows is worked out again.
+ * keeps the question as that student saw it.
  */
 export async function correctQuestion({
   assignmentId,
   db,
   question: corrected,
-  timeZone,
-}: Pick<Parameters<typeof recordAnswers>[0], "db" | "timeZone"> & {
+}: Pick<Parameters<typeof recordAnswers>[0], "db"> & {
   assignmentId: string;
   question: GivenQuestion;
 }): Promise<{ after: GivenQuestion; before: GivenQuestion }> {
@@ -91,12 +90,7 @@ export async function correctQuestion({
       .where(matching.workAnswers({ id: { in: group.map(({ id }) => id) } }));
   }
 
-  await followAnswers({
-    assignmentIds: [assignmentId],
-    db,
-    pairs: answers.flatMap(({ personId, skillId }) => (skillId ? [{ personId, skillId }] : [])),
-    timeZone,
-  });
+  await oweTallies(db, { assignmentIds: [assignmentId] });
 
   return { after: corrected, before };
 }

@@ -191,7 +191,7 @@ export function readWaitingAnswer({
         return null;
       }
 
-      const isKept = await workInSchool(schoolId, async ({ db, school }) => {
+      const isKept = await workInSchool(schoolId, async ({ db }) => {
         await holdWork(db, workId);
         const current = await db.query.workAnswers.findFirst({ where: { id: row.id } });
 
@@ -207,7 +207,6 @@ export function readWaitingAnswer({
           db,
           markedById: null,
           points: null,
-          timeZone: school.timeZone,
           verdict: verdict.isCorrect ? "right" : "wrong",
         });
 

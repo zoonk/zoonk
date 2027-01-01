@@ -54,7 +54,7 @@ export function sayRight(question: GivenQuestion, right: number | null): string 
   return question.format === "multipleChoice" ? (question.content.options[right]?.text ?? "") : "";
 }
 
-/** In one test: the points, the marks and what each student knows, and when it happened for whoever gave it. */
+/** In one test: the points and the marks, and when it happened for whoever gave it. */
 export async function fixTestQuestion({
   assignmentId,
   at,
@@ -62,7 +62,6 @@ export async function fixTestQuestion({
   db,
   questionId,
   right,
-  timeZone,
 }: {
   assignmentId: string;
   at: Date;
@@ -71,7 +70,6 @@ export async function fixTestQuestion({
   questionId: string;
   /** Where the right choice is in the saved question. Null when nobody knows. */
   right: number | null;
-  timeZone: string;
 }): Promise<{
   isFound: boolean;
   itemId: string | null;
@@ -90,7 +88,6 @@ export async function fixTestQuestion({
     assignmentId,
     db,
     question: { ...toRightKey(question, right), everyoneGetsPoints: true },
-    timeZone,
   });
 
   const fixed = rules.fixed.filter((one) => one.questionId !== questionId);
@@ -156,7 +153,6 @@ export const fixKey = defineSchoolChange({
       db,
       questionId,
       right,
-      timeZone: school.timeZone,
     });
 
     if (!fixed) {

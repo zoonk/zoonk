@@ -67,7 +67,7 @@ export async function keepSituations({
   for (const { picked, ...situation } of answers) {
     const answer = { ...kept.answer, durationMs: each, picked, score: null, screen: step.id };
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    isKept = (await held.keepAnswer({ ...kept, ...situation, answer })) && isKept;
+    isKept = (await held.keepAnswer({ ...kept, ...situation, answer, itemId: null })) && isKept;
   }
 
   return isKept;

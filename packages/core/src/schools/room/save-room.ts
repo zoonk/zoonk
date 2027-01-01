@@ -351,7 +351,6 @@ export const saveRoom = defineSchoolChange({
       ),
       assignmentId,
       db,
-      timeZone: school.timeZone,
     });
 
     const saved = recorded.filter(({ status }) => status !== "refused").length;

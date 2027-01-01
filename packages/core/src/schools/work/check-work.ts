@@ -232,7 +232,6 @@ export const checkAnswer = defineSchoolChange({
       db,
       markedById: isUndone ? null : actor.personId,
       points,
-      timeZone: school.timeZone,
       verdict,
     });
 

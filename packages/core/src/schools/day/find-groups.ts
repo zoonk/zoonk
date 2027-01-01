@@ -28,15 +28,15 @@ function getLeast(students: number): number {
   return students < SMALL_CLASS ? 2 : 3;
 }
 
-function toGroups({
+function toGroups<Answer extends Need>({
   answers,
   choiceOf,
   keyOf,
   least,
 }: {
-  answers: readonly LatestAnswer[];
-  choiceOf: (answer: LatestAnswer) => StuckGroup["choice"];
-  keyOf: (answer: LatestAnswer) => string | null;
+  answers: readonly Answer[];
+  choiceOf: (answer: Answer) => StuckGroup["choice"];
+  keyOf: (answer: Answer) => string | null;
   least: number;
 }): StuckGroup[] {
   const groups = Map.groupBy(answers, keyOf);
@@ -59,67 +59,64 @@ function toGroups({
   });
 }
 
-/** Each student's answers on each skill, the newest first. */
-function groupBySkill(answers: readonly LatestAnswer[]): LatestAnswer[][] {
-  return [
-    ...Map.groupBy(answers, ({ personId, skillId }) => `${personId}:${skillId}`).values(),
-  ].map((own) => own.toSorted((a, b) => b.answeredAt.getTime() - a.answeredAt.getTime()));
+function byLargest(a: StuckGroup, b: StuckGroup): number {
+  return b.personIds.length - a.personIds.length || b.answeredAt.getTime() - a.answeredAt.getTime();
 }
 
-/** The newest answer on each skill somebody missed twice in a row. */
-function listMissedTwice(bySkill: readonly LatestAnswer[][]): LatestAnswer[] {
-  return bySkill.flatMap(([last, before]) =>
-    last && before && !last.isRight && !before.isRight ? [last] : [],
-  );
+/** A sheet asks several things about one skill at once, so the same students are named once for it, by the largest. */
+function nameOnce({
+  groups,
+  least,
+}: {
+  groups: readonly StuckGroup[];
+  least: number;
+}): StuckGroup[] {
+  const named = new Set<string>();
+
+  return groups.toSorted(byLargest).flatMap((group) => {
+    const personIds = group.personIds.filter((id) => !named.has(`${id}:${group.skillId}`));
+
+    if (personIds.length < least) {
+      return [];
+    }
+
+    for (const id of personIds) {
+      named.add(`${id}:${group.skillId}`);
+    }
+
+    return [{ ...group, personIds }];
+  });
 }
 
-/** One student and one skill they need a hand with. */
+/** One student and one skill they need a hand with, by the one rule there is for it. */
 export type Need = Pick<LatestAnswer, "answeredAt" | "personId" | "skillId">;
 
-/** Everyone who missed a skill twice in a row, or made the mistake of a group. */
-export function findNeeds({
-  answers,
-  groups,
-}: {
-  answers: readonly LatestAnswer[];
-  groups: readonly StuckGroup[];
-}): Need[] {
-  const all: Need[] = [
-    ...groups.flatMap(({ answeredAt, personIds, skillId }) =>
-      personIds.map((personId) => ({ answeredAt, personId, skillId })),
-    ),
-    ...listMissedTwice(groupBySkill(answers)),
-  ];
-
-  return [...new Map(all.map((need) => [`${need.personId}:${need.skillId}`, need])).values()];
-}
-
 /**
- * Who needs a hand with the same thing, by two rules. The first: the last time they were asked about a skill
- * they made the same wrong choice as others. The second: they missed the same skill twice in a row. Getting
- * it right since takes a student out of both. The largest group comes first, then the newest.
+ * Who needs a hand with the same thing, by two rules. The first: the last time they were asked about a skill they
+ * made the same wrong choice as others. The second: they all need a hand with it. Getting it right since takes a
+ * student out of the first at once. The largest group comes first, then the newest.
  */
 export function findStuckGroups({
-  answers,
+  latest,
+  needs,
   students,
 }: {
-  /** Each student's last two on each skill. */
-  answers: readonly LatestAnswer[];
+  /** What each student said the last time they were asked about each skill. */
+  latest: readonly LatestAnswer[];
+  needs: readonly Need[];
   students: number;
 }): StuckGroup[] {
   const least = getLeast(students);
 
-  const bySkill = groupBySkill(answers);
-  const missedLast = bySkill.flatMap(([last]) => (last && !last.isRight ? [last] : []));
-
-  const missedTwice = listMissedTwice(bySkill);
-
-  const sameChoice = toGroups({
-    answers: missedLast,
-    choiceOf: ({ assignmentId, picked, questionKey }) =>
-      picked === null ? null : { assignmentId, picked, questionKey },
-    keyOf: ({ assignmentId, picked, questionKey }) =>
-      picked === null ? null : `${assignmentId}:${questionKey}:${picked}`,
+  const sameChoice = nameOnce({
+    groups: toGroups({
+      answers: latest.filter(({ isRight }) => !isRight),
+      choiceOf: ({ assignmentId, picked, questionKey }) =>
+        picked === null ? null : { assignmentId, picked, questionKey },
+      keyOf: ({ assignmentId, picked, questionKey }) =>
+        picked === null ? null : `${assignmentId}:${questionKey}:${picked}`,
+      least,
+    }),
     least,
   });
 
@@ -128,16 +125,11 @@ export function findStuckGroups({
   );
 
   const sameSkill = toGroups({
-    answers: missedTwice.filter(
-      ({ personId, skillId }) => !explained.has(`${personId}:${skillId}`),
-    ),
+    answers: needs.filter(({ personId, skillId }) => !explained.has(`${personId}:${skillId}`)),
     choiceOf: () => null,
     keyOf: ({ skillId }) => skillId,
     least,
   });
 
-  return [...sameChoice, ...sameSkill].toSorted(
-    (a, b) =>
-      b.personIds.length - a.personIds.length || b.answeredAt.getTime() - a.answeredAt.getTime(),
-  );
+  return [...sameChoice, ...sameSkill].toSorted(byLargest);
 }

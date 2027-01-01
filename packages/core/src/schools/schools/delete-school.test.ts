@@ -51,8 +51,6 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
         workId: work.id,
       });
 
-    await client.insert(tables.masteries).values({ ...about, skillId });
-
     const column = foundRow(
       await client
         .insert(tables.markColumns)

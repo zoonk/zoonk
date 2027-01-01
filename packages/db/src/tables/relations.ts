@@ -1110,13 +1110,6 @@ export const relations = defineRelations(tables, (r) => ({
       to: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id],
     }),
   },
-  masteries: {
-    person: r.one.schoolPeople({
-      from: [r.masteries.schoolId, r.masteries.personId],
-      optional: false,
-      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
-    }),
-  },
   mediaAssets: {
     itemSets: r.many.itemSets({ from: r.mediaAssets.id, to: r.itemSets.mediaAssetId }),
     items: r.many.items({ from: r.mediaAssets.id, to: r.items.mediaAssetId }),
@@ -1772,10 +1765,6 @@ export const relations = defineRelations(tables, (r) => ({
     logins: r.many.schoolLogins({
       from: [r.schoolPeople.schoolId, r.schoolPeople.id],
       to: [r.schoolLogins.schoolId, r.schoolLogins.personId],
-    }),
-    masteries: r.many.masteries({
-      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
-      to: [r.masteries.schoolId, r.masteries.personId],
     }),
     merged: r.many.schoolPeople({
       from: [r.schoolPeople.schoolId, r.schoolPeople.id],
