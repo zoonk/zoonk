@@ -190,7 +190,7 @@ const RIVERBEND: SeededSchool = {
       alert: {
         kind: "allergy",
         name: ["Ben", "Ito"],
-        words: "Peanuts. The pen is in the office, top drawer.",
+        words: "Peanuts. EpiPen in the office, top drawer.",
       },
       className: "6A",
       subject: "math",
@@ -836,7 +836,7 @@ const QUARRY_HILL: SeededSchool = {
       alert: {
         kind: "allergy",
         name: ["Finn", "Maddox"],
-        words: "Bee stings. The pen is in the school bag.",
+        words: "Bee stings. EpiPen in the school bag.",
       },
       className: "6 North",
       subject: "math",

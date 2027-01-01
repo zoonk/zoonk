@@ -1084,7 +1084,7 @@
               "told": null
             },
             {
-              "alerts": ["Peanuts. The pen is in the office, top drawer."],
+              "alerts": ["Peanuts. EpiPen in the office, top drawer."],
               "code": null,
               "enrollmentId": "bfc9e8b1-206a-7a06-8584-5d96f484504e",
               "found": null,
@@ -1124,7 +1124,7 @@
               "told": null
             },
             {
-              "alerts": ["Peanuts. The pen is in the office."],
+              "alerts": ["Peanuts. EpiPen in the office."],
               "code": null,
               "enrollmentId": "346e5940-9d8a-75e8-88d0-9dc37a89ef28",
               "found": null,
