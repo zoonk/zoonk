@@ -19,15 +19,15 @@ export type SchoolEvent = { day: string; title: string };
 const MOST = 3;
 
 /** A day that passed isn't shown: something late is simply next. */
-export function useDueDay() {
+function useDueDay() {
   const showDays = useTestDays();
 
   return ({ item: { dueOn, opensOn }, today }: { item: DayItem; today: string }) =>
     dueOn && dueOn >= today ? showDays({ day: dueOn, opensOn, today }) : undefined;
 }
 
-/** One short line under each thing, where there's something to say of it. */
-function useLines(today: string) {
+/** One short line about each thing, where there's something to say of it. */
+export function useDayLines(today: string) {
   const t = useExtracted();
   const dueDay = useDueDay();
 
@@ -85,7 +85,7 @@ export function DayCards({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const lines = useLines(today);
+  const lines = useDayLines(today);
 
   const cards = [
     ...(first ? [<Fragment key="first">{first}</Fragment>] : []),

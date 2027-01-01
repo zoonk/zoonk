@@ -62,7 +62,7 @@ test("what a student hands in reaches the teacher, whose words come back", async
   await page.getByRole("link", { name: "Done" }).click();
 
   await student.goto("/today");
-  await student.getByRole("link", { name: "Start" }).click();
+  await student.getByRole("link", { name: "See it" }).click();
 
   await expect(student.getByText("Why do you think so?")).toBeVisible();
 

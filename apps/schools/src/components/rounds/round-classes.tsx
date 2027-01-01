@@ -52,22 +52,20 @@ export function RoundClasses({ page }: { page: RoundPage & { progress: Progress 
           const isDone = row.done === row.of;
           const href = isTown ? getTownSchoolPath(row.id) : getHref(row);
 
-          const card = {
-            open: href ? { href } : undefined,
-            state: isDone ? ("done" as const) : ("ready" as const),
-          };
+          const open = href ? { href } : undefined;
 
           return isTown ? (
             <PictureCard
               art={<Crest school={find(row.id)} />}
               key={row.id}
+              open={open}
+              state={isDone ? "done" : "ready"}
               title={row.name}
-              {...card}
             >
               {!isDone && sayTook(row)}
             </PictureCard>
           ) : (
-            <ClassCard key={row.id} name={row.name} {...card} />
+            <ClassCard isDone={isDone} key={row.id} name={row.name} open={open} />
           );
         })}
       </PictureCards>

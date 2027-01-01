@@ -12,9 +12,17 @@ export function StartItem({
   const t = useExtracted();
   const { href, isOpening, open } = useOpenItem(item);
 
+  const begin = item.hasWords
+    ? t({
+        description:
+          "[button] Opens work that came back from their teacher, with what the teacher wrote.",
+        message: "See it",
+      })
+    : t({ description: "[start-button] Begins a lesson, a practice or a task.", message: "Start" });
+
   const label = item.isStarted
     ? t({ description: "Goes on with work already begun.", message: "Continue" })
-    : t({ description: "[start-button] Begins a lesson, a practice or a task.", message: "Start" });
+    : begin;
 
   return href ? (
     <EnterLink href={href} {...look}>
