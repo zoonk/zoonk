@@ -2287,7 +2287,7 @@ msgstr "Cosa sta imparando"
 #: src/components/dashboard/person-learning.tsx
 msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
-msgstr "{done} lezioni su {total}"
+msgstr "Lezioni fatte: {done} su {total}"
 
 #: src/components/dashboard/picture-field.tsx
 msgctxt "iWjB4g"

@@ -12821,13 +12821,13 @@ msgstr "Nigdy, w żadnej szkole"
 #: src/components/settings/ai-settings.tsx
 msgctxt "OvzONl"
 msgid "Off"
-msgstr "Wył."
+msgstr "Wyłączona"
 
 #. [setting] AI helps students of these grades at any time.
 #: src/components/settings/ai-settings.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "Wł."
+msgstr "Włączona"
 
 #. AI helps a student only while a teacher has the class open.
 #: src/components/settings/ai-settings.tsx
