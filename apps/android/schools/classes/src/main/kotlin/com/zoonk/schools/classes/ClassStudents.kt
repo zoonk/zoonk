@@ -1,21 +1,32 @@
 package com.zoonk.schools.classes
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.SubjectGlyph
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeClassLearningOutput
@@ -25,17 +36,18 @@ import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
+import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.DaySection
-import com.zoonk.schools.ui.FaceGrid
-import com.zoonk.schools.ui.FaceTile
-import com.zoonk.schools.ui.FaceTone
-import com.zoonk.schools.ui.KindPicture
+import com.zoonk.schools.ui.FaceStack
+import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.Pager
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
+import com.zoonk.schools.ui.SchoolPerson
+import com.zoonk.schools.ui.StudentTiles
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.schoolSubject
@@ -56,15 +68,6 @@ internal fun rememberLearned(
             }
         }.toMap()
 
-/** The skills each student needs a hand with, in every subject on this page. */
-private fun nameNeeds(learned: Collection<SeeClassLearningOutput>): Map<String, List<String>> =
-    learned
-        .flatMap { learning ->
-            val names = learning.skills.associate { it.id to it.name }
-            learning.needs.map { (personId, skillIds) -> personId to skillIds.mapNotNull { names[it] } }
-        }.groupBy({ it.first }, { it.second })
-        .mapValues { (_, own) -> own.flatten() }
-
 /** Who teaches what: the subjects that name somebody. */
 @Composable
 internal fun Taught(
@@ -81,8 +84,10 @@ internal fun Taught(
     }
 }
 
+internal fun SeeClassOutput.people() = students.map { SchoolPerson(it.personId, it.name.full, it.name.short, it.alerts) }
+
 /** A class can share a mistake. Past these, the rest are a number. */
-private const val MOST_NAMED = 6
+private const val MOST_NAMED = 4
 
 @Composable
 private fun nameStudents(names: List<String>): String {
@@ -97,15 +102,17 @@ internal fun ClassStudents(
     app: SchoolsContainer,
     navigator: SchoolNavigator,
 ) {
+    if (seen.students.isEmpty()) {
+        PageColumn { EmptyClass(seen) }
+        return
+    }
     val learned = rememberLearned(seen, app)
-    val needs = remember(learned) { nameNeeds(learned.values) }
     val groups =
         learned.entries
             .flatMap { (id, learning) ->
                 learning.groups.map { id to it }
             }.sortedByDescending { it.second.personIds.size }
-    val numbers = seen.students.mapNotNull { it.number }
-    val numbered = numbers.size == seen.students.size && numbers == numbers.sorted()
+    val students = seen.people()
     val web = rememberOpenSchoolPage()
     var index by rememberSaveable(seen.id) { mutableIntStateOf(0) }
     PageColumn {
@@ -114,19 +121,36 @@ internal fun ClassStudents(
             val (subjectId, group) = groups[current]
             val skill = learned.getValue(subjectId).skills.firstOrNull { it.id == group.skillId }
             val choice = group.choice
-            val people = seen.students.filter { it.personId in group.personIds }
+            val people = students.filter { it.id in group.personIds }
+            val stuck = skill?.let { stringResource(R.string.school_class_stuck, it.name) }
+            var answer by rememberSaveable(subjectId, group.skillId) { mutableStateOf(false) }
+            if (choice != null && answer) {
+                TitledSheet(choice.question, onDismiss = { answer = false }) {
+                    Text(
+                        stringResource(R.string.school_class_they_said),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(choice.picked, style = MaterialTheme.typography.headlineSmall)
+                    choice.misconception?.let { Text(it, Modifier.padding(top = 12.dp)) }
+                }
+            }
             SchoolCover(
-                choice?.misconception ?: skill?.name.orEmpty(),
+                nameStudents(people.map { it.short }),
                 PictureKind.Practice,
                 ground = CoverGround.Needed,
-                picture = skill?.picture,
-                line = nameStudents(people.map { it.name.short }),
-                chip = { Pager(current + 1, groups.size) { index = (current + 1) % groups.size } },
-                fields = {
-                    Text(
-                        choice?.let { stringResource(R.string.school_class_they_said, it.question, "“${it.picked}”") }
-                            ?: stringResource(R.string.school_class_two_wrong),
-                    )
+                art = { FaceStack(people, it) },
+                line = if (choice == null) stuck else null,
+                chip = {
+                    if (choice != null && stuck != null) {
+                        Row(
+                            Modifier.clickable(role = Role.Button) { answer = true }.heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(stuck, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            ListRowChevron()
+                        }
+                    }
+                    Pager(current + 1, groups.size) { index = (current + 1) % groups.size }
                 },
             ) {
                 if (seen.subjects.any { it.id == subjectId && it.mayGiveWork }) {
@@ -140,28 +164,32 @@ internal fun ClassStudents(
                 }
             }
         }
-        if (seen.students.isEmpty()) {
-            KindPicture(PictureKind.LoginCard)
-            Text(stringResource(R.string.school_class_no_students))
-        }
-        FaceGrid {
-            for (student in seen.students) {
-                val skills = needs[student.personId].orEmpty()
-                FaceTile(
-                    student.name.initials,
-                    if (numbered) "${student.number}  ${student.name.short}" else student.name.short,
-                    student.name.full,
-                    note = "",
-                    isChecked = false,
-                    tone = FaceTone.Plain,
-                    enabled = true,
-                    onPress = { navigator.open(StudentPage(student.personId, student.name.full)) },
-                    personId = student.personId,
-                    alerts = student.alerts,
-                    opens = true,
-                    line = if (skills.isEmpty()) null else (listOf(stringResource(R.string.school_class_needs_hand)) + skills).factsLine(),
-                )
+        val numbers = seen.students.mapNotNull { it.number }
+        val numbered = numbers.size == students.size && numbers == numbers.sorted()
+        val roster =
+            if (numbered) {
+                students.mapIndexed { i, student -> student.copy(short = "${numbers[i]}  ${student.short}") }
+            } else {
+                students
             }
-        }
+        StudentTiles(roster) { navigator.open(StudentPage(it.id, it.name)) }
     }
+}
+
+@Composable
+internal fun EmptyClass(seen: SeeClassOutput) {
+    val web = rememberOpenSchoolPage()
+    val canAdd = seen.may.changeClass && LocalPeopleHere.current.school?.keepsRecords == true
+    SchoolCover(
+        if (canAdd) stringResource(R.string.school_class_who, seen.name) else stringResource(R.string.school_class_no_students),
+        PictureKind.LoginCard,
+        ground = if (canAdd) CoverGround.Next else CoverGround.Calm,
+        art = { ClassCircle(seen.name, size = it) },
+        actions =
+            if (canAdd) {
+                { CoverButton(stringResource(R.string.school_class_add_students)) { web("classes/${seen.id}/students") } }
+            } else {
+                null
+            },
+    )
 }
