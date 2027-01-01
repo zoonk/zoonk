@@ -1,7 +1,5 @@
 import { getCompanyPath } from "./company-paths";
 
-export const MY_MONTH_PATH = "/first-month";
-
 export const PATHS_PATH = "/courses/path";
 
 export function getPathPath(company: string, pathId: string): string {

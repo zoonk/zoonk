@@ -17,7 +17,7 @@ const MOST_THINGS = 12;
 const MOST_PEOPLE = 1000;
 
 /** With more people than this, only what has a day soon is worth a column. */
-export const LARGE_TEAM = 30;
+const LARGE_TEAM = 30;
 const SOON_DAYS = 14;
 
 const thingSchema = z.object({

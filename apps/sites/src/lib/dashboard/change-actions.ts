@@ -45,6 +45,7 @@ export async function publishPagePartAction(
   }
 
   const answer = await publishEdits({ asOne: parsed.data.asOne, edits: parsed.data.edits });
+
   return refreshWhenNew<PublishAnswer>(
     answer.status === "invalid" ? { status: "changed" } : answer,
   );
