@@ -37,7 +37,8 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   });
 
   await page.goto(`/c/${company}/courses/${trainingId}`);
-  await page.getByRole("link", { name: "Record a class" }).click();
+  await page.getByRole("button", { exact: true, name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Record a class" }).click();
   await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   const actions = `**/courses/${trainingId}/taught`;

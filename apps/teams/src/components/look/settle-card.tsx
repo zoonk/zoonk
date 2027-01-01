@@ -49,27 +49,29 @@ export function SettleCard({
             )}
           </div>
         </div>
-        {children && (<div
-          className={cn(
-            "[&>.bg-transparent]:bg-background flex flex-wrap items-center gap-2",
-            !asks &&
-              "*:data-[slot=button]:min-w-fit *:data-[slot=button]:flex-1 @2xl/settle:shrink-0 @2xl/settle:*:data-[slot=button]:flex-none @2xl/settle:[&>[data-slot=button]:last-of-type]:order-2",
-          )}
-          data-slot="settle-answers"
-        >
-          {children}
-          {amount && (
-            <span
-              className={cn(
-                "text-muted-foreground text-sm",
-                !asks &&
-                  "w-full text-center text-xs @2xl/settle:order-1 @2xl/settle:ms-3 @2xl/settle:w-auto @2xl/settle:text-sm",
-              )}
-            >
-              {amount}
-            </span>
-          )}
-        </div>)}
+        {children && (
+          <div
+            className={cn(
+              "[&>.bg-transparent]:bg-background flex flex-wrap items-center gap-2",
+              !asks &&
+                "*:data-[slot=button]:min-w-fit *:data-[slot=button]:flex-1 @2xl/settle:shrink-0 @2xl/settle:*:data-[slot=button]:flex-none @2xl/settle:[&>[data-slot=button]:last-of-type]:order-2",
+            )}
+            data-slot="settle-answers"
+          >
+            {children}
+            {amount && (
+              <span
+                className={cn(
+                  "text-muted-foreground text-sm",
+                  !asks &&
+                    "w-full text-center text-xs @2xl/settle:order-1 @2xl/settle:ms-3 @2xl/settle:w-auto @2xl/settle:text-sm",
+                )}
+              >
+                {amount}
+              </span>
+            )}
+          </div>
+        )}
       </section>
     </div>
   );

@@ -33,15 +33,15 @@ function toLines(words: string): string[] {
     .filter(Boolean);
 }
 
+const toPart = (
+  part: Omit<ScriptPart, "fields">,
+  field: Omit<ScriptField, "label">,
+): ScriptPart => ({ ...part, fields: [{ ...field, label: part.title }] });
+
 /** Everything somebody to practice with is made of: what they say first, what happened, and the cards beside them. */
 export function useScript({ person, secrets }: ScriptPage) {
   const t = useExtracted();
   const name = getFirstName(person.name);
-
-  const toPart = (
-    part: Omit<ScriptPart, "fields">,
-    field: Omit<ScriptField, "label">,
-  ): ScriptPart => ({ ...part, fields: [{ ...field, label: part.title }] });
 
   const secretTitle = t({
     description:

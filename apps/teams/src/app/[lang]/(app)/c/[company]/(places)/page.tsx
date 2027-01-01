@@ -9,8 +9,7 @@ import { HomeQueue } from "@/components/home/home-queue";
 import { HomeSkeleton } from "@/components/home/home-skeleton";
 import { readReadyItem } from "@/components/home/ready-item";
 import { SavedLessons, TakeOne } from "@/components/home/take-one";
-import { TeamGrid } from "@/components/home/team-grid";
-import { getDayOne, getDaysAhead, getMyTeam, getQueue } from "@/lib/home-reads";
+import { getDayOne, getDaysAhead, getQueue } from "@/lib/home-reads";
 import { isServerNew } from "@/lib/is-server-new";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyCourses } from "@/lib/my-learning";
@@ -76,9 +75,9 @@ async function Works({ company }: { company: MyCompany }) {
   const ground = getColor(company);
   const onlyLearns = role === "learns" && !leads;
 
-  const [{ entries, mine }, team, courses] = await Promise.all([
+  const [{ entries, mine }, ahead, courses] = await Promise.all([
     getQueue(address),
-    leads && !isClosed ? getMyTeam(address) : null,
+    leads && !isClosed ? getDaysAhead(address) : null,
     onlyLearns ? getMyCourses(address).then(readyOrMissing) : null,
   ]);
 
@@ -99,7 +98,7 @@ async function Works({ company }: { company: MyCompany }) {
           today={today}
         />
       </div>
-      {team && <TeamGrid company={address} {...team} />}
+      {ahead && <HomeDays company={address} {...ahead} />}
       {courses && (
         <>
           <TakeOne company={address} ground={ground} open={courses.open} />

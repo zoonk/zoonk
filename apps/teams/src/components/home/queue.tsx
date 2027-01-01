@@ -3,15 +3,17 @@
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { CoverFrame } from "@zoonk/learn/_components/cover-frame";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { QueueContext } from "./queue-context";
 import { type QueueItem } from "./queue-item";
 
+/** Places for cards. Where more than these wait, the last is for the rest of them. */
 const MOST_CARDS = 4;
+const PICTURE_SIZE = 48;
 
 type Settled = { item: QueueItem; words: string };
 
@@ -50,6 +52,46 @@ function Card({ item, onPick }: { item: QueueItem; onPick: () => void }) {
   );
 }
 
+/** The rest of them in the last card, each small: a press puts them all on the page. */
+function MoreCard({ items, onOpen }: { items: readonly QueueItem[]; onOpen: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <PictureCard
+      art={
+        <span
+          className="grid size-full grid-cols-2 place-content-center place-items-center"
+          style={{ gap: "8cqw" }}
+        >
+          {items.slice(0, MOST_CARDS).map(({ art, key, picture = null, state }) => (
+            <span
+              className="@container-size grid aspect-square w-full place-items-center"
+              key={key}
+            >
+              {art ?? (
+                <LessonPicture
+                  className="text-muted-foreground size-full"
+                  drawn={state === "waiting"}
+                  picture={picture}
+                  size={PICTURE_SIZE}
+                />
+              )}
+            </span>
+          ))}
+        </span>
+      }
+      open={{ onClick: onOpen }}
+      title={t({
+        description:
+          "[more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.",
+        id: "moreThings",
+        message: "{count, number} more",
+        values: { count: items.length },
+      })}
+    />
+  );
+}
+
 /**
  * What waits for somebody: the first as the cover, the next ones as cards, or as rows on a phone. `finished` fills what
  * room is left. It stays on the page with nothing waiting too: the last thing somebody answers leaves the list as they
@@ -65,7 +107,6 @@ export function Queue({
   finished: readonly QueueItem[];
   items: readonly QueueItem[];
 }) {
-  const t = useExtracted();
   const top = useRef<HTMLDivElement>(null);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
   const [settled, setSettled] = useState<Settled | null>(null);
@@ -74,9 +115,22 @@ export function Queue({
   const waiting = items.filter(({ key }) => key !== settled?.item.key);
   const cover = waiting.find(({ key }) => key === pickedKey) ?? waiting[0];
   const others = settled ? waiting : waiting.filter((item) => item !== cover);
-  const shown = isOpen ? others : others.slice(0, MOST_CARDS);
-  const more = others.length - shown.length;
-  const cards = [...shown, ...finished.slice(0, Math.max(0, MOST_CARDS - shown.length))];
+  const isCut = !isOpen && others.length > MOST_CARDS;
+  const shown = isCut ? others.slice(0, MOST_CARDS - 1) : others;
+  const rest = isCut ? others.slice(MOST_CARDS - 1) : [];
+  const places = shown.length + (isCut ? 1 : 0);
+  const cards = [...shown, ...finished.slice(0, Math.max(0, MOST_CARDS - places))];
+
+  // The first one that wasn't there takes the focus from the card that gave way to it.
+  useEffect(() => {
+    if (isOpen) {
+      const all = top.current?.querySelectorAll<HTMLElement>(
+        "[data-slot=picture-card] :is(a, button)",
+      );
+
+      all?.[MOST_CARDS - 1]?.focus();
+    }
+  }, [isOpen]);
 
   const settle = (words: string) => cover && setSettled({ item: cover, words });
 
@@ -120,24 +174,14 @@ export function Queue({
         )}
         {cards.length > 0 && (
           <PictureCards
-            beside={cards.length < MOST_CARDS ? cards.length : undefined}
-            fill={cards.length === MOST_CARDS}
+            beside={cards.length + rest.length < MOST_CARDS ? cards.length : undefined}
+            fill={isCut || cards.length === MOST_CARDS}
           >
             {cards.map((item) => (
               <Card item={item} key={item.key} onPick={() => pick(item.key)} />
             ))}
+            {isCut && <MoreCard items={rest} onOpen={() => setIsOpen(true)} />}
           </PictureCards>
-        )}
-        {more > 0 && (
-          <Button className="self-start" onClick={() => setIsOpen(true)} variant="outline">
-            {t({
-              description:
-                "[more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.",
-              id: "moreThings",
-              message: "{count, number} more",
-              values: { count: more },
-            })}
-          </Button>
         )}
       </CoverShelf>
     </div>

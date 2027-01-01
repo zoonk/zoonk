@@ -6,7 +6,6 @@ import { seeNewPeopleToMe } from "@zoonk/core/teams/path/for-new-people";
 import { seeQuestionsToMe } from "@zoonk/core/teams/required/questions";
 import { seeDaysAhead } from "@zoonk/core/teams/results/see-days-ahead";
 import { seeHome } from "@zoonk/core/teams/results/see-home";
-import { seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import { orderQueue } from "@zoonk/core/teams/today/order-queue";
 import { seeToday } from "@zoonk/core/teams/today/see-today";
 import { readyOrMissing } from "./ready-or-missing";
@@ -54,11 +53,6 @@ export async function getQueue(company: string) {
 export async function getDaysAhead(company: string) {
   "use cache: private";
   return readyOrMissing(await askTeams(seeDaysAhead, { company, input: {} }));
-}
-
-export async function getMyTeam(company: string) {
-  "use cache: private";
-  return readyOrMissing(await askTeams(seeMyTeam, { company, input: {} }));
 }
 
 export async function getDayOne(company: string) {
