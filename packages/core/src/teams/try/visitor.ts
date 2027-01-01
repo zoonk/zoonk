@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { db, keepDatabaseWarm } from "@zoonk/db";
 import { API_URL } from "@zoonk/utils/url";
 import { cookies, headers } from "next/headers";
 import { findOurCompany } from "../our-company";
@@ -35,9 +35,13 @@ export async function readVisitor(): Promise<Visitor | null> {
     findOurCompany(),
   ]);
 
-  return session && organizationId && session.expiresAt > new Date() && session.user.isAnonymous
-    ? { organizationId, userId: session.userId }
-    : null;
+  if (!session || !organizationId || session.expiresAt <= new Date() || !session.user.isAnonymous) {
+    return null;
+  }
+
+  // Their next line is seconds away.
+  keepDatabaseWarm();
+  return { organizationId, userId: session.userId };
 }
 
 /** At the press that starts a practice, never on a page. Only an action can call it. */

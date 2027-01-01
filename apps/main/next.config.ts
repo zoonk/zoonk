@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { MISSING_FILE_REWRITE, MISSING_PAGE_REWRITE } from "@zoonk/learner-web/i18n/page-rules";
 import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
@@ -7,12 +8,7 @@ import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
-import {
-  MISSING_FILE_REWRITE,
-  MISSING_PAGE_REWRITE,
-  PAGE_REDIRECTS,
-  PAGE_REWRITES,
-} from "./src/lib/page-routes";
+import { PAGE_REDIRECTS, PAGE_REWRITES } from "./src/lib/page-routes";
 import exampleMapPictures from "./src/lib/public/examples/mind-maps/pictures.json" with { type: "json" };
 import { MARKDOWN_SITE } from "./src/lib/public/markdown-site";
 

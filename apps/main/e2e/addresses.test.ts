@@ -1,33 +1,9 @@
-import { type APIRequestContext } from "@playwright/test";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
-import { expect, test } from "./fixtures";
+import { expectEnds } from "@zoonk/e2e/addresses";
+import { test } from "./fixtures";
 
 const SESSION = `${getSessionCookieName({ secure: false })}=token`;
 const PORTUGUESE = "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7";
-
-type Visit = { browser: string; cookie?: string; ends: string; path: string };
-
-/** Where an address sends this visitor, or the status and language of the page it opens. */
-async function visit(request: APIRequestContext, { browser, cookie, path }: Visit) {
-  const response = await request.get(path, {
-    headers: { "accept-language": browser, ...(cookie && { cookie }) },
-    maxRedirects: 0,
-  });
-
-  if (response.status() === 307) {
-    const { pathname, search } = new URL(response.headers().location ?? "", "http://x");
-    return `to ${pathname}${search}`;
-  }
-
-  const html = await response.text();
-  return `${response.status()} ${/<html[^>]* lang="(?<lang>[^"]*)"/u.exec(html)?.groups?.lang}`;
-}
-
-async function expectEnds(request: APIRequestContext, visits: Visit[]) {
-  const ends = await Promise.all(visits.map((item) => visit(request, item)));
-
-  expect(ends).toStrictEqual(visits.map((item) => item.ends));
-}
 
 test.describe("an address", () => {
   test("opens in the reader's language when it names none", async ({ request }) => {

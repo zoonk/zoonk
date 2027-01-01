@@ -81,7 +81,7 @@
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
     },
     "apps/teams": {
-      "entry": [".eloqnt/config.ts", "src/lib/markdown-site.ts!"],
+      "entry": [".eloqnt/config.ts", "src/lib/markdown-site.ts!", "src/lib/page-routes.ts!"],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts"]
     },
     "apps/sites": {
