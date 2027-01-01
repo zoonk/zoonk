@@ -613,7 +613,10 @@ fun CodeFrame(
     content: @Composable ColumnScope.(wraps: Boolean) -> Unit,
 ) {
     val panel = variant == CodeFrameVariant.Panel
-    val shape = RoundedCornerShape(if (panel) ZoonkRadius.xl else ZoonkRadius.md)
+    val corner = if (panel) ZoonkRadius.xl else ZoonkRadius.md
+    // Right under a file's name its first line goes from edge to edge.
+    val topCorner = if (panel && top == 0.dp) 0.dp else corner
+    val shape = RoundedCornerShape(topCorner, topCorner, corner, corner)
     val scroll = rememberScrollState()
     val gutter = remember { mutableIntStateOf(0) }
     val surface = if (panel) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface

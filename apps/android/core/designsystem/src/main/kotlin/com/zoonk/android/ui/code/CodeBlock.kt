@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -59,7 +61,7 @@ private val COPIED_FOR = 2.seconds
 
 /**
  * A fenced block (main's `CodeBlock`): a file under its name ([title]), with the lines that matter [marked]; what someone types
- * in a terminal, with the [output] it prints; or what a program prints.
+ * in a terminal, with the [output] it prints; what a program prints; or words to paste, such as a prompt.
  */
 @Composable
 fun CodeBlock(
@@ -73,8 +75,17 @@ fun CodeBlock(
 ) {
     val panel =
         modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(ZoonkRadius.xl))
+    val line =
+        with(LocalDensity.current) {
+            MaterialTheme.zoonkType.code.lineHeight
+                .toDp()
+        }
     if (isProgramOutput(language, title)) {
         ProgramOutput(code, panel.padding(horizontal = PANEL_PADDING, vertical = 10.dp))
+        return
+    }
+    if (language == null && title == null) {
+        WordsToPaste(code, line, canCopy, panel)
         return
     }
 
@@ -84,11 +95,6 @@ fun CodeBlock(
     // Half a file would run as if it were all of it.
     val isCopyable = canCopy && !hasGap
     val label = stringResource(R.string.richtext_code)
-    val line =
-        with(LocalDensity.current) {
-            MaterialTheme.zoonkType.code.lineHeight
-                .toDp()
-        }
     val top =
         when {
             title != null -> 0.dp
@@ -125,10 +131,29 @@ fun CodeBlock(
                 }
             }
             if (isCopyable) {
-                val onFirstLine = if (title == null) (top + line / 2 - COPY_BUTTON / 2).coerceAtLeast(0.dp) else 0.dp
-                CopyCode(code, Modifier.align(Alignment.TopEnd).offset(y = onFirstLine))
+                CopyCode(code, Modifier.align(Alignment.TopEnd).offset(y = if (title == null) buttonTop(top, line) else 0.dp))
             }
         }
+    }
+}
+
+/** Where the copy button starts, so its glyph is level with a first line [line] tall under [top]. */
+private fun buttonTop(
+    top: Dp,
+    line: Dp,
+): Dp = (top + line / 2 - COPY_BUTTON / 2).coerceAtLeast(0.dp)
+
+@Composable
+private fun WordsToPaste(
+    words: String,
+    line: Dp,
+    canCopy: Boolean,
+    modifier: Modifier,
+) = ProvideLayoutDirection(LayoutDirection.Ltr) {
+    Box(modifier) {
+        val end = if (canCopy) COPY_BUTTON else PANEL_PADDING
+        ProgramOutput(words, Modifier.padding(start = PANEL_PADDING, end = end, top = PANEL_PADDING, bottom = PANEL_PADDING))
+        if (canCopy) CopyCode(words, Modifier.align(Alignment.TopEnd).offset(y = buttonTop(PANEL_PADDING, line)))
     }
 }
 
@@ -180,9 +205,9 @@ private fun Terminal(
 }
 
 @Composable
-private fun CopyCode(
+fun CopyCode(
     code: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -210,7 +235,7 @@ private fun CopyCode(
         Icon(
             painterResource(if (isCopied) R.drawable.ic_check else R.drawable.ic_content_copy),
             contentDescription = stringResource(if (isCopied) R.string.richtext_code_copied else R.string.richtext_code_copy),
-            modifier = Modifier.heightIn(max = 20.dp),
+            modifier = Modifier.size(20.dp * glyphScale()),
         )
     }
 }
