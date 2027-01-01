@@ -167,12 +167,12 @@ private fun PlaceDrawing(place: PlayableLibraryStepExplanationContentPlace) {
                     ) {
                         Link(label)
                     } else {
-                        Copied(label) { OpensByName(label, R.drawable.ic_language, ADDRESS_SHAPE, it) }
+                        Copied(label) { OpensByName(label, R.drawable.ic_language, ADDRESS_SHAPE, endRoom = it) }
                     }
                 }
 
                 Opened.File -> {
-                    Copied(label) { OpensByName(label, R.drawable.ic_draft, BOX_SHAPE, it) }
+                    Copied(label) { OpensByName(label, R.drawable.ic_draft, BOX_SHAPE, endRoom = it) }
                 }
             }
         }
@@ -277,8 +277,8 @@ private fun OpensByName(
     name: String,
     @DrawableRes icon: Int,
     shape: Shape,
-    endRoom: Dp = 0.dp,
     modifier: Modifier = Modifier,
+    endRoom: Dp = 0.dp,
     after: @Composable () -> Unit = {},
 ) = ProvideLayoutDirection(LayoutDirection.Ltr) {
     PlaceBox(modifier, shape = shape, endRoom = endRoom) {

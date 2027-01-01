@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -294,6 +295,13 @@ private fun PicturedLine(
 ) {
     val picture = @Composable { ProductPicture(image, content, onPress) }
     when {
+        view.isReading -> {
+            Linked(link) {
+                Box(Modifier.widthIn(max = READ_PICTURE).heightIn(max = view.room)) { picture() }
+                Line(line)
+            }
+        }
+
         part != CompanyStepPart.Whole && part.hasFirst == isWordsFirst -> {
             Linked(link) { Titled(view.title) { Line(line, isLarge = view.isLarge) } }
         }
@@ -332,6 +340,9 @@ private fun PicturedLine(
 
 private val LINE_GAP = 20.dp
 private val SMALLEST_PICTURE = 140.dp
+
+/** As wide as it needs to be to find something in it, among the lesson's other screens. */
+private val READ_PICTURE = 384.dp
 
 @Composable
 private fun Guessed(
