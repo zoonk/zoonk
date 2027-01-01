@@ -811,12 +811,29 @@ describe("records whose time is over", () => {
   });
 
   it("of a held student stay whole when the rest of a closed school goes, with who wrote to them", async () => {
-    const { personId, schoolId } = world.home;
-    await writeLife(world.home, "HELDWORD");
-    await writeLife(world.homeElsewhere, "FREEWORD");
+    const { personId, schoolId, sessionId } = world.home;
+
+    const boardOf = (className: string) => `schools/${schoolId}/board/${className}.webp`;
+    const theirs = [...(await writeLife(world.home, "HELDWORD")), boardOf("6A")];
+    const otherPaper = `schools/${schoolId}/messages/${randomUUID()}/paper.pdf`;
+    keepFiles([...theirs, otherPaper, boardOf("7B")]);
+    keepFiles(await writeLife(world.homeElsewhere, "FREEWORD"));
     const teacherId = world.staffId("homeroom");
 
     await workInSchool(schoolId, async ({ db: database }) => {
+      for (const [id, photo] of [
+        [sessionId, boardOf("6A")],
+        [world.homeElsewhere.sessionId, boardOf("7B")],
+      ] as const) {
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        await database
+          .update(tables.classSessions)
+          .set({ photoUrls: [photo] })
+          .where(eq(tables.classSessions.id, id))
+          .returning()
+          .then(foundRow);
+      }
+
       await database
         .insert(tables.schoolMessages)
         .values({ aboutId: personId, language: "en", senderId: teacherId, words: "TEACHERWORD" });
@@ -825,7 +842,10 @@ describe("records whose time is over", () => {
       await send(database, {
         copies: [
           { childIds: [personId], personId },
-          { answer: { choice: "OTHERFAMILY" }, personId: world.homeElsewhere.personId },
+          {
+            answer: { choice: "OTHERFAMILY", papers: [otherPaper], words: null },
+            personId: world.homeElsewhere.personId,
+          },
         ],
         language: "en",
         senderId: teacherId,
@@ -852,6 +872,10 @@ describe("records whose time is over", () => {
     expect(left).not.toContain("OTHERFAMILY");
     expect(left).not.toContain("FREEWORD");
     expect(left).not.toContain("Noah Reyes");
+
+    expect(
+      [...blobs.keys()].filter((path) => path.startsWith("schools/")).toSorted(),
+    ).toStrictEqual(theirs.toSorted());
   });
 
   it("aren't deleted from a school whose next plan is agreed, and can be read until it starts", async () => {

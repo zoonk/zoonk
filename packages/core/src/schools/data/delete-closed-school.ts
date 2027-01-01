@@ -1,6 +1,6 @@
 import "server-only";
 import { sendSchoolDeleted, sendSchoolDeletionNotice } from "@zoonk/auth/school-emails";
-import { type Filter, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
@@ -23,10 +23,8 @@ import { liveRole } from "../roles/role-rules";
 import { getSchoolsApp } from "../schools-app";
 import { deleteSchool } from "../schools/delete-school";
 import { actAsOwner, deleteAsOwner } from "./as-owner";
+import { deleteEveryoneBut } from "./delete-around-held";
 import { logDeletion } from "./deletion-log";
-import { forgetOldHistory } from "./forget-history";
-import { forgetMessages } from "./forget-messages";
-import { forgetWork } from "./forget-work";
 import { type Held, lockRecords, readHeld } from "./hold-records";
 import { deleteSchoolFiles, getSchoolFolder, listSchoolFiles } from "./school-files";
 
@@ -157,53 +155,6 @@ export async function deleteAllOfSchool(schoolId: string): Promise<void> {
   }
 
   await proveGone(schoolId);
-}
-
-/** A held student stays with their family and their records. Everyone else goes, as they would with the school. */
-async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string): Promise<void> {
-  const ofHeld = { childId: { in: heldIds } };
-
-  const kept = await workInSchool(schoolId, async ({ db: client }) => {
-    const adults = await client.query.guardians.findMany({ where: ofHeld });
-    return [...heldIds, ...adults.map(({ adultId }) => adultId)];
-  });
-
-  const heldAndTheirs = kept ?? heldIds;
-  const now = new Date();
-  const rest = { alsoHeld: heldAndTheirs, now, schoolId };
-
-  await forgetWork({ endedBefore: null, personIds: null, ...rest });
-  await forgetMessages({ before: now, ...rest });
-
-  await workInSchool(schoolId, async ({ db: client }) => {
-    // A message to a whole class is another family's too, and their copy goes.
-    await client
-      .delete(tables.messageDeliveries)
-      .where(matching.messageDeliveries({ personId: { notIn: heldAndTheirs } }));
-
-    // What's left are talks and meetings about them. Whoever wrote or offered one stays, by name alone.
-    const talks = await client.query.schoolMessages.findMany({
-      columns: { aboutId: true, senderId: true },
-    });
-
-    const meetings = await client.query.meetingSlots.findMany({ where: ofHeld });
-
-    const inTheirTalks = [
-      ...talks.flatMap(({ aboutId, senderId }) => [aboutId, senderId]),
-      ...meetings.map(({ teacherId }) => teacherId),
-    ].filter((id): id is string => id !== null && !heldAndTheirs.includes(id));
-
-    const theirs = { personId: { in: inTheirTalks } };
-    await client.delete(tables.contacts).where(matching.contacts(theirs));
-    await client.delete(tables.personNotes).where(matching.personNotes(theirs));
-    await client.delete(tables.enrollments).where(matching.enrollments(theirs));
-
-    const others = { notIn: [...heldAndTheirs, ...inTheirTalks] };
-    await client.delete(tables.recordHolds).where(matching.recordHolds({ personId: others }));
-    await client.delete(tables.schoolPeople).where(matching.schoolPeople({ id: others }));
-  });
-
-  await forgetOldHistory({ before: now, ...rest });
 }
 
 type Closing = { now: Date; schoolId: string };

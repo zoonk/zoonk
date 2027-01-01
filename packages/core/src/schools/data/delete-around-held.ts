@@ -1,0 +1,67 @@
+import "server-only";
+import { matching, tables } from "@zoonk/db";
+import { workInSchool } from "../access/work-in-school";
+import { forgetBoards } from "./forget-boards";
+import { forgetOldHistory } from "./forget-history";
+import { forgetMessages, listMessageFiles } from "./forget-messages";
+import { forgetWork } from "./forget-work";
+import { type Held } from "./hold-records";
+import { deleteSchoolFiles } from "./school-files";
+
+/** A held student stays with their family and their records. Everyone else goes, as they would with the school. */
+export async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string): Promise<void> {
+  const ofHeld = { childId: { in: heldIds } };
+
+  const kept = await workInSchool(schoolId, async ({ db: client }) => {
+    const adults = await client.query.guardians.findMany({ where: ofHeld });
+    return [...heldIds, ...adults.map(({ adultId }) => adultId)];
+  });
+
+  const heldAndTheirs = kept ?? heldIds;
+  const now = new Date();
+  const rest = { alsoHeld: heldAndTheirs, now, schoolId };
+
+  await forgetWork({ endedBefore: null, personIds: null, ...rest });
+  await forgetBoards({ endedBefore: null, ...rest });
+  await forgetMessages({ before: now, ...rest });
+
+  await workInSchool(schoolId, async ({ db: client }) => {
+    // A message to a whole class is another family's too, and their copy goes with what they sent back.
+    const notTheirs = { personId: { notIn: heldAndTheirs } };
+
+    const deliveries = await client.query.messageDeliveries.findMany({
+      columns: { answer: true, id: true },
+      where: notTheirs,
+    });
+
+    await deleteSchoolFiles({
+      paths: await listMessageFiles({ deliveries, messages: [], schoolId }),
+      schoolId,
+    });
+
+    await client.delete(tables.messageDeliveries).where(matching.messageDeliveries(notTheirs));
+
+    // What's left are talks and meetings about them. Whoever wrote or offered one stays, by name alone.
+    const talks = await client.query.schoolMessages.findMany({
+      columns: { aboutId: true, senderId: true },
+    });
+
+    const meetings = await client.query.meetingSlots.findMany({ where: ofHeld });
+
+    const inTheirTalks = [
+      ...talks.flatMap(({ aboutId, senderId }) => [aboutId, senderId]),
+      ...meetings.map(({ teacherId }) => teacherId),
+    ].filter((id): id is string => id !== null && !heldAndTheirs.includes(id));
+
+    const theirs = { personId: { in: inTheirTalks } };
+    await client.delete(tables.contacts).where(matching.contacts(theirs));
+    await client.delete(tables.personNotes).where(matching.personNotes(theirs));
+    await client.delete(tables.enrollments).where(matching.enrollments(theirs));
+
+    const others = { notIn: [...heldAndTheirs, ...inTheirTalks] };
+    await client.delete(tables.recordHolds).where(matching.recordHolds({ personId: others }));
+    await client.delete(tables.schoolPeople).where(matching.schoolPeople({ id: others }));
+  });
+
+  await forgetOldHistory({ before: now, ...rest });
+}

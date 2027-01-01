@@ -13,7 +13,10 @@ const BATCH = 200;
 export async function forgetBoards({
   endedBefore,
   ...deleting
-}: Deleting & { endedBefore: Date }): Promise<number> {
+}: Deleting & {
+  /** Null for every year's. */
+  endedBefore: Date | null;
+}): Promise<number> {
   let count = 0;
   let found: number;
 
@@ -28,7 +31,7 @@ export async function forgetBoards({
           classSubject: {
             schoolClass: {
               NOT: { enrollments: { personId: { in: heldIds } } },
-              year: { endsOn: { lt: endedBefore } },
+              ...(endedBefore && { year: { endsOn: { lt: endedBefore } } }),
             },
           },
           photoUrls: { ne: [] },
