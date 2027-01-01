@@ -301,6 +301,11 @@ export const examEditionSchema = z.object({
     })
     .nullable()
     .optional(),
+  /**
+   * The options, by name, that are each a job of its own, in a notice read for several jobs. Any other
+   * option is part of one exam, such as its language or a job's specialty.
+   */
+  jobs: z.array(z.string()).optional(),
   noticeUrl: z.string().nullable(),
   /** The exam is held whole on each of its dates and a candidate sits one, as at a test center. */
   oneDatePerCandidate: z.boolean().optional(),

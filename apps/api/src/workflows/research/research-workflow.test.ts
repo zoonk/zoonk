@@ -1835,7 +1835,7 @@ describe(researchWorkflow, () => {
     });
 
     await expect(
-      db.query.examBlueprints.findFirst({ where: { identityKey, language: "pt" } }),
+      db.query.examBlueprints.findFirst({ where: { exam: { identityKey }, language: "pt" } }),
     ).resolves.toBeUndefined();
 
     const lastEdition = await examBlueprintFixture({
@@ -1856,6 +1856,30 @@ describe(researchWorkflow, () => {
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject(kept);
 
     expect(findExamRoles).toHaveBeenCalledTimes(checks);
+    expect(extractExamBlueprint).not.toHaveBeenCalled();
+  });
+
+  it("uses the job already read under its notice's name when a learner calls it another way", async () => {
+    const { goal } = await examGoal();
+    const { plan } = await replayTcdfResearch();
+    const official = "Analista – Sistemas de Informação";
+
+    const stored = await examBlueprintFixture({
+      identityKey: sharedExamKey(plan),
+      language: "pt",
+      name: plan.name,
+      role: official,
+    });
+
+    vi.mocked(findExamRoles).mockResolvedValue(
+      taskResult({ asked: [official], roles: [official] }),
+    );
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({
+      examBlueprintId: stored.id,
+      status: "ready",
+    });
+
     expect(extractExamBlueprint).not.toHaveBeenCalled();
   });
 

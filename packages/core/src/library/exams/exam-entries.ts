@@ -1,7 +1,7 @@
 import { normalizeIdentityText } from "@zoonk/utils/identity-key";
 import { isRequiredChoice, listChoiceGroups } from "../../exams/choices/choice-groups";
 import { type ExamChoice } from "../../exams/choices/exam-choices";
-import { type LearnerExamBlueprint, readLearnerExamStructure } from "./words/learner-exam";
+import { type LearnerExamBlueprint, readLearnerExamContent } from "./words/learner-exam";
 
 /** What an exam can be prepared for: one of its jobs, phases or papers. */
 export type ExamEntry = {
@@ -11,22 +11,32 @@ export type ExamEntry = {
   reading: LearnerExamBlueprint;
 };
 
-/** One of these is all a candidate sits, so each is an entry of its own: a court's two jobs in one notice. */
-function listWholePicks(reading: LearnerExamBlueprint): ExamChoice[] {
-  const structure = readLearnerExamStructure(reading);
+/**
+ * In a notice read for several jobs, each is an entry of its own, whatever everyone sits beside it.
+ * So is each option of a choice that is all a candidate sits.
+ */
+function listPickedEntries(reading: LearnerExamBlueprint): ExamEntry[] {
+  const { edition, structure } = readLearnerExamContent(reading);
+  const jobs = new Set(edition.jobs);
 
-  const choice =
-    structure &&
-    listChoiceGroups(structure).find(
-      (group) => group.take === 1 && isRequiredChoice({ group, structure }),
-    );
+  const choice = listChoiceGroups(structure).find(
+    (group) =>
+      group.take === 1 &&
+      (group.options.every(({ name }) => jobs.has(name)) || isRequiredChoice({ group, structure })),
+  );
 
-  return choice ? choice.options.map(({ name }) => ({ group: choice.name, subjects: [name] })) : [];
+  return choice
+    ? choice.options.map(({ name, shortName }) => ({
+        name: shortName ?? name,
+        pick: { group: choice.name, subjects: [name] },
+        reading,
+      }))
+    : [];
 }
 
 /**
- * A choice that leaves subjects everyone sits, such as a job's specialty, stays inside its entry. A
- * job read on its own is the same one a whole notice offers, so it's listed once.
+ * Any other choice, such as a job's specialty or the exam's language, stays inside its entry. A job
+ * read on its own is the same one a whole notice offers, so it's listed once.
  */
 export function listExamEntries({
   name,
@@ -37,17 +47,15 @@ export function listExamEntries({
 }): ExamEntry[] {
   const roles = new Set(readings.map(({ role }) => normalizeIdentityText(role ?? "")));
 
+  const isReadAlone = ({ name: entry, pick }: ExamEntry) =>
+    [entry, ...(pick?.subjects ?? [])].some((option) => roles.has(normalizeIdentityText(option)));
+
   return readings.flatMap((reading): ExamEntry[] => {
     if (reading.role) {
       return [{ name: reading.role, pick: null, reading }];
     }
 
-    const picks = listWholePicks(reading).filter(
-      ({ subjects: [option = ""] }) => !roles.has(normalizeIdentityText(option)),
-    );
-
-    return picks.length > 0
-      ? picks.map((pick) => ({ name: pick.subjects[0] ?? name, pick, reading }))
-      : [{ name, pick: null, reading }];
+    const picked = listPickedEntries(reading).filter((entry) => !isReadAlone(entry));
+    return picked.length > 0 ? picked : [{ name, pick: null, reading }];
   });
 }

@@ -11,6 +11,7 @@ import { publishWithExamWords } from "./publish-exam-words";
 import { readDomainSharesStep } from "./steps/domain-shares-step";
 import { ensureExamWords, listExamWordLanguagesStep } from "./steps/exam-words-steps";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
+import { findNamedReadingStep } from "./steps/find-exam-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
 import { refreshFollowerSummariesStep } from "./steps/link-goal-step";
 import { readNoticeRolesStep } from "./steps/notice-roles-step";
@@ -29,6 +30,9 @@ export type SavedBlueprint = {
   movesExamDays: boolean;
   noticeId: string | null;
 };
+
+/** `saved` is null when the notice names a job the exam already has, so nothing was read again. */
+type NoticeOutcome = { examBlueprintId: string; saved: SavedBlueprint | null };
 
 export async function reconcileReadExamBlueprint({
   analytics,
@@ -121,38 +125,85 @@ async function findRoleInNotice(input: Parameters<typeof readNoticeRolesStep>[0]
   return first.asked.length > 0 ? first : readNoticeRolesStep({ ...input, confirm: true });
 }
 
+type NoticeInput = {
+  identity: ExamIdentity;
+  input: Omit<Parameters<typeof extractBlueprint>[0], "exam">;
+  isNew: boolean;
+};
+
+/** Nobody said which of the notice's jobs the exam is for, so its reading doesn't wait to hear them. */
+async function readWholeNotice({ identity, input, isNew }: NoticeInput) {
+  const exam = formatExamName(identity);
+
+  const [reading, found] = await Promise.all([
+    extractBlueprintWithCorrections({ ...input, exam }),
+    // They only say what the exam's page is for, so a reading is saved without them.
+    readNoticeRolesStep({ ...input, exam, role: null }).catch(async (error: unknown) => {
+      await reportFromWorkflow("Reading the jobs of an exam's notice failed", { error });
+      return null;
+    }),
+  ]);
+
+  return {
+    identity: isNew && found ? { ...identity, role: found.role } : identity,
+    reading,
+    roles: found?.roles ?? [],
+  };
+}
+
 /**
  * Null when the notice doesn't have the exam's role: asked for it anyway, the reading takes the
- * closest one's subjects as its own. A learner's own upload is read for whatever role they gave,
- * since asking them for the notice again would only bring it back.
+ * closest one's subjects as its own. A new reading goes by the notice's name for the role, never the
+ * learner's words, and the exam may have been read for it under that name already.
  */
 async function readNoticeForRole({
   identity,
   input,
+  isNew,
   notDownloaded,
-}: {
-  identity: ExamIdentity;
-  input: Parameters<typeof extractBlueprint>[0];
-  notDownloaded: readonly string[];
-}) {
-  const { analytics, background, sourceIds } = input;
-  const { name: exam, ownerId, role } = identity;
+  role,
+}: NoticeInput & { notDownloaded: readonly string[]; role: string }) {
+  const found = await findRoleInNotice({ ...input, exam: identity.name, role });
 
-  const found =
-    role && !ownerId
-      ? await findRoleInNotice({ analytics, background, exam, role, sourceIds })
-      : null;
+  if (found.asked.length === 0) {
+    // A part that couldn't be downloaded may have the role, so the next check looks again.
+    if (found.sourceHash && notDownloaded.length === 0) {
+      await setAsideNoticeStep({ identity, sourceHash: found.sourceHash });
+    }
 
-  if (!found || found.asked.length > 0) {
-    return extractBlueprintWithCorrections(input);
+    return null;
   }
 
-  // A part that couldn't be downloaded may have the role, so the next check looks again.
-  if (found.sourceHash && notDownloaded.length === 0) {
-    await setAsideNoticeStep({ identity, sourceHash: found.sourceHash });
+  const named = isNew ? { ...identity, role: found.role } : identity;
+  const known = named.role === role ? null : await findNamedReadingStep(named);
+
+  if (known) {
+    return { known };
   }
 
-  return null;
+  return {
+    identity: named,
+    reading: await extractBlueprintWithCorrections({ ...input, exam: formatExamName(named) }),
+    roles: found.roles,
+  };
+}
+
+/** A learner's own upload is read for whatever role they gave: asked for the notice, they'd bring it back. */
+async function readNotice(notice: NoticeInput & { notDownloaded: readonly string[] }) {
+  const { identity, input } = notice;
+  const { ownerId, role } = identity;
+
+  if (ownerId) {
+    const exam = formatExamName(identity);
+
+    return {
+      identity,
+      reading: await extractBlueprintWithCorrections({ ...input, exam }),
+      roles: [],
+    };
+  }
+
+  return role ? readNoticeForRole({ ...notice, role }) : readWholeNotice(notice);
 }
 
 /**
@@ -164,7 +215,7 @@ export async function readExamBlueprint({
   board = null,
   exceptGoalId = null,
   force = false,
-  identity,
+  identity: asked,
   isNew,
   background,
   notDownloaded = [],
@@ -181,21 +232,23 @@ export async function readExamBlueprint({
   /** Addresses of the notice's required documents the search couldn't download. */
   notDownloaded?: string[];
   sourceIds: string[];
-}): Promise<SavedBlueprint | null> {
+}): Promise<NoticeOutcome | null> {
   const [noticeId] = sourceIds;
 
   if (!noticeId) {
     return null;
   }
 
-  const stored = isNew ? NOT_READ : await findNoticeReadingStep({ identity, sourceId: noticeId });
+  const stored = isNew
+    ? NOT_READ
+    : await findNoticeReadingStep({ identity: asked, sourceId: noticeId });
 
   if (stored.read && !force) {
     return null;
   }
 
-  const shared = identity.ownerId === null;
-  const read = { analytics, background, exam: formatExamName(identity), shared, sourceIds };
+  const shared = asked.ownerId === null;
+  const documents = { analytics, background, shared, sourceIds };
   // Plans, exam words and skill graphs know subjects by name, so a re-read keeps the stored names.
   const earlier = {
     confirmed: stored.confirmed,
@@ -204,9 +257,10 @@ export async function readExamBlueprint({
   };
   // A learner's research has no later check to try again, so a reading that fails after its retries
   // counts as one that found nothing usable, and the learner is asked for the notice.
-  const reading = await readNoticeForRole({
-    identity,
-    input: { ...read, ...earlier },
+  const noticed = await readNotice({
+    identity: asked,
+    input: { ...documents, ...earlier },
+    isNew,
     notDownloaded,
   }).catch(async (error: unknown) => {
     if (background) {
@@ -217,9 +271,16 @@ export async function readExamBlueprint({
     return null;
   });
 
-  if (!reading) {
+  if (!noticed) {
     return null;
   }
+
+  if ("known" in noticed) {
+    return { examBlueprintId: noticed.known, saved: null };
+  }
+
+  const { identity, reading, roles } = noticed;
+  const read = { ...documents, exam: formatExamName(identity) };
 
   if (reading.wholeExamSubjects) {
     await setAsideReadingStep({ identity, problem: reading.wholeExamSubjects, reading });
@@ -260,6 +321,7 @@ export async function readExamBlueprint({
         notice,
         reading: withPartNumbers,
         reread: force,
+        roles,
         sourceId: noticeId,
       }),
     analytics,
@@ -272,5 +334,5 @@ export async function readExamBlueprint({
     await reconcileReadExamBlueprint({ analytics, exceptGoalId, saved, shared });
   }
 
-  return saved;
+  return { examBlueprintId: saved.examBlueprintId, saved };
 }

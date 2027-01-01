@@ -251,7 +251,7 @@ async function readExam({
     sourceIds,
   };
 
-  const [saved] =
+  const [read] =
     sourceIds.length > 0
       ? await Promise.all([
           readExamBlueprint(reading),
@@ -267,7 +267,7 @@ async function readExam({
       : [null];
 
   // An exam's content rarely changes between editions, so the last one still guides study.
-  const examBlueprintId = saved?.examBlueprintId ?? blueprintId;
+  const examBlueprintId = read?.examBlueprintId ?? blueprintId;
 
   if (!examBlueprintId) {
     return {
@@ -276,7 +276,8 @@ async function readExam({
     };
   }
 
-  return finishExam({ analytics, examBlueprintId, goal, isShared: !identity.ownerId, saved });
+  const isShared = !identity.ownerId;
+  return finishExam({ analytics, examBlueprintId, goal, isShared, saved: read?.saved });
 }
 
 async function research({

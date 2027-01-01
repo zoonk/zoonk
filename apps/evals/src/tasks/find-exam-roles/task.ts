@@ -1,18 +1,23 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { findSharedName } from "@zoonk/core/library/exams/notice-jobs";
 import { normalizeString } from "@zoonk/utils/string";
 import { type ExamRolesEvalInput, type ExamRolesEvalOutput, generateExamRoles } from "./generate";
 import { TEST_CASES } from "./test-cases";
 
 export type ExamRolesExpected = {
-  /** The names it can have, by part; every role found has one. Null when the notice doesn't have it. */
+  /** The names it can have, by part; every role found has one. Null when the notice doesn't have it, or nobody asked for one. */
   asked: string[] | null;
   /** Roles that are all the one asked for, such as a job's specialties, by part of their names. */
   every?: string[];
-  /** Roles only another organization in the notice has, by part of their names. */
+  /** The notice's only job, whose name its reading takes; null when it has several, or fills none. */
+  job?: string[] | null;
+  /** Words no role's name has: a role only another organization in the notice has, or a label that isn't part of a name. */
   leavesOut?: string[];
   /** Roles the exam has, by part of their names. */
   lists?: string[];
+  /** Whether the exam fills no job, so nothing is listed when nobody asked for a role. */
+  listsNone?: boolean;
 };
 
 const WRONG_ROLE = 6;
@@ -33,6 +38,18 @@ function findRoleProblem({ asked, expected }: { asked: string[]; expected: strin
 
   const others = asked.filter((name) => !expected.some((words) => isNamed({ name, words })));
   return others.length > 0 && `Took ${others.join("; ")} for ${expected.join(" or ")}`;
+}
+
+function findJobProblem({ job, roles }: Pick<ExamRolesExpected, "job"> & { roles: string[] }) {
+  const shared = findSharedName(roles);
+
+  if (job === undefined || (job === null && shared === null)) {
+    return null;
+  }
+
+  return shared && job?.some((words) => normalizeString(words) === normalizeString(shared))
+    ? null
+    : `Names the notice's job ${shared ?? "nothing"}, not ${job?.join(" or ") ?? "several"}`;
 }
 
 const scoreExamRoles: TaskScorer<ExamRolesExpected> = ({ output, testCase }) => {
@@ -60,7 +77,9 @@ const scoreExamRoles: TaskScorer<ExamRolesExpected> = ({ output, testCase }) => 
   const problems = [
     leftOut.length > 0 && `Left out ${leftOut.join("; ")}`,
     missing.length > 0 && `Doesn't list ${missing.join("; ")}`,
-    added.length > 0 && `Lists another organization's ${added.join("; ")}`,
+    added.length > 0 && `Has ${added.join("; ")} in a name`,
+    expected.listsNone && roles.length > 0 && `Lists ${roles.join("; ")} for an exam with no jobs`,
+    findJobProblem({ job: expected.job, roles }),
   ].filter(Boolean);
 
   return createFixedScore({

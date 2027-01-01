@@ -692,6 +692,7 @@
     "./library/exams/marking-penalty": "./src/library/exams/marking-penalty.ts",
     "./library/exams/material-topics": "./src/library/exams/material-topics.ts",
     "./library/exams/notice-formats": "./src/library/exams/notice-formats.ts",
+    "./library/exams/notice-jobs": "./src/library/exams/notice-jobs.ts",
     "./library/exams/notice-reading": "./src/library/exams/notice-reading.ts",
     "./library/exams/part-numbers": "./src/library/exams/part-numbers.ts",
     "./library/exams/pass-marks": "./src/library/exams/pass-marks.ts",

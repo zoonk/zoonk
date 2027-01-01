@@ -5,6 +5,7 @@ import {
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type BlueprintReading } from "@zoonk/core/library/exams/extract-blueprint";
+import { listJobOptions } from "@zoonk/core/library/exams/notice-jobs";
 import { setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import {
   type BlueprintNotice,
@@ -22,23 +23,32 @@ export async function writeNoticeStep(input: Parameters<typeof writeBlueprintNot
 
 type ReadingCheckInput = Omit<ReadingCheck, "checkedAt">;
 
-function withCheck({
+/** What was learned beside the reading: its check, and which options of a whole notice are its jobs. */
+function completeReading({
   check,
+  identity,
   reading,
+  roles,
 }: {
   check: ReadingCheckInput | null;
+  identity: ExamIdentity;
   reading: BlueprintReading;
+  roles: readonly string[];
 }): BlueprintReading {
-  if (!check) {
-    return reading;
-  }
+  const { edition, structure } = reading.content;
+  const jobs = identity.role === null ? listJobOptions({ roles, structure }) : [];
 
-  const edition = {
-    ...reading.content.edition,
-    check: { ...check, checkedAt: new Date().toISOString() },
+  return {
+    ...reading,
+    content: {
+      ...reading.content,
+      edition: {
+        ...edition,
+        ...(check && { check: { ...check, checkedAt: new Date().toISOString() } }),
+        ...(jobs.length > 0 && { jobs }),
+      },
+    },
   };
-
-  return { ...reading, content: { ...reading.content, edition } };
 }
 
 export async function saveBlueprintStep({
@@ -50,6 +60,7 @@ export async function saveBlueprintStep({
   notice,
   reading: unchecked,
   reread,
+  roles = [],
   sourceId,
 }: {
   deferred?: string[];
@@ -60,12 +71,14 @@ export async function saveBlueprintStep({
   notice: BlueprintNotice | null;
   reading: BlueprintReading;
   reread?: boolean;
+  /** What the notice says a candidate can take the exam for. */
+  roles?: string[];
   sourceId: string;
 }) {
   "use step";
 
   return checkedExamPublication(async () => {
-    const reading = withCheck({ check, reading: unchecked });
+    const reading = completeReading({ check, identity, reading: unchecked, roles });
 
     const saved = await saveExamBlueprint({
       board,

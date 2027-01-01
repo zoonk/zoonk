@@ -153,6 +153,7 @@ function mergeEdition(input: EditionMergeInput): ExamEdition {
     annexHashes: next.annexHashes,
     check: next.check,
     citations: hasNewCount ? next.citations : current.citations,
+    jobs: next.jobs ?? current.jobs,
     ...mergeSchedule(input),
     noticeUrl: changedFields.has("edition.noticeUrl") ? next.noticeUrl : current.noticeUrl,
     questionCount: changedFields.has("edition.questionCount")

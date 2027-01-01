@@ -66,7 +66,7 @@ export async function readRequestedExam({
   const noticed = await findExamOfNoticeStep({ lookup: latest, sourceId: sourceIds[0] });
   const { blueprintId, identity } = noticed;
 
-  const saved = await readExamBlueprint({
+  const read = await readExamBlueprint({
     analytics,
     background: true,
     board,
@@ -77,7 +77,7 @@ export async function readRequestedExam({
   });
 
   // An exam's content rarely changes between editions, so the last one still says what to study.
-  return saved
-    ? { examBlueprintId: saved.examBlueprintId, examId: identity.examId }
+  return read
+    ? { examBlueprintId: read.examBlueprintId, examId: identity.examId }
     : toRequestedReading(noticed);
 }

@@ -53,6 +53,10 @@ vi.mock("@zoonk/ai/tasks/research/check-exam-reading", async (importOriginal) =>
 vi.mock("@zoonk/ai/tasks/research/find-domain-shares", () => ({ findDomainShares: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/research/find-part-numbers", () => ({ findPartNumbers: vi.fn() }));
 
+vi.mock("@zoonk/ai/tasks/research/find-exam-roles", () => ({
+  findExamRoles: async () => taskResult({ asked: [], roles: [] }),
+}));
+
 vi.mock("@zoonk/ai/tasks/research/source-change-notice", () => ({
   generateSourceChangeNotice: async () => taskResult({ message: "The notice changed." }),
 }));

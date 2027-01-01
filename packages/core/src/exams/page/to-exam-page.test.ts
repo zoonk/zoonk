@@ -2,6 +2,7 @@ import { foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { loadExamEntries } from "../../library/exams/load-exam-entries";
 import { toExamPage } from "./to-exam-page";
 
@@ -62,11 +63,13 @@ describe(toExamPage, () => {
     expect(page.parts.map(({ name }) => name)).toStrictEqual(["Auditor", "Clerk"]);
   });
 
-  it("gives each job of a notice read for all of them only its own subjects", async () => {
+  it("gives each job of a notice read for all of them its own subjects beside everyone's", async () => {
     const { examId } = await examBlueprintFixture({
+      edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, jobs: ["Auditor", "Clerk"] },
       language: "en",
       structure: blueprintStructure({
         subjects: [
+          subject("Ethics"),
           subject("Auditor", { choiceGroup: "Job", topics: ["Audits"] }),
           subject("Clerk", { choiceGroup: "Job", topics: ["Filing"] }),
           subject("Essay (Auditor)", { onlyFor: ["Auditor"] }),
@@ -87,11 +90,18 @@ describe(toExamPage, () => {
       {
         name: "Auditor",
         subjects: [
+          { name: "Ethics", onlyFor: [] },
           { name: "Auditor", onlyFor: [] },
           { name: "Essay", onlyFor: [] },
         ],
       },
-      { name: "Clerk", subjects: [{ name: "Clerk", onlyFor: [] }] },
+      {
+        name: "Clerk",
+        subjects: [
+          { name: "Ethics", onlyFor: [] },
+          { name: "Clerk", onlyFor: [] },
+        ],
+      },
     ]);
   });
 });

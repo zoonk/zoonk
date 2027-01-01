@@ -78,6 +78,19 @@ export async function findExamStep({
   return toLookup({ exam, plan, reading });
 }
 
+/** The exam's reading under its notice's own name for what a learner called another way. */
+export async function findNamedReadingStep({
+  examId,
+  language,
+  role,
+}: Pick<ExamIdentity, "examId" | "language" | "role">): Promise<string | null> {
+  "use step";
+
+  const exam = await findExam(examId);
+  const reading = exam && (await findExamJob({ exam, languages: [language], role }));
+  return reading?.id ?? null;
+}
+
 /** The lookup of an exam nothing was read for, once its notice is known. */
 export async function findExamOfNoticeStep({
   lookup,

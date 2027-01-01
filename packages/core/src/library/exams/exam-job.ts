@@ -11,7 +11,7 @@ export function readExamJob({ details, kind }: Pick<Goal, "details" | "kind">): 
 }
 
 /** Whole or shortened words only: one spelled almost the same, such as Biologia and Geologia, is another job's. */
-function hasWords({ name, part }: { name: string; part: string }): boolean {
+export function hasNameWords({ name, part }: { name: string; part: string }): boolean {
   const words = toNameWords(name);
   const needed = toNameWords(part);
 
@@ -35,14 +35,14 @@ type JobReading = { job: string; reading: LearnerExamBlueprint };
 
 /** Nothing the learner said is another job's: a notice they're on stays theirs. */
 export function fitsExamJob({ job, reading }: JobReading): boolean {
-  return listJobNames(reading).some((names) => hasWords({ name: names.join(" "), part: job }));
+  return listJobNames(reading).some((names) => hasNameWords({ name: names.join(" "), part: job }));
 }
 
 /** Nothing they said is another job's, and they said all of one of its names: its job, or an option of it. */
 export function isReadForJob({ job, reading }: JobReading): boolean {
   return listJobNames(reading).some(
     (names) =>
-      hasWords({ name: names.join(" "), part: job }) &&
-      names.some((name) => hasWords({ name: job, part: name })),
+      hasNameWords({ name: names.join(" "), part: job }) &&
+      names.some((name) => hasNameWords({ name: job, part: name })),
   );
 }
