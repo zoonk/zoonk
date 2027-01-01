@@ -69,201 +69,74 @@ struct LanguageWeekSection: View {
     .onVisitEnd { change.leave() }
   }
 
-  private func cover(_ report: LanguageWeeks, _ week: Week) -> some View {
+  @ViewBuilder private func cover(_ report: LanguageWeeks, _ week: Week) -> some View {
+    let asked = report.rule?.minutes ?? 0
+    let failure = change.problem.map { _ in AmountTiles.notSaved }
+
     SchoolShelf {
-      SchoolCover(
-        .faces(
-          week.students.prefix(3).map { FacePerson(id: $0.personId, initials: $0.name.initials) }),
-        title: week.didIt
-          ?? String(localized: "How many minutes a week?", table: "Teacher"),
-        ground: .language, failure: change.problem.map { _ in LanguageAmount.notSaved }
-      ) {
-        if report.rule != nil || week.didIt != nil || !report.canTeach {
-          Button {
-            router.open(LanguageWeekPage(subjectID: subjectID))
-          } label: {
-            Text(
-              "See who", tableName: "Teacher",
-              comment: "[button] Opens how many minutes each student did.")
+      if asked == 0, report.canTeach {
+        SchoolCover(
+          .kind(.minutes), title: String(localized: "How many minutes a week?", table: "Teacher"),
+          ground: .language, failure: failure
+        ) {
+          EmptyView()
+        } fields: {
+          AmountTiles(saving: change.running.flatMap { Int($0) }, pick: save)
+        } note: {
+          Button(action: openMinutes) {
+            Text("Another amount", tableName: "Teacher")
           }
-          .buttonStyle(.mainAction)
+          .buttonStyle(.ghost)
         }
-      } fields: {
-        LanguageAmount(subjectID: subjectID, report: report, week: week, change: change)
+      } else {
+        asking(asked, report, week)
       }
     }
   }
-}
 
-/// How many minutes a week, already filled in. Before the first time the amounts are the answers
-/// themselves.
-private struct LanguageAmount: View {
-  private static let amounts = [10, 20, 30]
-  static let notSaved = LocalizedStringResource("That didn’t save. Try again.", table: "Today")
+  private func asking(_ asked: Int, _ report: LanguageWeeks, _ week: Week) -> some View {
+    let weekly = String(
+      localized: "\(asked) minutes a week", table: "Teacher",
+      comment: "How long each student practices a language each week.")
+    let isAhead = asked > 0 && report.starts > week.from && week.progress.of == 0
 
-  @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolRouter.self) private var router
-
-  let subjectID: String
-  let report: LanguageWeeks
-  let week: Week
-  let change: OneChange
-
-  private var minutes: Int { report.rule?.minutes ?? 0 }
-  private var isScheduled: Bool { (report.rule?.from ?? week.from) > week.from }
-
-  var body: some View {
-    let isBusy = change.running != nil
-
-    if !report.canTeach {
-      label.typeStyle(.body).foregroundStyle(.mutedForeground)
-    } else if minutes == 0, !isScheduled {
-      ForEach(Self.amounts, id: \.self) { amount in
-        BusyButton(isBusy: change.running == "\(amount)") {
-          save(amount)
-        } label: {
-          Text(verbatim: LanguageWords.minutes(amount))
+    return SchoolCover(
+      .faces(
+        week.students.prefix(3).map { FacePerson(id: $0.personId, initials: $0.name.initials) }),
+      title: week.didIt
+        ?? (asked > 0 ? weekly : String(localized: "No weekly goal", table: "Teacher")),
+      line: isAhead
+        ? LanguageStarts.words(report, week) : String(localized: "This week", table: "Teacher"),
+      ground: .language
+    ) {
+      Button {
+        router.open(LanguageWeekPage(subjectID: subjectID))
+      } label: {
+        Text(
+          "See who", tableName: "Teacher",
+          comment: "[button] Opens how many minutes each student did.")
+      }
+      .buttonStyle(.mainAction)
+    } chip: {
+      if report.canTeach {
+        Button(action: openMinutes) {
+          HStack(spacing: 6) {
+            Text(verbatim: weekly)
+            Image(systemName: "chevron.down").typeStyle(.meta)
+          }
         }
         .buttonStyle(.outline)
         .onCover()
       }
-      Button(action: openOther) { Self.other }.buttonStyle(.ghost)
-      next
-    } else {
-      Menu {
-        ForEach(Self.amounts, id: \.self) { amount in
-          Toggle(isOn: isAsked(amount)) { Text(verbatim: LanguageWords.minutes(amount)) }
-        }
-        Button(action: openOther) { Self.other }
-        Divider()
-        Button(role: .destructive) {
-          save(0)
-        } label: {
-          Text("Stop", tableName: "Teacher", comment: "[button] Asks for no minutes a week.")
-        }
-      } label: {
-        HStack(spacing: 6) {
-          label
-          Image(systemName: "chevron.up.chevron.down").typeStyle(.meta)
-        }
-        .coveredBySpinner(isBusy)
-      }
-      .menuSwitches()
-      .menuStyle(.button)
-      .buttonStyle(.outline)
-      .onCover()
-      if isScheduled { next }
     }
   }
 
-  private static let other = Text(
-    "Other", tableName: "Teacher", comment: "[button] Another number of minutes a week.")
-
-  private var label: Text {
-    minutes > 0
-      ? Text(
-        "\(minutes) minutes a week", tableName: "Teacher",
-        comment: "How long each student practices a language each week.")
-      : Text("No weekly goal", tableName: "Teacher")
-  }
-
-  /// A change given late in a week starts with the next one, and the page says so.
-  @ViewBuilder private var next: some View {
-    if report.starts > week.from {
-      Text(
-        "From \(PlanDate.text(report.starts, today: week.from))", tableName: "Teacher",
-        comment: "The day a new number of minutes a week starts."
-      )
-      .typeStyle(.body)
-      .foregroundStyle(.mutedForeground)
-      .frame(minHeight: 36)
-    }
-  }
-
-  private func isAsked(_ amount: Int) -> Binding<Bool> {
-    Binding {
-      minutes == amount
-    } set: { _ in
-      save(amount)
-    }
-  }
-
-  private func openOther() {
-    router.show(sheet: OtherMinutesPage(subjectID: subjectID))
-  }
+  private func openMinutes() { router.show(sheet: LanguageMinutesPage(subjectID: subjectID)) }
 
   private func save(_ amount: Int) {
     let store = dependencies.teacher.languages
-    let students = amount == 0 ? [] : report.rule?.enrollmentIds ?? []
-    change.run("\(amount)", [AnyHashable(amount), students]) { key in
-      await store.ask(amount, of: students, in: subjectID, key: key)
-    }
-  }
-}
-
-/// Any other number of minutes, for everybody or for some.
-private struct OtherMinutesPage: SchoolPage {
-  let subjectID: String
-
-  var failureScreen: FailureScreen { .classes }
-  var screen: some View { OtherMinutesSheet(subjectID: subjectID) }
-}
-
-private struct OtherMinutesSheet: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(\.dismiss) private var dismiss
-  @State private var typed: String?
-  @State private var picked: Set<String>?
-  private let faceWidth = FaceWidth()
-  @State private var change = OneChange()
-
-  let subjectID: String
-
-  private var report: LanguageWeeks? { dependencies.teacher.languages.weeks[subjectID].value }
-  private var text: String {
-    typed ?? (report?.rule?.minutes ?? report?.suggest).flatMap { $0 > 0 ? "\($0)" : nil } ?? ""
-  }
-  private var amount: Int? { Int(text).flatMap { (1...300).contains($0) ? $0 : nil } }
-  private var asked: Set<String> { picked ?? Set(report?.rule?.enrollmentIds ?? []) }
-
-  var body: some View {
-    FormSheet(
-      title: Text("Minutes a week", tableName: "Teacher"),
-      action: Text("Save", tableName: "Teacher"),
-      isBusy: change.running != nil, canSend: amount != nil,
-      problem: change.problem.map { _ in LanguageAmount.notSaved }, send: save
-    ) {
-      LineField(
-        text: Binding(get: { text }, set: { typed = $0 }),
-        title: Text("Minutes a week", tableName: "Teacher"), limit: 3, startsHere: true,
-        keyboard: .numberPad)
-
-      VStack(alignment: .leading, spacing: 12) {
-        SectionTitle(
-          asked.isEmpty
-            ? Text("Everyone", tableName: "Teacher")
-            : Text("\(asked.count) students", tableName: "Teacher"))
-        FaceGrid(faceWidth: faceWidth.value) {
-          ForEach(report?.weeks.first?.students ?? [], id: \.enrollmentId) { student in
-            let isOn = asked.contains(student.enrollmentId)
-            FaceTile(
-              id: student.personId, name: ShownName(student.name), tone: isOn ? .solid : .plain,
-              isOn: isOn
-            ) { picked = asked.symmetricDifference([student.enrollmentId]) }
-          }
-        }
-      }
-    }
-  }
-
-  private func save() {
-    guard let amount else { return }
-    let store = dependencies.teacher.languages
-    let students = asked.sorted()
-    change.run("save", [AnyHashable(amount), students]) { key in
-      await store.ask(amount, of: students, in: subjectID, key: key)
-    } then: { _ in
-      dismiss()
+    change.run("\(amount)", [AnyHashable(amount)]) { key in
+      await store.ask(amount, of: [], in: subjectID, key: key)
     }
   }
 }
