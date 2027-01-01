@@ -5644,6 +5644,75 @@
         }
       }
     },
+    "/schools/seeAlarms": {
+      "post": {
+        "operationId": "seeAlarms",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See alarms",
+        "tags": [
+          "attendance"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeAlarmsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeAlarmsOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeCertificates": {
       "post": {
         "operationId": "seeCertificates",
@@ -38601,6 +38670,90 @@
         ],
         "additionalProperties": false
       },
+      "SeeAlarmsInput": {
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeAlarmsOutput": {
+        "type": "object",
+        "properties": {
+          "alarms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "absenceId": {
+                  "type": "string"
+                },
+                "className": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "isTaken": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "personId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "absenceId",
+                "className",
+                "isTaken",
+                "name",
+                "personId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "only": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "className": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "className",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "revision": {
+            "type": "string"
+          },
+          "waiting": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "alarms",
+          "only",
+          "revision",
+          "waiting"
+        ],
+        "additionalProperties": false
+      },
       "SeeCertificatesInput": {
         "type": "object",
         "properties": {
@@ -38858,6 +39011,9 @@
               "type": "string"
             }
           },
+          "learnsToWrite": {
+            "type": "boolean"
+          },
           "may": {
             "type": "object",
             "properties": {
@@ -39042,6 +39198,7 @@
           "hasLessons",
           "id",
           "languages",
+          "learnsToWrite",
           "may",
           "name",
           "schoolId",

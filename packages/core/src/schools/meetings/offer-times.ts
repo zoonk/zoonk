@@ -3,9 +3,11 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { getFullName } from "../day/shown-name";
 import { startSendingMessages } from "../due/start-due-work";
 import { readClassmates } from "../messages/find-recipients";
+import { readAsks } from "../messages/message-asks";
 import { readLanguageOf } from "../messages/read-message";
 import { listFamilies, writeMessage } from "../messages/write-message";
 import { cutIntoTimes } from "./meeting-times";
@@ -23,9 +25,36 @@ export const MEETING_WAYS = ["inPerson", "phone", "video"] as const;
 const ofClass = z.strictObject({ classId: uuidSchema() });
 const target = ({ classId }: { classId: string }) => ({ class: classId });
 
+/** One family about one child. */
+const toFamily = (childId: string | null, adultId: string | null) => `${childId}:${adultId}`;
+
+/** Who still has a question of this teacher's about when to meet, which shows every time there is. */
+async function listAsked({
+  childIds,
+  db,
+  teacherId,
+}: {
+  childIds: string[];
+  db: SchoolsDb;
+  teacherId: string;
+}): Promise<string[]> {
+  const copies = await db.query.messageDeliveries.findMany({
+    columns: { personId: true },
+    where: {
+      answeredAt: { isNull: true },
+      message: { aboutId: { in: childIds }, senderId: teacherId },
+    },
+    with: { message: { columns: { aboutId: true, asks: true } } },
+  });
+
+  return copies
+    .filter(({ message }) => readAsks(message.asks)?.kind === "meeting")
+    .map(({ message, personId }) => toFamily(message.aboutId, personId));
+}
+
 /**
  * The times a teacher has for families, said once, and a message to each family it's for. Asking again adds
- * times and never moves one that's taken.
+ * times and never moves one that's taken, and the same times sent twice ask nobody twice.
  */
 export const offerMeetings = defineSchoolChange({
   area: "messages",
@@ -86,13 +115,18 @@ export const offerMeetings = defineSchoolChange({
 
     const language = await readLanguageOf(db, { personId: teacherId, school });
 
-    // Whoever has a time already isn't asked for another.
-    const booked = new Set(own.map(({ childId, takenById }) => `${childId}:${takenById}`));
+    const childIds = students.map(({ personId }) => personId);
+
+    // Whoever has a time already isn't asked for another, nor is anybody with the question open and no time new to them.
+    const settled = new Set([
+      ...own.map(({ childId, takenById }) => toFamily(childId, takenById)),
+      ...(offered.length > 0 ? [] : await listAsked({ childIds, db, teacherId })),
+    ]);
 
     for (const { personId } of students) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       const { recipients: family } = await listFamilies(db, [personId]);
-      const recipients = family.filter((one) => !booked.has(`${personId}:${one.personId}`));
+      const recipients = family.filter((one) => !settled.has(toFamily(personId, one.personId)));
 
       if (recipients.length > 0) {
         // oxlint-disable-next-line no-await-in-loop -- As above.

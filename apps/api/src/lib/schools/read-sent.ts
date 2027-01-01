@@ -18,8 +18,19 @@ function readJson(text: unknown): unknown {
   }
 }
 
+/** What the apps record, by the ending of its name. */
+const RECORDINGS = { m4a: "audio/mp4", webm: "audio/webm" } as const;
+
+/** An app's generated client calls any file plain bytes, and the name it gave it still says what it is. */
+function readType({ name, type }: File): string {
+  const [, recording] =
+    Object.entries(RECORDINGS).find(([ending]) => name.endsWith(`.${ending}`)) ?? [];
+
+  return type === "application/octet-stream" && recording ? recording : type;
+}
+
 async function toSentFile(file: File): Promise<SentFile> {
-  return { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name, type: file.type };
+  return { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name, type: readType(file) };
 }
 
 /** A form's `input` as JSON and its files, or null when it isn't one this task takes. */
