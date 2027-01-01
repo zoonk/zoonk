@@ -72,6 +72,9 @@ function Classes({ classes }: Pick<SeenImport, "classes">) {
   );
 }
 
+/** A gradebook has a column for each piece of work. */
+const MOST_COLUMNS = 4;
+
 /** What stays behind, for someone who expected to see it. */
 function LeftBehind({
   alone,
@@ -90,7 +93,10 @@ function LeftBehind({
       ),
     left > 0 &&
       t("{count, plural, one {# person who left} other {# people who left}}", { count: left }),
-    leftOut.length > 0 && t("Columns we didn’t need: {columns}", { columns: leftOut.join(", ") }),
+    leftOut.length > 0 &&
+      t("Columns we didn’t need: {columns}", {
+        columns: `${leftOut.slice(0, MOST_COLUMNS).join(", ")}${leftOut.length > MOST_COLUMNS ? "…" : ""}`,
+      }),
     unreadPhones.length > 0 &&
       t("Phones we couldn’t read: {phones}", { phones: unreadPhones.join(", ") }),
   ].filter((line) => line !== false);
