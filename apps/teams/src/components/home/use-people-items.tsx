@@ -51,7 +51,7 @@ export function useLanguageItem({ company, ground }: OnHome) {
   return ({ gap, id, people }: DecisionOf<"otherLanguage">): QueueItem => {
     const { hasPolicy, readers } = gap;
     const names = readers.flatMap((reader) => reader.names);
-    const count = readers.reduce((sum, { people }) => sum + people, 0);
+    const count = readers.reduce((sum, reader) => sum + reader.people, 0);
     const [reader, ...others] = readers;
     const name = names[0] ?? "";
     const href = `${getRequirementPath(company, id)}#${OTHER_LANGUAGES_ID}`;

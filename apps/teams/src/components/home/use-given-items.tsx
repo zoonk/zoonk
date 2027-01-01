@@ -139,7 +139,7 @@ export function useMonthStopItem(onHome: OnHome) {
   const locale = useAppLocale();
 
   return ({ item, open }: EntryOf<"monthStop">): QueueItem => {
-    const { at, dueOn, title, who, workId } = item;
+    const { at, dueOn, title, workId } = item;
     const href = open && getHref(company, open);
     const isToday = dueOn && Number(dueOn) === Number(today);
     const day = isToday && at ? formatTimeOfDay({ locale, time: at }) : dueOn && toDay(dueOn);

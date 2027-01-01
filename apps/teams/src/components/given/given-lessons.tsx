@@ -2,7 +2,7 @@ import { CourseChapters } from "@/components/courses/course-chapters";
 import { getLessonPath } from "@/lib/learn-paths";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import { ChapterMark } from "@zoonk/learn/_components/chapter-mark";
-import { type PictureState, PictureCards } from "@zoonk/learn/_components/picture-card";
+import { PictureCards, type PictureState } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { findNext } from "./find-next";

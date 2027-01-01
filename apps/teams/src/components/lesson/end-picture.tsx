@@ -31,7 +31,7 @@ export function EndPicture({ isDone, picture }: { isDone: boolean; picture: Stop
         <span
           aria-hidden="true"
           className="bg-success text-background ring-background absolute grid place-items-center rounded-full ring-4 forced-color-adjust-none"
-          style={{ height: "22%", insetInlineEnd: "7%", insetBlockEnd: "7%", width: "22%" }}
+          style={{ height: "22%", insetBlockEnd: "7%", insetInlineEnd: "7%", width: "22%" }}
         >
           <CheckIcon className="size-1/2" strokeWidth={3} />
         </span>
@@ -59,7 +59,7 @@ export function EndStops({ at, stops }: { at: string; stops: readonly Stop[] }) 
           key={id}
         >
           <LessonPicture drawn={!isDone} picture={picture} size={TILE_PICTURE} />
-          {isDone && <DoneMark className="absolute end-1.5 top-1.5" />}
+          {isDone && <DoneMark className="absolute inset-e-1.5 top-1.5" />}
           <span className="sr-only">
             {title}
             {isDone && `, ${t("Done")}`}

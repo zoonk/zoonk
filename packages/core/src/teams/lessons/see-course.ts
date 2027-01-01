@@ -16,7 +16,7 @@ import { excuseSchema, readExcuse } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 import { readTimeZone } from "./_utils/read-returns";
 import { readDoneAlone } from "./count-alone";
-import { type Given, findGiven, getGivenId, openCourse } from "./given";
+import { type Given, type GivenLesson, findGiven, getGivenId, openCourse } from "./given";
 import { readNeeds } from "./read-needs";
 import { findGoing } from "./write-ahead";
 
@@ -66,6 +66,46 @@ async function readPractice(
   return company?.chatsOn || company?.callsOn
     ? { isDone: false, picture, situationId: id, title, who, workId: null }
     : null;
+}
+
+async function showGiver(
+  database: OwnDb,
+  giver: { id: string; name: string } | undefined,
+): Promise<z.output<typeof shownPersonSchema> | null> {
+  if (!giver) {
+    return null;
+  }
+
+  const lookOf = await database.findLooks([giver.id]);
+  return { ...giver, look: lookOf(giver.id) };
+}
+
+function toShownLesson(
+  { chapterId, id, isCheck, isKnown, minutes, part, title, version }: GivenLesson,
+  {
+    covers,
+    going,
+  }: {
+    covers: Awaited<ReturnType<typeof loadLessonCovers>>;
+    going: Awaited<ReturnType<typeof findGoing>>;
+  },
+) {
+  const cover = covers.get(id);
+
+  return {
+    chapterId,
+    id,
+    isCheck,
+    isDone: Boolean(part?.doneAt),
+    isGoing: going.has(id),
+    isKnown: isKnown && !part?.doneAt,
+    isStarted: Boolean(part?.lastSeenAt ?? part?.place),
+    isWritten: version !== null,
+    line: cover?.line || null,
+    minutes,
+    picture: cover?.picture ?? null,
+    title,
+  };
 }
 
 export const seeCourse = defineOwnRead({
@@ -130,13 +170,13 @@ export const seeCourse = defineOwnRead({
 
     const today = getDateInTimeZone({ date: now, timeZone });
 
-    const giverId = assignment?.givenById;
-    const giver = names.find((person) => person.id === giverId);
-
-    const [pictureOf, covers, lookOf] = await Promise.all([
+    const [pictureOf, covers, givenBy] = await Promise.all([
       readPictures([training]),
       loadLessonCovers({ lessonIds: lessons.map(({ id }) => id) }),
-      database.findLooks(giver ? [giver.id] : []),
+      showGiver(
+        database,
+        names.find(({ id }) => id === assignment?.givenById),
+      ),
     ]);
 
     const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
@@ -154,27 +194,12 @@ export const seeCourse = defineOwnRead({
         work && !work.doneOn
           ? await readExcuse({ organizationId, personId: actor.personId, today, work })
           : null,
-      givenBy: giver ? { id: giver.id, look: lookOf(giver.id), name: giver.name } : null,
+      givenBy,
       givenId: getGivenId(opened),
       isRequired: training.cardId !== null,
       keptBy: nameOf(training.keeperId),
       language,
-      lessons: lessons.map(
-        ({ chapterId, id, isCheck, isKnown, minutes, part, title, version }) => ({
-          chapterId,
-          id,
-          isCheck,
-          isDone: Boolean(part?.doneAt),
-          isGoing: going.has(id),
-          isKnown: isKnown && !part?.doneAt,
-          isStarted: Boolean(part?.lastSeenAt ?? part?.place),
-          isWritten: version !== null,
-          minutes,
-          line: covers.get(id)?.line || null,
-          picture: covers.get(id)?.picture ?? null,
-          title,
-        }),
-      ),
+      lessons: lessons.map((lesson) => toShownLesson(lesson, { covers, going })),
       picture: pictureOf(training),
       practice: await readPractice(database, {
         needs: (work && needs.get(work.id)) ?? [],

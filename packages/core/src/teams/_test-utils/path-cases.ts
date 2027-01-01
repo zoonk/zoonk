@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { type CapabilityCase, type OwnCase } from "./capability-case";
 
 const WRITE = ["maya", "victor", "writer"] as const;
-const LEAD = ["elena", "leo", "maya", "victor"] as const;
 const THEIR_LEAD = ["leo", "maya", "victor"] as const;
 
 export const PATH_CASES: Partial<Record<string, CapabilityCase>> = {

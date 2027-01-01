@@ -355,6 +355,7 @@ test("two quick taps open one company, and going back leads to it", async ({
   await expect(page).toHaveURL(/\/c\/[^/]+$/u);
 
   const opened = await db.query.teamsPeople.findMany({ where: { email, role: "owns" } });
+
   expect(opened).toHaveLength(1);
 
   const made = page.url();

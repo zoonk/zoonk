@@ -16,12 +16,20 @@ import { OnboardingFrame, OnboardingPage } from "@zoonk/learn/onboarding/onboard
 import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shell/learn-shell";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
-import { ADDRESS, TODAY, toId } from "./team-day";
+import { ADDRESS, TODAY } from "./team-day";
 import { TeamChildPage, TeamPage } from "./team-frame";
 import { useBillCurrency, useMainLaw } from "./team-local";
 import { FINCH_HOME, MAYA, OMAR } from "./team-people";
 
 const ignore = () => null;
+
+const [REFUNDS, LAW, WOODS, VAN, CUSTOMERS] = [
+  "refunds",
+  "law",
+  "woods",
+  "van",
+  "customers",
+] as const;
 
 const GIVEN = {
   atTime: null,
@@ -68,15 +76,15 @@ export function GivenCourses() {
   const ground = { company: FINCH_HOME.color };
 
   const open = [
-    { id: toId(3), title: t("Our woods and fabrics") },
-    { id: toId(4), title: t("Load a van so nothing moves") },
+    { id: WOODS, title: t("Our woods and fabrics") },
+    { id: VAN, title: t("Load a van so nothing moves") },
   ];
 
   const given = [
     {
       ...GIVEN,
       dueOn: new Date("2027-01-08"),
-      id: toId(1),
+      id: REFUNDS,
       isStarted: true,
       lessons: { done: 1, total: 4 },
       title: t("Refunds after 30 days"),
@@ -84,7 +92,7 @@ export function GivenCourses() {
     {
       ...GIVEN,
       dueOn: new Date("2027-01-15"),
-      id: toId(2),
+      id: LAW,
       isRequired: true,
       lessons: { done: 0, total: law.lessons.length },
       title: readWords(law.name, locale),
@@ -98,7 +106,7 @@ export function GivenCourses() {
         entries={given.map((item) => ({ item, kind: "given" as const }))}
         finished={[
           {
-            id: toId(5),
+            id: CUSTOMERS,
             kind: "training",
             picture: null,
             title: t("How we answer customers"),

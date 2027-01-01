@@ -127,6 +127,7 @@ export function NameCompany({
       // A site that doesn't answer is no reason to stop.
       const { data: site } =
         page || !address ? { data: null } : await safeAsync(() => readSiteAction(address));
+
       const isGuess = typed === guessed || findSite(typed) !== null;
 
       const { data: opened } = await safeAsync(() =>
