@@ -624,7 +624,7 @@ msgid "Practice with a colleague"
 msgstr "同僚と練習する"
 
 #. Title of a file with a company's records of training.
-#: src/app/[lang]/(app)/c/[company]/(task)/proof/[[...shown]]/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(task)/proof/[...shown]/page.tsx
 #: src/app/[lang]/(app)/inspect/[token]/layout.tsx
 msgctxt "wdRceg"
 msgid "Training records"

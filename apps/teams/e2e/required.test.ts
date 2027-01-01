@@ -1,3 +1,4 @@
+import { type Request } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { centerOf } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -171,12 +172,10 @@ test("what a company prints for one training has nobody else's records", async (
   page,
 }) => {
   const address = await openOwnCompany({ baseURL, context });
-  const drill = "Fire/smoke drill, 100%";
 
   await keepRecords(address, [
     { cardId: "us-forklifts", personName: "Maya Torres", title: "Forklifts" },
     { cardId: "us-ai-at-work", personName: "Carla Mendes", title: "AI at work" },
-    { cardId: null, personName: "Carla Mendes", title: drill },
   ]);
 
   const answer = Promise.withResolvers<null>();
@@ -213,17 +212,64 @@ test("what a company prints for one training has nobody else's records", async (
 
   await expect(page.getByText(/^Each line says what was kept/u)).toBeVisible();
   await expect(papers).toHaveText(["Forklifts"]);
+});
 
-  await page.getByRole("link", { name: "Proof for an inspector" }).click();
+/** What a link on screen loads of its page before anybody presses it. */
+function isPrefetch(request: Request): boolean {
+  return request.headers()["next-router-prefetch"] === "2";
+}
+
+test("whoever presses at once prints the training they opened, and not everybody's records", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const address = await openOwnCompany({ baseURL, context });
+  const drill = "Fire/smoke drill, 100%";
+  const file = `/c/${address}/proof`;
+
+  await keepRecords(address, [
+    { cardId: null, personName: "Maya Torres", title: "First aid" },
+    { cardId: null, personName: "Carla Mendes", title: drill },
+  ]);
+
+  const printed = Promise.withResolvers<null>();
+
+  // The press comes before the browser has the drill's own file.
+  await page.route(
+    (url) => url.pathname === `${file}/named/${encodeURIComponent(drill)}`,
+    async (route) => {
+      if (isPrefetch(route.request())) {
+        await printed.promise;
+      }
+
+      await route.continue();
+    },
+  );
+
+  const isLoaded = (path: string) =>
+    page.waitForEvent(
+      "requestfinished",
+      (request) => new URL(request.url()).pathname === path && isPrefetch(request),
+    );
+
+  const firstAid = isLoaded(`${file}/named/First%20aid`);
+  await page.goto(`/c/${address}/required/inspector/named/First%20aid`);
+  await firstAid;
+
+  const everything = isLoaded(file);
   await page.getByLabel("Which training").selectOption({ label: "Everything required" });
+  await everything;
+
   await page.getByRole("link", { name: drill }).click();
 
-  // Until it's there, the button still prints the page on screen.
   await expect(page.getByRole("heading", { name: drill })).toBeVisible();
 
-  await print.click();
+  await page.getByRole("link", { name: "Print or save" }).click();
 
-  await expect(papers).toHaveText([drill]);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([drill]);
+
+  printed.resolve(null);
 });
 
 /** Zoonk's own course on it, with every lesson written. */
