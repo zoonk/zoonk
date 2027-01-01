@@ -65,7 +65,7 @@ export function SettingsRows({
             setting={setting}
             inside={setting === "school" ? [...group, "town"] : group}
           >
-            <KindPicture kind={kind} className="size-8" />
+            <KindPicture kind={kind} className="size-8 self-center" />
             <ListRowContent>
               <ListRowTitle>{label}</ListRowTitle>
             </ListRowContent>

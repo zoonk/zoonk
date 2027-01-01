@@ -73,7 +73,7 @@ function useClassesPlace({
 
   if (isLeader) {
     return {
-      covers: ["/classes"],
+      covers: ["/classes", "/plans"],
       href: "/people",
       icon: UsersIcon,
       label: t({
@@ -90,7 +90,7 @@ function useClassesPlace({
   }
 
   return {
-    covers: ["/classes"],
+    covers: ["/classes", "/plans"],
     href: onlyClassId ? `/classes/${onlyClassId}` : "/classes",
     icon: PresentationIcon,
     label: t({ description: "The groups of students a school teaches.", message: "Classes" }),

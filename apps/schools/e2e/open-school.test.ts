@@ -107,10 +107,13 @@ test("the office moves a child to another class, and takes it back", async ({
   await sheet.getByRole("combobox", { name: "Class" }).selectOption({ label: "6B" });
   await sheet.getByRole("button", { name: "Save" }).click();
 
+  // The list they came from stays in the page, out of sight, with a circle of every class.
+  const placed = page.getByRole("main").getByText("6B", { exact: true }).filter({ visible: true });
+
   await expect(page.getByText("Ava is in class 6B")).toBeVisible();
-  await expect(page.getByRole("main").getByText("6B", { exact: true })).toBeVisible();
+  await expect(placed).toBeVisible();
 
   await page.getByRole("button", { name: "Undo" }).click();
 
-  await expect(page.getByRole("main").getByText("6B", { exact: true })).toHaveCount(0);
+  await expect(placed).toHaveCount(0);
 });

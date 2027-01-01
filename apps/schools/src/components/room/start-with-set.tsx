@@ -6,7 +6,11 @@ import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { CHECK_LENGTH, MOST_TEAMS } from "@zoonk/core/schools/room/room-answers";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
+import {
+  TASK_GUTTER_CLASS,
+  TaskActionLabel,
+  TaskActions,
+} from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { Button } from "@zoonk/ui/components/button";
@@ -105,7 +109,7 @@ export function StartWithSet({
       headerTitle={className}
     >
       <AskSubjects isKept={isKept} room={room} />
-      <CoverShelf>
+      <CoverShelf className={TASK_GUTTER_CLASS}>
         <SchoolCover
           actions={
             <EnterButton onClick={start} size="lg">

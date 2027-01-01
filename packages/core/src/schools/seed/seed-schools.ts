@@ -190,7 +190,7 @@ const RIVERBEND: SeededSchool = {
       alert: {
         kind: "allergy",
         name: ["Ben", "Ito"],
-        words: "Peanuts. His pen is in the office, top drawer.",
+        words: "Peanuts. The pen is in the office, top drawer.",
       },
       className: "6A",
       subject: "math",
@@ -836,7 +836,7 @@ const QUARRY_HILL: SeededSchool = {
       alert: {
         kind: "allergy",
         name: ["Finn", "Maddox"],
-        words: "Bee stings. His pen is with him.",
+        words: "Bee stings. The pen is in the school bag.",
       },
       className: "6 North",
       subject: "math",
@@ -1193,14 +1193,14 @@ async function seedRiverbendTeam(): Promise<void> {
       by: ["Nadia", "Yoon"],
       daysSince: null,
       said: "Nervous about the science fair.",
-      step: "Find her at lunch on Wednesday",
+      step: "Talk at lunch on Wednesday",
     },
     {
       about: ["Gus", "Nolan"],
       by: ["Nadia", "Yoon"],
       daysSince: 14,
-      said: "He came late four times this month.",
-      step: "Meet with his parents about the bus",
+      said: "Late four times this month.",
+      step: "Meet with the family about the bus",
     },
   ]);
 }

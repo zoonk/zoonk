@@ -180,12 +180,13 @@ export const saveImport = defineSchoolChange({
   area: "people",
   input: importId.extend({
     languages: z.record(z.string(), importedLanguage.shape.targetLanguage.unwrap()).optional(),
+    period: z.enum(["month", "week", "year"]).optional(),
   }),
   load: ({ languages }) => (languages ? readAdultLanguages({}) : Promise.resolve([])),
   name: "saveImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ classes: count, people: count }),
-  run: async ({ db, loaded, may, mayUntil, now, school }, { importId: id, languages }) => {
+  run: async ({ db, loaded, may, mayUntil, now, school }, { importId: id, languages, period }) => {
     const content = await holdAsking(db, id);
     const { list, place } = await understandImport({ content, db, now, school });
 
@@ -219,7 +220,15 @@ export const saveImport = defineSchoolChange({
       db,
       duolingo:
         content.duolingo && languages
-          ? { classes: content.duolingo, languages, loaded, now }
+          ? {
+              classes: content.duolingo.map((one) => ({
+                ...one,
+                minutes: period && one.suggestions ? one.suggestions[period] : one.minutes,
+              })),
+              languages,
+              loaded,
+              now,
+            }
           : undefined,
       keepsRecords: school.keepsRecords,
       list,

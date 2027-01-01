@@ -14,7 +14,7 @@ export function BoardCode({ isWrong = false }: { isWrong?: boolean }) {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 text-center">
       <h1 className="sr-only">{label}</h1>
-      <div className="flex w-full justify-center lg:scale-[2]">
+      <div className="flex w-full max-w-sm justify-center lg:scale-[2]">
         <LetterCode
           autoFocus
           code={code}

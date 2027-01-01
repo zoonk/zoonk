@@ -3,8 +3,9 @@
 import { showNearDay } from "@/lib/school-clock";
 import { getPlanPath } from "@/lib/school-paths";
 import { type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Door, Doors } from "../look/doors";
+import { Door } from "../look/doors";
 import { getKindPicture } from "../look/kind-stickers";
 
 type Planned = Pick<PlanList["coming"][number], "picture" | "title"> & {
@@ -25,7 +26,7 @@ export function PlannedCards({
   const locale = useAppLocale();
 
   return (
-    <Doors>
+    <PictureCards>
       {plans.map(({ picture, plan: { day, id }, title }) => (
         <Door
           key={id}
@@ -38,6 +39,6 @@ export function PlannedCards({
           </span>
         </Door>
       ))}
-    </Doors>
+    </PictureCards>
   );
 }

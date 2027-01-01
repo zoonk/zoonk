@@ -17,7 +17,7 @@ import {
   readPlannedClass,
   saveOwnPlan,
 } from "./plan-place";
-import { seePlan } from "./see-plan";
+import { showChangedPlan } from "./see-plan";
 
 const MOST_WORDS = 5000;
 
@@ -115,9 +115,5 @@ export const writePlanWords = defineSchoolChange({
     };
   },
   target: aboutPlan,
-  whenChanged: {
-    ask: ({ sessionId }) => ({ sessionId }),
-    reason: "changedElsewhere",
-    see: seePlan,
-  },
+  whenChanged: showChangedPlan,
 });

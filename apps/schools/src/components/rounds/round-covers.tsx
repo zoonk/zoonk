@@ -3,7 +3,7 @@
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { KindPicture } from "@/components/look/picture";
 import { SchoolCover } from "@/components/look/school-cover";
-import { WaitingCards } from "@/components/look/waiting-cards";
+import { WaitingCards, type WaitingThing } from "@/components/look/waiting-cards";
 import { getRoundPath } from "@/lib/rounds/round-paths";
 import { type getTownTests } from "@zoonk/core/schools/rounds/town-tests";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
@@ -27,10 +27,24 @@ export function useTookIt() {
     });
 }
 
+/** A test many classes are taking, as a card among what waits. */
+export function useTestThing() {
+  const sayTook = useTookIt();
+
+  return (test: Tests[number]): WaitingThing => ({
+    key: test.roundId,
+    line: sayTook(test),
+    open: { href: getRoundPath(test.roundId) },
+    picture: getKindPicture("test"),
+    title: test.title,
+  });
+}
+
 /** The test many classes are taking now, and any others beside it. */
 export function RoundCovers({ tests }: { tests: Tests }) {
   const t = useExtracted();
   const sayTook = useTookIt();
+  const toThing = useTestThing();
   const [first, ...others] = tests;
 
   return (
@@ -54,16 +68,7 @@ export function RoundCovers({ tests }: { tests: Tests }) {
           line={sayTook(first)}
           title={first.title}
         />
-        <WaitingCards
-          moreHref="/results"
-          things={others.map((test) => ({
-            key: test.roundId,
-            line: sayTook(test),
-            open: { href: getRoundPath(test.roundId) },
-            picture: getKindPicture("test"),
-            title: test.title,
-          }))}
-        />
+        <WaitingCards moreHref="/results" things={others.map((test) => toThing(test))} />
       </CoverShelf>
     )
   );

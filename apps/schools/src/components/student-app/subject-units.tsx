@@ -71,7 +71,7 @@ export function SubjectUnits({
       {units.map(({ id, lessons, title }) => (
         <PageSection key={id}>
           <PageSectionTitle>{title}</PageSectionTitle>
-          <Doors count={lessons.length}>
+          <Doors>
             {lessons.map((lesson) => (
               <LessonDoor key={lesson.key} lesson={lesson} {...shown} />
             ))}
@@ -81,7 +81,7 @@ export function SubjectUnits({
       {others.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("From your teacher")}</PageSectionTitle>
-          <Doors count={others.length}>
+          <Doors>
             {others.map(({ isDone, ...item }) => (
               <ItemDoor
                 item={item}

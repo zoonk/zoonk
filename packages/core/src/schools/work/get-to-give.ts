@@ -50,6 +50,8 @@ export type GiveMenu = GiveRoom & {
   exams: ExamToGive[];
   /** Whether students may open the lessons after the next one. Null with none to open. */
   goAhead: boolean | null;
+  /** Lessons or topics, so a test can be about them. */
+  hasTaught: boolean;
   /** Lessons, practice and questions about earlier years all come from one. It may have none written yet. */
   hasCourse: boolean;
   lessons: { id: string; minutes: number; picture: LessonIcon | null; title: string }[];
@@ -139,6 +141,7 @@ export async function getGiveMenu({
           exams: [],
           goAhead: null,
           hasCourse: false,
+          hasTaught: false,
           lessons: [],
           ownTests,
           skills: [],
@@ -192,6 +195,7 @@ export async function getGiveMenu({
         // The next one opens for everybody by itself.
         goAhead: ahead.some((next) => next.length > 1) ? room.mayGoAhead : null,
         hasCourse: room.courses.length > 0,
+        hasTaught: room.lessonIds.length > 0 || room.lastItemIds.length > 0,
         lessons,
         ownTests,
         skills,

@@ -64,10 +64,8 @@ async function Subjects() {
     return <p className="text-muted-foreground text-base">{t("Nothing here yet")}</p>;
   }
 
-  const count = subjects.length + certificates.length + (marksName ? 1 : 0);
-
   return (
-    <Doors count={count}>
+    <Doors>
       {subjects.map(({ id, name, ...subject }) => (
         <Door
           key={id}

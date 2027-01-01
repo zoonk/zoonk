@@ -1,13 +1,10 @@
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { SchoolCover } from "@/components/look/school-cover";
 import { AdultTiles } from "@/components/school/adult-tiles";
-import { ClassRow, pickClass } from "@/components/school/class-row";
+import { ClassRow } from "@/components/school/class-row";
 import { PeoplePage } from "@/components/school/people-page";
+import { readClassPeople } from "@/components/school/read-class-people";
 import { type CurrentSchool } from "@/lib/current-school";
-import { readId } from "@/lib/read-query";
-import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClasses } from "@zoonk/core/schools/classes/get-classes";
-import { getPeople } from "@zoonk/core/schools/people/get-people";
 import { getFamiliesLeft } from "@zoonk/core/schools/roles/get-access";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -64,18 +61,10 @@ async function Families({
   school: { id: schoolId },
   searchParams,
 }: CurrentSchool & Pick<Props, "searchParams">) {
-  const [t, params, classes] = await Promise.all([
+  const [t, { data, people, picked }] = await Promise.all([
     getExtracted(),
-    searchParams,
-    getClasses({ schoolId }),
+    readClassPeople({ kind: "families", schoolId, searchParams }),
   ]);
-
-  const data = readyOrMissing(classes);
-  const picked = pickClass({ data, id: readId(params.class) });
-
-  const { people } = readyOrMissing(
-    await getPeople({ classId: picked?.id, kind: "families", query: "", schoolId, skip: 0 }),
-  );
 
   return (
     <>

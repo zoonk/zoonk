@@ -7,6 +7,7 @@ import { type TextToRead, listTextsFor } from "../reading/reading-texts";
 import { listTopicsNow } from "../room/topics-now";
 import { seeRubrics } from "../writing/see-rubrics";
 import { getOldest, isOldEnough } from "./old-enough";
+import { readAgedRoom } from "./read-aged-room";
 import { seeToGive } from "./see-to-give";
 
 const MOST_IDEAS = 3;
@@ -20,13 +21,13 @@ export async function getWritingIdeas({
   classSubjectId: string;
 }): Promise<WritingIdea[]> {
   "use cache: private";
-  const answer = await askSchool(seeToGive, { classSubjectId });
-  const room = answer.status === "ready" ? answer.data : null;
-  const age = room?.hasLessons ? getOldest(room) : null;
+  const aged = await readAgedRoom({ classSubjectId });
 
-  if (!room || age === null) {
+  if (!aged) {
     return [];
   }
+
+  const { age, room } = aged;
 
   const topics = await listTopicsNow(room);
   const tasks = await Promise.all(topics.map(({ id }) => listItemTasks(id)));

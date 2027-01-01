@@ -77,7 +77,7 @@ async function findBack({
   return key && name
     ? {
         href: getSubjectShelfPath({
-          gradeKey: track?.gradeKey ?? item.gradeKeys[0],
+          gradeKey: item.gradeKeys.find((one) => one === track?.gradeKey) ?? item.gradeKeys[0],
           subjectKey: key,
         }),
         label: readName({ language, languages, name }),

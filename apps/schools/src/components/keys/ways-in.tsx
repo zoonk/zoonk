@@ -130,23 +130,17 @@ export function WaysIn({
             )
           }
           line={t("Write this on the board")}
-          note={
-            !letsBackIn && (
-              <Button
-                busy={pending}
-                className="@min-[32rem]/cover:-ms-2.5"
-                onClick={() => openCode(true)}
-                size="sm"
-                variant="ghost"
-              >
-                {t("New code")}
-              </Button>
-            )
-          }
           picture={getKindPicture("loginCode")}
           title={
-            <span className="font-mono text-5xl tracking-wide whitespace-nowrap sm:text-6xl">
-              {showCode(code)}
+            <span className="@container flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <span className="font-mono text-[clamp(2rem,13cqw,3.75rem)] leading-none tracking-wide whitespace-nowrap">
+                {showCode(code)}
+              </span>
+              {!letsBackIn && (
+                <Button busy={pending} onClick={() => openCode(true)} size="sm" variant="ghost">
+                  {t("New code")}
+                </Button>
+              )}
             </span>
           }
         />
