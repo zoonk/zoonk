@@ -203,6 +203,8 @@ test("what a company prints for one training has nobody else's records", async (
 
   await print.click();
 
+  await expect(page.getByRole("heading", { name: `${address}, training records` })).toBeVisible();
+
   const papers = page.getByRole("heading", { level: 2 });
 
   await expect(papers).toHaveText(["Forklifts"]);
@@ -267,6 +269,8 @@ test("whoever presses at once prints the training they opened, and not everybody
 
   await page.getByRole("link", { name: "Print or save" }).click();
 
+  // The page before has the same heading, so only the file's own title says it opened.
+  await expect(page.getByRole("heading", { name: `${address}, training records` })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([drill]);
 
   printed.resolve(null);
