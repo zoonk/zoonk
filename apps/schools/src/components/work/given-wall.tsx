@@ -28,40 +28,47 @@ function getHref({ given, student }: { given: NamedAssignment; student: Student 
   return given.mayCheck && hasPaper ? getCheckPath(given.id, personId) : getStudentPath(personId);
 }
 
-/** What the marks on a face don't say, or how fast somebody read. */
+/** What the marks on a face don't say, in words. */
+function useWhy() {
+  const t = useExtracted();
+
+  return ({ state, wasAway }: Student) => {
+    if (wasAway) {
+      return t({
+        description: "A student who wasn't at school the day work was given.",
+        message: "Was away",
+      });
+    }
+
+    return state === "again" ? t("Another try") : undefined;
+  };
+}
+
+/** How fast a student read, or what there is to say instead. */
 function useDetail(reading: ClassReading | null) {
   const t = useExtracted();
   const format = useFormatter();
+  const sayWhy = useWhy();
 
-  return ({ enrollmentId, state, wasAway }: Student) => {
-    const read = reading?.students.find((one) => one.enrollmentId === enrollmentId);
+  return (student: Student): { isNumber: boolean; text: string | undefined } => {
+    const read = reading?.students.find(
+      ({ enrollmentId }) => enrollmentId === student.enrollmentId,
+    );
 
-    if (read) {
-      return read.reading ? (
-        format.number(read.reading.pace)
-      ) : (
-        <FaceWords>
-          {t({
+    if (read?.reading) {
+      return { isNumber: true, text: format.number(read.reading.pace) };
+    }
+
+    return {
+      isNumber: false,
+      text: read
+        ? t({
             description:
               "A child read aloud and no number could be given, or they read to a person.",
             message: "No number",
-          })}
-        </FaceWords>
-      );
-    }
-
-    if (wasAway) {
-      return (
-        <FaceWords>
-          {t({
-            description: "A student who wasn't at school the day work was given.",
-            message: "Was away",
-          })}
-        </FaceWords>
-      );
-    }
-
-    return state === "again" && <FaceWords>{t("Another try")}</FaceWords>;
+          })
+        : sayWhy(student),
+    };
   };
 }
 
@@ -99,10 +106,11 @@ export function GivenWall({
       <FaceWall aria-label={t("Students")} className="max-lg:justify-between">
         {given.students.map((student) => {
           const { enrollmentId, name, personId, state } = student;
+          const { isNumber, text } = sayMore(student);
 
           return (
             <FaceWallPerson
-              detail={sayMore(student)}
+              detail={text && (isNumber ? text : <FaceWords>{text}</FaceWords>)}
               dot={
                 state === "toCheck"
                   ? t({

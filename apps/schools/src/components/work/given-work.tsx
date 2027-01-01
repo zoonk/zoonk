@@ -8,6 +8,7 @@ import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -42,16 +43,9 @@ export function GivenWork({
   const toCheck = students.filter(({ state }) => state === "toCheck").length;
   const isIn = students.filter(({ state }) => state === "done" || state === "toCheck").length;
 
-  const line = [
-    dueOn &&
-      dueOn >= today &&
-      t({
-        description: "When work is due. {day} is a weekday or a date.",
-        message: "By {day}",
-        values: { day: showNearDay({ day: dueOn, locale, today }) },
-      }),
-    reading && reading.students.length > 0 && t("Words a minute"),
-  ].filter(Boolean);
+  const isRead = reading !== null && reading.students.length > 0;
+
+  const wall = <GivenWall given={given} reading={reading} />;
 
   return (
     <PlaceChildPage
@@ -74,7 +68,15 @@ export function GivenWork({
       header={
         <ThingHead
           art={<LessonPicture picture={picture ?? getKindPicture(kind)} size={PICTURE} />}
-          line={line.length > 0 && line.join(" · ")}
+          line={
+            dueOn &&
+            dueOn >= today &&
+            t({
+              description: "When work is due. {day} is a weekday or a date.",
+              message: "By {day}",
+              values: { day: showNearDay({ day: dueOn, locale, today }) },
+            })
+          }
           readout={
             kind !== "quickCheck" && (
               <BigQuantity>
@@ -105,8 +107,15 @@ export function GivenWork({
           />
         </ListGroup>
       )}
-      <GivenWall given={given} reading={reading} />
-      {reading && reading.students.length > 0 && <ReadingNote range={reading.range} />}
+      {isRead ? (
+        <PageSection>
+          <PageSectionTitle>{t("Words a minute")}</PageSectionTitle>
+          {wall}
+          <ReadingNote range={reading.range} />
+        </PageSection>
+      ) : (
+        wall
+      )}
     </PlaceChildPage>
   );
 }
