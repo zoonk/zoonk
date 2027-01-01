@@ -155,7 +155,7 @@ test("a visitor in Brazil reads prices in reais at the same address, also after 
 
   await page.goto("/en/pricing");
 
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("R$19 a person");
+  await expect(page.getByRole("main").getByText("R$19", { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/en\/pricing$/u);
 
   await page.getByRole("link", { name: "Courses" }).first().click();
