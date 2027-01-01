@@ -43,9 +43,12 @@ export function keepSpacedMarks(text: string): string {
   return keepWordsWhole(text.replaceAll(SPACED_MARK_GAP, "\u00A0"));
 }
 
-/** A dash between two parts of a name opens the line of the second when they wrap, never closes the first's. */
+/**
+ * A dash between two parts of a name opens the line of the second when they wrap, never closes the
+ * first's. A line may still break between a hyphen and a no-break space, so a word joiner holds them.
+ */
 export function keepDashes(name: string): string {
-  return name.replaceAll(/ (?<dash>[-–—]) /gu, " $<dash>\u00A0");
+  return name.replaceAll(/ (?<dash>[-–—]) /gu, ` $<dash>${WORD_JOINER}\u00A0`);
 }
 
 const MARK_AT_START = /^[\u00A0\u202F]?[\p{Pe}\p{Pf}.,:;?!…%]+(?![\p{L}\p{N}])/u;
