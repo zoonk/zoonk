@@ -178,14 +178,17 @@ private struct LanguageWeekScreen: View {
 
     return ZoonkList {
       Section {
-        ThingHead(
+        PageHeader(
           current == 0
             ? String(localized: "Minutes this week", table: "Teacher")
             : LanguageWords.weekOf(week, today: report.starts),
-          line: week.didIt ?? String(localized: "No weekly goal", table: "Teacher")
+          supporting: Text(
+            verbatim: week.didIt ?? String(localized: "No weekly goal", table: "Teacher"))
         ) {
-          Pager(current: current + 1, of: report.weeks.count) {
-            index = (current + 1) % report.weeks.count
+          if report.weeks.count > 1 {
+            WeekSteps(
+              before: current + 1 < report.weeks.count ? { index = current + 1 } : nil,
+              after: current > 0 ? { index = current - 1 } : nil)
           }
         }
       }

@@ -23,7 +23,8 @@ func nameSome(_ names: [String], most: Int) -> String? {
 }
 
 extension SchoolClasses {
-  /// The ones somebody doesn't teach, under their grades.
+  /// The ones somebody doesn't teach, under their grades. One with no subject yet has nothing for
+  /// `nobody` to teach.
   func grades(nobody: String) -> [ClassGrade] {
     let others = classes.filter { !$0.subjects.contains(where: \.isMine) }
     var keys: [[String]] = []
@@ -35,7 +36,9 @@ extension SchoolClasses {
         ClassGrade(
           id: keys.joined(separator: ","), name: name(ofGrades: keys),
           classes: others.filter { $0.gradeKeys == keys }.map {
-            .init(id: $0.id, name: $0.name, teachers: nameSome($0.teachers, most: 2) ?? nobody)
+            .init(
+              id: $0.id, name: $0.name,
+              teachers: nameSome($0.teachers, most: 2) ?? ($0.subjects.isEmpty ? "" : nobody))
           })
       }
   }

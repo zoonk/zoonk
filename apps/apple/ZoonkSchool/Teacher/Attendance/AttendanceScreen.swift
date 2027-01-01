@@ -80,7 +80,9 @@ private struct RollView: View {
   var body: some View {
     ZoonkList {
       Section {
-        PageHeader(roll.isOpen ? Self.title : Self.closedTitle) {
+        PageHeader(
+          roll.isOpen ? Self.title : Self.closedTitle, supporting: Text(verbatim: roll.className)
+        ) {
           if roll.isOpen { away }
         }
         .listBlock()
@@ -195,21 +197,20 @@ private struct RollView: View {
       ? Text("Not taken yet", tableName: "Teacher").foregroundStyle(.mutedForeground) : nil
   }
 
-  /// Which class it is, on what day and, where it takes attendance more than once, at what time.
-  private var place: String {
+  /// What day it is and, where a class takes attendance more than once, at what time.
+  private var day: String {
     // Today goes without saying where a time says it better.
     let day =
       roll.day != roll.today || roll.every == .day
       ? PlanDate.format(roll.day, .row, today: roll.today, weekday: true, year: .never) : nil
     let slot = roll.every == .day ? nil : roll.slot.map(roll.name)
-    let when = [day, slot].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: " ")
-    return [roll.className, when].filter { !$0.isEmpty }.joinedFacts()
+    return [day, slot].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: " ")
   }
 
   /// A press goes to any other time or day. With no signal only today is on the device.
   @ViewBuilder private var when: some View {
     if isOffline {
-      Text(verbatim: place).typeStyle(.body).foregroundStyle(.mutedForeground).fixedSize()
+      Text(verbatim: day).typeStyle(.body).foregroundStyle(.mutedForeground).fixedSize()
     } else {
       Menu {
         if roll.slots.count > 1 {
@@ -234,7 +235,7 @@ private struct RollView: View {
         }
       } label: {
         HStack(spacing: 6) {
-          Text(verbatim: place).typeStyle(.rowTitle).lineLimit(1)
+          Text(verbatim: day).typeStyle(.rowTitle).lineLimit(1)
           Image(systemName: "chevron.up.chevron.down")
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
@@ -243,7 +244,7 @@ private struct RollView: View {
       }
       .menuSwitches()
       .accessibilityLabel(
-        Text("\(place), change", tableName: "Teacher", comment: "VoiceOver: a class and a time."))
+        Text("\(day), change", tableName: "Teacher", comment: "VoiceOver: a day and a time."))
     }
   }
 

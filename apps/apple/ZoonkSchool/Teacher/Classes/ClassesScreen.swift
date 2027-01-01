@@ -235,7 +235,7 @@ private struct SchoolClassList: View {
         ClassCircle(
           name: one.name, state: own?.circle(at: dependencies.clock.now) ?? .plain,
           needed: own?.unexplained ?? 0, isOnCard: true)),
-      line: here ?? (isCut ? one.teachers : nil)
+      line: here ?? (isCut && !one.teachers.isEmpty ? one.teachers : nil)
     ) { router.open(ClassPage(classID: one.id, name: one.name)) }
   }
 }

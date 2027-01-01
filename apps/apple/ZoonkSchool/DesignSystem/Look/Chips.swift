@@ -101,3 +101,33 @@ struct Pager: View {
     }
   }
 }
+
+/// The week before and the one after. Where there's none, its arrow rests.
+struct WeekSteps: View {
+  let before: (() -> Void)?
+  let after: (() -> Void)?
+
+  var body: some View {
+    HStack(spacing: 8) {
+      step("chevron.backward", Text("The week before", tableName: "Look"), before)
+      step("chevron.forward", Text("The week after", tableName: "Look"), after)
+    }
+    .fixedSize()
+  }
+
+  private func step(_ symbol: String, _ label: Text, _ go: (() -> Void)?) -> some View {
+    Button {
+      go?()
+    } label: {
+      Label {
+        label
+      } icon: {
+        Image(systemName: symbol)
+      }
+      .labelStyle(.iconOnly)
+    }
+    .buttonStyle(.outline.icon)
+    .controlSize(.large)
+    .disabled(go == nil)
+  }
+}
