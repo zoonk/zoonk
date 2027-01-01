@@ -110,7 +110,7 @@ function LawCard({ company, law, place }: Where & { law: Law }) {
       {trainingId ? (
         <span aria-hidden="true" className="shrink-0 px-3 text-sm font-medium">
           {t({
-            description: "On a training that's on the company's list already: opens it.",
+            description: "[open-action] On a training that's on the company's list already.",
             message: "Open",
           })}
         </span>

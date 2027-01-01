@@ -28,9 +28,7 @@ type Props = PageProps<"/[lang]/c/[company]">;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
-  return {
-    title: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
-  };
+  return { title: t("Home") };
 }
 
 const getColor = ({ color }: MyCompany): Ground => (color ? { company: color } : "neutral");
@@ -128,10 +126,7 @@ export default async function HomePage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <CompanyRootPage
-      hasTitle={false}
-      title={t({ description: "[app-home] The first page of a company's app.", message: "Home" })}
-    >
+    <CompanyRootPage hasTitle={false} title={t("Home")}>
       <Suspense fallback={<HomeSkeleton />}>
         <Home params={params} />
       </Suspense>

@@ -14,7 +14,7 @@ function useHints(): Record<Line["role"], string> {
 
   return {
     button: t("What the button says"),
-    label: t("A few words"),
+    label: t("One or two words"),
     miss: t("What came out"),
     question: t("What to do"),
     right: t("What came out"),

@@ -19,13 +19,7 @@ async function Opened({ back: { label, path }, params, ...page }: Props) {
   // Settings is no page of whoever doesn't run the company, though one of its links may have brought them.
   const back =
     path.startsWith(PLACE_PATHS.settings) && mine && !runsCompany(mine)
-      ? {
-          href: getCompanyPath(company),
-          label: t({
-            description: "[app-home] The first page of a company's app.",
-            message: "Home",
-          }),
-        }
+      ? { href: getCompanyPath(company), label: t("Home") }
       : { href: getCompanyPath(company, path), label };
 
   return <PlaceChildPage back={back} {...page} />;

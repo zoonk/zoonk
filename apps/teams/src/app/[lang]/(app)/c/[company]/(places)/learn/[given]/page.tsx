@@ -44,10 +44,7 @@ async function CourseTaken({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      back={{
-        href: getCompanyPath(company),
-        label: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
-      }}
+      back={{ href: getCompanyPath(company), label: t("Home") }}
       subtitle={<CourseFacts {...seen.data} />}
       title={seen.data.title}
     >
@@ -64,16 +61,7 @@ export default async function CoursePage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPageSkeleton
-          back={t({
-            description: "[app-home] The first page of a company's app.",
-            message: "Home",
-          })}
-        />
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Home")} />}>
       <CourseTaken params={params} />
     </Suspense>
   );

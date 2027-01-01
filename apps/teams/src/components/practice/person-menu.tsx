@@ -35,12 +35,7 @@ export function PersonMenu({
         render={<LearnLink href={`${getSituationPagePath({ company, situationId: id })}/edit`} />}
       >
         <PencilIcon aria-hidden="true" />
-        {t({
-          description:
-            "In the menu of a made-up person people practice with: opens everything written about them, to change it. {name} is them, such as Diane.",
-          message: "Change {name}",
-          values: { name },
-        })}
+        {t("Edit")}
       </DropdownMenuItem>
       {costs.chatsOn && (
         <DropdownMenuItem onClick={() => talk("chat")}>
