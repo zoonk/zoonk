@@ -10,7 +10,7 @@ import { type TeacherAlone, makeTeacherAlone } from "../_test-utils/teacher-alon
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { joinSchool } from "../invitations/join-school";
-import { makeClassCards } from "../keys/class-keys";
+import { makeClassCards, seeClassKeys } from "../keys/class-keys";
 import { seeFirstDay } from "../schools/first-day";
 import { getMySchools } from "../schools/my-schools";
 import { settleAdmission } from "../staff/settle-admission";
@@ -54,6 +54,15 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     const cards = () => changeSchool(makeClassCards, { classId: classId("8A") });
 
     await expect(see()).resolves.toBe("filling");
+
+    await expect(askSchool(seeClassKeys, { classId: classId("8A") })).resolves.toMatchObject({
+      data: { missing: "ask" },
+    });
+
+    // Asking wouldn't open it, so its page doesn't say to.
+    await expect(askSchool(seeClassKeys, { classId: classId("7B") })).resolves.toMatchObject({
+      data: { missing: "age" },
+    });
 
     const link = await askColleague(alone);
 
