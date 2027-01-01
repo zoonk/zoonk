@@ -67,11 +67,12 @@ private val StepImage.ratio: Float
 /** The part of it a screen shows, as its width over its height. */
 fun StepImage.shownRatio(content: ExplanationStepContent?): Float = (content?.pictureFrame ?: PictureArea.Whole).ratioIn(ratio)
 
+/** Its ring is the real button, which goes on with the lesson. With no [onPress] it only says where to look. */
 @Composable
 fun ProductPicture(
     image: StepImage,
     content: ExplanationStepContent?,
-    onPress: () -> Unit,
+    onPress: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val frame = content?.pictureFrame ?: PictureArea.Whole
@@ -102,7 +103,7 @@ private val BOLD = Regex("\\*\\*([^*]+)\\*\\*")
 private fun Ring(
     place: PictureArea,
     name: String?,
-    onPress: () -> Unit,
+    onPress: (() -> Unit)?,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val label = name ?: stringResource(R.string.player_press_here)
     val haptics = LocalHapticFeedback.current
@@ -120,7 +121,8 @@ private fun Ring(
             ).size(touchWidth, touchHeight),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(width, height).ring())
+        Box(Modifier.size(width, height).ring(isStill = onPress == null))
+        if (onPress == null) return@Box
         Box(
             Modifier
                 .fillMaxSize()
@@ -138,14 +140,14 @@ private fun Ring(
  * workbench. A line so thin that what's around stays readable goes out from it three times, then leaves it alone.
  */
 @Composable
-private fun Modifier.ring(): Modifier {
+private fun Modifier.ring(isStill: Boolean): Modifier {
     val accent = MaterialTheme.zoonk.vizAccent
     val edge = MaterialTheme.colorScheme.background
-    val isStill = animationsOff()
+    val rests = isStill || animationsOff()
     val grown = remember { Animatable(0f) }
 
-    LaunchedEffect(isStill) {
-        if (isStill) return@LaunchedEffect
+    LaunchedEffect(rests) {
+        if (rests) return@LaunchedEffect
         delay(ZoonkMotion.BEAT_MILLIS.toLong())
         repeat(PULSES) {
             grown.snapTo(0f)

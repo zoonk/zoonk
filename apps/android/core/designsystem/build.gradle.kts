@@ -45,6 +45,7 @@ dependencies {
     testFixturesImplementation(project(":core:resources"))
     testFixturesImplementation(composeBom)
     testFixturesImplementation(libs.androidx.compose.ui.test.junit4)
+    testFixturesImplementation(libs.androidx.test.ext.junit)
     testFixturesCompileOnly(libs.robolectric)
 
     testImplementation(testFixtures(project(":core:data")))

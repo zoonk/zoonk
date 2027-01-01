@@ -13,11 +13,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,7 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
@@ -78,15 +84,18 @@ import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.components.windowHeight
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
+import com.zoonk.android.ui.scaffold.isUnfoldedBook
 import com.zoonk.android.ui.scaffold.leadingPage
 import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.onPageSpan
@@ -170,6 +179,12 @@ internal fun CompanyLessonPlayer(
     LifecycleStartEffect(model) { onStopOrDispose { model.leave() } }
     Preload(model)
 
+    var showsWhole by rememberSaveable { mutableStateOf(false) }
+    if (showsWhole) {
+        WholeLesson(model.lesson, onClose = { showsWhole = false })
+        return
+    }
+
     SpreadScreen(
         result = model.isOver,
         spreads = step?.image != null || isWordsFirst,
@@ -214,6 +229,16 @@ internal fun CompanyLessonPlayer(
                         }
                     },
             title = { LessonProgress(model) },
+            actions = {
+                IconButton({ showsWhole = true }) {
+                    Icon(
+                        painterResource(R.drawable.ic_article),
+                        stringResource(R.string.brands_lesson_whole),
+                        Modifier.size(24.dp * glyphScale()),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
             bottomBar = {
                 TaskActionBar {
                     if (model.isOver) {
@@ -417,7 +442,15 @@ private fun LessonPages(
             return@BoxWithConstraints
         }
         val fold = spreadFold(maxWidth, span)
-        val view = CompanyStepView(room = maxHeight - PAGE_PADDING * 2, isWide = maxWidth >= CARDS_FROM)
+        val isTall = windowHeight() >= TALL_WINDOW
+        val isWide = maxWidth >= CARDS_FROM
+        val view =
+            CompanyStepView(
+                room = maxHeight - PAGE_PADDING * 2,
+                isWide,
+                isLarge = isWide && isTall && !isUnfoldedBook(),
+                title = model.lesson.title.takeIf { model.position == 0 },
+            )
         val content: @Composable (CompanyStepPart) -> Unit = { part ->
             CompanyStep(
                 step,
@@ -434,17 +467,31 @@ private fun LessonPages(
 
         key(step.id) {
             val isWordsFirst = remember(step) { step.isWordsFirst }
+            val isSaid = remember(step) { step.isSaid }
             val scroll = rememberScrollState()
             val turnScroll = rememberScrollState()
             TrackBarEdge(column = scroll, turn = turnScroll)
 
             if (fold == null) {
-                Box(Modifier.fillMaxSize().verticalScroll(scroll).focusOnShow(step.id), contentAlignment = Alignment.TopCenter) {
+                Box(
+                    Modifier.fillMaxSize().verticalScroll(scroll).focusOnShow(step.id),
+                    contentAlignment = if (isSaid) Alignment.Center else Alignment.TopCenter,
+                ) {
                     Box(Modifier.taskColumn().padding(vertical = PAGE_PADDING)) {
                         content(CompanyStepPart.Whole)
                     }
                 }
             } else {
+                val row = remember { PagesRow() }
+                val stands =
+                    remember(step, isTall) {
+                        when {
+                            !isTall -> null
+                            step.figures != null -> StandsIn.Row
+                            isSaid || step.image != null -> StandsIn.Middle
+                            else -> null
+                        }
+                    }
                 Box(
                     Modifier
                         .width(fold.start)
@@ -453,6 +500,7 @@ private fun LessonPages(
                         .focusOnShow(step.id)
                         .wrapContentWidth(Alignment.End)
                         .taskColumn()
+                        .standsIn(row, stands, isLeading = true)
                         .padding(vertical = PAGE_PADDING),
                 ) {
                     content(CompanyStepPart.First)
@@ -465,6 +513,7 @@ private fun LessonPages(
                         .verticalScroll(turnScroll)
                         .wrapContentWidth(Alignment.Start)
                         .then(if (isWordsFirst) Modifier.figuresColumn() else Modifier.taskColumn())
+                        .standsIn(row, stands, isLeading = false)
                         .padding(vertical = PAGE_PADDING),
                 ) {
                     content(CompanyStepPart.Second)
@@ -475,6 +524,42 @@ private fun LessonPages(
 }
 
 private val PAGE_PADDING = 16.dp
+
+/** Under this a window is a phone on its side, where everything starts at the top. */
+private val TALL_WINDOW = 480.dp
+
+/** Where two pages shorter than their room stand: both from one line, in the middle together, or each in its own middle. */
+private enum class StandsIn { Row, Middle }
+
+/** How tall what's on each page is, which each page's place depends on. */
+private class PagesRow {
+    var leading by mutableIntStateOf(0)
+    var trailing by mutableIntStateOf(0)
+
+    /** The trailing page's. The leading one runs down beside the bar. */
+    var room by mutableIntStateOf(0)
+}
+
+private fun Modifier.standsIn(
+    row: PagesRow,
+    stands: StandsIn?,
+    isLeading: Boolean,
+): Modifier {
+    if (stands == null) return this
+    return layout { measurable, constraints ->
+        val page = measurable.measure(constraints.copy(minHeight = 0))
+        if (isLeading) {
+            row.leading = page.height
+        } else {
+            row.trailing = page.height
+            row.room = constraints.minHeight
+        }
+        layout(page.width, maxOf(page.height, constraints.minHeight)) {
+            val tallest = if (stands == StandsIn.Row) maxOf(row.leading, row.trailing) else page.height
+            page.place(0, ((row.room - tallest) / 2).coerceAtLeast(0))
+        }
+    }
+}
 
 /** At a desk someone reads what to do on one side and copies it from the other, which has room for about 90 characters. */
 private const val WORDS_SHARE = 0.36f
@@ -488,7 +573,7 @@ private fun Modifier.figuresColumn(): Modifier {
 
 /** The place a screen is about, on the company's own site. */
 @Composable
-private fun ProductLink(
+internal fun ProductLink(
     label: String,
     onClick: () -> Unit,
 ) = OutlinedButton(onClick, trailingIcon = { ButtonIcon(R.drawable.ic_north_east) }) { Text(label) }

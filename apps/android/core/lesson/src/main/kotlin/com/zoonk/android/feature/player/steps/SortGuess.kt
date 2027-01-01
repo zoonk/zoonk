@@ -3,6 +3,7 @@ package com.zoonk.android.feature.player.steps
 import androidx.compose.runtime.Composable
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
+import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -39,6 +40,16 @@ fun LessonStep.gradeSort(answer: ActivityAnswer): StepResult? {
             ),
     )
 }
+
+/** Every case in the group it goes in. */
+val LessonStep.rightSort: ActivityAnswer?
+    get() =
+        ((content as? StepContent.Activity)?.content as? CategorizeContent)
+            ?.value
+            ?.fields
+            ?.items
+            ?.associate { it.id to it.groupId }
+            ?.let(::assignmentAnswer)
 
 /** The board of a sort where nobody has an account: it's checked here alone, and nothing saves, counts or repeats it. */
 @Composable

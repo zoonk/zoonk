@@ -33,6 +33,7 @@ internal object CompanyLessonFixtures {
             kind = CompanyCourse.Kind.HOW_TO,
             language = "en",
             line = "A small program that sends every invoice, reminds late customers and tells you who paid.",
+            needs = "You need Node.js and a free Marlowick account.",
             product = BrandCourseProduct(id("Marlowick"), "Marlowick", "marlowick"),
             slug = "send-invoices",
             title = "Send invoices from your own code",
@@ -60,6 +61,10 @@ export async function sendInvoice(customer: string, amount: number) {
 
   await client.invoices.send(invoice.id, { remindDaysBefore: [3, 1], language: "customer" });
 }"""
+
+    private val LONG_FILE =
+        (1..16).joinToString("\n") { "const customer$it = await client.customers.find(\"customer-$it@studio.example\");" } + "\n\n" + FILE +
+            "\n\nawait sendInvoice(customer1.id, 480);"
 
     private const val RUN = "```bash\nnpx tsx src/send-invoice.ts --customer ana@studio.example --amount 480\n```"
     private const val FIXES =
@@ -91,8 +96,17 @@ export async function sendInvoice(customer: string, amount: number) {
             "open-address" to placed("open", "marlowick.example/keys"),
             "open-file" to placed("open", ".env.local"),
             "keys" to placed("keys", "Ctrl+Shift+P"),
-            "see" to placed("see", "Your key is ready", "Settings", "Keys for developers"),
-            "see-address" to placed("see", "localhost:3000/paid"),
+            "open-web" to placed("open", "http://localhost:3000/invoices", "Your browser"),
+            "open-web-long" to
+                placed("open", "https://marlowick.example/settings/developers/keys?project=studio-website-production&tab=new", link = LINK),
+            "words" to said("You’ll have a program that sends every invoice and tells you who **paid**."),
+            "words-link" to said("Make an account with `marlowick.example`. It’s free until your tenth invoice.", LINK),
+            "folded" to
+                said(
+                    "Say what to do when one isn’t ready.\n\n```ts title=\"src/send-invoices.ts\" {25-27}\n$LONG_FILE\n```\n\n" +
+                        "`throw` stops the run, so nobody gets half an invoice.",
+                ),
+            "ways" to WAYS,
             "sort" to SORT,
             "last" to said("Run it. The number is what your customer sees.\n\n$RUN\n\n$FIXES"),
         )
@@ -143,6 +157,11 @@ export async function sendInvoice(customer: string, amount: number) {
         return """"kind":"explanation","content":{"text":"This is where it is, **once** for each project.","place":$place$action}"""
     }
 }
+
+private const val WAYS =
+    """"kind":"explanation","content":{"text":"Three ways to ask for your money","compare":{"others":[
+    {"name":"A phone call","goodFor":"You hear what’s going on","stopsAt":"It’s awkward every time"}],
+    "ours":{"name":"Marlowick","goodFor":"Writes to them before it’s late","stopsAt":"Can’t settle a disagreement"}}}"""
 
 private const val LINK = """{"label":"Get your key","url":"https://marlowick.example/keys"}"""
 

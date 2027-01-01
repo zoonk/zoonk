@@ -3,7 +3,10 @@ package com.zoonk.android.ui.code
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,11 +14,14 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -51,6 +58,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -67,6 +76,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -78,6 +88,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -161,12 +172,12 @@ fun codeColors(): CodeColors =
 
 /**
  * Where a wrapped line of code reads best when it splits (main's `code-breaks`): before a `.`, after
- * an opening bracket or a comma, never inside an empty pair (`()`).
+ * an opening bracket or a comma, never inside an empty pair (`()`) or `...`.
  */
 internal fun breaksBetween(
     before: Char,
     after: Char,
-): Boolean = after == '.' || (before in OPENERS && after !in CLOSERS)
+): Boolean = (after == '.' && before != '.') || (before in OPENERS && after !in CLOSERS)
 
 private fun AnnotatedString.Builder.appendBreakPoint() {
     withStyle(BREAK_POINT_STYLE) { append(BREAK_POINT) }
@@ -618,6 +629,8 @@ fun CodeFrame(
     holdsFields: Boolean = false,
     /** A panel's room over its first line. */
     top: Dp = PANEL_PADDING_Y,
+    /** In a wide frame too. */
+    wraps: Boolean = false,
     content: @Composable ColumnScope.(wraps: Boolean) -> Unit,
 ) {
     val panel = variant == CodeFrameVariant.Panel
@@ -641,7 +654,7 @@ fun CodeFrame(
                 .then(if (panel) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh) else Modifier)
                 .focusRing(focused, shape),
         ) {
-            val wrapped = maxWidth < WRAPS_BELOW
+            val wrapped = wraps || maxWidth < WRAPS_BELOW
 
             // The panel's start padding stays outside what scrolls, so the numbers stay put at its edge.
             val start = if (panel) PANEL_PADDING else 0.dp
@@ -678,7 +691,9 @@ fun CodeFrame(
 
 /**
  * A program with its lines numbered (main's `CodeListing`), which is off for a part of a file, whose lines have other numbers
- * there. `language` is a fence's name for it, or null. The lines in [marked] are what matters in it.
+ * there. `language` is a fence's name for it, or null. The lines in [marked] are what matters in it, and where someone [canCopy], each
+ * part of them has a button of its own and a long file's other lines wait behind a row that opens them where they are. Its lines
+ * wrap in a wide frame too, since nothing on a screen someone reads runs off the edge.
  */
 @Composable
 fun CodeListing(
@@ -692,6 +707,7 @@ fun CodeListing(
     stopPerLine: Boolean = false,
     marked: List<IntRange> = emptyList(),
     isNumbered: Boolean = true,
+    canCopy: Boolean = false,
     top: Dp = PANEL_PADDING_Y,
     /** What the first line's end leaves free, under a button. */
     firstLineEnd: Dp = 0.dp,
@@ -701,30 +717,95 @@ fun CodeListing(
     val column = codeColumnWidth(MaterialTheme.zoonkType.code)
     val spoken = rememberSpokenCode()
     val deepest = lines.maxOfOrNull(::indentOf) ?: 0
+    var opened by rememberSaveable(code, marked.toString()) { mutableStateOf(emptyList<Int>()) }
+    val folded = if (canCopy) listFolds(lines.size, marked).filter { it.first !in opened } else emptyList()
+    // With everything marked, the file's own button copies the same.
+    val copied = if (canCopy && marked.none { 1 in it && lines.size in it }) marked else emptyList()
 
-    CodeFrame(label, modifier, variant, stopPerLine = stopPerLine, top = top) { wraps ->
+    CodeFrame(label, modifier, variant, stopPerLine = stopPerLine, top = top, wraps = canCopy) { wraps ->
         lines.forEachIndexed { index, tokens ->
             val number = index + 1
-            CodeLine(
-                number.takeIf { isNumbered },
-                digits,
-                tone = toneOf(number),
-                marked = marked.any { number in it },
-                state = stateOf(number),
-                spoken = spoken.line(codeLineText(tokens), number),
-            ) {
-                CodeLineText(
-                    tokens,
-                    wraps,
-                    Modifier.weight(1f, fill = wraps).padding(end = if (index == 0) firstLineEnd else 0.dp),
-                    snippet = !isNumbered,
-                    column = column,
-                    deepest = deepest,
-                )
+            val fold = folded.find { number in it }
+            if (fold != null) {
+                if (number == fold.first) FoldedLines(fold.count(), onOpen = { opened = opened + number })
+                return@forEachIndexed
+            }
+            val part = copied.find { it.first == number }
+            val lineEnd = if (part == null) 0.dp else PART_COPY_ROOM
+            Box {
+                CodeLine(
+                    number.takeIf { isNumbered },
+                    digits,
+                    tone = toneOf(number),
+                    marked = marked.any { number in it },
+                    state = stateOf(number),
+                    spoken = spoken.line(codeLineText(tokens), number),
+                ) {
+                    CodeLineText(
+                        tokens,
+                        wraps,
+                        Modifier.weight(1f, fill = wraps).padding(end = if (index == 0) maxOf(firstLineEnd, lineEnd) else lineEnd),
+                        snippet = !isNumbered,
+                        column = column,
+                        deepest = deepest,
+                    )
+                }
+                part?.let {
+                    CopyPart(
+                        code
+                            .lines()
+                            .drop(number - 1)
+                            .take(it.count())
+                            .joinToString("\n"),
+                    )
+                }
             }
         }
     }
 }
+
+/** At the end of a part's first line, no taller than it. */
+@Composable
+private fun BoxScope.CopyPart(lines: String) {
+    val line = MaterialTheme.zoonkType.code.lineHeight
+    CopyCode(
+        lines,
+        Modifier.align(Alignment.TopEnd).layout { measurable, _ ->
+            val button = measurable.measure(Constraints.fixed(PART_COPY_ROOM.roundToPx(), PART_COPY_HEIGHT.roundToPx()))
+            layout(button.width, 0) { button.place(0, (line.roundToPx() - button.height) / 2) }
+        },
+        label = R.string.richtext_code_copy_lines,
+    )
+}
+
+private val PART_COPY_ROOM = 36.dp
+private val PART_COPY_HEIGHT = 32.dp
+
+@Composable
+private fun FoldedLines(
+    count: Int,
+    onOpen: () -> Unit,
+) {
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(ZoonkRadius.md))
+            .clickable(role = Role.Button, onClick = onOpen)
+            .heightIn(min = FOLD_HEIGHT)
+            .padding(end = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        Icon(painterResource(R.drawable.ic_unfold_more), contentDescription = null, Modifier.size(18.dp * glyphScale()), tint = muted)
+        Text(
+            pluralStringResource(R.plurals.richtext_code_folded, count, count),
+            color = muted,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+private val FOLD_HEIGHT = 48.dp
 
 /**
  * Code inside something the learner presses or reads in one line, such as an answer option (main's

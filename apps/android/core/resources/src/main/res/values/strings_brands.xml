@@ -65,6 +65,8 @@
     <string name="brands_course_start">Start</string>
     <!-- The button of a course someone finished, which plays it from its first lesson. -->
     <string name="brands_course_start_again">Start again</string>
+    <!-- A small button at the top of a company's lesson, which opens all its screens on one page. -->
+    <string name="brands_lesson_whole">See the whole lesson</string>
     <!-- The button at the end of a company's lesson, which opens the one after it. %1$s is that lesson's title. -->
     <string name="brands_lesson_next">Next: %1$s</string>
     <!-- The second button at the end of a company's last lesson, which goes back to its page. %1$s is its name. -->

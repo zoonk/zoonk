@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.brands
 
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.Surface
@@ -9,9 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -19,7 +16,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.SavedStateHandle
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
@@ -27,42 +23,22 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.activities.assignmentAnswer
+import com.zoonk.android.ui.testing.ReviewScreenshots
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
-import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.CompanyLesson
 import com.zoonk.api.models.LessonVisitInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import org.junit.Assume.assumeTrue
-import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
-import java.io.File
 import java.lang.reflect.Proxy
 import java.util.UUID
 
-/**
- * Review screenshots of a company's course and of each kind of screen its lessons have, written only on demand:
- * `./gradlew :feature:brands:testDebugUnitTest --tests '*CompanyLessonScreenshots*' --rerun -Pzoonk.shots=<folder>`.
- */
-@RunWith(AndroidJUnit4::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class CompanyLessonScreenshots {
-    @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
-
-    private val folder = System.getProperty("zoonk.shots").orEmpty()
-
-    @Before
-    fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
-
+class CompanyLessonScreenshots : ReviewScreenshots() {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xhdpi")
     fun phone() = capture("phone")
@@ -111,8 +87,7 @@ class CompanyLessonScreenshots {
                 name = next
             }
             compose.waitForIdle()
-            val image = compose.onAllNodes(isRoot()).onLast().captureRender(scenario = next)
-            writeRender(File(folder, "$look/$next.png").apply { parentFile?.mkdirs() }, image.asAndroidBitmap())
+            write("$look/$next", compose.onAllNodes(isRoot()).onLast().captureRender(scenario = next))
         }
 
         val course = CompanyLessonFixtures.course
