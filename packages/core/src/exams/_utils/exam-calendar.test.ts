@@ -312,6 +312,24 @@ describe(getExamCalendar, () => {
     });
   });
 
+  it("keeps the day a learner sat the exam once a later sitting's notice replaces its own", () => {
+    const march = examBlueprint({ days: ["2027-03-14"], year: 2027 });
+
+    const blueprint = {
+      ...march,
+      edition: {
+        ...(march.edition as object),
+        expectedFrom: { dates: [], notices: toBasisDays(["2026-12-13"]) },
+      },
+    };
+
+    expect(getExamCalendar({ blueprint, goal: goalOn("2026-12-13") })).toMatchObject({
+      days: [{ date: "2026-12-13" }],
+      estimated: false,
+      stageDays: [{ date: "2026-12-13" }],
+    });
+  });
+
   it("never takes the notice's sitting for the exam's when the learner prepares for a later one", () => {
     const blueprint = withBasis(examBlueprint({ days: ["2027-03-14"], year: 2027 }), [
       "2027-03-14",

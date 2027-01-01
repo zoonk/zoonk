@@ -133,7 +133,7 @@ function mergeBasis({ current, next }: { current: ExamEdition; next: ExamEdition
 }
 
 /** A later notice's days replace the ones plans may have estimated theirs from, so those stay known. */
-function keepPassedDays({
+function keepNoticeDays({
   basis,
   current,
   dates,
@@ -144,12 +144,12 @@ function keepPassedDays({
 }): ExamEdition["expectedFrom"] {
   const examDays = dates.filter((day) => day.kind === "exam");
 
-  const passed = current.dates.filter(
+  const replaced = current.dates.filter(
     (day) => day.kind === "exam" && examDays.every((next) => day.date < next.date),
   );
 
-  return examDays.length > 0 && passed.length > 0
-    ? { ...basis, dates: basis?.dates ?? [], earlier: [...(basis?.earlier ?? []), ...passed] }
+  return examDays.length > 0 && replaced.length > 0
+    ? { ...basis, dates: basis?.dates ?? [], notices: [...(basis?.notices ?? []), ...replaced] }
     : basis;
 }
 
@@ -164,7 +164,7 @@ export function mergeSchedule(input: EditionMergeInput) {
 
   return {
     dates,
-    expectedFrom: keepPassedDays({ basis, current, dates }),
+    expectedFrom: keepNoticeDays({ basis, current, dates }),
     oneDatePerCandidate: usesReading ? next.oneDatePerCandidate : current.oneDatePerCandidate,
   };
 }

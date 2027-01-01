@@ -187,9 +187,9 @@ describe(loadNoticeDay, () => {
   describe("with a calendar of the year's sittings", () => {
     const CALENDAR = ["2027-03-14", "2027-07-04", "2027-10-03"];
 
-    function withCalendar(read: ReturnType<typeof notice>, earlier: string[] = []) {
+    function withCalendar(read: ReturnType<typeof notice>, notices: string[] = []) {
       const toDays = (days: string[]) => notice({ days, year: 2027 }).edition.dates;
-      const expectedFrom = { dates: toDays(CALENDAR), earlier: toDays(earlier) };
+      const expectedFrom = { dates: toDays(CALENDAR), notices: toDays(notices) };
       return { ...read, edition: { ...read.edition, expectedFrom } };
     }
 

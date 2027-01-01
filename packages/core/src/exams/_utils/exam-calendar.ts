@@ -36,6 +36,10 @@ type ExamCalendar = {
 
 const YEAR_LENGTH = "YYYY".length;
 
+function groupByYear(days: readonly ExamDate[]): ExamDate[][] {
+  return [...Map.groupBy(days, (day) => day.date.slice(0, YEAR_LENGTH)).values()];
+}
+
 function toExamDay(day: ExamDay): ExamDay {
   return { date: day.date, label: day.label, startTime: day.startTime };
 }
@@ -54,13 +58,15 @@ function listBases({ edition, examYear }: { edition: ExamEdition | null; examYea
     return { current: [], replaced: [] };
   }
 
-  const earlier = Map.groupBy(expectedFrom.earlier ?? [], (day) => day.date.slice(0, YEAR_LENGTH));
-
-  const noticeDays = edition.dates.filter(
+  // A notice's own days were never an estimate: only the later years worked out from them were.
+  const noticeDays = [...(expectedFrom.notices ?? []), ...edition.dates].filter(
     (day) => day.kind === "exam" && Number(day.date.slice(0, YEAR_LENGTH)) < examYear,
   );
 
-  return { current: expectedFrom.dates, replaced: [...earlier.values(), noticeDays] };
+  return {
+    current: expectedFrom.dates,
+    replaced: [...groupByYear(expectedFrom.earlier ?? []), ...groupByYear(noticeDays)],
+  };
 }
 
 /**

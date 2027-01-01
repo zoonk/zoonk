@@ -192,21 +192,22 @@ function applyFinding({
       stored: basis,
     });
 
-    const expectedFrom = {
-      ...checked.expectedFrom,
-      dates: stated.days,
-      earlier: [
-        ...(checked.expectedFrom.earlier ?? []),
-        ...basis.filter((day) => day.kind === "exam"),
-      ],
-      oneDatePerCandidate: stated.oneDatePerCandidate,
-    };
+    const grouped = { ...checked.expectedFrom, oneDatePerCandidate: stated.oneDatePerCandidate };
 
-    if (isNewer) {
-      return { change: "basis", edition: { ...edition, expectedFrom } };
+    if (hasSameDays(stated.days, basis)) {
+      return { change: "basis", edition: { ...edition, expectedFrom: grouped } };
     }
 
-    return { change: hasSameDays(stated.days, basis) ? "basis" : null, edition: checked };
+    if (!isNewer) {
+      return { change: null, edition: checked };
+    }
+
+    const earlier = [...(grouped.earlier ?? []), ...basis.filter((day) => day.kind === "exam")];
+
+    return {
+      change: "basis",
+      edition: { ...edition, expectedFrom: { ...grouped, dates: stated.days, earlier } },
+    };
   }
 
   if (hasSameDays(stated.days, examDays)) {

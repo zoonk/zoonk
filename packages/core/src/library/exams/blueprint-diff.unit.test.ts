@@ -78,7 +78,7 @@ describe(mergeBlueprintContent, () => {
 
     expect(merged.edition.dates.map((day) => day.date)).toStrictEqual(["2027-03-14"]);
 
-    expect(merged.edition.expectedFrom?.earlier?.map((day) => day.date)).toStrictEqual([
+    expect(merged.edition.expectedFrom?.notices?.map((day) => day.date)).toStrictEqual([
       "2026-11-08",
     ]);
   });
