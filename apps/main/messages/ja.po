@@ -1085,6 +1085,17 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "最初のレッスンを終えると表示されます。"
 
+#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "過去12か月"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "過去6か月"
+
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -1095,17 +1106,6 @@ msgstr "概要"
 msgctxt "QbGIBZ"
 msgid "Your stats"
 msgstr "学習データ"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "過去12か月"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "過去6か月"
 
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "eos-eP"
@@ -1126,17 +1126,17 @@ msgctxt "MnYAxL"
 msgid "Activity by day"
 msgstr "日ごとの学習量"
 
-#. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
-msgctxt "activityLegend.I5NMJ8"
-msgid "More"
-msgstr "多い"
-
 #. Legend of a heatmap, from the lightest to the darkest squares.
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "活動量の少ない順"
+
+#. [activity-legend] The dark end of a heatmap's legend: more activity.
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
+msgctxt "activityLegend.I5NMJ8"
+msgid "More"
+msgstr "多い"
 
 #. [activity-legend] The light end of a heatmap's legend: less activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
@@ -1165,55 +1165,66 @@ msgctxt "ZmlNQ3"
 msgid "Activity"
 msgstr "学習量"
 
-#. A chart day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#. A calendar day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "VmQeBl"
 msgid "No Energy recorded"
 msgstr "エネルギーの記録なし"
 
-#. A chart day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#. A calendar day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "J89SkG"
 msgid "{percentage} Energy"
 msgstr "エネルギー{percentage}"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "OIM20v"
-msgid "Past 30 days"
-msgstr "過去30日間"
-
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "Ac01M1"
-msgid "{count, plural, one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, other {満タンの日は#日}}"
-
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "0i1UHO"
 msgid "Energy by day"
 msgstr "日別のエネルギー"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "今日"
-
-#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "FTi3b8"
-msgid "{percentage} today"
-msgstr "今日：{percentage}"
-
-#: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "hxaZeg"
-msgid "Your Energy now and over the past 30 days."
-msgstr "現在のエネルギーと過去30日間の推移。"
-
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "cVpmV7"
 msgid "Energy"
 msgstr "エネルギー"
+
+#. A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “3 days at full Energy”. Energy is this page's title, the battery, never Brain Power. Start with the number, and write no percent or other number.
+#: src/app/[lang]/(app)/(stats)/energy/energy-full-days.tsx
+msgctxt "39fcXl"
+msgid "{count, plural, one {# day at full Energy} other {# days at full Energy}}"
+msgstr "{count, plural, other {#日間エネルギー満タン}}"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "HK3ph8"
+msgid "How it works"
+msgstr "仕組み"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "正解"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "vwnuQf"
+msgid "Wrong answer"
+msgstr "不正解"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "LTvLZy"
+msgid "Day without study"
+msgstr "学習しなかった日"
+
+#. Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop.
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
+msgctxt "yk1CKo"
+msgid "How strong your study habit is"
+msgstr "学習習慣の強さ"
+
+#: src/app/[lang]/(app)/(stats)/energy/page.tsx
+msgctxt "cn9_ch"
+msgid "Your Energy now and over the past 12 months, and how it works."
+msgstr "現在のエネルギー、過去12か月の推移、そしてその仕組み。"
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "CIQa5T"
@@ -1253,10 +1264,10 @@ msgctxt "3q3PUS"
 msgid "{level} {belt}"
 msgstr "{level} {belt}"
 
-#. The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.
+#. The learner's Brain Power atop the Level page. The unit's short form follows its full name in parentheses, since the rest of the page uses the short form alone, such as “4,340 Brain Power (BP)”. A language whose short form is the full name leaves the parentheses out.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "fcfkWl"
-msgid "{points} BP"
+msgctxt "CJMl_8"
+msgid "{points} Brain Power (BP)"
 msgstr "{points}脳力"
 
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx

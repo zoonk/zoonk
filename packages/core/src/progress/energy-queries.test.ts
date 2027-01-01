@@ -5,6 +5,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
+import { buildEnergyData } from "./energy-queries";
 import { getEnergyData } from "./get-energy-data";
 import { getEnergyLevel } from "./get-energy-level";
 
@@ -25,6 +26,17 @@ function mockEnergyRequest({
 }
 
 describe(getEnergyData, () => {
+  it("reads 0% over an empty year before the learner's first activity", async () => {
+    const user = await userFixture();
+    const currentDate = getContributionCalendarDateRange({ now: NOW }).endDate;
+    mockEnergyRequest({ currentDate, userId: user.id });
+
+    const result = await getEnergyData();
+
+    expect(result?.currentEnergy).toBe(0);
+    expect(result?.days.every((day) => day.energy === null)).toBe(true);
+  });
+
   it("returns current Energy when historical daily rows are unavailable", async () => {
     const user = await userFixture();
     const dateRange = getContributionCalendarDateRange({ now: NOW });
@@ -40,7 +52,8 @@ describe(getEnergyData, () => {
 
     expect(result?.currentEnergy).toBe(70);
     expect(result?.days).toHaveLength(370);
-    expect(result?.days.every((day) => day.energy === null)).toBe(true);
+    expect(result?.days.slice(0, -1).every((day) => day.energy === null)).toBe(true);
+    expect(result?.days.at(-1)?.energy).toBe(70);
     expect(result?.insights).toBeNull();
   });
 
@@ -79,7 +92,7 @@ describe(getEnergyData, () => {
 
     expect(result?.days.at(-1)).toStrictEqual({
       date: new Date("2025-01-10T00:00:00Z"),
-      energy: null,
+      energy: 0,
     });
   });
 
@@ -114,7 +127,7 @@ describe(getEnergyData, () => {
     expect(result?.currentEnergy).toBe(0);
     expect(result?.days).toHaveLength(371);
     expect(result?.days.at(0)?.energy).toBe(0);
-    expect(result?.days.at(-1)?.energy).toBeNull();
+    expect(result?.days.at(-1)?.energy).toBe(0);
 
     expect(result?.insights).toStrictEqual({
       averageEnergy: 1 / lifetimeDayCount,
@@ -146,8 +159,23 @@ describe(getEnergyData, () => {
     const result = await getEnergyData();
 
     expect(result?.currentEnergy).toBe(49);
+    expect(result?.days.at(-1)?.energy).toBe(49);
     expect(result?.insights?.averageEnergy).toBeCloseTo(589 / 7);
     expect(result?.insights?.fullEnergyDays).toBe(1);
+  });
+
+  it("counts a full day as its square reads, today included", () => {
+    const { insights } = buildEnergyData({
+      currentEnergy: 99.6,
+      endDate: new Date("2025-01-12T00:00:00Z"),
+      rows: [
+        { date: new Date("2025-01-10T00:00:00Z"), energyAtEnd: 99.4 },
+        { date: new Date("2025-01-11T00:00:00Z"), energyAtEnd: 99.6 },
+      ],
+      startDate: new Date("2024-01-07T00:00:00Z"),
+    });
+
+    expect(insights?.fullEnergyDays).toBe(2);
   });
 
   it("keeps a future cursor current without drawing it into the visible calendar", async () => {
@@ -177,7 +205,7 @@ describe(getEnergyData, () => {
 
     expect(result?.days.at(-1)).toStrictEqual({
       date: new Date("2026-01-11T00:00:00Z"),
-      energy: null,
+      energy: 70,
     });
   });
 });

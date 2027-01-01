@@ -63,8 +63,6 @@ import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.api.models.CurrentUserActivityResponseActivity
-import com.zoonk.api.models.CurrentUserProgressResponse
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -88,20 +86,22 @@ fun StatsScreen(
 ) {
     val inspector = remember { ChartInspector() }
 
-    val empty = statsEmpty(page, app.stats)
-
     PageScaffold(
         onBack = { navigator.back() },
         title = { Text(stringResource(page.title)) },
         bottomBar =
-            empty?.let { label ->
+            if (needsFirstLesson(page, app.stats)) {
                 {
                     TaskActionBar {
                         TaskActions { main ->
-                            Button(onClick = { navigator.showRoot(AppTab.Learn) }, modifier = main) { Text(stringResource(label)) }
+                            Button(onClick = { navigator.showRoot(AppTab.Learn) }, modifier = main) {
+                                Text(stringResource(R.string.stats_start_lesson))
+                            }
                         }
                     }
                 }
+            } else {
+                null
             },
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding).holdsChartTooltips(inspector)) {
@@ -236,7 +236,7 @@ private fun StatsNavList(
     }
 }
 
-/** A learner who hasn't studied yet: main's empty state, whose bar leads to Learn. */
+/** A learner who hasn't studied yet: main's empty state. */
 @Composable
 internal fun StatsEmpty() {
     Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -252,31 +252,15 @@ internal fun StatsEmpty() {
     }
 }
 
-/**
- * The bar's way to Learn when [page] has nothing to show yet: the overview still draws its empty
- * readouts and asks for a first lesson; a page with no read of its own says so and offers Learn.
- */
+/** The overview draws its empty readouts and asks for a first lesson; the other pages only say they're empty. */
 @Composable
-private fun statsEmpty(
+private fun needsFirstLesson(
     page: StatsPage,
     stats: StatsStore,
-): Int? {
-    val shown by shownBy(page, stats).first().collectShown()
-    if (!shown.hasContent) return null
-    val value = shown.value
-
-    val empty =
-        when (page) {
-            StatsPage.Overview -> !(value as? CurrentUserProgressResponse).studied()
-            StatsPage.Level -> (value as? CurrentUserProgressResponse)?.level == null
-            StatsPage.Activity -> ((value as? CurrentUserActivityResponseActivity)?.learningDays ?: 0L) == 0L
-            else -> value == null
-        }
-    return when {
-        !empty -> null
-        page == StatsPage.Overview -> R.string.stats_start_lesson
-        else -> R.string.navigation_learn
-    }
+): Boolean {
+    if (page != StatsPage.Overview) return false
+    val progress by stats.progress.collectShown()
+    return progress.hasContent && !progress.value.studied()
 }
 
 /** The overview is the section itself, so the bar names it "Statistics". */

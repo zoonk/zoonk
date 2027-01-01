@@ -87,11 +87,11 @@ export async function LevelProgression({ currentBelt }: { currentBelt: BeltLevel
             })}
           </BigQuantity>
 
-          <p className="text-brain-text font-mono text-sm font-medium tabular-nums">
+          <p className="text-brain-text text-sm font-medium tabular-nums">
             {t({
               description:
-                "The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.",
-              message: "{points} BP",
+                "The learner's Brain Power atop the Level page. The unit's short form follows its full name in parentheses, since the rest of the page uses the short form alone, such as “4,340 Brain Power (BP)”. A language whose short form is the full name leaves the parentheses out.",
+              message: "{points} Brain Power (BP)",
               values: { points: format.number(currentBelt.totalBrainPower) },
             })}
           </p>

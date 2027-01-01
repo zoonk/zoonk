@@ -260,7 +260,7 @@ private struct TabLabel: View {
     Label {
       Text(tab.title)
     } icon: {
-      if tab == .stats(.level), let image = levelImage {
+      if let image = learnerImage {
         Image(uiImage: image)
       } else {
         Image(systemName: tab.systemImage)
@@ -268,14 +268,26 @@ private struct TabLabel: View {
     }
   }
 
-  /// The belt once the summary says it; a placeholder until then, as main draws it.
-  private var levelImage: UIImage? {
+  /// The learner's belt and battery once the summary says them; a placeholder until then, as main
+  /// draws them.
+  private var learnerImage: UIImage? {
+    guard tab == .stats(.level) || tab == .stats(.energy) else { return nil }
+
     guard let summary = learner.summary.value else {
       return rendered(
         Image(systemName: tab.systemImage).redacted(reason: .placeholder).frame(width: 22))
     }
 
-    return summary.level.flatMap { rendered(Belt(belt: $0.belt).frame(width: 22)) }
+    if tab == .stats(.energy) {
+      return rendered(iconColumn(EnergyBattery(share: (summary.buddy.energy ?? 0) / 100)))
+    }
+
+    return summary.level.flatMap { rendered(iconColumn(Belt(belt: $0.belt))) }
+  }
+
+  /// As wide as the sidebar makes a system icon, so every row's words start on one edge.
+  private func iconColumn(_ mark: some View) -> some View {
+    mark.frame(width: 22).frame(width: 28)
   }
 
   private func rendered(_ content: some View) -> UIImage? {
