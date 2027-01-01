@@ -80,11 +80,10 @@ internal data class SearchSources(
     val mocks: List<ExamMockSummary>,
 )
 
-/** Main's `normalizeString`: case-insensitive, Latin accents (U+0300–U+036F) dropped, spaces collapsed. */
+/** Main's `normalizeString`: case-insensitive, Latin accents (U+0300–U+036F) dropped, "が" and "한" one letter each, spaces collapsed. */
 internal fun normalizeSearch(text: String): String =
     Normalizer
-        .normalize(text, Normalizer.Form.NFD)
-        .replace(COMBINING_ACCENTS, "")
+        .normalize(Normalizer.normalize(text, Normalizer.Form.NFD).replace(COMBINING_ACCENTS, ""), Normalizer.Form.NFC)
         .lowercase()
         .replace(SPACES, " ")
         .trim()
