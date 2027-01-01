@@ -132,7 +132,9 @@ describe(reviewPractice, () => {
 
 describe(writePracticeSituation, () => {
   it("makes no page about what needs checked wording, even when the model wrote one", async () => {
-    await answerOnceWith({ page: PAGE, stop: "layoff" });
+    const look = { beard: false, glasses: true, hair: "short", hairColor: null };
+    const person = { ...PAGE.person, look };
+    await answerOnceWith({ page: { ...PAGE, person }, stop: "layoff" });
 
     const { data } = await writePracticeSituation({
       description: "Tell Ana she loses her job",

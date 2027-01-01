@@ -1,4 +1,5 @@
 import { liveCallSetupSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
+import { moodSchema } from "@zoonk/core/practice/practice-person";
 import { z } from "zod";
 
 export const connectedCallSchema = z.discriminatedUnion("status", [
@@ -16,13 +17,13 @@ export const connectedCallSchema = z.discriminatedUnion("status", [
 
 export type ConnectedCall = z.infer<typeof connectedCallSchema>;
 
-/** What our rules made of a line stays on our server. */
+/** What our rules made of a line stays on our server: a mood says how they are, never why. */
 export const heardLineSchema = z.object({
   /** What they say next, when our rules have something for them to say. */
   goOn: z.string().nullable(),
-  goalsDone: z.array(z.boolean()),
   isDanger: z.boolean(),
   leaves: z.boolean(),
+  mood: moodSchema,
   note: z.string(),
 });
 

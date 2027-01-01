@@ -86,6 +86,7 @@ export function TaskFrame({
   headerEnd,
   headerTitle,
   progress,
+  under,
 }: {
   aside?: TaskFrameAside | null;
   /** A screen's own `TaskActionBar`, in `footer`'s place, where the screen draws the bar itself. */
@@ -129,6 +130,8 @@ export function TaskFrame({
         segments?: readonly TaskSegment[];
         value: number;
       };
+  /** Pinned under the bar with it, such as the face of whoever the task is with, on a ground of its own. */
+  under?: { children: React.ReactNode; style?: React.CSSProperties } | null;
 }) {
   const asideRoot = aside ? getTaskAsideRootProps({ width: aside.width }) : null;
   const frame = useRef<HTMLDivElement>(null);
@@ -150,7 +153,7 @@ export function TaskFrame({
       data-slot="task-frame"
       ref={frame}
     >
-      <TaskHeader className="bg-background sticky top-0">
+      <TaskHeader className="bg-background sticky top-0" style={under?.style}>
         <TaskHeaderBar>
           <TaskHeaderSide align="start">
             <TaskClose
@@ -170,6 +173,7 @@ export function TaskFrame({
         </TaskHeaderBar>
 
         <FrameProgress progress={progress} />
+        {under?.children}
       </TaskHeader>
 
       <Body

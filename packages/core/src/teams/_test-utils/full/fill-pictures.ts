@@ -1,7 +1,6 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { READY_SITUATIONS } from "../../../practice/ready/ready-situations";
-import { sofaArrivedTorn } from "../../../practice/ready/sofa-arrived-torn";
 import { getLawPicture } from "../../../requirements/law-pictures";
 import { lawCards } from "../../../requirements/requirements";
 import { WORK_PICTURES } from "../../../requirements/work-pictures";
@@ -49,9 +48,4 @@ export async function fillPictures({
     .update(tables.teamsTrainings)
     .set({ iconId: own.id })
     .where(matching.teamsTrainings({ cardId: { isNull: true } }));
-
-  await client
-    .update(tables.teamsSituations)
-    .set({ readyId: sofaArrivedTorn.id })
-    .where(matching.teamsSituations({ readyId: { isNull: true } }));
 }

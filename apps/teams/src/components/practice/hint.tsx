@@ -8,7 +8,7 @@ import { useExtracted } from "next-intl";
 import { useCallback, useState, useTransition } from "react";
 import { hintAction } from "./try-actions";
 
-export function useChatHint({
+export function useHint({
   company,
   name,
   runId,
@@ -58,7 +58,7 @@ export function HintButton({ isBusy, onAsk }: { isBusy: boolean; onAsk: () => vo
         message: "Help",
       })}
       busy={isBusy}
-      className="[--control-size:--spacing(12)]"
+      className="size-11"
       edge="start"
       icon={<LightbulbIcon aria-hidden="true" />}
       onClick={onAsk}
@@ -71,7 +71,7 @@ export function HintButton({ isBusy, onAsk }: { isBusy: boolean; onAsk: () => vo
 
 export function HintLine({ hint }: { hint: string }) {
   return (
-    <p className="flex items-center gap-2 text-sm font-medium" role="status">
+    <p className="flex items-center justify-center gap-2 text-sm font-medium" role="status">
       <LightbulbIcon aria-hidden="true" className="size-4 shrink-0" />
       {hint}
     </p>

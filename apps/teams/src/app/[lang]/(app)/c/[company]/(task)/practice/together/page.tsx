@@ -1,16 +1,6 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
-import { PickOrJoin } from "@/components/practice/pick-or-join";
+import { CodeScreen } from "@/components/practice/code-screen";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
-import { getCompanyPath } from "@/lib/company-paths";
-import { getMyPractices } from "@/lib/my-practice";
-import {
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { TaskFrame } from "@zoonk/learn/shell/task-frame";
-import { MessagesSquareIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -22,50 +12,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Practice with a colleague") };
 }
 
-async function Together({ params }: Props) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
-  const found = await getMyPractices(company);
-  const { given, open } = found.status === "ready" ? found.data : { given: [], open: [] };
-
-  const conversations = [
-    ...given.map(({ situationId, title, workId }) => ({
-      href: `/practice/${situationId}/colleague?work=${workId}`,
-      id: workId,
-      title,
-    })),
-    ...open.map(({ id, title }) => ({ href: `/practice/${id}/colleague`, id, title })),
-  ];
+async function Code({ params }: Pick<Props, "params">) {
+  const { company } = await params;
 
   return (
-    <TaskFrame
-      exitHref={getCompanyPath(company, "/practice")}
-      headerTitle={t("Practice with a colleague")}
-    >
-      <FreshVisit>
-        <PickOrJoin
-          company={company}
-          title={conversations.length > 0 ? t("Which one?") : t("Nothing to practice yet")}
-        >
-          {conversations.map(({ href, id, title }) => (
-            <ListRowLink href={getCompanyPath(company, href)} key={id}>
-              <ListRowIcon>
-                <MessagesSquareIcon />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{title}</ListRowTitle>
-              </ListRowContent>
-            </ListRowLink>
-          ))}
-        </PickOrJoin>
-      </FreshVisit>
-    </TaskFrame>
+    <FreshVisit>
+      <CodeScreen company={company} />
+    </FreshVisit>
   );
 }
 
-export default function TogetherPage(props: Props) {
+export default function TogetherPage({ params }: Props) {
   return (
     <Suspense fallback={<PracticeSkeleton />}>
-      <Together {...props} />
+      <Code params={params} />
     </Suspense>
   );
 }

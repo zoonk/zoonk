@@ -1,11 +1,16 @@
 "use client";
 
+import { readCarriedNeed } from "@/components/library/carried-need";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { DescribeScreen } from "./describe-screen";
 import { makeSituationAction } from "./own-actions";
+import { usePracticeCosts } from "./practice-costs";
 
-export function MakeScreen({ company }: { company: string }) {
+export function MakeScreen({ company, currency }: { company: string; currency: string }) {
   const t = useExtracted();
+  const typed = useFirstValue(readCarriedNeed);
+  const { chat } = usePracticeCosts(currency);
 
   return (
     <DescribeScreen
@@ -14,6 +19,8 @@ export function MakeScreen({ company }: { company: string }) {
         message: "Make it",
       })}
       company={company}
+      cost={chat}
+      defaultValue={typed}
       onSend={(description) =>
         makeSituationAction({ company, description, requestId: crypto.randomUUID() })
       }

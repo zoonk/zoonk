@@ -119,19 +119,22 @@ export function TeamChildPage({
   back,
   bar,
   children,
+  header,
   subtitle,
   title,
   ...frame
 }: FrameProps &
-  Pick<ComponentProps<typeof PlaceChildPage>, "actions" | "bar" | "subtitle" | "title"> & {
-    back: string;
-  }) {
+  Pick<
+    ComponentProps<typeof PlaceChildPage>,
+    "actions" | "bar" | "header" | "subtitle" | "title"
+  > & { back: string }) {
   return (
     <TeamFrame {...frame}>
       <PlaceChildPage
         actions={actions}
         back={{ href: "#", label: back }}
         bar={bar}
+        header={header}
         subtitle={subtitle}
         title={title}
       >
