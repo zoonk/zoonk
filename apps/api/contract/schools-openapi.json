@@ -14511,6 +14511,22 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "reads": {
+            "description": "What they read at home. Asked for the language the school teaches in",
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "pt",
+              "fr",
+              "de",
+              "it",
+              "ja",
+              "ko",
+              "tr",
+              "pl"
+            ]
+          },
           "start": {
             "type": "string",
             "enum": [
@@ -39869,6 +39885,32 @@
           "language": {
             "type": "string"
           },
+          "own": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enrollmentIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 300
+                }
+              },
+              "required": [
+                "enrollmentIds",
+                "minutes"
+              ],
+              "additionalProperties": false
+            }
+          },
           "rule": {
             "nullable": true,
             "type": "object",
@@ -39903,11 +39945,6 @@
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          },
-          "suggest": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
           },
           "weeks": {
             "type": "array",
@@ -40003,6 +40040,7 @@
           "classId",
           "courseId",
           "language",
+          "own",
           "rule",
           "starts",
           "weeks"
