@@ -731,6 +731,8 @@ internal fun ColumnScope.ExamChoiceStep(
     val replaced =
         offered.indexOfFirst { it.replacesOthers == true && picks[it.group]?.firstOrNull() != it.subjects.firstOrNull() }
     val choices = if (replaced == -1) offered else offered.take(replaced + 1)
+    // Once their exam is settled, only the choices listed with it can be left for later.
+    val left = if (choices.size > 1) choices.filter { it.replacesOthers != true } else choices
     val answer = { picked: Map<String, List<String>> ->
         val chosen =
             choices.mapNotNull { choice ->
@@ -762,7 +764,7 @@ internal fun ColumnScope.ExamChoiceStep(
         onContinue = { answer(picks) },
         // A choice whose options are the whole exam leaves nothing to study until it's made.
         onSkip =
-            if (choices.any { it.required }) {
+            if (left.any { it.required }) {
                 null
             } else {
                 {

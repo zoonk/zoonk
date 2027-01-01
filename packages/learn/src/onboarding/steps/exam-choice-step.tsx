@@ -48,7 +48,9 @@ function ExamChoiceForm({ choices: offered, onAnswer, pending }: ExamChoiceStepP
 
   const choices = listAsked({ choices: offered, picks });
   const isComplete = choices.every((choice) => (picks[choice.group] ?? []).length > 0);
-  const required = choices.some((choice) => choice.required);
+  // Their exam is settled by now: only the choices listed with it can be left for later.
+  const left = choices.length > 1 ? choices.filter((choice) => !choice.replacesOthers) : choices;
+  const required = left.some((choice) => choice.required);
   const question = useExamChoiceQuestion();
   // One choice that makes up the whole exam is the screen's question, with the buddy saying why.
   const [only] = choices;

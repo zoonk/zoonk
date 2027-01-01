@@ -1251,6 +1251,11 @@ private struct ExamChoiceQuestion: View {
     return replaced.map { Array(offered[...$0]) } ?? offered
   }
 
+  /// Once their exam is settled, only the choices listed with it can be left for later.
+  private var left: [Components.Schemas.ExamChoice] {
+    choices.count > 1 ? choices.filter { $0.replacesOthers != true } : choices
+  }
+
   /// One choice that makes up the whole exam is the screen's question, with the buddy saying why.
   private var asked: Components.Schemas.ExamChoice? {
     offered.first.flatMap {
@@ -1328,7 +1333,7 @@ private struct ExamChoiceQuestion: View {
           "Decide later", tableName: "Onboarding", comment: "Leaves an exam's choice for later"),
         skipIcon: .skip,
         onContinue: submit,
-        onSkip: choices.contains(where: \.required)
+        onSkip: left.contains(where: \.required)
           ? nil : { onAnswer(["choices": NSNull(), "question": "examChoice"]) })
     }
   }

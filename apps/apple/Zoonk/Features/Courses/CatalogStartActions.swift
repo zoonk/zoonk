@@ -61,7 +61,7 @@ struct CatalogStartActions: View {
                 )
                 .disclosureChevron()
               }
-              .buttonStyle(CardRowStyle())
+              .buttonStyle(CardRowStyle(isPicked: true))
               .disabled(goalSwitch.switchingTo != nil)
               .layoutTarget("goal:\(goal.id)")
             } else {

@@ -61,6 +61,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PickKeyOptions
 import com.zoonk.android.ui.components.ReadingText
+import com.zoonk.android.ui.components.cardColor
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.layoutTarget
@@ -332,7 +333,12 @@ private fun JobStarts(
 ) {
     Column(modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         jobs.forEach { job ->
-            OutlinedCard(onClick = { onOpen(job.name) }, modifier = Modifier.fillMaxWidth()) {
+            val studied = goals.any { it.examJob == job.name }
+            OutlinedCard(
+                onClick = { onOpen(job.name) },
+                modifier = Modifier.fillMaxWidth(),
+                containerColor = if (studied) MaterialTheme.colorScheme.surfaceContainerHigh else cardColor,
+            ) {
                 Row(
                     Modifier.padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -342,7 +348,7 @@ private fun JobStarts(
                         Text(job.name, style = MaterialTheme.typography.titleMedium)
                         val note =
                             when {
-                                goals.any { it.examJob == job.name } -> stringResource(R.string.catalog_continue_plan)
+                                studied -> stringResource(R.string.catalog_continue_plan)
                                 exam.examDate == null -> examDay(job.examDate, job.examDateExpected)
                                 else -> null
                             }
