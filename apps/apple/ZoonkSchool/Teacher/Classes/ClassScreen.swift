@@ -212,12 +212,14 @@ private struct SeenClassPage: View {
     .onVisitEnd { dependencies.today.questions.leave() }
   }
 
-  /// The subject the page is about: the one picked, or else the one that's on or comes next.
+  /// The subject the page is about: the one picked, or else the one they're writing about, is on or
+  /// comes next.
   private func subject(_ own: TeacherToday?) -> SeenClass.SubjectsPayloadPayload? {
     let now = dependencies.clock.now
-    let ahead = own?.meetings.first {
-      $0.classId == seen.id && ($0.endsAt.map { $0 > now } ?? false)
-    }
+    let meetings = own?.meetings.filter { $0.classId == seen.id } ?? []
+    let ahead =
+      dependencies.today.questions.unsent(in: meetings)
+      ?? meetings.first { $0.endsAt.map { $0 > now } ?? false }
     let next = own?.classes.first { $0.classId == seen.id }?.subjects
       .filter { $0.next != nil }
       .min {

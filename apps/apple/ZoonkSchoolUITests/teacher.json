@@ -1405,6 +1405,12 @@
       }
     },
     {
+      "operation": "listTalks",
+      "body": {
+        "data": []
+      }
+    },
+    {
       "operation": "listClasses",
       "sent": { "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360" },
       "body": {
