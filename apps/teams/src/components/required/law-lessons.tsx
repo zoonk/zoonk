@@ -1,5 +1,3 @@
-"use client";
-
 import { LESSONS_ACROSS } from "@/components/courses/draft/lesson-cards";
 import { LessonsSection } from "@/components/courses/lessons-section";
 import { type LawCourse } from "@/lib/law-course-contract";
