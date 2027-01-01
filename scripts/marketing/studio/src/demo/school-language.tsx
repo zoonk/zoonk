@@ -11,7 +11,7 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
-import { toPicture } from "./demo-plan-story";
+import { toPicture } from "./lesson-picture";
 import { SchoolApp } from "./school-app";
 import { CLASS_ID, toId, toShownName, useCast } from "./school-data";
 import { StudentScreen } from "./school-student";

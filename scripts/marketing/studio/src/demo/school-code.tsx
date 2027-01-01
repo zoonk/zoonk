@@ -3,7 +3,7 @@
 import { ItemView } from "@/components/library/item-view";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
 import { useExtracted } from "next-intl";
-import { toPicture } from "./demo-plan-story";
+import { toPicture } from "./lesson-picture";
 import { SchoolApp } from "./school-app";
 import { CLASS_ID, CLASS_NAME, toId, useSchoolPlace } from "./school-data";
 import { useMixingClass } from "./school-mixing-class";

@@ -5,7 +5,7 @@ import { LibraryField } from "@/components/library/library-field";
 import { PlanScreen } from "@/components/plan/plan-screen";
 import { type FoundItem } from "@zoonk/core/schools/library/find-in-library";
 import { useExtracted } from "next-intl";
-import { toPicture } from "./demo-plan-story";
+import { toPicture } from "./lesson-picture";
 import { SchoolApp, SchoolRoot } from "./school-app";
 import { CLASS_ID, CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./school-data";
 import { useMixingClass } from "./school-mixing-class";

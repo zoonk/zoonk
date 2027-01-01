@@ -8,7 +8,7 @@ import { useWaitingThings } from "@/components/today/use-waiting-things";
 import { type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { useExtracted } from "next-intl";
-import { toPicture } from "./demo-plan-story";
+import { toPicture } from "./lesson-picture";
 import { SchoolApp, SchoolRoot } from "./school-app";
 import { CLASS_ID, CLASS_NAME, TODAY, toId, useCast } from "./school-data";
 

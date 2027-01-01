@@ -2,7 +2,7 @@ import "server-only";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type StageRow } from "@zoonk/learn/stages/stage-rows";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { toPicture } from "./demo-plan-story";
+import { toPicture } from "./lesson-picture";
 
 /** Each of the course's chapters by its drawing, in order. */
 const PICTURES = ["heater", "flashlight", "staircase", "speedometer", "die"] as const;

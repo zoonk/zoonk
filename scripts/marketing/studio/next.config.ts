@@ -1,6 +1,10 @@
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import createNextIntlPlugin from "next-intl/plugin";
+import { writeSiteSheetSources } from "../../../apps/main/site-sheet";
+
+// The studio draws with Main's sheets, which a fresh checkout has no lists for until Main runs.
+writeSiteSheetSources({ everything: true });
 
 const withIntl = createNextIntlPlugin({
   experimental: {
