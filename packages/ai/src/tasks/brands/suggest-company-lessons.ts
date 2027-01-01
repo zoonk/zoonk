@@ -19,17 +19,21 @@ const lessonSchema = z.object({
   to: z.string(),
 });
 
-const schema = z.object({
-  chapters: z.array(z.object({ lessons: z.array(lessonSchema), title: z.string() })),
-  leftOut: z.array(z.object({ page: z.int(), why: z.string() })),
-  line: z.string(),
-  title: z.string(),
-});
+const toSchema = (icons: readonly string[]) =>
+  z.object({
+    chapters: z.array(z.object({ lessons: z.array(lessonSchema), title: z.string() })),
+    icon: z.enum([...icons]),
+    leftOut: z.array(z.object({ page: z.int(), why: z.string() })),
+    line: z.string(),
+    title: z.string(),
+  });
 
-export type SuggestedCourse = z.infer<typeof schema>;
+export type SuggestedCourse = z.infer<ReturnType<typeof toSchema>>;
 
 export type SuggestCompanyLessonsParams = {
   company: string;
+  /** The names of what can stand beside the course's title. */
+  icons: readonly string[];
   /** What the company's own page says of the course its pages are from. */
   index: string;
   language: string;
@@ -45,12 +49,13 @@ export type SuggestCompanyLessonsParams = {
   useFallback?: boolean;
 };
 
-function tidyCourse({ chapters, leftOut, line, title }: SuggestedCourse): SuggestedCourse {
+function tidyCourse({ chapters, icon, leftOut, line, title }: SuggestedCourse): SuggestedCourse {
   return {
     chapters: chapters.map((chapter) => ({
       lessons: chapter.lessons.map((lesson) => ({ ...lesson, title: tidyHeading(lesson.title) })),
       title: tidyHeading(chapter.title),
     })),
+    icon,
     leftOut: leftOut.map(({ page, why }) => ({ page, why: tidyLine(why) })),
     line: tidyLine(line),
     title: tidyHeading(title),
@@ -61,6 +66,7 @@ export async function suggestCompanyLessons({
   analytics,
   assertUsable,
   company,
+  icons,
   index,
   language,
   model = defaultModel,
@@ -90,7 +96,7 @@ export async function suggestCompanyLessons({
     fallbackModels,
     model,
     reasoning,
-    schema,
+    schema: toSchema(icons),
     serviceTier: taskServiceTier("suggest-company-lessons"),
     systemPrompt,
     task: "suggest-company-lessons",

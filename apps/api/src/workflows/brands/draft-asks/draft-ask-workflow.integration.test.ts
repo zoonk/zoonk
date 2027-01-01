@@ -319,7 +319,7 @@ describe("a lesson our AI drafts for a company", () => {
       .insert(tables.brandDocumentSources)
       .values(stored.map(({ id: sourceId }) => ({ documentId, sourceId })));
 
-    const suggestion = { from: "", pictures: 0, to: "" };
+    const suggestion = { from: "", to: "" };
 
     vi.mocked(suggestCompanyLessons).mockResolvedValue(
       taskResult({
@@ -327,11 +327,12 @@ describe("a lesson our AI drafts for a company", () => {
           {
             lessons: [
               { ...suggestion, page: 1, title: "Draft an invoice" },
-              { ...suggestion, page: 2, pictures: 1, title: "Send an invoice" },
+              { ...suggestion, page: 2, title: "Send an invoice" },
             ],
             title: "Send invoices",
           },
         ],
+        icon: "receipt",
         leftOut: [],
         line: "An invoice sent from your own code",
         title: "Invoices by code",
@@ -390,7 +391,7 @@ describe("a lesson our AI drafts for a company", () => {
       chapter.lessons.map(({ lesson }) => lesson),
     );
 
-    expect(made.position).toBeNull();
+    expect(made).toMatchObject({ icon: "receipt", position: null });
 
     expect(lessons.map(({ contentStatus, title }) => [title, contentStatus])).toStrictEqual([
       ["Draft an invoice", "pending"],

@@ -138,7 +138,7 @@ export async function readLessonStates(
         return [id, written.status === "unwritten" ? toWaiting(asks.get(id)) : written];
       }
 
-      const [problem] = findDraftProblems(draft);
+      const [problem] = findDraftProblems(draft, { hasCover: false });
 
       return [
         id,

@@ -38,7 +38,8 @@ async function waitingCourse() {
 
   const toDraft = (screens: LessonDraft["screens"]): LessonDraft => ({
     action: { label: "Try it", url: "lamps.example" },
-    cover: "picture",
+    // Only a course stands under a cover.
+    cover: null,
     kind: "howTo",
     language: "en",
     problemId: null,
