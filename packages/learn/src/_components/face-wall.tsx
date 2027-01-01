@@ -54,7 +54,7 @@ export function FaceWallPerson({
   ...face
 }: Pick<
   React.ComponentProps<typeof PersonFace>,
-  "children" | "dot" | "isPicked" | "person" | "share" | "state"
+  "children" | "dot" | "dotTone" | "isPicked" | "keepsRing" | "person" | "share" | "state"
 > & {
   /** One small thing under the name, such as a day. */
   detail?: React.ReactNode;
