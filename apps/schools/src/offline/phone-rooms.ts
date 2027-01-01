@@ -233,15 +233,24 @@ async function readReadyRooms(): Promise<RoomToAsk[]> {
  */
 export async function readReadyRoom({
   classId,
+  classSubjectId,
   personIds,
   today,
 }: {
   classId: string;
+  /** Null for whichever it has. */
+  classSubjectId: string | null;
   personIds: readonly string[];
   today: string;
 }): Promise<RoomToAsk | null> {
   const ready = await readReadyRooms();
-  const room = ready.find((one) => one.classId === classId && personIds.includes(one.seenBy));
+
+  const room = ready.find(
+    (one) =>
+      one.classId === classId &&
+      [null, one.classSubjectId].includes(classSubjectId) &&
+      personIds.includes(one.seenBy),
+  );
 
   if (!room || room.day === today) {
     return room ?? null;

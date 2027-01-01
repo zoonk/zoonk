@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
@@ -144,6 +145,13 @@ test("cards read with no signal reach each student's own record by themselves", 
     .toBe(true);
 
   await context.setOffline(true);
+
+  // A subject this phone kept nothing for never opens another's questions.
+  await page.goto(`/classes/${classId}/ask?subject=${randomUUID()}`);
+
+  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start" })).toBeHidden();
+
   await page.goto(`/classes/${classId}/ask`);
   await page.getByRole("button", { name: "Start" }).click();
 
