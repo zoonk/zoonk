@@ -19,7 +19,7 @@ struct Doors<Content: View>: View {
 
 extension Doors {
   /// Two across in the middle, under a question that stands in the middle too.
-  func centered() -> some View { frame(maxWidth: 420) }
+  func centered() -> some View { frame(maxWidth: 400) }
 }
 
 /// One page to open, or one answer to a question, by its picture and its name.
