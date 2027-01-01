@@ -152,7 +152,7 @@ private struct LanguageMinutesSheet: View {
       let own = report.own.compactMap { one -> (names: String, minutes: Int)? in
         let names = students.filter { one.enrollmentIds.contains($0.enrollmentId) }
           .map(\.name.short)
-        return names.isEmpty ? nil : (names.asList, one.minutes)
+        return names.isEmpty ? nil : (names: names.asList, minutes: one.minutes)
       }
 
       if !own.isEmpty {

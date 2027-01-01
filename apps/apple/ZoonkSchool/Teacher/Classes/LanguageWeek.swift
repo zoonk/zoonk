@@ -309,7 +309,7 @@ private struct LanguageStudentScreen: View {
             localized: "Practice", table: "Teacher",
             comment: "[noun] A language, while no part of its course was begun."),
         line: line(student, of: week), ground: .language,
-        failure: change.problem.map { _ in LanguageAmount.notSaved }
+        failure: change.problem.map { _ in AmountTiles.notSaved }
       ) {
         if let before {
           BusyButton(isBusy: change.running != nil) {
@@ -417,7 +417,7 @@ private struct LanguageStartSheet: View {
 
     DetailsSheet(
       title: Text("Start \(name) somewhere else", tableName: "Teacher"),
-      note: change.problem.map { _ in BarNote(LanguageAmount.notSaved) }
+      note: change.problem.map { _ in BarNote(AmountTiles.notSaved) }
     ) {
       Section {
         Doors {
