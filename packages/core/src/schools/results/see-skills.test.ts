@@ -10,19 +10,19 @@ const STUDENTS = ["Ana", "Ben", "Caio", "Dora", "Eli"].map((name) => [name, "Rei
 const [ANA] = STUDENTS;
 const NOW = new Date("2026-10-14T18:00:00Z");
 
-/** One wrong of two is somebody who needs a hand. */
+/** Two wrong is somebody who needs a hand. */
 const answerTwice = ({
-  first,
   skillId,
+  verdict,
   ...work
 }: {
   assignmentId: string;
-  first: "right" | "wrong";
   personId: string;
   skillId: string;
+  verdict: "right" | "wrong";
   workId: string;
 }) =>
-  ([first, "right"] as const).map((verdict, index) => ({
+  [0, 1].map((index) => ({
     ...work,
     answeredAt: NOW,
     questionKey: `${skillId}:${index}`,
@@ -77,12 +77,12 @@ describe("the skills of one grade in one subject", () => {
         await db
           .insert(tables.workAnswers)
           .values([
-            ...answerTwice({ assignmentId, first: "right", personId, skillId: fine, workId }),
+            ...answerTwice({ assignmentId, personId, skillId: fine, verdict: "right", workId }),
             ...answerTwice({
               assignmentId,
-              first: name === ANA ? "wrong" : "right",
               personId,
               skillId: hard,
+              verdict: name === ANA ? "wrong" : "right",
               workId,
             }),
           ]);
@@ -105,7 +105,7 @@ describe("the skills of one grade in one subject", () => {
       return answer.status === "ready" ? answer.data.students.map(({ name }) => name) : null;
     };
 
-    // The least known is first, and it's somebody's to help with at 90%.
+    // The least known is first, and it's somebody's to help with at 80%.
     expect(skills.map(({ isFine, skillId }) => ({ isFine, skillId }))).toStrictEqual([
       { isFine: false, skillId: hard },
       { isFine: true, skillId: fine },

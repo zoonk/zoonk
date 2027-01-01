@@ -71,7 +71,13 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
               size={PICTURE_SIZE}
             />
           }
-          line={students.length > 0 && t("Got half or more wrong")}
+          line={
+            students.length > 0 &&
+            t({
+              description: "[heading] The skills some students of a class need help with.",
+              message: "Need a hand",
+            })
+          }
           title={skill.name}
         />
       }
@@ -83,8 +89,8 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
           <SchoolCover
             picture={getKindPicture("nothing")}
             title={t({
-              description: "Of a skill every student of a grade answered well enough.",
-              message: "Everyone got more than half right",
+              description: "Of a skill no student of a grade needs help with.",
+              message: "Nobody needs a hand with it",
             })}
           />
         </CoverShelf>

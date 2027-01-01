@@ -134,7 +134,7 @@ test("a principal opens the school's results, from the picture to a class's repo
   await page.getByRole("link", { name: /80%/u }).click();
   await page.getByRole("link", { name: skill.name }).click();
 
-  await expect(page.getByText("Got half or more wrong")).toBeVisible();
+  await expect(page.getByText("Need a hand", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Student 1" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Student 2" })).toBeHidden();
 

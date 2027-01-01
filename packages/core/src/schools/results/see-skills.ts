@@ -16,12 +16,13 @@ import {
   skillCodeSchema,
 } from "../library/skill-codes";
 import { pictureSkills } from "../library/skill-pictures";
+import { getTermSpan } from "../marks/term-days";
 import { findPlace } from "../places/find-place";
 import { type YearRules } from "../places/year-schema";
-import { listRunningTries } from "../tests/list-running-tries";
-import { countSkills, countStudentsOfSkills } from "./count-results";
+import { readSkillLevels } from "../skills/read-skill-levels";
+import { countSkills } from "./count-results";
 import { POINT_COLUMNS, pointSchema, pointsBetween, toWritingPoints } from "./read-points";
-import { readResultsYear } from "./see-results";
+import { type OpenYear, readResultsYear } from "./see-results";
 import { FEWEST_STUDENTS } from "./small-groups";
 import { readSquareMarks, squareMarksSchema, studentRowSchema } from "./square-marks";
 
@@ -34,17 +35,13 @@ const square = z.strictObject({
 
 const MOST_SKILLS = 40;
 
-/** Two answers say more than one, and half of them wrong is somebody who needs a hand. */
-const FEWEST_ANSWERS = 2;
-
-/** Who got at least half of each of these skills' questions wrong this term, among those still here. */
+/** Who needed a hand with each of these skills when the term ended, or needs one now, among the grade's students. */
 async function readStuck({
   db,
   gradeKey,
   now,
   school,
   skillIds,
-  subjectKey,
   term,
   year,
 }: {
@@ -53,47 +50,46 @@ async function readStuck({
   now: Date;
   school: SchoolFacts;
   skillIds: readonly string[];
-  subjectKey: string;
   term: YearRules["terms"][number];
-  year: { id: string };
+  year: OpenYear;
 }) {
-  const running = await listRunningTries({
-    db,
-    now,
-    school,
-    teaches: false,
-    where: { classSubject: { schoolClass: { yearId: year.id }, subjectKey } },
-  });
-
-  const rows = await countStudentsOfSkills(db, {
-    gradeKey,
-    now,
-    running,
-    skillIds,
-    subjectKey,
-    term,
-    timeZone: school.timeZone,
-    yearId: year.id,
-  });
-
-  const stuck = rows.filter(({ count, right }) => count >= FEWEST_ANSWERS && right * 2 <= count);
+  const { timeZone } = school;
 
   const enrollments = await db.query.enrollments.findMany({
     where: {
       AND: [openOn({ now, schools: [school] })],
+      gradeKey,
       kind: "main",
-      personId: { in: stuck.map(({ personId }) => personId) },
+      schoolClass: { yearId: year.id },
     },
     with: { person: true, schoolClass: { columns: { id: true, name: true } } },
   });
 
-  const day = getSchoolDay({ now, timeZone: school.timeZone });
-  const places = new Map(pickPlacesNow(enrollments, day).map((place) => [place.personId, place]));
+  const places = pickPlacesNow(enrollments, getSchoolDay({ now, timeZone }));
+  const next = year.terms[year.terms.indexOf(term) + 1];
+
+  const standings = await readSkillLevels({
+    db,
+    now,
+    personIds: places.map(({ personId }) => personId),
+    school,
+    skillIds,
+    teaches: false,
+    until: next ? getTermSpan({ term: next, timeZone }).from : null,
+  });
+
+  const { from } = getTermSpan({ term, timeZone });
+
+  const stuck = standings.filter(
+    ({ answeredAt, level }) => level === "needsHand" && answeredAt >= from,
+  );
 
   return new Map(
-    [...Map.groupBy(stuck, ({ skillId }) => skillId)].map(([skillId, own]) => [
+    skillIds.map((skillId) => [
       skillId,
-      [...new Set(own.map(({ personId }) => personId))].flatMap((id) => places.get(id) ?? []),
+      places.filter(({ personId }) =>
+        stuck.some((one) => one.skillId === skillId && one.personId === personId),
+      ),
     ]),
   );
 }
@@ -145,7 +141,7 @@ export const seeResultSkills = defineSchoolRead({
     skills: z.array(
       z.object({
         codes: z.array(skillCodeSchema),
-        /** Nobody got half of it wrong, so it has nobody to show. Null for whoever can't see who. */
+        /** Nobody needs a hand with it, so it has nobody to show. Null for whoever can't see who. */
         isFine: z.boolean().nullable(),
         name: z.string(),
         /** Of a lesson that teaches it. */
@@ -200,7 +196,6 @@ export const seeResultSkills = defineSchoolRead({
             now,
             school,
             skillIds: shown.map(({ skillId }) => skillId),
-            subjectKey,
             term,
             year,
           })
@@ -240,8 +235,8 @@ export const seeResultSkills = defineSchoolRead({
 });
 
 /**
- * Who got at least half of a skill's questions wrong this term, by class and name. There's no number beside
- * anybody, since it's a list of whom to help and never an order of who's worst.
+ * Who needs a hand with a skill, by class and name. There's no number beside anybody, since it's a list of whom to help
+ * and never an order of who's worst.
  */
 export const seeStuckStudents = defineSchoolRead({
   area: "learning",
@@ -249,7 +244,7 @@ export const seeStuckStudents = defineSchoolRead({
   name: "seeStuckStudents",
   needsLessons: true,
   output: z.object({ students: z.array(studentRowSchema.extend({ classId: z.string() })) }),
-  run: async ({ db, may, now, school }, { gradeKey, skillId, subjectKey, termKey }) => {
+  run: async ({ db, may, now, school }, { gradeKey, skillId, termKey }) => {
     const year = await readResultsYear({ db, now, school });
     const term = year?.terms.find(({ key }) => key === termKey) ?? year?.terms.at(-1);
 
@@ -257,16 +252,7 @@ export const seeStuckStudents = defineSchoolRead({
       return { students: [] };
     }
 
-    const stuck = await readStuck({
-      db,
-      gradeKey,
-      now,
-      school,
-      skillIds: [skillId],
-      subjectKey,
-      term,
-      year,
-    });
+    const stuck = await readStuck({ db, gradeKey, now, school, skillIds: [skillId], term, year });
 
     return {
       students: (stuck.get(skillId) ?? [])
