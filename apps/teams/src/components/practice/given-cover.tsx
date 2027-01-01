@@ -38,7 +38,7 @@ function useFromWords({ dueOn, givenBy }: Pick<Given, "dueOn" | "givenBy">, toda
   if (name) {
     return t({
       description:
-        "Under what somebody to practice with says: the colleague who gave it, such as Leo.",
+        "[sent-by] Under what somebody to practice with says: the colleague who gave it, such as Leo.",
       message: "From {name}",
       values: { name },
     });

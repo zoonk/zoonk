@@ -2570,8 +2570,6 @@ msgid "When someone says no, ask what would work."
 msgstr "Biri hayır dediğinde, ona neyin uyacağını sor."
 
 #: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
-#: src/demo/team-situations.tsx
 msgctxt "teamDemo.Uy_wCa"
 msgid "Ten days. No. No, that doesn’t work."
 msgstr "On gün mü? Yok. Yok, bu bana uymaz."
@@ -2582,7 +2580,6 @@ msgid "It’s the earliest we have."
 msgstr "En erken bu tarihte gönderebiliyoruz."
 
 #: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
 #: src/demo/team-person.tsx
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.B0HfGM"
@@ -2590,6 +2587,7 @@ msgid "The sofa arrived torn"
 msgstr "Kanepe yırtık geldi"
 
 #: src/demo/team-call-ends.tsx
+#: src/demo/team-calls.tsx
 msgctxt "teamDemo.rVCyp0"
 msgid "Say your price and wait"
 msgstr "Fiyatını söyle ve bekle"
@@ -2615,7 +2613,6 @@ msgid "I could do forty-four."
 msgstr "Kırk dört bine inebilirim."
 
 #: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
 msgctxt "teamDemo.QpvHst"
 msgid "Hmm."
 msgstr "Hmm."
@@ -2626,60 +2623,9 @@ msgid "Okay. Forty-one, and we close today."
 msgstr "Tamam. Kırk bir bin olsun, bugün anlaşalım."
 
 #: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
 msgctxt "teamDemo.D1a1lO"
 msgid "A hotel wants {share} off"
 msgstr "Bir otel {share} indirim istiyor"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.eWFRsF"
-msgid "When do you need it by?"
-msgstr "Size en geç ne zaman lazım?"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.wuQR5n"
-msgid "Saturday. My mother turns eighty and eleven people are coming to my house."
-msgstr "Cumartesi. Annem seksen yaşına giriyor, evime on bir kişi gelecek."
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.sexWcy"
-msgid "Then ten days is no use to you. The same sofa is on display in our shop. It could be with you on Friday."
-msgstr "O zaman on gün işinize yaramaz. Aynı kanepe mağazamızda teşhirde duruyor. Cuma günü elinizde olabilir."
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.KcNDMV"
-msgid "On display? So people have been sitting on it?"
-msgstr "Teşhirde mi? Yani üstüne oturup kalkmışlar mı?"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.rlSW07"
-msgid "A customer"
-msgstr "Bir müşteri"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.YrLIOb"
-msgid "It’s simple. Twenty percent, or I go with the other shop."
-msgstr "Çok basit. Ya yüzde yirmi indirim yaparsınız ya da diğer mağazayla anlaşırım."
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.azOYEw"
-msgid "What would going with them look like?"
-msgstr "Onlarla anlaşırsanız süreç nasıl ilerler?"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.bJKgVd"
-msgid "Well. They can’t deliver before April, and we open on March 1."
-msgstr "Şey... Nisandan önce teslim edemiyorlar, biz de 1 Mart’ta açılıyoruz."
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.F-XO_O"
-msgid "We can have all forty in the rooms by February 20. I could do forty-four."
-msgstr "Kırkını da 20 Şubat’a kadar odalara yerleştirebiliriz. Kırk dört bine inebilirim."
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.qDhta5"
-msgid "Buys for the Alder Hotel"
-msgstr "Alder Hotel için satın alma yapıyor"
 
 #: src/demo/team-course-making.tsx
 #: src/demo/team-courses.tsx
@@ -2687,42 +2633,6 @@ msgstr "Alder Hotel için satın alma yapıyor"
 msgctxt "teamDemo.R85gsW"
 msgid "Courses"
 msgstr "Kurslar"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.m826WB"
-msgid "New course"
-msgstr "Yeni kurs"
-
-#. A file's name.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.43Ed0o"
-msgid "Refund policy 2027.pdf"
-msgstr "İade politikası 2027.pdf"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.acrOoz"
-msgid "Continue"
-msgstr "Devam et"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.Ee2twu"
-msgid "Or start from"
-msgstr "Ya da şununla başla"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.rKmDgR"
-msgid "Your documents"
-msgstr "Belgelerin"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.ioXsUm"
-msgid "Your own AI"
-msgstr "Kendi yapay zekân"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.OW9Dpx"
-msgid "A blank one"
-msgstr "Boş bir kurs"
 
 #: src/demo/team-course-making.tsx
 #: src/demo/team-own-ai.tsx
@@ -2773,18 +2683,6 @@ msgid "Refunds after 30 days"
 msgstr "30 günden sonra para iadesi"
 
 #: src/demo/team-courses.tsx
-msgctxt "teamDemo.QBN-L5"
-msgid "Zoonk’s courses"
-msgstr "Zoonk’un kursları"
-
-#: src/demo/team-courses.tsx
-#: src/demo/team-first-month.tsx
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.JHSjdn"
-msgid "How we answer customers"
-msgstr "Müşterilere nasıl cevap veriyoruz"
-
-#: src/demo/team-courses.tsx
 msgctxt "teamDemo.cJ8BqD"
 msgid "Our woods and fabrics"
 msgstr "Ahşaplarımız ve kumaşlarımız"
@@ -2793,6 +2691,13 @@ msgstr "Ahşaplarımız ve kumaşlarımız"
 msgctxt "teamDemo.XqHZUX"
 msgid "Load a van so nothing moves"
 msgstr "Kamyoneti hiçbir şey kaymayacak şekilde yükle"
+
+#: src/demo/team-courses.tsx
+#: src/demo/team-first-month.tsx
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.JHSjdn"
+msgid "How we answer customers"
+msgstr "Müşterilere nasıl cevap veriyoruz"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.Xb3laa"
@@ -2829,21 +2734,12 @@ msgctxt "teamDemo.I5NMJ8"
 msgid "More"
 msgstr "Diğer"
 
+#. The page of the team somebody leads.
 #: src/demo/team-first-month.tsx
 #: src/demo/team-person.tsx
-msgctxt "teamDemo.wEL7-k"
-msgid "My team"
-msgstr "Ekibim"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.Hk84y4"
-msgid "{name}’s first month"
-msgstr "{name} için ilk ay"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.cFldAQ"
-msgid "“Where is my order?”"
-msgstr "“Siparişim nerede?”"
+msgctxt "teamDemo.wsUmh9"
+msgid "Team"
+msgstr ""
 
 #: src/demo/team-goals.ts
 msgctxt "teamDemo.5QHliC"
@@ -3026,6 +2922,12 @@ msgctxt "teamDemo.Seanpx"
 msgid "Required"
 msgstr "Zorunlu eğitimler"
 
+#. Title of the page that lists the trainings the laws of a company's place ask for, by what its people do.
+#: src/demo/team-required.tsx
+msgctxt "teamDemo.RlZ2bP"
+msgid "What does the law ask of you?"
+msgstr ""
+
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"
 msgid "Proof"
@@ -3059,9 +2961,19 @@ msgid "A sofa with nothing wrong with it, soon."
 msgstr "Kısa sürede, kusursuz bir koltuk."
 
 #: src/demo/team-situations.tsx
+msgctxt "teamDemo.0klz-0"
+msgid "Your driver just left me a sofa with a ripped corner."
+msgstr ""
+
+#: src/demo/team-situations.tsx
 msgctxt "teamDemo.KV-O0y"
 msgid "Practice"
 msgstr "Alıştırma"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.tTHqlO"
+msgid "a customer"
+msgstr ""
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.jrowZd"
@@ -3069,29 +2981,9 @@ msgid "A new one in ten days, or the one on display by Friday. She pays nothing.
 msgstr "On gün içinde yenisi ya da cumaya kadar teşhirdeki. Hiçbir ücret ödemez."
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.pYd9eS"
-msgid "in a hurry, not rude"
-msgstr "acelesi var ama kaba değil"
-
-#: src/demo/team-situations.tsx
 msgctxt "teamDemo.-q5IAw"
 msgid "Her sofa came this morning with a ripped corner."
 msgstr "Koltuğu bu sabah köşesi yırtık geldi."
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.w4zuLD"
-msgid "“Unfortunately”"
-msgstr "“Maalesef”"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.cC9Hfw"
-msgid "A second sorry with nothing after it"
-msgstr "Arkası gelmeyen ikinci bir özür"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.zGhNv3"
-msgid "Being asked for the order number again"
-msgstr "Sipariş numarasının tekrar sorulması"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.mOFG3K"
@@ -3123,10 +3015,11 @@ msgctxt "teamDemo.CH4F54"
 msgid "A new one takes ten days. The shop has the same one on display, and a driver free on Friday."
 msgstr "Yenisi on günde geliyor. Mağazada aynısı teşhirde duruyor, cuma günü müsait bir şoför de var."
 
+#. [app-home] The first page of a company's app.
 #: src/demo/team-who-sees-what.tsx
-msgctxt "teamDemo.zWgbGg"
-msgid "Today"
-msgstr "Bugün"
+msgctxt "teamDemo.ejEGdx"
+msgid "Home"
+msgstr ""
 
 #: src/demo/team-who-sees-what.tsx
 msgctxt "teamDemo.J8y4uJ"
