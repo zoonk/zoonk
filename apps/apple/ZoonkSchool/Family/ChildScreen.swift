@@ -191,7 +191,10 @@ private struct SaidAwayRow: View {
       ListRow(
         SchoolDay.span(from: days.startsOn, to: days.endsOn, today: today),
         description: days.comesLater
-          ? SayAwayPage.comingLater : Text("The school knows", tableName: "Family")
+          ? Text(
+            "Coming later", tableName: "Family",
+            comment: "A family said their child comes later.")
+          : Text("The school knows", tableName: "Family")
       ) {
         RowSymbol("checkmark").foregroundStyle(.success)
       }

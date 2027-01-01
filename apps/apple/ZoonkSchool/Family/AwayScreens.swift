@@ -133,7 +133,7 @@ private struct AwayDaysScreen: View {
     let today = PlanDate.date(child.today.day) ?? .now
     let first = child.classDays.first ?? child.nextClassDay
     _days = State(
-      initialValue: AwayDays(today: today, firstDay: first.flatMap(PlanDate.date) ?? today))
+      initialValue: AwayDays(today: today, firstDay: first.flatMap { PlanDate.date($0) } ?? today))
     _isOther = State(initialValue: child.classDays.isEmpty)
   }
 

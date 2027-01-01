@@ -1,4 +1,5 @@
 import Foundation
+import OpenAPIRuntime
 import ZoonkSchoolsAPI
 
 /// The lesson a class was given, as one student opens it.

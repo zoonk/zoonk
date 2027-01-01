@@ -124,7 +124,9 @@ private struct AtHome: View {
     )
     .accessibilityElement(children: .combine)
     .accessibilityLabel(
-      Text("At home", tableName: "Family") + Text(verbatim: ", \(home._do) \(home.ask)"))
+      Text(
+        verbatim: [String(localized: "At home", table: "Family"), home._do, home.ask]
+          .joined(separator: ", ")))
   }
 }
 
