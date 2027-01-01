@@ -5,6 +5,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
+import { getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
 import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
   moveOnWithoutLesson,
@@ -99,10 +100,14 @@ export async function setAsidePublishedLesson({
     return false;
   }
 
-  const userIds = await refreshPlansWithoutLesson(heldBack.planIds);
+  const [userIds, outlineTags] = await Promise.all([
+    refreshPlansWithoutLesson(heldBack.planIds),
+    getLessonOutlineCacheTags(lessonId),
+  ]);
 
   revalidateCourseContent([
     getLibraryLessonCacheTag(lessonId),
+    ...outlineTags,
     ...heldBack.tags,
     ...userIds.map((userId) => getGoalsCacheTag(userId)),
   ]);
