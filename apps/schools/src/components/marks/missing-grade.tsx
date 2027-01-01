@@ -56,6 +56,7 @@ export function MissingGrade({
   const t = useExtracted();
   const [text, setText] = useState("");
   const [excuse, setExcuse] = useState(false);
+  const [isWrong, setIsWrong] = useState(false);
   const { change, pending } = useChange();
   const { enrollmentId, personId, name } = student;
   const { classSubjectId } = grades;
@@ -92,6 +93,21 @@ export function MissingGrade({
     );
   };
 
+  /** The arrow never loses what was typed: a grade is saved, and what isn't one yet stays to be put right. */
+  const goOn = () => {
+    if (pending) {
+      return;
+    }
+
+    if (!typed) {
+      setIsWrong(true);
+    } else if (typed.is === "blank") {
+      onNext();
+    } else {
+      save();
+    }
+  };
+
   const label = of === 1 ? t("Save") : t("Save and next");
 
   return (
@@ -113,7 +129,7 @@ export function MissingGrade({
       <div className="flex items-center gap-3">
         <PersonFace isNamed person={{ id: personId, name: name.full }} size={48} />
         <strong className="grow">{name.full}</strong>
-        {!excuse && <Pager current={current} of={of} open={{ onClick: onNext }} />}
+        {!excuse && <Pager current={current} of={of} open={{ onClick: goOn }} />}
       </div>
       {excuse ? (
         <p>{t("{title} won’t count toward the result.", { title: column.title })}</p>
@@ -123,9 +139,13 @@ export function MissingGrade({
             label={
               scale.kind === "number" ? t("Out of {max, number}", { max: scale.max }) : t("Grade")
             }
+            isWrong={isWrong}
             scale={scale}
             text={text}
-            onChange={setText}
+            onChange={(next) => {
+              setText(next);
+              setIsWrong(false);
+            }}
           />
           {cell.state === "toCheck" && column.assignmentId && (
             <LearnLink
