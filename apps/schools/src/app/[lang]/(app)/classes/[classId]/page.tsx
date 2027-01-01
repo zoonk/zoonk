@@ -148,6 +148,26 @@ async function ClassCover({
   );
 }
 
+/** What the class still lacks, or else what's next in it. */
+function TopCover({
+  day,
+  missing,
+  seen,
+  subject,
+}: {
+  day: ClassDay;
+  missing: MissingStep | null;
+  seen: SeenClass;
+  subject: SeenClass["subjects"][number] | undefined;
+}) {
+  // A language is practiced at home, so its minutes come before its hours.
+  if (missing && !(missing === "hours" && subject?.isLanguage)) {
+    return <SetupCover classId={seen.id} missing={missing} name={seen.name} />;
+  }
+
+  return subject ? <ClassCover day={day} seen={seen} subject={subject} /> : null;
+}
+
 /** For whoever teaches several there: the page is about one at a time. */
 async function Subjects({
   current,
@@ -208,8 +228,6 @@ async function Class({ params, searchParams }: Props) {
   ]);
 
   const subject = pickSubject({ asked: readId(query.subject), day, subjects });
-  // A language is practiced at home, so its minutes come before its hours.
-  const asks = missing === "hours" && subject?.isLanguage ? null : missing;
 
   return (
     <PlaceChildPage
@@ -234,8 +252,7 @@ async function Class({ params, searchParams }: Props) {
       }
     >
       {day && subject && subjects.length > 1 && <Subjects current={subject.id} seen={seen} />}
-      {asks && <SetupCover classId={classId} missing={asks} name={name} />}
-      {!asks && subject && <ClassCover day={day} seen={seen} subject={subject} />}
+      <TopCover day={day} missing={missing} seen={seen} subject={subject} />
       <ClassDoors
         isLearningToWrite={stages.status === "ready" && stages.data !== null}
         marks={words?.marks ?? null}

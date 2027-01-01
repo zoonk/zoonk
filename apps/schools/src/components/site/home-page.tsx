@@ -1,22 +1,17 @@
 import { HomeCountries } from "@/components/site/home-countries";
 import { AttendanceIdea, CardsIdea, CodeIdea, PaperIdea } from "@/components/site/home-ideas";
-import {
-  DataIdea,
-  FamiliesIdea,
-  ListIdea,
-  PrincipalIdea,
-} from "@/components/site/home-school-ideas";
+import { DataIdea, PrincipalIdea } from "@/components/site/home-school-ideas";
+import { LanguageIdea } from "@/components/site/language-idea";
 import { LessonIdea } from "@/components/site/lesson-idea";
 import { Cast, Piece } from "@/components/site/pieces";
 import { Prices } from "@/components/site/prices";
 import { SchoolBox } from "@/components/site/school-box";
 import { SitePage } from "@/components/site/site-page";
-import { RecordIdea } from "@/components/site/work-ideas";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { JsonLd, siteJsonLd } from "@zoonk/ui/components/json-ld";
 import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
-import { CenterHero } from "@zoonk/ui/components/poster-hero";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -40,12 +35,23 @@ export async function getHomeMetadata(): Promise<Metadata> {
   });
 }
 
-function HeroPieces() {
+/** What a teacher opens in the morning: one class, and one button. */
+async function HeroScene() {
+  const t = await getExtracted();
+
   return (
-    <Scene height={940} phone={330} width={1440}>
-      <Piece at={[-90, 200, 300, -9]} eager name="plan" phone={[-70, 40, 190, -9]} />
-      <Piece at={[1230, 180, 300, 9]} eager name="results" phone={[270, 30, 190, 9]} />
-      <Cast at={[236, 640, 190, -6]} eager layer={5} name="zu-cheer" phone={[128, 60, 140, 0]} />
+    <Scene height={860} phone={610}>
+      <Piece
+        alt={t({
+          description: "Describes a picture for people who can't see it.",
+          message: "A teacher’s morning: the class that’s on now, and a button to start it.",
+        })}
+        at={[110, 60, 380, 3]}
+        eager
+        name="teacher"
+        phone={[50, 20, 290, 3]}
+      />
+      <Cast at={[410, 610, 180, 6]} eager layer={4} name="zu-cheer" phone={[290, 480, 90, 6]} />
     </Scene>
   );
 }
@@ -56,15 +62,13 @@ export async function HomePage({ currency }: { currency: string }) {
   return (
     <SitePage tone="blue">
       <JsonLd items={[siteJsonLd({ name: "Zoonk for Schools", url: SCHOOLS_URL })]} />
-      <CenterHero
-        behind={<HeroPieces />}
-        foot={260}
-        height={960}
+      <SplitHero
         lead={t({
           description: "Under the headline of the schools' site: what the product does.",
           message:
             "Zoonk prepares each lesson from your curriculum, grades paper tests with a phone, and keeps attendance, grades and families in one place.",
         })}
+        scene={<HeroScene />}
         title={t.rich({
           description:
             "The schools' site's headline: what teachers spend most time on is done for them: planning a class and grading. <em> marks the part on its own line.",
@@ -74,16 +78,14 @@ export async function HomePage({ currency }: { currency: string }) {
         tone="blue"
       >
         <SchoolBox id="school" />
-      </CenterHero>
+      </SplitHero>
       <LessonIdea tone="sky" />
       <CodeIdea />
       <CardsIdea />
       <AttendanceIdea />
       <PaperIdea />
-      <RecordIdea tone="paper" />
-      <FamiliesIdea />
+      <LanguageIdea tone="mint" />
       <PrincipalIdea />
-      <ListIdea flip tone="peach" />
       <HomeCountries />
       <DataIdea />
       <Prices currency={currency} />

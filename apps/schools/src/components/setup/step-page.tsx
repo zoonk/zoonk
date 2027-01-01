@@ -12,12 +12,13 @@ export function StepPage({
   back,
   bar,
   children,
+  line,
   picture = "school",
   wide,
   school,
   start,
   title,
-}: Pick<React.ComponentProps<typeof StepFrame>, "bar" | "children" | "title"> & {
+}: Pick<React.ComponentProps<typeof StepFrame>, "bar" | "children" | "line" | "title"> & {
   /** In the picture's place, such as a class's circle. */
   art?: React.ReactNode;
   back?: { href: string; label: string };
@@ -56,6 +57,7 @@ export function StepPage({
     <QuestionPage
       art={art}
       bar={bar}
+      line={line}
       picture={picture ? getKindPicture(picture) : null}
       top={top}
       title={title}

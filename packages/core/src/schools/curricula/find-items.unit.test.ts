@@ -147,6 +147,12 @@ describe("what a teacher types finds the right item first", () => {
     });
   });
 
+  it("finds nothing for a sentence no topic answers, whatever small words they share", () => {
+    const typed = "The history of our town's bridge";
+
+    expect(findItems({ index: INDEX.commonCore, limit: 10, typed })).toStrictEqual([]);
+  });
+
   it("shows the same code from every subject when nothing tells them apart", () => {
     const found = findItems({ index: INDEX.texas, limit: 10, typed: "5.3A" });
 
