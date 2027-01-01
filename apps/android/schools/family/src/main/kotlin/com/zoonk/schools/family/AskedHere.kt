@@ -60,6 +60,8 @@ import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.Pager
 import com.zoonk.schools.ui.PersonFace
+import com.zoonk.schools.ui.SchoolCrest
+import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.showSchoolDay
 import com.zoonk.schools.ui.showSchoolTime
 import com.zoonk.schools.ui.writtenIn
@@ -113,7 +115,7 @@ fun AskedQuestion(
     VisitOf(model.visit)
     when (val shown = state) {
         is LoadState.Loaded -> {
-            QuestionView(shown.value, app.familyMessages, model, app.sound, onOpenReport)
+            QuestionView(shown.value, app.familyMessages, model, app.sound, onOpenReport, underName = true)
         }
 
         is LoadState.Failed -> {
@@ -227,12 +229,16 @@ private fun QuestionCard(
     val more = if (words) "" else question.words
     QuestionPanel(question.kind == "absence") {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            if (from != null) PersonFace(from.id, from.initials)
+            if (from != null) {
+                PersonFace(from.id, from.initials)
+            } else if (school != null) {
+                SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = 40.dp)
+            }
             Text(who, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             ReadAloudButton(
                 app.sound,
                 question.language,
-                listOf(title, more) + if (here) question.choices.map { it.label } else emptyList(),
+                listOf(who, title, more) + if (here) question.choices.map { it.label } else emptyList(),
             )
         }
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall.writtenIn(question.language))
