@@ -11,12 +11,12 @@ import {
   answerStep,
   failAnswer,
   findAnswerToSend,
-  getAnsweredScreens,
   markSending,
   refuseAnswer,
   retryAnswers,
   saveAnswer,
 } from "./_utils/answered-step";
+import { openSteps, readStepsAgain } from "./_utils/opened-steps";
 import {
   type OnboardingActions,
   type OnboardingAnswer,
@@ -42,12 +42,13 @@ export function useAnswerQueue({
   onBackToCard?: () => void;
   tailor: boolean;
 }) {
-  const [state, setState] = useState<FlowState>(() => ({
-    current: onboarding.steps[0] ?? "plan",
-    history: getAnsweredScreens(onboarding),
-    queue: EMPTY_QUEUE,
-    view: onboarding,
-  }));
+  const [state, setState] = useState<FlowState>(() => openSteps(onboarding));
+  const [lastRead, setLastRead] = useState(onboarding);
+
+  if (onboarding !== lastRead) {
+    setLastRead(onboarding);
+    setState(readStepsAgain({ lastRead, state, view: onboarding }));
+  }
 
   const [leaving, setLeaving] = useState<LeaveControl | null>(null);
   const leaveRequested = useRef(false);
@@ -98,7 +99,10 @@ export function useAnswerQueue({
       setLeaving(null);
 
       if (outcome?.status === "refused") {
-        setState((previous) => refuseAnswer({ id: answer.id, state: previous }));
+        setState((previous) =>
+          refuseAnswer({ id: answer.id, limit: outcome.limit, state: previous }),
+        );
+
         return;
       }
 

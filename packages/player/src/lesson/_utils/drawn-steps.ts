@@ -49,10 +49,19 @@ export function awaitsDrawnPlay(state: Played, step: PlayableLibraryStep): boole
   return getDrawnPlay(step) !== null && !isDrawnDone(state, step.id);
 }
 
-export function finishDrawnPlay(state: LessonPlayerState, stepId: string): LessonPlayerState {
+/** A missed try counts against nobody's score: it only says when the learner could use help. */
+export function playDrawing(
+  state: LessonPlayerState,
+  { stepId, works }: { stepId: string; works: boolean },
+): LessonPlayerState {
+  if (!works) {
+    const skillId = state.steps[stepId]?.skillId ?? null;
+    return { ...state, misses: [...state.misses, { skillId, stepId }] };
+  }
+
   return state.drawnDone.includes(stepId)
     ? state
-    : { ...state, drawnDone: [...state.drawnDone, stepId] };
+    : { ...state, drawnDone: [...state.drawnDone, stepId], misses: [] };
 }
 
 /** A drawn board's score: how many situations went to their place on the first tap. */

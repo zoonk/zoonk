@@ -62,6 +62,12 @@ describe(getPractice, () => {
     expect(practice.lessons).toStrictEqual({ count: 1 });
   });
 
+  it("lists the exam's page for an exam", async () => {
+    const { goal } = await pathGoalFixture({ goal: { kind: "exam" } });
+
+    await expect(readPractice(goal.id)).resolves.toMatchObject({ exam: true });
+  });
+
   it("lists calls for a language, before the first one too", async () => {
     const { goal } = await languageGoalFixture();
     mockSession(goal.userId);

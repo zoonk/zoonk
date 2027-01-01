@@ -6,11 +6,11 @@ import { PersonLink } from "./person-link";
 export function RolePictures({ home, projects }: { home: string; projects: readonly Picture[] }) {
   return (
     projects.length > 0 && (
-      <span className="grid grid-cols-3 gap-2 sm:gap-3">
+      <span className="grid grid-cols-3 gap-2 pt-2.5 sm:gap-3">
         {projects.map(({ id, imageUrl, title }) => (
           <PersonLink
             aria-label={title}
-            className="press focus-visible:ring-ring/50 rounded-lg outline-none [--press-scale:0.98] focus-visible:ring-[3px]"
+            className="press focus-visible:ring-ring/50 pointer-events-auto rounded-lg outline-none [--press-scale:0.98] focus-visible:ring-[3px]"
             href={`${home}/projects/${id}`}
             key={id}
           >

@@ -3,7 +3,6 @@
     <string name="onboarding_visitor_title">What’s your goal?</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">Your plan starts from the plan someone shared with you.</string>
-    <string name="onboarding_start_free">Start free, no account needed.</string>
     <!-- The goal written for material the learner attached without typing anything. %1$s lists the material's titles. -->
     <string name="onboarding_material_goal_exam">Prepare for an exam on my material: %1$s</string>
     <string name="onboarding_material_goal_understand">Understand my material: %1$s</string>
@@ -13,12 +12,12 @@
     <string name="onboarding_your_text">Your text</string>
 
     <string name="onboarding_limit_daily_explanations">No more quick explanations today. More tomorrow, or subscribe to keep going.</string>
-    <string name="onboarding_limit_daily_goals">You’ve started as many new goals as your plan allows today. Try again tomorrow.</string>
+    <string name="onboarding_limit_daily_goals">No more new goals today. More tomorrow.</string>
     <string name="onboarding_limit_guest">Without an account, you study one goal.</string>
-    <string name="onboarding_limit_sign_up_required">Create your free account to continue.</string>
+    <string name="onboarding_limit_sign_up_required">This needs a free account.</string>
     <string name="onboarding_limit_slow_down">You’re starting goals quickly. Try again in a few minutes.</string>
-    <string name="onboarding_read_limit_guest">Without an account, you can send a few new goals a day. Create a free account to keep going.</string>
-    <string name="onboarding_read_limit_plus">You’ve sent as many new goals as your plan allows today. Try again tomorrow.</string>
+    <string name="onboarding_read_limit_guest">No more new goals today without an account.</string>
+    <string name="onboarding_read_limit_plus">No more new goals today. More tomorrow.</string>
     <string name="onboarding_read_limit_free_day">No more new goals today. More tomorrow, or subscribe to keep going.</string>
     <string name="onboarding_error_one_moment">One moment. Try again in a few seconds.</string>
     <string name="onboarding_error_could_not_read">We couldn’t read your goal. Try again in a moment.</string>
@@ -30,7 +29,9 @@
     <string name="onboarding_goals_at_once_title">That’s all the goals you can study at once</string>
     <!-- Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot. -->
     <string name="onboarding_new_goal_slot">New goal</string>
-    <string name="onboarding_goals_at_once_line">Pause one in All stages, or subscribe to study more at once.</string>
+    <string name="onboarding_goals_at_once_line">Pause a goal in its full plan to start another.</string>
+    <!-- The same line where no Subscribe button is beside it. -->
+    <string name="onboarding_goals_at_once_or_subscribe">Pause a goal in its full plan, or subscribe to study more at once.</string>
     <string name="onboarding_create_account">Create a free account</string>
 
     <!-- The wait while a typed goal is read. -->
@@ -306,10 +307,10 @@
     <string name="onboarding_subjects_description">Your plan starts past their basics. A quick test places you in the rest.</string>
     <string name="onboarding_subjects_label">Subjects you know well</string>
     <string name="onboarding_admission_title">Which course and score are you aiming for?</string>
-    <string name="onboarding_target_label">Your target</string>
     <string name="onboarding_admission_placeholder">E.g., medicine, 750 points</string>
     <string name="onboarding_position_title">Which position are you applying for?</string>
-    <string name="onboarding_position_label">Position</string>
+    <!-- The last choice under “Which position are you applying for?”, after the positions of a public-service exam that are listed. It opens a field to type another one. -->
+    <string name="onboarding_position_another">Another position</string>
     <string name="onboarding_reason_title">Why are you learning it?</string>
     <string name="onboarding_score_title">What score do you need?</string>
     <string name="onboarding_score_placeholder">E.g., band 7, 100 points</string>
@@ -404,7 +405,7 @@
     <!-- Label of the list of an exam's open dates -->
     <string name="onboarding_exam_date_label">Exam date</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
-    <string name="onboarding_date_dont_know">I don’t know yet</string>
+    <string name="onboarding_dont_know_yet">I don’t know yet</string>
     <!-- Top bar action that opens what was understood of the learner's goal, to change it. -->
     <string name="onboarding_edit">Edit</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
@@ -459,7 +460,9 @@
     <string name="onboarding_why_exam_choice">Each one is a different exam, so I need yours to build your plan.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">This tells me where your lessons should start.</string>
+    <string name="onboarding_why_position">Each position has its own exam, so I need yours to build your plan.</string>
     <string name="onboarding_why_reason">This tells me which situations to practice first.</string>
+    <string name="onboarding_why_target">This tells me what your plan should aim for.</string>
     <!-- A language goal's level test, offered once: "Already know some Hebrew?" -->
     <string name="onboarding_level_offer_title">Already know some %1$s?</string>
     <string name="onboarding_level_offer_why">A short test finds the lessons you can skip.</string>

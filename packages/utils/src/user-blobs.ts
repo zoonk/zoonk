@@ -123,8 +123,18 @@ export function toOwnFileUrl({ baseUrl, url }: { baseUrl: string; url: string })
     .join("/")}`;
 }
 
+/**
+ * Whether only a signed-in browser opens it, by either of its addresses. An image optimizer has no
+ * session, so a page asks for it as it is.
+ */
+export function isPrivateFileUrl(url: string): boolean {
+  return getPrivateBlobPathname(url) !== null || url.startsWith(`${OWN_FILES_WEB_PATH}/`);
+}
+
 /** Keys whose values are stored files a learner opens: pictures and the recordings they sent. */
 const FILE_URL_KEYS = new Set(["image", "imageUrl", "logo", "recordingUrl", "thumbnailUrl"]);
+
+const FILE_KEYS = new Set(["clip", "cover", "image"]);
 
 function rewriteFileObject(
   value: Record<string, unknown>,
@@ -136,7 +146,7 @@ function rewriteFileObject(
         return [key, toUrl(entry)];
       }
 
-      if (key === "image" && isPlainObject(entry) && typeof entry.url === "string") {
+      if (FILE_KEYS.has(key) && isPlainObject(entry) && typeof entry.url === "string") {
         return [key, { ...rewriteFileObject(entry, toUrl), url: toUrl(entry.url) }];
       }
 

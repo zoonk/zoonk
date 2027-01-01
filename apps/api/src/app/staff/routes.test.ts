@@ -5,9 +5,8 @@ import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
+import { POST as repairDuplicateExam } from "./duplicate-exam-repair/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
-import { POST as repairLanguageCourses } from "./language-course-repair/route";
-import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
 import { POST as countRecords } from "./records/count/route";
@@ -35,6 +34,16 @@ const routes = [
   { call: () => getModels(), path: "/staff/models" },
   {
     call: () =>
+      repairDuplicateExam(
+        staffRequest({
+          body: { copyId: randomUUID(), keptId: randomUUID() },
+          path: "/staff/duplicate-exam-repair",
+        }),
+      ),
+    path: "/staff/duplicate-exam-repair",
+  },
+  {
+    call: () =>
       repairExamReading(
         staffRequest({
           body: { examBlueprintId: randomUUID() },
@@ -42,22 +51,6 @@ const routes = [
         }),
       ),
     path: "/staff/exam-reading-repair",
-  },
-  {
-    call: () =>
-      repairLanguageCourses(staffRequest({ body: {}, path: "/staff/language-course-repair" })),
-    path: "/staff/language-course-repair",
-  },
-  {
-    // After the last possible id, so the page reads no plan.
-    call: () =>
-      repairLanguagePlanSizes(
-        staffRequest({
-          body: { after: "ffffffff-ffff-7fff-bfff-ffffffffffff" },
-          path: "/staff/language-plan-size-repair",
-        }),
-      ),
-    path: "/staff/language-plan-size-repair",
   },
   {
     call: () =>

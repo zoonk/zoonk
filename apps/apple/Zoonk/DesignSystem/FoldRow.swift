@@ -23,7 +23,8 @@ struct MoreRowsFold: View {
   private var chevron: some View {
     Image(systemName: "chevron.down")
       .rotationEffect(.degrees(isUnfolded ? 180 : 0))
-      .typeStyle(.note)
+      .typeStyle(.meta.weight(.semibold))
+      .imageScale(.small)
       .foregroundStyle(.mutedForeground)
       .accessibilityHidden(true)
   }

@@ -1,9 +1,8 @@
-import { getPageProgress } from "@/lib/page-progress";
+import { getSiteLook } from "@/lib/site";
 import { getFoundCompany } from "@zoonk/core/brands/pages/get-found-company";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
@@ -41,9 +40,9 @@ async function Unreadable({ mark, website }: { mark: React.ReactNode; website: s
       <p className="text-muted-foreground text-base text-pretty">
         {t({
           description:
-            "Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to build the company's academy.",
+            "Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the company's page.",
           message:
-            "Once you’ve shown it’s yours, one sentence or a file is enough to build your academy.",
+            "Once you’ve shown it’s yours, one sentence or a file is enough to make your page.",
         })}
       </p>
     </StepScreen>
@@ -57,18 +56,19 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
   const mark = <CompanyHomeLink />;
 
   switch (site.state) {
-    case "found":
-      return <IsThisYou color={site.color} found={await getFoundCompany(site.organizationId)} />;
+    case "found": {
+      const [found, look] = await Promise.all([
+        getFoundCompany(site.organizationId),
+        getSiteLook(site),
+      ]);
+
+      return <IsThisYou color={site.color} found={found} look={look} />;
+    }
     // Only a claimed page is ever a draft, and one that's ready is drawn as itself.
     case "draft":
     case "reading":
     case "ready":
-      return (
-        <WebsiteArriving
-          progress={await getPageProgress({ language: await getAppLocale(), site })}
-          website={website}
-        />
-      );
+      return <WebsiteArriving progress={site.state} website={website} />;
     case "unreadable":
       return <Unreadable mark={mark} website={website} />;
     case "needsProof":
@@ -82,8 +82,8 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
           mark={mark}
           title={t({
             description:
-              "Title for a website, such as a government's or a person's own, whose academy we build only once whoever runs it says so. {website} is like “acme.com”.",
-            message: "Only the owner of {website} can build its academy",
+              "Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.",
+            message: "Only the owner of {website} can make its page",
             values: { website },
           })}
         />
@@ -94,8 +94,8 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
           mark={mark}
           title={t({
             description:
-              "Title when we don't build academies for this kind of website. {website} is like “acme.com”.",
-            message: "We can’t build an academy for {website}",
+              "Title when we don't make pages for this kind of website. {website} is like “acme.com”.",
+            message: "We can’t make a page for {website}",
             values: { website },
           })}
         />

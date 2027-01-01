@@ -6,7 +6,7 @@ import { readDatabaseFacts } from "../_utils/read-database-facts";
 import { readRecordedMath } from "../learner/_utils/math-items";
 import { withoutDrawing } from "../lesson-player/_utils/drawn-board";
 import { findPlayableStepRows } from "../lesson-player/_utils/lesson-rows";
-import { loadPlayableSteps } from "../lesson-player/_utils/load-playable-steps";
+import { loadPlayableLessons } from "../lesson-player/_utils/load-playable-steps";
 import { isAnswerableStep } from "../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
@@ -76,35 +76,27 @@ export async function loadLessonReplays(
   rows: PlayableStepRows,
   { metBefore, tx = db }: { metBefore?: boolean; tx?: TransactionClient } = {},
 ): Promise<Map<string, LessonReplay[]>> {
-  const lessonIds = [...new Set(rows.map((row) => row.lessonId))];
+  const lessons = [...Map.groupBy(rows, (row) => row.lessonId).values()].flatMap((group) =>
+    group[0] ? [{ lesson: group[0].lesson, rows: group }] : [],
+  );
 
-  const loaded = await readDatabaseFacts(
-    tx,
-    ...lessonIds.map((lessonId) => async () => {
-      const group = rows.filter((row) => row.lessonId === lessonId);
-      const first = group[0];
+  const loaded = await loadPlayableLessons({ lessons, metBefore, tx });
 
-      if (!first) {
-        return [];
-      }
-
-      const steps = await loadPlayableSteps({ lesson: first.lesson, metBefore, rows: group, tx });
-
-      return steps
-        .filter((step) => isAnswerableStep(step))
-        .map((step): LessonReplay => ({
-          language: first.lesson.language,
-          lessonId,
-          level: first.lesson.level,
-          step: withoutDrawing(step),
-          targetLanguage: first.lesson.targetLanguage,
-        }));
-    }),
+  const replays = lessons.flatMap(({ lesson }, index) =>
+    (loaded[index] ?? [])
+      .filter((step) => isAnswerableStep(step))
+      .map((step): LessonReplay => ({
+        language: lesson.language,
+        lessonId: lesson.id,
+        level: lesson.level,
+        step: withoutDrawing(step),
+        targetLanguage: lesson.targetLanguage,
+      })),
   );
 
   const byStep = new Map<string, LessonReplay[]>();
 
-  for (const replay of loaded.flat()) {
+  for (const replay of replays) {
     byStep.set(replay.step.id, [...(byStep.get(replay.step.id) ?? []), replay]);
   }
 

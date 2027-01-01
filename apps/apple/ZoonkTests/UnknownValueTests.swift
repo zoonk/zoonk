@@ -285,7 +285,8 @@ final class UnknownValueTests: XCTestCase {
     }.joined(separator: "\n")
   }
 
-  /// Everything in a value, in one order, without the ids a model makes for itself.
+  /// Everything in a value, in one order, without the day a lesson was read on, which changes
+  /// when a run crosses midnight.
   private static func described(_ value: Any) -> String {
     // A lesson's screens go through the renderers, which say what this version can play.
     let value =
@@ -317,7 +318,8 @@ final class UnknownValueTests: XCTestCase {
         return "\(value)"
       }
       return "\(type(of: value))("
-        + mirror.children.map { "\($0.label ?? ""):\(described($0.value))" }
+        + mirror.children.filter { $0.label != "readOn" }
+        .map { "\($0.label ?? ""):\(described($0.value))" }
         .joined(separator: ",") + ")"
     default:
       return "\(value)"

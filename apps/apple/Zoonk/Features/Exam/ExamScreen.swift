@@ -81,8 +81,8 @@ struct ExamList: View {
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
   @State private var sheet: ExamSheet?
-  /// What the mocks' sheet leads to, opened once it's down.
-  @State private var afterSheet: AppRoute?
+  /// What a sheet leads to, opened once it's down.
+  @State private var afterSheet: AppLink?
 
   var body: some View {
     panes
@@ -90,16 +90,13 @@ struct ExamList: View {
       .presentsSheet(item: $sheet, onDismiss: finishSheet) { sheet in
         switch sheet {
         case .preparation:
-          PlanStandingSheet(goalID: exam.goalId, completed: nil)
+          PlanStandingSheet(goalID: exam.goalId, completed: nil, leave: leaveSheet)
         case .format:
           DetailsSheet(title: ExamFormatSection.title(days: exam.format.count)) {
             ExamFormatSection(exam: exam)
           }
         case .mocks:
-          ExamMocksSheet(exam: exam, offersMock: offersMock) { route in
-            afterSheet = route
-            self.sheet = nil
-          }
+          ExamMocksSheet(exam: exam, offersMock: offersMock) { leaveSheet(.route($0)) }
         case .scoring:
           ExamScoringSheet(exam: exam)
         }
@@ -143,9 +140,7 @@ struct ExamList: View {
               }
               map
             case .speaking:
-              ExamSpeakingSection(
-                exam: exam,
-                pinsAction: pinsSpeakingAction)
+              ExamSpeakingSection(exam: exam, pinsAction: pinsSpeakingAction)
             case .subjects: ExamSubjectsSection(exam: exam)
             case .about: about
             }
@@ -228,10 +223,15 @@ struct ExamList: View {
   }
 
   private func finishSheet() {
-    if let route = afterSheet {
+    if let link = afterSheet {
       afterSheet = nil
-      router.open(route)
+      router.open(link: link)
     }
+  }
+
+  private func leaveSheet(_ link: AppLink) {
+    afterSheet = link
+    sheet = nil
   }
 
   private var offersMock: Bool {
@@ -244,6 +244,9 @@ struct ExamList: View {
     let formatRow = !exam.format.isEmpty && !exam.isLastDays
 
     let preparation = plan.standing(goalId: exam.goalId).value?.preparation
+    // The number its sheet leads with.
+    let lead = preparation?.leadScore(
+      subjects: plan.syllabus(goalId: exam.goalId).value?.subjects ?? [])
     if preparation != nil || mocksRow || formatRow || ExamScoringSheet.has(exam) {
       Section {
         if let preparation {
@@ -252,7 +255,8 @@ struct ExamList: View {
               localized: "Your preparation", table: "Plan",
               comment: "Title of the exam preparation sheet"),
             systemImage: "gauge.with.needle",
-            trailing: Text(preparation.value, format: .share())
+            trailing: lead.map { Text(verbatim: $0.text) }
+              ?? Text(preparation.value, format: .share())
           ) { sheet = .preparation }
         }
         if mocksRow {
@@ -763,8 +767,9 @@ private struct ExamSubjectsSection: View {
           ExamAreaRow(name: subject.name, share: Double(subject.percents.last ?? 0) / 100)
         }
       } header: {
-        SectionTitle(Text("By subject", tableName: "Exam", comment: "Each subject's latest result"))
-        {
+        SectionTitle(
+          Text("Mock exams by subject", tableName: "Exam", comment: "Each subject's latest result")
+        ) {
           if !exam.mocks.isEmpty, exam.mocks.allSatisfy({ $0.scoring == .net }) {
             mockRightAnswers
           }
@@ -1060,21 +1065,10 @@ struct SpeakingMockSection: View {
     Section {
       Label {
         VStack(alignment: .leading, spacing: 4) {
-          mock.name
+          speakingMockName(mock.rawValue)?
             .typeStyle(.body.weight(.semibold))
-          Group {
-            switch mock {
-            case .ielts:
-              Text(
-                "A short speaking test with an examiner. After it, an estimated band for each criterion.",
-                tableName: "Exam", comment: "What the IELTS speaking mock is")
-            case .toefl:
-              Text(
-                "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion.",
-                tableName: "Exam", comment: "What the TOEFL speaking mock is")
-            }
-          }
-          .foregroundStyle(.mutedForeground)
+          speakingMockLine(mock.rawValue)?
+            .foregroundStyle(.mutedForeground)
         }
       } icon: {
         Image(systemName: "mic")
@@ -1093,7 +1087,7 @@ struct SpeakingMockSection: View {
             .foregroundStyle(.mutedForeground)
           }
         } icon: {
-          Image(systemName: "phone.down")
+          Image(systemName: "pause.circle")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .noticeCard()
@@ -1101,17 +1095,6 @@ struct SpeakingMockSection: View {
         ExamSpeakingMockAction(goalId: goalId)
           .buttonStyle(.outline)
       }
-    }
-  }
-}
-
-extension ExamView.SpeakingMock {
-  fileprivate var name: Text {
-    switch self {
-    case .ielts:
-      Text("IELTS speaking mock", tableName: "Exam", comment: "A speaking mock's name")
-    case .toefl:
-      Text("TOEFL speaking mock", tableName: "Exam", comment: "A speaking mock's name")
     }
   }
 }

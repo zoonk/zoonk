@@ -15,6 +15,7 @@ import { loadMissingGraphBands } from "../../language/aims/stored-graph-bands";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
+import { WITH_EXAM, toExamReading } from "../exams/exam-reading";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
 import { isPrivateScope } from "../private-to";
 import { type CurriculumScope } from "./curriculum-scope";
@@ -61,10 +62,16 @@ function findSharedExam({
 /** A graph is kept in a language only once the exam's every text has a wording in it. */
 async function loadGraphNotice(key: GraphKey, tx: TransactionClient) {
   const official = foundRow(
-    await tx.query.examBlueprints.findFirst({ where: { id: key.examBlueprintId } }),
+    await tx.query.examBlueprints.findFirst({
+      where: { id: key.examBlueprintId },
+      with: WITH_EXAM,
+    }),
   );
 
-  return toLearnerBlueprint({ blueprint: official, language: key.language, wording: "store" }, tx);
+  return toLearnerBlueprint(
+    { blueprint: toExamReading(official), language: key.language, wording: "store" },
+    tx,
+  );
 }
 
 /** Internal workflow bridge: the goal must come from the learner's authorized run. */

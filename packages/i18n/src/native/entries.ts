@@ -1,8 +1,11 @@
 import { createHash } from "node:crypto";
+import { TYPE } from "@formatjs/icu-messageformat-parser";
 import { type Message } from "../translations/catalogs.ts";
+import { branchesOf, parseMessage, selectorsOf, walk } from "../translations/elements.ts";
 import {
   type Catalog,
   type Group,
+  type Kinds,
   type Occurrence,
   groupsOf,
   hasTranslation,
@@ -11,30 +14,55 @@ import {
   isWeb,
   wordingOf,
 } from "../translations/groups.ts";
-import { type Shape, shapeOf } from "../translations/messages.ts";
+import { type Shape, poundOf, shapeOf } from "../translations/messages.ts";
 import { rewrite } from "../translations/rewrite.ts";
 import { type NativeCatalog } from "./english.ts";
 import { translationFor } from "./translate.ts";
 
 const ID_LENGTH = 6;
+const INTEGER_KINDS = new Set(["d", "i", "u"]);
 
-/** The same string keeps its id whichever app, table or resource shows it. */
+/** A new string's id, the same whichever app, table or resource shows it. A stored string keeps the id it has. */
 function idOf(identity: string) {
   return createHash("sha256").update(identity).digest("base64url").slice(0, ID_LENGTH);
 }
 
+/**
+ * The integer arguments that are their plural's count, by the `#` the web would write. Text can be the count too, or a
+ * name ("Ratios comes later in your plan"), so it keeps its place as an argument, which a translator reads right.
+ */
+function countsOf({ english, kinds }: { english: string; kinds: Kinds }) {
+  const counts = new Map<string, string>();
+
+  for (const [index, selector] of selectorsOf(parseMessage(english) ?? []).entries()) {
+    const integers = new Set<string>();
+
+    walk(selector.type === TYPE.plural ? branchesOf(selector).flat() : [], (element) => {
+      if (element.type === TYPE.argument && INTEGER_KINDS.has(kinds[element.value] ?? "")) {
+        integers.add(element.value);
+      }
+    });
+
+    const [count, ...others] = integers;
+
+    if (count !== undefined && others.length === 0) {
+      counts.set(count, poundOf(index));
+    }
+  }
+
+  return counts;
+}
+
 /** The English as the web would write it: arguments by position and `#` for a plural's count. */
 function storedEnglish({ message, shape }: Occurrence) {
-  const selectors = shape.selectors.map((_, index) =>
-    index === 0 ? "count" : `count${index + 1}`,
-  );
+  const counts = countsOf({ english: message.english, kinds: message.kinds ?? {} });
+  const named = shape.names.filter((name) => !counts.has(name));
 
   const to: Shape = {
     ...shape,
-    counts: [],
-    names: shape.names.map((_, index) => `arg${index + 1}`),
+    names: shape.names.map((name) => counts.get(name) ?? `arg${named.indexOf(name) + 1}`),
     numbers: new Set(),
-    selectors,
+    selectors: shape.selectors.map((_, index) => (index === 0 ? "count" : `count${index + 1}`)),
   };
 
   return rewrite({ from: shape, to, translation: message.english }) ?? message.english;
@@ -99,7 +127,7 @@ export function nativeEntries({
 
     if (first && !isOnWeb({ donors, group })) {
       const text = storedEnglish(first);
-      const id = idOf(identityOf(first));
+      const id = donors.find((copy) => !isWeb(copy))?.message.id ?? idOf(identityOf(first));
       const to = { english: text, shape: shapeOf({ english: text }) ?? first.shape };
       const copies = [...donors, ...group.occurrences];
       messages.push({ description: commentLines(shown), id, message: text, references: [] });

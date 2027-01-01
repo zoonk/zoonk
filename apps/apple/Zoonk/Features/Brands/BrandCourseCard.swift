@@ -8,9 +8,10 @@ struct BrandCoursePicture: View {
 
   let imageURL: URL?
   let color: BrandColor?
+  var radius = Radius.xl
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
 
     shape
       .fill(base)
@@ -49,32 +50,23 @@ struct BrandCoursePicture: View {
 }
 
 struct BrandCourseRow: View {
-  @ScaledMetric(relativeTo: .body) private var width = 104.0
+  @ScaledMetric(relativeTo: .body) private var side = 48.0
   let course: BrandCourse
   let company: Brand
-  var group: String?
-  var step: Int?
 
   var body: some View {
-    let route: AppRoute =
-      course.byZoonk
-      ? .course(courseId: course.id, title: course.title)
-      : .brandCourse(slug: course.slug, brandSlug: company.slug)
-    let facts = [group, course.lessonCount.map(planLessonCount)].compactMap { $0 }
-    PageLink(route: route) {
+    PageLink(route: .course(courseId: course.id, title: course.title)) {
       AccessibilityStack(spacing: 16, stackedSpacing: 12) {
-        BrandCoursePicture(imageURL: course.imageURL, color: company.color)
-          .frame(width: width, height: width * 9 / 13)
+        BrandCoursePicture(imageURL: course.imageURL, color: company.color, radius: Radius.lg)
+          .frame(width: side, height: side)
         VStack(alignment: .leading, spacing: 4) {
-          HStack(alignment: .firstTextBaseline, spacing: 8) {
-            if let step {
-              Text(step, format: .number).typeStyle(.data).foregroundStyle(.mutedForeground)
-            }
-            Text(verbatim: course.title).typeStyle(.reading.weight(.semibold)).foregroundStyle(
-              Color(.foreground))
-          }
-          if !facts.isEmpty {
-            FactSegments(facts).typeStyle(.meta).foregroundStyle(.mutedForeground)
+          Text(verbatim: course.title)
+            .typeStyle(.reading.weight(.medium))
+            .foregroundStyle(Color(.foreground))
+          if let count = course.lessonCount {
+            Text(verbatim: planLessonCount(count))
+              .typeStyle(.meta)
+              .foregroundStyle(.mutedForeground)
           }
         }
         .fixedSize(horizontal: false, vertical: true)

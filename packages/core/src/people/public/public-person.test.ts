@@ -279,9 +279,32 @@ describe("what's public", () => {
     );
   });
 
+  it("keeps every job at one company together, even after they left and came back", async () => {
+    const { id: userId, username } = await personFixture();
+
+    const at = (placeName: string, startedYear: number, endedYear: number | null) =>
+      addRole({ endedYear, isCurrent: endedYear === null, placeName, startedYear, userId });
+
+    await Promise.all([
+      at("Harbor Machines", 2010, 2012),
+      at("Harbor Machines", 2012, 2014),
+      at("Tide Works", 2015, 2019),
+      at("Harbor Machines", 2020, null),
+    ]);
+
+    const person = await getPublicPerson(username);
+
+    expect(
+      person?.experience.map(({ name, roles }) => [name, roles.map((role) => role.started?.year)]),
+    ).toStrictEqual([
+      ["Harbor Machines", [2020, 2012, 2010]],
+      ["Tide Works", [2015]],
+    ]);
+  });
+
   it("shows a photo, a contact and a test only once each was chosen", async () => {
     const { id: userId, username } = await personFixture({
-      profile: { contact: "lena@harbor.example" },
+      profile: { contact: "lena@harbor.example", showsPhoto: false },
     });
 
     const testedAt = new Date("2026-11-20T10:00:00Z");
@@ -324,6 +347,36 @@ describe("what's public", () => {
     await db.update(tables.users).set({ image: google }).where(eq(tables.users.id, userId));
 
     await expect(getPublicPerson(username)).resolves.toMatchObject({ photoUrl: null });
+  });
+
+  it("gives a subscriber the check wherever they're met, and takes it when they stop", async () => {
+    const { organization, person } = await workerFixture();
+    const { id: userId, username } = person;
+
+    const readChecks = async () => {
+      const [page, [listed], [found]] = await Promise.all([
+        getPublicPerson(username),
+        listCompanyPeople({ brandSlug: organization.slug }),
+        searchPeople({ limit: 1, query: username }),
+      ]);
+
+      return [page, listed, found].map((read) => read?.isVerified);
+    };
+
+    await subscriptionFixture({ referenceId: organization.id });
+
+    await expect(readChecks()).resolves.toStrictEqual([false, false, false]);
+
+    const { id } = await subscriptionFixture({ referenceId: userId });
+
+    await expect(readChecks()).resolves.toStrictEqual([true, true, true]);
+
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.id, id));
+
+    await expect(readChecks()).resolves.toStrictEqual([false, false, false]);
   });
 
   it("links a job without proof and keeps it off a claimed company's list until proved", async () => {

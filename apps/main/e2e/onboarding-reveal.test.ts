@@ -88,11 +88,11 @@ test.describe("Placement and the plan", () => {
     await expect(page.getByRole("heading", { name: "Mission done" })).toBeHidden();
   });
 
-  test("placement survives a refresh, welcomes 'I don't know yet' and ends on where the learner starts, then the plan", async ({
+  test("placement survives a refresh, welcomes 'I don't know yet' and ends on where the learner starts, then lesson 1", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
-    const goal = await createMappedGoal(noProgressUser.id);
+    const goal = await createMappedGoal(noProgressUser.id, { written: true });
     await addOrderQuestions(goal.id);
     await page.goto(`/start/${goal.id}`);
     await page.getByRole("button", { exact: true, name: "Start" }).click();
@@ -132,11 +132,9 @@ test.describe("Placement and the plan", () => {
 
     await next.click();
 
-    await expect(planReveal(page)).toBeVisible();
+    await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
 
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(page).toHaveURL(/\/learn$/u);
+    await expect(page).toHaveURL(/\/learn\/[0-9a-f-]{36}/u);
 
     const [attempts, saved] = await Promise.all([
       db.$count(
@@ -148,7 +146,6 @@ test.describe("Placement and the plan", () => {
 
     expect(attempts).toBeGreaterThanOrEqual(2);
     expect(saved.details).toMatchObject({ answered: expect.arrayContaining(["placement"]) });
-    expect(saved.planRevealedAt).not.toBeNull();
   });
 
   test("Start before hydration opens the first set's lesson, then Done and the first reminder", async ({
@@ -212,7 +209,7 @@ test.describe("Placement and the plan", () => {
       (response) =>
         response.url().endsWith(`/start/${goal.id}`) &&
         response.request().method() === "POST" &&
-        response.request().postData() === JSON.stringify([goal.id]),
+        response.request().postData() === JSON.stringify([goal.id, false]),
     );
 
     await page.goto(`/start/${goal.id}`);

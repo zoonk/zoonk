@@ -1,3 +1,4 @@
+import { cn } from "@zoonk/ui/lib/utils";
 import encodeQR from "qr";
 
 /** The smallest quiet zone a phone's camera needs around the code. */
@@ -22,7 +23,7 @@ export function QrCode({
   return (
     <svg
       aria-label={label}
-      className={className}
+      className={cn("bg-white", className)}
       role="img"
       shapeRendering="crispEdges"
       viewBox={`0 0 ${rows.length} ${rows.length}`}

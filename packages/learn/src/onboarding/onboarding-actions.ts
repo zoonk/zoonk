@@ -10,6 +10,7 @@ import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contra
 import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
+import { type LessonOneHeld } from "@zoonk/core/sessions/next-hold-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import {
   type GoalUnderstandingInput,
@@ -20,6 +21,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { type BuddyKind } from "@zoonk/utils/buddy";
+import { type HelpLimit } from "../_components/help-limit-notice";
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
 import { type LanguagePlanTestActions } from "../language/level-test/use-language-plan-test";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";
@@ -108,7 +110,8 @@ export type AnswerOutcome =
       onboardingMissions: OnboardingMissionsView | null;
       status: "saved";
     }
-  | { status: "failed" | "refused" };
+  | { status: "failed" }
+  | { limit: HelpLimit | null; status: "refused" };
 
 export type AttachedSource = { id: string; readStatus: SourceReadStatus; title: string };
 
@@ -214,10 +217,22 @@ export type RevealedPlan = {
   plan: Pick<PlanPathView, "examDate" | "examDocument" | "notice" | "ready" | "stages">;
 };
 
-export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
+export type PlanOutcome =
+  | (RevealedPlan & {
+      /** As in `FirstLessonReply`, once the plan is ready. */
+      asking: OnboardingView | null;
+      status: "ready";
+    })
+  | { status: "failed" };
+
+export type FirstLessonReply = Pick<OnboardingView, "firstLesson"> & {
+  /** The whole setup, when a question the goal can't be planned without comes before lesson 1. */
+  asking: OnboardingView | null;
+  hold: LessonOneHeld | null;
+};
 
 export type OnboardingActions = {
-  readFirstLesson: (goalId: string) => Promise<Pick<OnboardingView, "firstLesson" | "required">>;
+  readFirstLesson: (goalId: string, tailor: boolean) => Promise<FirstLessonReply>;
   /** `tailor` goes on with every question left, also once lesson 1 was started. */
   answer: (input: {
     goalId: string;
@@ -229,7 +244,7 @@ export type OnboardingActions = {
   /** `fromScratch`: the learner starts with a first lesson instead of a test. */
   finishPlacement: (input: { fromScratch: boolean; goalId: string }) => Promise<boolean>;
   focusTest: (goalId: string) => FocusTestActions;
-  getPlan: (goalId: string) => Promise<PlanOutcome>;
+  getPlan: (goalId: string, tailor: boolean) => Promise<PlanOutcome>;
   languagePlanTest: (goalId: string) => LanguagePlanTestActions;
   placementTest: (goalId: string) => PlacementTestActions;
   askMaterial: (input: {

@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.stages
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,7 +8,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.api.models.ReadingScript
@@ -50,8 +49,7 @@ internal fun ReadingScriptChoice(
     pending: Boolean,
     failed: Boolean,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.language_reading_script))
+    PageSection(stringResource(R.string.language_reading_script), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ReadingScriptList(choices, selected, onPick, pending)
         if (failed) SaveFailedText()
     }

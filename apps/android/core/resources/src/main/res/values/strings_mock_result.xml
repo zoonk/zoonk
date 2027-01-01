@@ -150,6 +150,7 @@
         <item quantity="one">Leaving the ones you weren’t sure of blank would have added %1$s point.</item>
         <item quantity="other">Leaving the ones you weren’t sure of blank would have added %1$s points.</item>
     </plurals>
+    <string name="mock_result_blank_gain_decimal">Leaving the ones you weren’t sure of blank would have added %1$s points.</string>
     <string name="mock_result_keep_answering">The answers you weren’t sure of still earned points, so keep answering them.</string>
     <string name="mock_result_question">Question %1$d</string>
     <string name="mock_result_left_blank">You left it blank.</string>
@@ -175,8 +176,8 @@
     <string name="mock_result_not_done">Not done</string>
     <string name="mock_result_your_preparation">Your preparation</string>
     <string name="mock_result_your_plan">Your plan</string>
-    <!-- On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line. -->
-    <string name="mock_result_plan_moved">What you missed now comes sooner</string>
+    <!-- On a mock exam's result: the plan now studies these topics sooner, since the learner got questions on them wrong. The topics follow, one per line. -->
+    <string name="mock_result_plan_moved">These topics now come sooner</string>
     <plurals name="mock_result_skip_title">
         <item quantity="one">Skip %d lesson you already know?</item>
         <item quantity="other">Skip %d lessons you already know?</item>

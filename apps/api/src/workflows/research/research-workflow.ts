@@ -23,7 +23,7 @@ import { detectResearchTopic } from "./research-topic";
 import { findSharedExamSources, getSharedExamToken, lookUpSharedExamFacts } from "./shared-exam";
 import { lookUpCourseWeightsStep } from "./steps/course-weights-step";
 import { ensureExamWords } from "./steps/exam-words-steps";
-import { findExamBlueprintStep } from "./steps/find-exam-blueprint-step";
+import { type ExamLookup, findExamOfNoticeStep, findExamStep } from "./steps/find-exam-step";
 import {
   linkGoalToBlueprintStep,
   refreshFollowerSummariesStep,
@@ -41,23 +41,25 @@ export function getGoalResearchToken(goalId: string): string {
   return `research-goal:${goalId}`;
 }
 
-export function getExamCountryToken(goalId: string): string {
+/** Runs already waiting at a release hold this name, so it outlives the country being all they wait for. */
+export function getExamIdentityToken(goalId: string): string {
   return `research-country:${goalId}`;
 }
 
 /**
- * Another country's exam by the same name is another exam, so none is read before the learner says
- * whose. Their answer owes this research (`researchGoal`), which wakes this wait, or starts a new run
- * once the wait has ended. The goal is read again once the wait exists, and again only after the
- * wait is closed, so an answer that woke it is always read and one saved too late starts a new run.
+ * Another country's exam by the same name is another exam, and so is another job's in the same
+ * selection, so none is read before the learner says which. The answer that settles it owes this
+ * research (`researchGoal`), which wakes this wait, or starts a new run once the wait has ended. The
+ * goal is read again once the wait exists, and again only after the wait is closed, so an answer
+ * that woke it is always read and one saved too late starts a new run.
  */
-async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | null> {
-  if (!goal.awaitingCountry) {
+async function waitForExamIdentity(goal: ResearchGoal): Promise<ResearchGoal | null> {
+  if (!goal.awaitingIdentity) {
     return goal;
   }
 
   {
-    using answered = createHook({ token: getExamCountryToken(goal.id) });
+    using answered = createHook({ token: getExamIdentityToken(goal.id) });
 
     if (await answered.getConflict()) {
       return null;
@@ -65,7 +67,7 @@ async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | nu
 
     const current = await loadResearchGoalStep(goal.id);
 
-    if (current && !current.awaitingCountry) {
+    if (current && !current.awaitingIdentity) {
       return current;
     }
 
@@ -74,7 +76,7 @@ async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | nu
 
   const latest = await loadResearchGoalStep(goal.id);
 
-  return latest?.awaitingCountry ? null : latest;
+  return latest?.awaitingIdentity ? null : latest;
 }
 
 export type ResearchInput = {
@@ -101,8 +103,10 @@ async function finishExam({
   // Linking saves the options the learner named, so the exam has their language's names first.
   await ensureExamWords({ ...words, wait: "learner" });
 
-  // Refused when the notice is another country's than the one the learner gave for their exam.
-  if (!(await linkGoalToBlueprintStep({ examBlueprintId, goalId: goal.id }))) {
+  const { examBlueprintId: replaces, id: goalId, job } = goal;
+
+  // Refused when the learner has since said it's another country's exam, or another job's.
+  if (!(await linkGoalToBlueprintStep({ examBlueprintId, goalId, job, replaces }))) {
     return { reason: "noOfficialSource", status: "needsUpload" };
   }
 
@@ -130,8 +134,6 @@ async function finishExam({
 
   return { examBlueprintId, sourceIds: [], status: "ready" };
 }
-
-type ExamLookup = Awaited<ReturnType<typeof findExamBlueprintStep>>;
 
 /**
  * Waits for the run already researching this exam. Its answer is about its own goal, which may have
@@ -194,30 +196,25 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
   // Whatever a learner uploads, even a file published somewhere, describes the exam only to them.
   const isPrivate = plan.classTest || uploads.length > 0;
 
+  const { contentCountry, examBlueprintId, examId } = goal;
+
   const findExam = () =>
-    findExamBlueprintStep({
-      contentCountry: goal.contentCountry,
-      identity: {
-        board: plan.board,
-        country: plan.country,
-        language: plan.language,
-        name: plan.name,
-        ownerId: isPrivate ? goal.userId : null,
-        role: plan.role,
-      },
-      linkedBlueprintId: goal.examBlueprintId,
-      searchTerms: plan.searchTerms,
+    findExamStep({
+      contentCountry,
+      known: { examBlueprintId, examId },
+      ownerId: isPrivate ? goal.userId : null,
+      plan,
     });
 
   const lookup = await findExam();
-  const { blueprintId, identity, identityKey, isCurrent } = lookup;
+  const { blueprintId, identity, isCurrent } = lookup;
 
   if (blueprintId && isCurrent && uploads.length === 0) {
     const isShared = !identity.ownerId;
     return finishExam({ analytics, examBlueprintId: blueprintId, goal, isShared });
   }
 
-  using claim = await claimRunToken(getSharedExamToken({ identity, identityKey }));
+  using claim = await claimRunToken(getSharedExamToken(identity));
 
   if (!claim.conflict) {
     return await readExam({ context, lookup });
@@ -229,13 +226,19 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
 
 async function readExam({
   context,
-  lookup: { blueprintId, identity },
+  lookup,
 }: {
   context: ResearchContext<ExamResearchPlan>;
   lookup: ExamLookup;
 }): Promise<ResearchResult> {
   const { analytics, goal, uploads } = context;
-  const { board, notDownloaded, sourceIds } = await findExamSources({ context, identity });
+
+  const { board, notDownloaded, sourceIds } = await findExamSources({
+    context,
+    identity: lookup.identity,
+  });
+
+  const { blueprintId, identity } = await findExamOfNoticeStep({ lookup, sourceId: sourceIds[0] });
 
   // A reading of the learner's uploads is theirs, even when the exam is shared, so its calls never
   // reach providers that train on prompts.
@@ -250,7 +253,7 @@ async function readExam({
     sourceIds,
   };
 
-  const [saved] =
+  const [read] =
     sourceIds.length > 0
       ? await Promise.all([
           readExamBlueprint(reading),
@@ -266,7 +269,7 @@ async function readExam({
       : [null];
 
   // An exam's content rarely changes between editions, so the last one still guides study.
-  const examBlueprintId = saved?.examBlueprintId ?? blueprintId;
+  const examBlueprintId = read?.examBlueprintId ?? blueprintId;
 
   if (!examBlueprintId) {
     return {
@@ -275,7 +278,8 @@ async function readExam({
     };
   }
 
-  return finishExam({ analytics, examBlueprintId, goal, isShared: !identity.ownerId, saved });
+  const isShared = !identity.ownerId;
+  return finishExam({ analytics, examBlueprintId, goal, isShared, saved: read?.saved });
 }
 
 async function research({
@@ -316,7 +320,7 @@ export async function researchWorkflow(input: ResearchInput): Promise<ResearchRe
 
   await recordResearchRunStep({ goalId: input.goalId, runId: workflowRunId });
   const loaded = await loadResearchGoalStep(input.goalId);
-  const goal = loaded && (await waitForExamCountry(loaded));
+  const goal = loaded && (await waitForExamIdentity(loaded));
 
   if (!goal) {
     return { status: "missing" };

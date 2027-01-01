@@ -2,7 +2,7 @@ import Foundation
 
 public struct CurrentAccount: Decodable, Equatable, Sendable {
   public var account: AccountAccess
-  public let user: AccountUser
+  public var user: AccountUser
 
   public init(account: AccountAccess, user: AccountUser) {
     self.account = account
@@ -84,7 +84,7 @@ public struct AppleSubscriptionSynchronization: Equatable, Sendable {
 public struct AccountUser: Decodable, Equatable, Sendable {
   public let email: String
   public let id: String
-  public let image: String?
+  public var image: String?
   public let name: String
   public let username: String?
 
@@ -214,6 +214,8 @@ public enum AccountFailure: Hashable, Sendable {
   case passkeyDeleted
   /// None of the account's passkeys confirmed a change, and nothing else can.
   case passkeyUnconfirmed
+  /// The device refused to ask for a passkey, whoever is logging in.
+  case passkeyUnavailable
   case rateLimited
   case signIn
   case signOut

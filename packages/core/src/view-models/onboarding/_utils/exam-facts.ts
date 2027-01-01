@@ -1,11 +1,11 @@
 import "server-only";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type ExamDescription } from "@zoonk/ai/tasks/research/exam-identity-decision";
-import { db } from "@zoonk/db";
+import { foundRow } from "@zoonk/db";
 import { assignSittings, hasSeveralSittings } from "../../../exams/_utils/exam-sittings";
 import { getKeptMonthStart } from "../../../exams/kept-month";
+import { type ExamCandidate } from "../../../library/exams/find-exam";
 import { type OnboardingExamDate } from "../onboarding-contract";
-import { readStoredExam } from "./worded-exam";
 
 export type ExamFacts = {
   blueprintId: string | null;
@@ -31,12 +31,17 @@ type NamedExam = {
 };
 
 export type ExamLookup = {
+  /** The exam fills several jobs and the learner named none, so onboarding asks which one. */
+  asksJob: boolean;
   exam: NamedExam;
   language: string;
-  /** False when the learner gave their own day or books the test: then only the stored notice is read. */
+  /**
+   * False when the learner gave their own day or books the test, and while their job is unsaid: each
+   * has its own day. Then only a stored notice is read.
+   */
   lookUpDate: boolean;
+  /** In order: research may store a certificate's notice in the language it tests. */
   noticeLanguages: string[];
-  testedLanguage?: string | null;
   today: string;
 };
 
@@ -47,17 +52,21 @@ export type StoredExam = {
   pastYear: boolean;
 };
 
-export type ExamCandidate = ExamDescription & { id: string };
-
 export type ExamMatch = { id: string; probability: number };
 
-export type StoredExamSearch =
-  | { stored: StoredExam | null; status: "settled" }
-  | { candidates: ExamCandidate[]; request: ExamDescription; status: "undecided" };
+/** `id` when no model is needed; else the candidates to decide on, each against `request`. */
+export type StoredExamSearch = {
+  candidates: ExamCandidate[];
+  id: string | null;
+  request: ExamDescription;
+};
 
 export type FoundExam = {
+  /** The stored exam the words name, whichever of its jobs, phases or papers they want. */
+  examId: string | null;
   lookup: ExamLookup;
   searched: OnboardingExamDate[];
+  /** Its notice for the one they named; null while nobody read one, or they didn't say. */
   stored: StoredExam | null;
 };
 
@@ -85,8 +94,10 @@ function toExamLookup({
   words: string;
 }): ExamLookup {
   const tested = goal.targetLanguage;
+  const asksJob = goal.examTarget === "position" && !goal.targetPosition;
 
   return {
+    asksJob,
     exam: {
       country: goal.contentCountry ?? null,
       examMonth: goal.examMonth,
@@ -97,10 +108,8 @@ function toExamLookup({
       words,
     },
     language,
-    lookUpDate: !goal.targetDate && goal.examDay !== "booked",
-    // Research may store a certificate's notice in the language it tests.
+    lookUpDate: !goal.targetDate && goal.examDay !== "booked" && !asksJob,
     noticeLanguages: tested && tested !== language ? [language, tested] : [language],
-    testedLanguage: tested,
     today,
   };
 }
@@ -127,50 +136,47 @@ export function listExamLookups({
   );
 }
 
-/** The stored notice in one language when no model call is needed, or the candidates to decide on. */
+/** The stored exam a learner names, whichever of its jobs, phases or papers they want. */
 export async function searchStoredExam({
+  exam: named,
   language,
-  lookup,
-}: {
-  language: string;
-  lookup: ExamLookup;
-}): Promise<StoredExamSearch> {
-  const { exam } = lookup;
+}: ExamLookup): Promise<StoredExamSearch> {
+  const { searchExam } = await import("../../../library/exams/find-exam");
 
-  const { searchSameExam } = await import("../../../library/exams/find-same-exam");
-
-  const search = await searchSameExam({
-    acrossLanguages: !lookup.testedLanguage,
-    contentCountry: exam.country ?? null,
-    request: {
-      board: null,
-      country: exam.country ?? null,
-      language,
-      name: exam.examName,
-      ownerId: null,
-      role: exam.role ?? null,
-    },
-    searchTerms: [exam.institution, exam.role].filter((term) => typeof term === "string"),
+  const { candidates, exam, request } = await searchExam({
+    contentCountry: named.country ?? null,
+    country: named.country ?? null,
+    language,
+    name: named.examName,
+    ownerId: null,
+    searchTerms: named.institution ? [named.institution] : [],
   });
 
-  if (search.status === "undecided") {
-    return {
-      candidates: search.candidates.map(({ board, country, id, name, role }) => ({
-        board,
-        country,
-        id,
-        name,
-        role,
-      })),
-      request: search.request,
-      status: "undecided",
-    };
-  }
+  return { candidates, id: exam?.id ?? null, request };
+}
 
-  const stored =
-    search.blueprint && (await readStoredExam({ blueprint: search.blueprint, lookup }));
+/** What the exam's notice was read for that the learner names: their job, phase or paper. */
+export async function searchStoredJob({
+  examId,
+  lookup: { exam: named, noticeLanguages },
+}: {
+  examId: string;
+  lookup: ExamLookup;
+}): Promise<StoredExamSearch> {
+  const [{ findExam }, { searchExamJob }] = await Promise.all([
+    import("../../../library/exams/find-exam"),
+    import("../../../library/exams/find-exam-job"),
+  ]);
 
-  return { status: "settled", stored };
+  const exam = foundRow(await findExam(examId));
+
+  const { candidates, reading, request } = await searchExamJob({
+    exam,
+    languages: noticeLanguages,
+    role: named.role ?? null,
+  });
+
+  return { candidates, id: reading?.id ?? null, request };
 }
 
 /** One identity decision on one candidate; throws when it fails. */
@@ -183,27 +189,6 @@ export async function decideStoredExam({
 }): Promise<ExamMatch | null> {
   const { decideExamIdentity } = await import("@zoonk/ai/tasks/research/exam-identity-decision");
   return decideExamIdentity({ candidates: [candidate], request });
-}
-
-export async function readMatchedExam({
-  lookup,
-  matches,
-}: {
-  lookup: ExamLookup;
-  matches: (ExamMatch | null)[];
-}): Promise<StoredExam | null> {
-  const [best] = matches
-    .filter((match) => match !== null)
-    .toSorted((first, second) => second.probability - first.probability);
-
-  const blueprint =
-    best &&
-    (await db.query.examBlueprints.findFirst({
-      columns: { edition: true, id: true, language: true, structure: true },
-      where: { id: best.id },
-    }));
-
-  return blueprint ? readStoredExam({ blueprint, lookup }) : null;
 }
 
 /** Searches the web only when no stored official day answers it; throws when the search fails. */
@@ -253,7 +238,7 @@ export async function searchExamDates({
   return days.map((day) => ({ ...day, estimated: false, registrationClosed: false, source }));
 }
 
-export function toExamFacts({ lookup, searched, stored }: FoundExam): ExamFacts {
+export function toExamFacts({ lookup, searched, stored }: Omit<FoundExam, "examId">): ExamFacts {
   const blueprintId = stored?.blueprintId ?? null;
   const pastYear = stored?.pastYear ?? false;
   const [first] = searched;

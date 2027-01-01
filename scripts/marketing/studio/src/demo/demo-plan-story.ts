@@ -69,6 +69,9 @@ export function toLearn(
     throw new Error("The Learn fixture has no stage on a road");
   }
 
+  // An essay goes by the test it practices, and comes before a stage on something else.
+  const stageTitle = end === "essay" ? lessons.next : lessons.title;
+
   const stops = stage.stops
     .slice(0, lessons.titles.length)
     .map((stop, index) => ({
@@ -82,12 +85,13 @@ export function toLearn(
   const closers = road.stages.map((item) => ({
     ...item,
     closer: item.closer && { ...item.closer, kind: stageEnd },
-    title: item.id === stage.id ? lessons.title : item.title,
+    title: item.id === stage.id ? stageTitle : item.title,
   }));
 
   const findNext = (): GoalStop | null => {
     if (isDueTask(end)) {
-      return dueTaskStop(end, mockQuestions);
+      const task = dueTaskStop(end, mockQuestions);
+      return end === "essay" ? { ...task, title: lessons.title } : task;
     }
 
     return end === "call"
@@ -102,8 +106,10 @@ export function toLearn(
     goal: { ...base.goal, displayName: goal, title: goal },
     missions: [],
     next: findNext(),
+    // A language counts its level's lessons.
+    progress: base.progress && { ...base.progress, level: stageEnd === "call" ? "A1" : null },
     road: { ...road, stages: closers },
-    stage: { ...stage, stops, title: lessons.title },
+    stage: { ...stage, stops, title: stageTitle },
     uploadRequest: null,
   };
 }

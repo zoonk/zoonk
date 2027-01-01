@@ -11,13 +11,15 @@ import { buildExamIdentityKey } from "../../../library/exams/exam-identity";
 import {
   type ExamLookup,
   type StoredExam,
+  type StoredExamSearch,
   decideStoredExam,
   listExamLookups,
-  readMatchedExam,
   searchExamDates,
   searchStoredExam,
+  searchStoredJob,
   toExamFacts,
 } from "./exam-facts";
+import { readStoredExam } from "./worded-exam";
 
 const TODAY = "2026-09-28";
 const NOTICE_URL = "https://cdn.cebraspe.org.br/concursos/camara_25/edital.pdf";
@@ -58,17 +60,15 @@ function lookupFor(
   return lookup;
 }
 
-async function findStoredExam(input: { language: string; lookup: ExamLookup }) {
-  const search = await searchStoredExam(input);
+/** As if the model took the first candidate for the learner's. */
+function takeFirst({ candidates, id }: StoredExamSearch): string | null {
+  return id ?? candidates[0]?.id ?? null;
+}
 
-  if (search.status !== "settled") {
-    return readMatchedExam({
-      lookup: input.lookup,
-      matches: search.candidates.map(({ id }) => ({ id, probability: 1 })),
-    });
-  }
-
-  return search.stored;
+async function findStoredExam(lookup: ExamLookup): Promise<StoredExam | null> {
+  const examId = takeFirst(await searchStoredExam(lookup));
+  const blueprintId = examId && takeFirst(await searchStoredJob({ examId, lookup }));
+  return blueprintId ? readStoredExam({ blueprintId, lookup }) : null;
 }
 
 function placed(country: string) {
@@ -116,7 +116,7 @@ async function storedExam({
       ],
       year,
     },
-    identityKey: buildExamIdentityKey({ country: "BR", name, ownerId: null, role }),
+    identityKey: buildExamIdentityKey({ country: "BR", name, ownerId: null }),
     language,
     name,
     role,
@@ -137,7 +137,9 @@ describe(listExamLookups, () => {
     ]);
   });
 
-  it("waits for the country of an exam each country runs its own way, and carries the one the learner gave", () => {
+  it("waits to know whose exam it is", () => {
+    const licence = { countryDependent: true, examName: "Private pilot licence" };
+
     expect(
       listExamLookups({
         language: "en",
@@ -145,23 +147,32 @@ describe(listExamLookups, () => {
         understanding: {
           goals: [
             {
-              countryDependent: true,
-              examName: "Private pilot licence",
               kind: "exam",
-              subject: "flying",
+              subject: licence.examName,
               subjectIsDiscipline: false,
-              title: "Fly",
+              title: licence.examName,
+              ...licence,
             },
           ],
           route: "goals",
         },
-        words: "get my private pilot licence",
+        words: `pass the ${licence.examName}`,
       }),
     ).toStrictEqual([null]);
 
-    expect(
-      lookupFor({ contentCountry: "CA", countryDependent: true, examName: "PPL" }).exam.country,
-    ).toBe("CA");
+    expect(lookupFor({ ...licence, contentCountry: "CA" }).exam.country).toBe("CA");
+  });
+
+  it("finds a selection before its job is known, and no day, which each job has its own", () => {
+    const bank = { examName: "Banco Central", examTarget: "position" as const };
+
+    expect(lookupFor(bank)).toMatchObject({ asksJob: true, lookUpDate: false });
+
+    expect(lookupFor({ ...bank, targetPosition: "Officer" })).toMatchObject({
+      asksJob: false,
+      exam: { role: "Officer" },
+      lookUpDate: true,
+    });
   });
 
   it("has nothing to look up for goals that name no exam", () => {
@@ -237,8 +248,8 @@ describe(searchStoredExam, () => {
     };
 
     const [named, unnamed] = await Promise.all([
-      findStoredExam({ language: "en", lookup: lookupFor({ examName, examYear: 2026 }) }),
-      findStoredExam({ language: "en", lookup: lookupFor({ examName }) }),
+      findStoredExam(lookupFor({ examName, examYear: 2026 })),
+      findStoredExam(lookupFor({ examName })),
     ]);
 
     expect(named).toStrictEqual(expected);
@@ -266,13 +277,11 @@ describe(searchStoredExam, () => {
 
     const english = lookupFor({ examName: `National exam ${blueprint.id}`, ...placed("BR") });
 
-    await expect(findStoredExam({ language: "en", lookup: english })).resolves.toMatchObject({
-      blueprintId: blueprint.id,
-    });
+    await expect(findStoredExam(english)).resolves.toMatchObject({ blueprintId: blueprint.id });
 
     const lookup = lookupFor({ examName, ...placed("BR") });
 
-    await expect(findStoredExam({ language: "en", lookup })).resolves.toMatchObject({
+    await expect(findStoredExam(lookup)).resolves.toMatchObject({
       blueprintId: blueprint.id,
       dates: [
         { date: "2027-06-01", label: "Main sitting", source: { title: "Official schedule" } },
@@ -293,18 +302,11 @@ describe(searchStoredExam, () => {
         year: 2027,
       });
 
-      expect(english.identityKey).toBe(portuguese.identityKey);
+      expect(english.examId).toBe(portuguese.examId);
 
-      const unplaced = await searchStoredExam({
-        language,
-        lookup: lookupFor({ examName: name }, language),
-      });
-
-      const ids =
-        unplaced.status === "undecided" ? unplaced.candidates.map(({ id }) => id) : unplaced;
-
-      expect(ids).toContain(portuguese.id);
-      expect(ids).not.toContain(english.id);
+      await expect(
+        findStoredExam(lookupFor({ examName: name, ...placed("BR") }, language)),
+      ).resolves.toMatchObject({ blueprintId: portuguese.id });
     },
   );
 
@@ -312,30 +314,26 @@ describe(searchStoredExam, () => {
     const { blueprint, examName } = await storedExam({ days: ["2026-11-14"], year: 2026 });
 
     const [elsewhere, theirs] = await Promise.all([
-      findStoredExam({ language: "en", lookup: lookupFor({ examName, ...placed("PT") }) }),
-      findStoredExam({ language: "en", lookup: lookupFor({ examName, ...placed("BR") }) }),
+      searchStoredExam(lookupFor({ examName, ...placed("PT") })),
+      searchStoredExam(lookupFor({ examName, ...placed("BR") })),
     ]);
 
-    expect(elsewhere).toBeNull();
-    expect(theirs?.blueprintId).toBe(blueprint.id);
+    expect(elsewhere.id).toBeNull();
+    expect(elsewhere.candidates.map(({ id }) => id)).not.toContain(blueprint.examId);
+    expect(theirs.id).toBe(blueprint.examId);
   });
 
-  it("finds a language certificate's notice only in the language it tests", async () => {
+  it("finds a language certificate's notice in the language it tests", async () => {
     const { blueprint, examName } = await storedExam({
       days: ["2026-11-14", "2027-04-02"],
       language: "es",
       year: 2026,
     });
 
-    const lookup = lookupFor({ examName, targetLanguage: "es" }, "pt");
+    const stored = await findStoredExam(lookupFor({ examName, targetLanguage: "es" }, "pt"));
 
-    const [inPortuguese, inSpanish] = await Promise.all(
-      lookup.noticeLanguages.map((language) => findStoredExam({ language, lookup })),
-    );
-
-    expect(inPortuguese).toBeNull();
-    expect(inSpanish?.blueprintId).toBe(blueprint.id);
-    expect(inSpanish?.dates.map((day) => day.date)).toStrictEqual(["2026-11-14", "2027-04-02"]);
+    expect(stored?.blueprintId).toBe(blueprint.id);
+    expect(stored?.dates.map((day) => day.date)).toStrictEqual(["2026-11-14", "2027-04-02"]);
   });
 
   it("estimates the next edition when every stored day has passed", async () => {
@@ -344,9 +342,7 @@ describe(searchStoredExam, () => {
       year: 2025,
     });
 
-    await expect(
-      findStoredExam({ language: "en", lookup: lookupFor({ examName }) }),
-    ).resolves.toStrictEqual({
+    await expect(findStoredExam(lookupFor({ examName }))).resolves.toStrictEqual({
       blueprintId: blueprint.id,
       dates: [
         {
@@ -373,10 +369,7 @@ describe(searchStoredExam, () => {
   it("estimates the days in the month the learner named, over the notice's usual month", async () => {
     const { examName } = await storedExam({ days: ["2025-07-27"], year: 2025 });
 
-    const stored = await findStoredExam({
-      language: "en",
-      lookup: lookupFor({ examMonth: 3, examName, examYear: 2027 }),
-    });
+    const stored = await findStoredExam(lookupFor({ examMonth: 3, examName, examYear: 2027 }));
 
     expect(stored?.dates).toStrictEqual([
       {
@@ -393,9 +386,7 @@ describe(searchStoredExam, () => {
   it("takes the next sitting for a year whose exam is already over", async () => {
     const { blueprint, examName } = await storedExam({ days: ["2026-11-08"], year: 2026 });
 
-    await expect(
-      findStoredExam({ language: "en", lookup: lookupFor({ examName, examYear: 2025 }) }),
-    ).resolves.toMatchObject({
+    await expect(findStoredExam(lookupFor({ examName, examYear: 2025 }))).resolves.toMatchObject({
       blueprintId: blueprint.id,
       dates: [{ date: "2026-11-08", estimated: false }],
       pastYear: true,
@@ -404,7 +395,6 @@ describe(searchStoredExam, () => {
 });
 
 async function storedTownExam() {
-  // Keep a unique municipality within the search's five-word term limit to isolate stored notices.
   const town = randomUUID().slice(0, 8);
 
   const { blueprint } = await storedExam({
@@ -429,42 +419,33 @@ async function storedTownExam() {
 }
 
 describe("deciding which stored exam the learner means", () => {
-  it("decides each candidate on its own, then reads the notice of the likeliest match", async () => {
+  it("compares the exam by its name alone, then the learner's job with each of the exam's", async () => {
     const { blueprint, lookup } = await storedTownExam();
-    const search = await searchStoredExam({ language: "pt", lookup });
+    const exams = await searchStoredExam(lookup);
 
-    if (search.status !== "undecided") {
-      throw new Error("Expected candidates to decide on");
-    }
-
-    expect(search.candidates).toContainEqual(expect.objectContaining({ id: blueprint.id }));
-    expect(search.request).toMatchObject({ country: null, role: "registro/redação" });
-
-    vi.mocked(decideExamIdentity).mockImplementation(async ({ candidates }) => {
-      const [candidate] = candidates;
-      return candidate?.id === blueprint.id ? { id: candidate.id, probability: 0.9 } : null;
+    expect(exams.candidates).toContainEqual({
+      board: null,
+      country: "BR",
+      id: blueprint.examId,
+      name: blueprint.name,
+      role: null,
     });
 
-    const matches = await Promise.all(
-      search.candidates.map((candidate) =>
-        decideStoredExam({ candidate, request: search.request }),
-      ),
-    );
+    expect(exams.request).toMatchObject({ country: null, role: null });
 
-    expect(decideExamIdentity).toHaveBeenCalledTimes(search.candidates.length);
+    const { candidates, request } = await searchStoredJob({ examId: blueprint.examId, lookup });
 
-    expect(decideExamIdentity).toHaveBeenCalledWith({
-      candidates: [expect.objectContaining({ id: blueprint.id })],
-      request: search.request,
-    });
+    expect(candidates).toMatchObject([{ id: blueprint.id, role: blueprint.role }]);
+    expect(request).toMatchObject({ role: "registro/redação" });
 
-    const stored = await readMatchedExam({
-      lookup,
-      matches: [...matches, { id: randomUUID(), probability: 0.7 }],
-    });
+    const match = { id: blueprint.id, probability: 0.9 };
+    vi.mocked(decideExamIdentity).mockResolvedValue(match);
 
-    expect(stored?.blueprintId).toBe(blueprint.id);
-    expect(stored?.dates.map((day) => day.date)).toStrictEqual(["2027-01-17"]);
+    await expect(
+      Promise.all(candidates.map((candidate) => decideStoredExam({ candidate, request }))),
+    ).resolves.toStrictEqual([match]);
+
+    expect(decideExamIdentity).toHaveBeenLastCalledWith({ candidates, request });
   });
 });
 

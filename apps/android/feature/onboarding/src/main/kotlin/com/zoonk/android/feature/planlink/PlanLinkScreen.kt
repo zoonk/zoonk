@@ -39,7 +39,7 @@ import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.course.CourseStartFailure
-import com.zoonk.android.feature.onboarding.goalLimitMessage
+import com.zoonk.android.feature.onboarding.goalLimitGateWords
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.start.AccountActions
@@ -59,9 +59,10 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.ReadingText
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
@@ -204,8 +205,7 @@ internal fun PlanLinkScreen(
                     ) {
                         Heading(shown.value, describes = room == null)
                         if (room != null) {
-                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                SectionHeader(stringResource(R.string.goal_switcher_your_goals))
+                            PageSection(stringResource(R.string.goal_switcher_your_goals)) {
                                 GoalSlots(room.held.active, stringResource(R.string.planlink_this_plan), shown.value.title())
                             }
                             if (vm.roomOpen) {
@@ -290,7 +290,7 @@ private fun StartForm(
             InlineFailure(stringResource(R.string.planlink_failed))
         }
         if (limit != null) {
-            MutedText(goalLimitMessage(limit), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            MutedText(gateSentence(goalLimitGateWords(limit)), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         } else {
             MutedText(stringResource(if (signedIn) R.string.planlink_make_it_yours else R.string.planlink_signed_out))
         }
@@ -302,8 +302,7 @@ private fun Phases(
     outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.planlink_whats_in_it))
+    PageSection(stringResource(R.string.planlink_whats_in_it), modifier) {
         SharedPlanPath(outline, Modifier.bleed(LIST_ITEM_INSET))
     }
 }

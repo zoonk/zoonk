@@ -9,6 +9,7 @@ import {
   topicFrequencySchema,
 } from "../blueprint-contract";
 import { EMPTY_BLUEPRINT_CONTENT } from "../empty-blueprint-content";
+import { type ExamReading, type StoredReading, WITH_EXAM, toExamReading } from "../exam-reading";
 import { withoutImplausibleWrittenCounts } from "../written-grading";
 import { preserveWrittenTaskKeys, sharesObjectiveClock } from "../written-tasks";
 import { type ExamText, type ExamWord } from "./exam-text";
@@ -22,10 +23,7 @@ import {
   toExamWords,
 } from "./exam-words";
 
-type TextColumns = Pick<
-  ExamBlueprint,
-  "edition" | "name" | "role" | "structure" | "topicFrequency"
->;
+type TextColumns = Pick<ExamReading, "edition" | "name" | "role" | "structure" | "topicFrequency">;
 
 /** A blueprint row whose text is in the learner's language. `officialName` is only for matching. */
 export type LearnerBlueprint<Row> = Row & {
@@ -33,7 +31,7 @@ export type LearnerBlueprint<Row> = Row & {
   officialRole: string | null;
 };
 
-export type LearnerExamBlueprint = LearnerBlueprint<ExamBlueprint>;
+export type LearnerExamBlueprint = LearnerBlueprint<ExamReading>;
 
 export type Wording = "read" | "store";
 
@@ -194,23 +192,33 @@ export async function loadLearnerBlueprint(
     wording,
   }: { examBlueprintId: string | null; language: string; wording?: Wording },
   client: TransactionClient = db,
-): Promise<LearnerBlueprint<ExamBlueprint> | null> {
+): Promise<LearnerExamBlueprint | null> {
   if (!examBlueprintId) {
     return null;
   }
 
-  const blueprint = await client.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
-  return blueprint ? toLearnerBlueprint({ blueprint, language, wording }, client) : null;
+  const row = await client.query.examBlueprints.findFirst({
+    where: { id: examBlueprintId },
+    with: WITH_EXAM,
+  });
+
+  return row
+    ? toLearnerBlueprint({ blueprint: toExamReading(row), language, wording }, client)
+    : null;
 }
 
+/** A goal loaded with its notice and that notice's exam (`WITH_EXAM`). */
 export async function toLearnerExamGoal<
-  T extends { examBlueprint: ExamBlueprint | null; language: string },
+  T extends { examBlueprint: StoredReading | null; language: string },
 >(goal: T, client: TransactionClient = db, wording?: Wording) {
-  const { examBlueprint: blueprint, ...facts } = goal;
+  const { examBlueprint: stored, ...facts } = goal;
 
   const examBlueprint =
-    blueprint &&
-    (await toLearnerBlueprint({ blueprint, language: goal.language, wording }, client));
+    stored &&
+    (await toLearnerBlueprint(
+      { blueprint: toExamReading(stored), language: goal.language, wording },
+      client,
+    ));
 
   return { ...facts, examBlueprint };
 }

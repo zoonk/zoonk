@@ -61,7 +61,7 @@ function isOffered({ name, searchWords }: IconNeed): boolean {
  * Internal workflow bridge: inserts a running row for each new name, and only the run whose insert
  * won draws it, including after a retry of its claim step; the others link the row as it is, and
  * lessons show its icon once it's completed. A draw that never finishes leaves its row running and
- * the name without an icon, as a failed draw does: no run takes the claim over or waits for it.
+ * the name without an icon, as a refused one does: no run takes the claim over or waits for it.
  *
  * Every lesson shares the library, with each icon's name, words and drawing at a public address. A
  * private lesson adds only names every lesson is offered: any other, read from its screens, could
@@ -107,6 +107,7 @@ export async function claimLessonIcons({
   });
 }
 
+/** Null when the image models refuse the subject. */
 export async function drawIcon({
   analytics,
   need,
@@ -114,7 +115,13 @@ export async function drawIcon({
   analytics?: AiGenerationContext;
   need: IconNeed;
 }) {
-  const { data, provenance } = await generateLessonIconImage({ analytics, need });
+  const generated = await generateLessonIconImage({ analytics, need });
+
+  if (!generated) {
+    return null;
+  }
+
+  const { data, provenance } = generated;
   const files = await toIconFiles(data.image.uint8Array);
   const slug = need.name.replaceAll(" ", "-");
 
@@ -141,7 +148,10 @@ export async function drawIcon({
   };
 }
 
-/** Internal workflow bridge: draws a name this run claimed and completes its row. */
+/**
+ * Internal workflow bridge: draws a name this run claimed and completes its row. A refused one is
+ * recorded as failed at once, since a lesson waits for its icons. Says whether the name has its icon.
+ */
 export async function drawLessonIcon({
   analytics,
   iconId,
@@ -150,7 +160,7 @@ export async function drawLessonIcon({
   analytics?: AiGenerationContext;
   iconId: string;
   need: IconNeed;
-}): Promise<void> {
+}): Promise<boolean> {
   const icon = await db.query.lessonIcons.findFirst({
     columns: { status: true },
     where: { id: iconId },
@@ -158,21 +168,31 @@ export async function drawLessonIcon({
 
   // A step replayed after its row completed has nothing left to draw.
   if (icon?.status !== "running") {
-    return;
+    return icon?.status === "completed";
   }
 
   const drawn = await drawIcon({ analytics, need });
+
+  if (!drawn) {
+    await db
+      .update(tables.lessonIcons)
+      .set({ status: "failed" })
+      .where(matching.lessonIcons({ id: iconId, status: "running" }));
+
+    return false;
+  }
 
   await db
     .update(tables.lessonIcons)
     .set({ ...drawn, status: "completed" })
     .where(matching.lessonIcons({ id: iconId, status: "running" }));
+
+  return true;
 }
 
-/** After its draw step's retries, so later lessons skip the name instead of paying for it again. */
-export async function failLessonIcon(iconId: string): Promise<void> {
+/** After its draw step's retries, so an outage leaves the name for the next lesson that asks. */
+export async function releaseLessonIcon(iconId: string): Promise<void> {
   await db
-    .update(tables.lessonIcons)
-    .set({ status: "failed" })
+    .delete(tables.lessonIcons)
     .where(matching.lessonIcons({ id: iconId, status: "running" }));
 }

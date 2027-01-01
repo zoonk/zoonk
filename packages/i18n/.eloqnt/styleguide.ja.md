@@ -67,7 +67,7 @@
 - “Zoonk for Brands” (our service for companies): “法人向けZoonk”; beside the logo, “for brands”: “法人向け”
 - “claim” (a company's page, by proving the website is theirs): “ページのオーナーとして登録する”; “take down” (a page): “取り下げる”
 - “owner” / “admin” (of a company's page): “オーナー” / “管理者”
-- On a company's bill, “finished lesson”: “完了したレッスン”; “AI usage”: “AIの利用”; “billing month”: “請求期間”, not “請求月”, which reads as the month the bill is sent
+- On a company's bill, “completed lesson”: “完了したレッスン”; “AI usage”: “AIの利用”; “billing month”: “請求期間”, not “請求月”, which reads as the month the bill is sent
 - On a company's page and dashboard, “people”: “利用者”, never “人” or “メンバー”, which is its team; its “customers”: “お客さま”; the “problems” they bring: “課題”, not “問題”, an exam's question; “monthly limit”: “月間上限”
 
 ## Feature names and states
@@ -76,6 +76,7 @@
 - “personal tutor” (what marketing pages call the buddy): “専属チューター”
 - Buddy stages “Baby” / “Young” / “Adult”: “赤ちゃん” / “こども” / “おとな”, never “アダルト”
 - “Brain Power”: “脳力” (a play on “能力”), never “能力” or “ブレインパワー”
+- “Energy”: “エネルギー”
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “脳力” (the name is already short, so it stays whole)
 - “mission”: “ミッション”
 - “call” (speaking practice): “会話”, not “電話”; the verb: “会話練習をする”

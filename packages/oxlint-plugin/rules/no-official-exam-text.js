@@ -9,7 +9,7 @@ const RAW_READERS = new Set([
 ]);
 
 /** The columns that hold the documents' own words; the learner reader translates them. */
-const TEXT_COLUMNS = new Set(["edition", "name", "role", "structure", "topicFrequency"]);
+const TEXT_COLUMNS = new Set(["edition", "role", "structure", "topicFrequency"]);
 
 /** Work on the exam as written: research, freshness, staff, tools, seeds and tests. */
 const OFFICIAL_WORK =
@@ -33,8 +33,11 @@ const OFFICIAL_FILES = [
   "library/exams/check-freshness.ts",
   "library/exams/exam-identity.ts",
   "library/exams/exam-learners.ts",
-  "library/exams/find-named-exam.ts",
-  "library/exams/find-same-exam.ts",
+  "library/exams/find-exam-job.ts",
+  "library/exams/find-exam.ts",
+  "library/exams/join-exam-of-notice.ts",
+  "library/exams/join-exams.ts",
+  "library/exams/manage-exams.ts",
   "library/exams/notice-formats.ts",
   "library/exams/notice-reading.ts",
   "library/exams/record-choice-options.ts",

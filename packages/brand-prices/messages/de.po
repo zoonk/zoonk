@@ -18,23 +18,23 @@ msgctxt "brandPrices.CT1awb"
 msgid "AI usage"
 msgstr "KI-Nutzung"
 
-#. Under the price of AI usage on a company's prices. “We” is Zoonk: a lesson the company's own AI writes has no such cost. A lesson is written once, paid for once, and everyone who needs it gets the same one.
+#. Under the price of AI usage on a company's prices. “We” is Zoonk: a lesson the company makes itself or with its own AI has no such cost. A lesson is written once, paid for once, and everyone who needs it gets the same one.
 #: src/price-lines.ts
-msgctxt "brandPrices.4F4eod"
-msgid "For each new lesson we write. You pay once, everyone reuses it."
-msgstr "Für jede neue Lektion, die wir erstellen. Du zahlst einmal, alle nutzen sie wieder."
+msgctxt "brandPrices.arkmCz"
+msgid "For each lesson we write for your team or a job. You pay once, everyone reuses it."
+msgstr "Für jede Lektion, die wir für dein Team oder eine Stelle erstellen. Du zahlst einmal, alle können sie nutzen."
 
-#. On a company's prices: what it pays the first time each person finishes one of its lessons.
+#. On a company's prices: what it pays the first time each person completes one of its lessons.
 #: src/price-lines.ts
-msgctxt "brandPrices.jgNdaM"
-msgid "Each finished lesson"
+msgctxt "brandPrices.oBWCtQ"
+msgid "Each completed lesson"
 msgstr "Pro abgeschlossener Lektion"
 
-#. Under the price of each finished lesson on a company's prices: the same person finishing it again costs nothing.
+#. Under the price of each completed lesson on a company's prices: the same person completing it again costs nothing, and neither does anyone who didn't agree to share their progress with the company.
 #: src/price-lines.ts
-msgctxt "brandPrices.AQXbJY"
-msgid "Once per person"
-msgstr "Einmal pro Person"
+msgctxt "brandPrices.YUjfkA"
+msgid "Once per person, only for people who share their progress with you"
+msgstr "Einmal pro Person, nur für Personen, die ihren Lernfortschritt mit dir teilen"
 
 #. [monthly-price] On a company's prices: what its page costs each month.
 #: src/price-lines.ts

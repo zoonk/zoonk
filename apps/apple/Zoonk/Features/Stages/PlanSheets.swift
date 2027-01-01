@@ -36,7 +36,7 @@ private struct PlanSheets: ViewModifier {
   let context: PlanContext
 
   private enum Then {
-    case open(AppRoute)
+    case open(AppLink)
     case subscribe
   }
 
@@ -47,7 +47,7 @@ private struct PlanSheets: ViewModifier {
           switch sheet {
           case .week(let week):
             LearnWeekSheet(goalID: context.goal.id, week: week) {
-              then = .open(.collection)
+              then = .open(.route(.collection))
               self.sheet = nil
             }
           case .chapters:
@@ -73,7 +73,11 @@ private struct PlanSheets: ViewModifier {
                 testRow: PlanTestRow(goalId: context.goal.id, plan: context.plan))
             } else {
               PlanStandingSheet(
-                goalID: context.goal.id, completed: (context.plan.numbers, progress))
+                goalID: context.goal.id, completed: (context.plan.numbers, progress)
+              ) { link in
+                then = .open(link)
+                self.sheet = nil
+              }
             }
           case .examDate:
             if let examDate = context.plan.examDate {
@@ -95,7 +99,7 @@ private struct PlanSheets: ViewModifier {
         .environment(
           \.planSheetOpen,
           PlanSheetOpen { route in
-            then = .open(route)
+            then = .open(.route(route))
             self.sheet = nil
           } subscribe: {
             then = .subscribe
@@ -108,7 +112,7 @@ private struct PlanSheets: ViewModifier {
 
   private func doThen() {
     switch then {
-    case .open(let route): router.open(route)
+    case .open(let link): router.open(link: link)
     case .subscribe: router.present(.subscription)
     case nil: break
     }

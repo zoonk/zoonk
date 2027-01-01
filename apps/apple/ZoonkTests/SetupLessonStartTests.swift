@@ -54,6 +54,33 @@ final class SetupLessonStartTests: XCTestCase {
     XCTAssertEqual(
       router.tasks, [.lesson(lessonId: HeldAnswer.lessonID, goalId: HeldAnswer.goalID)])
   }
+
+  func testARequiredQuestionFoundAfterLessonOneComesBeforeThePlan() async throws {
+    let server = HeldAnswer(
+      asksAboutYou: false, lessonOne: "done", generationID: #""run""#)
+    let plans = PlanAPIStub()
+    await plans.setPlan(try goalPlanFixture(notice: "reading"))
+    let dependencies = AppDependencies.hosted(transport: server)
+    try await readsWhatVoiceOverReads()
+
+    let window = try show(
+      SetupHost(shown: Shown())
+        .environment(PlanStore(api: plans, cache: dependencies.cache))
+        .appDependencies(dependencies)
+        .environment(AppRouter())
+        .zoonkStyles())
+
+    try await waitForTestCondition("The plan is not awaited") { await plans.calls.changed > 0 }
+    await server.askCountry()
+    await plans.setPlan(try goalPlanFixture())
+    await plans.setChanged(true)
+
+    let question = String(
+      localized: "Which country should your lessons be about?", table: "Onboarding")
+    try await waitForTestCondition("The question did not come up: \(spoken(in: window))") {
+      spoken(in: window).contains(question)
+    }
+  }
 }
 
 @MainActor
@@ -96,12 +123,19 @@ private actor HeldAnswer: ClientTransport {
     }
   }
 
-  private let onboarding: String
+  private var onboarding: String
 
-  init(asksAboutYou: Bool) {
+  func askCountry() {
+    onboarding =
+      onboarding
+      .replacing(#""required":[]"#, with: #""required":["contentCountry"]"#)
+      .replacing(#""steps":["plan"]"#, with: #""steps":["contentCountry","plan"]"#)
+  }
+
+  init(asksAboutYou: Bool, lessonOne: String = "ready", generationID: String = "null") {
     let steps = asksAboutYou ? #"["watch","plan"]"# : #"["plan"]"#
     onboarding = #"""
-      {"profile":{"memoryEnabled":true,"questions":[{"id":"watch","options":[{"description":null,"id":"documentaries","label":"Documentaries"}],"saved":{"picks":["documentaries"],"studies":[],"text":""},"status":"answered","version":1}]},"bookedExam":false,"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":{"id":"00000000-0000-4000-8000-0000000000f1","minutes":4,"status":"ready","title":"Lesson one"},"generationId":null,"goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00.000Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-4000-8000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"rebuild":"none","regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"planReadiness":{"readingNotice":false,"ready":true},"planRevealed":false,"guide":{"aboutYouQuestions":0,"firstGoal":true,"goalAnswers":[],"lesson":{"preparationMinutes":null,"state":"ready","title":null},"planQuestions":0,"questionsLater":false,"steps":[{"key":"goal","state":"done"},{"key":"personalize","state":"done"},{"key":"lesson","state":"current"},{"key":"plan","state":"todo"}],"testMinutes":null},"required":[],"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":\#(steps),"timeChoices":[],"canTailor":false}
+      {"profile":{"memoryEnabled":true,"questions":[{"id":"watch","options":[{"description":null,"id":"documentaries","label":"Documentaries"}],"saved":{"picks":["documentaries"],"studies":[],"text":""},"status":"answered","version":1}]},"bookedExam":false,"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examJobs":[],"examSubjects":[],"firstLesson":{"id":"00000000-0000-4000-8000-0000000000f1","minutes":4,"status":"\#(lessonOne)","title":"Lesson one"},"generationId":\#(generationID),"goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00.000Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-4000-8000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"rebuild":"none","regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"planReadiness":{"readingNotice":false,"ready":true},"planRevealed":false,"guide":{"aboutYouQuestions":0,"firstGoal":true,"goalAnswers":[],"lesson":{"hold":null,"preparationMinutes":null,"state":"ready","title":null},"planQuestions":0,"questionsLater":false,"steps":[{"key":"goal","state":"done"},{"key":"personalize","state":"done"},{"key":"lesson","state":"current"},{"key":"plan","state":"todo"}],"testMinutes":null},"required":[],"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":\#(steps),"timeChoices":[],"canTailor":false}
       """#
   }
 }

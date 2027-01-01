@@ -60,6 +60,7 @@ export function inverseChanges(
   );
 
   const context = {
+    copies: new Map(),
     fixId: original.id,
     media,
     now: original.decidedAt ?? new Date(),

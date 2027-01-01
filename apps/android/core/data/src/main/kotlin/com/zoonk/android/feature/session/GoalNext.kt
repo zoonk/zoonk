@@ -41,6 +41,7 @@ data class PathStop(
     val fullPaper: Boolean = false,
     val paper: GoalStopPaper? = null,
     val canSkip: Boolean = false,
+    val canSkipTopic: Boolean = false,
     /** The lesson cap that holds it: a lesson the learner hasn't started, once their lesson starts are used up. */
     val hold: Limit.Reached? = null,
     val writing: Boolean = false,
@@ -57,6 +58,9 @@ data class PathStop(
 
     val isOver: Boolean
         get() = status == StopStatus.Done || status == StopStatus.Skipped || status == StopStatus.Known
+
+    /** What a lesson shows in color with a check: one that was skipped is over and wasn't learned. */
+    val isLearned: Boolean get() = status == StopStatus.Done || status == StopStatus.Known
 
     val isOpen: Boolean get() = status == StopStatus.Todo || status == StopStatus.Active
 
@@ -268,7 +272,8 @@ fun GoalStop.toPathStop(): PathStop? {
         fullPaper = fullPaper,
         paper = paper,
         canSkip = canSkip,
-        hold = hold?.reached(),
+        canSkipTopic = canSkipTopic == true,
+        hold = hold?.limit?.reached(),
         writing = wait == GoalStop.Wait.WRITING,
         blockId = blockId,
         sessionId = sessionId,

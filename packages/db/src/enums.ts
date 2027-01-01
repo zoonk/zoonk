@@ -156,12 +156,48 @@ export const BrandChargeKind = { ai: "ai", lesson: "lesson" } as const;
 export type BrandChargeKind = (typeof BrandChargeKind)[keyof typeof BrandChargeKind];
 
 export const AcademyCourseKind = {
-  /** Solves a problem its customers have. */
-  idea: "idea",
-  /** Teaches one product to someone who has it. */
+  /** Why its product is worth it, for someone deciding. */
+  why: "why",
   howTo: "howTo",
 } as const;
 export type AcademyCourseKind = (typeof AcademyCourseKind)[keyof typeof AcademyCourseKind];
+
+export const DraftAskKind = {
+  recording: "recording",
+  /** One lesson, from links, files and pictures. */
+  material: "material",
+  /** The lessons of a course, suggested from what the company has. */
+  course: "course",
+  /** One lesson of a course, from its own pages. */
+  lesson: "lesson",
+  /** The same lesson, in another language. */
+  language: "language",
+} as const;
+export type DraftAskKind = (typeof DraftAskKind)[keyof typeof DraftAskKind];
+
+/** What the person who pressed waits for. */
+export const DraftAskState = {
+  reading: "reading",
+  /** Their own device to cut the pictures out of the recording, which only it has. */
+  cutting: "cutting",
+  ready: "ready",
+  failed: "failed",
+} as const;
+export type DraftAskState = (typeof DraftAskState)[keyof typeof DraftAskState];
+
+export const DraftAskProblem = {
+  noSteps: "noSteps",
+  /** The material shows no way to do anything, and `report` says what would. */
+  noLesson: "noLesson",
+  /** It said something the material doesn't. */
+  madeUp: "madeUp",
+  /** Past what one course is suggested from. */
+  tooMuch: "tooMuch",
+  unreadable: "unreadable",
+  /** Ours: pressing again can work. */
+  broke: "broke",
+} as const;
+export type DraftAskProblem = (typeof DraftAskProblem)[keyof typeof DraftAskProblem];
 
 export const CertificateKind = { course: "course", languageLevel: "languageLevel" } as const;
 export type CertificateKind = (typeof CertificateKind)[keyof typeof CertificateKind];
@@ -280,6 +316,7 @@ export const FollowUpKind = {
   settleTestOutPlans: "settleTestOutPlans",
   expirePersonPage: "expirePersonPage",
   findRoleBrands: "findRoleBrands",
+  keepGooglePhoto: "keepGooglePhoto",
   makeChapterMindMap: "makeChapterMindMap",
   makeMindMap: "makeMindMap",
   prepareContentFixMedia: "prepareContentFixMedia",
@@ -294,7 +331,7 @@ export const FollowUpKind = {
   writeBrandCourse: "writeBrandCourse",
   rewriteLessons: "rewriteLessons",
   readJobsPage: "readJobsPage",
-  writeAcademy: "writeAcademy",
+  draftCompanyLesson: "draftCompanyLesson",
 } as const;
 export type FollowUpKind = (typeof FollowUpKind)[keyof typeof FollowUpKind];
 

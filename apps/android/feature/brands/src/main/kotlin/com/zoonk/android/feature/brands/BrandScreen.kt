@@ -16,27 +16,30 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.people.PeopleList
+import com.zoonk.android.feature.social.SocialNetwork
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.BrandTab
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.ProductMark
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
@@ -47,7 +50,6 @@ import com.zoonk.api.models.BrandProductSummary
 import com.zoonk.api.models.BrandProfile
 import kotlinx.coroutines.launch
 
-/** Main's page of one brand: who it is, then its courses, products, jobs and people, all always there. */
 @Composable
 fun BrandScreen(
     route: AppRoute.Brand,
@@ -76,6 +78,10 @@ internal fun BrandProfileScreen(
 ) {
     var tab by rememberSaveable { mutableStateOf(opensOn) }
     val finder = rememberCourseFinder(brand, app, topic)
+    val ask = rememberAskCompany(brand.slug, app)
+    val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
+    val look = RowLook(brand.color, finished) { navigator.open(it.route(brand.slug)) }
+    val site = brand.domain.takeIf { tab == BrandTab.Courses && finder.listed.isEmpty() && brand.products.isNotEmpty() }
     val jobs = openJobs(brand.slug, brand.hasJobs, app)
     val people = rememberPeople(PeopleList.Company(brand.slug), isShown = tab == BrandTab.People, app)
 
@@ -92,13 +98,35 @@ internal fun BrandProfileScreen(
             when (tab) {
                 BrandTab.Products -> productColumns(it)
                 BrandTab.People -> peopleColumns(it)
-                BrandTab.Courses, BrandTab.Jobs -> courseColumns(it)
+                BrandTab.Courses -> titleColumns(it)
+                BrandTab.Jobs -> courseColumns(it)
             }
         },
+        bottomBar = site?.let { { VisitSite(it) } },
     ) { width ->
         when (tab) {
             BrandTab.Courses -> {
-                courses(brand, finder, width, app, navigator)
+                companyLessons(
+                    finder,
+                    look,
+                    width,
+                    nothingYet = {
+                        if (brand.products.isEmpty()) {
+                            noLessons()
+                        } else {
+                            productPictures(brand.products, width) { navigator.open(AppRoute.Product(brand.slug, it.slug)) }
+                        }
+                    },
+                    pageName = brand.name,
+                ) { WantedAction(brand, finder.words, ask, navigator) }
+                // A long page has a field at its top already, which sends what nobody finds.
+                if (if (brand.isClaimed) !finder.isLong else finder.words.isEmpty()) {
+                    wide(key = "ask") {
+                        Box(Modifier.padding(top = 40.dp)) {
+                            if (brand.isClaimed) AskCompany(brand.name, ask) else StartOnZoonk(navigator)
+                        }
+                    }
+                }
             }
 
             BrandTab.Products -> {
@@ -118,6 +146,16 @@ internal fun BrandProfileScreen(
                     NoPeople(brand.name, brand.isClaimed, onOwnPage = { navigator.open(AppRoute.Person()) })
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun VisitSite(domain: String) {
+    val context = LocalContext.current
+    TaskActions { main ->
+        Button(onClick = { openWebPage(context, "https://$domain") }, modifier = main) {
+            Text(stringResource(R.string.brands_visit, domain))
         }
     }
 }
@@ -147,7 +185,8 @@ private fun BrandHeader(brand: BrandProfile) {
             } else {
                 {
                     domain?.let { WebsiteFact("https://$it", it) }
-                    SocialFacts(brand.links)
+                    // One we have no mark for would be a second globe that says nothing.
+                    SocialLinks(brand.links.filter { SocialNetwork.of(it) != null })
                     if (!brand.isClaimed) {
                         ZoonkFact()
                         LinkFact(BRANDS_URL, stringResource(R.string.brands_is_yours))
@@ -155,31 +194,6 @@ private fun BrandHeader(brand: BrandProfile) {
                 }
             },
     )
-}
-
-private fun LazyGridScope.courses(
-    brand: BrandProfile,
-    finder: CourseFinder,
-    width: Dp,
-    app: AppContainer,
-    navigator: AppNavigator,
-) {
-    wide(key = "finder") {
-        Box(Modifier.padding(top = 20.dp, bottom = 16.dp)) { CourseFinderBar(finder, width, app, navigator) }
-    }
-    val shown = finder.courses
-    if (shown.isEmpty()) {
-        wide(key = "none") {
-            Text(
-                stringResource(if (finder.isSearching) R.string.brands_course_not_found else R.string.brands_courses_empty),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    } else {
-        courseCards("courses", shown, brand.color, courseColumns(width)) { navigator.open(it.route(brand.slug)) }
-    }
 }
 
 /** What a company makes, each by its picture, its name and what it's for. */
@@ -192,6 +206,8 @@ private fun LazyGridScope.products(
         empty { EmptyState(stringResource(R.string.brands_products_empty), description = null, R.drawable.ic_package_2) }
         return
     }
+    // A letter for each says nothing, so they have marks once one has a picture.
+    val hasPictures = products.any { it.imageUrl != null }
     itemsIndexed(
         products,
         key = { _, product -> product.id.toString() },
@@ -201,7 +217,7 @@ private fun LazyGridScope.products(
             product.name,
             product.line,
             Modifier.padding(top = if (index < across) 16.dp else 8.dp),
-            mark = { ProductMark(product.name, product.imageUrl, size = companyMarkSize(64.dp)) },
+            mark = { if (hasPictures) ProductMark(product.name, product.imageUrl, size = companyMarkSize(64.dp)) },
             isAmongOthers = across > 1,
         ) { onOpen(product) }
     }

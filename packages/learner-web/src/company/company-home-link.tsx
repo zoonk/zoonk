@@ -22,7 +22,7 @@ export function CompanyName({
         logo={company.logo}
         name={company.name}
       />
-      <span className="truncate">{label}</span>
+      <span className="line-clamp-2 leading-tight text-balance wrap-anywhere">{label}</span>
     </span>
   );
 }

@@ -14,6 +14,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.BuildConfig
 import com.zoonk.android.data.ClientVersion
 import com.zoonk.android.data.ContentWritingWait
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DevicePasskeys
 import com.zoonk.android.data.DeviceRestoreKeys
 import com.zoonk.android.data.DraftStore
@@ -60,10 +61,12 @@ import com.zoonk.android.feature.audio.SpeechClip
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceFiles
-import com.zoonk.android.feature.brands.BrandRequestsStore
 import com.zoonk.android.feature.brands.BrandsStore
-import com.zoonk.android.feature.brands.LiveBrandRequestsApi
+import com.zoonk.android.feature.brands.FinishedLessons
+import com.zoonk.android.feature.brands.JobPlansStore
+import com.zoonk.android.feature.brands.LeftLessons
 import com.zoonk.android.feature.brands.LiveBrandsApi
+import com.zoonk.android.feature.brands.LiveJobPlansApi
 import com.zoonk.android.feature.buddy.BuddyStore
 import com.zoonk.android.feature.buddy.SavedBuddy
 import com.zoonk.android.feature.catalog.CatalogStore
@@ -189,12 +192,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -297,7 +303,7 @@ class AppContainer private constructor(
     val learningProfile = LearningProfileStore(LiveLearningProfileApi(api), cache)
     val push = FirebasePush(context, scope)
     val reminders =
-        StudyReminderStore(LiveStudyReminderApi(api), cache, push, sessions) {
+        StudyReminderStore(LiveStudyReminderApi(api), cache, push, sessions, drafts) {
             context.resources.configuration
                 .shownLocale()
                 .language
@@ -429,9 +435,11 @@ class AppContainer private constructor(
         )
 
     val brands = BrandsStore(LiveBrandsApi(api), cache)
+    val finishedLessons = FinishedLessons(context.getSharedPreferences(FinishedLessons.FILE, Context.MODE_PRIVATE))
+    val leftLessons = LeftLessons(context.getSharedPreferences(LeftLessons.FILE, Context.MODE_PRIVATE))
     val people = PeopleStore(LivePersonApi(api), cache, sessions)
     val ownPage = OwnPageStore(LiveOwnPageApi(api), cache)
-    val brandRequests = BrandRequestsStore(LiveBrandRequestsApi(api), cache, onboarding::startAsGuest)
+    val jobPlans = JobPlansStore(LiveJobPlansApi(api), cache)
 
     val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api, baseMaps), cache, timeZone)
     val mistakes = MistakesStore(LiveMistakesApi(api, baseMaps), cache, timeZone)
@@ -481,7 +489,13 @@ class AppContainer private constructor(
             reminders.reconcile()
         }
         scope.launch { sessions.keepRestoreKeys() }
+        scope.launch { merge(sessions.state, isForeground, networkAvailable).conflate().collect { reminders.finishPush() } }
         scope.launch { isForeground.collect { if (!it) updates.left() } }
+        scope.launch {
+            isForeground.distinctUntilChanged().filter { it }.collectLatest {
+                if (sessions.readAccountAgain()) cache.invalidate(setOf(DataDomain.OwnPage, DataDomain.UserSession))
+            }
+        }
         scope.launch {
             isForeground
                 .filter { it }

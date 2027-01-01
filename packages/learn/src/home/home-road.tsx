@@ -74,6 +74,7 @@ export function HomeRoad({
         }
       }}
       onOpen={(stage) => actions.openStage(toStage(stage))}
+      progress={learn.progress}
       ref={marks}
       seen={picked?.id}
       stages={toRoadStages(road)}

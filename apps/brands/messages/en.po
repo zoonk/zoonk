@@ -20,27 +20,33 @@ msgstr "Zoonk for Brands"
 
 #. The companies' site in search results: what it is and what a company gets.
 #: src/app/[lang]/page.tsx
-msgctxt "r2-YQ5"
-msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
-msgstr "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
+msgctxt "7Pbhro"
+msgid "Turn your pictures, help pages and docs into short lessons and courses that show what your product does and how to use it. People open them with no account. See your page before you pay."
+msgstr "Turn your pictures, help pages and docs into short lessons and courses that show what your product does and how to use it. People open them with no account. See your page before you pay."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
-msgctxt "0Hw6ww"
-msgid "Zoonk for Brands: turn your website into an academy"
-msgstr "Zoonk for Brands: turn your website into an academy"
+msgctxt "oJOH6b"
+msgid "Zoonk for Brands: short lessons that show your product working"
+msgstr "Zoonk for Brands: short lessons that show your product working"
 
-#. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
+#. Under “Show your product working.” The lessons are on the company's own page and made of its photos, screenshots and help pages.
 #: src/app/[lang]/page.tsx
-msgctxt "lQDr1k"
-msgid "Type your website. <em>Get your academy.</em>"
-msgstr "Type your website. <em>Get your academy.</em>"
+msgctxt "hFeb9o"
+msgid "Short lessons made from your own pictures and help pages. People see why it’s worth it and how to use it."
+msgstr "Short lessons made from your own pictures and help pages. People see why it’s worth it and how to use it."
+
+#. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
+#: src/app/[lang]/page.tsx
+msgctxt "8q0l7y"
+msgid "Show your product <em>working.</em>"
+msgstr "Show your product <em>working.</em>"
 
 #. The companies' prices page in search results.
 #: src/app/[lang]/pricing/page.tsx
-msgctxt "0ewi2k"
-msgid "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
-msgstr "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
+msgctxt "gAJupg"
+msgid "Your page and its lessons cost {month} a month, plus {lesson} the first time someone who shares their progress with you completes one. AI costs only when you press for it."
+msgstr "Your page and its lessons cost {month} a month, plus {lesson} the first time someone who shares their progress with you completes one. AI costs only when you press for it."
 
 #: src/app/[lang]/pricing/page.tsx
 #: src/components/site-header.tsx
@@ -59,23 +65,11 @@ msgctxt "7k9Z3B"
 msgid "Terms for companies"
 msgstr "Terms for companies"
 
-#. [price-estimate] An estimated amount on an example bill, such as “About $12”.
+#. On an example bill, over a number people can change: lessons people completed this month.
 #: src/components/bill-card.tsx
-msgctxt "bill.1eqIqz"
-msgid "About {price}"
-msgstr "About {price}"
-
-#. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
-#: src/components/bill-card.tsx
-msgctxt "bill.XgyReP"
-msgid "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
-msgstr "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
-
-#. Names the slider that changes an example month's bill, for screen readers.
-#: src/components/bill-card.tsx
-msgctxt "bill.lYRR9O"
-msgid "Lessons finished in a month"
-msgstr "Lessons finished in a month"
+msgctxt "bill.odE1Ih"
+msgid "Completed lessons"
+msgstr "Completed lessons"
 
 #. On an example bill: the company's page itself.
 #: src/components/bill-card.tsx
@@ -83,107 +77,11 @@ msgctxt "bill.Tgo-3c"
 msgid "Your page"
 msgstr "Your page"
 
-#. On an example bill: lessons people finished this month.
-#: src/components/bill-card.tsx
-msgctxt "bill.KaZ7SU"
-msgid "Finished lessons"
-msgstr "Finished lessons"
-
-#. On an example bill: the AI that wrote the month's new lessons. “We” is Zoonk: a lesson the company's own AI writes has no such cost. {count} is always 20.
-#: src/components/bill-card.tsx
-msgctxt "bill.7_BAea"
-msgid "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
-msgstr "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
-
 #. On an example bill, beside the month's total.
 #: src/components/bill-card.tsx
 msgctxt "bill.YtUcA-"
 msgid "A month"
 msgstr "A month"
-
-#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
-#: src/components/home-ai-idea.tsx
-msgctxt "H1tyrj"
-msgid "Fix a flat tire"
-msgstr "Fix a flat tire"
-
-#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
-#: src/components/home-ai-idea.tsx
-msgctxt "qgt3WX"
-msgid "Set your saddle height"
-msgstr "Set your saddle height"
-
-#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
-#: src/components/home-ai-idea.tsx
-msgctxt "zYf_L1"
-msgid "Clean and oil your chain"
-msgstr "Clean and oil your chain"
-
-#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
-#: src/components/home-ai-idea.tsx
-msgctxt "B0-HcL"
-msgid "Adjust your brakes"
-msgstr "Adjust your brakes"
-
-#. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
-#: src/components/home-ai-idea.tsx
-msgctxt "uEaxqR"
-msgid "Turn our help center into a course for new customers."
-msgstr "Turn our help center into a course for new customers."
-
-#. In the drawn chat, the AI's answer. Under it is the list of lessons it wrote.
-#: src/components/home-ai-idea.tsx
-msgctxt "K_pjhM"
-msgid "Done. I read 38 pages and wrote 4 lessons:"
-msgstr "Done. I read 38 pages and wrote 4 lessons:"
-
-#. On the drawn chat's button, which publishes what the AI wrote.
-#: src/components/home-ai-idea.tsx
-msgctxt "WCaf5C"
-msgid "Approve"
-msgstr "Approve"
-
-#. In a second drawn chat, what the founder types to their AI later, so it updates a lesson.
-#: src/components/home-ai-idea.tsx
-msgctxt "Korj5M"
-msgid "Returns are now 60 days."
-msgstr "Returns are now 60 days."
-
-#. In the drawn chat, a lesson's line before the change, crossed out.
-#: src/components/home-ai-idea.tsx
-msgctxt "c-dPsG"
-msgid "Return any part within 30 days."
-msgstr "Return any part within 30 days."
-
-#. In the drawn chat, the same line after the change.
-#: src/components/home-ai-idea.tsx
-msgctxt "BkhEZi"
-msgid "Return any part within 60 days."
-msgstr "Return any part within 60 days."
-
-#. On the companies' site, to a founder with no time to write courses: the AI they already use can write them. “Ask” is asking it to do that, never asking it a question. <em> marks the part on its own line.
-#: src/components/home-ai-idea.tsx
-msgctxt "mJoFzW"
-msgid "No time to write? <em>Ask your AI.</em>"
-msgstr "No time to write? <em>Ask your AI.</em>"
-
-#. Under “No time to write? Ask your AI.”
-#: src/components/home-ai-idea.tsx
-msgctxt "KNvNLR"
-msgid "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and updates them. You approve."
-msgstr "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and updates them. You approve."
-
-#. After saying a company's own AI can write its lessons: a company that connects no AI gets everything written by us.
-#: src/components/home-ai-idea.tsx
-msgctxt "QJIVs9"
-msgid "Don’t use one? We write everything for you."
-msgstr "Don’t use one? We write everything for you."
-
-#. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
-#: src/components/home-ai-idea.tsx
-msgctxt "2wgLYl"
-msgid "How to connect your AI"
-msgstr "How to connect your AI"
 
 #. On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.
 #: src/components/home-company-ideas.tsx
@@ -239,11 +137,11 @@ msgctxt "tx0jN7"
 msgid "The people who work at the booking app, with their jobs."
 msgstr "The people who work at the booking app, with their jobs."
 
-#. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
+#. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop, each in its own colors and typeface. “It” is the company's page on Zoonk. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
-msgctxt "F1lAnQ"
-msgid "Robots, coffee, <em>software.</em>"
-msgstr "Robots, coffee, <em>software.</em>"
+msgctxt "QpER5B"
+msgid "It looks <em>like your website.</em>"
+msgstr "It looks <em>like your website.</em>"
 
 #. Names a row of example pages for screen readers.
 #: src/components/home-examples.tsx
@@ -275,113 +173,239 @@ msgctxt "xUFpwA"
 msgid "Fix <em>a slipping chain</em>"
 msgstr "Fix <em>a slipping chain</em>"
 
-#. On the companies' site: a company's academy has courses that show what people can solve with its products. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "xKrvxf"
-msgid "Show what your product <em>can do.</em>"
-msgstr "Show what your product <em>can do.</em>"
+#. On the companies' site: a lesson that shows why a product is worth it sells it. <em> marks the part on its own line.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "e5vyKJ"
+msgid "Sell it by <em>showing it.</em>"
+msgstr "Sell it by <em>showing it.</em>"
 
-#. Under “Show what your product can do.”
-#: src/components/home-ideas.tsx
-msgctxt "9h9tw8"
-msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
-msgstr "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "bh0M8B"
-msgid "A booking app’s academy, opening on a course about clients who don’t show up."
-msgstr "A booking app’s academy, opening on a course about clients who don’t show up."
+#. Under “Sell it by showing it.”
+#: src/components/home-lesson-ideas.tsx
+msgctxt "a8Rgcg"
+msgid "Start with a problem people know. Then show each way to solve it, yours included: what it’s good for and where it stops."
+msgstr "Start with a problem people know. Then show each way to solve it, yours included: what it’s good for and where it stops."
 
 #. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "81dqiR"
-msgid "A robot maker’s academy, opening on a course about running a machine all night."
-msgstr "A robot maker’s academy, opening on a course about running a machine all night."
-
-#. On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "mf149D"
-msgid "Or they bring <em>their own.</em>"
-msgstr "Or they bring <em>their own.</em>"
-
-#. Under “Or they bring their own.”
-#: src/components/home-ideas.tsx
-msgctxt "-mxSxR"
-msgid "They type a problem or drop a photo. Your academy answers with lessons that use your products."
-msgstr "They type a problem or drop a photo. Your academy answers with lessons that use your products."
+#: src/components/home-lesson-ideas.tsx
+msgctxt "WuTstw"
+msgid "A roastery’s lesson opening on a photo of a cup and a question: your coffee tastes sour, what went wrong?"
+msgstr "A roastery’s lesson opening on a photo of a cup and a question: your coffee tastes sour, what went wrong?"
 
 #. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "AYBytf"
-msgid "A bike shop’s academy, where someone typed their problem and added a photo."
-msgstr "A bike shop’s academy, where someone typed their problem and added a photo."
+#: src/components/home-lesson-ideas.tsx
+msgctxt "8Z8Wrr"
+msgid "Three ways to a good cup, pods, a café and the roastery’s own beans, each with what it’s good for and where it stops."
+msgstr "Three ways to a good cup, pods, a café and the roastery’s own beans, each with what it’s good for and where it stops."
+
+#. On the companies' site: a lesson teaches how to use a product, one thing to press on each screen. <em> marks the part on its own line.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "vMGiyQ"
+msgid "Teach it <em>one tap at a time.</em>"
+msgstr "Teach it <em>one tap at a time.</em>"
+
+#. Under “Teach it one tap at a time.”
+#: src/components/home-lesson-ideas.tsx
+msgctxt "xlaLWi"
+msgid "Your real photos and screens, with a ring on what to press. It opens at once, no account needed."
+msgstr "Your real photos and screens, with a ring on what to press. It opens at once, no account needed."
 
 #. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "tUwnK0"
-msgid "What the page understood, and three of the shop’s products that help."
-msgstr "What the page understood, and three of the shop’s products that help."
-
-#. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "OFcoWt"
-msgid "Drop your docs. <em>We write the lessons.</em>"
-msgstr "Drop your docs. <em>We write the lessons.</em>"
-
-#. Under “Drop your docs. We write the lessons.”
-#: src/components/home-ideas.tsx
-msgctxt "vXL72q"
-msgid "A help center, a PDF, a folder on GitHub. Your page is good without them and better with them."
-msgstr "A help center, a PDF, a folder on GitHub. Your page is good without them and better with them."
+#: src/components/home-lesson-ideas.tsx
+msgctxt "JHfxba"
+msgid "A robot maker’s lesson opening on what you’ll have at the end: a photo of the arm reaching a box."
+msgstr "A robot maker’s lesson opening on what you’ll have at the end: a photo of the arm reaching a box."
 
 #. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "w3-9Z2"
-msgid "A company’s documents."
-msgstr "A company’s documents."
+#: src/components/home-lesson-ideas.tsx
+msgctxt "-c0puo"
+msgid "The next step: the arm’s own screen, with a ring on the button to press."
+msgstr "The next step: the arm’s own screen, with a ring on the button to press."
+
+#. On the companies' site, after how one lesson teaches one thing: a company puts its lessons together as a course. <em> marks the part on its own line.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "5j2BDv"
+msgid "Make it <em>a whole course.</em>"
+msgstr "Make it <em>a whole course.</em>"
+
+#. Under “Make it a whole course.”
+#: src/components/home-lesson-ideas.tsx
+msgctxt "36YHR1"
+msgid "Put your lessons in order, in chapters. People leave, come back another day, and it opens where they stopped. No account needed."
+msgstr "Put your lessons in order, in chapters. People leave, come back another day, and it opens where they stopped. No account needed."
 
 #. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "9kzMPm"
-msgid "Asking for a new course, from what people keep asking for."
-msgstr "Asking for a new course, from what people keep asking for."
-
-#. On the companies' site: a company sees which problems its customers have most. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "CR1MSP"
-msgid "See where <em>they get stuck.</em>"
-msgstr "See where <em>they get stuck.</em>"
-
-#. Under “See where they get stuck.”
-#: src/components/home-ideas.tsx
-msgctxt "1hGtTh"
-msgid "The questions people bring, counted. The ones no lesson answers yet come first."
-msgstr "The questions people bring, counted. The ones no lesson answers yet come first."
+#: src/components/home-lesson-ideas.tsx
+msgctxt "CrEa_1"
+msgid "A roastery’s course on café coffee at home: three chapters, four lessons done, the next one in bold and a button to continue."
+msgstr "A roastery’s course on café coffee at home: three chapters, four lessons done, the next one in bold and a button to continue."
 
 #. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "SUHjaz"
-msgid "Problems people have, with how many have each."
-msgstr "Problems people have, with how many have each."
+#: src/components/home-lesson-ideas.tsx
+msgctxt "OSc0kI"
+msgid "The end of a lesson: a check, how far the course has come, and a button to the next lesson."
+msgstr "The end of a lesson: a check, how far the course has come, and a button to the next lesson."
 
-#. On the companies' site: a company sees the people learning on its page. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "My6Lg4"
-msgid "Know who’s <em>learning.</em>"
-msgstr "Know who’s <em>learning.</em>"
+#. On the companies' site: a lesson plays inside a page of the company's own website, such as a help article. “It” is the lesson. <em> marks the part on its own line.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "dDfjvL"
+msgid "Put it <em>on your own site.</em>"
+msgstr "Put it <em>on your own site.</em>"
 
-#. Under “Know who’s learning.”
-#: src/components/home-ideas.tsx
-msgctxt "Hl0YPd"
-msgid "Names and emails, what each person wants to do and how far they got."
-msgstr "Names and emails, what each person wants to do and how far they got."
+#. Under “Put it on your own site.”
+#: src/components/home-lesson-ideas.tsx
+msgctxt "I0220M"
+msgid "Paste one line of code, and the lesson plays inside your help page or your shop, in your own colors and typeface."
+msgstr "Paste one line of code, and the lesson plays inside your help page or your shop, in your own colors and typeface."
 
 #. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "4IedOr"
-msgid "The people learning, with their emails and the lessons they finished."
-msgstr "The people learning, with their emails and the lessons they finished."
+#: src/components/home-lesson-ideas.tsx
+msgctxt "pNr0GP"
+msgid "A roastery’s own shop: this week’s beans, and under them a lesson that asks why your coffee tastes sour."
+msgstr "A roastery’s own shop: this week’s beans, and under them a lesson that asks why your coffee tastes sour."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "z4Xuft"
+msgid "A help page on a booking app’s own website, with a lesson playing between its lines."
+msgstr "A help page on a booking app’s own website, with a lesson playing between its lines."
+
+#. On the companies' site: a company sees the screen where people leave each lesson. <em> marks the part on its own line.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "vobqb7"
+msgid "See where <em>they stop.</em>"
+msgstr "See where <em>they stop.</em>"
+
+#. Under “See where they stop.”
+#: src/components/home-lesson-ideas.tsx
+msgctxt "EP9HJc"
+msgid "How many people opened each lesson, how far they got and how many went on to your product. And what they looked for and didn’t find."
+msgstr "How many people opened each lesson, how far they got and how many went on to your product. And what they looked for and didn’t find."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "cNVgF5"
+msgid "A lesson’s pictures in a row, with how many people got to each."
+msgstr "A lesson’s pictures in a row, with how many people got to each."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "NblQqx"
+msgid "What people asked for, with how many asked for each."
+msgstr "What people asked for, with how many asked for each."
+
+#. Under the counts a company sees, which name nobody. Someone who learns can log in and agree to share their progress with it.
+#: src/components/home-lesson-ideas.tsx
+msgctxt "XfQlGS"
+msgid "People who log in and share with you show you who they are too."
+msgstr "People who log in and share with you show you who they are too."
+
+#. On the companies' site: a company makes a course out of the help pages it already has. <em> marks the part on its own line.
+#: src/components/home-making-ideas.tsx
+msgctxt "B0bSLM"
+msgid "Start from <em>what you have.</em>"
+msgstr "Start from <em>what you have.</em>"
+
+#. Under “Start from what you have.”
+#: src/components/home-making-ideas.tsx
+msgctxt "CK4AD-"
+msgid "Paste a link to your help pages, your docs or an old course. AI turns it into lessons, and you check each one before anyone sees it."
+msgstr "Paste a link to your help pages, your docs or an old course. AI turns it into lessons, and you check each one before anyone sees it."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "HrSaIN"
+msgid "A booking app’s course, made from its help pages: three chapters, three lessons ready and one being written."
+msgstr "A booking app’s course, made from its help pages: three chapters, three lessons ready and one being written."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "JnT1By"
+msgid "A step of one of its lessons: the switch to turn on, and where it is."
+msgstr "A step of one of its lessons: the switch to turn on, and where it is."
+
+#. On the companies' site: how little a company needs to make a lesson. <em> marks the part on its own line.
+#: src/components/home-making-ideas.tsx
+msgctxt "_0tgAS"
+msgid "Five pictures <em>make a lesson.</em>"
+msgstr "Five pictures <em>make a lesson.</em>"
+
+#. Under “Five pictures make a lesson.”
+#: src/components/home-making-ideas.tsx
+msgctxt "fwClHM"
+msgid "Add your photos or screenshots, put a ring on what to press and write one line under each. Then print its code on your box, your counter or your receipts."
+msgstr "Add your photos or screenshots, put a ring on what to press and write one line under each. Then print its code on your box, your counter or your receipts."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "syXsVt"
+msgid "Making a lesson: its five pictures in a row, one of them large with a ring being placed on it, and the line under it."
+msgstr "Making a lesson: its five pictures in a row, one of them large with a ring being placed on it, and the line under it."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "cNOlkX"
+msgid "The lesson on the company’s page: a code to scan and its address."
+msgstr "The lesson on the company’s page: a code to scan and its address."
+
+#. On the companies' site, after making a lesson by hand: the AI a company already uses can make it. “Ask” is asking it to do that, never asking it a question. <em> marks the part on its own line.
+#: src/components/home-making-ideas.tsx
+msgctxt "qViULW"
+msgid "Or ask <em>your AI.</em>"
+msgstr "Or ask <em>your AI.</em>"
+
+#. Under “Or ask your AI.”
+#: src/components/home-making-ideas.tsx
+msgctxt "tIgmDG"
+msgid "Claude, ChatGPT, Grok or Muse does the task in your product, takes a picture at each step and writes the lines. You approve."
+msgstr "Claude, ChatGPT, Grok or Muse does the task in your product, takes a picture at each step and writes the lines. You approve."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "XRUGTF"
+msgid "Somebody at a booking app asks their AI for a lesson. It answers with four pictures it took, a line for each and a button to approve."
+msgstr "Somebody at a booking app asks their AI for a lesson. It answers with four pictures it took, a line for each and a button to approve."
+
+#. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
+#: src/components/home-making-ideas.tsx
+msgctxt "2wgLYl"
+msgid "How to connect your AI"
+msgstr "How to connect your AI"
+
+#. On the companies' site, the third way to make a lesson: record a video of the task a single time. <em> marks the part on its own line.
+#: src/components/home-making-ideas.tsx
+msgctxt "eD2qV2"
+msgid "Or film it once. <em>Get the steps.</em>"
+msgstr "Or film it once. <em>Get the steps.</em>"
+
+#. Under “Or film it once. Get the steps.”
+#: src/components/home-making-ideas.tsx
+msgctxt "j3dO63"
+msgid "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The full video stays on your device, and AI sees only pictures from it."
+msgstr "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The full video stays on your device, and AI sees only pictures from it."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "QnDGJa"
+msgid "A video of an iced coffee being made, while its steps are found."
+msgstr "A video of an iced coffee being made, while its steps are found."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "1XWzcd"
+msgid "The lesson it became: a picture for each step, and a line under it."
+msgstr "The lesson it became: a picture for each step, and a line under it."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-pieces.tsx
+msgctxt "KyntTV"
+msgid "A roastery’s lesson: a photo of a coffee bag, with a ring on the clip to press."
+msgstr "A roastery’s lesson: a photo of a coffee bag, with a ring on the clip to press."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-pieces.tsx
+msgctxt "raRWwU"
+msgid "A booking app’s lesson: its real screen, with a ring on the switch to turn on and one line that says so."
+msgstr "A booking app’s lesson: its real screen, with a ring on the switch to turn on and one line that says so."
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
@@ -389,41 +413,65 @@ msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Home"
 
-#. Answers “Can I use my own AI?” on the companies' prices page. {lesson} is a price, such as $0.10.
+#. Answers “Do I need an AI?” on the companies' prices page.
 #: src/components/price-questions.tsx
-msgctxt "pcXdZT"
-msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you."
-msgstr "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you."
+msgctxt "M2DWDR"
+msgid "No. Add your photos or screenshots, put a ring on what to press and write one line under each. If you already use Claude, ChatGPT, Grok or Muse, it can make the lesson in your product and you approve it."
+msgstr "No. Add your photos or screenshots, put a ring on what to press and write one line under each. If you already use Claude, ChatGPT, Grok or Muse, it can make the lesson in your product and you approve it."
 
-#. A company asking whether the AI it already uses, such as Claude, can write its lessons and run its page.
+#. A company asking whether it needs an AI tool of its own to make lessons about its product.
 #: src/components/price-questions.tsx
-msgctxt "QnVCQx"
-msgid "Can I use my own AI?"
-msgstr "Can I use my own AI?"
+msgctxt "7rJVzj"
+msgid "Do I need an AI?"
+msgstr "Do I need an AI?"
 
-#. Answers “What is AI usage?” on the companies' prices page.
+#. Answers “What if I have no pictures?” on the companies' prices page. A phone's camera is enough.
 #: src/components/price-questions.tsx
-msgctxt "3Hlojw"
-msgid "The lessons we write for you, their pictures and answers to people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
-msgstr "The lessons we write for you, their pictures and answers to people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
+msgctxt "huXUtw"
+msgid "Film the task once on your phone, up to three minutes. We take the pictures from your video and write a line for each. Every picture is your real product: we never draw one."
+msgstr "Film the task once on your phone, up to three minutes. We take the pictures from your video and write a line for each. Every picture is your real product: we never draw one."
 
-#. A company asking about the AI line on its bill.
+#. A company asking how to make lessons when it has no photos or screenshots of its product.
 #: src/components/price-questions.tsx
-msgctxt "6lhmGG"
-msgid "What is AI usage?"
-msgstr "What is AI usage?"
+msgctxt "NTnw9x"
+msgid "What if I have no pictures?"
+msgstr "What if I have no pictures?"
+
+#. Answers “What does AI cost?” on the companies' prices page. {video}, {material} and {lesson} are estimates that say so, such as “About $0.10”.
+#: src/components/price-questions.tsx
+msgctxt "_lHd4_"
+msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Making lessons yourself or with your own AI costs nothing."
+msgstr "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Making lessons yourself or with your own AI costs nothing."
+
+#. A company asking what it pays for the AI that helps it make lessons.
+#: src/components/price-questions.tsx
+msgctxt "eskO79"
+msgid "What does AI cost?"
+msgstr "What does AI cost?"
 
 #. Answers “Can the bill surprise me?” on the companies' prices page.
 #: src/components/price-questions.tsx
-msgctxt "FtpDGD"
-msgid "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
-msgstr "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
+msgctxt "Ya7Ltz"
+msgid "Not if you set a monthly limit. When you reach it, your page and its lessons stay open to everyone, and nothing more goes on your bill until the next month starts or you raise the limit."
+msgstr "Not if you set a monthly limit. When you reach it, your page and its lessons stay open to everyone, and nothing more goes on your bill until the next month starts or you raise the limit."
 
 #. A company asking whether it can pay more than it expected.
 #: src/components/price-questions.tsx
 msgctxt "Zstk7m"
 msgid "Can the bill surprise me?"
 msgstr "Can the bill surprise me?"
+
+#. Answers “Who do I pay for?” on the companies' prices page. {lesson} is a price, such as $0.10. Someone agrees to share when they log in on the company's page.
+#: src/components/price-questions.tsx
+msgctxt "cgXeCr"
+msgid "People who log in and agree to share their progress with you: {lesson} the first time each one completes a lesson. Everyone else opens your lessons at no cost to you."
+msgstr "People who log in and agree to share their progress with you: {lesson} the first time each one completes a lesson. Everyone else opens your lessons at no cost to you."
+
+#. A company asking which of the people who take its lessons it is charged for.
+#: src/components/price-questions.tsx
+msgctxt "eG7N2p"
+msgid "Who do I pay for?"
+msgstr "Who do I pay for?"
 
 #. Answers “What if someone repeats a lesson?” on the companies' prices page.
 #: src/components/price-questions.tsx
@@ -451,9 +499,9 @@ msgstr "Can I use my own domain?"
 
 #. Answers “What happens if I cancel?” on the companies' prices page.
 #: src/components/price-questions.tsx
-msgctxt "orqXhP"
-msgid "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
-msgstr "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
+msgctxt "Y3GWQ6"
+msgid "Your page and its lessons stay open at its zoonk.app address, and you can export them from your dashboard. You stop seeing who people are, and you subscribe again to change more than one lesson."
+msgstr "Your page and its lessons stay open at its zoonk.app address, and you can export them from your dashboard. You stop seeing who people are, and you subscribe again to change more than one lesson."
 
 #. A company asking what happens to its page after it stops paying.
 #: src/components/price-questions.tsx
@@ -467,35 +515,59 @@ msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "Questions"
 
-#. On the prices card, what a company's plan buys first: the company pays for the lessons, so its customers don't.
+#. On a company's prices: what it pays for each lesson Zoonk's AI writes. One it makes itself or with its own AI costs nothing. A phone has room for about 24 letters, as in “Cada aula da nossa IA”.
 #: src/components/prices.tsx
-msgctxt "6wGHqs"
-msgid "Lessons your customers don’t pay for"
-msgstr "Lessons your customers don’t pay for"
+msgctxt "QdDlvl"
+msgid "Each lesson our AI writes"
+msgstr "Each lesson our AI writes"
 
-#. On the prices card, what a company gets: no limit on learners.
+#. Under the price of each lesson our AI writes. It says two things that price depends on: the price above is for a lesson made from the company's documents, and {price}, such as “About $0.20”, is for one made from a video. The AI starts only once somebody has seen the price and pressed.
 #: src/components/prices.tsx
-msgctxt "ZvWtes"
-msgid "As many people as you like"
-msgstr "As many people as you like"
+msgctxt "WT01YT"
+msgid "From your docs. {price} from a video. You see the price before it starts"
+msgstr "From your docs. {price} from a video. You see the price before it starts"
 
-#. On the prices card, what a company gets.
+#. On the prices card, what a company's plan has: no limit on its lessons or on who opens them.
 #: src/components/prices.tsx
-msgctxt "CmYMZp"
-msgid "Courses from your website and docs"
-msgstr "Courses from your website and docs"
+msgctxt "yF32qd"
+msgid "As many lessons and people as you like"
+msgstr "As many lessons and people as you like"
 
-#. On the prices card, what a company gets to see about its learners.
+#. On the prices card: whoever learns on a company's page never pays and needs no account.
 #: src/components/prices.tsx
-msgctxt "EUDvCF"
-msgid "Names, emails, questions and progress"
-msgstr "Names, emails, questions and progress"
+msgctxt "bUELC7"
+msgid "People pay nothing and need no account"
+msgstr "People pay nothing and need no account"
 
-#. On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can write lessons and change its page.
+#. On the prices card, what a company sees about each of its lessons: how many people opened it, got to each screen and went on to its product.
+#: src/components/prices.tsx
+msgctxt "Kn0xjo"
+msgid "Where people stop, and what they ask for"
+msgstr "Where people stop, and what they ask for"
+
+#. On the prices card, what a company sees about the people who agreed to share that with it.
+#: src/components/prices.tsx
+msgctxt "yHphJO"
+msgid "Names and emails of people who share them"
+msgstr "Names and emails of people who share them"
+
+#. On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can make lessons and change its page.
 #: src/components/prices.tsx
 msgctxt "Bz3yKq"
 msgid "Lessons and changes from your own AI"
 msgstr "Lessons and changes from your own AI"
+
+#. On the prices card, what a company's page and lessons are drawn in: its own colors and typeface, from its website.
+#: src/components/prices.tsx
+msgctxt "rsIFJo"
+msgid "Your own colors and typeface"
+msgstr "Your own colors and typeface"
+
+#. On the prices card, what a company can do with its lessons: play them inside pages of its own website.
+#: src/components/prices.tsx
+msgctxt "kY1FEs"
+msgid "Lessons inside your own website"
+msgstr "Lessons inside your own website"
 
 #. On the prices card, what a company gets: its page in the languages it picks.
 #: src/components/prices.tsx
@@ -503,7 +575,7 @@ msgctxt "YqQdf_"
 msgid "Any of {count} languages"
 msgstr "Any of {count} languages"
 
-#. [begin] The button that reads the website a company typed, the first step to its academy.
+#. [begin] The button that reads the website a company typed, the first step to its page.
 #: src/components/prices.tsx
 msgctxt "startAcademy"
 msgid "Start"
@@ -600,7 +672,7 @@ msgctxt "websiteBox.aaFhEl"
 msgid "yourcompany.com"
 msgstr "yourcompany.com"
 
-#. [begin] The button that reads the website a company typed, the first step to its academy.
+#. [begin] The button that reads the website a company typed, the first step to its page.
 #: src/components/website-box.tsx
 msgctxt "websiteBox.startAcademy"
 msgid "Start"
@@ -618,14 +690,14 @@ msgctxt "websiteBox.aGNnE2"
 msgid "We couldn’t read your website. Try again."
 msgstr "We couldn’t read your website. Try again."
 
-#. Under the box where a visitor types their company's website: a company's academy opens to everyone without paying.
+#. Under the box where a visitor types their company's website: a company pays nothing for its page and one lesson on it.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.l9VBVT"
-msgid "Going live is free."
-msgstr "Going live is free."
+msgctxt "websiteBox.lZpLfT"
+msgid "Your page and first lesson cost nothing."
+msgstr "Your page and first lesson cost nothing."
 
 #. Describes the picture a shared link to the companies' site shows.
 #: src/lib/page-metadata.ts
-msgctxt "aVpkQf"
-msgid "Type your website. Get your academy."
-msgstr "Type your website. Get your academy."
+msgctxt "tRF8f9"
+msgid "Two short lessons on phones, each showing a product with a ring on what to press."
+msgstr "Two short lessons on phones, each showing a product with a ring on what to press."

@@ -7,7 +7,7 @@ import {
   PATH_FORMATS,
   isLevelUnfinished,
 } from "../courses/course-levels";
-import { COMPANY_WRITER } from "../courses/whole-course";
+import { NOT_BY_COMPANY } from "../courses/whole-course";
 import { type CourseOutlineNeed } from "./curriculum-scope";
 
 const MAX_LEVELS_ATTEMPTS = 8;
@@ -25,7 +25,7 @@ const OWES_LEVELS = {
         { courseChapters: { level: { in: [...MASTERY_LEVELS] } } },
       ],
     },
-    { OR: [{ model: { isNull: true } }, { model: { ne: COMPANY_WRITER } }] },
+    NOT_BY_COMPANY,
   ],
   RAW: (row) => sql`(
     SELECT count(*) FROM (

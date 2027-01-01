@@ -16,6 +16,10 @@ export function usePageNames() {
       id: "practicePage",
       message: "Practice",
     }),
-    stages: t("All stages"),
+    stages: t({
+      description:
+        "A short label beside a stage's name, and the name of the page it opens: every stage of the learner's plan, where the app's home shows only a few. Never a subscription.",
+      message: "Full plan",
+    }),
   };
 }

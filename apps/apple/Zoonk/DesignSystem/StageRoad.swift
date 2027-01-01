@@ -12,6 +12,8 @@ struct StudyRoad {
     let title: String
     var call = false
     var done = false
+    /// Done without a lesson studied, since the learner already knew it.
+    var known = false
     var actionable = true
 
     var name: String {
@@ -30,6 +32,8 @@ struct StudyRoad {
   let current: Place
   let buddy: BuddyLook
   var days: String?
+  /// How much of the goal is done, where the screen doesn't say it itself.
+  var percent: String?
   var continues = false
 }
 
@@ -59,8 +63,8 @@ struct StageRoad: View {
   private var side: CGFloat { min(58, max(arrival == nil ? 44 : 54, diameter)) }
   private var buddyHeight: CGFloat { arrival == nil ? 84 : 144 }
   private var axis: CGFloat {
-    let ink = BuddyArt(look: road.buddy, crop: .ink).viewBox
-    return max(100, ink.height * buddyHeight / 120 + side / 2 + (arrival == nil ? 8 : 44))
+    let buddy = BuddyFigure.size(of: road.buddy, height: buddyHeight)
+    return max(100, buddy.height + side / 2 + (arrival == nil ? 8 : 44))
   }
 
   var body: some View {
@@ -100,7 +104,9 @@ struct StageRoad: View {
         if let days = road.days {
           Text(verbatim: days)
             .typeStyle(.meta.weight(.semibold).monospacedDigit())
-            .padding(.horizontal, 8)
+            .padding(.leading, 8)
+            // It ends where the flag's drawing does, on the page's column.
+            .padding(.trailing, side / 4)
             .frame(
               width: min(layout.width, max(layout.width / 2, layout.flag + side / 2)),
               alignment: .trailing
@@ -116,6 +122,28 @@ struct StageRoad: View {
           )
           .frame(width: 0, height: 0, alignment: .bottom)
           .position(x: x, y: axis - layout.above)
+
+          if let percent = road.percent {
+            // The buddy says it, ahead or, where the page's edge is near, behind. The small corner is
+            // toward who says it.
+            let isBehind = layout.width - x < 116
+            Text(verbatim: percent)
+              .typeStyle(.verdictWord.weight(.semibold).monospacedDigit())
+              .foregroundStyle(Color.successText)
+              .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+              .padding(.horizontal, 10)
+              .padding(.vertical, 5)
+              .background(
+                Color.success.opacity(0.15),
+                in: UnevenRoundedRectangle(
+                  topLeadingRadius: Radius.xl, bottomLeadingRadius: isBehind ? Radius.xl : 4,
+                  bottomTrailingRadius: isBehind ? 4 : Radius.xl, topTrailingRadius: Radius.xl,
+                  style: .continuous)
+              )
+              .fixedSize()
+              .frame(width: 0, alignment: isBehind ? .trailing : .leading)
+              .position(x: x + (isBehind ? -32 : 32), y: axis - layout.above - 49)
+          }
         }
       }
       .frame(width: layout.width, height: proxy.size.height, alignment: .topLeading)
@@ -162,6 +190,7 @@ struct StageRoad: View {
         localized: "You are here", table: "Plan", comment: "Spoken on the learner's current phase")
     }
     if mark.id == .flag { return road.days ?? "" }
+    if mark.known { return String(localized: .passedOver) }
     return mark.done
       ? String(
         localized: "Done", table: "Plan",
@@ -236,14 +265,21 @@ private struct RoadLayout {
     let edge = width - gutter - side / 4
     // A narrow phone still shows five places before the dots.
     let fifth = edge - 32 - side / 2
-    let step = min(side + 22, max(side + 18, (fifth - first) / 4))
-    self.step = step
+    let near = min(side + 22, max(side + 18, (fifth - first) / 4))
     let from = arrival.flatMap { arrival in marks.firstIndex { $0.id == .stage(arrival.from) } }
     let progress = CGFloat(arrival?.progress ?? 1)
     let gap: Int? = if case .stage = road.current { nil } else { current }
     self.gap = gap
+    let starts = marks.first?.id == .stage(1)
+    // On a page a plan that fits whole goes from the page's edge to the flag at the other.
+    let isWhole = arrival == nil && starts && !road.continues
+    // The buddy that arrived stands right beside the flag, not a place away.
+    let beside: CGFloat? = arrival == nil && road.current == .flag ? side * 0.75 : nil
+    let places = CGFloat(marks.count - (gap == nil || beside != nil ? 1 : 0))
+    let step = isWhole ? max(near, (edge - first - (beside ?? 0)) / max(1, places)) : near
+    self.step = step
     let focus = selectedIndex ?? (arrival?.landed != nil ? from : nil) ?? current ?? 0
-    let space = gap == nil ? 0 : step * progress
+    let space = beside ?? (gap == nil ? 0 : step * progress)
     self.space = space
     let mid =
       arrival == nil && width < 640
@@ -253,7 +289,6 @@ private struct RoadLayout {
     let target = CGFloat(focus) * step + ((gap ?? focus) < focus ? space : 0)
     let source = CGFloat(from ?? focus) * step
     let length = CGFloat(marks.count - 1) * step + space
-    let starts = marks.first?.id == .stage(1)
     var origin = center - (source + (target - source) * progress)
     // On a page the road never starts after the page's edge, nor ends before the flag's.
     if arrival == nil {
@@ -301,11 +336,15 @@ struct RoadMark: View {
   var body: some View {
     // A stage ahead becomes the ring; one that's done keeps its check inside it.
     let isRing = selected && !done
+    let known = done && mark.known
+    let filled = here || (done && !known)
     let diameter = here || isRing ? side : side - 8
     Group {
       if case .stage(let number) = mark.id {
         Group {
-          if done {
+          if known {
+            Image(systemName: "forward.fill").font(.system(size: diameter * 0.36, weight: .bold))
+          } else if done {
             Image(systemName: "checkmark").font(.system(size: diameter * 0.43, weight: .bold))
           } else {
             Text(verbatim: String(number))
@@ -316,11 +355,13 @@ struct RoadMark: View {
               .padding(.horizontal, diameter * 0.14)
           }
         }
-        .foregroundStyle(here || done ? .boxBackground : Color(.foreground))
+        .foregroundStyle(
+          filled ? .boxBackground : known ? .mutedForeground : Color(.foreground)
+        )
         .frame(width: diameter, height: diameter)
-        .background(here || done ? Color.success : .boxBackground, in: .circle)
+        .background(filled ? Color.success : .boxBackground, in: .circle)
         .overlay {
-          if !(here || done) {
+          if !filled {
             Circle().strokeBorder(
               Color(.foreground).opacity(isRing || contrast == .increased ? 1 : 0.3),
               lineWidth: isRing ? 2 : 1)

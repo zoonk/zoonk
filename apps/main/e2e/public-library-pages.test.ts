@@ -56,6 +56,7 @@ async function createLibraryCourse() {
     libraryLessonFixture({
       homeChapterId: chapter.id,
       slug: `electron-shells-${id}`,
+      summary: { ideas: [{ text: `How its shells fill ${id}` }] },
       title: `How do electrons fill the shells ${id}`,
     }),
   ]);
@@ -160,15 +161,11 @@ async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; p
   return { asked, runId };
 }
 
-/**
- * Library pages skip the build's instant check, since they hold no loading boundary. Under
- * `instant()` nothing the server renders at the tap arrives, so the page must come whole from its
- * link's prefetch.
- */
+/** Under `instant()` nothing the server renders at the tap arrives, so the page must come whole from its link's prefetch. */
 test.describe("a tap inside the public Library", () => {
   test("shows a lesson from its link's prefetch on its chapter's page", async ({ page }) => {
     const { chapterPath, id, lessonPath, written } = await createLibraryCourse();
-    const prefetched = waitForStaticPagePrefetch(page, lessonPath);
+    const prefetched = waitForFullPrefetch(page, lessonPath);
 
     await page.goto(chapterPath);
 
@@ -187,7 +184,7 @@ test.describe("a tap inside the public Library", () => {
 
   test("shows a chapter from its link's prefetch on its course's page", async ({ page }) => {
     const { chapter, chapterPath, coursePath, written } = await createLibraryCourse();
-    const prefetched = waitForStaticPagePrefetch(page, chapterPath);
+    const prefetched = waitForFullPrefetch(page, chapterPath);
 
     await page.goto(coursePath);
 
@@ -289,7 +286,7 @@ test.describe("public Library lesson page", () => {
 
     await page.getByRole("button", { name: "Continue" }).click();
 
-    await expect(page.getByText(playableStepContent.check.question)).toBeVisible();
+    await expect(page.getByText(playableStepContent.check.question).last()).toBeVisible();
   });
 
   test("opens the player from an answer tapped before the page hydrates, with that answer only", async ({
@@ -342,6 +339,133 @@ test.describe("public Library lesson page", () => {
 
     await expect(page.getByText(playableStepContent.explanation.title)).toBeVisible();
     expect(asked).toHaveLength(1);
+  });
+});
+
+const CRAWLER = "Mozilla/5.0 (compatible; GPTBot/1.4; +https://openai.com/gptbot)";
+
+/** What a page says and tells search engines, whichever version of it this is. */
+function readPage(page: Page) {
+  return page.evaluate(() => ({
+    blocks: [...document.querySelectorAll("main :is(h1, p, li > a, li:not(:has(*)))")].map(
+      (block) => block.textContent,
+    ),
+    head: {
+      canonical: document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
+      heading: document.querySelector("h1")?.textContent,
+      jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map(
+        (script) => JSON.parse(script.textContent) as unknown,
+      ),
+      language: document.documentElement.lang,
+      tags: Object.fromEntries(
+        ["description", "robots", "og:image", "og:title", "twitter:card"].map((name) => [
+          name,
+          document.querySelector<HTMLMetaElement>(`meta[name="${name}"], meta[property="${name}"]`)
+            ?.content,
+        ]),
+      ),
+      title: document.title,
+    },
+    links: [
+      ...new Set(
+        [...document.querySelectorAll("a")]
+          .map((link) => new URL(link.href).pathname)
+          .filter((path) => path.startsWith("/b/")),
+      ),
+    ].toSorted(),
+    words: document.body.textContent,
+  }));
+}
+
+test.describe("a Library page for a reader that runs no scripts", () => {
+  for (const kind of ["chapter", "written lesson", "lesson nobody has asked for yet"] as const) {
+    test(`has the words, links and head a person's page has, and no others, for a ${kind}`, async ({
+      page,
+      request,
+    }) => {
+      const { chapter, chapterPath, id, lessonPath, unwritten, unwrittenPath, written } =
+        await createLibraryCourse();
+
+      const { path, words } = {
+        chapter: {
+          path: chapterPath,
+          words: [chapter.description, `Explain why atoms are stable ${id}`, unwritten.title],
+        },
+        "lesson nobody has asked for yet": {
+          path: unwrittenPath,
+          words: [unwritten.description, `How its shells fill ${id}`, written.title],
+        },
+        "written lesson": {
+          path: lessonPath,
+          words: [
+            "Does the electron circle the nucleus like Earth circles the Sun?",
+            "No, it's more like a cloud",
+            `The planet picture can't work ${id}`,
+          ],
+        },
+      }[kind];
+
+      await page.goto(path);
+
+      await expect(page.getByText(words[0] ?? "").first()).toBeVisible();
+
+      const forPeople = await readPage(page);
+
+      const response = await request.get(path, { headers: { "user-agent": CRAWLER } });
+      const html = await response.text();
+
+      expect(html).not.toMatch(/<script(?! type="application\/ld\+json")/u);
+
+      await page.setContent(html);
+      const forCrawlers = await readPage(page);
+
+      expect(forCrawlers.head).toStrictEqual(forPeople.head);
+      expect(forCrawlers.links).toStrictEqual(forPeople.links);
+
+      const missing = words.filter((word) => !forCrawlers.words.includes(word));
+      const extra = forCrawlers.blocks.filter((said) => !forPeople.words.includes(said));
+
+      expect({ extra, missing }).toStrictEqual({ extra: [], missing: [] });
+    });
+  }
+
+  test("answers with the status of a page that's gone, moved or asked for at the wrong address", async ({
+    request,
+  }) => {
+    const { chapterPath, coursePath, lessonPath } = await createLibraryCourse();
+
+    const ask = async (path: string) => {
+      const response = await request.get(path, {
+        headers: { "user-agent": CRAWLER },
+        maxRedirects: 0,
+      });
+
+      const { location } = response.headers();
+      return [response.status(), location ? new URL(location, "http://x").pathname : null];
+    };
+
+    await expect(ask(`${coursePath}-gone/ch/waves`)).resolves.toStrictEqual([404, null]);
+    await expect(ask(`${coursePath}/ch/gone`)).resolves.toStrictEqual([308, coursePath]);
+    await expect(ask(`${chapterPath}/l/gone`)).resolves.toStrictEqual([308, coursePath]);
+    await expect(ask(`/crawler${lessonPath}`)).resolves.toStrictEqual([308, lessonPath]);
+  });
+
+  test("keeps a lesson's words from adding markup", async ({ request }) => {
+    const { chapterPath, id, unwritten, unwrittenPath } = await createLibraryCourse();
+    const title = `</title><script>alert(1)</script>"><img src=x ${id}`;
+    await db.update(tables.lessons).set({ title }).where(eq(tables.lessons.id, unwritten.id));
+
+    const pages = await Promise.all(
+      [unwrittenPath, chapterPath].map(async (path) => {
+        const response = await request.get(path, { headers: { "user-agent": CRAWLER } });
+        return response.text();
+      }),
+    );
+
+    for (const html of pages) {
+      expect(html).toContain("&lt;script&gt;alert(1)");
+      expect(html).not.toMatch(/<script>|<img/u);
+    }
   });
 });
 

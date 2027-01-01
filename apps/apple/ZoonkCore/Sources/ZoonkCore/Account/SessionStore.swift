@@ -40,6 +40,12 @@ public final class SessionStore {
   @ObservationIgnored public var subscriptionChanged: (@MainActor () -> Void)?
   /// The same learner's name or username changed, here or on another device.
   @ObservationIgnored public var profileChanged: (@MainActor () -> Void)?
+  /// A read of the account brought another photo than the one shown here.
+  @ObservationIgnored public var photoChangedElsewhere: (@MainActor () -> Void)?
+  /// A guest logged in or signed up, given both account ids: what this device keeps for the guest is
+  /// the account's now, as what the server keeps is.
+  @ObservationIgnored public var guestSignedIn:
+    (@MainActor (_ guest: String, _ account: String) -> Void)?
 
   private let api: any AccountAPIClient
   private let credentialStore: any SessionCredentialStoring
@@ -246,6 +252,13 @@ public final class SessionStore {
     return account
   }
 
+  public func showPhoto(_ image: String?) {
+    guard var account, account.user.image != image else { return }
+
+    account.user.image = image
+    state = .signedIn(account)
+  }
+
   public func sendEmailCode(email: String) async -> AccountFailure? {
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
@@ -352,6 +365,8 @@ public final class SessionStore {
       responseJson = try await prompt.sign(requestJson: attempt.requestJson, onlyIfHere: isOffer)
     } catch PasskeyPromptError.canceled {
       return nil
+    } catch PasskeyPromptError.failed {
+      return isOffer ? nil : .passkeyUnavailable
     } catch {
       return isOffer ? nil : getFailure(error)
     }
@@ -387,12 +402,13 @@ public final class SessionStore {
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
     let guestToken = token
+    let guestID = account?.user.id
 
     return await Task {
       defer { finishWorkingOperation(workingRevision) }
 
       do {
-        try await completeSignIn(token: requestToken(guestToken))
+        try await completeSignIn(token: requestToken(guestToken), guestID: guestID)
         lastLogin?.remember(method)
         return nil
       } catch GoogleAuthenticationError.canceled {
@@ -656,9 +672,14 @@ public final class SessionStore {
   }
 
   /// Validates before persisting, so the app never restores a token that can't load its account.
-  private func completeSignIn(token: String) async throws {
+  private func completeSignIn(token: String, guestID: String?) async throws {
     let account = try await api.getCurrentAccount(token: token)
     try credentialStore.save(token)
+
+    if let guestID, guestID != account.user.id {
+      guestSignedIn?(guestID, account.user.id)
+    }
+
     self.token = token
     failure = nil
     state = .signedIn(account)
@@ -744,6 +765,7 @@ public final class SessionStore {
       }
 
       let validationRevision = accountRefreshRevision
+      let shown = account?.user
       let validation = await validateStoredCredential(storedToken)
 
       if case .cancelled = validation {
@@ -754,11 +776,19 @@ public final class SessionStore {
         return await loadLatestCredential()
       }
 
-      if validationRevision != accountRefreshRevision, self.token == storedToken {
+      // A photo changed here while it was read is newer than the one it brings.
+      if self.token == storedToken,
+        validationRevision != accountRefreshRevision || shown?.image != account?.user.image
+      {
         return true
       }
 
       applyStoredCredentialValidation(validation, token: storedToken)
+
+      if let shown, let user = account?.user, user.id == shown.id, user.image != shown.image {
+        photoChangedElsewhere?()
+      }
+
       return true
     } catch {
       failure = .network

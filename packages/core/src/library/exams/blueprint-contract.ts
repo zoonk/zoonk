@@ -298,9 +298,18 @@ export const examEditionSchema = z.object({
       earlier: z.array(examDateSchema).optional(),
       /** What the last finished lookup found: the edition's own days, an estimate's basis, or nothing. */
       found: z.enum(["estimate", "nothing", "official"]).optional(),
+      /** Earlier notices' exam days: a plan may sit on a later year estimated from one. */
+      notices: z.array(examDateSchema).optional(),
+      /** As the edition's own, for `dates`: a later calendar can hold sittings the notice doesn't. */
+      oneDatePerCandidate: z.boolean().optional(),
     })
     .nullable()
     .optional(),
+  /**
+   * The options, by name, that are each a job of its own, in a notice read for several jobs. Any other
+   * option is part of one exam, such as its language or a job's specialty.
+   */
+  jobs: z.array(z.string()).optional(),
   noticeUrl: z.string().nullable(),
   /** The exam is held whole on each of its dates and a candidate sits one, as at a test center. */
   oneDatePerCandidate: z.boolean().optional(),

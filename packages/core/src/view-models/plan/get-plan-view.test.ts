@@ -52,7 +52,7 @@ describe(getPlanTabPathView, () => {
     await expect(getLearnerSummary()).resolves.toMatchObject({ activeGoalId: null, goals: [] });
   });
 
-  it("keeps a paused goal reachable from Learn, All stages and the switcher after archive", async () => {
+  it("keeps a paused goal reachable from Learn, Full plan and the switcher after archive", async () => {
     const user = await userFixture();
     mockAccountSession({ user });
     const { goal } = await learnerGoalFixture({ rounds: [1], userId: user.id });

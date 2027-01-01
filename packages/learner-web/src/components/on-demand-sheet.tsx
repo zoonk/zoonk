@@ -1,9 +1,9 @@
 "use client";
 
+import { useLoadFailed } from "@zoonk/learn/_utils/use-load-failed";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { type ComponentType, Suspense, useEffect, useEffectEvent } from "react";
 import { loadWhenDrawn } from "./load-when-drawn";
-import { useLoadFailed } from "./use-load-failed";
 
 type SheetProps = { onClose: () => void };
 

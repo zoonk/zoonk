@@ -1,18 +1,20 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 
-export type ExamInLanguage = { examBlueprintId: string; language: string };
+export type ExamInLanguage = { examId: string; language: string };
 
 /**
- * Internal workflow bridge. A shared exam people study for whose own page isn't up yet, or is
- * up without its art, in each language its plans are in; only one goal's exam when `goalId` is given. A learner's private
- * exam has no shared plan, so it's never here.
+ * Internal workflow bridge. A shared exam people study for whose own page isn't up yet, has no art,
+ * or was written before another of its jobs, phases or papers was read, in each language its plans
+ * are in; only one goal's exam when `goalId` is given. A learner's private exam has no shared plan,
+ * so it's never here.
  */
 export async function listExamsWithoutPage({ goalId }: { goalId?: string } = {}): Promise<
   ExamInLanguage[]
 > {
   const graphs = await db.query.examSkillGraphs.findMany({
-    columns: { examBlueprintId: true, language: true },
+    columns: { language: true },
     where: {
       examBlueprint: {
         ...(goalId && { goals: { id: goalId } }),
@@ -22,21 +24,32 @@ export async function listExamsWithoutPage({ goalId }: { goalId?: string } = {})
     },
     with: {
       examBlueprint: {
-        columns: {},
+        columns: { examId: true },
         with: {
-          pages: {
-            columns: { language: true },
-            where: { imageUrl: { isNotNull: true }, isPublished: true },
+          exam: {
+            columns: {},
+            with: {
+              pages: {
+                columns: { language: true },
+                where: {
+                  detailsRunId: { isNotNull: true },
+                  imageUrl: { isNotNull: true },
+                  isPublished: true,
+                },
+              },
+            },
           },
         },
       },
     },
   });
 
-  return graphs
+  const owed = graphs
     .filter(
-      ({ examBlueprint, language }) =>
-        !examBlueprint.pages.some((page) => page.language === language),
+      ({ examBlueprint: { exam }, language }) =>
+        !exam.pages.some((page) => page.language === language),
     )
-    .map(({ language, ...exam }) => ({ examBlueprintId: exam.examBlueprintId, language }));
+    .map(({ examBlueprint: { examId }, language }) => ({ examId, language }));
+
+  return uniqueBy(owed, ({ examId, language }) => `${examId}:${language}`);
 }

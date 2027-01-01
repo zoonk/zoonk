@@ -91,7 +91,7 @@ import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageHeader
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
@@ -604,12 +604,11 @@ private fun NotDrawn(
         SubscribeGate(
             title = null,
             onSubscribe = { actions.navigate(AppRoute.Subscription) },
-            line = stringResource(R.string.mindmaps_used_up),
+            line = stringResource(R.string.limit_mind_maps_used),
         )
     }
     if (map.nearMatches.isNotEmpty()) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeader(stringResource(R.string.mindmaps_open_now))
+        PageSection(stringResource(R.string.mindmaps_open_now)) {
             NearMatches(map.nearMatches) { actions.navigate(AppRoute.PublicMindMap(it)) }
         }
     }

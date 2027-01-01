@@ -22,6 +22,7 @@ import noHandMadePanel from "./rules/no-hand-made-panel.js";
 import noHandPlacedIconButton from "./rules/no-hand-placed-icon-button.js";
 import noHardcodedAriaLabel from "./rules/no-hardcoded-aria-label.js";
 import noInstantOptOut from "./rules/no-instant-opt-out.js";
+import noLongWait from "./rules/no-long-wait.js";
 import noNetworkIdle from "./rules/no-network-idle.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
@@ -78,6 +79,7 @@ export default eslintCompatPlugin({
     "no-hand-placed-icon-button": noHandPlacedIconButton,
     "no-hardcoded-aria-label": noHardcodedAriaLabel,
     "no-instant-opt-out": noInstantOptOut,
+    "no-long-wait": noLongWait,
     "no-network-idle": noNetworkIdle,
     "no-object-params-in-cache": noObjectParamsInCache,
     "no-official-exam-text": noOfficialExamText,

@@ -6,7 +6,6 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
 import { opensOnUnwrittenPlan } from "../../goals/find-opening";
-import { findInstrumentChoice } from "../../goals/match-instrument";
 import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
 import { type OwnedGoal, findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -23,6 +22,8 @@ import {
   toProfileQuestionsView,
 } from "../../profile/questions/_utils/profile-question-state";
 import { getDateProblem } from "./_utils/date-problem";
+import { readGoalInstrument } from "./_utils/goal-instrument";
+import { readLessonOneHold } from "./_utils/lesson-one-hold";
 import { readLevelTestMinutes } from "./_utils/level-test-minutes";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
@@ -125,23 +126,6 @@ function readPickedCountry({
     : null;
 }
 
-async function readGoalInstrument({
-  kind,
-  language,
-  primaryCourseId,
-}: Pick<Goal, "kind" | "language" | "primaryCourseId">): Promise<OnboardingView["instrument"]> {
-  if (kind !== "learn" || !primaryCourseId) {
-    return null;
-  }
-
-  const course = await db.query.courses.findFirst({
-    columns: { instrument: true },
-    where: { id: primaryCourseId },
-  });
-
-  return findInstrumentChoice({ id: course?.instrument ?? null, language });
-}
-
 /** Whether the plan can be called ready yet, and whether lesson 1 comes only after it. */
 async function readLessonWait({
   firstLesson,
@@ -220,7 +204,7 @@ export async function readPathOnboarding({
     readGoalInstrument(goal),
   ]);
 
-  const [earlierGoals, [view]] = await Promise.all([
+  const [earlierGoals, [view], hold] = await Promise.all([
     db.$count(
       tables.goals,
       matching.goals({
@@ -236,6 +220,7 @@ export async function readPathOnboarding({
       readRecentCountries,
       readScripts: readReadingScripts,
     }),
+    readLessonOneHold({ firstLesson, goal }),
   ]);
 
   if (!view) {
@@ -290,9 +275,10 @@ export async function readPathOnboarding({
         suggested: view.suggested,
       },
       dateProblem: dateProblem?.kind === "noSitting" ? dateProblem : null,
-      decidesWhatFollows: getStepsThatDecideWhatFollows(goal.kind),
+      decidesWhatFollows: getStepsThatDecideWhatFollows({ details, kind: goal.kind }),
       examChoices: notice.choices,
       examDays: bookedExam ? null : notice.examDays,
+      examJobs: notice.jobs,
       examSubjects: notice.subjects,
       firstLesson,
       generationId: goal.generationRunId,
@@ -303,6 +289,7 @@ export async function readPathOnboarding({
         earlierGoals,
         firstLesson,
         goal,
+        hold,
         pickedCountry: readPickedCountry(goal),
         plannedSteps,
         profile: profileQuestions,

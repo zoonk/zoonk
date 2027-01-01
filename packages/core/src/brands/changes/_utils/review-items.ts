@@ -3,33 +3,22 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { isCoverField } from "../../../content-fixes/handlers/lesson-cover-fields";
+import { toCompanyLook } from "../../look/get-company-look";
+import { coverItem } from "./cover-item";
 import { createdItems } from "./created-items";
 import { createdPart } from "./created-parts";
 import { toFieldItem } from "./field-item";
+import { toScreenPicture } from "./product-screen";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
 import { archivedProducts, foundLines } from "./review-websites";
 
-const saidSchema = z
-  .object({ about: z.string().nullish(), line: z.string().nullish(), title: z.string().nullish() })
-  .nullable();
+const saidSchema = z.object({ line: z.string() }).nullable();
 
-/** What a page says of a product, or of something people do with it, in one language. */
-function saidItems(before: unknown, after: unknown): ReviewItem[] {
-  const [was, is] = [saidSchema.parse(before ?? null), saidSchema.parse(after ?? null)];
+const coverFieldSchema = z.object({ after: z.string(), before: z.string() });
 
-  const parts = [
-    ["title", "title"],
-    ["line", "line"],
-    ["about", "description"],
-  ] as const;
-
-  return parts.flatMap(([field, part]) => {
-    const [old, now] = [was?.[field] ?? null, is?.[field] ?? null];
-    return old === now ? [] : [{ after: now, before: old, kind: "field" as const, part }];
-  });
-}
+const lineOf = (said: unknown) => saidSchema.parse(said ?? null)?.line ?? null;
 
 function idsOf(value: unknown): string[] {
   return (Array.isArray(value) ? value : []).flatMap((entry) => {
@@ -37,7 +26,11 @@ function idsOf(value: unknown): string[] {
       return [entry];
     }
 
-    return isJsonObject(entry) && typeof entry.chapterId === "string" ? [entry.chapterId] : [];
+    if (!isJsonObject(entry) || typeof entry.chapterId !== "string") {
+      return [];
+    }
+
+    return [entry.chapterId, ...idsOf(entry.lessonIds)];
   });
 }
 
@@ -45,9 +38,9 @@ const LISTS = {
   setChapters: "chapters",
   setCourses: "courses",
   setLessons: "lessons",
+  setOutline: "lessons",
   setProducts: "products",
   setTopics: "topics",
-  setUses: "uses",
 } as const;
 
 function isOrder(
@@ -77,12 +70,20 @@ function pictureItem(
   const isAttached = change.op === "attachPicture";
 
   return {
+    button: { after: null, before: null },
     change: "changed",
     facts: [],
+    figure: { after: null, before: null },
     hasUnseen: false,
+    isPage: false,
+    isProduct: false,
     kind: "screen",
     lines: [],
-    picture: { after: isAttached ? picture : null, before: isAttached ? null : picture },
+    optionPictures: [],
+    picture: {
+      after: isAttached ? toScreenPicture(picture, null) : null,
+      before: isAttached ? null : toScreenPicture(picture, null),
+    },
     position: (names.screens.get(change.id)?.position ?? 0) + 1,
     was: null,
   };
@@ -135,9 +136,11 @@ function orderItems(
 
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   if (change.op === "hide" || change.op === "show") {
-    return change.op === "hide"
-      ? [{ change: "hidden", kind: "presence" }]
-      : [{ change: "shown", kind: "presence" }, ...told(names.lines.get(change.id), "line")];
+    return [{ change: change.op === "hide" ? "hidden" : "shown", kind: "presence" }];
+  }
+
+  if (change.op === "publish" || change.op === "unpublish") {
+    return [{ change: change.op === "publish" ? "shown" : "hidden", kind: "presence" }];
   }
 
   if (isOrder(change)) {
@@ -185,6 +188,8 @@ function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return [{ editedByCompany: change.editId !== null, kind: "rewrite", why: change.why }];
     case "moveToRelease":
       return [releaseItem(change)];
+    case "setPicture":
+      return change.fields.map(({ after, before }) => ({ after, before, kind: "picture" }));
     case "attachPicture":
     case "detachPicture":
       return [pictureItem(change, names)];
@@ -228,10 +233,8 @@ const FOUND_BY_US = {
   restorePictures: true,
   roots: true,
   row: true,
-  skills: true,
   sourceFamilyId: true,
   state: true,
-  undoes: true,
   unit: true,
 } satisfies Record<Exclude<StoredPart<WithFields>, "answers" | "picture">, true>;
 
@@ -261,6 +264,15 @@ function losesDrawing(change: WithFields): boolean {
   return Boolean(picture?.before.imageUrl && !picture.after);
 }
 
+function lookItems(
+  { after, before }: WithFields["fields"][number],
+  { look }: ReviewNames,
+): ReviewItem[] {
+  return look
+    ? [{ ...look, after: toCompanyLook(after), before: toCompanyLook(before), kind: "look" }]
+    : [{ kind: "unseen" }];
+}
+
 function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   if (!("fields" in change)) {
     return [{ kind: "unseen" }];
@@ -277,6 +289,7 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
         screenItem({
           after: field.after,
           before: field.before,
+          isPage: names.onPage.has(change.id),
           names,
           pictures: { after: pictureId, before: pictureId },
           position: (screen?.position ?? 0) + 1,
@@ -296,6 +309,11 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return [{ into: nameOf(field.after), kind: "merge", was: nameOf(field.before) }];
     }
 
+    // Only a company's page has one.
+    if (field.field === "look") {
+      return lookItems(field, names);
+    }
+
     if (field.field === "productIds") {
       const nameAll = (ids: unknown) => idsOf(ids).flatMap((id) => names.titles.get(id) ?? []);
 
@@ -307,6 +325,11 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
           of: "products",
         },
       ];
+    }
+
+    if (change.model === "AcademyCourse" && field.field === "cover") {
+      const { after, before } = coverFieldSchema.parse(field);
+      return [coverItem({ after, before })];
     }
 
     if (field.field === "topicId") {
@@ -321,8 +344,8 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return toFieldItem("brandTopic", field.before, field.after);
     }
 
-    if (change.model === "ProductUse" || change.model === "ProductWord") {
-      return saidItems(field.before, field.after);
+    if (change.model === "ProductWord") {
+      return toFieldItem("line", lineOf(field.before), lineOf(field.after));
     }
 
     // A bare name under a lesson's title would read as the lesson's own.

@@ -9,7 +9,7 @@ const OWNER_KEYS = [
   { column: "identity_key", table: "library_lessons", with: "language" },
   { column: "identity_key", table: "mind_maps", with: "language" },
   { column: "identity_key", table: "sources", with: "language" },
-  { column: "identity_key", table: "exam_blueprints", with: "language" },
+  { column: "identity_key", table: "exams", with: null },
   { column: "reuse_key", table: "media_assets", with: null },
 ] as const;
 

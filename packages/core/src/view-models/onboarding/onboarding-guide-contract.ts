@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lessonOneHoldSchema } from "../../sessions/next-hold-contract";
 
 const GUIDE_STEPS = ["goal", "personalize", "lesson", "plan"] as const;
 const GUIDE_STEP_STATES = ["done", "current", "later", "todo"] as const;
@@ -22,23 +23,24 @@ export const onboardingGuideSchema = z
       .array(z.string())
       .meta({
         description:
-          "What the learner picked for the goal's required questions, such as an exam's country and version: an option's short name, else its name. Empty while unanswered and for a goal with none",
+          "What the learner picked for the goal's required questions, such as an exam's country, job and version: an option's short name, else its name. Empty while unanswered and for a goal with none",
       }),
     lesson: z
       .object({
+        hold: lessonOneHoldSchema,
         preparationMinutes: z
           .int()
           .positive()
           .nullable()
           .meta({
             description:
-              "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written",
+              "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written and while `hold` holds it",
           }),
         state: z
           .enum(GUIDE_LESSON_STATES)
           .meta({
             description:
-              "`ready` once it can start, `writing` while it's written, `stopped` when writing it failed, `done` once the learner finished it",
+              "`ready` once it's written, `writing` while it's written, `stopped` when writing it failed or nobody is writing it, `done` once the learner finished it",
           }),
         title: z
           .string()

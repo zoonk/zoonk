@@ -28,7 +28,7 @@ const DARK = "#18181b";
 
 export type Logo = {
   image: Buffer;
-  /** The longer side of the drawing itself, in the file's own pixels; endless for an SVG. */
+  /** The longer side of what's drawn, in the file's own pixels; endless for an SVG. */
   edge: number;
   /** How many times longer its long side is. */
   stretch: number;
@@ -88,6 +88,12 @@ async function trim(picture: Sharp) {
   return { drawing, isClear, isOpen: true };
 }
 
+async function cutToSquare(picture: Buffer) {
+  const { height, width } = await sharp(picture).metadata();
+  const side = Math.min(height, width);
+  return sharp(picture).resize({ fit: "cover", height: side, width: side }).png().toBuffer();
+}
+
 async function measure(drawing: Buffer) {
   const { height, width } = await sharp(drawing).metadata();
 
@@ -105,11 +111,16 @@ async function measure(drawing: Buffer) {
 
 /**
  * A company's picture as its square mark draws it, on white. One with a background of its own fills
- * the square; any other is centered in it.
+ * the square; any other is centered in it. `crops` cuts a photo to the square instead of leaving
+ * white beside it.
  */
-export async function drawLogo(file: Uint8Array, maxPixels = MOST_PIXELS): Promise<Logo> {
+export async function drawLogo(
+  file: Uint8Array,
+  { crops = false, maxPixels = MOST_PIXELS }: { crops?: boolean; maxPixels?: number } = {},
+): Promise<Logo> {
   const { isVector, picture } = await open(file, maxPixels);
-  const { drawing, isClear, isOpen } = await trim(picture);
+  const { drawing: whole, isClear, isOpen } = await trim(picture);
+  const drawing = crops && !isOpen ? await cutToSquare(whole) : whole;
   const { coverage, isLight, long, stretch } = await measure(drawing);
 
   if (coverage === 0 || (isLight && !isClear)) {

@@ -44,8 +44,8 @@ import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
@@ -160,14 +160,12 @@ private fun ColumnScope.SkillBody(
     // A language's test covers its four skills, which the API leaves to each app's words.
     val covered = if (skill.topics.isEmpty() && skill.test != null && skill.targetLanguage != null) languageSkills() else skill.topics
     if (covered.any { !it.trim().equals(name.trim(), ignoreCase = true) }) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionHeader(stringResource(R.string.people_covered))
+        PageSection(stringResource(R.string.people_covered), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             covered.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
     }
     if (skill.projects.isEmpty() && skill.roles.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.people_where, skill.person.name))
+    PageSection(stringResource(R.string.people_where, skill.person.name), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         skill.projects.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 pair.forEach { project ->

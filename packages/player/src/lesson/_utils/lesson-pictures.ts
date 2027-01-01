@@ -13,16 +13,20 @@ export function pictureKey(stepId: string, optionId?: string): string {
   return optionId ? `${stepId}:${optionId}` : stepId;
 }
 
+function listChoices(step: PlayableLibraryStep) {
+  if (step.kind === "check") {
+    return step.content.options;
+  }
+
+  return step.kind === "hook" && step.content.variant === "guess" ? step.content.options : [];
+}
+
 function pictureOptionIds(step: PlayableLibraryStep): string[] {
   if (step.kind === "activity" && step.content.template === "sketch") {
     return ["reference", "construction"];
   }
 
-  if (step.kind !== "check") {
-    return [];
-  }
-
-  return step.content.options.flatMap((option) => (option.picture ? [option.id] : []));
+  return listChoices(step).flatMap((option) => (option.picture ? [option.id] : []));
 }
 
 export function getPendingKeys(steps: readonly PlayableLibraryStep[]): string[] {

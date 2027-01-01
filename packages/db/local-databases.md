@@ -38,7 +38,7 @@ To refresh the local curriculum from a database copy, run the regular seed once 
 CONTENT_SOURCE_DATABASE_URL='postgresql://...' pnpm --filter @zoonk/db db:sync-content
 ```
 
-The content sync accepts only local development databases: `zoonk` or `zoonk_wt_<id>_dev`. It makes the AI organization's and the companies' public catalog match the source's: its courses, every public Library chapter, lesson, step, variant, skill, item, item set, image and recording. It also adds or updates the organization's words, sentences and pronunciations. It never imports source users or progress.
+The content sync accepts only local development databases: `zoonk` or `zoonk_wt_<id>_dev`. It makes the AI organization's and the companies' public catalog match the source's: its courses, every public Library chapter, lesson, step, variant, skill, item, item set, image and recording. It also adds or updates the organization's words, sentences and pronunciations. It never imports source users, progress or exams, so exams' pages are left out and local ones stay.
 
 Rows are updated in place, courses by slug and the rest by id, so whatever points at one keeps its link. Only rows the source doesn't have are removed, at the end. What points at one of those moves to the source's row with the same identity (a chapter, lesson or skill's key, a screen's earlier version or else its place in the lesson, an image's reuse key), and the whole sync rolls back, naming the links, when there is none. The example lines, tutor answers and drawings made for a removed screen go with it, as when the app deletes a replaced screen.
 

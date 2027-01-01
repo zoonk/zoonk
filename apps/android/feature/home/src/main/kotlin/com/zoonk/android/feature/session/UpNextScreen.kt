@@ -28,6 +28,7 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.awaited
+import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.mock.MockWritingProgress
 import com.zoonk.android.feature.player.LessonNotWrittenCard
 import com.zoonk.android.feature.player.LessonWriting
@@ -35,11 +36,11 @@ import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.stages.WhileShown
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
-import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -61,7 +62,6 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WritingSteps
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.focusMoveTarget
-import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
@@ -91,25 +91,6 @@ internal class ShownStop(
     val wait: StopWait? = null,
     val generationId: String? = null,
 )
-
-@Composable
-internal fun LessonLimitAction(
-    limit: Limit.Reached,
-    modifier: Modifier,
-    navigate: (AppRoute) -> Unit,
-    enabled: Boolean,
-) {
-    if (!limit.hasWayOn) return
-    val account = limit.needsAccount
-    if (account) LogInAction(onClick = { navigate(AppRoute.Login) }, enabled = enabled)
-    Button(
-        onClick = { navigate(if (account) AppRoute.Login else AppRoute.Subscription) },
-        modifier = modifier,
-        enabled = enabled,
-    ) {
-        Text(stringResource(if (account) R.string.limit_create_account else R.string.subscription_subscribe))
-    }
-}
 
 private enum class StopLesson { Ready, Writing, Failed }
 
@@ -217,6 +198,9 @@ internal fun UpNextScreen(
                     (it.status == StopStatus.Todo || it.status == StopStatus.Active)
             }
 
+        // A disabled Start takes no press, so only another button in its place can have one on its way.
+        val startGuard = rememberPressGuard(lessons != null || alternative != null, arrives = true)
+
         LaunchedEffect(stop.key, waiting || failed) {
             if (stop.kind != StopKind.Lesson) return@LaunchedEffect
             if (waiting || failed) viewModel.waitForLesson(stop.key) else viewModel.lessonWritten(stop.key)
@@ -239,7 +223,7 @@ internal fun UpNextScreen(
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus },
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
-            // A wait with no step of its own keeps Start in its place, disabled, so nothing moves when the stop is ready.
+            // A wait with no step of its own and no lesson to play keeps Start in its place, disabled, so nothing moves when the stop is ready.
             bottomBar = {
                 TaskActionBar {
                     if (viewModel.failed) {
@@ -256,26 +240,31 @@ internal fun UpNextScreen(
                         }
                         if (failed && stop.canSkip) {
                             OutlinedButton(
-                                onClick = { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
+                                onClick = startGuard.guarded { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
+                                modifier = Modifier.pressGuard(startGuard),
                                 enabled = !busy,
                             ) {
                                 Text(stringResource(R.string.learn_skip))
                             }
                         }
                         if (limit == null && alternative == null && !ready && !failed) {
-                            Button(
-                                onClick = {},
-                                modifier = main,
-                                enabled = false,
-                            ) { Text(stringResource(R.string.session_next_start)) }
+                            if (lessons != null) {
+                                PlayLessonNow(lessons, main)
+                            } else {
+                                Button(
+                                    onClick = {},
+                                    modifier = main,
+                                    enabled = false,
+                                ) { Text(stringResource(R.string.session_next_start)) }
+                            }
                         }
                         if (ready || failed) {
                             LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
                             val open = { start(stop) }
                             Button(
                                 busy = viewModel.starting == stop.key,
-                                onClick = open,
-                                modifier = main.focusMoveTarget(startFocus),
+                                onClick = startGuard.guarded(open),
+                                modifier = main.focusMoveTarget(startFocus).pressGuard(startGuard),
                                 enabled = !busy,
                             ) {
                                 val label =
@@ -303,7 +292,7 @@ internal fun UpNextScreen(
                 Stage(Modifier.padding(padding)) {
                     // What waits is the lesson itself, a free account away: its mark, minutes and title stay.
                     if (limit?.needsAccount == true) {
-                        UpNextStop(shown.next, NextStopState.Ready, stop, line = stringResource(R.string.limit_lessons_guest_line))
+                        UpNextStop(shown.next, NextStopState.Ready, stop, line = heldLessonLine(limit))
                         return@Stage
                     }
                     if (limit != null) {
@@ -370,13 +359,9 @@ internal fun UpNextScreen(
                         if (ready && stop.kind == StopKind.Review && stop.questions != null && !stop.easier) {
                             ReviewIntro(Modifier.padding(top = 24.dp))
                         }
-                        if (written && stop.kind == StopKind.Lesson) {
-                            Text(
-                                stringResource(R.string.session_next_lesson_ready),
-                                Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
+                        ActivityAnnouncement(
+                            if (written && stop.kind == StopKind.Lesson) stringResource(R.string.session_next_lesson_ready) else "",
+                        )
                         refusal?.let { LessonNotWrittenCard(it, { start(stop) }, navigator::open, Modifier.padding(top = 24.dp)) }
                         when {
                             failed -> {
@@ -405,7 +390,6 @@ internal fun UpNextScreen(
                                 )
                             }
                         }
-                        lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
                         if (ready && extra != null) {
                             Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
                         }

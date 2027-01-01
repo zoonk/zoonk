@@ -18,7 +18,7 @@ import { brandTopics } from "./brands";
 import { appNow } from "./column-types";
 import { contentAudience, courseFormat, generationStatus, libraryVisibility } from "./enums";
 import { productReleases, products } from "./products";
-import { examBlueprints } from "./sources";
+import { exams } from "./sources";
 
 export const courses = pgTable(
   "courses",
@@ -37,9 +37,10 @@ export const courses = pgTable(
     detailsRunId: text("details_run_id"),
     /**
      * The exam this page is for, on a course with format `exam` and on no other. It has no chapters:
-     * what's on the test is read from the exam's notice, and its lessons from its subject courses.
+     * what's on the test is read from the exam's notices, and its lessons from its subject courses.
+     * An exam merged into another leaves its page without one, listed as the other's (`listedAsId`).
      */
-    examBlueprintId: uuid("exam_blueprint_id"),
+    examId: uuid("exam_id"),
     familyId: uuid("family_id"),
     format: courseFormat().default("core").notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 }),
@@ -63,7 +64,8 @@ export const courses = pgTable(
     /**
      * The course the catalog shows in this one's place, so people find one course per subject: an
      * exam's "Língua Inglesa" is listed as "Inglês". It changes what people find, never which course
-     * a goal or an exam uses: this one's page still opens, and its plans and exams keep it.
+     * a goal or an exam uses: this one's page still opens, and its plans and exams keep it. Only a
+     * merged exam's page leads to the other for good.
      */
     listedAsId: uuid("listed_as_id"),
     /**
@@ -101,11 +103,7 @@ export const courses = pgTable(
   },
   (t) => [
     // Deleting an exam would leave its shared page about nothing.
-    foreignKey({
-      columns: [t.examBlueprintId],
-      foreignColumns: [examBlueprints.id],
-      name: "courses_exam_blueprint_id_fkey",
-    })
+    foreignKey({ columns: [t.examId], foreignColumns: [exams.id], name: "courses_exam_id_fkey" })
       .onUpdate("cascade")
       .onDelete("restrict"),
     foreignKey({
@@ -153,7 +151,7 @@ export const courses = pgTable(
     foreignKey({ columns: [t.userId], foreignColumns: [users.id], name: "courses_user_id_fkey" })
       .onUpdate("cascade")
       .onDelete("cascade"),
-    uniqueIndex("courses_exam_blueprint_id_language_key").on(t.examBlueprintId, t.language),
+    uniqueIndex("courses_exam_id_language_key").on(t.examId, t.language),
     index("courses_brand_topic_id_idx").on(t.brandTopicId),
     index("courses_family_id_language_idx").on(t.familyId, t.language),
     uniqueIndex("courses_instrument_language_key").on(t.instrument, t.language),
@@ -182,7 +180,7 @@ export const courses = pgTable(
     uniqueIndex("courses_user_id_slug_key").on(t.userId, t.slug),
     check(
       "courses_exam_page_has_exam",
-      sql`((format = 'exam'::"CourseFormat") = (exam_blueprint_id IS NOT NULL))`,
+      sql`CASE WHEN format = 'exam'::"CourseFormat" THEN exam_id IS NOT NULL OR listed_as_id IS NOT NULL ELSE exam_id IS NULL END`,
     ),
     check(
       "courses_team_teaches_no_language",

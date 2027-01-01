@@ -3,6 +3,7 @@ import { PageStartMark } from "@/components/public/page-start";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
 import { getStartControlClassName } from "@/components/public/public-start";
+import { WordsSkeleton } from "@/components/public/words-skeleton";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
@@ -12,6 +13,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
+import { StageRowsSkeleton } from "@zoonk/learn/stages/stage-rows-skeleton";
 import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { Link, redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getPlanLinkStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
@@ -19,6 +21,7 @@ import { getHeldGoals } from "@zoonk/learner-web/lib/goals/held-goals";
 import { readLearnerSummary } from "@zoonk/learner-web/lib/learner/read-learner-summary";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { UsersIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -102,15 +105,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function PlanField({ children }: { children: React.ReactNode }) {
+function PlanField({
+  children,
+  ...props
+}: Pick<React.ComponentProps<typeof Field>, "aria-labelledby" | "children" | "className">) {
   return (
-    <Field aria-labelledby="plan-link-title" first tone="sky">
+    <Field first tone="sky" {...props}>
       <div className="st-wrap st-shared-plan">{children}</div>
     </Field>
   );
 }
 
-async function PlanTopics({ stages }: { stages: PathLinkOutline["stages"] }) {
+async function PlanLabel() {
+  const t = await getExtracted();
+
+  return (
+    <Eyebrow icon={<UsersIcon aria-hidden="true" />}>
+      {t({
+        description: "Over the title of a study plan someone else shared with the reader.",
+        message: "Shared plan",
+      })}
+    </Eyebrow>
+  );
+}
+
+async function PlanTopics({ children }: { children: React.ReactNode }) {
   const t = await getExtracted();
 
   return (
@@ -123,9 +142,7 @@ async function PlanTopics({ stages }: { stages: PathLinkOutline["stages"] }) {
           })}
         </h2>
 
-        <ClientMessagesProvider scope="learn">
-          <SharedPlanPath stages={stages} />
-        </ClientMessagesProvider>
+        {children}
       </section>
     </div>
   );
@@ -162,14 +179,9 @@ async function PlanLinkBody({ params }: Props) {
       rootClassName="max-sm:pb-[calc(--spacing(15)+1px+max(--spacing(4),env(safe-area-inset-bottom)))]"
     >
       <PlanLinkTracker planId={planId} />
-      <PlanField>
+      <PlanField aria-labelledby="plan-link-title">
         <div className="min-w-0">
-          <Eyebrow icon={<UsersIcon aria-hidden="true" />}>
-            {t({
-              description: "Over the title of a study plan someone else shared with the reader.",
-              message: "Shared plan",
-            })}
-          </Eyebrow>
+          <PlanLabel />
 
           <Headline as="h1" className="mt-5" id="plan-link-title">
             {title}
@@ -227,9 +239,49 @@ async function PlanLinkBody({ params }: Props) {
           )}
         </div>
 
-        <PlanTopics stages={outline.stages} />
+        <PlanTopics>
+          <ClientMessagesProvider scope="learn">
+            <SharedPlanPath stages={outline.stages} />
+          </ClientMessagesProvider>
+        </PlanTopics>
       </PlanField>
     </PublicPage>
+  );
+}
+
+function PlanLinkSkeleton() {
+  return (
+    <PublicPageSkeleton tone="sky">
+      <PlanField className="flex-1">
+        <div className="min-w-0">
+          <PlanLabel />
+          <Headline as="p" className="mt-5">
+            <WordsSkeleton lines={["w-[82%]"]} />
+          </Headline>
+          <p className="text-readout sm:text-readout-public mt-6">
+            <WordsSkeleton lines={["w-60"]} />
+          </p>
+          <p className="st-lead">
+            <WordsSkeleton lines={["w-[94%]", "w-[58%]"]} phoneLines={["w-[88%]"]} />
+          </p>
+          <p className="st-lead">
+            <WordsSkeleton lines={["w-[90%]", "w-[95%]", "w-[48%]"]} phoneLines={["w-[86%]"]} />
+          </p>
+          <div className="mt-7 flex max-w-sm flex-col sm:mt-9">
+            <PlanLinkStartBar>
+              <Skeleton className="h-11 w-full rounded-xl" />
+            </PlanLinkStartBar>
+          </div>
+        </div>
+
+        <PlanTopics>
+          <div>
+            <StageRowsSkeleton rows={6} runs={4} />
+            <Skeleton className="mt-4.5 mb-2.5 h-2.5 w-24 rounded-sm" />
+          </div>
+        </PlanTopics>
+      </PlanField>
+    </PublicPageSkeleton>
   );
 }
 
@@ -237,7 +289,7 @@ export default function PlanLinkPage(props: Props) {
   return (
     <>
       <SafariBannerTag />
-      <Suspense fallback={<PublicPageSkeleton />}>
+      <Suspense fallback={<PlanLinkSkeleton />}>
         <PlanLinkBody {...props} />
       </Suspense>
     </>

@@ -51,6 +51,29 @@ class SessionStoreTest {
         }
 
     @Test
+    fun comingBackShowsAPhotoChangedElsewhereButNeverOverOneChangedHereMeanwhile() =
+        runTest {
+            val ana = AuthenticatedSession(ANA, "token-a", "local-a")
+            credentials.stored = StoredSession(ana)
+            val sessions = store().apply { restore() }
+
+            fun photo() =
+                (sessions.state.value as SessionState.SignedIn)
+                    .account.user.image
+            api.photo = "elsewhere"
+            sessions.readAccountAgain()
+            assertEquals("elsewhere", photo())
+
+            api.gate = CompletableDeferred()
+            val reading = async { sessions.readAccountAgain() }
+            runCurrent()
+            sessions.showPhoto(ana, "here")
+            api.gate?.complete(Unit)
+            reading.await()
+            assertEquals("here", photo())
+        }
+
+    @Test
     fun aRefusedStoredTokenIsClearedAndAnUnreachableOneIsKept() =
         runTest {
             credentials.stored = StoredSession(AuthenticatedSession(ANA, "expired", "local-a"))
@@ -81,6 +104,25 @@ class SessionStoreTest {
             assertEquals(SignInResult.SignedIn, sessions.signIn { "token-a" })
             assertEquals("token-a", credentials.stored?.session?.bearerToken)
             assertEquals(ANA, sessions.current?.accountId)
+        }
+
+    @Test
+    fun aGuestRefusedWhileTheySignUpStillEndsUpSignedIn() =
+        runTest {
+            val sessions = store().apply { restore() }
+            sessions.signIn(asGuest = true) { "token-a" }
+            val guest = sessions.current!!
+            val gate = CompletableDeferred<Unit>()
+            api.gate = gate
+            val signUp = async { sessions.signIn { "token-b" } }
+            runCurrent()
+
+            // The server has already moved the guest into the account, so a request still using the guest's token is refused.
+            sessions.expire(guest)
+            gate.complete(Unit)
+
+            assertEquals(SignInResult.SignedIn, signUp.await())
+            assertEquals(BIA, sessions.current?.accountId)
         }
 
     @Test

@@ -46,10 +46,7 @@ const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
 
 const SERIAL_DATABASE_TESTS = [
   MISSION_COMPLETION_TEST,
-  // The repair reads and rewrites every active language plan, including other tests' fixtures.
-  "src/staff/repair-language-plan-sizes.test.ts",
   // The sweep lists a few of every brand that owes work, so its test first settles all of them.
-  "src/brands/words/owed-words-sweep.test.ts",
   ...TABLE_LOCK_TESTS,
 ];
 

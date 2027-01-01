@@ -45,6 +45,7 @@ msgid "All brands"
 msgstr "Toutes les marques"
 
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
+#. Over how a company's page will look, above how it looks now.
 #: src/brands/brand-newness.tsx
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
@@ -106,6 +107,12 @@ msgctxt "cPIKU2"
 msgid "Following"
 msgstr "Suivi"
 
+#. Over what a screen reader says about a lesson's picture, for people who can't see it.
+#: src/brands/review-words.ts
+msgctxt "9hnvEl"
+msgid "Read aloud to people who can’t see the picture"
+msgstr "À lire à voix haute pour les personnes qui ne voient pas l’image"
+
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
@@ -155,6 +162,12 @@ msgctxt "lessonCourse"
 msgid "Course"
 msgstr "Cours"
 
+#. In a change to a company's page: the small picture beside a lesson's title in the list of lessons.
+#: src/brands/review-words.ts
+msgctxt "hl9bd4"
+msgid "Cover"
+msgstr "Image de couverture"
+
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
 msgid "What customers already know"
@@ -193,6 +206,12 @@ msgctxt "Qa6Aho"
 msgid "Highlighted"
 msgstr "Mis en évidence"
 
+#. Over who a company's lesson is for: “People deciding” or “People who have it”.
+#: src/brands/review-words.ts
+msgctxt "nsF93G"
+msgid "Who it’s for"
+msgstr "À qui s’adresse ce cours"
+
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
@@ -221,11 +240,22 @@ msgctxt "itemName"
 msgid "Name"
 msgstr "Nom"
 
+#: src/brands/review-words.ts
+msgctxt "6AlBRQ"
+msgid "What people need first"
+msgstr "Ce dont on a besoin d’abord"
+
 #. Where a document comes from, such as a website.
 #: src/brands/review-words.ts
 msgctxt "dM-p3_"
 msgid "From"
 msgstr "Source"
+
+#. In a change that adds a lesson to a company's page: the lesson it says in one more language.
+#: src/brands/review-words.ts
+msgctxt "qEB0E-"
+msgid "Translates"
+msgstr "Traduit"
 
 #. What a job pays.
 #: src/brands/review-words.ts
@@ -328,6 +358,71 @@ msgid "On site or remote"
 msgstr "Sur site ou à distance"
 
 #: src/brands/review-words.ts
+#: src/company/course-screen.tsx
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Continuer"
+
+#. Over how a company's page looked.
+#: src/brands/review-words.ts
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr "Avant"
+
+#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
+#: src/brands/review-words.ts
+msgctxt "HVJIRk"
+msgid "Dark mode colors"
+msgstr "Couleurs du mode sombre"
+
+#. [typeface] Letters that are all as wide, like a typewriter's.
+#: src/brands/review-words.ts
+msgctxt "oRZOiO"
+msgid "Typewriter"
+msgstr "Machine à écrire"
+
+#. [typeface] Simple letters, like most screens.
+#: src/brands/review-words.ts
+msgctxt "pl2Ee4"
+msgid "Plain"
+msgstr "Standard"
+
+#. [typeface] Letters like a printed book's.
+#: src/brands/review-words.ts
+msgctxt "gdNE8Q"
+msgid "Bookish"
+msgstr "Style livre"
+
+#. Over how a company's page looks today.
+#. In the place of a job's end, while somebody still has it.
+#: src/brands/review-words.ts
+#: src/people/own/role-sheet.tsx
+msgctxt "tgvES0"
+msgid "Now"
+msgstr "Maintenant"
+
+#: src/brands/review-words.ts
+msgctxt "rLG78F"
+msgid "The look every new page starts with"
+msgstr "L’apparence de départ de chaque nouvelle page"
+
+#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
+#: src/brands/review-words.ts
+msgctxt "gRUaP6"
+msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
+msgstr "Page {page}, texte {text}, bouton {button}. Titres en {titleFace}, le reste en {wordFace}."
+
+#: src/brands/review-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr "Tes couleurs et ta police"
+
+#: src/brands/review-words.ts
 msgctxt "fa5n3n"
 msgid "Now a right answer"
 msgstr "Est maintenant une bonne réponse"
@@ -387,10 +482,7 @@ msgctxt "44aBGX"
 msgid "About the company"
 msgstr "À propos de l’entreprise"
 
-#. Names a company's list of courses.
 #: src/brands/review-words.ts
-#: src/company/course-finder.tsx
-#: src/company/product-uses.tsx
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "R85gsW"
 msgid "Courses"
@@ -452,12 +544,6 @@ msgstr "Comment se passe le recrutement"
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "Sujets"
-
-#. In a change to a product's page: the things people do with it, such as “Get paid on time”.
-#: src/brands/review-words.ts
-msgctxt "85shNN"
-msgid "What people do with it"
-msgstr "Ce que les gens en font"
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
@@ -524,6 +610,11 @@ msgstr "Nouvelle image à créer"
 msgctxt "l2Ozjx"
 msgid "New recording to make"
 msgstr "Nouvel enregistrement à créer"
+
+#: src/brands/review-words.ts
+msgctxt "gxv26g"
+msgid "The lesson’s first picture"
+msgstr "Première image de la leçon"
 
 #: src/brands/review-words.ts
 msgctxt "uJYdoS"
@@ -659,6 +750,18 @@ msgstr "Temps partiel"
 msgctxt "ahBCor"
 msgid "Temporary"
 msgstr "Temporaire"
+
+#. A lesson for people who have the company's product.
+#: src/brands/review-words.ts
+msgctxt "CzuD6g"
+msgid "People who have it"
+msgstr "Personnes qui l’ont"
+
+#. A lesson for people deciding if they want the product.
+#: src/brands/review-words.ts
+msgctxt "BDKpdZ"
+msgid "People deciding"
+msgstr "Personnes intéressées"
 
 #: src/brands/review-words.ts
 msgctxt "b11WUZ"
@@ -894,32 +997,41 @@ msgctxt "learnPage"
 msgid "Learn"
 msgstr "Apprendre"
 
-#: src/company/course-card.tsx
-#: src/company/job-sections.tsx
-#: src/people/use-skill-words.ts
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, one {# leçon} other {# leçons}}"
+#. Sends a company what a visitor of its page wants to know or do, in the words they typed. {company} is its name.
+#: src/company/ask-company.tsx
+msgctxt "SI5uCM"
+msgid "Send this to {company}"
+msgstr "Envoyer à {company}"
 
-#. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
-#: src/company/course-finder.tsx
-msgctxt "HO9CY2"
-msgid "No course on this yet."
-msgstr "Aucun cours ne traite encore ce sujet."
+#. Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
+#: src/company/ask-company.tsx
+msgctxt "Ae2Nl1"
+msgid "Sent to {company}"
+msgstr "Envoyé à {company}"
 
-#. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
-#: src/company/course-finder.tsx
-msgctxt "xmtnm9"
-msgid "Start here"
-msgstr "Commencer ici"
+#: src/company/ask-company.tsx
+msgctxt "qmok0Y"
+msgid "That didn’t go through. Try again."
+msgstr "Ça n’a pas marché. Réessaie."
 
-#: src/company/course-finder.tsx
-#: src/frame/learn-sidebar-links.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Rechercher"
+#. Over the field at the end of a company's page, for someone who didn't find what they came for.
+#: src/company/ask-company.tsx
+msgctxt "C9SkPE"
+msgid "Looking for something else?"
+msgstr "Tu cherches autre chose ?"
 
-#. [start-button] Starts a course from its page.
+#. The main button on the page of a company that teaches nothing yet: opens its own website. {website} is like “acme.com”.
+#: src/company/company-lessons.tsx
+msgctxt "_VXN2t"
+msgid "Visit {website}"
+msgstr "Visiter {website}"
+
+#. Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company.
+#: src/company/company-lessons.tsx
+msgctxt "RrfQpL"
+msgid "No lesson on this yet."
+msgstr "Aucune leçon sur ce sujet pour le moment."
+
 #. [start-button] Button that starts a learning activity.
 #: src/company/course-screen.tsx
 #: src/lesson/lesson-stage.tsx
@@ -927,6 +1039,12 @@ msgstr "Rechercher"
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Commencer"
+
+#. The button of a course someone finished, which plays it from its first lesson.
+#: src/company/course-screen.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr "Recommencer"
 
 #. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.
@@ -946,26 +1064,11 @@ msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Faire défiler vers la droite"
 
-#. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
 #: src/company/finder-field.tsx
+#: src/company/start-on-zoonk.tsx
 msgctxt "uS3qEu"
 msgid "What do you want to do?"
 msgstr "Que veux-tu faire ?"
-
-#: src/company/finder-field.tsx
-msgctxt "mibtMa"
-msgid "Add a file or link"
-msgstr "Fichier ou lien"
-
-#: src/company/finder-field.tsx
-#: src/company/job-understood.tsx
-#: src/company/request-actions.tsx
-#: src/components/auth-gate.tsx
-#: src/lesson/guest-plan-start.tsx
-#: src/plan/plan-goal-start.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "Créer mon plan"
 
 #. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
@@ -1019,7 +1122,6 @@ msgid "Create a free account"
 msgstr "Créer un compte gratuit"
 
 #: src/company/job-plan.tsx
-#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "Impossible de démarrer ton plan. Réessaie."
@@ -1073,16 +1175,28 @@ msgctxt "6-_dOC"
 msgid "Learned here"
 msgstr "Appris ici"
 
-#. The button beside “Build my plan”, for a person to correct what we understood of what they want.
+#: src/company/job-sections.tsx
+#: src/company/lesson-row.tsx
+#: src/people/use-skill-words.ts
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# leçon} other {# leçons}}"
+
 #: src/company/job-understood.tsx
-#: src/company/request-actions.tsx
 msgctxt "An59dM"
 msgid "Fix something"
 msgstr "Corriger quelque chose"
 
-#. Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help.
 #: src/company/job-understood.tsx
-#: src/company/request-client.tsx
+#: src/company/start-on-zoonk.tsx
+#: src/components/auth-gate.tsx
+#: src/lesson/guest-plan-start.tsx
+#: src/plan/plan-goal-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "Créer mon plan"
+
+#: src/company/job-understood.tsx
 msgctxt "z0Gr_R"
 msgid "Here’s what we understood"
 msgstr "Voici ce qu’on a compris"
@@ -1101,29 +1215,46 @@ msgctxt "9YazHG"
 msgid "Company"
 msgstr "Entreprise"
 
+#. The button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.
+#: src/company/lesson-end.tsx
+msgctxt "54CX_3"
+msgid "Next: {title}"
+msgstr "À suivre : {title}"
+
+#. The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.
+#: src/company/lesson-end.tsx
+msgctxt "BO17zl"
+msgid "More from {company}"
+msgstr "Plus de {company}"
+
+#. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
+#: src/company/lesson-list.tsx
+msgctxt "DedT4t"
+msgid "Courses by Zoonk"
+msgstr "Cours créés par Zoonk"
+
+#: src/company/lesson-row.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr "Terminé"
+
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx
 msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "Les leçons de {company} reprennent le {date}"
 
-#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
-#: src/company/product-uses.tsx
-msgctxt "TJ_eKs"
-msgid "How to use {product}"
-msgstr "Comment utiliser {product}"
+#. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
+#: src/company/product-part.tsx
+msgctxt "sRVBW8"
+msgid "Quick lessons"
+msgstr "Leçons rapides"
 
-#. Over the last courses on a product's page, after the ones for each thing people do with it.
-#: src/company/product-uses.tsx
-msgctxt "iteS1w"
-msgid "More courses"
-msgstr "Plus de cours"
-
-#. On the page of a company that has no courses yet.
+#. On the page of a company or a product nobody has made a lesson about yet.
 #: src/company/profile-empties.tsx
-msgctxt "BDHWkf"
-msgid "No courses yet"
-msgstr "Pas encore de cours"
+msgctxt "q7sJ6u"
+msgid "No lessons yet"
+msgstr "Aucune leçon pour le moment"
 
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
@@ -1184,84 +1315,24 @@ msgctxt "dHiIW_"
 msgid "People at {name} show up once they add it to their page."
 msgstr "Les personnes qui travaillent chez {name} apparaîtront ici une fois qu’elles l’auront ajouté à leur page."
 
-#: src/company/request-actions.tsx
-msgctxt "-JBw-b"
-msgid "Change it"
-msgstr "Modifier"
+#: src/company/whole-lesson-text.tsx
+#: src/components/copy-button.tsx
+#: src/people/own/share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copié"
 
-#: src/company/request-actions.tsx
-msgctxt "ejW4yn"
-msgid "Learn it on Zoonk"
-msgstr "L’apprendre sur Zoonk"
+#. A button over a company's whole lesson, which copies its words and its code as text.
+#: src/company/whole-lesson-text.tsx
+msgctxt "EfBYTs"
+msgid "Copy lesson"
+msgstr "Copier la leçon"
 
-#: src/company/request-actions.tsx
-#: src/components/course-start/course-start-failure.tsx
-#: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-stage.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Réessayer"
-
-#. Title when nothing a company makes helps with what a person wants. {company} is its name, like “Halden Bikes”.
-#: src/company/request-client.tsx
-msgctxt "9tnhuB"
-msgid "This one goes beyond {company}"
-msgstr "Ça dépasse ce que propose {company}"
-
-#. Title over the box when what a person wrote or sent doesn't say what they want to do.
-#: src/company/request-client.tsx
-msgctxt "MPTY0B"
-msgid "What do you want to be able to do?"
-msgstr "Qu’est-ce que tu veux pouvoir faire ?"
-
-#: src/company/request-client.tsx
-msgctxt "Szrsbi"
-msgid "We can’t help with this one"
-msgstr "On ne peut pas t’aider avec ça"
-
-#: src/company/request-client.tsx
-msgctxt "L_vuR0"
-msgid "We couldn’t read this"
-msgstr "On n’a pas réussi à lire ça"
-
-#. Title while we look at the photo a person sent a company.
-#: src/company/request-client.tsx
-msgctxt "Y9WKrn"
-msgid "Looking at your photo"
-msgstr "Analyse de ta photo"
-
-#. Title while we work out which of a company's products help with what a person wants.
-#: src/company/request-client.tsx
-msgctxt "mBf2KD"
-msgid "Finding what will help"
-msgstr "Recherche de ce qui pourrait t’aider"
-
-#. Title over the box that puts back what a person wrote to a company, for them to change it.
-#: src/company/request-client.tsx
-msgctxt "Ub1lE8"
-msgid "What should we change?"
-msgstr "Que veux-tu modifier ?"
-
-#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
-#: src/company/use-problem-box.ts
-msgctxt "L1B2he"
-msgid "This one isn’t here anymore. Pick another, or write your own."
-msgstr "Cette option n’est plus disponible. Choisis-en une autre ou écris la tienne."
-
-#. Over somebody's own photo for their page.
-#. A switch over what others see.
-#: src/company/use-problem-box.ts
-#: src/people/own/own-header.tsx
-#: src/people/own/photo-sheet.tsx
-#: src/people/own/what-people-see.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "Ta photo"
-
-#: src/company/use-problem-box.ts
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "Ton fichier"
+#. A small button at the top of a company's lesson, which opens all its screens on one page.
+#: src/company/whole-lesson.tsx
+msgctxt "NTqutM"
+msgid "See the whole lesson"
+msgstr "Voir toute la leçon"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx
@@ -1382,17 +1453,18 @@ msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copier"
 
-#: src/components/copy-button.tsx
-#: src/people/own/share-sheet.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Copié"
-
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Voir le plan"
+
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-stage.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Réessayer"
 
 #: src/components/course-start/course-start-failure.tsx
 msgctxt "ndvSzU"
@@ -1450,9 +1522,9 @@ msgstr "Cette page n’existe pas"
 #: src/plan/stages-page.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "Toutes les phases"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "Plan complet"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
@@ -1498,11 +1570,6 @@ msgstr "Impossible de te déconnecter. Réessaie."
 msgctxt "useAnotherAccount.xULGyE"
 msgid "Use another account"
 msgstr "Utiliser un autre compte"
-
-#: src/components/use-load-failed.ts
-msgctxt "hjea_j"
-msgid "That didn’t load. Try again."
-msgstr "Le chargement a échoué. Réessaie."
 
 #: src/essay/answer-page.tsx
 msgctxt "1nJY2_"
@@ -1583,6 +1650,11 @@ msgid "Menu"
 msgstr "Menu"
 
 #: src/frame/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Rechercher"
+
+#: src/frame/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
 msgid "Send feedback"
 msgstr "Donner ton avis"
@@ -1636,6 +1708,8 @@ msgid "Mock exam"
 msgstr "Examen blanc"
 
 #: src/frame/learner-sections.tsx
+#: src/speaking/calls-page.tsx
+#: src/speaking/speaking-exam-page.tsx
 #: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -1689,15 +1763,6 @@ msgstr "En pause"
 msgctxt "Iqgfb9"
 msgid "Quick explanation"
 msgstr "Explication rapide"
-
-#: src/home/home-page.tsx
-#: src/home/home-setup.tsx
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Continuer"
 
 #: src/home/home-setup.tsx
 msgctxt "TZTNNl"
@@ -1785,6 +1850,12 @@ msgstr "Préparation de la leçon 1"
 msgctxt "_6Vlf7"
 msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
 msgstr "{color, select, white {Ceinture blanche} yellow {Ceinture jaune} orange {Ceinture orange} green {Ceinture verte} blue {Ceinture bleue} purple {Ceinture violette} brown {Ceinture marron} red {Ceinture rouge} gray {Ceinture grise} black {Ceinture noire} other {Ceinture}}"
+
+#. A short notice after the learner skipped all the lessons on a topic they already know, beside an Undo button.
+#: src/lib/session/use-stop-taps.ts
+msgctxt "eFF99O"
+msgid "Topic skipped"
+msgstr "Sujet sauté"
 
 #. A short notice after the learner skipped a lesson, beside an Undo button.
 #: src/lib/session/use-stop-taps.ts
@@ -2248,13 +2319,6 @@ msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Modifier l’ordre"
 
-#. Over the fields of a job somebody has or had, on their own page.
-#: src/people/own/own-experience.tsx
-#: src/people/own/use-role-words.ts
-msgctxt "ljLu0h"
-msgid "Add your work"
-msgstr "Ajouter ton expérience"
-
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/use-role-words.ts
@@ -2262,11 +2326,12 @@ msgctxt "Tr1V9V"
 msgid "Add a school"
 msgstr "Ajouter une école"
 
-#. On one's own page, under the jobs and schools that are there.
+#. Over the fields of a job somebody has or had, on their own page.
 #: src/people/own/own-experience.tsx
-msgctxt "6DKanM"
-msgid "Add a job or school"
-msgstr "Ajouter un emploi ou une école"
+#: src/people/own/use-role-words.ts
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "Ajouter ton expérience"
 
 #. Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.
 #: src/people/own/own-header.tsx
@@ -2284,6 +2349,15 @@ msgstr "Avec une formule"
 msgctxt "aRVbYX"
 msgid "Add a line about you"
 msgstr "Ajouter une phrase sur toi"
+
+#. Over somebody's own photo for their page.
+#. A switch over what others see.
+#: src/people/own/own-header.tsx
+#: src/people/own/photo-sheet.tsx
+#: src/people/own/what-people-see.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr "Ta photo"
 
 #. Opens, and is over, everything on somebody's own public page.
 #: src/people/own/own-menu-open.tsx
@@ -2622,12 +2696,6 @@ msgstr "Établissement"
 msgctxt "n5QvJy"
 msgid "Start date"
 msgstr "Date de début"
-
-#. In the place of a job's end, while somebody still has it.
-#: src/people/own/role-sheet.tsx
-msgctxt "tgvES0"
-msgid "Now"
-msgstr "Maintenant"
 
 #. When a job or a course ended.
 #: src/people/own/role-sheet.tsx
@@ -2968,6 +3036,12 @@ msgctxt "DWiuWa"
 msgid "Learn {skill}"
 msgstr "Apprendre {skill}"
 
+#. On somebody's page, over the schools and courses, under their jobs.
+#: src/people/use-education-name.ts
+msgctxt "jtygmI"
+msgid "Education"
+msgstr "Formation"
+
 #. [do-interest] A kind of interest: things somebody does.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.0ceNqw"
@@ -3034,11 +3108,11 @@ msgctxt "L-7-th"
 msgid "Learn to do something like “{title}”"
 msgstr "Apprendre à faire quelque chose comme « {title} »"
 
-#. The years of a job someone still has. {year} is when it started.
+#. The years of a job someone still has, in a column 12 characters wide. {year} is when it started.
 #: src/people/use-role-years.ts
 msgctxt "qXR2TA"
 msgid "{year} – now"
-msgstr "{year} – aujourd’hui"
+msgstr "Depuis {year}"
 
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/people/use-skill-words.ts
@@ -3078,7 +3152,7 @@ msgctxt "eELVuB"
 msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
 msgstr "Tes erreurs, tes anciennes leçons et tes cartes mentales, à retrouver quand tu veux."
 
-#. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
+#. Read by screen readers for the blue check after the name of a company or a person whose page is verified.
 #: src/profile/verified-mark.tsx
 msgctxt "Z8971h"
 msgid "Verified"
@@ -3189,6 +3263,16 @@ msgstr "Choisis un niveau à tester"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Passer le test"
+
+#: src/speaking/calls-page.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Tes appels"
+
+#: src/speaking/speaking-exam-page.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "Examen d’expression orale"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

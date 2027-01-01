@@ -20,7 +20,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { startCourseWithLevel } from "./course-start";
 import { type Page, expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
-import { reachProfileQuestion } from "./onboarding-fixtures";
+import { reachProfileQuestion, testLeave } from "./onboarding-fixtures";
 
 const GOAL_URL = /\/start\/(?<goalId>[0-9a-f-]{36})$/u;
 
@@ -88,7 +88,9 @@ async function createOutlinedCourse() {
     levels: ["beginner", "intermediate", "advanced"],
   });
 
-  return { course, coursePath: `/b/${org.slug}/c/${course.slug}` };
+  const coursePath = `/b/${org.slug}/c/${course.slug}`;
+
+  return { chapterPath: `${coursePath}/ch/chapter-1-${id}`, course, coursePath };
 }
 
 async function startFromHero(
@@ -218,6 +220,35 @@ test.describe("Starting a course from its page", () => {
     await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
   });
 
+  test("leaving the start goes back to the page it opened from, or to the course", async ({
+    page,
+  }) => {
+    const { chapterPath, course, coursePath } = await createOutlinedCourse();
+
+    for (const from of [coursePath, chapterPath]) {
+      // oxlint-disable-next-line no-await-in-loop -- One tab, whose history each way in adds to.
+      await test.step(from, async () => {
+        await page.goto(from);
+        await page.getByRole("link", { name: "Start course" }).first().click();
+
+        await expect(page).toHaveURL((url) => url.pathname === `/start/course/${course.id}`);
+
+        await testLeave(page).click();
+
+        await expect(page).toHaveURL((url) => url.pathname === from);
+      });
+    }
+
+    const shared = await page.context().newPage();
+    await shared.goto(`/start/course/${course.id}`);
+
+    await expect(shared.getByRole("radio")).toHaveCount(5);
+
+    await testLeave(shared).click();
+
+    await expect(shared).toHaveURL((url) => url.pathname === coursePath);
+  });
+
   test("adding a course keeps the previous plan reachable from Learn", async ({
     noProgressUser,
     userWithoutProgress: page,
@@ -280,7 +311,11 @@ test.describe("Starting a course from its page", () => {
     await startFromHero(page, { name: course.title });
 
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}$`, "u"));
-    await expect(page.getByRole("status").getByText(/Pause one in All stages/u)).toBeVisible();
+
+    await expect(
+      page.getByRole("status").getByText(/Pause a goal in its full plan/u),
+    ).toBeVisible();
+
     await expect(page.getByRole("radio")).toHaveCount(0);
   });
 

@@ -65,7 +65,7 @@ export const onboardingFirstLessonSchema = z
       .enum(["done", "ready", "stopped", "writing"])
       .meta({
         description:
-          "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
+          "`stopped` when the lesson failed, was set aside or nobody is writing it, such as a guest's that nobody was let write (`guide.lesson.hold`); `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
       }),
     title: z.string(),
   })
@@ -104,13 +104,13 @@ export const onboardingViewSchema = z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
+          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`, and its `target` when the exam is for a job), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
       }),
     examChoices: z
       .array(examChoiceViewSchema)
       .meta({
         description:
-          "The exam's choices (ENEM's foreign language: English or Spanish), each with its options and the learner's pick, for the `examChoice` screen. Until the learner picks, the pick is the option they stated as theirs, by its whole name (the position their goal's reading records, or a target or follow-up answer), which the server takes without asking, so `steps` has no `examChoice` screen for it; null when nothing names one. The plan studies only the picked options. Empty for other goals",
+          "The exam's choices (ENEM's foreign language: English or Spanish), each with its options and the learner's pick, for the `examChoice` screen. Until the learner picks, the pick is the option they stated as theirs, by its whole name (the position their goal's reading records, or a target or follow-up answer), which the server takes without asking, so `steps` has no `examChoice` screen for it; null when nothing names one. The plan studies only the picked options. An exam known here for several jobs, phases or papers, when nothing says which is the learner's, asks that first: a choice named after the exam. Empty for other goals",
       }),
     examDays: z
       .object({
@@ -134,6 +134,12 @@ export const onboardingViewSchema = z
       .meta({
         description:
           "The days of the exam's next sitting, for the `targetDate` screen to lead with, when the exam has a public calendar (a goal started from a public exam course, or an exam goal whose notice is public); null for other goals and for a booked exam, whose day is the learner's booking",
+      }),
+    examJobs: z
+      .array(z.string())
+      .meta({
+        description:
+          "The jobs of the exam's selection whose subjects are known, for the `target` screen to list when the exam is for a job. A pick is sent as `target`, and so is the name of any other job, typed. With any listed, offer no way to skip the question. Empty for other goals",
       }),
     examSubjects: z
       .array(
@@ -212,7 +218,7 @@ export const onboardingViewSchema = z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "The steps ahead the goal can't be planned without, such as an exam's country or a choice that makes up the whole exam: they have no skip, and lesson 1 and the plan wait for them",
+          "The steps ahead that lesson 1 and the plan wait for: an exam's country, its job (`target`), a choice that makes up the whole exam, a date that has passed. They have no skip, except the job, for a learner who doesn't know it yet",
       }),
     steps: z
       .array(onboardingStepSchema)

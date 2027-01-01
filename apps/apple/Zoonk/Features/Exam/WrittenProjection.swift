@@ -27,13 +27,9 @@ struct WrittenPartPoints: Hashable, Decodable, Sendable {
   var name: String
   var pending: Bool?
   var range: WritingRange?
-  /// Nil from a server before it said; then a part measured in points is in points.
-  var scale: WritingScale?
   /// Nil when the part has no minimum.
   var standing: Standing?
   var tasks: [Task]
-
-  var shownScale: WritingScale { scale ?? (range != nil ? .points : .levels) }
 
   /// The minimum in the part's points, which its range is in: a share of the part becomes points.
   var minimumPoints: Double? {
@@ -41,13 +37,6 @@ struct WrittenPartPoints: Hashable, Decodable, Sendable {
     guard minimum.unit == .percent else { return minimum.value }
     return max.map { minimum.value / 100 * $0 }
   }
-}
-
-/// Whether a written part can be estimated in points yet, or its answers are graded by level. A
-/// scale this version doesn't know reads as not said, so the part falls back on its range.
-enum WritingScale: String, OmittableAPIContent, Sendable {
-  case levels
-  case points
 }
 
 /// The exam's projected score with its written part: a total once every part is measured.
@@ -59,109 +48,145 @@ struct WrittenProjection: Hashable, Decodable, Sendable {
   var objectiveScale: String?
   var objectiveSource: String?
   var parts: [WrittenPartPoints]
+}
 
-  /// Writing is what moves a part not measured yet, or one below its minimum.
-  var needsWriting: Bool {
-    parts.contains { $0.range == nil || $0.standing == .below }
-  }
+struct ScorePart {
+  let name: String
+  let range: WritingRange
+  var max: Double?
+  var scale: String?
+  var decimals: Int?
+  var written: WrittenPartPoints?
 
-  /// The first question not measured yet, which "Write" opens (main's `getProjectionWriteTask`).
-  var unmeasuredTaskKey: String? {
-    parts.lazy.flatMap(\.tasks).first { $0.range == nil }?.key
+  /// Where the scale ends, which a percent has without the exam giving one.
+  var scaleEnd: Double? { max ?? (scale == "percent" ? 100 : nil) }
+
+  /// "21–37 of 90", always a range so it never reads as a promise.
+  var text: String {
+    guard let max else {
+      return PlanScore.range(low: range.low, high: range.high, scale: scale)
+    }
+    return WritingLabels.range(range, of: max, decimals: decimals, headline: true)
   }
 }
 
-/// The exam's projected score: the objective test and each written part on its own scale, a total
-/// once every part is measured, the part still missing otherwise. Never 0, never the objective's
-/// percent copied (main's `WrittenProjectionScore`).
-struct WrittenProjectionSections: View {
-  let projection: WrittenProjection
-  let goalId: String
-  var estimatesScore = true
-  var mocks: Int? = nil
-  var recentSource: Text? = nil
+extension [SyllabusSubject] {
+  /// A written part goes by its subject's name, as the exam's page lists it.
+  fileprivate func subject(of part: WrittenPartPoints) -> SyllabusSubject? {
+    first { $0.writtenPart == part.name }
+  }
+}
+
+extension GoalStanding.Preparation {
+  var objectiveScore: ScorePart? {
+    guard let projection = writtenProjection, let range = projection.objective else { return nil }
+    return ScorePart(
+      name: String(localized: "Objective test", table: "Plan"), range: range,
+      max: projection.objectiveMax, scale: projection.objectiveScale)
+  }
+
+  /// What the learner would likely score (main's `useLeadScore`): the total once every part has
+  /// points, else the first part that does. Nil until one does.
+  func leadScore(subjects: [SyllabusSubject]) -> ScorePart? {
+    let estimated = String(localized: "Estimated score", table: "Plan")
+
+    guard let projection = writtenProjection else {
+      return estimatedScore.map {
+        ScorePart(
+          name: estimated, range: WritingRange(high: $0.high, low: $0.low), scale: $0.scale)
+      }
+    }
+
+    if let combined = projection.combined, let max = projection.max {
+      return ScorePart(name: estimated, range: combined, max: max, decimals: 0)
+    }
+
+    return objectiveScore
+      ?? projection.parts.lazy.compactMap { part in
+        part.range.map {
+          ScorePart(
+            name: subjects.subject(of: part)?.shortName ?? part.name, range: $0, max: part.max,
+            decimals: part.decimals, written: part)
+        }
+      }.first
+  }
+}
+
+/// The exam's written tests, but for the one the big number already is (main's `WrittenRows`).
+struct WrittenRows: View {
+  let lead: ScorePart?
+  let projection: WrittenProjection?
+  let subjects: [SyllabusSubject]
+  let openSubject: (_ key: String) -> Void
 
   var body: some View {
-    Section {
-      if let combined = projection.combined, let max = projection.max {
-        VStack(alignment: .leading, spacing: 4) {
-          PreparationLabel(Text("Estimated score", tableName: "Plan"))
-          PointsReadout(range: combined, max: max, decimals: 0)
-        }
-        .padding(.vertical, 4)
-      }
+    let written = projection?.parts.filter { $0 != lead?.written } ?? []
 
-      if estimatesScore || projection.objective != nil {
-        ScoreRow(
-          name: Text("Objective test", tableName: "Plan"),
-          range: projection.objective, max: projection.objectiveMax,
-          scale: projection.objectiveScale,
-          primary: projection.combined == nil
-        ) {
-          if projection.objective != nil {
-            source.typeStyle(.note).foregroundStyle(.mutedForeground)
-          }
+    ForEach(written, id: \.name) { part in
+      if let subject = subjects.subject(of: part) {
+        Button {
+          openSubject(subject.key)
+        } label: {
+          WrittenRow(name: subject.shortName, part: part).disclosureChevron()
         }
-      }
-
-      ForEach(projection.parts, id: \.name) { part in
-        ScoreRow(
-          name: Text(part.name), range: part.range, max: part.max, decimals: part.decimals,
-          levels: part.shownScale == .levels,
-          minimum: part.minimumPoints, written: true,
-          primary: projection.combined == nil && projection.objective == nil
-            && projection.parts.count == 1
-        ) {
-          if part.shownScale == .points, part.tasks.count > 1 {
-            VStack(alignment: .leading, spacing: 4) {
-              ForEach(part.tasks) { task in
-                LabeledContent {
-                  if let range = task.range, let max = task.max {
-                    Text(verbatim: WritingLabels.range(range, of: max, decimals: part.decimals))
-                      .typeStyle(.data)
-                      .foregroundStyle(Color(.foreground))
-                  } else {
-                    Text("Not measured yet", tableName: "Plan")
-                      .typeStyle(.note)
-                      .foregroundStyle(.mutedForeground)
-                  }
-                } label: {
-                  Text(WritingLabels.taskName(task.writingTask, title: task.name))
-                    .typeStyle(.note)
-                    .foregroundStyle(.mutedForeground)
-                }
-              }
-            }
-          }
-          WrittenStandingLine(part: part)
-            .typeStyle(.note)
-        }
-      }
-    } footer: {
-      if projection.needsWriting {
-        WriteNowAction(goalId: goalId, taskKey: projection.unmeasuredTaskKey)
-          .padding(.top, 12)
+      } else {
+        WrittenRow(name: part.name, part: part)
       }
     }
   }
+}
 
-  private var shorterMocks: Text {
-    guard let mocks else { return Text("From shorter mock exams", tableName: "Plan") }
-    if mocks == 1 { return Text("From your last shorter mock exam", tableName: "Plan") }
-    return Text("From your last \(mocks) shorter mock exams", tableName: "Plan")
-  }
+struct LeadScore: View {
+  let part: ScorePart
 
-  @ViewBuilder
-  private var source: some View {
-    switch projection.objectiveSource {
-    case "short":
-      shorterMocks
-    case "full":
-      Text("From full mock exams", tableName: "Plan")
-    case "recent":
-      recentSource
-    default: EmptyView()
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(part.name).typeStyle(.rowTitle)
+
+      if let max = part.max {
+        PointsReadout(range: part.range, max: max, decimals: part.decimals)
+      } else {
+        BigQuantity(part.text)
+      }
+
+      if let end = part.scaleEnd {
+        RangeBar(range: part.range, max: end, minimum: part.written?.minimumPoints)
+      }
+
+      if let written = part.written {
+        WrittenStandingLine(part: written).typeStyle(.note)
+      }
     }
+    .padding(.vertical, 4)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+private struct WrittenRow: View {
+  let name: String
+  let part: WrittenPartPoints
+
+  var body: some View {
+    LabeledContent {
+      Group {
+        if let range = part.range {
+          Text(
+            verbatim: ScorePart(name: name, range: range, max: part.max, decimals: part.decimals)
+              .text)
+        } else {
+          Text(verbatim: "–")
+            .accessibilityLabel(Text("Not measured yet", tableName: "Plan"))
+        }
+      }
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
+    } label: {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(name).typeStyle(.rowTitle).foregroundStyle(Color(.foreground))
+        WrittenStandingLine(part: part).typeStyle(.note)
+      }
+    }
+    .accessibilityElement(children: .combine)
   }
 }
 
@@ -207,59 +232,6 @@ struct PointsReadout: View {
   }
 }
 
-private struct ScoreRow<Detail: View>: View {
-  let name: Text
-  let range: WritingRange?
-  let max: Double?
-  var decimals: Int?
-  var scale: String?
-  /// Graded by level: no points to wait for.
-  var levels = false
-  var minimum: Double?
-  var written = false
-  var primary = false
-  @ViewBuilder var detail: Detail
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      if primary, let range, let max {
-        name.typeStyle(.rowTitle)
-        PointsReadout(range: range, max: max, decimals: decimals)
-      } else {
-        LabeledContent {
-          if let range, let max {
-            Text(
-              verbatim: WritingLabels.range(range, of: max, decimals: decimals, headline: written)
-            )
-            .typeStyle(.data)
-            .foregroundStyle(Color(.foreground))
-          } else if let range, !written {
-            Text(verbatim: PlanScore.range(low: range.low, high: range.high, scale: scale))
-              .typeStyle(.readout).foregroundStyle(Color(.foreground))
-          } else if levels {
-            Text("Graded by level", tableName: "Plan")
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          } else {
-            Text("Not measured yet", tableName: "Plan")
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          }
-        } label: {
-          name.typeStyle(.rowTitle)
-        }
-      }
-
-      if let max {
-        RangeBar(range: range, max: max, minimum: minimum)
-      }
-
-      detail
-    }
-    .accessibilityElement(children: .combine)
-  }
-}
-
 /// Main's `WrittenStandingLine`: reaching the minimum is only ever "likely", since the estimate comes
 /// from how closely graders' marks match the board's. An estimate that doesn't surely reach it gets
 /// the minimum alone, and one that can't be judged says so, since it would read as a pass. Its type
@@ -297,8 +269,8 @@ struct WrittenStandingLine: View {
   }
 }
 
-/// "Write": starts a written task the learner asked for and opens it, as one tap. `failed` says
-/// the last tap didn't go through, for its screen to say where its notes go.
+/// "Write": starts a written task the learner asked for and opens it, as one tap. Its screen styles
+/// it, and says where its notes go that the last tap didn't go through (`failed`).
 struct WriteNowButton: View {
   @Environment(ExamStore.self) private var store
   @Environment(AppRouter.self) private var router
@@ -332,29 +304,6 @@ struct WriteNowButton: View {
         Text("Write", tableName: "Plan")
       }
     }
-    .buttonStyle(.mainAction)
     .onVisitEnd { writing.leave() }
-  }
-}
-
-/// The score sheet's "Write", with its failure under it.
-private struct WriteNowAction: View {
-  let goalId: String
-  let taskKey: String?
-  @State private var failed = false
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      // As wide as the rows above it, as main's sheet draws it.
-      WriteNowButton(goalId: goalId, taskKey: taskKey, failed: $failed)
-        .controlSize(.large)
-        .buttonSizing(.flexible)
-
-      if failed {
-        FailureLine(
-          message: LocalizedStringResource(
-            "That didn’t go through. Try again in a moment.", table: "Plan"))
-      }
-    }
   }
 }

@@ -9,7 +9,7 @@ import { blankIcon, drawnIcon, drawnImage } from "./_test-utils/icon-images";
 import {
   claimLessonIcons,
   drawLessonIcon,
-  failLessonIcon,
+  releaseLessonIcon,
   searchIconCandidates,
 } from "./lesson-icon-library";
 
@@ -102,8 +102,8 @@ describe(drawLessonIcon, () => {
 
     vi.mocked(generateLessonIconImage).mockResolvedValue(drawnImage(await drawnIcon()) as never);
 
-    await drawLessonIcon({ iconId, need });
-    await drawLessonIcon({ iconId, need });
+    await expect(drawLessonIcon({ iconId, need })).resolves.toBe(true);
+    await expect(drawLessonIcon({ iconId, need })).resolves.toBe(true);
 
     expect(generateLessonIconImage).toHaveBeenCalledOnce();
 
@@ -118,7 +118,22 @@ describe(drawLessonIcon, () => {
     });
   });
 
-  it("throws on a file code can't use, so its step retries, and records the name as failed afterward so no lesson claims it again", async () => {
+  it("records a refused name as failed without throwing, so its lesson doesn't wait and no other pays for it again", async () => {
+    const need = needFor(`${randomWord()} mascot`);
+    const { iconId } = await claimOne(need);
+
+    vi.mocked(generateLessonIconImage).mockResolvedValue(null);
+
+    await expect(drawLessonIcon({ iconId, need })).resolves.toBe(false);
+
+    await expect(
+      db.query.lessonIcons.findFirst({ where: { id: iconId } }).then(foundRow),
+    ).resolves.toMatchObject({ status: "failed" });
+
+    await expect(claimOne(need)).resolves.toMatchObject({ claimed: false, iconId });
+  });
+
+  it("throws on a file code can't use, so its step retries, and then leaves the name for another lesson to claim", async () => {
     const need = needFor(`${randomWord()} glass`);
     const { iconId } = await claimOne(need);
 
@@ -126,14 +141,8 @@ describe(drawLessonIcon, () => {
 
     await expect(drawLessonIcon({ iconId, need })).rejects.toThrow("no drawing");
 
-    await failLessonIcon(iconId);
+    await releaseLessonIcon(iconId);
 
-    await expect(
-      db.query.lessonIcons
-        .findFirst({ columns: { status: true }, where: { id: iconId } })
-        .then(foundRow),
-    ).resolves.toStrictEqual({ status: "failed" });
-
-    await expect(claimOne(need)).resolves.toStrictEqual({ claimed: false, iconId, need });
+    await expect(claimOne(need)).resolves.toMatchObject({ claimed: true });
   });
 });

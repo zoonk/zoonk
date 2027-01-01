@@ -3,8 +3,8 @@ import Negotiator from "negotiator";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale, isValidLocale } from "./locale";
 
 /**
- * Only servers and the proxy need a header parser and a locale matcher, so this lives apart from
- * the locale list browsers import.
+ * Only servers need a header parser and a locale matcher, so this lives apart from the locale list
+ * browsers import.
  */
 
 const DEFAULT_COUNTRY = "US";
@@ -39,7 +39,7 @@ export function getIpCountry(headers: Pick<Headers, "get">): string | null {
   return headers.get("x-vercel-ip-country");
 }
 
-/** The IP's country, or the browser's language region without one, for a price or a consent rule that needs an answer. */
+/** The IP's country, or the browser's language region without one, for a consent rule that needs an answer. */
 export function getRequestCountry(headers: Pick<Headers, "get">): string {
   return getIpCountry(headers) ?? getCountryFromAcceptLanguage(headers.get("accept-language"));
 }

@@ -76,7 +76,7 @@ export function usePublish(actions: ChangeActions) {
   const [preparing, setPreparing] = useState(false);
   const { forget, keyOf } = useRequestKey();
 
-  function undo(target: UndoTarget) {
+  function undo(target: UndoTarget, onUndone?: () => void) {
     startTransition(async () => {
       const { data } = await safeAsync(() =>
         actions.undo({ ...target, requestKey: keyOf(target) }),
@@ -98,6 +98,7 @@ export function usePublish(actions: ChangeActions) {
         return;
       }
 
+      startTransition(() => onUndone?.());
       showSuccessToast(t({ description: "A change someone took back later.", message: "Undone" }));
     });
   }
@@ -108,16 +109,19 @@ export function usePublish(actions: ChangeActions) {
     onStart,
     onPublished,
     onRefused,
+    onUndone,
     save,
   }: {
     /** Nothing brings it back, so no Undo is offered. */
     isForGood?: boolean;
-    /** What the person hears once it's live. */
-    message: string;
+    /** What the person hears once it's live. Left out when the page itself says it. */
+    message?: string;
     /** `kept` names the fields someone else changed first, which didn't go live. */
     onPublished?: (kept: readonly string[]) => void;
     /** None of it is live, nor will be. Not called while that's unknown, such as with no answer. */
     onRefused?: () => void;
+    /** Its Undo went through, such as to leave the page of what it added. */
+    onUndone?: () => void;
     /** Shows the edit before the server answers. */
     onStart?: () => void;
     /** `keyOf` names what it adds, for the server to add it once however often it's sent. */
@@ -145,12 +149,14 @@ export function usePublish(actions: ChangeActions) {
 
       startTransition(() => onPublished?.((data && "kept" in data && data.kept) || []));
 
-      showSuccessToast(
-        message,
-        isForGood
-          ? undefined
-          : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }) },
-      );
+      if (message) {
+        showSuccessToast(
+          message,
+          isForGood || !("batchId" in answer)
+            ? undefined
+            : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }, onUndone) },
+        );
+      }
     });
   }
 

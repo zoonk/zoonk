@@ -3,13 +3,13 @@
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { useExtracted } from "next-intl";
 
-/** The bar of a page that goes back to All stages. */
+/** The bar of a page that goes back to Full plan. */
 export function StagesPageBar({ root = false, title }: { root?: boolean; title?: string }) {
   const t = useExtracted();
 
   return (
     <LearnPageBar
-      back={{ href: "/plan", label: t("All stages") }}
+      back={{ href: "/plan", label: t("Full plan") }}
       root={root && "tab"}
       title={title}
     />

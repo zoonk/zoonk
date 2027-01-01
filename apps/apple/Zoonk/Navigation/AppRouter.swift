@@ -12,6 +12,8 @@ enum AppSheet: Hashable, Identifiable {
   case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
   case mindMapMaker
+  /// The lessons to play now, over the page or the wait that offered them.
+  case readyLessons(TriedLesson)
   /// Main's ⌘K palette over a task, which closing leaves where it was.
   case search
   case signIn
@@ -68,8 +70,6 @@ final class AppRouter {
   var isRestoringTest = false
   /// The update screen covers this window.
   var showsUpdate = false
-  /// The speaking paper's open task in this window, as main's `/speaking?task=`.
-  var speakingTask: String?
   /// The Buddy conversation open in this window, as main's `/buddy/{id}`.
   var buddyConversation: BuddyOpenConversation?
   /// What a link or search asked the Buddy tab to open, taken as it shows.
@@ -305,6 +305,16 @@ final class AppRouter {
       showRoot(of: tab)
     case .route(.stages(let chapters)): showStages(chapters: chapters)
     case .stage(let id): showStage(id)
+    // The company's page is the way back from what it teaches, and a course from its lessons.
+    case .route(.companyLesson(let place)):
+      open(.brand(slug: place.brandSlug))
+      if place.lessonSlug != nil {
+        open(.companyCourse(slug: place.courseSlug, brandSlug: place.brandSlug))
+      }
+      open(.companyLesson(place))
+    case .route(.companyCourse(let slug, let brandSlug)):
+      open(.brand(slug: brandSlug))
+      open(.companyCourse(slug: slug, brandSlug: brandSlug))
     case .route(let route):
       open(route)
     case .block(let blockID):
@@ -372,7 +382,7 @@ final class AppRouter {
   /// Something closing the app would take away: a task (a lesson, a practice, a mock, a call), a
   /// sheet, or words not sent yet.
   var hasOpenWork: Bool {
-    !tasks.isEmpty || hasOpenSheet || speakingTask != nil || isRestoringTest
+    !tasks.isEmpty || hasOpenSheet || isRestoringTest
       || unsentWork.allObjects.contains(where: \.isHeld)
   }
 
@@ -445,7 +455,13 @@ final class AppRouter {
     tasks = kept
   }
 
+  /// The lessons to play belong to the goal, or the learner, whose page offered them.
+  private func closeReadyLessons() {
+    if case .readyLessons = sheet { sheet = nil }
+  }
+
   func popToRoots() {
+    closeReadyLessons()
     pickedStageID = nil
     tasks = []
     stacks = [:]
@@ -456,6 +472,7 @@ final class AppRouter {
   /// the catalog it was found in, doesn't come back in place of its plan. The page the learner is
   /// on stays until they leave its tab.
   func activeGoalChanged() {
+    closeReadyLessons()
     pickedStageID = nil
     stacks = stacks.filter { $0.key == selectedTab }
     stacks[selectedTab]?.isFromEarlierGoal = true

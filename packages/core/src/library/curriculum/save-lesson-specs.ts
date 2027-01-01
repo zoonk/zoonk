@@ -12,7 +12,7 @@ import {
 } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString } from "@zoonk/utils/string";
-import { getAnswerRoom } from "../../brands/problems/answer-chapter";
+import { getLessonRoom } from "../../brands/written-courses/written-chapter";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
@@ -202,7 +202,7 @@ export async function planLessonSplits({
   const course = homeChapter?.homeCourse;
 
   const room =
-    homeChapter && getAnswerRoom({ chapter: homeChapter, lessonCount: homeChapter.lessons.length });
+    homeChapter && getLessonRoom({ chapter: homeChapter, lessonCount: homeChapter.lessons.length });
 
   const splits = asked.slice(0, room ?? undefined);
 

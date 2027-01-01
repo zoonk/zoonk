@@ -6,6 +6,7 @@ import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type ReleaseComparisonResult } from "../../library/products/release-comparison";
+import { findEndedRewrites } from "../billing/hold-approved-rewrite";
 
 type ReleaseMove = Extract<StoredChange, { op: "moveToRelease" }>;
 
@@ -36,7 +37,27 @@ async function keepWrittenLessons({
   return { ...comparison, keptLessonIds: written.map((lesson) => lesson.id) };
 }
 
-/** Internal workflow bridge: what an approved batch asks to write, as the approver read it. */
+/** Null once the course moved, as when the batch's lessons waited for room after it. */
+async function toPendingRelease(move: ReleaseMove): Promise<ApprovedRewrites["release"]> {
+  const behind = await db.query.courses.findFirst({
+    columns: { id: true },
+    where: { id: move.id, isPinned: false, productReleaseId: sameAs(move.fromReleaseId) },
+  });
+
+  return behind
+    ? {
+        comparison: await keepWrittenLessons(move),
+        courseId: move.id,
+        fromReleaseId: move.fromReleaseId,
+        toReleaseId: move.toReleaseId,
+      }
+    : null;
+}
+
+/**
+ * Internal workflow bridge: what an approved batch asks to write, as the approver read it, without
+ * what an earlier run finished.
+ */
 export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRewrites | null> {
   const fixes = await db.query.contentFixes.findMany({
     orderBy: { id: "asc" },
@@ -55,18 +76,13 @@ export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRew
     .map(({ change }) => change)
     .find((change): change is ReleaseMove => change.op === "moveToRelease");
 
+  const ended = await findEndedRewrites(fixes.map(({ id }) => id));
+
   return {
     lessons: changes.flatMap(({ change, fixId }) =>
-      change.op === "rewrite" ? [{ fixId, lessonId: change.id }] : [],
+      change.op === "rewrite" && !ended.has(fixId) ? [{ fixId, lessonId: change.id }] : [],
     ),
-    release: move
-      ? {
-          comparison: await keepWrittenLessons(move),
-          courseId: move.id,
-          fromReleaseId: move.fromReleaseId,
-          toReleaseId: move.toReleaseId,
-        }
-      : null,
+    release: move ? await toPendingRelease(move) : null,
   };
 }
 

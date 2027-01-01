@@ -100,6 +100,7 @@ export function MarkedText({
   const views = parts.map((part, index) => {
     const blocks = (
       <RichTextBlocks
+        canCopy
         className={cn(className, FLOWING_TEXT_CLASS)}
         mark={index === underlined ? underline : null}
         locale={locale}

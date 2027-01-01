@@ -149,7 +149,7 @@ Nothing is a pill except avatars, dots, rings and a switch, and a screen never m
 
 ### H4. A control's visible box is its box
 
-Two controls of one size look one size: a filled and an outline button side by side have the same visible height, edges and corner.
+Controls of one size look one size: a filled and an outline button side by side have one visible height, edge and corner.
 
 - **Check.** Visible boxes of sibling controls: equal heights and tops in a row, equal lefts and rights in a stack, within 0.5px.
 - **Usual break.** A fill clipped inside a transparent border (`bg-clip-padding`), 1px smaller all round than the outline beside it.
@@ -178,9 +178,9 @@ A page's "…", its way back, a sheet's close and a list's row are one size and 
 
 ### Z3. Targets are 44px and don't overlap
 
-Everything tappable takes 44 by 44px to press, and two press areas never overlap. The user granted one more: with a mouse a control is 36px ([Z1](#z1-heights-from-the-set-one-height-per-row)); touch keeps 44px.
+Everything tappable takes 44px each way to press ([36px with a mouse](#exceptions-the-user-granted)), never overlapping. Where that would split a group (icons, menu rows), a press opens the nearest (`hit-area-nearest`).
 
-- **Check.** Small controls side by side: their `hit-area`s don't intersect.
+- **Check.** A press near a control's edge is its own (`Zoonk press area`).
 - **Usual break.** Two 30px buttons 8px apart.
 
 ### Z4. Two actions in a bar
@@ -217,7 +217,7 @@ Geist for words, Geist Mono for data, a math face only in a formula. Weights are
 
 ### T4. Numbers line up
 
-Compared numbers end on one edge, digit under digit: Geist Mono in app data, the text face in a lesson table, whose number columns also hold words ("R$10 off"); both with tabular figures.
+Compared numbers end on one edge, digit under digit: Geist Mono in app data, the text face where a column also holds words (a lesson table's "R$10 off", a person's "2023 – now"); both with tabular figures.
 
 - **Check.** A column's values end together (ink rights within 1px). A sentence in mono, or a phrase in two faces, is a finding.
 - **Usual break.** A percentage column ragged on the right.
@@ -312,7 +312,7 @@ Each surface has one enabled filled button at most, its main action. A surface i
 
 A control has a rest, hover, pressed, keyboard-focus, disabled and busy look. A control that is acting is busy (a spinner in its icon's place, a second press blocked), never only disabled. Hover and pressed have more contrast than rest. Fills, lines and chrome are light by default and darker only under `prefers-contrast: more`, never to pass a check. Focus is one ring everywhere, the fields' soft one: 3px of the ring color at half strength (`ring-ring/50`, or the same outline on a control whose ring draws its line), 3:1 against what's around it, never clipped. A slider's thumb, a white belt's outline, a keycap's mark and a row's chevron have 3:1 contrast against the page; an off switch's track and a sheet's handle are pale and reach 3:1 with more contrast. Every outlined control (a field, a select, a code box, a checkbox, a radio, an outline button) rests on one soft line (`border-input`) and turns dark only on focus.
 
-- **Check.** In a focus screenshot the focused control is found at a glance; a disabled one reads as off, not broken.
+- **Check.** In a focus screenshot the focused control is found at a glance; a disabled one reads as off (`Zoonk focus ring`).
 - **Usual break.** A hand-built clickable `div` with a hover fill and no focus ring.
 
 ### X2. A state is drawn one way
@@ -326,9 +326,9 @@ A pick is a soft tile: its fill (`selected-tint`, as light as `muted`) in its li
 
 Hover, focus, selected, busy and disabled never change a control's size or shift its neighbors. The one exception, granted by the user: a switch that shows a field depending on it ("Different time on weekends" and its weekend time) reveals that field directly under itself while it's on, and only what follows it moves.
 
-A screen that changes height or moves a neighbor when data, a picture or a font arrives after the first paint breaks it too.
+A screen that moves when data, a picture or a font arrives late breaks it too.
 
-A loading placeholder draws only what it can place: the page's own words (its title, section labels) for real, and each part whose position and size don't depend on the learner's data, stopping at the first part that does. A placeholder whose rows then jump is worse than a shorter one.
+A loading placeholder draws only what it can place: the page's own words (title, section labels) for real, and each part whose place and size don't depend on the learner's data, up to the first that does. Rows that jump are worse than a shorter one, and an empty page worse still: put bars where most pages have words.
 
 - **Check.** Between two state screenshots nothing else moves (`X3 a state change moves nothing`, from a walk that types, picks, opens, hovers and presses, and from any shift while the page loads). A placeholder paired with its page in the [scenarios](../../verify/references/alignment.md#scenarios) fails when anything it draws moves or leaves once the page arrives. States the walk can't reach without submitting (saving, a check that calls the server, a busy button, a lesson's result) stay with the craft read: put their screenshots side by side.
 - **Usual break.** A heavier weight or a thicker border on the selected item. A hint that appears and pushes the form down. A spinner larger than the icon it replaces. A picture with no reserved size.
@@ -394,7 +394,7 @@ Each role is drawn by its shared piece, with nothing added around it by the scre
 
 ### R2. The main action is in the bottom bar
 
-An app screen's one main action sits in `BottomBar`, pinned to the screen's bottom on a phone and a computer, where the thumb and Enter's hint are. On a phone and a tablet the buttons fill the content's measure; on a computer the main action sits at the bar's end, one gutter in from its edge, as does the bar's note; what's above it runs to that end or is one column centered in the bar's width. A task's record or check button is its main action. A screen with no main action has no bar; an overlay keeps its own footer. A page outside the app's frame (an invitation, an approval, a missing page) has the bar too, with Cancel [quiet](other-action.md) in it. A part of the page (a section, a field, a card, a box) keeps its own button. On a [marketing page](marketing-pages.md) the one action sits in the page, and the bar shows it once the page's own has scrolled away.
+An app screen's one main action sits in `BottomBar`, pinned to the screen's bottom on a phone and a computer, where the thumb and Enter's hint are. On a phone and a tablet the buttons fill the content's measure; on a computer the main action sits at the bar's end, one gutter in from its edge, as does the bar's note; what's above it runs to that end or is one column centered in the bar's width. A task's record or check button is its main action. A screen with no main action has no bar; an overlay keeps its own footer. A page outside the app's frame (an invitation, an approval, a missing page) has the bar too, with Cancel [quiet](other-action.md) in it. A part of the page (a section, a field, a card, a cover) keeps its own button. On a [marketing page](marketing-pages.md) the one action sits in the page, and the bar shows it once the page's own has scrolled away.
 
 - **Check.** The main action's box is inside the bar, and the bar's bottom is the screen's bottom (or the tab bar's top) before and after scrolling, at 390 and 1440 (`R2 main action pinned`, `R2 primary action in page`). At 1440 it ends one gutter from the bar's end (look at).
 - **Usual break.** The action under the content on one screen, beside the title on the next, at the top on a computer. The action on a narrow column's edge with empty bar beyond it, or in the far corner over a narrow start-edge column.

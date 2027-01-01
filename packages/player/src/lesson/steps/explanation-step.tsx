@@ -13,15 +13,20 @@ import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pictures";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
-import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
+import { useLessonPlayerConfig } from "../lesson-player-context";
 import { AppliedFigures } from "./applied-figures-context";
 import { ExampleLine } from "./example-line";
 import { FigureBody } from "./figure-body";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
 export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explanation">>) {
+  const { companyScreens } = useLessonPlayerConfig();
   const { drawn } = step.content;
+
+  if (companyScreens) {
+    return <companyScreens.Explanation step={step} />;
+  }
 
   return drawn ? (
     <DrawnExplanationView drawn={drawn} step={step} />
@@ -92,7 +97,6 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
         {content.exampleLineSlot && (
           <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
         )}
-        <ExplainingScreenHelp step={step} />
       </QuestionPages>
     </PlayerReadScene>
   );

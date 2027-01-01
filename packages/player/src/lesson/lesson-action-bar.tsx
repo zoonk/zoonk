@@ -115,9 +115,13 @@ function isSolved(state: LessonPlayerState, step: LessonScreen["step"]) {
 function LessonSecondAction({ sheet }: { sheet: boolean }) {
   const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
-  const { showWritingAlternatives = true } = useLessonPlayerConfig();
+  const { showWritingAlternatives = true, slots } = useLessonPlayerConfig();
   const { step } = screen;
   const take = state.failedTake;
+
+  if (screen.isLast) {
+    return slots.productNext;
+  }
 
   if (take && take.stepId === step?.id) {
     return (
@@ -207,15 +211,17 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
       <PromptAudio />
 
       <MainActionSlot>
-        <QuestionMainAction
-          action={primary.label}
-          busy={primary.busy}
-          className="[body:has([data-code-run-field]:focus)_&_[data-shortcut]]:invisible"
-          disabled={primary.disabled}
-          enter="host"
-          id={sheet ? LESSON_EXPLAIN_PRIMARY_ID : LESSON_PRIMARY_ID}
-          onClick={(event) => pressKeepingFocus(event, press)}
-        />
+        {!screen.isLast && (
+          <QuestionMainAction
+            action={primary.label}
+            busy={primary.busy}
+            className="[body:has([data-code-run-field]:focus)_&_[data-shortcut]]:invisible"
+            disabled={primary.disabled}
+            enter="host"
+            id={sheet ? LESSON_EXPLAIN_PRIMARY_ID : LESSON_PRIMARY_ID}
+            onClick={(event) => pressKeepingFocus(event, press)}
+          />
+        )}
       </MainActionSlot>
     </LessonStepActions>
   );

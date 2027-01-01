@@ -14,6 +14,8 @@ enum AppRoute: Hashable, Identifiable {
   /// `saved` opens it on its Saved tab.
   case lessons(saved: Bool = false)
   case speaking
+  case speakingExam
+  case speakingCalls
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
   case skillTest(SkillTestRoute)
@@ -25,9 +27,8 @@ enum AppRoute: Hashable, Identifiable {
   case ownDomain
   case brands
   case brand(slug: String, tab: BrandTab = .courses, topic: String? = nil)
-  case product(slug: String, brandSlug: String, tab: ProductTab = .about)
-  /// One of the courses on a company's page.
-  case brandCourse(slug: String, brandSlug: String)
+  case product(slug: String, brandSlug: String, tab: ProductTab = .courses)
+  case companyCourse(slug: String, brandSlug: String)
   case job(slug: String, brandSlug: String)
   case catalog
   case course(courseId: String, title: String)
@@ -84,9 +85,9 @@ enum AppRoute: Hashable, Identifiable {
   case startGoal(goal: String? = nil, draftId: String? = nil)
   /// `tailor` opens every setup question still left, also once lesson 1 was started.
   case goalSetup(goalId: String, tailor: Bool = false)
-  /// What the learner brings to a company, answered with what it makes.
-  case ask(BrandAsk)
-  case courseStart(courseId: String, chapterId: String? = nil)
+  case companyLesson(CompanyLessonPlace)
+  /// `job` is one of an exam page's jobs, phases or papers, by name.
+  case courseStart(courseId: String, chapterId: String? = nil, job: String? = nil)
   case explain(goalId: String)
   case planLink(planId: String)
   /// The whole onboarding missions one write just finished, played once over where the press went.
@@ -121,8 +122,9 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .stages, .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser,
       .mistakes,
-      .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
-      .brandCourse, .product, .job, .person, .personProject, .personSkill, .ownPage, .ownProject,
+      .lessons, .speaking, .speakingExam, .speakingCalls, .statistics, .catalog, .course, .search,
+      .collection, .brands, .brand,
+      .companyCourse, .product, .job, .person, .personProject, .personSkill, .ownPage, .ownProject,
       .ownDomain:
       .push
     default:
@@ -137,7 +139,7 @@ enum AppRoute: Hashable, Identifiable {
       .resolvedSession
     case .mistakes, .lessons:
       .history
-    case .stages, .subject, .exam, .mockChooser, .speaking:
+    case .stages, .subject, .exam, .mockChooser, .speaking, .speakingExam, .speakingCalls:
       .followedGoal
     case .ownPage, .ownProject, .ownDomain, .skillTest:
       .ownAccount
@@ -148,8 +150,8 @@ enum AppRoute: Hashable, Identifiable {
       .challenge, .checkpoint, .essay, .writingAnswer, .mock, .mindMap, .mindMapStudy,
       .pronunciation, .call, .conversation, .goalSetup, .explain:
       .account
-    case .catalog, .course, .search, .brands, .brand, .brandCourse, .product, .job, .person,
-      .personProject, .personSkill, .publicMindMap, .sharedMindMap, .ask, .missionDone:
+    case .catalog, .course, .search, .brands, .brand, .companyCourse, .product, .job, .person,
+      .personProject, .personSkill, .publicMindMap, .sharedMindMap, .companyLesson, .missionDone:
       .none
     }
   }

@@ -105,7 +105,7 @@ fun PathStageList(
         }
         finish?.let { name ->
             if (stages.isNotEmpty()) ListDivider()
-            ListRow(headline = { Text(name) }, leading = { MarkColumn { MarkIcon(R.drawable.ic_flag) } }, leadingIsGlyph = false)
+            ListRow(headline = { Text(name) }, leading = { MarkColumn { MarkIcon(R.drawable.ic_flag) } })
         }
     }
 }
@@ -225,7 +225,6 @@ fun PathStageRowContent(
         onClick = onClick,
         expanded = expanded,
         chevronSpace = chevronSpace,
-        leadingIsGlyph = false,
         leading =
             state?.let {
                 {
@@ -294,7 +293,6 @@ fun PathStagesFold(
             },
             onClick = { open = !open },
             expanded = open,
-            leadingIsGlyph = false,
             leading = if (markColumn) ({ MarkColumn { if (!open) StageOverMark(over) } }) else null,
         )
         if (open) {

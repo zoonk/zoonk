@@ -202,7 +202,14 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   }
 
   public mutating func play(_ stepId: String) {
+    guard !played.contains(stepId) else { return }
     played.insert(stepId)
+    misses = []
+  }
+
+  /// It counts against nobody's score: it only says when the learner could use help.
+  public mutating func missTry(_ stepId: String) {
+    misses.append(Miss(stepId: stepId, skillId: steps[stepId]?.skillId))
   }
 
   /// Whether a practice has something to watch or read before the work.
@@ -614,39 +621,21 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     return nil
   }
 
-  /// The explanation to offer help with, right after the second answer in a row missed on the
-  /// same idea. Never during "I know this", where a miss already brings the learner back.
-  public var struggleOffer: LessonStep? {
-    guard phase == .feedback, quickCheck == nil, misses.count >= 2, let last = misses.last,
-      currentStep?.id == last.stepId
+  /// Two misses in a row on one idea, right where the second one happened: on a checked answer, or on
+  /// a drawing still being tried. Never during "I know this", where a miss already brings the
+  /// learner back.
+  public var isStruggling: Bool {
+    guard quickCheck == nil, misses.count >= 2, let last = misses.last, let step = currentStep,
+      step.id == last.stepId
     else {
-      return nil
+      return false
     }
 
     let first = misses[misses.count - 2]
-
-    guard first.stepId == last.stepId || Self.isSameSkill(first.skillId, last.skillId) else {
-      return nil
-    }
-
-    let ids = queue.reduce(into: [String]()) { ids, id in
-      if !ids.contains(id) {
-        ids.append(id)
-      }
-    }
-
-    let questionIndex = ids.firstIndex(of: last.stepId) ?? 0
-    let explanations = ids.enumerated().compactMap { index, id -> (Int, LessonStep)? in
-      guard let step = steps[id], step.isExplaining, Self.isSameSkill(step.skillId, last.skillId)
-      else {
-        return nil
-      }
-
-      return (index, step)
-    }
-
-    let before = explanations.last { $0.0 < questionIndex }
-    return (before ?? explanations.first { $0.0 > questionIndex })?.1
+    let isSaid = phase == .feedback || missedTry != nil
+    let isTrying = step.isDrawnTry && !hasPlayed(step.id)
+    return (isSaid || isTrying)
+      && (first.stepId == last.stepId || Self.isSameSkill(first.skillId, last.skillId))
   }
 
   public mutating func startReplayChecking() { phase = .checking }
@@ -949,6 +938,13 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       pendingCheck = nil
     }
 
+    if counts, !openerIds.contains(stepId) {
+      // A drawn board asks about several situations, each one a question of its own.
+      let missed = firstTaps(on: stepId).map { $0.asked - $0.correct } ?? 1
+      let miss = Miss(stepId: stepId, skillId: step.skillId)
+      misses = result.isCorrect ? [] : misses + Array(repeating: miss, count: missed)
+    }
+
     if isMiss, step.hasWordBank(answer: answers[stepId]), quickCheck == nil,
       !selfCorrected.contains(stepId)
     {
@@ -972,10 +968,6 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     if isFirst {
       recordFirstVerdict(stepId, isCorrect: result.isCorrect, attemptId: result.attemptId)
-    }
-
-    if counts, !openerIds.contains(stepId) {
-      misses = result.isCorrect ? [] : misses + [Miss(stepId: stepId, skillId: step.skillId)]
     }
 
     if isMiss, quickCheck != nil {

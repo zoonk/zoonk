@@ -12,12 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -30,13 +27,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,13 +49,14 @@ import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LoadMoreFooter
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.ProductMark
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.FollowedBrand
@@ -375,16 +370,18 @@ private fun LazyGridScope.allRows(
     }
 }
 
+private val ROW_GAP = 8.dp
+
 private fun LazyGridScope.listTitle(
     key: String,
     @StringRes title: Int,
-) = wide(key) { SectionHeader(stringResource(title), Modifier.padding(top = 24.dp, bottom = 8.dp)) }
+) = wide(key) { SectionHeader(stringResource(title), Modifier.padding(top = PAGE_GAP, bottom = SECTION_TITLE_GAP - ROW_GAP)) }
 
 private fun <T> LazyGridScope.brandItems(
     brands: List<T>,
     key: (T) -> String,
     row: @Composable (T) -> Unit,
-) = items(brands, key = key, contentType = { "brand" }) { brand -> Box(Modifier.padding(top = 8.dp)) { row(brand) } }
+) = items(brands, key = key, contentType = { "brand" }) { brand -> Box(Modifier.padding(top = ROW_GAP)) { row(brand) } }
 
 /** What the learner follows, with its news in the place of its line and a dot until they open it. */
 @Composable
@@ -416,17 +413,12 @@ private fun BrandTile(brand: BrandMark) = CompanyMark(brand, size = companyMarkS
 private fun SearchBrands(
     query: TextFieldState,
     modifier: Modifier,
-) {
-    val label = stringResource(R.string.brands_search)
-    OutlinedTextField(
-        state = query,
-        modifier = modifier.widthIn(max = SEARCH_WIDTH).fillMaxWidth().semantics { contentDescription = label },
-        placeholder = { Text(stringResource(R.string.brands_search_placeholder)) },
-        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        lineLimits = TextFieldLineLimits.SingleLine,
-    )
-}
+) = SearchField(
+    query,
+    label = stringResource(R.string.brands_search),
+    placeholder = stringResource(R.string.brands_search_placeholder),
+    modifier.widthIn(max = SEARCH_WIDTH).fillMaxWidth(),
+)
 
 /** Nobody here makes it: a plan doesn't need them to be, so a goal can still start. */
 @Composable

@@ -65,6 +65,13 @@ type StepsFlowProps = {
   tailor?: boolean;
 };
 
+/** An exam's choices come one screen at a time: which of its jobs, phases or papers, then that one's own. */
+function getScreenKey({ current, view }: FlowState): string {
+  return current === "examChoice"
+    ? [current, ...view.examChoices.map(({ group }) => group)].join(" ")
+    : current;
+}
+
 /** What the learner sees ahead: the steps whose answers are on their way are behind them. */
 function toShownState(state: FlowState): FlowState {
   return {
@@ -161,17 +168,34 @@ export function StepsFlow({
   const { setState, state } = queue;
   const { view } = state;
 
-  const { firstLesson, run: followed } = useFirstLesson({
+  const {
+    firstLesson,
+    limit,
+    run: followed,
+  } = useFirstLesson({
     generation,
-    onRead: ({ firstLesson: read, generationId }) =>
+    onRead: ({ firstLesson: read, generationId, hold }, asking) =>
       setState((current) =>
-        current.view === view
-          ? { ...current, view: { ...view, firstLesson: read, generationId } }
-          : current,
+        asking
+          ? askRequired({ state: current, view: asking })
+          : {
+              ...current,
+              view: {
+                ...current.view,
+                firstLesson: read,
+                generationId,
+                guide: { ...current.view.guide, lesson: { ...current.view.guide.lesson, hold } },
+              },
+            },
       ),
-    onRequired: (required) => setState((current) => askRequired({ required, state: current })),
-    read: { firstLesson: view.firstLesson, generationId: view.generationId, goalId: view.goal.id },
-    readFirstLesson: actions.readFirstLesson,
+    paused: state.queue.answers.length > 0,
+    read: {
+      firstLesson: view.firstLesson,
+      generationId: view.generationId,
+      goalId: view.goal.id,
+      hold: view.guide.lesson.hold,
+    },
+    readFirstLesson: (goalId) => actions.readFirstLesson(goalId, tailor),
   });
 
   const restart = useStartOver({ actions: queue, goalIds: state.view.goalIds, navigation });
@@ -187,7 +211,7 @@ export function StepsFlow({
   };
 
   const required = state.view.required.includes(state.current);
-  // One goal has one name: the one the choice, Learn and All stages show.
+  // One goal has one name: the one the choice, Learn and Full plan show.
   const subject = state.view.goal.displayName;
   const profile = useProfileStepState(shown);
   const asksProfile = isProfileQuestion(state.current);
@@ -210,7 +234,7 @@ export function StepsFlow({
     state,
   });
 
-  useFocusTitleOnNewScreen(intro ? "intro" : state.current);
+  useFocusTitleOnNewScreen(intro ? "intro" : getScreenKey(state));
 
   const toCard = onBackToCard ? queue.leaveControl("card", restart.pending).onPress : undefined;
 
@@ -223,8 +247,9 @@ export function StepsFlow({
         bar={{
           ...toPrevious,
           backDisabled: pending,
-          // A required question has Back only: nothing to put off, nothing to skip.
-          end: !required && (
+          // A question with no way past it has Back only. The exam's job is required too, but a
+          // learner can leave to look it up.
+          end: (!required || state.current === "target") && (
             <StepsBarEnd
               canSkipAll={canSkipAll}
               disabled={pending}
@@ -249,6 +274,7 @@ export function StepsFlow({
               firstLesson={firstLesson}
               given={state.queue.given}
               initialTest={state.view === onboarding ? initialTest : null}
+              lessonLimit={limit}
               lessonStop={getRunStop(followed)}
               onAnswer={answer}
               onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
@@ -260,6 +286,9 @@ export function StepsFlow({
                 buddy,
                 // Current only while the plan is as the page read it; after an answer the reveal reads it fresh.
                 initialPlan: state.view === onboarding ? initialPlan : null,
+                onAsking: (asking) =>
+                  setState((current) => askRequired({ state: current, view: asking })),
+                tailor,
               }}
               profile={profile}
               routes={routes}

@@ -6,6 +6,7 @@ const BUILDING = { readingNotice: false, ready: false };
 const READING = { readingNotice: true, ready: true };
 const READY = { readingNotice: false, ready: true };
 const STOP = { failure: "generation" as const };
+const LIMIT = { status: "limitReached" as const, tier: "guest" as const };
 
 function lessonThat(status: GenerationFirstLesson["status"]): GenerationFirstLesson {
   return { id: "lesson", minutes: 4, status, title: "Dawn" };
@@ -28,6 +29,21 @@ describe(getSetupWait, () => {
       kind: "lesson",
       phase: "writing",
     });
+  });
+
+  it("never waits for a lesson 1 that a limit holds, whatever its build is on", () => {
+    const firstLesson = lessonThat("writing");
+
+    for (const plan of [BUILDING, READING, READY]) {
+      expect(waitFor({ firstLesson, limit: LIMIT, plan, stop: STOP })).toStrictEqual({
+        kind: "held",
+        lesson: firstLesson,
+        limit: LIMIT,
+      });
+    }
+
+    expect(waitFor({ limit: LIMIT }).kind).toBe("held");
+    expect(waitFor({ limit: LIMIT, plan: READY, planRevealed: true }).kind).toBe("planReady");
   });
 
   it("offers a ready lesson 1 even when the rest of the build stopped or went on to finish", () => {

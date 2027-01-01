@@ -20,20 +20,18 @@ import { TAB_ROW_GAP_CLASS } from "./page";
  */
 export function PageTabs({
   children,
-  className,
   label,
   ...props
 }: Omit<React.ComponentProps<"nav">, "aria-label"> & { label: string }) {
   const t = useExtracted();
 
   return (
-    // The scrolling row keeps 8px under its tabs, which the margin gives back.
-    <nav aria-label={label} className={cn("-mb-2", className)} {...props}>
+    <nav aria-label={label} {...props}>
       <HorizontalScroll
-        className={cn("@container [&>button]:bottom-2", TAB_SCROLL_ROW_CLASS)}
+        className={cn("@container", TAB_SCROLL_ROW_CLASS)}
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
-        <HorizontalScrollContent as="ul" className={cn("items-center", TAB_LIST_CLASS)} data-tabs>
+        <HorizontalScrollContent as="ul" className={cn("items-stretch", TAB_LIST_CLASS)} data-tabs>
           {children}
         </HorizontalScrollContent>
       </HorizontalScroll>
@@ -106,7 +104,7 @@ export function PageTab({
             ? TAB_ROW_CLASS
             : cn(
                 TAB_CLASS,
-                "px-bleed h-auto min-h-7.5 max-w-[calc(100cqi-var(--tab-start,var(--tab-edge))-var(--tab-end,var(--tab-edge)))] wrap-anywhere whitespace-normal",
+                "px-bleed h-full min-h-7.5 max-w-[calc(100cqi-var(--tab-start,var(--tab-edge))-var(--tab-end,var(--tab-edge)))] wrap-anywhere whitespace-normal",
               )
         }
         href={leadsOn?.href ?? href}

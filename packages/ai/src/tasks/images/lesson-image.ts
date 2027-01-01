@@ -2,8 +2,7 @@ import "server-only";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
 import { type ImageGenerationQuality } from "../../provider-options";
-import { generateImageWithSafetyRetry } from "../_utils/generate-image-with-safety-retry";
-import { runImageChain } from "../_utils/run-image-chain";
+import { drawPicture } from "../_utils/draw-picture";
 import { type ImageScene } from "./image-scene-schema";
 import {
   IMAGE_SIZES,
@@ -57,25 +56,16 @@ export async function generateLessonImage({
 
   const { provenance, result } = await runImageTaskGeneration({
     analytics,
-    generate: ({ promptTraining }) =>
-      runImageChain({
-        draw: (call) =>
-          generateImageWithSafetyRetry({
-            ...call,
-            analytics,
-            buildPrompt: ({ input }) =>
-              buildLessonImagePrompt({ canvas, palette, sceneInput: input }),
-            input: sceneInput,
-            maxImagesPerCall: 1,
-            size,
-          }),
+    generate: () =>
+      drawPicture({
+        analytics,
+        buildPrompt: (input) => buildLessonImagePrompt({ canvas, palette, sceneInput: input }),
+        input: sceneInput,
         model,
-        promptTraining,
         quality,
         size,
         useFallback,
       }),
-    libraryInput: true,
     promptVersion: `style-v${IMAGE_STYLE_VERSION}`,
     requestedModel: model,
     systemPrompt: LESSON_IMAGE_TEMPLATE,

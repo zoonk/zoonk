@@ -1,17 +1,15 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   PROJECT_TILE_CLASS,
   ProjectTileContent,
 } from "@zoonk/ui/patterns/person-page/project-tile";
-import { ImageIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PersonLink } from "../person-link";
 import { PROJECT_GRID_SIZES, ProjectGrid } from "../project-grid";
-import { AddTile } from "./own-list";
+import { AddButton } from "./own-list";
 import { useOwnPage } from "./own-page-context";
 import { projectSheet } from "./own-sheets";
 import { RowSwitch } from "./row-switch";
@@ -32,16 +30,11 @@ export function OwnProjects() {
   const [isAdding, setIsAdding] = useState(false);
   projectSheet.useLoadAfterPage();
 
-  const addProject = t({
-    description: "Adds something somebody made to their page.",
-    message: "Add a project",
-  });
-
   return (
     <>
-      {page.projects.length > 0 ? (
-        <div className="flex flex-col items-start gap-8">
-          <ProjectGrid className="w-full">
+      <div className="flex flex-col gap-8">
+        {page.projects.length > 0 && (
+          <ProjectGrid>
             {page.projects.map((project, index) => (
               <li className="relative" key={project.id}>
                 <PersonLink
@@ -66,25 +59,14 @@ export function OwnProjects() {
               </li>
             ))}
           </ProjectGrid>
-          <Button
-            {...projectSheet.opener}
-            icon={<PlusIcon aria-hidden="true" />}
-            onClick={() => setIsAdding(true)}
-            variant="outline"
-          >
-            {addProject}
-          </Button>
-        </div>
-      ) : (
-        <div className="max-w-form w-full">
-          <AddTile
-            {...projectSheet.opener}
-            icon={ImageIcon}
-            onClick={() => setIsAdding(true)}
-            title={addProject}
-          />
-        </div>
-      )}
+        )}
+        <AddButton {...projectSheet.opener} onClick={() => setIsAdding(true)}>
+          {t({
+            description: "Adds something somebody made to their page.",
+            message: "Add a project",
+          })}
+        </AddButton>
+      </div>
       {isAdding && <projectSheet.Sheet onClose={() => setIsAdding(false)} project={null} />}
     </>
   );

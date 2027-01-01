@@ -31,7 +31,9 @@ val FollowedProduct.route: AppRoute
     get() = news?.takeIf { isNew }?.route(brand.slug) ?: AppRoute.Product(brand.slug, slug)
 
 private fun BrandNews.route(brandSlug: String): AppRoute? =
-    openingSlug?.let { AppRoute.Job(brandSlug, it) } ?: courseId?.let { AppRoute.CatalogCourse(it.toString()) }
+    openingSlug?.let { AppRoute.Job(brandSlug, it) }
+        ?: lessonSlug?.let { AppRoute.CompanyLesson(brandSlug, it) }
+        ?: courseId?.let { AppRoute.CatalogCourse(it.toString()) }
 
 @Composable
 fun BrandNews.headline(): String = if (openingSlug == null) title else stringResource(R.string.brands_new_job, title)
@@ -48,7 +50,6 @@ fun FollowedBrandRow(
         modifier = modifier,
         onClick = onClick,
         leading = { CompanyMark(brand.mark, size = ROW_PICTURE_SIZE) },
-        leadingIsGlyph = false,
         supporting = listRowDescription(brand.news?.headline()),
         // At the row's end at any text size, where a value would move under the words.
         trailing = if (brand.isNew) ({ NewMark() }) else null,

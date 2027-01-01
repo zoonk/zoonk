@@ -21,6 +21,7 @@ struct LearnGoalView: View {
   }
 
   enum Tap: Equatable {
+    case addBack
     case keepGoing
     case main
     case mission(StudyMission.Kind)
@@ -58,6 +59,8 @@ struct LearnGoalView: View {
   @State private var undoSkip = VisitRequest<Bool>()
 
   private var failed: Tap? { tapTask.outcome }
+  /// None before the learner's first activity.
+  private var energy: Double? { learner.summary.value?.buddy.energy }
 
   var body: some View {
     PaneBeside(primaryShare: 0.68) {
@@ -66,11 +69,13 @@ struct LearnGoalView: View {
       ZoonkList {
         if !isBeside {
           main(isBeside: false)
-        } else if !isPicking {
+        } else {
+          if let energy { Section { LearnEnergyRow(energy: energy) } }
           missions(isBeside: true)
           WeekSection(week: view.week) { open(.week) }
         }
       }
+      .environment(\.isLearnAside, isBeside)
     }
     .bottomBar(note: barNote) { EmptyView() }
     .onChange(of: router.pickedStageID) {
@@ -166,7 +171,8 @@ struct LearnGoalView: View {
       LearnStageView(
         view: view, pick: isPicking ? pick : nil,
         buddy: learner.summary.value?.buddy ?? BuddyLook(),
-        busy: busy?.stopKey, open: openRow, replay: openStop
+        busy: busy?.stopKey, open: openRow, replay: openStop,
+        addBack: .init(isBusy: busy == .addBack, failed: failed == .addBack, run: addBack)
       ) { next }
       .listRowSeparator(.hidden)
       .rowInsets(.all, 0)
@@ -177,17 +183,6 @@ struct LearnGoalView: View {
     if !isPicking {
       companyNotice
       if let finished = view.shownFinish {
-        ForEach(finished.fights.filter { $0.key != view.coverStop?.key }) { stop in
-          Button {
-            openRow(stop)
-          } label: {
-            ListRow(Text(verbatim: stop.displayTitle)) {
-              stop.coverArt.mark(side: 32)
-            } trailing: {
-              if let number = stop.stage { Text(verbatim: PathStage.name(number)) }
-            }.coveredBySpinner(busy == .stop(stop.key), alignment: .trailing)
-          }.tint(.primary)
-        }
         if view.coverStop != nil {
           Button {
             router.open(.startGoal())
@@ -207,7 +202,10 @@ struct LearnGoalView: View {
       UnfinishedGoalSection()
       Section {
         notice
-        if !isBeside { missions(isBeside: false) }
+        if !isBeside {
+          if let energy { LearnEnergyRow(energy: energy) }
+          missions(isBeside: false)
+        }
         if let shown = view.allowance?.shown(.lessonStart), view.notice == .allowance {
           LearnLimitRow(allowance: shown.allowance, limit: shown.limit) { open(.limit) }
         } else {
@@ -286,7 +284,8 @@ struct LearnGoalView: View {
             comment: "Title over the button that gets the next lessons written") : nil
         NextCover(
           cover: stop.cover(title: unwritten),
-          progress: stop.status == .active ? stop.answeredShare : nil,
+          progress: stop.status == .active && stop.answeredShare > 0 ? stop.answeredShare : nil,
+          askedOften: stop.kind == .lesson && view.stage?.askedOften == true,
           failure: coverFailure
         ) {
           actions
@@ -409,7 +408,8 @@ struct LearnGoalView: View {
       return examOver.request.outcome == true ? BarNote(.didntSave) : nil
     }
 
-    return SkipUndo.note(home: store, plans: plans, undo: undoSkip)
+    // A skipped topic's own page brings it back with "Add back".
+    return isPicking ? nil : SkipUndo.note(home: store, plans: plans, undo: undoSkip)
   }
 
   private var coverFailure: LocalizedStringResource? {
@@ -419,7 +419,7 @@ struct LearnGoalView: View {
         "We couldn’t open the next step. Try again.", table: "Home",
         comment: "Opening the day's next step failed")
     case .keepGoing, .prepare, .skip: .didntSave
-    case .mission, .stop, nil: nil
+    case .addBack, .mission, .stop, nil: nil
     }
   }
 
@@ -668,7 +668,7 @@ struct LearnGoalView: View {
       }
     case .skip:
       skip()
-    case .mission, .stop:
+    case .addBack, .mission, .stop:
       break
     }
   }
@@ -734,7 +734,8 @@ struct LearnGoalView: View {
     let request = StopPlace(stop, goalID: view.goal.id)
     busy = .skip
     tapTask.run {
-      let result = await store.skip(request, kind: stop.kind)
+      let result = await store.skip(
+        request, kind: stop.kind, topic: stop.canSkipTopic ?? false)
       if case .done = result, !Task.isCancelled { await store.learn.load() }
       guard !Task.isCancelled else { return nil }
       busy = nil
@@ -764,6 +765,20 @@ struct LearnGoalView: View {
       let saved = await write()
       busy = nil
       return saved ? nil : tap
+    }
+  }
+
+  /// Its lessons are the next ones again, so it opens as the learner's own stage.
+  private func addBack(_ stop: GoalStop) {
+    save(.addBack) {
+      guard
+        case .done(true) = await plans.addBack(
+          goalId: view.goal.id, key: stop.key, topic: true)
+      else { return false }
+      store.forgetSkip()
+      await store.learn.load()
+      router.showStage(nil)
+      return true
     }
   }
 

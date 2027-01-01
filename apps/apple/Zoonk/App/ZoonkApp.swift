@@ -14,6 +14,9 @@ struct ZoonkApp: App {
   #endif
 
   init() {
+    #if targetEnvironment(simulator) || targetEnvironment(macCatalyst)
+      limitStackToPhone()
+    #endif
     shownFailures = ErrorReporting.start()
 
     // On its light capsule the system draws the current page white and the others gray, so the
@@ -55,6 +58,7 @@ struct ZoonkApp: App {
         .followsKeyboard()
         .environment(\.locale, .appLanguage)
         .measuresWindow()
+        .keepsPageColor()
     }
     .commands {
       ShortcutCommands()

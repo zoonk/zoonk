@@ -8,7 +8,6 @@ import {
   index,
   integer,
   pgTable,
-  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -210,10 +209,6 @@ export const organizations = pgTable(
     name: text().notNull(),
     slug: text().notNull(),
     stripeCustomerId: text("stripe_customer_id"),
-    /** Runs that tried to put its courses on topics since `topicsOwedAt` was set. */
-    topicAttempts: smallint("topic_attempts").default(0).notNull(),
-    /** Since when a course on its page may be on no topic. Null once each was put on one. */
-    topicsOwedAt: timestamp("topics_owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow),
     website: text(),
   },
   (t) => [

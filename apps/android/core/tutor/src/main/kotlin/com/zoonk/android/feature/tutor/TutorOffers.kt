@@ -356,7 +356,7 @@ private fun EssayOffer(
         title = offer.subject,
         description =
             if (lessons == null) {
-                stringResource(R.string.tutor_offer_essay_final_weeks)
+                stringResource(R.string.tutor_offer_essay_any_time)
             } else {
                 pluralStringResource(R.plurals.tutor_offer_essay_lessons, lessons, lessons)
             },

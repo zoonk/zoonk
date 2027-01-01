@@ -21,6 +21,8 @@ import { type WritingSupplyInput, loadWritingSupply, readWritingPool } from "./w
 const WHOLE_ANSWER_WORD_FLOOR = 30;
 const SHORT_ANSWER_WORD_FLOOR = 10;
 const MINIMUM_WORDS_PER_LINE = 3;
+/** An answer that fits a short word limit is never too short to grade. */
+const MINIMUM_SHARE_OF_WORDS = 1 / 3;
 
 /** @internal */
 export function getWritingPromptId(runId: string, slot: number): string {
@@ -30,9 +32,11 @@ export function getWritingPromptId(runId: string, slot: number): string {
 function getAnswerWordFloor({
   classTest,
   lines,
+  maxWords = null,
 }: {
   classTest: boolean;
   lines: number | null;
+  maxWords?: number | null;
 }): number {
   if (classTest) {
     return SHORT_ANSWER_WORD_FLOOR;
@@ -41,10 +45,17 @@ function getAnswerWordFloor({
   return Math.min(
     WHOLE_ANSWER_WORD_FLOOR,
     (lines ?? WHOLE_ANSWER_WORD_FLOOR) * MINIMUM_WORDS_PER_LINE,
+    maxWords === null
+      ? WHOLE_ANSWER_WORD_FLOOR
+      : Math.max(1, Math.floor(maxWords * MINIMUM_SHARE_OF_WORDS)),
   );
 }
 
-type Task = Omit<ReturnType<typeof listPracticeWritingTasks>[number], "paper" | "subjects">;
+type PracticeTask = ReturnType<typeof listPracticeWritingTasks>[number];
+type LengthLimits = "maxWords" | "minLines" | "minWords";
+
+type Task = Omit<PracticeTask, LengthLimits | "paper" | "subjects"> &
+  Partial<Pick<PracticeTask, LengthLimits>>;
 
 function stepAwards(points: number, steps: readonly string[]) {
   const last = steps.length - 1;
@@ -116,9 +127,13 @@ export function promptContent({
     grading,
     keySource: "practiceKey",
     lines: task.lines,
+    maxWords: task.maxWords,
+    minLines: task.minLines,
+    minWords: task.minWords,
     minimumWords: getAnswerWordFloor({
       classTest: !task.minutes && task.key === "class-short-answer",
       lines: task.lines,
+      maxWords: task.maxWords,
     }),
     part: task.section,
     ...(partMinimum && { partMinimum }),
@@ -222,7 +237,15 @@ export async function writeWritingItem({
     taskKey: task.key,
   });
 
-  const { paper: _paper, subjects: _subjects, ...writtenTask } = task;
+  // The writer's prompt doesn't name these limits, so it isn't sent them.
+  const {
+    maxWords: _maxWords,
+    minLines: _minLines,
+    minWords: _minWords,
+    paper: _paper,
+    subjects: _subjects,
+    ...writtenTask
+  } = task;
 
   const { data, provenance } = await writeWritingPrompt({
     analytics: { distinctId: input.userId, goalId: input.goalId },
@@ -245,7 +268,7 @@ export async function writeWritingItem({
     partMinimum: getWrittenPartMinimum({ structure, taskKey: task.key }),
     placement: pool.placement,
     skills,
-    task: writtenTask,
+    task,
   });
 
   const [skillId] = content.writing.assessedSkillIds;

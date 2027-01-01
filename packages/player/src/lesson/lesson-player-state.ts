@@ -31,6 +31,8 @@ type LessonPlayerRun =
       saved: boolean;
       status: "started";
     }
+  /** The start didn't get through. The lesson plays on, and the next answer or Continue sends it again. */
+  | { status: "failed" }
   | { status: "idle" }
   | { status: "starting" };
 
@@ -119,8 +121,8 @@ export type LessonPlayerState = {
     LessonPlayerState,
     "position" | "queue" | "skippedWritingStepIds" | "unavailableStepIds"
   > | null;
-  startedAt: number;
-  stepStartedAt: number;
+  /** Null on the screen the lesson opened with, which the device times from its first frame. */
+  stepStartedAt: number | null;
   steps: Record<string, PlayableLibraryStep>;
   /** Null outside a language lesson, whose missed lines come back at its end. */
   targetLanguage: string | null;
@@ -154,11 +156,13 @@ export type LessonPlayerAction =
       type: "checkConfirmed";
     }
   | { dispute: SpokenDispute | null; stepId: string; takeId: string; type: "disputeChanged" }
-  | { direction: "next" | "prev"; type: "navigate" }
+  /** With `stepId`, to one of a company's lesson's screens picked from their list. */
+  | ({ type: "navigate" } & ({ direction: "next" | "prev" } | { stepId: string }))
   | { opening?: boolean; stepId?: string; type: "skipWriting" }
   | { opening?: boolean; stepIds: string[]; type: "skipSpeaking" }
   | { stepId: string; type: "practiceDeferred" }
   | { stepIds: string[]; type: "skipSteps" }
+  | { type: "runFailed" }
   | { refusal: LessonRunRefusal; type: "runRefused" }
   | { result: LessonPlayerCompletionState["result"]; type: "completionSaved" }
   | {
@@ -207,7 +211,8 @@ export type LessonPlayerAction =
     }
   | { type: "practiceEdited"; stepId: string; key: string; value: string; waits?: boolean }
   | { type: "continue" }
-  | { stepId: string; type: "drawnPlayed" }
+  /** `works`: what came out is what the screen is for, which only a missed try isn't. */
+  | { stepId: string; type: "drawnPlayed"; works: boolean }
   | { type: "engaged" }
   | { type: "explainFirst" }
   | { stepId: string; shown?: number; type: "hintShown" }
@@ -224,7 +229,6 @@ export function createInitialState(
     openers?: readonly PlayableLibraryStep[];
   },
 ): LessonPlayerState {
-  const now = Date.now();
   const openerIds = (lesson.openers ?? []).map((step) => step.id);
   const played = [...(lesson.openers ?? []), ...lesson.steps];
   const steps = Object.fromEntries(played.map((step) => [step.id, step]));
@@ -265,8 +269,7 @@ export function createInitialState(
     selfCorrected: [],
     skipRestore: null,
     skippedWritingStepIds: [],
-    startedAt: now,
-    stepStartedAt: now,
+    stepStartedAt: null,
     steps,
     targetLanguage: lesson.targetLanguage,
     unavailableStepIds: [],

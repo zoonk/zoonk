@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { pictured } from "../_test-utils/lesson-steps";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { swipeFrom, tap } from "../_test-utils/touch-screen";
 import { getPreviewEntry } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
@@ -144,7 +145,7 @@ describe("turning lesson screens with a finger", () => {
     await swipeFrom(page.getByText("It plans what you do next."), { x: -SWIPE_PX });
 
     const slider = page.getByRole("slider");
-    const prompt = page.getByText("Move the rate and watch $1,000 grow over 20 years.");
+    const prompt = shownText("Move the rate and watch $1,000 grow over 20 years.");
 
     await expect.element(slider).toHaveAttribute("aria-valuenow", "5");
 

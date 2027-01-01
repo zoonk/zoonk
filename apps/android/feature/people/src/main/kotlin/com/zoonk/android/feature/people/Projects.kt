@@ -47,11 +47,13 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.brands.CARDS_FROM
 import com.zoonk.android.feature.brands.FACT_ROOM
 import com.zoonk.android.feature.brands.FacingLists
+import com.zoonk.android.feature.brands.VerifiedMark
 import com.zoonk.android.feature.brands.opens
 import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
+import com.zoonk.android.feature.social.linkName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -64,8 +66,8 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.ReadingText
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
@@ -264,8 +266,7 @@ private fun ProjectWords(
             }
         }
         if (project.skills.isNotEmpty()) {
-            Column {
-                SectionHeader(stringResource(R.string.people_skills_in_it))
+            PageSection(stringResource(R.string.people_skills_in_it)) {
                 Column(Modifier.bleed(LIST_ITEM_INSET)) {
                     project.skills.forEachIndexed { index, (id, facts) ->
                         if (index > 0) ListDivider()
@@ -289,7 +290,10 @@ private fun MadeBy(
 ) {
     PersonPhoto(person.name, person.photoUrl, companyMarkSize(36.dp))
     Column {
-        Text(person.name, style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(person.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleSmall)
+            if (person.isVerified) VerifiedMark()
+        }
         person.now?.let { Text(it.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
     }
 }

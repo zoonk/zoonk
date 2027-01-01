@@ -177,9 +177,7 @@ export function ScoreTests({
   );
 
   return total && counts === "rawPoints" ? (
-    <ResultSection rows title={raw}>
-      {tests}
-    </ResultSection>
+    <ResultSection title={raw}>{tests}</ResultSection>
   ) : (
     tests
   );

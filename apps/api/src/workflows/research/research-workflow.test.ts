@@ -11,8 +11,10 @@ import {
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
+import { findBoardTopicFrequency } from "@zoonk/ai/tasks/research/find-board-topic-frequency";
 import { findChoiceOptions } from "@zoonk/ai/tasks/research/find-choice-options";
 import { findCourseWeights } from "@zoonk/ai/tasks/research/find-course-weights";
+import { findExamRoles } from "@zoonk/ai/tasks/research/find-exam-roles";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
 import { findSubjectQuestions } from "@zoonk/ai/tasks/research/find-subject-questions";
 import { findTargetCutoff } from "@zoonk/ai/tasks/research/find-target-cutoff";
@@ -30,6 +32,7 @@ import {
   examStructureSchema,
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
+import { WITH_EXAM, toExamReading } from "@zoonk/core/library/exams/exam-reading";
 import {
   listExamWords,
   missingExamWords,
@@ -48,7 +51,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createHook } from "workflow";
+import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
 import { requestedUrl } from "../../../../../packages/core/src/_test-utils/served-pages";
@@ -87,10 +90,10 @@ function otherRun(status: "completed" | "failed" | "running") {
   return { cancel };
 }
 
-type SharedExam = Pick<Parameters<typeof buildExamIdentityKey>[0], "country" | "name" | "role">;
+type SharedExam = Pick<Parameters<typeof buildExamIdentityKey>[0], "country" | "name">;
 
-function sharedExamKey({ country, name, role }: SharedExam) {
-  return buildExamIdentityKey({ country, name, ownerId: null, role });
+function sharedExamKey({ country, name }: SharedExam) {
+  return buildExamIdentityKey({ country, name, ownerId: null });
 }
 
 async function privateNotice(userId: string) {
@@ -212,6 +215,12 @@ function findNothingOfficial() {
   );
 }
 
+function findOnlyAnotherRole() {
+  vi.mocked(findExamRoles).mockResolvedValue(
+    taskResult({ asked: [], roles: ["Auditor de Controle Externo"] }),
+  );
+}
+
 async function examGoal() {
   const user = await userFixture();
 
@@ -224,11 +233,37 @@ async function examGoal() {
   return { goal, user };
 }
 
+/** Another learner's goal, once a first learner's research has read and stored the notice. */
+async function goalAfterResearchedNotice() {
+  const [first, second] = await Promise.all([examGoal(), examGoal()]);
+  const { plan } = await replayTcdfResearch();
+  const stored = await researchWorkflow({ goalId: first.goal.id });
+
+  return { goal: second.goal, plan, stored };
+}
+
+function askedMostFirst({ name, topics }: { name: string; topics: string[] }) {
+  return {
+    basis: "questões de 2020 a 2025",
+    board: "Cebraspe",
+    name,
+    source: { title: "Assuntos que mais caem", url: "https://example.com/cebraspe" },
+    topics: [{ appearances: 9, level: "high" as const, topic: topics[0] ?? "" }],
+  };
+}
+
+function rateEveryBoardSubject() {
+  vi.mocked(findBoardTopicFrequency).mockImplementation(async ({ subjects }) =>
+    taskResult({ subjects: subjects.map((subject) => askedMostFirst(subject)) }),
+  );
+}
+
 const RECOUNTED = { focusTest: { summary: { inputsKey: expect.any(String), total: 1 } } };
 
 describe(researchWorkflow, () => {
   beforeEach(() => {
     supportAll();
+    vi.mocked(findExamRoles).mockReset();
     vi.mocked(decideExamIdentity).mockResolvedValue(null);
 
     vi.mocked(generateSearchTerms).mockImplementation(
@@ -253,6 +288,7 @@ describe(researchWorkflow, () => {
     );
 
     vi.mocked(findTopicFrequency).mockResolvedValue(taskResult({ subjects: [] }));
+    vi.mocked(findBoardTopicFrequency).mockResolvedValue(taskResult({ subjects: [] }));
 
     vi.mocked(findTargetCutoff).mockResolvedValue(
       taskResult({
@@ -380,7 +416,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
         with: { source: true },
       }),
     );
@@ -480,7 +516,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
       }),
     );
 
@@ -511,8 +547,8 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
-        with: { words: true },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
+        with: { ...WITH_EXAM, words: true },
       }),
     );
 
@@ -526,9 +562,9 @@ describe(researchWorkflow, () => {
     expect(linkedAtCall[0]).toBeNull();
     expect(words[plan.name]).toBe(`EN: ${plan.name}`);
 
-    expect(missingExamWords({ list: listExamWords(toExamText(blueprint)), words })).toStrictEqual(
-      [],
-    );
+    expect(
+      missingExamWords({ list: listExamWords(toExamText(toExamReading(blueprint))), words }),
+    ).toStrictEqual([]);
 
     await expect(
       db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
@@ -570,24 +606,21 @@ describe(researchWorkflow, () => {
     });
   });
 
-  it("looks up how often the past papers asked the topics of the subjects nothing rates", async () => {
+  it("looks up how often the past papers asked each topic, and what the board asks elsewhere where they say nothing", async () => {
     const { goal } = await examGoal();
     const { extraction } = await replayTcdfResearch();
     const [portuguese] = extraction.subjects;
+    const unrated = extraction.subjects.filter((subject) => subject.topics.length >= 4);
 
     vi.mocked(findTopicFrequency).mockImplementation(async ({ subjects }) =>
       taskResult({
         subjects: subjects
           .filter((subject) => subject.name === portuguese?.name)
-          .map((subject) => ({
-            basis: "questões de 2019 a 2025",
-            board: "Cebraspe",
-            name: subject.name,
-            source: { title: "Assuntos que mais caem", url: "https://example.com/cebraspe" },
-            topics: [{ appearances: 12, level: "high" as const, topic: subject.topics[0] ?? "" }],
-          })),
+          .map((subject) => askedMostFirst(subject)),
       }),
     );
+
+    rateEveryBoardSubject();
 
     const result = await researchWorkflow({ goalId: goal.id });
     const examBlueprintId = result.status === "ready" ? result.examBlueprintId : null;
@@ -596,21 +629,22 @@ describe(researchWorkflow, () => {
       .mocked(findTopicFrequency)
       .mock.calls.map(([input]) => input.subjects.map((subject) => subject.name));
 
-    expect(asked).toStrictEqual(
-      extraction.subjects
-        .filter((subject) => subject.topics.length >= 4)
-        .map((subject) => [subject.name]),
-    );
+    expect(asked).toStrictEqual(unrated.map((subject) => [subject.name]));
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId ?? "" } }),
     );
 
-    expect(examStructureSchema.parse(blueprint.structure).pastTopicFrequency).toMatchObject({
-      subjects: [
-        { name: portuguese?.name, topics: [{ level: "high", topic: portuguese?.topics[0] }] },
-      ],
-    });
+    const saved = examStructureSchema.parse(blueprint.structure).pastTopicFrequency?.subjects ?? [];
+    const byName = new Map(saved.map((subject) => [subject.name, subject]));
+
+    expect(unrated.map(({ name }) => byName.get(name))).toMatchObject(
+      unrated.map(({ name, topics }) => ({ name, topics: [{ level: "high", topic: topics[0] }] })),
+    );
+
+    expect(saved.flatMap(({ name, scope }) => (scope === "board" ? [name] : []))).toStrictEqual(
+      unrated.flatMap(({ name }) => (name === portuguese?.name ? [] : [name])),
+    );
   });
 
   it("lets a lookup that fails throw, so the runtime retries it, and links the goal when it keeps failing", async () => {
@@ -684,6 +718,44 @@ describe(researchWorkflow, () => {
     ).toStrictEqual(ranked.slice(0, -1).map((subject) => subject.name));
   });
 
+  it("waits for another run already looking the topics up, and pays for no second search", async () => {
+    const { goal } = await examGoal();
+    await replayTcdfResearch();
+
+    rateEveryBoardSubject();
+
+    const result = await researchWorkflow({ goalId: goal.id });
+    const examBlueprintId = result.status === "ready" ? (result.examBlueprintId ?? "") : "";
+    const isExam = matching.examBlueprints({ id: examBlueprintId });
+
+    const { structure } = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+    );
+
+    const { pastTopicFrequency: _found, ...unrated } = examStructureSchema.parse(structure);
+    await db.update(tables.examBlueprints).set({ structure: unrated }).where(isExam);
+
+    vi.mocked(findTopicFrequency).mockClear();
+    vi.mocked(findBoardTopicFrequency).mockClear();
+    otherRun("running");
+
+    mockHookConflict(
+      { returnValue: Promise.resolve(null), runId: "other-run" },
+      { tokens: /^topic-frequency:/u },
+    );
+
+    // The other run saves what it found and lets go while this one waits.
+    vi.mocked(sleep).mockImplementationOnce(async () => {
+      await db.update(tables.examBlueprints).set({ structure }).where(isExam);
+      mockHookConflict(null);
+    });
+
+    await lookUpTopicFrequencyStep({ analytics: { contentScope: "shared" }, examBlueprintId });
+
+    expect(findTopicFrequency).not.toHaveBeenCalled();
+    expect(findBoardTopicFrequency).not.toHaveBeenCalled();
+  });
+
   it("reads the notice when official pages that store no text come before it", async () => {
     const { goal } = await examGoal();
     const { plan } = await replayTcdfResearch();
@@ -720,7 +792,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
         with: { source: true },
       }),
     );
@@ -874,7 +946,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
         with: { source: true },
       }),
     );
@@ -1028,7 +1100,7 @@ describe(researchWorkflow, () => {
     const identityKey = sharedExamKey(plan);
 
     const stored = foundRow(
-      await db.query.examBlueprints.findFirst({ where: { identityKey, language: "pt" } }),
+      await db.query.examBlueprints.findFirst({ where: { exam: { identityKey }, language: "pt" } }),
     );
 
     expect(examEditionSchema.parse(stored.edition).check).toMatchObject({
@@ -1041,6 +1113,36 @@ describe(researchWorkflow, () => {
     });
 
     expect(extractExamBlueprint).toHaveBeenCalledOnce();
+  });
+
+  it("reads a notice once for learners whose research words the exam's name differently", async () => {
+    const { goal, plan, stored } = await goalAfterResearchedNotice();
+
+    vi.mocked(generateExamResearchPlan).mockResolvedValue(
+      taskResult({ ...plan, name: `Seleção ${randomUUID()}`, searchTerms: [] }),
+    );
+
+    vi.mocked(decideExamIdentity).mockImplementation(async ({ candidates }) => {
+      const same = candidates.find((candidate) => candidate.name === plan.name);
+      return same ? { id: same.id, probability: 0.9 } : null;
+    });
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual(stored);
+    expect(extractExamBlueprint).toHaveBeenCalledOnce();
+  });
+
+  it("reads a notice again for another job in it", async () => {
+    const { goal, plan, stored } = await goalAfterResearchedNotice();
+
+    vi.mocked(generateExamResearchPlan).mockResolvedValue(
+      taskResult({ ...plan, role: "Auditor de Controle Externo" }),
+    );
+
+    const other = await researchWorkflow({ goalId: goal.id });
+
+    expect(other).toMatchObject({ status: "ready" });
+    expect(other).not.toStrictEqual(stored);
+    expect(extractExamBlueprint).toHaveBeenCalledTimes(2);
   });
 
   it("looks up the position's last cut-off once a year for everyone aiming at it", async () => {
@@ -1276,7 +1378,7 @@ describe(researchWorkflow, () => {
     expect(findOfficialSources).not.toHaveBeenCalled();
 
     await expect(
-      db.query.examBlueprints.findFirst({ where: { goals: { id: goal.id } } }).then(foundRow),
+      db.query.exams.findFirst({ where: { goals: { id: goal.id } } }).then(foundRow),
     ).resolves.toMatchObject({ identityKey });
   });
 
@@ -1534,7 +1636,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
       }),
     );
 
@@ -1562,6 +1664,8 @@ describe(researchWorkflow, () => {
       .where(eq(tables.goals.id, goal.id));
 
     const upload = await privateNotice(user.id);
+    // They chose this notice, so asking for it again would never end.
+    findOnlyAnotherRole();
 
     const result = await researchWorkflow({ goalId: goal.id, sourceIds: [upload.id] });
 
@@ -1606,7 +1710,7 @@ describe(researchWorkflow, () => {
     ]);
 
     expect(result).toMatchObject({ status: "ready" });
-    expect(kept).toStrictEqual(shared);
+    expect(shared).toMatchObject(kept);
     expect(own).toMatchObject({ ownerId: goal.userId, visibility: "private" });
   });
 
@@ -1712,11 +1816,85 @@ describe(researchWorkflow, () => {
     await expect(
       Promise.all([
         db.query.examBlueprints.findFirst({
-          where: { identityKey: sharedExamKey(plan), language: "pt" },
+          where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
         }),
         db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ]),
     ).resolves.toMatchObject([undefined, { researchUploadReason: "unverified" }]);
+  });
+
+  it("never reads a notice without the learner's job, for a new exam or over the last edition of theirs", async () => {
+    const { goal } = await examGoal();
+    const { plan } = await replayTcdfResearch();
+    const identityKey = sharedExamKey(plan);
+    findOnlyAnotherRole();
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
+      reason: "unverified",
+      status: "needsUpload",
+    });
+
+    await expect(
+      db.query.examBlueprints.findFirst({ where: { exam: { identityKey }, language: "pt" } }),
+    ).resolves.toBeUndefined();
+
+    const lastEdition = await examBlueprintFixture({
+      edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, year: 2024 },
+      examDate: new Date(Date.now() - 30 * MS_PER_DAY),
+      identityKey,
+      language: "pt",
+      name: plan.name,
+      role: plan.role,
+    });
+
+    const kept = { examBlueprintId: lastEdition.id, status: "ready" };
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject(kept);
+
+    const checks = vi.mocked(findExamRoles).mock.calls.length;
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject(kept);
+
+    expect(findExamRoles).toHaveBeenCalledTimes(checks);
+    expect(extractExamBlueprint).not.toHaveBeenCalled();
+  });
+
+  it("uses the job already read under its notice's name when a learner calls it another way", async () => {
+    const { goal } = await examGoal();
+    const { plan } = await replayTcdfResearch();
+    const official = "Analista – Sistemas de Informação";
+
+    const stored = await examBlueprintFixture({
+      identityKey: sharedExamKey(plan),
+      language: "pt",
+      name: plan.name,
+      role: official,
+    });
+
+    vi.mocked(findExamRoles).mockResolvedValue(
+      taskResult({ asked: [official], roles: [official] }),
+    );
+
+    // The notice found is newer than the one it was read from, so the job's own reading is updated.
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({
+      examBlueprintId: stored.id,
+      status: "ready",
+    });
+
+    expect(extractExamBlueprint).toHaveBeenCalledOnce();
+
+    const again = await examGoal();
+    vi.mocked(findExamRoles).mockClear();
+
+    await expect(researchWorkflow({ goalId: again.goal.id })).resolves.toMatchObject({
+      examBlueprintId: stored.id,
+    });
+
+    expect(extractExamBlueprint).toHaveBeenCalledOnce();
+
+    await expect(
+      db.$count(tables.examBlueprints, matching.examBlueprints({ examId: stored.examId })),
+    ).resolves.toBe(1);
   });
 
   it("reads the material a learner gave at onboarding instead of asking for it again", async () => {
@@ -1846,12 +2024,7 @@ describe(researchWorkflow, () => {
     await expect(
       db.query.examBlueprints.findFirst({
         where: {
-          identityKey: buildExamIdentityKey({
-            country: plan.country,
-            name: plan.name,
-            ownerId: user.id,
-            role: plan.role,
-          }),
+          exam: { identityKey: buildExamIdentityKey({ ...plan, ownerId: user.id }) },
           language: "pt",
         },
       }),

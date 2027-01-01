@@ -37,7 +37,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarNoteInPage
@@ -86,7 +86,7 @@ fun JobScreen(
         val plan =
             viewModel {
                 CompanyPlanViewModel(createSavedStateHandle()) { agreed, place ->
-                    app.brandRequests.prepare(job.copy(slug = place ?: job.slug), agreed, language)
+                    app.jobPlans.prepare(job.copy(slug = place ?: job.slug), agreed, language)
                 }
             }
         val known by app.brands.knownLines[shown.id].collectShown()
@@ -165,8 +165,7 @@ internal fun JobPage(
         if (!isOpen) ClosedJobNote()
         JobSections(job.sections, known)
         if (people.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(stringResource(R.string.people_who_do_it))
+            PageSection(stringResource(R.string.people_who_do_it), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 people.forEach { person -> PersonRow(person, isAmongOthers = false) { navigate(AppRoute.Person(person.username)) } }
             }
         }

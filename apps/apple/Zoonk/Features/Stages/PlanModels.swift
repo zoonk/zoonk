@@ -206,8 +206,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
       let points: WrittenPartPoints
       var tasks: [WrittenTaskFact]?
       let questions: Int?
-      /// Nil from a server before it said; then a part measured in points is in points.
-      let scale: WritingScale?
       let share: Double?
       let trend: [Sample]
       let writeActions: [WriteAction]?
@@ -217,9 +215,10 @@ struct GoalPlan: Decodable, Equatable, Sendable {
         writeActions?.first { $0.availability == .continue && $0.blockId != nil }
       }
 
-      /// Whether answers can be estimated in points.
-      var shownScale: WritingScale {
-        scale ?? (points.range != nil || answers.contains { $0.range != nil } ? .points : .levels)
+      /// What "Write" starts: core lists the one written longest ago first. Without a key the goal
+      /// would pick any paper's.
+      var nextTaskKey: String? {
+        writeActions?.first { $0.availability == .available }?.taskKey
       }
 
       /// When grading is used up for today on every task that waits for no exam choice, the first
@@ -257,9 +256,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
     /// `weekly`, `biweekly` or `finalWeeks`.
     let cadence: String
-    /// The final weeks' first day; nil when the plan has no date or is all final weeks, so
-    /// `finalWeeks` isn't offered.
-    let finalWeeksFrom: String?
     /// About how many lessons apart each spaced cadence puts the written tests.
     let lessonsBetween: LessonsBetween
     let parts: [String]
@@ -709,6 +705,8 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
   let topicCount: Int
   /// The plan says which skills teach which topic, so topics have a status.
   let topicsMapped: Bool
+  /// The notice says what each subject counts, so its `displayWeight` is what it's worth.
+  var worthKnown: Bool?
   /// An exam's written parts: their points, trend and past answers.
   let writtenPractice: GoalPlan.WrittenPractice?
 
@@ -738,7 +736,8 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
   }
 
   /// Main's `groupSubjects`: the subjects with no group first, so none reads as part of the group
-  /// above it, then the notice's groups in its order or one run of modules, then the optional study.
+  /// above it, then the notice's groups in their order or one run of modules, then the optional
+  /// study. A test of its own at the top of the list would say its name twice.
   func subjectGroups(pending: [String]) -> [SubjectGroup] {
     let modules = kind != "notice"
 
@@ -757,10 +756,16 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
     let ungrouped = keys.filter { $0 == "" }
     let named = keys.filter { $0 != nil && $0 != "" }
 
-    return (ungrouped + named + keys.filter { $0 == nil }).map { groupKey in
+    let ordered = ungrouped + named + keys.filter { $0 == nil }
+
+    return ordered.enumerated().map { index, groupKey in
       let inGroup = subjects.filter { key($0) == groupKey }
+      let repeatsName = index == 0 && inGroup.map(\.shortName) == [groupKey]
+
       return SubjectGroup(
-        extra: groupKey == nil, name: groupKey.flatMap { $0.isEmpty ? nil : $0 }, subjects: inGroup)
+        extra: groupKey == nil,
+        name: groupKey.flatMap { $0.isEmpty || repeatsName ? nil : $0 },
+        subjects: inGroup)
     }
   }
 
@@ -869,6 +874,12 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
 
   var isExtra: Bool { extra == true }
 
+  /// The share of the exam it counts for.
+  var worth: Double? {
+    guard let percent = displayWeight?.percent, percent > 0 else { return nil }
+    return Double(percent) / 100
+  }
+
   var lessonShare: Double {
     lessonsTotal > 0 ? Double(lessonsDone + lessonsKnown) / Double(lessonsTotal) : 0
   }
@@ -919,7 +930,8 @@ struct GoalStanding: Decodable, Equatable, Sendable {
         let kind: String
         let taken: Int
 
-        /// An exam's first mock exam, or first review of every topic, is still to come.
+        /// The exam's first mock, or first review of every topic, is still to come, and core keeps
+        /// each subject under 75% until then.
         var holdsBackPreparation: Bool { kind != "weeklyChallenges" && taken == 0 }
       }
 
@@ -952,19 +964,9 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     let writtenProjection: WrittenProjection?
     let value: Double
 
-    /// An estimated score, once there is one, comes before the study progress.
-    var leadsWithScore: Bool {
-      estimatedScore != nil || writtenProjection?.objective != nil
-        || writtenProjection?.parts.contains { $0.range != nil } == true
-    }
-  }
-
-  struct StillNeeded: Decodable, Equatable, Sendable {
-    let left: Int
   }
 
   let preparation: Preparation?
-  let stillNeeded: StillNeeded
 }
 
 /// Read and shown in UTC, so the day never moves with the device's zone. Every day shown in words

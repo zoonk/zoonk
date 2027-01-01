@@ -17,7 +17,7 @@ export const CGU_2026_NOTICE = {
   url: "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf",
 };
 
-const UPSC_CSE_2026_NOTICE = {
+export const UPSC_CSE_2026_NOTICE = {
   pin: {
     format: "pdf",
     sha256: "f68a7de905ff05c6ab76c6bc03ddd5ee2b835e5150f46c8760fd6eb4df82dce2",
@@ -205,7 +205,7 @@ const TRANSPORT_CANADA_DOCUMENTS = [
   },
 ];
 
-const EGE_PHYSICS_DOCUMENTS = [
+export const EGE_PHYSICS_DOCUMENTS = [
   {
     title: "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
     url: "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
@@ -961,6 +961,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "section", minutes: 60, questions: 40 },
         { format: "essay", kind: "format" },
         { format: "oral", kind: "format" },
+        { count: 1, kind: "writtenTask", lines: null, maxWords: null, minWords: 150 },
+        { count: 1, kind: "writtenTask", lines: null, maxWords: null, minWords: 250 },
       ],
     },
     id: "ielts-academic-research-pages-pinned",
@@ -1088,6 +1090,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         },
         { groups: ["Primeira Fase"], kind: "subjectGroups", subject: "História Mundial" },
         { groups: ["Segunda Fase"], kind: "subjectGroups", subject: "Língua Espanhola" },
+        { count: 1, kind: "writtenTask", lines: 70, minLines: 65 },
+        { count: 1, kind: "writtenTask", lines: 30, minLines: 15 },
+        { count: 1, kind: "writtenTask", lines: 60, minLines: 30 },
       ],
     },
     id: "cacd-2025",
@@ -1133,9 +1138,12 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
           kind: "writtenTask",
           language: { factor: 0.5, method: "perError" },
           lines: 70,
+          minLines: 65,
           points: 70,
         },
-        { count: 1, kind: "writtenTask", lines: 30, points: 30 },
+        { count: 1, kind: "writtenTask", lines: 30, minLines: null, points: 30 },
+        // The "20 a 40 linhas" are the text it translates, never the answer.
+        { count: 1, kind: "writtenTask", lines: null, minLines: null, points: 30 },
         { count: 2, kind: "writtenTask", lines: 60, points: 30 },
         { count: 2, kind: "writtenTask", lines: 40, points: 20 },
         { count: 1, kind: "writtenTask", lines: 60, points: 50 },

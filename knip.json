@@ -71,6 +71,7 @@
         "e2e/prepare-data.ts",
         "src/app/*/privacy/*.mdx",
         "src/app/*/terms/*.mdx",
+        "src/lib/page-routes.ts!",
         "src/lib/public/markdown-site.ts!"
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
@@ -106,6 +107,7 @@
         "scripts/prune-sandbox-bases.ts!",
         "scripts/base-maps/build-base-maps.ts",
         "scripts/geography/build-map-data.ts",
+        "src/brands/look/page/*.ts!",
         "src/library/drawings/page/scripts/*.ts!"
       ],
       "project": [

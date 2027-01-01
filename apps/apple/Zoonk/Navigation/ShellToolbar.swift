@@ -10,6 +10,7 @@ struct ShellToolbar: ViewModifier {
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @Environment(\.tabBarPlacement) private var tabBarPlacement
   @Environment(\.topTabsWidth) private var topTabsWidth
+  @Environment(\.windowControlsWidth) private var windowControlsWidth
   @State private var barWidth: CGFloat?
   @State private var hasScreenOptions = false
   @State private var goalRequest = VisitRequest<GoalSwitcher.Outcome>()
@@ -21,6 +22,8 @@ struct ShellToolbar: ViewModifier {
   private var besideNameByNumber: CGFloat { scaled(219) }
   private let besideNameByTabs: CGFloat = 70
   private var barEndWithLevelInWords: CGFloat { scaled(196) }
+  private var barEndWithLevelByNumber: CGFloat { scaled(159) }
+  private var barEndWithOptions: CGFloat { scaled(252) }
   private var shortestName: CGFloat { scaled(96) }
 
   let isShown: Bool
@@ -69,7 +72,7 @@ struct ShellToolbar: ViewModifier {
     }
 
     if tabBarPlacement == .topBar {
-      return max(1, (barWidth - topTabsWidth) / 2 - besideNameByTabs)
+      return max(1, (barWidth - topTabsWidth) / 2 - besideNameByTabs - windowControlsWidth)
     }
 
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
@@ -90,6 +93,24 @@ struct ShellToolbar: ViewModifier {
     }
 
     return (barWidth ?? .infinity) - besideNameByNumber < shortestName
+  }
+
+  /// iOS 26 can't pin the account, so a bar short of room would hide it in the overflow menu before
+  /// the level. Beside the iPad's tabs the level goes instead: it only opens Statistics, a tab there.
+  private var levelFitsBesideAccount: Bool {
+    if #available(iOS 27, *) {
+      return true
+    }
+
+    guard tabBarPlacement == .topBar, let barWidth else {
+      return true
+    }
+
+    let barEnd =
+      hasScreenOptions
+      ? barEndWithOptions : isLevelInWords ? barEndWithLevelInWords : barEndWithLevelByNumber
+
+    return (barWidth - topTabsWidth) / 2 >= barEnd
   }
 
   /// iPhone Duo's folded vertical bar can't fit the tab's title and the goal's name, and the system
@@ -131,7 +152,7 @@ struct ShellToolbar: ViewModifier {
         goal
       }
 
-      if learner.summary.value?.level != nil {
+      if learner.summary.value?.level != nil, levelFitsBesideAccount {
         level
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
       }
@@ -350,14 +371,9 @@ struct GoalSwitcher: View {
   let maxTitleWidth: CGFloat
   var activeOnly = false
 
-  private var progress: Components.Schemas.GoalNumber? {
-    shownGoal?.id == summary.activeGoalID ? summary.progress : nil
-  }
-
   private var nameWidth: CGFloat {
     guard shownGoal != nil else { return maxTitleWidth }
-    let room = maxTitleWidth - markWidth - 4
-    return max(44, room - (progress == nil ? 0 : 60))
+    return max(44, maxTitleWidth - markWidth - 4)
   }
 
   /// The plain "New goal" row, with nothing in a menu to switch to: one quick explanation
@@ -557,9 +573,6 @@ struct GoalSwitcher: View {
                 .lineLimit(1)
             }
 
-            if let progress {
-              GoalShare(progress: progress)
-            }
             Image(systemName: "chevron.down")
               .imageScale(.small)
               .foregroundStyle(.secondary)
@@ -569,9 +582,6 @@ struct GoalSwitcher: View {
         }
       }
       .accessibilityLabel(shownGoal.map { Text(verbatim: $0.spokenName) } ?? triggerTitle)
-      .accessibilityValue(
-        progress.map { Text(verbatim: goalProgressPercent($0.value)) } ?? Text(verbatim: "")
-      )
       // Main's says "current goal" only after a goal's name.
       .accessibilityHint(
         shownGoal == nil
@@ -746,16 +756,22 @@ extension EnvironmentValues {
   }
 }
 
+extension Components.Schemas.GoalNumber {
+  /// "27%", or "A1 27%" where it counts a language level's lessons.
+  var words: String {
+    let percent = goalProgressPercent(value)
+    guard let level, level != .unrecognized else { return percent }
+    return "\(level.rawValue) \(percent)"
+  }
+}
+
 struct GoalShare: View {
   let progress: Components.Schemas.GoalNumber
 
   var body: some View {
     HStack(spacing: 4) {
       GoalRing(share: progress.value, size: 14) {}
-      if let level = progress.level, level != .unrecognized {
-        Text(verbatim: level.rawValue)
-      }
-      Text(verbatim: goalProgressPercent(progress.value))
+      Text(verbatim: progress.words)
     }
     .typeStyle(.meta.weight(.semibold).monospacedDigit())
     .foregroundStyle(.success)

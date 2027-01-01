@@ -21,6 +21,7 @@ import { activityDetails } from "./activity-details";
 import { checkContentViewSchema } from "./check-content";
 import { serializedStepSchema } from "./language-exercise";
 import { spokenAnswerShape } from "./spoken-answer-step";
+import { stepImageObjectSchema, stepImageSchema } from "./step-image";
 
 const stepBaseShape = {
   id: uuidSchema(),
@@ -29,18 +30,6 @@ const stepBaseShape = {
     .nullable()
     .meta({ description: "The skill the screen teaches or checks, when it has its own" }),
 };
-
-const stepImageObjectSchema = z.object({
-  alt: z.string(),
-  height: z.int().nullable(),
-  id: uuidSchema().meta({ description: "The image's media asset, to vote on the image itself" }),
-  url: z.string(),
-  width: z.int().nullable(),
-});
-
-const stepImageSchema = stepImageObjectSchema
-  .nullable()
-  .meta({ description: "The screen's image and its text alternative" });
 
 const stepCitationSchema = z
   .discriminatedUnion("kind", [

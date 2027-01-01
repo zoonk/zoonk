@@ -120,7 +120,7 @@ function ExamDateForm({ examDate, onSaved }: { examDate: ExamDate; onSaved: () =
   );
 }
 
-/** All stages and Adjust plan each open their own, so it always lands over what opened it. */
+/** Full plan and Adjust plan each open their own, so it always lands over what opened it. */
 export function ExamDateSheet({
   onOpenChange,
   open,

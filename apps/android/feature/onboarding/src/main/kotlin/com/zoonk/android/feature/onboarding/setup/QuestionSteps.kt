@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -67,8 +68,8 @@ import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.QuietAction
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.readOnlyFieldState
@@ -378,12 +379,64 @@ internal fun ColumnScope.SubjectsLevelStep(
     }
 }
 
+/** The row that opens the box: no job is named so, since a name never starts with a line break. */
+internal const val ANOTHER_JOB = "\nanother"
+
+/** Main's `JobStep`: the jobs of the learner's selection that are known here, and a box for any other. */
+@Composable
+internal fun ColumnScope.JobStep(
+    jobs: List<String>,
+    pending: Boolean,
+    words: UnsentWords,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
+) {
+    val picked = words.values[0]
+    val typed = words.values[1]
+    val isOther = picked == ANOTHER_JOB
+    val job = (if (isOther) typed.trim() else picked).ifEmpty { null }
+    val title = stringResource(R.string.onboarding_position_title)
+
+    StepForm(
+        title = title,
+        canContinue = job != null,
+        pending = pending,
+        onContinue = {
+            onAnswer(
+                PathOnboardingAnswerInput.PathOnboardingAnswerInputTargetValue(
+                    PathOnboardingAnswerInputTarget(PathOnboardingAnswerInputTarget.Question.TARGET, job),
+                ),
+            )
+        },
+        onSkip = null,
+        why = stringResource(R.string.onboarding_why_position),
+    ) { continueStep ->
+        ChoiceList(
+            choices = jobs.map { Choice(it, it) } + Choice(ANOTHER_JOB, stringResource(R.string.onboarding_position_another)),
+            value = picked.ifEmpty { null },
+            label = title,
+            readOnly = pending,
+            onChange = { words.fields[0].setTextAndPlaceCursorAtEnd(it) },
+        )
+        if (isOther) {
+            AnswerField(
+                title,
+                placeholder = null,
+                state = words.fields[1],
+                enabled = !pending,
+                hideLabel = true,
+                onDone = { if (job != null && !pending) continueStep() },
+            )
+        }
+    }
+}
+
 internal enum class TextQuestion { Admission, Position, Score }
 
 private data class TextQuestionCopy(
     @StringRes val title: Int,
-    @StringRes val label: Int,
     @StringRes val placeholder: Int?,
+    @StringRes val why: Int = R.string.onboarding_why_target,
+    @StringRes val skipLabel: Int? = null,
 )
 
 @Composable
@@ -401,12 +454,11 @@ internal fun ColumnScope.TextStep(
             ),
         )
     }
-    val (title, label, placeholder) =
+    val (title, placeholder, why, skipLabel) =
         when (question) {
             TextQuestion.Admission -> {
                 TextQuestionCopy(
                     R.string.onboarding_admission_title,
-                    R.string.onboarding_target_label,
                     R.string.onboarding_admission_placeholder,
                 )
             }
@@ -414,15 +466,15 @@ internal fun ColumnScope.TextStep(
             TextQuestion.Position -> {
                 TextQuestionCopy(
                     R.string.onboarding_position_title,
-                    R.string.onboarding_position_label,
                     placeholder = null,
+                    why = R.string.onboarding_why_position,
+                    skipLabel = R.string.onboarding_dont_know_yet,
                 )
             }
 
             TextQuestion.Score -> {
                 TextQuestionCopy(
                     R.string.onboarding_score_title,
-                    R.string.onboarding_target_label,
                     R.string.onboarding_score_placeholder,
                 )
             }
@@ -434,11 +486,14 @@ internal fun ColumnScope.TextStep(
         pending = pending,
         onContinue = { answer(words.values[0].trim()) },
         onSkip = { answer(null) },
+        skipLabel = skipLabel?.let { stringResource(it) },
+        why = stringResource(why),
     ) { continueStep ->
         AnswerField(
-            stringResource(label),
+            stringResource(title),
             placeholder?.let { stringResource(it) },
             words.fields[0],
+            hideLabel = true,
             onDone = { if (words.values[0].isNotBlank() && !pending) continueStep() },
         )
     }
@@ -551,7 +606,7 @@ internal fun ColumnScope.DateStep(
         onContinue = { answer(picked) },
         canContinue = !passed,
         onSkip = { answer(null) },
-        skipLabel = stringResource(if (booked) R.string.onboarding_date_not_booked else R.string.onboarding_date_dont_know),
+        skipLabel = stringResource(if (booked) R.string.onboarding_date_not_booked else R.string.onboarding_dont_know_yet),
     ) {
         val shown = picked?.let { formatDate(it, currentLocale(), DateStyle.LongYear) }.orEmpty()
         val label = stringResource(R.string.onboarding_date_label)
@@ -663,15 +718,21 @@ internal fun TargetDatePicker(
 
 @Composable
 internal fun ColumnScope.ExamChoiceStep(
-    choices: List<ExamChoice>,
+    offered: List<ExamChoice>,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     // The picks start over from the choices the server sends, which research can change while it's open.
-    val saved = choices.filter { it.subjects.isNotEmpty() }.associate { it.group to it.subjects }
-    var picks by rememberSaveable(choices) { mutableStateOf(saved) }
+    val saved = offered.filter { it.subjects.isNotEmpty() }.associate { it.group to it.subjects }
+    var picks by rememberSaveable(offered) { mutableStateOf(saved) }
     // One choice that makes up the whole exam is the screen's question, with the buddy saying why.
-    val asked = choices.singleOrNull()?.takeIf { it.required }
+    val asked = offered.firstOrNull()?.takeIf { it.replacesOthers == true || (offered.size == 1 && it.required) }
+    // Once the learner picks another exam, the choices listed with the first one go with it.
+    val replaced =
+        offered.indexOfFirst { it.replacesOthers == true && picks[it.group]?.firstOrNull() != it.subjects.firstOrNull() }
+    val choices = if (replaced == -1) offered else offered.take(replaced + 1)
+    // Once their exam is settled, only the choices listed with it can be left for later.
+    val left = if (choices.size > 1) choices.filter { it.replacesOthers != true } else choices
     val answer = { picked: Map<String, List<String>> ->
         val chosen =
             choices.mapNotNull { choice ->
@@ -703,7 +764,7 @@ internal fun ColumnScope.ExamChoiceStep(
         onContinue = { answer(picks) },
         // A choice whose options are the whole exam leaves nothing to study until it's made.
         onSkip =
-            if (choices.any { it.required }) {
+            if (left.any { it.required }) {
                 null
             } else {
                 {
@@ -721,8 +782,7 @@ internal fun ColumnScope.ExamChoiceStep(
                 choice.options.map { option ->
                     Choice(option.name, option.shortName ?: option.name)
                 }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (asked == null) SectionHeader(examChoiceQuestion(choice))
+            PageSection(if (choice == asked) null else examChoiceQuestion(choice), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 UnavailableChoice(choice)
                 if (choice.take > 1) {
                     ExamPickLimit(choice)

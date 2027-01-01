@@ -33,16 +33,14 @@ const OWNERS: Record<string, string> = {
     "A block's set holds its split inside the stage; closing it ends the microphone, the sound and the finish still out.",
   "Features/Activities/Play/PlayPractice.swift: set":
     "A lesson's set holds its split inside the stage; leaving it ends the microphone and the sound.",
-  "Features/Brands/AskScreen.swift: composer, work":
-    "What someone brought to a company, a task with no split; its notice is a sheet over it.",
-  "Features/Brands/BrandScreen.swift: composer":
-    "The brand page holds its composer above the split. Its files keep going under what the box opened.",
-  "Features/Brands/BrandScreen.swift: people.next":
-    "The brand page holds the search and its next page above the split.",
-  "Features/Brands/CompanyPlan.swift: start":
-    "Starting a plan with a company (companyPlanStart), attached to a course's page, a job's page and the goal that names a job, none with a split.",
+  "Features/Brands/BrandScreen.swift: ask, people.next":
+    "The brand page holds both above the split.",
   "Features/Brands/FollowButton.swift: visit":
     "A page's visit for follows (followVisit), attached to Brands and a brand's page above their layouts; the store finishes a follow.",
+  "Features/Brands/JobPlanStart.swift: start":
+    "Starting the plan for a job (jobPlanStart), attached to its page and the goal that names it, none with a split.",
+  "Features/Brands/Lesson/CompanyLessonScreen.swift: play":
+    "A company's lesson, whose player holds its split; leaving sends the company the last screens reached.",
   "Features/Brands/ProductScreen.swift: people.next":
     "The product screen keeps its list request above the split.",
   "Features/Buddy/BuddyScreen.swift: deletion, saving":
@@ -114,7 +112,7 @@ const OWNERS: Record<string, string> = {
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanRevealParts.swift: revealStart":
-    "Learn or All stages itself, above its states: the reveal's start ends the reveal, which swaps it for the tab's own page before the step opens.",
+    "Learn or Full plan itself, above its states: the reveal's start ends the reveal, which swaps it for the tab's own page before the step opens.",
   "Features/Onboarding/PlanStep.swift: starting":
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
   "Features/Onboarding/UnderstoodView.swift: saving":
@@ -217,8 +215,7 @@ const OWNERS: Record<string, string> = {
     "The live call, above the split ConversationLiveView draws.",
   "Features/Voice/Pronunciation/PronunciationScreen.swift: recorder":
     "A pronunciation round's recording; the round view has no split.",
-  "Features/Voice/Speaking/SpeakingScreen.swift: more":
-    "The speaking hub owns history pagination above its PaneSplit.",
+  "Features/Voice/Speaking/SpeakingCallsScreen.swift: more": "Your calls, a page with no split.",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
   "Navigation/ShellToolbar.swift: goalRequest":
     "The tab's own page, above the bar items a resize draws again.",

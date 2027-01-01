@@ -1,7 +1,6 @@
 import { type ApprovedRewrites } from "@zoonk/core/brands/changes/approved-rewrites";
-import { getWorkflowMetadata, sleep } from "workflow";
+import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../_shared/course-content-notification";
-import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { holdApprovedRewriteStep, settleHoldStep } from "../brands/steps/hold-steps";
@@ -14,26 +13,15 @@ import {
   restoreEarlierLessonStep,
 } from "./steps/approved-rewrite-steps";
 
-/** A new month opens a full bill again, and a company raises its limit sooner than that. */
-const ROOM_WAIT = "6h";
-const MAX_ROOM_WAITS = 140;
-
 type Rewrite = ApprovedRewrites["lessons"][number];
 
-/** Still `waiting` when the company had no room for it, or no plan, in over a month. */
-function waitForRoom(rewrite: Rewrite) {
-  return repeatUntil({
-    done: (payer) => payer.status === "ready",
-    run: () => holdApprovedRewriteStep(rewrite),
-    times: MAX_ROOM_WAITS,
-    wait: () => sleep(ROOM_WAIT),
-  });
-}
-
-/** The lesson keeps serving what it has until there's room to write it again. */
+/**
+ * Without room on the company's bill the lesson keeps serving what it has, and the hourly bills run
+ * starts this again once there is (`listRewritesToStart`).
+ */
 async function rewriteLesson(rewrite: Rewrite): Promise<void> {
   const { fixId, lessonId } = rewrite;
-  const payer = await waitForRoom(rewrite);
+  const payer = await holdApprovedRewriteStep(rewrite);
 
   if (payer.status === "waiting") {
     return;
@@ -42,17 +30,21 @@ async function rewriteLesson(rewrite: Rewrite): Promise<void> {
   const { holdId } = payer;
 
   try {
-    const earlier = await deliverCourseContent(openLessonRewriteStep({ fixId, lessonId }));
+    const opened = await openLessonRewriteStep({ fixId, lessonId });
+    const earlier = opened.value;
 
     if (!earlier) {
       return;
     }
 
+    // From here the lesson is closed, so whatever fails puts its earlier screens back.
     try {
+      await deliverCourseContent(Promise.resolve(opened));
+
       await waitForRun(
         await startOnce(
           lessonContentWorkflow,
-          [{ lessonId, wait: "later", ...(holdId && { upkeepHoldId: holdId }) }],
+          [{ lessonId, upkeepHoldId: holdId, wait: "later" }],
           getLessonContentHookToken(lessonId),
         ),
       );
@@ -60,9 +52,7 @@ async function rewriteLesson(rewrite: Rewrite): Promise<void> {
       await deliverCourseContent(restoreEarlierLessonStep({ earlier, lessonId }));
     }
   } finally {
-    if (holdId) {
-      await settleHoldStep(holdId);
-    }
+    await settleHoldStep(holdId);
   }
 }
 

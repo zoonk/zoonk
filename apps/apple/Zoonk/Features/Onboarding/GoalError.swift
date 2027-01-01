@@ -48,6 +48,7 @@ enum GoalLimitReason: Equatable, Sendable {
     }
   }
 
+  /// The limit in one line with no button beside it, so it also says when subscribing lifts it.
   var message: LocalizedStringResource {
     switch self {
     case .dailyExplanations:
@@ -230,12 +231,12 @@ struct GoalLimitNoticeSection: View {
               comment: "Opens the Plan, whose menu pauses a goal and keeps its progress")
           }
         }
-        .announcesAlert(String(localized: reason.message))
+        .announcesAlert(gate.said)
       }
     } else if case .monthlyGoals(let limit) = reason {
       Section {
         LimitNotice(limit: limit, kind: .goals)
-          .announcesAlert(String(localized: reason.message))
+          .announcesAlert(limit.words(.goals).said)
       }
     }
   }
@@ -254,23 +255,24 @@ struct GoalLimitGate {
       return nil
     }
 
-    if case .monthlyGoals(let help) = limit {
-      let words = help.words(.goals, now: now)
-      title = words.title.map { Text($0) } ?? Text(verbatim: subject ?? "")
-      line = words.line.map { Text($0) }
-      said = words.said
-      return
-    }
+    let words =
+      if case .monthlyGoals(let help) = limit {
+        help.words(.goals, now: now)
+      } else {
+        LimitWords(
+          title: LocalizedStringResource(
+            "That’s all the goals you can study at once", table: "Onboarding",
+            comment:
+              "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
+          ),
+          line: LocalizedStringResource(
+            "Pause a goal in its full plan to start another.", table: "Onboarding",
+            comment: "Pausing a goal keeps its progress"))
+      }
 
-    title = Text(
-      "That’s all the goals you can study at once", tableName: "Onboarding",
-      comment:
-        "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
-    )
-    line = Text(
-      "Pause one in All stages, or subscribe to study more at once.", tableName: "Onboarding",
-      comment: "Pausing a goal keeps its progress")
-    said = String(localized: limit.message)
+    title = words.title.map { Text($0) } ?? Text(verbatim: subject ?? "")
+    line = words.line.map { Text($0) }
+    said = words.said
   }
 }
 

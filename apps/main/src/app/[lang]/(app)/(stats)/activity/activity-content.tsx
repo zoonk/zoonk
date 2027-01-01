@@ -4,7 +4,8 @@ import { MENU_URLS } from "@zoonk/learner-web/lib/menu-urls";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
-import { ActivityCalendar, ActivityCalendarSkeleton } from "./activity-calendar";
+import { StatsCalendarSkeleton } from "../_components/stats-calendar";
+import { ActivityCalendar } from "./activity-calendar";
 import { ActivityTotals, DaysStudied } from "./activity-stats";
 
 /** Any learning day counts, a day of only reviews or practice too. */
@@ -31,7 +32,7 @@ export function ActivityContentSkeleton() {
     <ProgressContent aria-hidden="true">
       <div className="flex flex-col gap-4">
         <Skeleton className="h-10 w-48" />
-        <ActivityCalendarSkeleton />
+        <StatsCalendarSkeleton />
       </div>
       <Skeleton className="h-9 w-56" />
     </ProgressContent>

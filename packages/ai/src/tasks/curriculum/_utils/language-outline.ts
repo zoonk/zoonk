@@ -29,7 +29,7 @@ export function toReadingChapters(params: OutlinePair): number {
 
 export function toOutlineSchema(params: OutlinePair) {
   const chapter = toChapterSchema({
-    reads: toReadingChapters(params) > 0,
+    readingChapters: toReadingChapters(params),
     scene: teachesSituations(params),
   });
 

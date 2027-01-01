@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { WITH_EXAM, toExamReading } from "../exams/exam-reading";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
 import { GOAL_PRODUCT_SELECT } from "../products/goal-product";
 
@@ -8,7 +9,7 @@ export async function loadCurriculumGoal(goalId: string) {
   const goal = await db.query.goals.findFirst({
     where: { id: goalId },
     with: {
-      examBlueprint: true,
+      examBlueprint: { with: WITH_EXAM },
       plan: { columns: { graph: true } },
       primaryCourse: {
         columns: {
@@ -43,7 +44,7 @@ export async function loadCurriculumGoal(goalId: string) {
   const examBlueprint =
     goal.examBlueprint &&
     (await toLearnerBlueprint({
-      blueprint: goal.examBlueprint,
+      blueprint: toExamReading(goal.examBlueprint),
       language: goal.language,
       wording: "store",
     }));

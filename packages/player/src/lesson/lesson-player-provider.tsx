@@ -13,6 +13,7 @@ import { showAttemptInView } from "./_utils/lesson-attempts";
 import { addHeldAnswers } from "./_utils/lesson-resume";
 import { createStartingState } from "./_utils/starting-state";
 import {
+  type CompanyScreens,
   LessonPlayerConfigContext,
   LessonPlayerRuntimeContext,
   type LessonPlayerSlots,
@@ -45,6 +46,7 @@ export type LessonPlayerProviderProps = {
   /** Only a hook reveals `firstAnswer` immediately; graded screens still require Check. */
   firstAnswer?: LessonPlayerAnswer | string | null;
   goalId?: string | null;
+  companyScreens?: CompanyScreens | null;
   leftHanded?: boolean;
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
@@ -80,6 +82,7 @@ export function LessonPlayerProvider({
   children,
   firstAnswer = null,
   goalId = null,
+  companyScreens = null,
   leftHanded,
   lesson,
   linkComponent,
@@ -124,6 +127,7 @@ export function LessonPlayerProvider({
   const { actions, reopen, replayPlaces, restoreUngraded, submitRetry } = useLessonPlayerActions({
     adapters,
     dispatch,
+    isPageLesson: companyScreens !== null,
     lesson: played,
     state,
     track,
@@ -136,7 +140,8 @@ export function LessonPlayerProvider({
   usePreloadActivityCanvases(lesson.steps);
   usePreloadBaseMaps(lesson.steps);
   const shown = useMemo(() => showAttemptInView(state), [state]);
-  const screen = useMemo(() => getLessonScreen(shown), [shown]);
+  const startsAgain = slots.onReplay !== undefined;
+  const screen = useMemo(() => getLessonScreen(shown, { startsAgain }), [shown, startsAgain]);
 
   const pictureSteps = useMemo(() => Object.values(state.steps), [state.steps]);
 
@@ -201,6 +206,7 @@ export function LessonPlayerProvider({
   const config = {
     adapters,
     buddy: tutor?.buddy,
+    companyScreens,
     deferred,
     exampleLines: exampleLines.lines,
     lesson: lessonDetails(lesson),

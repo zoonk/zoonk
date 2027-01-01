@@ -4,7 +4,7 @@ import {
   DumbbellIcon,
   ListChecksIcon,
   type LucideIcon,
-  MessagesSquareIcon,
+  MicIcon,
   NetworkIcon,
   NotebookPenIcon,
   PenLineIcon,
@@ -34,11 +34,7 @@ type KindMarks = { fill: string; icon: LucideIcon; text: string };
  */
 const KIND_MARKS = {
   challenge: { fill: "bg-kind-mock", icon: SwordsIcon, text: "text-kind-mock" },
-  conversation: {
-    fill: "bg-kind-conversation",
-    icon: MessagesSquareIcon,
-    text: "text-kind-conversation",
-  },
+  conversation: { fill: "bg-kind-conversation", icon: MicIcon, text: "text-kind-conversation" },
   essay: { fill: "bg-kind-conversation", icon: PenLineIcon, text: "text-kind-conversation" },
   lesson: { fill: "bg-faint", icon: BookOpenIcon, text: "text-muted-foreground" },
   mindMap: { fill: "bg-kind-mind-map", icon: NetworkIcon, text: "text-kind-mind-map" },
@@ -68,7 +64,16 @@ export function KindDot({ className, kind }: { className?: string; kind: LearnKi
   );
 }
 
-export function KindIcon({ className, kind }: { className?: string; kind: LearnKind }) {
+export function KindIcon({
+  className,
+  kind,
+  size,
+}: {
+  className?: string;
+  kind: LearnKind;
+  /** For one inside another drawing, where a class sets no size. */
+  size?: number;
+}) {
   const Icon = KIND_MARKS[kind].icon;
 
   return (
@@ -76,6 +81,7 @@ export function KindIcon({ className, kind }: { className?: string; kind: LearnK
       aria-hidden="true"
       className={cn("size-4 shrink-0", KIND_MARKS[kind].text, className)}
       data-slot="kind-icon"
+      size={size}
     />
   );
 }

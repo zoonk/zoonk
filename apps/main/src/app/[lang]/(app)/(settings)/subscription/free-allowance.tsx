@@ -1,5 +1,6 @@
 import { PLAN_CARD_CLASS, PLAN_NAME_ROW_CLASS } from "@/components/pricing/plan-includes";
-import { type Allowance as PlanAllowance } from "@zoonk/core/entitlements/contract";
+import { type Allowance as PlanAllowance, getReachedCap } from "@zoonk/core/entitlements/contract";
+import { AllowanceBack } from "@zoonk/learn/_components/allowance-back";
 import { type Allowance, AllowanceCells } from "@zoonk/learn/_components/limit-row";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -8,7 +9,13 @@ import { getExtracted } from "next-intl/server";
 
 const FREE_ALLOWANCE_ID = "free-allowance";
 
-type AllowanceLine = { allowance: Allowance; id: string; title: string };
+type AllowanceLine = {
+  allowance: Allowance;
+  /** Set once it's used up, for one that comes back on a day. */
+  cap?: ReturnType<typeof getReachedCap>;
+  id: string;
+  title: string;
+};
 
 function toItemAllowance(
   allowance: PlanAllowance,
@@ -35,17 +42,19 @@ function toGoalAllowance({ activeGoals }: PlanAllowance): Allowance | null {
 async function AllowanceLineRow({ line }: { line: AllowanceLine }) {
   const t = await getExtracted();
 
+  const left = t({
+    description:
+      "On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”.",
+    message: "{left, number} of {total, number} left",
+    values: { left: line.allowance.left, total: line.allowance.total },
+  });
+
   return (
     <li className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="font-medium">{line.title}</span>
         <span className="text-muted-foreground font-mono text-sm tabular-nums">
-          {t({
-            description:
-              "On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”.",
-            message: "{left, number} of {total, number} left",
-            values: { left: line.allowance.left, total: line.allowance.total },
-          })}
+          {line.cap ? <AllowanceBack cap={line.cap}>{left}</AllowanceBack> : left}
         </span>
       </div>
       <AllowanceCells allowance={line.allowance} size="screen" />
@@ -59,6 +68,7 @@ export async function FreeAllowance({ allowance }: { allowance: PlanAllowance })
   const lines: AllowanceLine[] = [
     {
       allowance: toItemAllowance(allowance, { kind: "lessonStart", period: "rolling" }),
+      cap: getReachedCap({ allowance, kind: "lessonStart" }),
       id: "lessons",
       title: t({
         description:
@@ -77,6 +87,7 @@ export async function FreeAllowance({ allowance }: { allowance: PlanAllowance })
     },
     {
       allowance: toItemAllowance(allowance, { kind: "upload", period: "day" }),
+      cap: getReachedCap({ allowance, kind: "upload" }),
       id: "uploads",
       title: t({
         description:

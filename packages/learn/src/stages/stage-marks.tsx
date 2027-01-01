@@ -2,7 +2,7 @@
 
 import { SharedTricksterFace } from "@zoonk/ui/components/shared-trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, FastForwardIcon } from "lucide-react";
 import { KindIcon } from "../_components/kind-tile";
 import { RoadCloserMark, StageDisc, WIDE_NUMBER } from "../_components/road-marks";
 import { type StagePlace, type StageRow } from "./stage-rows";
@@ -39,41 +39,62 @@ export function Line({
   );
 }
 
+function RunSign({ stage }: { stage: StageRow }) {
+  if (stage.known) {
+    return <FastForwardIcon className="size-4 fill-current" />;
+  }
+
+  return stage.state === "done" ? (
+    <CheckIcon className="size-4" />
+  ) : (
+    <span className="bg-foreground/20 h-3 w-[3px] rounded-full" />
+  );
+}
+
 /** Neighbors that share a name, as one long place on the road from the first to the last. */
-function RunDisc({ first, isDone, last }: { first: number; isDone: boolean; last: number }) {
+function RunDisc({ stage }: { stage: StageRow }) {
+  const isStudied = stage.state === "done" && !stage.known;
+
   return (
     <span
       className={cn(
         "relative my-2.5 grid min-h-18 w-9 place-items-center content-between rounded-full py-2 font-semibold tabular-nums forced-colors:border",
-        isDone
+        isStudied
           ? "bg-success text-background"
           : "bg-background ring-foreground/30 contrast-more:ring-foreground ring-1 ring-inset",
-        last < WIDE_NUMBER ? "text-compact" : "text-xs tracking-tight",
+        stage.known && "text-muted-foreground",
+        stage.lastNumber < WIDE_NUMBER ? "text-compact" : "text-xs tracking-tight",
       )}
       data-slot="list-row-leading"
     >
-      <span>{first}</span>
-      {isDone ? (
-        <CheckIcon className="size-4" />
-      ) : (
-        <span className="bg-foreground/20 h-3 w-[3px] rounded-full" />
-      )}
-      <span>{last}</span>
+      <span>{stage.number}</span>
+      <RunSign stage={stage} />
+      <span>{stage.lastNumber}</span>
     </span>
   );
 }
 
-export function StageMark({ isHere, stage }: { isHere: boolean; stage: StageRow }) {
-  if (stage.lastNumber > stage.number) {
-    return <RunDisc first={stage.number} isDone={stage.state === "done"} last={stage.lastNumber} />;
+function getLook({ isHere, stage }: { isHere: boolean; stage: StageRow }) {
+  if (isHere) {
+    return "now";
   }
 
-  const ahead = stage.state === "done" ? "done" : "ahead";
+  if (stage.known) {
+    return "known";
+  }
+
+  return stage.state === "done" ? "done" : "ahead";
+}
+
+export function StageMark({ isHere, stage }: { isHere: boolean; stage: StageRow }) {
+  if (stage.lastNumber > stage.number) {
+    return <RunDisc stage={stage} />;
+  }
 
   return (
     <span className="relative grid text-base" data-slot="list-row-leading">
       {/* On a line of names every disc is one size, and the learner's stands out by its halo. */}
-      <StageDisc look={isHere ? "now" : ahead} number={stage.number} size={ROW_DISC_SIZE} />
+      <StageDisc look={getLook({ isHere, stage })} number={stage.number} size={ROW_DISC_SIZE} />
     </span>
   );
 }

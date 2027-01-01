@@ -18,7 +18,15 @@ async function redraw(file: File): Promise<File> {
   const canvas = document.createElement("canvas");
   canvas.width = size.width;
   canvas.height = size.height;
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, size.width, size.height);
+  const context = canvas.getContext("2d");
+
+  if (context) {
+    // A JPEG has no see-through pixels, and would draw them black.
+    context.fillStyle = "white";
+    context.fillRect(0, 0, size.width, size.height);
+    context.drawImage(bitmap, 0, 0, size.width, size.height);
+  }
+
   bitmap.close();
 
   const blob = await new Promise<Blob | null>((resolve) => {

@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { type CourseCacheAccess, cacheEnvironment, previewBypass } from "./cache-environment.mts";
 import { PROJECTS, requiredEnv } from "./config.mts";
+import { getPreviewApps } from "./preview-apps.mts";
 
 export type Target = "preview" | "staging" | "production";
 export type Project = (typeof PROJECTS)[number];
@@ -46,12 +47,16 @@ function withVerifiedCertificate(databaseUrl: string): string {
   return url.toString();
 }
 
+/**
+ * A preview without Admin, People or Sites has no address for it, so nothing calls one that isn't
+ * there. A link to it opens production.
+ */
 export type AppUrls = {
-  adminAppUrl: string;
+  adminAppUrl: string | null;
   apiUrl: string;
   mainAppUrl: string;
-  peopleAppUrl: string;
-  sitesAppUrl: string;
+  peopleAppUrl: string | null;
+  sitesAppUrl: string | null;
 };
 
 /**
@@ -112,13 +117,13 @@ export function getAppEnv({
       : {}),
     DATABASE_URL: withVerifiedCertificate(requiredEnv("DATABASE_URL")),
     DATABASE_URL_UNPOOLED: requiredEnv("DATABASE_URL_UNPOOLED"),
-    ...(project.app === "api" ? { ADMIN_APP_URL: adminAppUrl } : {}),
+    ...(project.app === "api" && adminAppUrl ? { ADMIN_APP_URL: adminAppUrl } : {}),
     ...(project.app === "main" ? {} : { MAIN_APP_URL: mainAppUrl }),
-    ...(target === "preview" && project.app === "api" && process.env.PREVIEW_BLOG === "true"
+    ...(target === "preview" && project.app === "api" && getPreviewApps().includes("blog")
       ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
       : {}),
-    PEOPLE_APP_URL: peopleAppUrl,
-    SITES_APP_URL: sitesAppUrl,
+    ...(peopleAppUrl ? { PEOPLE_APP_URL: peopleAppUrl } : {}),
+    ...(sitesAppUrl ? { SITES_APP_URL: sitesAppUrl } : {}),
     ...cacheEnvironment(access?.cache ?? null, project.app),
   };
 }

@@ -16,6 +16,7 @@ import {
   type HoldWork,
   MICROS_PER_DOLLAR,
   PERSON_DAY_STARTS,
+  toRewriteWork,
   toWorkKey,
 } from "./_utils/bill-amounts";
 import { lockBill } from "./_utils/lock-bill";
@@ -34,7 +35,10 @@ export function getHeldLeft(
   return hold.settledAt ? 0 : Math.max(0, hold.heldMicros - (hold.settledMicros ?? 0));
 }
 
-/** Gives back what work that ended without saying so still holds. */
+/**
+ * Gives back what work that ended without saying so still holds. An approved rewrite keeps its hold:
+ * an open one is what has the hourly run start it again (`listRewritesToStart`).
+ */
 export async function releaseStaleHolds(
   tx: TransactionClient,
   { now, period }: { now: Date; period: BrandPeriod },
@@ -43,6 +47,7 @@ export async function releaseStaleHolds(
 
   const stale = await tx.query.brandHolds.findMany({
     where: {
+      NOT: { workKey: { like: `${toWorkKey("system", toRewriteWork(""))}%` } },
       OR: [
         { createdAt: { lt: before("call") }, workKey: { like: `${toWorkKey("call", "")}%` } },
         { createdAt: { lt: before("finish") } },
@@ -86,6 +91,23 @@ function fits({
 }): boolean {
   const room = getRoom({ limit, period });
   return room === null || room >= BigInt(micros);
+}
+
+/** Whether the month still has `micros` to spend, once work that ended gave back what it held. */
+export async function findRoom(
+  tx: TransactionClient,
+  {
+    micros,
+    now,
+    ...bill
+  }: { limit: bigint | null; micros: number; now: Date; period: BrandPeriod },
+): Promise<{ isFull: boolean; period: BrandPeriod }> {
+  if (fits({ ...bill, micros })) {
+    return { isFull: false, period: bill.period };
+  }
+
+  const period = await releaseStaleHolds(tx, { now, period: bill.period });
+  return { isFull: !fits({ limit: bill.limit, micros, period }), period };
 }
 
 type HoldInput = {
@@ -199,13 +221,12 @@ export async function placeHolds(
 
   const micros = priced.reduce((sum, ask) => sum + ask.micros, 0);
 
-  const needed = Math.max(micros, roomMicros);
-
-  const period = fits({ limit, micros: needed, period: opened })
-    ? opened
-    : await releaseStaleHolds(tx, { now, period: opened });
-
-  const isFull = !fits({ limit, micros: needed, period });
+  const { isFull, period } = await findRoom(tx, {
+    limit,
+    micros: Math.max(micros, roomMicros),
+    now,
+    period: opened,
+  });
 
   if (isFull && !started) {
     await noteBill(tx, { limit, period });

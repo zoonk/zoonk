@@ -796,12 +796,12 @@
             "in": "query",
             "name": "query",
             "schema": {
-              "description": "Words in the course's title",
+              "description": "Words in the course's or the lesson's title",
               "type": "string",
               "minLength": 1,
               "maxLength": 100
             },
-            "description": "Words in the course's title"
+            "description": "Words in the course's or the lesson's title"
           }
         ],
         "responses": {
@@ -22924,7 +22924,7 @@
         }
       },
       "patch": {
-        "description": "Changes the words and switches at the top of the page. A photo from another account, such as Google's, can't be shown.",
+        "description": "Changes the words and switches at the top of the page. A photo from the person's Google account, turned on over a public page, shows to others within moments, once it's checked.",
         "operationId": "updateOwnPage",
         "security": [
           {
@@ -26259,7 +26259,7 @@
         }
       },
       "put": {
-        "description": "Lets others read what the page shows, once its words pass a check. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
+        "description": "Lets others read what the page shows, once its words pass a check. A photo from the person's Google account follows within moments, once it's checked too. The first publish needs the year of birth, and the month too from someone who turns 18 this year. Only the day it makes them surely an adult is kept, and the first answer stands.",
         "operationId": "publishOwnPage",
         "security": [
           {
@@ -31389,7 +31389,7 @@
     },
     "/goals/{goalId}/onboarding/answers": {
       "post": {
-        "description": "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. An `examChoice` naming an option the goal's exam doesn't offer, such as one from the notice the goal read before research moved it to another, saves nothing, and the setup returned carries the exam's current `examChoices`. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
+        "description": "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. An `examChoice` naming an option the goal's exam doesn't offer, such as one from the notice the goal read before research moved it to another, saves nothing, and the setup returned carries the exam's current `examChoices`. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal. Changing an exam's country or job again can start research the learner's allowance pays for: a refusal is `USAGE_LIMIT_REACHED` with `details.limit`, `SIGN_UP_REQUIRED` or `SLOW_DOWN`, and the earlier answer stays.",
         "operationId": "answerOnboardingQuestion",
         "security": [
           {
@@ -31471,6 +31471,26 @@
               }
             }
           },
+          "402": {
+            "description": "Subscription required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Resource not found",
             "content": {
@@ -31483,6 +31503,16 @@
           },
           "422": {
             "description": "The answer cannot be applied to this goal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {
@@ -31776,9 +31806,438 @@
         }
       }
     },
+    "/brands/{brandSlug}/asks": {
+      "post": {
+        "description": "Sends the company what a visitor of its page looked for and didn't find, in their words. The same words count as one, and nothing says who sent them. Anyone can call it.",
+        "operationId": "askCompany",
+        "security": [],
+        "summary": "Ask a company",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyAskInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Sent"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/company-courses/{courseSlug}": {
+      "get": {
+        "description": "One of `companyCourses` by its address, which works in any language it's written in, and opens it in the language asked for when it has it. A lesson by itself comes back too, as a course of one.",
+        "operationId": "getCompanyCourse",
+        "security": [],
+        "summary": "Get a company's course",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "courseSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The course's `slug`, in any language it's written in"
+            },
+            "required": true,
+            "description": "The course's `slug`, in any language it's written in"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The course",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyCoursePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/company-lesson-words": {
+      "get": {
+        "description": "What every lesson of `companyCourses` says, to search them by. A long page's is far more than its titles, so ask once someone starts to search.",
+        "operationId": "listCompanyLessonWords",
+        "security": [],
+        "summary": "List what a company's lessons say",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Each lesson's words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyLessonWordsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/company-lessons/{courseSlug}": {
+      "get": {
+        "description": "A lesson of `companyCourses`, ready to play. Anyone can: it needs no account or guest, starts no plan and saves no answers. Its address works in any language it's written in, and opens it in the language asked for when it has it. A `ring` on a screen's picture is what to press to go on, and a screen's `action` opens the place it's about. On the last screen of a lesson by itself, that's how the lesson ends.",
+        "operationId": "getCompanyLesson",
+        "security": [],
+        "summary": "Get a company's lesson",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "courseSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The course's `slug`, in any language it's written in"
+            },
+            "required": true,
+            "description": "The course's `slug`, in any language it's written in"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          },
+          {
+            "in": "query",
+            "name": "lesson",
+            "schema": {
+              "description": "Which lesson of a course: its `slug` there, in any language it's written in. Left out for a lesson by itself",
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Which lesson of a course: its `slug` there, in any language it's written in. Left out for a lesson by itself"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The lesson",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyLesson"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/lessons/{lessonId}/visits": {
+      "post": {
+        "description": "Counts what just happened in a lesson of `companyCourses`, for the company to see how far people get. The counts name nobody. Never wait for its answer, and never send one again that failed.",
+        "operationId": "countLessonVisit",
+        "security": [],
+        "summary": "Count a visit to a company's lesson",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "lessonId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "A lesson on the company's page"
+            },
+            "required": true,
+            "description": "A lesson on the company's page"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonVisitInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Counted"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/brands": {
       "get": {
-        "description": "Brands with courses, products or jobs. A search also finds public pages without them. Subscribers come first, then other companies that run their pages, then the rest, each group by name.",
+        "description": "Every brand with a public page. Subscribers come first, then other companies that run their pages, then the rest, each group by name.",
         "operationId": "listBrands",
         "security": [],
         "summary": "List brands",
@@ -31946,7 +32405,8 @@
     },
     "/brands/{brandSlug}/courses/by-slug/{courseSlug}": {
       "get": {
-        "description": "The course at an address on a company's page, in the language asked for, or in the address's own when it isn't written in that one. A course the company hid and a page nobody has claimed aren't found.",
+        "deprecated": true,
+        "description": "Always not found, which apps built from v2.16.0 answer by opening the company's page. What a company teaches is in its `companyCourses`.",
         "operationId": "getBrandCourse",
         "security": [],
         "summary": "Get a company's course by its address",
@@ -32013,151 +32473,6 @@
           },
           "404": {
             "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/brands/{brandSlug}/courses/{courseId}/goals": {
-      "post": {
-        "description": "Starts the plan that takes one of the courses on a company's page, or opens the one they have: the lessons the page lists, in that order. It becomes their current goal. A course the company hid starts nothing new and keeps the plans it has. It counts against the goal limits.",
-        "operationId": "createBrandCourseGoal",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Start a company's course",
-        "tags": [
-          "Brands"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "brandSlug",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The company's name in its address"
-            },
-            "required": true,
-            "description": "The company's name in its address"
-          },
-          {
-            "in": "path",
-            "name": "courseId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "A course on the company's page"
-            },
-            "required": true,
-            "description": "A course on the company's page"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AcademyCoursePlanInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The plan already under way",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandPlan"
-                }
-              }
-            }
-          },
-          "201": {
-            "description": "The plan it started",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandPlan"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. Nothing is started",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {
@@ -33632,7 +33947,8 @@
     },
     "/brand-requests/{requestId}": {
       "get": {
-        "description": "What a person brought to a company's page, as it stands. Only they can read it, and on a company's own site only the requests made to that company exist.",
+        "deprecated": true,
+        "description": "What someone wrote on a company's page, as `beyond`. Apps built from v2.16.0 call it.",
         "operationId": "getBrandRequest",
         "security": [
           {
@@ -33642,7 +33958,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Get a request to a company",
+        "summary": "Get what someone wrote on a company's page",
         "tags": [
           "Brands"
         ],
@@ -33654,10 +33970,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "What a person brought to a company's page"
+              "description": "What a person wrote on a company's page"
             },
             "required": true,
-            "description": "What a person brought to a company's page"
+            "description": "What a person wrote on a company's page"
           }
         ],
         "responses": {
@@ -33714,277 +34030,10 @@
         }
       }
     },
-    "/brand-requests/{requestId}/generations": {
-      "post": {
-        "description": "Reads a request again after its reading failed, or starts a reading that never started. One still being read is followed instead (202 with its `generationId`), and one already understood needs none (200). Reading a failed one again is one of the person's small AI calls.",
-        "operationId": "createBrandRequestGeneration",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Read a request to a company again",
-        "tags": [
-          "Brands"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "requestId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "What a person brought to a company's page"
-            },
-            "required": true,
-            "description": "What a person brought to a company's page"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Already understood",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandRequest"
-                }
-              }
-            }
-          },
-          "202": {
-            "description": "A run is reading it",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandRequest"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/brand-requests/{requestId}/goals": {
-      "post": {
-        "description": "Starts the plan of a request the company can help with: 4 to 10 lessons that use what it offers. When a file came with it, or its first lesson isn't written yet, the plan opens on a short lesson about the person's own case, which only they can see. The goal belongs to that company. Started on a company's own site it's current only there; started anywhere else it becomes the person's current goal. The same problem brought again opens the plan already under way there (200), with a new opening when it came with a file. Guests can call it. It counts against the goal limits.",
-        "operationId": "createBrandRequestGoal",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Start the plan of a request to a company",
-        "tags": [
-          "Brands"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "requestId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "What a person brought to a company's page"
-            },
-            "required": true,
-            "description": "What a person brought to a company's page"
-          }
-        ],
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BrandPlanInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The plan already under way",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandPlan"
-                }
-              }
-            }
-          },
-          "201": {
-            "description": "The plan it started",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandPlan"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONSENT_NEEDED`: an account hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. Nothing is started",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request isn't one the company can help with, so it has no plan",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/brands/{brandSlug}/requests": {
       "post": {
-        "description": "Saves what a person brings to a company's page, words, files or a problem the page suggests, and starts reading it (202): stream GET /generations/{generationId}/events, then read the request again. A suggested problem is understood at once (201), with nothing charged. The same words and files sent again while they're being read answer with that request, read once. A page nobody has claimed answers only from its own site, opened with its private link; from anywhere else, once taken down, or for another company than the site's, it answers 404. Reading is one of the person's small AI calls. Guests can call it.",
+        "deprecated": true,
+        "description": "Answers what someone wrote on a company's page with `beyond` at once, so the app offers to learn it on Zoonk. It's theirs alone and gone in a day, and the company never gets it: only POST /brands/{brandSlug}/asks sends it something. Apps built from v2.16.0 call it.",
         "operationId": "createBrandRequest",
         "security": [
           {
@@ -33994,7 +34043,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Bring a problem to a company",
+        "summary": "Write on a company's page",
         "tags": [
           "Brands"
         ],
@@ -34023,7 +34072,7 @@
         },
         "responses": {
           "201": {
-            "description": "Understood at once",
+            "description": "What the app shows",
             "content": {
               "application/json": {
                 "schema": {
@@ -34033,7 +34082,7 @@
             }
           },
           "202": {
-            "description": "Saved; a run is reading it",
+            "description": "Never answered: the apps that call it know it",
             "content": {
               "application/json": {
                 "schema": {
@@ -34062,26 +34111,6 @@
               }
             }
           },
-          "402": {
-            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
             "description": "Resource not found",
             "content": {
@@ -34093,17 +34122,7 @@
             }
           },
           "422": {
-            "description": "`MATERIAL_UNAVAILABLE`: ids in `sourceIds` name none of the person's uploads, listed in `details.sourceIds`. Nothing is saved or charged",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "description": "`MATERIAL_UNAVAILABLE`: files came without words. They're listed in `details.sourceIds`",
             "content": {
               "application/json": {
                 "schema": {
@@ -37742,6 +37761,12 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "job": {
+            "description": "One of the exam page's `jobs`, by name: the plan is for that job, phase or paper. Left out, or a name the exam doesn't have, onboarding asks which one when there are several",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
           },
           "language": {
             "description": "The language the learner studies in. When omitted, the course’s language is used",
@@ -41716,6 +41741,14 @@
       "GoalStopSkipInput": {
         "type": "object",
         "properties": {
+          "scope": {
+            "description": "`topic`: every lesson left on the topic a lesson is about, which then count as known. Accepted while the stop's `canSkipTopic` is true, and `changed` otherwise. Leave it out to skip the one stop",
+            "type": "string",
+            "enum": [
+              "stop",
+              "topic"
+            ]
+          },
           "stopKey": {
             "type": "string",
             "minLength": 1,
@@ -41734,6 +41767,10 @@
       "GoalStopStartInput": {
         "type": "object",
         "properties": {
+          "afterWriting": {
+            "description": "True once the run a `202` named has ended, whether or not it wrote everything: the stop then starts with the questions there are, when they're enough",
+            "type": "boolean"
+          },
           "stopKey": {
             "type": "string",
             "minLength": 1,
@@ -41742,10 +41779,6 @@
           "timeZone": {
             "description": "Starting a stop saves the device's IANA time zone unless study has already started in the goal's day.",
             "type": "string"
-          },
-          "afterWriting": {
-            "description": "True once the run a `202` named has ended, whether or not it wrote everything: the stop then starts with the questions there are, when they're enough",
-            "type": "boolean"
           }
         },
         "required": [
@@ -41761,6 +41794,13 @@
             "minLength": 1,
             "maxLength": 200,
             "description": "A row of the plan's `skipped`, or one lesson of a row's `items`"
+          },
+          "scope": {
+            "description": "Brings back all that left with a lesson: `key` is that lesson's, skipped with this `scope` or found known by a test, and every lesson of its topic or chapter counted as known with it comes back",
+            "type": "string",
+            "enum": [
+              "topic"
+            ]
           }
         },
         "required": [
@@ -42126,7 +42166,7 @@
                   "biweekly",
                   "finalWeeks"
                 ],
-                "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts"
+                "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: finalWeeks (the default, about once a week close to the exam, so not while it has no date), weekly (all along) or biweekly (half as often). `WrittenPractice.lessonsBetween` has the counts"
               },
               "kind": {
                 "type": "string",
@@ -43367,7 +43407,7 @@
               "tr",
               "pl"
             ],
-            "description": "The app's language, which the words around theirs are in"
+            "description": "The app's language. At their own address, a visitor who asks for none of ours reads the words around theirs in it"
           }
         },
         "required": [
@@ -45403,28 +45443,60 @@
         ],
         "additionalProperties": false
       },
-      "AcademyCoursePlanInput": {
+      "CompanyAskInput": {
         "type": "object",
         "properties": {
-          "agreed": {
-            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
-            "type": "boolean"
-          },
           "language": {
             "type": "string",
-            "minLength": 2,
+            "minLength": 1,
             "maxLength": 10,
-            "description": "The person's app language. One the company doesn't offer gets its main one"
+            "description": "The language the page is read in"
           },
-          "timeZone": {
+          "words": {
             "type": "string",
-            "maxLength": 200
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "What they want to know or do, in their own words"
           }
         },
         "required": [
-          "language"
+          "language",
+          "words"
         ],
         "additionalProperties": false
+      },
+      "LessonVisitInput": {
+        "type": "object",
+        "properties": {
+          "embedded": {
+            "description": "It plays inside another page, such as the company's help. It counts, and nobody is looked up",
+            "type": "boolean"
+          },
+          "finished": {
+            "description": "They got to its last screen",
+            "type": "boolean"
+          },
+          "opened": {
+            "description": "They pressed something in it",
+            "type": "boolean"
+          },
+          "reached": {
+            "description": "The screens they got to since the last call, by id",
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "wentOn": {
+            "description": "They pressed the button that opens the company's product",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "What just happened in a lesson. Send each thing once a visit, as it happens"
       },
       "OpeningPlanInput": {
         "type": "object",
@@ -45459,16 +45531,6 @@
         },
         "additionalProperties": false
       },
-      "BrandPlanInput": {
-        "type": "object",
-        "properties": {
-          "agreed": {
-            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
       "BrandRequestInput": {
         "type": "object",
         "properties": {
@@ -45476,23 +45538,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 10,
-            "description": "The person's app language. One the company doesn't offer gets its main one"
-          },
-          "problemId": {
-            "description": "A problem the page suggests, understood at once with nothing read",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "description": "The person's app language"
           },
           "replacing": {
-            "description": "The person's earlier request this one corrects. It's removed unless a plan came from it",
+            "description": "Changes nothing: the request these words correct",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "sourceIds": {
-            "description": "The person's own uploads, read with the words. Nobody else can open them",
-            "maxItems": 5,
+            "description": "Never read: the files sent beside the words",
             "type": "array",
             "items": {
               "type": "string",
@@ -45501,10 +45556,12 @@
             }
           },
           "timeZone": {
+            "description": "Changes nothing",
             "type": "string",
             "maxLength": 200
           },
           "words": {
+            "description": "What the person wrote. The company never gets it",
             "type": "string",
             "maxLength": 2000
           }
@@ -46554,6 +46611,9 @@
             "type": "string",
             "minLength": 1
           },
+          "answerLength": {
+            "$ref": "#/components/schemas/WritingLength"
+          },
           "charactersPerLine": {
             "type": "integer",
             "minimum": 0,
@@ -46599,8 +46659,43 @@
           "points",
           "taskKey",
           "title",
+          "answerLength",
           "charactersPerLine",
           "maxCharactersPerLine"
+        ]
+      },
+      "WritingLength": {
+        "nullable": true,
+        "description": "How long the exam asks the answer to be; null when it doesn't say",
+        "type": "object",
+        "properties": {
+          "max": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "min": {
+            "nullable": true,
+            "description": "The fewest the exam asks for, or the fewest it doesn't give a zero",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "lines",
+              "words"
+            ]
+          }
+        },
+        "required": [
+          "max",
+          "min",
+          "unit"
         ]
       },
       "WritingTask": {
@@ -48646,8 +48741,7 @@
                   "levelTest",
                   "examGoal",
                   "focus",
-                  "mock",
-                  "essay"
+                  "mock"
                 ]
               }
             },
@@ -48700,13 +48794,13 @@
             "items": {
               "$ref": "#/components/schemas/OnboardingStep"
             },
-            "description": "In order. A step that doesn't exist for the learner is left out, such as an essay for an exam with no writing"
+            "description": "In order"
           },
           "total": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Steps the mission has for the learner"
+            "description": "Steps the mission has"
           }
         },
         "required": [
@@ -48755,8 +48849,7 @@
               "levelTest",
               "examGoal",
               "focus",
-              "mock",
-              "essay"
+              "mock"
             ]
           },
           "opens": {
@@ -50438,6 +50531,13 @@
               "$ref": "#/components/schemas/ExamPagePart"
             },
             "description": "What's on the test, as the notice splits it"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamPageJob"
+            },
+            "description": "The jobs, phases or papers the exam is taken for, each with what its own notice says: up to 4 each start from a button of their own, and with more one start asks which. Beside them, the page's other fields say what all of them share, or null, and `parts` lists every one's under its name. Empty when the exam is one"
           }
         },
         "required": [
@@ -50445,7 +50545,8 @@
           "examDate",
           "examDateExpected",
           "noticeUrl",
-          "parts"
+          "parts",
+          "jobs"
         ],
         "additionalProperties": false
       },
@@ -50556,6 +50657,66 @@
           "onlyFor",
           "questions",
           "topics"
+        ],
+        "additionalProperties": false
+      },
+      "ExamPageJob": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "nullable": true,
+            "description": "Who runs the exam",
+            "type": "string"
+          },
+          "examDate": {
+            "nullable": true,
+            "description": "The next exam day an official document names; null when none is ahead",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "examDateExpected": {
+            "type": "boolean",
+            "description": "The document calls the day probable, so it can still move"
+          },
+          "noticeUrl": {
+            "nullable": true,
+            "description": "The official notice, on its own site",
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamPagePart"
+            },
+            "description": "What's on the test, as the notice splits it"
+          },
+          "id": {
+            "type": "string",
+            "description": "The same in every language: a goal for this job has it as its `examJobId`"
+          },
+          "name": {
+            "type": "string",
+            "description": "As its notice names it. Starting it sends this as the start's `job`"
+          },
+          "questions": {
+            "nullable": true,
+            "description": "How many questions its notice says it has in all",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "board",
+          "examDate",
+          "examDateExpected",
+          "noticeUrl",
+          "parts",
+          "id",
+          "name",
+          "questions"
         ],
         "additionalProperties": false
       },
@@ -55917,6 +56078,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -55969,6 +56150,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -56702,6 +56903,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -56754,6 +56975,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -56837,6 +57078,96 @@
               "content": {
                 "type": "object",
                 "properties": {
+                  "action": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The button's words, such as “Try the fold”"
+                      },
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri",
+                        "description": "What it opens: an `https:`, `tel:` or `mailto:` address, or what runs on the reader's own computer, such as `http://localhost:3000`"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "url"
+                    ],
+                    "additionalProperties": false,
+                    "description": "The way into the company's product, on a lesson's last screen"
+                  },
+                  "compare": {
+                    "type": "object",
+                    "properties": {
+                      "others": {
+                        "minItems": 1,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "goodFor": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "What this way does well"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "How people do it, such as “A prep book”"
+                            },
+                            "stopsAt": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Where this way stops helping"
+                            }
+                          },
+                          "required": [
+                            "goodFor",
+                            "name",
+                            "stopsAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "ours": {
+                        "type": "object",
+                        "properties": {
+                          "goodFor": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "What this way does well"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "How people do it, such as “A prep book”"
+                          },
+                          "stopsAt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Where this way stops helping"
+                          }
+                        },
+                        "required": [
+                          "goodFor",
+                          "name",
+                          "stopsAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "others",
+                      "ours"
+                    ],
+                    "additionalProperties": false,
+                    "description": "The ways people do something, the company's product last"
+                  },
                   "drawn": {
                     "allOf": [
                       {
@@ -59116,6 +59447,41 @@
                     ],
                     "type": "object"
                   },
+                  "frame": {
+                    "description": "The part of its picture the screen shows. Left out, all of it",
+                    "type": "object",
+                    "properties": {
+                      "height": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 1
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 1
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "height",
+                      "width",
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  },
                   "image": {
                     "type": "object",
                     "properties": {
@@ -59142,6 +59508,41 @@
                     "required": [
                       "alt",
                       "prompt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "ring": {
+                    "description": "What someone presses on the picture to go on",
+                    "type": "object",
+                    "properties": {
+                      "height": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 1
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 1
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "height",
+                      "width",
+                      "x",
+                      "y"
                     ],
                     "additionalProperties": false
                   },
@@ -59222,6 +59623,22 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 240 characters or fewer."
+                  },
+                  "video": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri",
+                        "description": "Its address on the host the company keeps it on. It opens at the moment this screen is about, and plays"
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ],
+                    "additionalProperties": false,
+                    "description": "A video of the company's own. On a lesson's first screen it's all of it, and on another one the part where someone does that step"
                   },
                   "visual": {
                     "anyOf": [
@@ -59688,6 +60105,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -59740,6 +60177,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -59926,6 +60383,26 @@
                             },
                             "isCorrect": {
                               "type": "boolean"
+                            },
+                            "picture": {
+                              "type": "object",
+                              "properties": {
+                                "alt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 160 characters or fewer."
+                                },
+                                "prompt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 400 characters or fewer."
+                                }
+                              },
+                              "required": [
+                                "alt",
+                                "prompt"
+                              ],
+                              "additionalProperties": false
                             },
                             "text": {
                               "type": "string",
@@ -60936,6 +61413,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -60988,6 +61485,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -61114,6 +61631,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -61166,6 +61703,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -61308,6 +61865,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -61360,6 +61937,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -61969,6 +62566,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -62021,6 +62638,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -62638,6 +63275,26 @@
                   "alt": {
                     "type": "string"
                   },
+                  "clip": {
+                    "description": "The picture moving, without sound. `url` is always the still",
+                    "type": "object",
+                    "properties": {
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "durationMs",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
                   "height": {
                     "nullable": true,
                     "type": "integer",
@@ -62690,6 +63347,26 @@
                   "properties": {
                     "alt": {
                       "type": "string"
+                    },
+                    "clip": {
+                      "description": "The picture moving, without sound. `url` is always the still",
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "url"
+                      ],
+                      "additionalProperties": false
                     },
                     "height": {
                       "nullable": true,
@@ -73749,7 +74426,7 @@
                   "biweekly",
                   "finalWeeks"
                 ],
-                "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts"
+                "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: finalWeeks (the default, about once a week close to the exam, so not while it has no date), weekly (all along) or biweekly (half as often). `WrittenPractice.lessonsBetween` has the counts"
               },
               "kind": {
                 "type": "string",
@@ -76520,7 +77197,7 @@
                     "planned",
                     "notPlanned"
                   ],
-                  "description": "Whether the lesson counts in All stages' unit row."
+                  "description": "Whether the lesson counts in Full plan's unit row."
                 },
                 "state": {
                   "type": "string",
@@ -76883,7 +77560,8 @@
         "type": "object",
         "properties": {
           "activity": {
-            "description": "Speaking task activity to localize, with the official name in topics as a fallback",
+            "deprecated": true,
+            "description": "The exam task's activity. Read `speakingTask`",
             "type": "string"
           },
           "call": {
@@ -76903,6 +77581,15 @@
               }
             ]
           },
+          "mock": {
+            "nullable": true,
+            "description": "The exam a speaking mock is for; null for any other call",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpeakingMockExam"
+              }
+            ]
+          },
           "plusRequired": {
             "type": "boolean"
           },
@@ -76913,6 +77600,15 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "speakingTask": {
+            "nullable": true,
+            "description": "The exam task the call practices; null for any other call",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpeakingTaskPreview"
+              }
+            ]
+          },
           "title": {
             "type": "string"
           },
@@ -76920,17 +77616,68 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "deprecated": true,
+            "description": "A unit's objectives, or the exam task's or the mock's name. Read `speakingTask` or `mock`"
           }
         },
         "required": [
           "call",
           "conversationId",
           "intro",
+          "mock",
           "plusRequired",
           "previewId",
+          "speakingTask",
           "title",
           "topics"
+        ],
+        "additionalProperties": false
+      },
+      "SpeakingTaskPreview": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The exam's language: es, fr, de or en"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The task's place in its paper, from 1"
+          },
+          "task": {
+            "$ref": "#/components/schemas/SpeakingPaperTask"
+          },
+          "taskCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "description": "The exam and level: DELE B2, B2 First"
+          }
+        },
+        "required": [
+          "language",
+          "level",
+          "number",
+          "task",
+          "taskCount",
+          "title"
         ],
         "additionalProperties": false
       },
@@ -76979,6 +77726,11 @@
       "PastCall": {
         "type": "object",
         "properties": {
+          "activity": {
+            "nullable": true,
+            "description": "An exam task's activity to localize, whose official name is `title`",
+            "type": "string"
+          },
           "atLevel": {
             "nullable": true,
             "type": "integer",
@@ -77020,6 +77772,7 @@
           }
         },
         "required": [
+          "activity",
           "atLevel",
           "bandHigh",
           "bandLow",
@@ -77052,6 +77805,12 @@
               "$ref": "#/components/schemas/UnitCall"
             }
           },
+          "finished": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "How many finished calls the goal's history lists"
+          },
           "goalId": {
             "type": "string",
             "format": "uuid",
@@ -77081,6 +77840,7 @@
           "call",
           "current",
           "earlier",
+          "finished",
           "goalId",
           "hasPaper",
           "mock",
@@ -79272,6 +80032,10 @@
             "maximum": 9007199254740991,
             "description": "Names the stage in its goal. It never changes or goes to another stage"
           },
+          "known": {
+            "description": "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
+            "type": "boolean"
+          },
           "number": {
             "type": "integer",
             "minimum": 0,
@@ -80260,6 +81024,33 @@
               "plus"
             ],
             "description": "The learner's plan"
+          },
+          "unfinishedLesson": {
+            "nullable": true,
+            "description": "The last lesson the learner started outside their goals in the past week and hasn't finished. Going on with it takes no `lessonStart`",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "How much of it is done"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "share",
+              "title"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -80268,7 +81059,8 @@
           "generatedLessons",
           "items",
           "resets",
-          "tier"
+          "tier",
+          "unfinishedLesson"
         ],
         "additionalProperties": false,
         "description": "Free learners share 20 distinct counted lesson starts in a rolling 30 times 24 hours across all goals, including exams. The lessonStart entry returns usedLast30Days, rollingLimit, remaining and availableAt. A refused start returns 402 USAGE_LIMIT_REACHED with details.limit period=rolling30Days and availableAt, so no second read or client date arithmetic is needed. Claims exactly 30 days old are outside the window. Replays of a counted lesson never count again, whatever its age. Automatic preparation is bounded separately by counted starts plus unstarted preparations, and counts toward the learner allowance only when first started. A map explicitly requested by the learner counts each lesson it writes first at map admission. A map bundle uses resource=chapterLessons and returns the instant all its new lessons fit; more than 20 new lessons uses period=total and availableAt=null rather than claiming used lessons. Internal automatic-preparation refusals use resource=lessonPreparation. Every monthly cap uses the same rolling window. Nothing resets on the first of a calendar month. Each item returns rollingLimit, usedLast30Days and availableAt. Conversation amounts are seconds."
@@ -81008,6 +81800,16 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "examJob": {
+            "nullable": true,
+            "description": "Which of its exam page's `jobs` the goal is for, by name, so the page offers to continue that one and to start another; null for any other goal",
+            "type": "string"
+          },
+          "examJobId": {
+            "nullable": true,
+            "description": "That job's `id` on the exam's page, the same in every language",
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -81058,7 +81860,7 @@
             "description": "The countries a language goal can set as `targetRegion`, named in the goal's language and sorted by name; empty for other goals and languages without countries"
           },
           "startCourseIds": {
-            "description": "Courses whose start opens this goal, including its source and their editions.",
+            "description": "Courses whose start opens this goal, including its source and their editions. An exam's page is in every goal on that exam, which `examJob` tells apart",
             "type": "array",
             "items": {
               "type": "string",
@@ -81104,6 +81906,8 @@
           "courseLevel",
           "displayName",
           "examDate",
+          "examJob",
+          "examJobId",
           "id",
           "isActive",
           "isSettingUp",
@@ -81190,7 +81994,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "description": "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
             "type": "string"
           }
         },
@@ -85463,6 +86267,10 @@
             "type": "boolean",
             "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
           },
+          "canSkipTopic": {
+            "description": "True on a lesson not started yet whose topic the learner has already shown they know, by answers too often right to be luck: `POST /goals/{goalId}/stop-skips` with `scope: \"topic\"` takes the topic's lessons off the plan. Absent on every other stop",
+            "type": "boolean"
+          },
           "characterName": {
             "nullable": true,
             "description": "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
@@ -85591,7 +86399,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "description": "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
             "type": "string"
           },
           "wait": {
@@ -85741,6 +86549,10 @@
             "type": "boolean",
             "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
           },
+          "canSkipTopic": {
+            "description": "True on a lesson not started yet whose topic the learner has already shown they know, by answers too often right to be luck: `POST /goals/{goalId}/stop-skips` with `scope: \"topic\"` takes the topic's lessons off the plan. Absent on every other stop",
+            "type": "boolean"
+          },
           "characterName": {
             "nullable": true,
             "description": "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
@@ -85869,7 +86681,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "description": "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
             "type": "string"
           },
           "wait": {
@@ -87354,7 +88166,7 @@
               },
               "lessonsBetween": {
                 "nullable": true,
-                "description": "About how many lessons apart the plan practices it; null for `finalWeeks`, which follows the exam's date",
+                "description": "About how many lessons apart the plan practices it; null for `finalWeeks`, which waits until close to the exam",
                 "type": "integer",
                 "minimum": 0,
                 "exclusiveMinimum": true,
@@ -88127,9 +88939,29 @@
         "type": "object",
         "properties": {
           "energy": {
-            "nullable": true,
             "type": "object",
             "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "correctAnswer": {
+                    "type": "number"
+                  },
+                  "dayWithoutStudy": {
+                    "type": "number"
+                  },
+                  "incorrectAnswer": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "correctAnswer",
+                  "dayWithoutStudy",
+                  "incorrectAnswer"
+                ],
+                "additionalProperties": false,
+                "description": "Points of Energy, out of 100, that one of each adds, or takes when negative. A day without study counts once it ends"
+              },
               "currentEnergy": {
                 "type": "number",
                 "minimum": 0,
@@ -88184,6 +89016,7 @@
               }
             },
             "required": [
+              "changes",
               "currentEnergy",
               "days",
               "insights"
@@ -92465,7 +93298,7 @@
               "stopped",
               "writing"
             ],
-            "description": "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
+            "description": "`stopped` when the lesson failed, was set aside or nobody is writing it, such as a guest's that nobody was let write (`guide.lesson.hold`); `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
           },
           "title": {
             "type": "string"
@@ -93642,6 +94475,10 @@
             "type": "boolean",
             "description": "The plan says which skills teach which topic, so topics have a status"
           },
+          "worthKnown": {
+            "description": "The notice says what each of its subjects counts, so each one's `displayWeight` is what it's worth on the exam, and `subjects` come heaviest first inside each of the notice's groups, the group of the heaviest one first",
+            "type": "boolean"
+          },
           "writtenPractice": {
             "nullable": true,
             "description": "When the exam's written tests are practiced and the details of each written section. Null for goals without written tests",
@@ -93806,7 +94643,7 @@
           },
           "preparation": {
             "nullable": true,
-            "description": "An exam goal's preparation in this subject, on the same scale as the goal's (`GET /v1/goals/{goalId}/progress`): the goal's rule on the subject's skills and answers, with the goal's mock exams, which test every subject. The goal's preparation is its subjects' together, each counting by how much it weighs, so it never sits outside them. `mastery` says how much of it practice backs. A subject out of the plan (`notPlannedReason`) that the goal still counts (its basics passed or its bases skipped, the exam testing it, with a section that weighs in the goal) has it too. Null for other goals, whose subjects' progress is their lessons (`lessonsDone` and `lessonsKnown` of `lessonsTotal`), and for a subject out of the plan the goal doesn't count (`skipped` by the learner, `missing`, or weighing nothing in the goal)",
+            "description": "An exam goal's preparation in this subject, on the same scale as the goal's (`GET /v1/goals/{goalId}/progress`): the goal's rule on the subject's skills and answers, with the goal's mock exams, which test every subject. The goal's preparation is its subjects' together, each counting by how much it weighs, so it never sits outside them. `mastery` says how much of it practice backs. No lesson teaches a written test (`writtenPart`), so its preparation is the share of its points the learner's latest graded answers earn, 0 before the first. A subject out of the plan (`notPlannedReason`) that the goal still counts (its basics passed or its bases skipped, the exam testing it, with a section that weighs in the goal) has it too. Null for other goals, whose subjects' progress is their lessons (`lessonsDone` and `lessonsKnown` of `lessonsTotal`), and for a subject out of the plan the goal doesn't count (`skipped` by the learner, `missing`, or weighing nothing in the goal)",
             "type": "number",
             "minimum": 0,
             "maximum": 1
@@ -94087,11 +94924,11 @@
               "biweekly",
               "finalWeeks"
             ],
-            "description": "How often the written tests come up between blocks of lessons: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation"
+            "description": "When the plan asks the learner to write an answer, which they can also do any time from the written test's page or the mock exams: finalWeeks (the default, about once a week from `finalWeeksFrom`), weekly (all along, about every `lessonsBetween.weekly` lessons) or biweekly (half as often). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation"
           },
           "finalWeeksFrom": {
             "nullable": true,
-            "description": "The first day of the final weeks before the exam; null when the exam has no date, so finalWeeks isn't offered",
+            "description": "The first day finalWeeks asks for a written answer: 30 days before the exam, or halfway to one that was closer when the goal started. Null while the exam has no date, when finalWeeks asks for none",
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
@@ -95035,6 +95872,14 @@
       "GoalStageRow": {
         "type": "object",
         "properties": {
+          "askedOften": {
+            "description": "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
+            "type": "boolean"
+          },
+          "known": {
+            "description": "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
+            "type": "boolean"
+          },
           "lessonsDone": {
             "type": "integer",
             "minimum": 0,
@@ -95184,6 +96029,14 @@
       "GoalStage": {
         "type": "object",
         "properties": {
+          "askedOften": {
+            "description": "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
+            "type": "boolean"
+          },
+          "known": {
+            "description": "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
+            "type": "boolean"
+          },
           "lessonsDone": {
             "type": "integer",
             "minimum": 0,
@@ -95584,6 +96437,10 @@
               ],
               "additionalProperties": false
             }
+          },
+          "replacesOthers": {
+            "description": "True when its options are different exams, such as a selection's jobs: the choices listed after it belong to the picked one, so a client asks none of them once the learner picks another",
+            "type": "boolean"
           },
           "required": {
             "type": "boolean",
@@ -96171,6 +97028,10 @@
               }
             ]
           },
+          "exam": {
+            "description": "True when the goal is an exam, which has a page of its own",
+            "type": "boolean"
+          },
           "goalId": {
             "nullable": true,
             "description": "Null without a goal, when everything of the learner's is counted",
@@ -96413,7 +97274,8 @@
                 "skipped"
               ],
               "additionalProperties": false
-            }
+            },
+            "description": "The subjects the plan has lessons on, for choosing the ones that come first. A written test isn't one: `writtenPractice` says when the plan asks for an answer to it"
           },
           "buddyProposals": {
             "description": "Pending Buddy suggestions for this plan, including those from conversations the learner deleted",
@@ -96658,7 +97520,7 @@
           },
           "writtenPractice": {
             "nullable": true,
-            "description": "When the exam's written tests (an essay, a discursive test) are practiced, which the learner chooses; the total practice stays the same. Null for plans without written tests and for a test days away",
+            "description": "The exam's written tests (an essay, a discursive test) and when the plan asks for them, which the learner chooses. Null for plans without written tests",
             "allOf": [
               {
                 "$ref": "#/components/schemas/WrittenPractice"
@@ -100213,6 +101075,10 @@
           "isSearchable": {
             "type": "boolean"
           },
+          "isVerified": {
+            "type": "boolean",
+            "description": "They subscribe"
+          },
           "line": {
             "nullable": true,
             "type": "string"
@@ -100242,7 +101108,7 @@
               "shown",
               "needsUpload"
             ],
-            "description": "`needsUpload` when there's none, or it came from another account, which others never see"
+            "description": "`needsUpload` when they have none. One from their Google account counts as theirs. On a public page others see it within moments, once it's checked as an upload is, and it turns `hidden` when it can't be public"
           },
           "photoUrl": {
             "nullable": true,
@@ -100308,6 +101174,7 @@
           "interests",
           "isReviewAsked",
           "isSearchable",
+          "isVerified",
           "line",
           "links",
           "name",
@@ -101181,6 +102048,10 @@
       "PersonSummary": {
         "type": "object",
         "properties": {
+          "isVerified": {
+            "type": "boolean",
+            "description": "They subscribe"
+          },
           "line": {
             "nullable": true,
             "description": "What they say about themselves",
@@ -101209,6 +102080,7 @@
           }
         },
         "required": [
+          "isVerified",
           "line",
           "name",
           "now",
@@ -101289,6 +102161,10 @@
       "FollowedPerson": {
         "type": "object",
         "properties": {
+          "isVerified": {
+            "type": "boolean",
+            "description": "They subscribe"
+          },
           "line": {
             "nullable": true,
             "description": "What they say about themselves",
@@ -101330,6 +102206,7 @@
           }
         },
         "required": [
+          "isVerified",
           "line",
           "name",
           "now",
@@ -101412,6 +102289,10 @@
       "PublicPerson": {
         "type": "object",
         "properties": {
+          "isVerified": {
+            "type": "boolean",
+            "description": "They subscribe"
+          },
           "line": {
             "nullable": true,
             "description": "What they say about themselves",
@@ -101500,6 +102381,7 @@
           }
         },
         "required": [
+          "isVerified",
           "line",
           "name",
           "now",
@@ -104872,7 +105754,7 @@
           },
           "settling": {
             "type": "boolean",
-            "description": "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false, and `adapt` can be applied only then. Read the mock again until then"
+            "description": "True from the hand-in until what the mock earned is recorded and the plan has followed it, usually a few seconds: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` and `movedTopics` are set once it's false, and `adapt` can be applied only then. Read the mock again until then"
           },
           "shape": {
             "nullable": true,
@@ -105274,7 +106156,7 @@
             "type": "number"
           },
           "movedTopics": {
-            "description": "Up to three topics this mock missed that the plan hadn't taught yet and moved earlier after it finished, soonest first; absent when nothing moved",
+            "description": "Up to three topics this mock missed whose next lessons the plan moved earlier after it finished, soonest first; absent when nothing moved",
             "minItems": 1,
             "type": "array",
             "items": {
@@ -106308,14 +107190,17 @@
             "items": {
               "type": "string"
             },
-            "description": "What the learner picked for the goal's required questions, such as an exam's country and version: an option's short name, else its name. Empty while unanswered and for a goal with none"
+            "description": "What the learner picked for the goal's required questions, such as an exam's country, job and version: an option's short name, else its name. Empty while unanswered and for a goal with none"
           },
           "lesson": {
             "type": "object",
             "properties": {
+              "hold": {
+                "$ref": "#/components/schemas/LessonOneHold"
+              },
               "preparationMinutes": {
                 "nullable": true,
-                "description": "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written",
+                "description": "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written and while `hold` holds it",
                 "type": "integer",
                 "minimum": 0,
                 "exclusiveMinimum": true,
@@ -106329,7 +107214,7 @@
                   "stopped",
                   "writing"
                 ],
-                "description": "`ready` once it can start, `writing` while it's written, `stopped` when writing it failed, `done` once the learner finished it"
+                "description": "`ready` once it's written, `writing` while it's written, `stopped` when writing it failed or nobody is writing it, `done` once the learner finished it"
               },
               "title": {
                 "nullable": true,
@@ -106338,6 +107223,7 @@
               }
             },
             "required": [
+              "hold",
               "preparationMinutes",
               "state",
               "title"
@@ -106406,6 +107292,75 @@
           "questionsLater",
           "steps",
           "testMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "LessonOneHold": {
+        "nullable": true,
+        "description": "The cap holding lesson 1 before the learner starts it, known before the lesson is. For a guest it also covers a lesson nobody has written that they can't have written: their one new lesson is used (`limit` 1), or the day's AI budget for guests is spent (`period` `day`). Null once it's theirs to start and once the plan was shown",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "object",
+            "properties": {
+              "availableAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "rolling30Days",
+                  "total"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "enum": [
+                  "lessonStart"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "free",
+                  "guest",
+                  "plus"
+                ]
+              }
+            },
+            "required": [
+              "availableAt",
+              "limit",
+              "period",
+              "resource",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "limitReached"
+            ]
+          },
+          "playsReady": {
+            "type": "boolean",
+            "description": "Whether they can still start a lesson that's already written: a guest can when only their one new lesson, or the day's AI budget for guests, is used up"
+          }
+        },
+        "required": [
+          "limit",
+          "status",
+          "playsReady"
         ],
         "additionalProperties": false
       },
@@ -106623,6 +107578,12 @@
               "$ref": "#/components/schemas/OnboardingExamDate"
             },
             "description": "The exam's dates for the named year (or the next ones): from its stored notice, or estimated from its usual timing"
+          },
+          "examId": {
+            "description": "Exam goals only: the stored exam the words name, whichever of its jobs, phases or papers they want. The goal takes it from the stored card, never from a request. Absent when none matched",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "instrumentChoices": {
             "default": [],
@@ -107520,14 +108481,14 @@
             "items": {
               "$ref": "#/components/schemas/PathOnboardingStep"
             },
-            "description": "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves"
+            "description": "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`, and its `target` when the exam is for a job), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves"
           },
           "examChoices": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExamChoice"
             },
-            "description": "The exam's choices (ENEM's foreign language: English or Spanish), each with its options and the learner's pick, for the `examChoice` screen. Until the learner picks, the pick is the option they stated as theirs, by its whole name (the position their goal's reading records, or a target or follow-up answer), which the server takes without asking, so `steps` has no `examChoice` screen for it; null when nothing names one. The plan studies only the picked options. Empty for other goals"
+            "description": "The exam's choices (ENEM's foreign language: English or Spanish), each with its options and the learner's pick, for the `examChoice` screen. Until the learner picks, the pick is the option they stated as theirs, by its whole name (the position their goal's reading records, or a target or follow-up answer), which the server takes without asking, so `steps` has no `examChoice` screen for it; null when nothing names one. The plan studies only the picked options. An exam known here for several jobs, phases or papers, when nothing says which is the learner's, asks that first: a choice named after the exam. Empty for other goals"
           },
           "examDays": {
             "nullable": true,
@@ -107564,6 +108525,13 @@
               "estimated"
             ],
             "additionalProperties": false
+          },
+          "examJobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The jobs of the exam's selection whose subjects are known, for the `target` screen to list when the exam is for a job. A pick is sent as `target`, and so is the name of any other job, typed. With any listed, offer no way to skip the question. Empty for other goals"
           },
           "examSubjects": {
             "type": "array",
@@ -107753,7 +108721,7 @@
             "items": {
               "$ref": "#/components/schemas/PathOnboardingStep"
             },
-            "description": "The steps ahead the goal can't be planned without, such as an exam's country or a choice that makes up the whole exam: they have no skip, and lesson 1 and the plan wait for them"
+            "description": "The steps ahead that lesson 1 and the plan wait for: an exam's country, its job (`target`), a choice that makes up the whole exam, a date that has passed. They have no skip, except the job, for a learner who doesn't know it yet"
           },
           "steps": {
             "type": "array",
@@ -107771,6 +108739,7 @@
           "decidesWhatFollows",
           "examChoices",
           "examDays",
+          "examJobs",
           "examSubjects",
           "firstLesson",
           "generationId",
@@ -108065,22 +109034,19 @@
         ],
         "additionalProperties": false
       },
-      "BrandList": {
+      "CompanyCoursePage": {
         "type": "object",
         "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandSummary"
-            }
+          "brand": {
+            "$ref": "#/components/schemas/BrandSummary"
           },
-          "pagination": {
-            "$ref": "#/components/schemas/Pagination"
+          "course": {
+            "$ref": "#/components/schemas/CompanyCourse"
           }
         },
         "required": [
-          "data",
-          "pagination"
+          "brand",
+          "course"
         ],
         "additionalProperties": false
       },
@@ -108150,6 +109116,554 @@
         ],
         "additionalProperties": false
       },
+      "CompanyCourse": {
+        "type": "object",
+        "properties": {
+          "chapters": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyCourseChapter"
+            },
+            "description": "In order, each with its lessons in order. A single lesson is one by itself, and then `title` is its name too. A course of one chapter shows its lessons without the chapter's title"
+          },
+          "cover": {
+            "$ref": "#/components/schemas/LessonCover"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "why",
+              "howTo"
+            ],
+            "description": "`why`: why the product is worth it, for someone deciding. `howTo`: how to do something with it, for someone who has it"
+          },
+          "language": {
+            "type": "string",
+            "description": "What it's written in: the language asked for, or another one of the page's when it isn't in that one"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What someone has by the end of a course. Null for a lesson by itself",
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "About how long all of it takes, doing each step"
+          },
+          "needs": {
+            "nullable": true,
+            "description": "What people need before they start a course, in a sentence. Null when it needs nothing, or for a lesson by itself",
+            "type": "string"
+          },
+          "opening": {
+            "nullable": true,
+            "description": "Null when its first lesson opens on words or code",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourseOpening"
+              }
+            ]
+          },
+          "product": {
+            "$ref": "#/components/schemas/BrandCourseProduct"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Its address under the brand, which never changes"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topicId": {
+            "nullable": true,
+            "description": "The one of the brand's `topics` it's in, or null for none",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "chapters",
+          "cover",
+          "id",
+          "kind",
+          "language",
+          "line",
+          "minutes",
+          "needs",
+          "opening",
+          "product",
+          "slug",
+          "title",
+          "topicId"
+        ],
+        "additionalProperties": false,
+        "description": "A lesson the company made about its product, or a course of them"
+      },
+      "CompanyCourseChapter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessons": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyCourseLesson"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lessons",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "CompanyCourseLesson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Its address within its course"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "LessonCover": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "nullable": true,
+            "description": "A thin icon, as an SVG path on a 24 by 24 grid that has only M, L, C and Z with full coordinates. It's drawn as a line 1.5 wide with round ends, in the color of the words beside it",
+            "type": "string"
+          },
+          "picture": {
+            "nullable": true,
+            "description": "Its first picture, a photo",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CoverPicture"
+              }
+            ]
+          }
+        },
+        "required": [
+          "icon",
+          "picture"
+        ],
+        "additionalProperties": false,
+        "description": "What stands beside a lesson's title: a thin icon, or its own first picture when that's a photo. Both are null while nobody picked one"
+      },
+      "CoverPicture": {
+        "type": "object",
+        "properties": {
+          "frame": {
+            "nullable": true,
+            "description": "The part of the picture its screen shows, or null for all of it",
+            "type": "object",
+            "properties": {
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 1
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 1
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "height",
+              "width",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "height": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "frame",
+          "height",
+          "url",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "CourseOpening": {
+        "type": "object",
+        "properties": {
+          "picture": {
+            "$ref": "#/components/schemas/CoverPicture"
+          },
+          "video": {
+            "nullable": true,
+            "description": "Plays over the picture, which is a moment of it",
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 2000,
+                "format": "uri",
+                "description": "Its address on the host the company keeps it on. It opens at the moment this screen is about, and plays"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "picture",
+          "video"
+        ],
+        "additionalProperties": false,
+        "description": "What its first lesson opens on, which shows what people make or who teaches it"
+      },
+      "BrandCourseProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "additionalProperties": false,
+        "description": "What the course is about"
+      },
+      "CompanyLessonWordsResponse": {
+        "type": "object",
+        "properties": {
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyLessonWords"
+            }
+          }
+        },
+        "required": [
+          "lessons"
+        ],
+        "additionalProperties": false
+      },
+      "CompanyLessonWords": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Every word only its code has, each once. It finds the lesson last"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What its screens say, in order, to show where a search found it"
+          },
+          "words": {
+            "type": "string",
+            "description": "Every word of `lines`, each once, to find it by"
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "lines",
+          "words"
+        ],
+        "additionalProperties": false
+      },
+      "CompanyLesson": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "$ref": "#/components/schemas/BrandSummary"
+          },
+          "course": {
+            "$ref": "#/components/schemas/CompanyCourse"
+          },
+          "lesson": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "language": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "appliedFigures": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AppliedFigure"
+                }
+              },
+              "canDo": {
+                "nullable": true,
+                "description": "What the learner will be able to do",
+                "type": "string"
+              },
+              "chapter": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              "deferredPractice": {
+                "description": "A practice left open on a completed lesson. Its run accepts only that practice.",
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string"
+                  },
+                  "stepId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "runId",
+                  "stepId"
+                ],
+                "additionalProperties": false
+              },
+              "drawing": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LessonDrawing"
+                  }
+                ]
+              },
+              "icons": {
+                "description": "Every icon its screens name, when it has no `drawing` to keep them",
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/LessonIcon"
+                }
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "overview",
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ]
+              },
+              "pendingChangeId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PlayableLibraryStep"
+                }
+              },
+              "summary": {
+                "nullable": true,
+                "description": "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen and before its map is written",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LessonMap"
+                  }
+                ]
+              },
+              "targetLanguage": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "description",
+              "id",
+              "language",
+              "title",
+              "canDo",
+              "chapter",
+              "level",
+              "skills",
+              "steps",
+              "summary",
+              "targetLanguage"
+            ],
+            "additionalProperties": false
+          },
+          "next": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextCompanyLesson"
+              }
+            ]
+          }
+        },
+        "required": [
+          "brand",
+          "course",
+          "lesson",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "NextCompanyLesson": {
+        "type": "object",
+        "properties": {
+          "courseSlug": {
+            "type": "string",
+            "description": "Its address under the brand, which never changes"
+          },
+          "lessonSlug": {
+            "nullable": true,
+            "description": "Its address within its course, or null for a lesson by itself",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "courseSlug",
+          "lessonSlug",
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "The lesson after this one: the next of its course, or after a lesson by itself, the product's next one. A course ends with none"
+      },
+      "BrandList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "additionalProperties": false
+      },
       "BrandProfile": {
         "type": "object",
         "properties": {
@@ -108197,7 +109711,14 @@
             "items": {
               "$ref": "#/components/schemas/BrandCourse"
             },
-            "description": "Every course on its page in the language asked for, in the page's order: the ones that help with what customers want to do, then the ones on how to use each product, then Zoonk's own, newest first"
+            "description": "Zoonk's own courses about its products, in the language asked for, newest first. What the company teaches is in `companyCourses`"
+          },
+          "companyCourses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyCourse"
+            },
+            "description": "What the company teaches about its products, in the page's order: product by product, why it's worth it before how to use it"
           },
           "hasJobs": {
             "type": "boolean",
@@ -108222,7 +109743,7 @@
             "items": {
               "$ref": "#/components/schemas/BrandTopic"
             },
-            "description": "What its `allCourses` are grouped by, in the page's order. Only those with a course in the language asked for"
+            "description": "What `companyCourses` and `allCourses` are grouped by, in the page's order. Only those with something in them"
           },
           "url": {
             "nullable": true,
@@ -108263,7 +109784,7 @@
               "additionalProperties": false
             },
             "deprecated": true,
-            "description": "The ones of `allCourses` that are `byZoonk`: apps built from v2.16.0 read it."
+            "description": "The same courses as `allCourses`: apps built from v2.16.0 read it."
           },
           "example": {
             "nullable": true,
@@ -108285,7 +109806,7 @@
               "$ref": "#/components/schemas/BrandShelf"
             },
             "deprecated": true,
-            "description": "The company's own of `allCourses` in one group without a title, how to use each product in its `guides`: apps built from v2.16.0 read it."
+            "description": "Always empty: apps built from v2.16.0 read it."
           }
         },
         "required": [
@@ -108299,6 +109820,7 @@
           "name",
           "slug",
           "allCourses",
+          "companyCourses",
           "hasJobs",
           "links",
           "products",
@@ -108315,38 +109837,22 @@
       "BrandCourse": {
         "type": "object",
         "properties": {
-          "byZoonk": {
-            "type": "boolean",
-            "description": "Zoonk's own course about the product, which opens from the catalog, at `/c/{slug}` under the brand. The others are the company's, at `/courses/{slug}`"
-          },
           "id": {
             "type": "string",
             "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The `courseId` POST /brands/{brandSlug}/courses/{courseId}/goals takes, unless `byZoonk`"
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "imageUrl": {
             "nullable": true,
             "description": "Null while its picture is being drawn",
             "type": "string"
           },
-          "isHowTo": {
-            "type": "boolean",
-            "description": "It teaches how to use its product. These come one product after another, each product's in the order someone needs them"
-          },
           "lessonCount": {
             "nullable": true,
-            "description": "Null while the lessons of a course `byZoonk` aren't all listed yet",
+            "description": "Null while its lessons aren't all listed yet",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
-          },
-          "lessons": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The titles of the lessons it promises, in order. Empty when `byZoonk`, whose catalog page lists them"
           },
           "line": {
             "type": "string",
@@ -108357,7 +109863,7 @@
           },
           "slug": {
             "type": "string",
-            "description": "Its address under the brand, which never changes"
+            "description": "Its address in the catalog, at `/c/{slug}` under the brand"
           },
           "title": {
             "type": "string"
@@ -108368,46 +109874,40 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "byZoonk": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Always true: apps built from v2.16.0 read it."
+          },
+          "isHowTo": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Always false: apps built from v2.16.0 read it."
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.16.0 read it."
           }
         },
         "required": [
-          "byZoonk",
           "id",
           "imageUrl",
-          "isHowTo",
           "lessonCount",
-          "lessons",
           "line",
           "product",
           "slug",
           "title",
-          "topicId"
+          "topicId",
+          "byZoonk",
+          "isHowTo",
+          "lessons"
         ],
-        "additionalProperties": false,
-        "description": "A course on a brand's page"
-      },
-      "BrandCourseProduct": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "slug"
-        ],
-        "additionalProperties": false,
-        "description": "What the course is about"
+        "additionalProperties": false
       },
       "BrandProductSummary": {
         "type": "object",
@@ -108510,26 +110010,6 @@
         ],
         "additionalProperties": false
       },
-      "BrandPlan": {
-        "type": "object",
-        "properties": {
-          "generationId": {
-            "nullable": true,
-            "description": "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
-            "type": "string"
-          },
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "generationId",
-          "goalId"
-        ],
-        "additionalProperties": false
-      },
       "BrandOpeningList": {
         "type": "object",
         "properties": {
@@ -108598,6 +110078,26 @@
         ],
         "additionalProperties": false,
         "description": "One job, however many places it's in"
+      },
+      "BrandPlan": {
+        "type": "object",
+        "properties": {
+          "generationId": {
+            "nullable": true,
+            "description": "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
+            "type": "string"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "generationId",
+          "goalId"
+        ],
+        "additionalProperties": false
       },
       "FollowedBrandList": {
         "type": "object",
@@ -108678,7 +110178,7 @@
           },
           "news": {
             "nullable": true,
-            "description": "The brand's newest course, release or job",
+            "description": "The brand's newest lesson, course, release or job",
             "allOf": [
               {
                 "$ref": "#/components/schemas/BrandNews"
@@ -108724,7 +110224,7 @@
         "properties": {
           "courseId": {
             "nullable": true,
-            "description": "The course that teaches it, which its row opens, or null for a job, and for a release no course teaches yet, whose row opens the brand",
+            "description": "The course that teaches it, which its row opens, or null for a job, for a lesson of the brand's own, and for a release no course teaches yet, whose row opens the brand",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -108732,6 +110232,11 @@
           "courseSlug": {
             "nullable": true,
             "description": "Its course's address, under the brand's `slug`",
+            "type": "string"
+          },
+          "lessonSlug": {
+            "nullable": true,
+            "description": "The address of the lesson it's about, one the brand made about its product, at `/lessons/{lessonSlug}` under the brand's `slug`. Null when it isn't one",
             "type": "string"
           },
           "openingSlug": {
@@ -108751,6 +110256,7 @@
         "required": [
           "courseId",
           "courseSlug",
+          "lessonSlug",
           "openingSlug",
           "publishedAt",
           "title"
@@ -109022,24 +110528,43 @@
           "slug": {
             "type": "string"
           },
-          "about": {
-            "nullable": true,
-            "description": "A short text on what it is, or null until it's written",
-            "type": "string"
-          },
           "brand": {
             "$ref": "#/components/schemas/BrandSummary"
+          },
+          "companyCourses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyCourse"
+            },
+            "description": "What the company teaches about this product, in its page's order"
           },
           "courses": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BrandCourse"
             },
-            "description": "The brand's courses about this product, in its page's order"
+            "description": "Zoonk's own courses about this product, newest first"
           },
           "helpUrl": {
             "nullable": true,
             "description": "Its official documentation or help",
+            "type": "string"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductUpdate"
+            },
+            "description": "Its releases, newest first"
+          },
+          "website": {
+            "type": "string",
+            "description": "Its own page on the web"
+          },
+          "about": {
+            "nullable": true,
+            "deprecated": true,
+            "description": "Always null: apps built from v2.16.0 read it.",
             "type": "string"
           },
           "howTo": {
@@ -109049,25 +110574,16 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Which of `courses` teach how to use it, in the order to take them"
-          },
-          "updates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandProductUpdate"
-            },
-            "description": "Its releases, newest first"
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.16.0 read it."
           },
           "uses": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BrandProductUse"
             },
-            "description": "What people do with it"
-          },
-          "website": {
-            "type": "string",
-            "description": "Its own page on the web"
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.16.0 read it."
           }
         },
         "required": [
@@ -109076,14 +110592,15 @@
           "line",
           "name",
           "slug",
-          "about",
           "brand",
+          "companyCourses",
           "courses",
           "helpUrl",
-          "howTo",
           "updates",
-          "uses",
-          "website"
+          "website",
+          "about",
+          "howTo",
+          "uses"
         ],
         "additionalProperties": false
       },
@@ -109139,8 +110656,7 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Which of `courses` teach it, in the page's order. Empty for none"
+            }
           },
           "id": {
             "type": "string",
@@ -109152,8 +110668,7 @@
             "type": "string"
           },
           "title": {
-            "type": "string",
-            "description": "Something people do with the product, such as “Get ready for an exam”"
+            "type": "string"
           }
         },
         "required": [
@@ -109169,7 +110684,7 @@
         "properties": {
           "answer": {
             "nullable": true,
-            "description": "The plan's name and its lessons' titles, in order. Null until they're named, and when there's nothing to plan",
+            "description": "Always null",
             "type": "object",
             "properties": {
               "lessons": {
@@ -109197,7 +110712,7 @@
               },
               "domain": {
                 "nullable": true,
-                "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null while nobody has claimed its page.",
+                "description": "The website the company proved is its own, such as `acme.com`",
                 "type": "string"
               },
               "logo": {
@@ -109219,11 +110734,11 @@
               "slug"
             ],
             "additionalProperties": false,
-            "description": "The company the request was brought to"
+            "description": "The company whose page it was written on"
           },
           "fileLine": {
             "nullable": true,
-            "description": "The one thing in the person's files that matters most for the need, with only numbers the files have. Null without one",
+            "description": "Always null",
             "type": "string"
           },
           "files": {
@@ -109251,16 +110766,16 @@
               ],
               "additionalProperties": false
             },
-            "description": "The files sent, in their order. Their ids go back in `sourceIds` with a corrected request"
+            "description": "Always empty"
           },
           "generationId": {
             "nullable": true,
-            "description": "The run reading the request: stream GET /generations/{generationId}/events for `readGoal`, then `understandingReady`. Null for a suggested problem, which nothing reads, and until a run starts",
+            "description": "Always null",
             "type": "string"
           },
           "goalId": {
             "nullable": true,
-            "description": "The plan this request started, or null before it has one",
+            "description": "Always null",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -109272,11 +110787,11 @@
           },
           "language": {
             "type": "string",
-            "description": "The language it's answered in, always one the company offers"
+            "description": "The language it was sent in"
           },
           "need": {
             "nullable": true,
-            "description": "What the person wants to get done, in general words",
+            "description": "Always null",
             "type": "string"
           },
           "products": {
@@ -109308,23 +110823,18 @@
               ],
               "additionalProperties": false
             },
-            "description": "What the company offers that helps, the most helpful first"
+            "description": "Always empty"
           },
           "status": {
             "type": "string",
             "enum": [
-              "beyond",
-              "failed",
-              "helps",
-              "reading",
-              "unclear",
-              "unsafe"
+              "beyond"
             ],
-            "description": "`helps`: the company can help, and POST /brand-requests/{requestId}/goals starts the plan. `beyond`: nothing it offers helps. `unclear`: what's wanted can't be read from the words and files. `unsafe`: it isn't answered. `failed`: POST /brand-requests/{requestId}/generations reads it again"
+            "description": "Always `beyond`"
           },
           "words": {
             "type": "string",
-            "description": "What the person wrote, as they wrote it"
+            "description": "What the person wrote"
           }
         },
         "required": [
@@ -111232,6 +112742,9 @@
             "type": "string",
             "minLength": 1
           },
+          "answerLength": {
+            "$ref": "#/components/schemas/WritingLengthOutput"
+          },
           "charactersPerLine": {
             "type": "integer",
             "minimum": 0,
@@ -111278,8 +112791,44 @@
           "points",
           "taskKey",
           "title",
+          "answerLength",
           "charactersPerLine",
           "maxCharactersPerLine"
+        ],
+        "additionalProperties": false
+      },
+      "WritingLengthOutput": {
+        "nullable": true,
+        "description": "How long the exam asks the answer to be; null when it doesn't say",
+        "type": "object",
+        "properties": {
+          "max": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "min": {
+            "nullable": true,
+            "description": "The fewest the exam asks for, or the fewest it doesn't give a zero",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "lines",
+              "words"
+            ]
+          }
+        },
+        "required": [
+          "max",
+          "min",
+          "unit"
         ],
         "additionalProperties": false
       },

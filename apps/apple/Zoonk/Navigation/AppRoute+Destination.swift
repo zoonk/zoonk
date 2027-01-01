@@ -43,7 +43,7 @@ extension AppRoute {
         comment: "Title shown instead of the page that starts a mock exam until it can open")
     case .lessons:
       AppTab.lessons.title
-    case .speaking:
+    case .speaking, .speakingExam, .speakingCalls:
       AppTab.speaking.title
     case .collection:
       CollectionCopy.title
@@ -106,7 +106,7 @@ extension AppRoute {
       LocalizedStringResource(
         "The lessons you finish and save, ready to do again anytime.", table: "Navigation",
         comment: "What Your lessons shows, under its title until it can open")
-    case .speaking:
+    case .speaking, .speakingExam, .speakingCalls:
       LocalizedStringResource(
         "Calls in the language you’re learning, at your level.", table: "Voice",
         comment: "What speaking practice is, without a goal")
@@ -162,6 +162,10 @@ extension AppRoute {
         .detailLayout()
     case .speaking:
       SpeakingScreen()
+    case .speakingExam:
+      SpeakingExamScreen()
+    case .speakingCalls:
+      SpeakingCallsScreen()
     case .statistics(let section):
       StatisticsScreen(section: section)
     case .skillTest(let route): SkillTestScreen(route: route)
@@ -177,8 +181,8 @@ extension AppRoute {
       BrandScreen(slug: slug, tab: tab, topic: topic)
     case .product(let slug, let brandSlug, let tab):
       ProductScreen(slug: slug, brandSlug: brandSlug, tab: tab)
-    case .brandCourse(let slug, let brandSlug):
-      BrandCourseScreen(slug: slug, brandSlug: brandSlug)
+    case .companyCourse(let slug, let brandSlug):
+      CompanyCourseScreen(slug: slug, brandSlug: brandSlug)
     case .job(let slug, let brandSlug):
       JobScreen(slug: slug, brandSlug: brandSlug)
     case .catalog:
@@ -247,10 +251,10 @@ extension AppRoute {
       GoalSetupScreen(goalId: goalId, tailor: tailor)
     case .missionDone(let moments):
       MissionDoneScreen(moments: moments)
-    case .ask(let ask):
-      AskScreen(ask: ask)
-    case .courseStart(let courseId, let chapterId):
-      CourseStartScreen(courseId: courseId, chapterId: chapterId)
+    case .companyLesson(let place):
+      CompanyLessonScreen(place: place)
+    case .courseStart(let courseId, let chapterId, let job):
+      CourseStartScreen(courseId: courseId, chapterId: chapterId, job: job)
     case .explain(let goalId):
       ExplainScreen(goalId: goalId)
     case .planLink(let planId):

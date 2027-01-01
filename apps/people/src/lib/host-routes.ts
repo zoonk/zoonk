@@ -1,5 +1,7 @@
 import { MAIN_URL, SITE_URL } from "@zoonk/utils/url";
+import { getVisitorLanguagePattern } from "@zoonk/utils/visitor-language";
 import { type NextConfig } from "next";
+import { OWN_LANGUAGE } from "./language";
 
 type Rule<Key extends "headers" | "redirects"> = Awaited<
   ReturnType<NonNullable<NextConfig[Key]>>
@@ -25,24 +27,60 @@ const PEOPLE = String.raw`(?<name>(?!(?:${OWN_NAME}|www)\.)${NAME})\.(?:zoonk\.m
 
 const OWN_DOMAIN = String.raw`(?<domain>(?!(?:.*\.)?(?:zoonk\.me|zoonk\.dev|vercel\.app|localhost)$)[a-z0-9-]+(?:\.[a-z0-9-]+)+)`;
 
-/** Next.js names its own files by these, so a route per person has another name. */
-const CRAWLER_FILES = { "/robots.txt": "/crawler-rules", "/sitemap.xml": "/site-map" };
+/**
+ * One for each person, the same in every language. Next.js names its own files by the crawlers' two, so
+ * a route per person has another name.
+ */
+const PERSON_FILES = {
+  "/robots.txt": "/crawler-rules",
+  "/share-card": "/share-card",
+  "/sitemap.xml": "/site-map",
+};
 
 /** Next.js and Vercel serve the rest themselves. */
-const PAGES = String.raw`/:path((?!_next/|_vercel/|robots\.txt$|sitemap\.xml$).+)`;
+const PAGES = String.raw`/:path((?!_next/|_vercel/|robots\.txt$|share-card$|sitemap\.xml$).+)`;
 
-type Match = Pick<NonNullable<Rewrite>[number], "has" | "missing">;
+type Match = Required<Pick<NonNullable<Rewrite>[number], "has" | "missing">>;
 
-function toPage({ host, match }: { host: string; match: Match }) {
+const ASKED_LANGUAGE = {
+  key: "accept-language",
+  type: "header",
+  value: getVisitorLanguagePattern(),
+} as const;
+
+/** The words around someone's page are in the visitor's language, at the one address it has. */
+function inEachLanguage({ has, missing }: Match): { language: string; match: Match }[] {
   return [
-    { destination: `/${host}/:path`, source: PAGES, ...match },
-    ...Object.entries(CRAWLER_FILES).map(([source, route]) => ({
+    { language: ":lang", match: { has: [...has, ASKED_LANGUAGE], missing } },
+    { language: OWN_LANGUAGE, match: { has, missing: [...missing, ASKED_LANGUAGE] } },
+  ];
+}
+
+function toPage({
+  has,
+  host,
+  missing = [],
+}: { host: string } & Partial<Match> & Pick<Match, "has">) {
+  const match = { has, missing };
+  const languages = inEachLanguage(match);
+
+  return [
+    ...languages.map((each) => ({
+      destination: `/${host}/${each.language}/:path`,
+      source: PAGES,
+      ...each.match,
+    })),
+    ...Object.entries(PERSON_FILES).map(([source, route]) => ({
       destination: `/${host}${route}`,
       source,
       ...match,
     })),
     // Last, since Next.js tries the rules after a match on what it made.
-    { destination: `/${host}`, source: "/", ...match },
+    ...languages.map((each) => ({
+      destination: `/${host}/${each.language}`,
+      source: "/",
+      ...each.match,
+    })),
   ];
 }
 
@@ -55,10 +93,11 @@ function getPreviewRewrites() {
 
   return isPreview
     ? [
-        ...toPage({ host: ":name.zoonk.me", match: { has: [{ ...ASKED, value }] } }),
+        ...toPage({ has: [{ ...ASKED, value }], host: ":name.zoonk.me" }),
         ...toPage({
+          has: [{ key: PREVIEW_COOKIE, type: "cookie", value }],
           host: ":name.zoonk.me",
-          match: { has: [{ key: PREVIEW_COOKIE, type: "cookie", value }], missing: [ASKED] },
+          missing: [ASKED],
         }),
       ]
     : [];
@@ -76,8 +115,8 @@ function getSeedPictureRewrites() {
 export function getHostRewrites(): NonNullable<Rewrite> {
   return [
     ...getSeedPictureRewrites(),
-    ...toPage({ host: ":name.zoonk.me", match: { has: [{ type: "host", value: PEOPLE }] } }),
-    ...toPage({ host: ":domain", match: { has: [{ type: "host", value: OWN_DOMAIN }] } }),
+    ...toPage({ has: [{ type: "host", value: PEOPLE }], host: ":name.zoonk.me" }),
+    ...toPage({ has: [{ type: "host", value: OWN_DOMAIN }], host: ":domain" }),
     ...getPreviewRewrites(),
   ];
 }

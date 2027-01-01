@@ -87,8 +87,8 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.ReadingText
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.WORDS_MARK
@@ -295,8 +295,9 @@ private fun MockParts(
     call: LiveCallState,
     objectives: List<LanguageConversationObjectivesInner>,
 ) {
-    SectionHeader(stringResource(R.string.conversation_goals)) { PartCount(objectives, call) }
-    Checklist(objectives, conversation.targetLanguage, met = { it in call.metLabels })
+    PageSection(stringResource(R.string.conversation_goals), trailing = { PartCount(objectives, call) }) {
+        Checklist(objectives, conversation.targetLanguage, met = { it in call.metLabels })
+    }
 }
 
 @Composable
@@ -386,8 +387,8 @@ private fun Phrases(
     speech: SpeechPlayer,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
-        SectionHeader(stringResource(if (conversation.hints.size == 1) R.string.conversation_phrase else R.string.conversation_phrases))
+    val title = if (conversation.hints.size == 1) R.string.conversation_phrase else R.string.conversation_phrases
+    PageSection(stringResource(title), modifier) {
         conversation.hints.forEachIndexed { index, hint ->
             if (index > 0) HorizontalDivider()
             Row(
@@ -634,7 +635,7 @@ private fun TurnMark(
 }
 
 @Composable
-private fun MarkDisc(
+internal fun MarkDisc(
     @DrawableRes icon: Int,
     color: Color,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,

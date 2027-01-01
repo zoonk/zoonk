@@ -216,6 +216,11 @@ msgid "We couldn’t log you in. Try again."
 msgstr "Não deu para entrar. Tente de novo."
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "JnEsjV"
+msgid "This device can’t use passkeys right now. Log in another way."
+msgstr "Este dispositivo não pode usar chaves de acesso agora. Entre de outro jeito."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
 msgctxt "HqSoDC"
 msgid "Log in with passkey"
 msgstr "Entrar com chave de acesso"
@@ -481,40 +486,27 @@ msgstr "A conta do Zoonk do antigo proprietário foi encerrada, então agora voc
 
 #. Button in an email to a company's owners. Opens the courses we wrote for them.
 #: src/lib/brands/new-owner-email.ts
-#: src/lib/brands/setup-email.ts
 msgctxt "SKLK32"
 msgid "See your academy"
 msgstr "Ver sua escola"
 
-#. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
-#: src/lib/brands/setup-email.ts
-msgctxt "3HRWWL"
-msgid "We wrote your courses. Only you can see them until you go live."
-msgstr "Criamos seus cursos. Só você pode ver até a escola entrar no ar."
-
-#. Email subject. {company} is the company whose courses are written.
-#: src/lib/brands/setup-email.ts
-msgctxt "luw6Cx"
-msgid "The {company} academy is ready"
-msgstr "A escola de {company} está pronta"
-
-#. Email to a company's owners who started making its academy a day ago and stopped halfway.
+#. Email to a company's owners who started making its page a day ago and stopped halfway.
 #: src/lib/brands/setup-email.ts
 msgctxt "a2qO9Q"
 msgid "Everything you added is saved. Go on from where you stopped."
 msgstr "Tudo o que você adicionou está salvo. Continue de onde parou."
 
-#. Button in an email to a company's owners. Opens the step where they stopped making its academy.
+#. Button in an email to a company's owners. Opens the step where they stopped making its page.
 #: src/lib/brands/setup-email.ts
 msgctxt "RTVXrA"
 msgid "Go on"
 msgstr "Continuar"
 
-#. Email subject. {company} is a company whose academy isn't open to its customers yet.
+#. Email subject. {company} is a company whose page isn't open to its customers yet.
 #: src/lib/brands/setup-email.ts
-msgctxt "XrTxP9"
-msgid "The {company} academy isn’t live yet"
-msgstr "A escola de {company} ainda não está no ar"
+msgctxt "kNHAZv"
+msgid "The {company} page isn’t live yet"
+msgstr "A página de {company} ainda não está no ar"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

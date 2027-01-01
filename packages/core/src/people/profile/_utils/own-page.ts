@@ -13,7 +13,7 @@ import {
 import { type PageRows, readInterestProducts, readPageRows } from "../../_utils/page-rows";
 import { toBelt, toInterest, toLink, toProject } from "../../_utils/person-parts";
 import { type SkillRow, findSkillWork, toSkill, toSkillWork } from "../../_utils/skills";
-import { isUploadedPicture } from "../../_utils/uploaded-picture";
+import { isGooglePicture, isUploadedPicture } from "../../_utils/uploaded-picture";
 import { findPersonAddresses } from "../../addresses/find-person-addresses";
 import { readAge } from "../../publish/adult-day";
 import { type OwnPage } from "../contract";
@@ -114,7 +114,7 @@ function getPhotoState({
   image,
   showsPhoto,
 }: Pick<PageRows, "id" | "image"> & { showsPhoto: boolean }) {
-  if (!isUploadedPicture(image, id)) {
+  if (!isUploadedPicture(image, id) && !isGooglePicture(image)) {
     return "needsUpload";
   }
 
@@ -145,7 +145,7 @@ const EMPTY = {
   place: null,
   removedReason: null,
   showsBelt: true,
-  showsPhoto: false,
+  showsPhoto: true,
   showsPlace: true,
 } satisfies Partial<Profile>;
 
@@ -164,8 +164,10 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     throw new Error("A signed-in account has no row");
   }
 
+  const isSubscriber = subscription !== null;
+
   const [addresses, now, products, isReviewAsked] = await Promise.all([
-    getAddresses({ isSubscriber: subscription !== null, userId, username: page.username }),
+    getAddresses({ isSubscriber, userId, username: page.username }),
     getRequestInstant(),
     readInterestProducts(page),
     hasOpenReview({ profile: page.profile, userId }),
@@ -194,6 +196,7 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     })),
     isReviewAsked,
     isSearchable: profile.isSearchable,
+    isVerified: isSubscriber,
     line: profile.line,
     links: page.profileLinks.map(({ id, isShown, url }) => ({ ...toLink(url), id, isShown })),
     name: page.name,

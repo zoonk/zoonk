@@ -9,10 +9,9 @@ import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { getLearnerSession } from "../../users/get-session";
 import { getBrandProfile } from "../directory/get-brand-profile";
-import { listBrands } from "../directory/list-brands";
+import { listPublicBrands } from "../directory/list-brands";
 import { getBrandOpening, listBrandOpenings } from "../openings/get-openings";
 import { findPrivatePage } from "../pages/preview";
-import { findOpenBrandSite } from "../problems/_utils/open-brand-site";
 import { continueToSite, getSiteConsent } from "./consent";
 import { getBrandDashboard } from "./get-dashboard";
 import { getRequestSite, getRequestTeamSite, getSignInSite } from "./get-site";
@@ -85,7 +84,7 @@ describe("a company that hasn't gone live", () => {
         getBrandOpening({ brandSlug: slug, language, openingSlug: opening.slug }),
       ).resolves.toBeNull();
 
-      const brands = await listBrands({ language });
+      const brands = await listPublicBrands({ language });
 
       expect(brands.map(({ id }) => id)).not.toContain(organizationId);
 
@@ -94,19 +93,6 @@ describe("a company that hasn't gone live", () => {
       await expect(getSiteConsent(host)).resolves.toBeNull();
     },
   );
-
-  it("answers nobody's problem, not even from zoonk.com", async () => {
-    const [{ slug }, stranger] = await Promise.all([privateCompany("draft"), userFixture()]);
-
-    visitAs(stranger, { host: "www.zoonk.com" });
-    const session = await getLearnerSession();
-
-    if (!session) {
-      throw new Error("Expected a session on zoonk.com");
-    }
-
-    await expect(findOpenBrandSite({ brandSlug: slug, session })).resolves.toBeNull();
-  });
 
   it("answers nobody at its own domain, not even with a login made there", async () => {
     const [{ organizationId }, stranger] = await Promise.all([
@@ -137,7 +123,7 @@ describe("a company that hasn't gone live", () => {
   });
 
   it("opens its academy and dashboard for its own team, on the page everyone gets later", async () => {
-    const { host, organizationId, owner, slug } = await privateCompany("draft");
+    const { host, organizationId, owner } = await privateCompany("draft");
 
     // The dashboard reads the login itself, so it has to be a stored one.
     const session = foundRow(
@@ -170,15 +156,7 @@ describe("a company that hasn't gone live", () => {
 
     visitAs(owner, { host }, session.id);
 
-    const here = await getLearnerSession();
-
-    if (!here) {
-      throw new Error("Expected a session at the company's address");
-    }
-
-    await expect(findOpenBrandSite({ brandSlug: slug, session: here })).resolves.toMatchObject({
-      organizationId,
-    });
+    await expect(getLearnerSession()).resolves.toMatchObject({ site: { organizationId } });
   });
 
   it("is there for everyone once it's live", async () => {

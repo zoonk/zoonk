@@ -3,6 +3,7 @@ import { type Filter, db } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { mediaResponse } from "@zoonk/utils/media-response";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
+import { getBrandActor } from "../brands/_utils/brand-actor";
 import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { teamRowsVisibleTo } from "../library/_utils/content-organization";
 import { opensHere } from "../library/_utils/opens-here";
@@ -33,6 +34,34 @@ function privateRowsOf({ organizationId, userId }: LearnerScope) {
   } satisfies Filter<"mediaAssets">;
 }
 
+function isAt(pathname: string) {
+  const url = { like: `%/${escapeLike(pathname)}` };
+  return { OR: [{ clipUrl: url }, { url }] };
+}
+
+/** A picture their company's team sent for a lesson, which nobody else sees before it's live. */
+async function isTeamAttachment({ organizationId, pathname, userId }: FileRequest) {
+  const attachment = await db.query.brandAttachments.findFirst({
+    columns: { id: true },
+    where: {
+      ...isAt(pathname),
+      ...(organizationId && { organizationId }),
+      organization: { members: { userId } },
+    },
+  });
+
+  return Boolean(attachment);
+}
+
+/**
+ * A dashboard opens before its people join the company as learners, so whoever works there is known
+ * by their place on the team.
+ */
+async function isOpenToTeam(pathname: string): Promise<boolean> {
+  const actor = await getBrandActor({ role: "member" });
+  return actor.status === "ready" && isTeamAttachment({ ...actor, pathname });
+}
+
 /**
  * A picture or a speech clip of the learner's. Guest signup moves ownership without moving files
  * out of the guest's folder.
@@ -40,7 +69,7 @@ function privateRowsOf({ organizationId, userId }: LearnerScope) {
 async function ownsMediaAsset({ pathname, ...learner }: FileRequest) {
   const picture = await db.query.mediaAssets.findFirst({
     columns: { id: true },
-    where: { ...privateRowsOf(learner), url: { like: `%/${escapeLike(pathname)}` } },
+    where: { AND: [privateRowsOf(learner), isAt(pathname)] },
   });
 
   return Boolean(picture);
@@ -65,7 +94,7 @@ async function isMindMapHere({ pathname, ...learner }: FileRequest) {
 async function isPictureHere({ pathname, ...learner }: FileRequest & { organizationId: string }) {
   const picture = await db.query.mediaAssets.findFirst({
     columns: { organizationId: true },
-    where: { ...privateRowsOf(learner), url: { like: `%/${escapeLike(pathname)}` } },
+    where: { AND: [privateRowsOf(learner), isAt(pathname)] },
     with: {
       items: { columns: { organizationId: true } },
       stepOptions: { columns: {}, with: { step: { columns: { lessonId: true } } } },
@@ -154,6 +183,7 @@ async function canReadFile(request: FileRequest) {
       ? ownsMediaAsset(request)
       : (await isUploadHere(request)) ||
           (await isPictureHere({ ...request, organizationId })) ||
+          (await isTeamAttachment(request)) ||
           isMindMapHere(request);
   }
 
@@ -161,7 +191,12 @@ async function canReadFile(request: FileRequest) {
     return (await ownsMediaAsset(request)) || ownsKeptRecording(request);
   }
 
-  return isOwnPrivateFile(request) || (await ownsMediaAsset(request)) || ownsMovedMindMap(request);
+  return (
+    isOwnPrivateFile(request) ||
+    (await ownsMediaAsset(request)) ||
+    (await isTeamAttachment(request)) ||
+    ownsMovedMindMap(request)
+  );
 }
 
 /** Requires a session; another learner's file returns notFound. Matching ETags return notModified without downloading. */
@@ -173,13 +208,10 @@ export async function readOwnFile({
   pathname: string;
 }): Promise<OwnFile> {
   const learner = await getLearnerScope();
+  const canRead = learner ? await canReadFile({ ...learner, pathname }) : false;
 
-  if (!learner) {
-    return { status: "unauthorized" };
-  }
-
-  if (!(await canReadFile({ ...learner, pathname }))) {
-    return { status: "notFound" };
+  if (!canRead && !(await isOpenToTeam(pathname))) {
+    return { status: learner ? "notFound" : "unauthorized" };
   }
 
   return readPrivateFile({ file: pathname, ifNoneMatch });

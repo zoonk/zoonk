@@ -3,6 +3,7 @@ import "server-only";
 import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { type UsageDecision } from "../../../entitlements/contract";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { refreshTestSummary } from "../../../learner/placement/_utils/test-sitting";
@@ -15,7 +16,8 @@ import { fromIsoDate, toIsoDate } from "../../../plans/path/plan-date";
 import { applyPlanOperations } from "../../../plans/path/plan-operations";
 import { assertTargetDates } from "../../../plans/target-date-range";
 import { getAnsweredQuestions, isPlanQuestion } from "../onboarding-steps";
-import { getExamChoiceOperations } from "./exam-choice-answer";
+import { settleExamChoices } from "./exam-choice-answer";
+import { readEntryAnswer, saveSaidEntry } from "./exam-entry-answer";
 import {
   type GoalAnswerInput,
   getCountryAnswerData,
@@ -26,11 +28,11 @@ import {
 import { loadReasonCardFocus } from "./reason-answer";
 import { saveAnswerGoal } from "./save-answer-goal";
 
-type OnboardingAnswerWrite = {
-  finished?: OnboardingMissionKey[];
-  previousGoal?: Goal;
-  status: "invalid" | "notFound" | "saved";
-};
+type OnboardingAnswerWrite =
+  | Exclude<UsageDecision, { status: "allowed" }>
+  | { finished?: OnboardingMissionKey[]; previousGoal?: Goal; status: "saved" }
+  | { status: "invalid" }
+  | { status: "notFound" };
 
 /** Subjects picked on a level question shown before the exam's first words keep their old names. */
 async function wordSubmittedSubjects({
@@ -53,16 +55,39 @@ async function wordSubmittedSubjects({
 }
 
 /** Answering a question that shapes the plan takes back putting them off for lesson 1. */
-function getAnswerData(answer: GoalAnswerInput) {
+function getAnswerData({
+  answer,
+  details,
+  kind,
+}: {
+  answer: GoalAnswerInput;
+  details: Record<string, unknown>;
+  kind: Goal["kind"];
+}) {
   return {
     ...getCountryAnswerData(answer),
-    ...(isPlanQuestion(answer.question) && { questionsLaterAt: null }),
+    ...(isPlanQuestion({ goal: { details, kind }, step: answer.question }) && {
+      questionsLaterAt: null,
+    }),
   };
 }
 
 async function settleAnswer({ current, tx }: { current: Goal; tx: TransactionClient }) {
   await refreshTestSummary({ goalId: current.id, tx });
   return settleOnboardingMissions(tx, { userId: current.userId });
+}
+
+async function saveSaidAnswer({
+  current,
+  details,
+  said,
+  tx,
+}: Parameters<typeof saveSaidEntry>[1] & { tx: TransactionClient }) {
+  const decision = await saveSaidEntry(tx, { current, details, said });
+
+  return decision?.status === "allowed"
+    ? { ...(await settleAnswer({ current, tx })), previousGoal: current, status: "saved" as const }
+    : unchanged(decision ?? { status: "saved" as const });
 }
 
 export async function saveAnswerInputs({
@@ -76,8 +101,14 @@ export async function saveAnswerInputs({
     return { goalIds: [goal.id], status: "invalid" };
   }
 
-  await ensureGoalExamWords(goal);
-  const answer = await wordSubmittedSubjects({ goal, input });
+  const { input: read, said } = await readEntryAnswer({ goal, input });
+
+  await ensureGoalExamWords({
+    examBlueprintId: said?.examBlueprintId ?? goal.examBlueprintId,
+    language: goal.language,
+  });
+
+  const answer = await wordSubmittedSubjects({ goal, input: read });
 
   const result = await writeLearnerChange<OnboardingAnswerWrite>(
     { goalIds: [goal.id], planInputs: true, userId: goal.userId },
@@ -129,7 +160,12 @@ export async function saveAnswerInputs({
         answered: [...new Set([...getAnsweredQuestions(details), answer.question])],
       };
 
-      const operations = await getExamChoiceOperations({
+      if (said) {
+        return saveSaidAnswer({ current, details: answeredDetails, said, tx });
+      }
+
+      const choices = await settleExamChoices({
+        before: current,
         goal: { ...current, details: answeredDetails },
         input: answer,
         state,
@@ -138,20 +174,20 @@ export async function saveAnswerInputs({
 
       // Options the goal's exam doesn't offer come from a screen drawn before research moved the
       // goal to another notice: nothing is saved, and the steps returned ask again with its options.
-      if (!operations) {
+      if (!choices) {
         return unchanged({ status: "saved" });
       }
 
-      const applied = applyPlanOperations({ goalKind: current.kind, operations, state, today });
+      const applied = applyPlanOperations({ ...choices, goalKind: current.kind, today });
 
       if ("error" in applied) {
         return unchanged({ status: "invalid" });
       }
 
-      const goalChanged = await saveAnswerGoal({
+      const { changed: goalChanged, refused } = await saveAnswerGoal({
         current,
         data: {
-          ...getAnswerData(answer),
+          ...getAnswerData({ answer, details, kind: current.kind }),
           details: answeredDetails,
           ...(targetDate !== undefined && {
             targetDate: targetDate ? fromIsoDate(targetDate) : null,
@@ -160,6 +196,10 @@ export async function saveAnswerInputs({
         input: answer,
         tx,
       });
+
+      if (refused) {
+        return unchanged(refused);
+      }
 
       const settingsChanged =
         current.plan && !isDeepStrictEqual(applied.state.settings, state.settings);
@@ -182,5 +222,6 @@ export async function saveAnswerInputs({
     },
   );
 
-  return { goalIds: result.previousGoal ? [goal.id] : [], ...result };
+  const changed = result.status === "saved" && result.previousGoal !== undefined;
+  return { goalIds: changed ? [goal.id] : [], ...result };
 }

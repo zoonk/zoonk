@@ -3,6 +3,7 @@ import {
   type OnboardingStep,
   type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type HelpLimit } from "../../_components/help-limit-notice";
 import { type OnboardingAnswer } from "../onboarding-actions";
 
 /** An answer on its way to the server, in the order the learner gave it. */
@@ -18,7 +19,7 @@ export type AnswerQueue = {
   given: OnboardingAnswer[];
   nextId: number;
   /** Back on its question, holding the answers after it. */
-  refused: QueuedAnswer | null;
+  refused: (QueuedAnswer & { limit: HelpLimit | null }) | null;
   /** The answer out now; one at a time, the oldest first. */
   sending: number | null;
   /** An answer that decides what follows: its screen stays until it's saved. */
@@ -282,32 +283,23 @@ export function saveAnswer({
 
 /**
  * A question the goal can't be planned without that came up while the learner waited on a gate
- * comes first: lesson 1 and the plan wait for it.
+ * comes first: lesson 1 and the plan wait for it. `view` is the setup that asks it.
  */
 export function askRequired({
-  required,
   state,
+  view,
 }: {
-  required: readonly OnboardingStep[];
   state: FlowState;
+  view: OnboardingView;
 }): FlowState {
-  const steps = [
-    ...required.filter((step) => !state.view.steps.includes(step)),
-    ...state.view.steps,
-  ];
-
-  const view = {
-    ...state.view,
-    required: [...new Set([...state.view.required, ...required])],
-    steps,
-  };
+  const asked = { ...state, view: keepAskedRequired({ state, view }) };
 
   if (!isGate(state.current)) {
-    return { ...state, view };
+    return asked;
   }
 
-  const next = findNextStep({ answers: state.queue.answers, steps });
-  return { ...state, current: next, history: arrive({ history: state.history, next }), view };
+  const next = findNextStep({ answers: state.queue.answers, steps: view.steps });
+  return { ...asked, current: next, history: arrive({ history: state.history, next }) };
 }
 
 /** A save that didn't reach the server: everything stays, and nothing is sent until "Try again". */
@@ -326,7 +318,15 @@ export function retryAnswers(state: FlowState): FlowState {
  * A refused answer leaves the queue and its question comes back; the answers after it wait until
  * that question is answered again.
  */
-export function refuseAnswer({ id, state }: { id: number; state: FlowState }): FlowState {
+export function refuseAnswer({
+  id,
+  limit,
+  state,
+}: {
+  id: number;
+  limit: HelpLimit | null;
+  state: FlowState;
+}): FlowState {
   const refused = state.queue.answers.find((answer) => answer.id === id);
 
   if (!refused) {
@@ -336,7 +336,7 @@ export function refuseAnswer({ id, state }: { id: number; state: FlowState }): F
   const queue: AnswerQueue = {
     ...state.queue,
     answers: state.queue.answers.filter((answer) => answer.id !== id),
-    refused,
+    refused: { ...refused, limit },
     sending: null,
     waitingOn: null,
   };
@@ -361,24 +361,4 @@ export function goBack(state: FlowState): FlowState {
     history: state.history.slice(0, -1),
     queue: queue.failed && queue.waitingOn !== null ? { ...queue, waitingOn: null } : queue,
   };
-}
-
-export const QUESTION_STEPS = [
-  "contentCountry",
-  "reason",
-  "target",
-  "targetDate",
-  "examChoice",
-  "level",
-] as const;
-
-const STEP_SCREENS = new Set<string>([...QUESTION_STEPS, "buddy", "placement"]);
-
-function isStepScreen(step: unknown): step is OnboardingStep {
-  return typeof step === "string" && STEP_SCREENS.has(step);
-}
-
-export function getAnsweredScreens(view: OnboardingView): OnboardingStep[] {
-  const answered = view.goal.details.answered;
-  return Array.isArray(answered) ? answered.filter((step) => isStepScreen(step)) : [];
 }

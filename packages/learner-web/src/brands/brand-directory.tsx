@@ -2,7 +2,7 @@
 
 import { getBrandWords } from "@zoonk/core/brands/directory/brand-words";
 import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
-import { PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { normalizeString } from "@zoonk/utils/string";
@@ -14,7 +14,7 @@ import { BRAND_GRID_CLASS, BRAND_MARK_CLASS, BrandCard } from "./brand-card";
 import { BrandMark } from "./brand-mark";
 import { BrandSearchContext } from "./brand-search-context";
 
-type ListedBrand = BrandSummary & { isListed: boolean; productNames: string[] };
+type ListedBrand = BrandSummary & { productNames: string[] };
 
 function NoBrand({ query }: { query: string }) {
   const t = useExtracted();
@@ -51,9 +51,7 @@ export function BrandDirectory({
   const query = useDeferredValue(typed).trim();
   const words = normalizeString(query);
 
-  const shown = brands.filter((brand) =>
-    words ? getBrandWords(brand).includes(words) : brand.isListed,
-  );
+  const shown = brands.filter((brand) => getBrandWords(brand).includes(words));
 
   return (
     <BrandSearchContext value={query}>
@@ -75,10 +73,7 @@ export function BrandDirectory({
         />
       </InputGroup>
       {followed}
-      <section
-        aria-label={t("Brands")}
-        className="signed-in:[[data-follows-pending]~&]:hidden flex flex-col gap-5"
-      >
+      <PageSection aria-label={t("Brands")} className="signed-in:[[data-follows-pending]~&]:hidden">
         <PageSectionTitle className="hidden [[data-followed]~*>&]:block">
           {t({
             description: "Over the list of every brand, under the ones the person follows.",
@@ -102,7 +97,7 @@ export function BrandDirectory({
         ) : (
           <NoBrand query={query} />
         )}
-      </section>
+      </PageSection>
     </BrandSearchContext>
   );
 }

@@ -17,11 +17,12 @@ export type PressGuard = Required<
  * After the learner's own change, only a touch is held back, and only when a touch on these controls
  * made the change: two quick touches are two clicks, while a mouse says which click is the second, a
  * quick key is meant, and a touch elsewhere (the bar's Back) leaves nothing on its way here. What
- * `arrives` changes by itself, so a click or an Enter on its way is held back too.
+ * `arrives` changes by itself, so a click or an Enter on its way is held back too. `takesRepeats` is
+ * for controls someone may press as fast as they like, such as Continue.
  */
 export function usePressGuard(
   shown: string,
-  { arrives = false }: { arrives?: boolean } = {},
+  { arrives = false, takesRepeats = false }: { arrives?: boolean; takesRepeats?: boolean } = {},
 ): PressGuard {
   const last = useRef(shown);
   const seenAt = useRef(0);
@@ -48,7 +49,7 @@ export function usePressGuard(
         dropPress(event);
       } else if (pointer?.byTouch) {
         touchedOn.current = last.current;
-      } else {
+      } else if (!takesRepeats) {
         ignoreRepeatClick(event);
       }
     },

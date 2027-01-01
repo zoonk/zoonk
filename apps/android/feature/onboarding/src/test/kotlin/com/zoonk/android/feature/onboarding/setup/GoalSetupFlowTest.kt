@@ -46,11 +46,13 @@ import com.zoonk.android.feature.onboarding.EXAM_GOAL_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.noAllowance
 import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.android.feature.stages.FakePlanApi
 import com.zoonk.android.feature.stages.PlanStore
-import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.ReadyLessonsHost
+import com.zoonk.android.feature.wait.rememberTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -114,7 +116,8 @@ class GoalSetupFlowTest {
     private fun show() {
         val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
         val plans = PlanStore(planApi, cache)
-        val lessons = TryLessons(ReadyLessonStore(lessonApi, cache), play = {}, goalId = GOAL_ID)
+        val lessons = ReadyLessonStore(lessonApi, cache)
+        val allowance = cache.noAllowance()
         rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalSetupDrafts provides drafts) {
@@ -122,13 +125,15 @@ class GoalSetupFlowTest {
                         screen,
                     ) {
                         navigator = rememberAppNavigator()
-                        GoalSetupScreen(
-                            AppRoute.GoalSetup(GOAL_ID, personalize = true),
-                            store,
-                            plans,
-                            navigator,
-                            tries = lessons,
-                        )
+                        ReadyLessonsHost(lessons, allowance, navigator, activeGoalId = GOAL_ID) {
+                            GoalSetupScreen(
+                                AppRoute.GoalSetup(GOAL_ID, personalize = true),
+                                store,
+                                plans,
+                                navigator,
+                                tries = rememberTries(lessons, allowance, AppRoute.Lesson.Tried(GOAL_ID)),
+                            )
+                        }
                     }
                 }
             }
@@ -323,7 +328,7 @@ class GoalSetupFlowTest {
 
     private fun tapUnknownExamDate() {
         api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
-        val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_date_dont_know))
+        val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_dont_know_yet))
         rule.onNode(unknown).performTouchInput { click() }
     }
 
@@ -484,6 +489,24 @@ class GoalSetupFlowTest {
         val question = appString(R.string.onboarding_country_title_exam)
         rule.waitUntil(5_000) { rule.onAllNodesWithText(question).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aQuestionTheExamsDocumentsBringAfterLessonOneComesBeforeThePlan() {
+        planApi.shownPlan = planOf(ready = false)
+        val lesson = """{"id":"7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c","minutes":3,"status":"done","title":"The empire divides"}"""
+        api.setup = { setupView(listOf("plan"), kind = "exam", planReady = false, firstLesson = lesson) }
+        show()
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText(appString(R.string.onboarding_reveal_building_title)).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val required = listOf("contentCountry")
+        api.setup = { setupView(required + "plan", kind = "exam", firstLesson = lesson, required = required) }
+        planApi.shownPlan = planOf()
+
+        val question = appString(R.string.onboarding_country_title_exam)
+        rule.waitUntil(10_000) { rule.onAllNodesWithText(question).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

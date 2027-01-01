@@ -2,6 +2,7 @@ import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import "server-only";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
+import { WITH_EXAM } from "../../library/exams/exam-reading";
 import {
   type LearnerExamBlueprint,
   loadLearnerBlueprint,
@@ -47,7 +48,7 @@ export function getListeningSkillIds({
 
 const LISTENING_GOAL_SELECT = {
   columns: { kind: true, language: true, targetLanguage: true },
-  with: { examBlueprint: true },
+  with: { examBlueprint: { with: WITH_EXAM } },
 } as const;
 
 export async function loadGoalListeningSkillIds({

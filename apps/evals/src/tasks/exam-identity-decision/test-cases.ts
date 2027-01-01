@@ -116,6 +116,13 @@ export const TEST_CASES: TestCase<ExamIdentityExpected, ExamIdentityInput>[] = [
     true,
   ),
   pair(
+    "bacen-same-role-worded-differently",
+    "pt",
+    exam("Concurso Público do Banco Central do Brasil", "BR", null, "Técnico"),
+    exam("Concurso do Banco Central do Brasil", "BR", "Fundação Getulio Vargas (FGV)", "Técnico"),
+    true,
+  ),
+  pair(
     "tcdf-other-role",
     "pt",
     exam("Concurso TCDF", "BR", "Cebraspe", "Auditor de Controle Externo"),

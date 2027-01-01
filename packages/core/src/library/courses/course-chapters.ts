@@ -45,12 +45,14 @@ async function getCachedCourse(courseId: string) {
         language: true,
         listedAsId: true,
         organizationId: true,
+        slug: true,
         targetLanguage: true,
         title: true,
         userId: true,
         visibility: true,
       },
       where: { id: courseId },
+      with: { organization: { columns: { slug: true } } },
     })
     .then((row) => row ?? null);
 }

@@ -136,9 +136,10 @@ class SubscriptionStore(
         }
 
     val allowance: Resource<AllowanceResponse> =
-        cache.resource(Audience.SignedIn, setOf(DataDomain.Allowance, DataDomain.Goals, DataDomain.UserSubscription)) { session ->
-            session?.let { api.allowance(it) }
-        }
+        cache.resource(
+            Audience.SignedIn,
+            setOf(DataDomain.Allowance, DataDomain.Goals, DataDomain.UserProgress, DataDomain.UserSubscription),
+        ) { session -> session?.let { api.allowance(it) } }
 
     /** What Play can change about this account's Plus here; re-read whenever the plan changes. */
     val plusChange: Resource<PlusChange> =

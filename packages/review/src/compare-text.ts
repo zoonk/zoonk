@@ -1,5 +1,5 @@
 import { withoutBold } from "@zoonk/utils/bold-parts";
-import { diffArrays } from "diff";
+import { compareLists } from "./compare-lists";
 
 type Texts = { after: string; before: string };
 
@@ -28,11 +28,11 @@ function countWords(text: string): number {
   return [...WORDS.segment(text)].filter(({ isWordLike }) => isWordLike).length;
 }
 
-/** What people read, in pieces. What's bold counts only when nothing else changed. */
+/** What people read, in pieces. Bold stays when nothing else changed. */
 function toPieces({ after, before }: Texts): { after: string[]; before: string[] } {
   const plain = { after: withoutBold(after), before: withoutBold(before) };
 
-  return before !== after && plain.after === plain.before
+  return plain.after === plain.before
     ? { after: toLines(after), before: toLines(before) }
     : { after: toSentences(plain.after), before: toSentences(plain.before) };
 }
@@ -100,25 +100,25 @@ type SentenceRun = { parts: TextPart[]; stays: boolean };
 
 /** The texts' sentences in order, in runs that stayed and runs that changed. */
 function compareSentences(texts: Texts): SentenceRun[] {
-  const { after, before } = toPieces(texts);
-
-  const runs = diffArrays(before, after, {
-    comparator: (left, right) => left.trim() === right.trim(),
+  const runs = compareLists({
+    ...toPieces(texts),
+    isSame: (left, right) => left.trim() === right.trim(),
   });
 
-  return runs.flatMap(({ added, removed, value }, index): SentenceRun[] => {
+  return runs.flatMap(({ kind, values }, index): SentenceRun[] => {
     const next = runs[index + 1];
 
-    if (removed) {
-      return [{ parts: compareRun(value, next?.added ? next.value : []), stays: false }];
+    if (kind === "removed") {
+      const added = next?.kind === "added" ? next.values : [];
+      return [{ parts: compareRun(values, added), stays: false }];
     }
 
-    if (added) {
-      const isDrawn = runs[index - 1]?.removed;
-      return isDrawn ? [] : [{ parts: compareRun([], value), stays: false }];
+    if (kind === "added") {
+      const isDrawn = runs[index - 1]?.kind === "removed";
+      return isDrawn ? [] : [{ parts: compareRun([], values), stays: false }];
     }
 
-    return [{ parts: [{ kind: "kept", text: value.join("") }], stays: true }];
+    return [{ parts: [{ kind, text: values.join("") }], stays: true }];
   });
 }
 
@@ -133,7 +133,9 @@ export function compareText({
   isWhole = false,
   ...texts
 }: Texts & { isBrief?: boolean; isWhole?: boolean }): TextPart[] {
-  if (isWhole && texts.after !== texts.before) {
+  const isNew = texts.before === "" || texts.after === "";
+
+  if ((isWhole || isNew) && texts.after !== texts.before) {
     return replaceWhole(texts.before, texts.after);
   }
 

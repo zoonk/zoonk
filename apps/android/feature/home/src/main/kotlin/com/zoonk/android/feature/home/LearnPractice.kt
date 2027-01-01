@@ -99,9 +99,13 @@ internal fun PracticeRows(
                 navigate(AppRoute.MockChooser)
             }
         }
+        if (practice.exam == true) {
+            HorizontalDivider()
+            PracticeRow(PlaceIcon.Exam.icon, stringResource(R.string.navigation_exam)) { navigate(AppRoute.Exam()) }
+        }
         practice.calls?.let {
             HorizontalDivider()
-            PracticeRow(R.drawable.ic_mic, stringResource(R.string.navigation_speaking), it.count) { navigate(AppRoute.Speaking()) }
+            PracticeRow(R.drawable.ic_mic, stringResource(R.string.navigation_speaking), it.count) { navigate(AppRoute.Speaking) }
         }
         practice.lessons?.let {
             HorizontalDivider()

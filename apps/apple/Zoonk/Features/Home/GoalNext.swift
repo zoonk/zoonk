@@ -292,6 +292,7 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   let answeredShare: Double
   let blockId: String?
   let canSkip: Bool
+  var canSkipTopic: Bool?
   /// A call's: who the learner talks to, once its situation is written.
   var characterName: String?
   /// The review they asked for when lessons felt too hard.
@@ -323,6 +324,9 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
     case .active, .later, .todo: false
     }
   }
+
+  /// What a lesson shows in color with a check: one that was skipped is over and wasn't learned.
+  var isLearned: Bool { status == .done || status == .known }
 
   var isOpen: Bool { status == .todo || status == .active }
 

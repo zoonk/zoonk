@@ -246,6 +246,7 @@ private struct LessonPlayerContent: View {
           .zoonkSheet()
       }
     }
+    .playsVideos(about: store.lesson?.title ?? "", from: .zoonkSite)
     .reportProblemSheet($reportedStep)
     .alert(
       Text(
@@ -311,6 +312,7 @@ private struct LessonPlayerContent: View {
     .environment(\.lessonIcons, store.drawing?.book.icons ?? store.lesson?.icons ?? [:])
     .task(id: store.drawing?.book.id) { await store.drawing?.load(from: images) }
     .onChange(of: store.state?.currentStep?.id) { sounds.stop() }
+    .saysScreens(of: store)
     // From here rather than the stage, which is made anew as a lesson comes back from its end.
     .announcesStatus(store.state?.noticeLine)
     .announcesStatus(
@@ -496,6 +498,7 @@ private struct LessonPlayerContent: View {
               .id(step.id)
           } else {
             LessonStageView(store: store, state: state)
+              .keepsOpenedFolds()
               .onDisappear { sounds.stop() }
           }
         }
@@ -681,7 +684,7 @@ private struct LessonPlayerContent: View {
         Label {
           Text(LessonMapView.name)
         } icon: {
-          Image(systemName: LessonMapView.symbol)
+          Image(systemName: ActionIcon.mindMap.rawValue)
         }
       }
     }

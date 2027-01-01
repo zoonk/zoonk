@@ -1,4 +1,9 @@
-import { type LibraryVisibility, type TransactionClient } from "@zoonk/db";
+import {
+  type AcademyCourseKind,
+  type CourseLevel,
+  type LibraryVisibility,
+  type TransactionClient,
+} from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { type ContentFixMediaNeed } from "../media-schema";
@@ -17,6 +22,12 @@ const MAX_TITLE = 120;
 const MAX_TEXT = 600;
 const MAX_LESSONS = 10;
 
+/** Where a company's own lessons start, since it says nothing of levels. */
+export const FIRST_LEVEL: CourseLevel = "beginner";
+
+export const lessonRules =
+  "Each lesson is { title, description, canDo?, ideas?, screens? }. With screens it's ready once approved, and writing it costs nothing. Without them, Zoonk's AI writes it when the first person reaches it, on the company's bill.";
+
 export const outlineTitle = z.string().trim().min(1).max(MAX_TITLE);
 export const outlineText = z.string().trim().min(1).max(MAX_TEXT);
 
@@ -34,25 +45,37 @@ export const chapterFields = z.strictObject({
   title: outlineTitle,
 });
 
-/** `written` is every screen of a lesson the company sent whole; without it our AI writes them later. */
+/** Lessons the page has already, which a chapter takes in at a place among its new ones. */
+const pickedRow = z.array(z.strictObject({ id: idSchema, position: z.int().min(0) }));
+
+/**
+ * `written` is every screen of a lesson the company sent whole. Without it our AI writes a team's
+ * later, and a page's waits for the company.
+ */
 export const lessonRow = z.strictObject({
   ...outlineFields,
   id: idSchema,
+  originalId: idSchema.optional(),
   skillId: idSchema,
   written: storedScreensSchema.optional(),
 });
 
 export const chapterRow = chapterFields.extend({
   id: idSchema,
-  lessons: z.array(lessonRow).min(1),
+  lessons: z.array(lessonRow),
+  originalId: idSchema.optional(),
+  picked: pickedRow.optional(),
 });
 
 const writtenListSchema = z.object(writtenScreensFields);
 
-type LessonFields = z.infer<typeof lessonFields>;
 export type LessonRow = z.infer<typeof lessonRow>;
-type ChapterFields = z.infer<typeof chapterFields>;
 export type ChapterRow = z.infer<typeof chapterRow>;
+export type LessonFields = z.infer<typeof lessonFields> & Pick<LessonRow, "originalId">;
+
+type ChapterFields = Pick<ChapterRow, "description" | "originalId" | "picked" | "title"> & {
+  lessons: LessonFields[];
+};
 
 export function toLessonFields({
   id: _id,
@@ -79,6 +102,8 @@ export function rowsNamedInChapter({ lessons }: Pick<ChapterFields, "lessons">) 
 
 type LessonReaders = {
   language: string;
+  /** What the page's course is for; null for a team's or a job's. */
+  page: AcademyCourseKind | null;
   scope: FixScope;
   targetLanguage: string | null;
   teamOnly: boolean;
@@ -88,10 +113,10 @@ type Allocated<Row> = { media: ContentFixMediaNeed[]; problems: string[]; row: R
 
 export function toReaders(
   row: { language: string; targetLanguage: string | null; visibility: LibraryVisibility },
-  scope: FixScope,
+  { page, scope }: Pick<LessonReaders, "page" | "scope">,
 ): LessonReaders {
   const { language, targetLanguage, visibility } = row;
-  return { language, scope, targetLanguage, teamOnly: visibility === "private" };
+  return { language, page, scope, targetLanguage, teamOnly: visibility === "private" };
 }
 
 export function toPrepared<Row, Created>(
@@ -133,8 +158,11 @@ export async function writeLesson(
   const row = { ...outline, ...ids };
 
   if (!screens) {
-    const problem = `"${row.title}": ideas come with screens. Send both, or neither.`;
-    return { media: [], problems: ideas ? [problem] : [], row };
+    const problems = ideas
+      ? [`"${row.title}": ideas come with screens. Send both, or neither.`]
+      : [];
+
+    return { media: [], problems, row };
   }
 
   const lesson = toNewScreenLesson({ ...language, skillIds: [row.skillId], title: row.title });

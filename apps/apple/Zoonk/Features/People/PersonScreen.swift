@@ -59,17 +59,18 @@ private struct VisitorPage: View {
     ProfileColumns(canSplit: !tabs.isEmpty) {
       Section {
         PersonHeader(
-          name: person.name, photo: person.photoUrl, headline: person.now?.value1,
+          name: person.name, verified: person.isVerified, photo: person.photoUrl,
+          headline: person.now?.value1,
           line: person.line, place: person.place, belt: person.belt?.value1,
           links: person.links.map(\.url), site: person.addresses.site?.value1)
         if tabs.count > 1 {
           ProfileTabs(name: person.name, tab: Binding(get: { tab }, set: { selected = $0 })) {
             ForEach(tabs, id: \.self) { item in item.title.tag(item) }
-          }.rowInsets(.top, 24)
+          }
         }
         if blocking.outcome == false || following.outcome == false { PageIssueNote(issue: .failed) }
         if tie.lastReadFailed { MoreFailure { await tie.refresh() } }
-      }.sectionSpacing(20)
+      }.sectionSpacing(tabs.count > 1 ? 20 : 0)
     } details: {
       Section { rows }
     }
@@ -150,19 +151,19 @@ private struct VisitorPage: View {
     }
   }
 
+  private func places(_ places: [PeopleSchema.ProfilePlace]) -> some View {
+    PersonPlaces(places: places) { _, _, picture in
+      if let picture { router.open(.personProject(.init(name: name, id: picture))) }
+    }
+  }
+
   @ViewBuilder private var rows: some View {
     switch tab {
     case .experience:
-      ForEach(person.experience, id: \.roles.first?.id) { place in
-        PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
-          ForEach(place.roles, id: \.id) { role in
-            PersonRole(role, start: role.started?.value1.year, end: role.ended?.value1.year) {
-              picture in
-              if let picture { router.open(.personProject(.init(name: name, id: picture))) }
-            }
-          }
-        }
-      }
+      let schools = person.experience.filter { $0.kind == .school }
+      places(person.experience.filter { $0.kind != .school })
+      if !schools.isEmpty { EducationTitle() }
+      places(schools)
     case .projects:
       ForEach(person.projects, id: \.id) { project in
         PageLink(route: .personProject(.init(name: name, id: project.id))) {
@@ -293,7 +294,7 @@ struct PersonReport: View {
         if request.outcome == true {
           Text("Thanks. We’ll take a look.", tableName: "People", comment: "Your report arrived.")
         }
-      }.disabled(request.isRunning || request.outcome == true)
+      }.formRowEdges().disabled(request.isRunning || request.outcome == true)
         .navigationTitle(
           Text("Report \(name)", tableName: "People", comment: "Report a person or a project.")
         )

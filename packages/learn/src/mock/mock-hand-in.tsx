@@ -17,7 +17,7 @@ import { useSectionCounts } from "./mock-section-counts";
 
 function useQuestionsLeftOpen(): string {
   const t = useExtracted();
-  const { blank, essays, total, unsure } = useSectionCounts();
+  const { blank, unsure } = useSectionCounts();
 
   if (blank > 0 && unsure > 0) {
     return t({
@@ -47,12 +47,7 @@ function useQuestionsLeftOpen(): string {
     });
   }
 
-  return total > essays
-    ? t({
-        description: "A mock exam hand-in. Every exam item has an answer.",
-        message: "All questions answered",
-      })
-    : "";
+  return "";
 }
 
 /** A whole written answer is a question: "written" tells it apart only beside objective ones. */
@@ -81,14 +76,6 @@ function useBlankWritten(): string {
   });
 }
 
-function useLeftOpen(): string {
-  const questions = useQuestionsLeftOpen();
-  const written = useBlankWritten();
-  const space = useSentenceSpace();
-
-  return [questions, written].filter(Boolean).join(space);
-}
-
 export function MockHandInDialog({
   onOpenChange,
   open,
@@ -99,7 +86,8 @@ export function MockHandInDialog({
   const t = useExtracted();
   const { runner } = useMockScreen();
   const isLast = runner.view.sections.at(-1)?.status === "current";
-  const leftOpen = useLeftOpen();
+  const questions = useQuestionsLeftOpen();
+  const written = useBlankWritten();
   const space = useSentenceSpace();
 
   return (
@@ -110,9 +98,9 @@ export function MockHandInDialog({
             {isLast ? t("Hand in the mock exam?") : t("Hand in this section?")}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {leftOpen}
-            {space}
-            {t("After this, your answers can’t change.")}
+            {[questions, written, t("After this, your answers can’t change.")]
+              .filter(Boolean)
+              .join(space)}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

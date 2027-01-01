@@ -2,6 +2,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { HomeAtRest } from "@zoonk/learn/home/home-at-rest";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
+import { LazyReadyLessons } from "../components/learn/lazy-ready-lessons";
 import { loadGoalSetup } from "../frame/load-goal-setup";
 import { getGoalSetupHref } from "../lib/goals/goal-start-hrefs";
 import { getLearnerBuddy } from "../lib/learn/learner-buddy";
@@ -64,27 +65,27 @@ export async function HomeSetup({ banner, goalId }: { banner: React.ReactNode; g
     );
   }
 
-  if (plan) {
-    return (
-      <HomeReveal
-        banner={banner}
-        goal={{ displayName: goal.displayName, id: goal.id, kind: goal.kind }}
-        guide={guide}
-        initialPlan={plan}
-        questionsLeft={questionsLeft}
-        readyLessons={readyLessons}
-        userId={userId}
-      />
-    );
-  }
-
+  // Around both, so the lessons opened while the plan is made stay open once it's ready.
   return (
-    <LazyHomePreparingClient
-      banner={banner}
-      firstLesson={firstLesson}
-      goalId={goal.id}
-      goalKind={goal.kind}
-      readyLessons={readyLessons}
-    />
+    <LazyReadyLessons lessons={readyLessons} key={goal.id} origin={{ goalId: goal.id, home: true }}>
+      {plan ? (
+        <HomeReveal
+          banner={banner}
+          goal={{ displayName: goal.displayName, id: goal.id, kind: goal.kind }}
+          guide={guide}
+          initialPlan={plan}
+          questionsLeft={questionsLeft}
+          userId={userId}
+        />
+      ) : (
+        <LazyHomePreparingClient
+          banner={banner}
+          firstLesson={firstLesson}
+          goalId={goal.id}
+          goalKind={goal.kind}
+          hold={guide.lesson.hold}
+        />
+      )}
+    </LazyReadyLessons>
   );
 }

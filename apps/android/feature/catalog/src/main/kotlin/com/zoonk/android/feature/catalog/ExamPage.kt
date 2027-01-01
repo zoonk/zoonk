@@ -30,6 +30,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
@@ -39,25 +40,37 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamPage
 import com.zoonk.api.models.ExamPageChoice
+import com.zoonk.api.models.ExamPageJob
 import com.zoonk.api.models.ExamPagePart
 import com.zoonk.api.models.ExamPageSubject
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
+
+/** Main's `MAX_JOB_STARTS`: more of them would push the page's own words off the first screen. */
+private const val MAX_JOB_STARTS = 4
+
+/** The jobs, phases or papers that each start from a card of their own; none when one start asks which. */
+internal val ExamPage.jobStarts: List<ExamPageJob> get() = if (jobs.size <= MAX_JOB_STARTS) jobs else emptyList()
+
+/** An exam's next day in words, as its notice says it; null when no document names one. */
+@Composable
+internal fun examDay(
+    day: LocalDate?,
+    expected: Boolean,
+): String? {
+    val date = formatDate(day?.toJavaLocalDate() ?: return null, currentLocale(), DateStyle.Short)
+    return if (expected) stringResource(R.string.catalog_exam_date_expected, date) else date
+}
 
 /** Main's `ExamFacts`: when the exam is and who runs it, each only when the official notice says so. */
 @Composable
-internal fun ExamFacts(exam: ExamPage) {
-    val locale = currentLocale()
-
+internal fun ExamFacts(
+    day: String?,
+    board: String?,
+) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        exam.examDate?.let {
-            val date = formatDate(it.toJavaLocalDate(), locale, DateStyle.Short)
-            ExamFact(
-                R.drawable.ic_calendar_month,
-                stringResource(R.string.catalog_exam_date),
-                if (exam.examDateExpected) stringResource(R.string.catalog_exam_date_expected, date) else date,
-            )
-        }
-        exam.board?.let { ExamFact(R.drawable.ic_account_balance, stringResource(R.string.catalog_exam_board), it) }
+        day?.let { ExamFact(R.drawable.ic_calendar_month, stringResource(R.string.catalog_exam_date), it) }
+        board?.let { ExamFact(R.drawable.ic_account_balance, stringResource(R.string.catalog_exam_board), it) }
     }
 }
 
@@ -83,8 +96,6 @@ internal fun ExamSyllabus(
     lead: String?,
     disclosures: Disclosures,
 ) {
-    val context = LocalContext.current
-
     Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(28.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FlowRow(
@@ -94,20 +105,68 @@ internal fun ExamSyllabus(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 SectionTitle(stringResource(R.string.exam_map_title), Modifier.padding(end = 12.dp))
-                exam.noticeUrl?.let { url ->
-                    // Not a button, whose least width would hold a short word such as “Edital” off the column's edge.
-                    LinkLabel(
-                        stringResource(R.string.catalog_exam_guide),
-                        Modifier.clickable(role = Role.Button) { openWebPage(context, url) },
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
+                exam.noticeUrl?.let { OfficialGuide(it) }
             }
 
             lead?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         }
 
-        exam.parts.forEachIndexed { index, part -> SyllabusPart(part, "exam:$index", disclosures) }
+        if (exam.jobs.isEmpty()) {
+            exam.parts.forEachIndexed { index, part -> SyllabusPart(part, "exam:$index", disclosures) }
+        } else {
+            Column(Modifier.bleed(LIST_ITEM_INSET)) {
+                exam.jobs.forEachIndexed { index, job ->
+                    if (index > 0) ListDivider()
+                    SyllabusJob(exam, job, disclosures)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OfficialGuide(url: String) {
+    val context = LocalContext.current
+
+    // Not a button, whose least width would hold a short word such as “Edital” off the column's edge.
+    LinkLabel(
+        stringResource(R.string.catalog_exam_guide),
+        Modifier.clickable(role = Role.Button) { openWebPage(context, url) },
+        style = MaterialTheme.typography.labelLarge,
+    )
+}
+
+/** Main's `SyllabusJob`: one of the exam's jobs, phases or papers, which opens to what it asks and what only its notice says. */
+@Composable
+private fun SyllabusJob(
+    exam: ExamPage,
+    job: ExamPageJob,
+    disclosures: Disclosures,
+) {
+    val key = "job:${job.name}"
+    val byDefault = exam.jobs.size == 1
+    val expanded = disclosures.isOpen(key, byDefault)
+
+    ListRow(
+        headline = { Text(job.name, style = MaterialTheme.typography.titleLarge) },
+        meta = job.questions?.let { { Text(questionCount(it)) } },
+        onClick = { disclosures.toggle(key, byDefault) },
+        expanded = expanded,
+    )
+
+    if (expanded) {
+        Column(
+            Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, top = 8.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+        ) {
+            val day = if (exam.examDate == null) examDay(job.examDate, job.examDateExpected) else null
+            val board = job.board.takeIf { exam.board == null }
+            val noticeUrl = job.noticeUrl.takeIf { exam.noticeUrl == null }
+
+            if (day != null || board != null) ExamFacts(day, board)
+            job.parts.forEachIndexed { index, part -> SyllabusPart(part, "$key:$index", disclosures) }
+            noticeUrl?.let { OfficialGuide(it) }
+        }
     }
 }
 
@@ -119,11 +178,8 @@ private fun SyllabusPart(
 ) {
     val questions = part.questions?.let { questionCount(it) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val name = part.name
-        if (name != null) {
-            SectionHeader(name, detail = questions)
-        } else if (questions != null) {
+    PageSection(part.name, detail = questions, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (part.name == null && questions != null) {
             Text(
                 questions,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

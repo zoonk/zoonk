@@ -281,6 +281,9 @@ struct LessonCompletionView: View {
       title
         .typeStyle(.heroTitle)
         .accessibilityAddTraits(.isHeader)
+        .announcesAlert(
+          completion.status == .failed
+            ? String(localized: "Your lesson isn’t saved yet", table: "Player") : nil)
     }
 
     switch completion.status {
@@ -290,7 +293,7 @@ struct LessonCompletionView: View {
       ProgressView()
     case .failed:
       SaveFailureNotice(
-        failures: completion.saveFailures,
+        failures: completion.saveFailures, firstMessage: nil,
         onReport: { showsSaveReport = true })
     case .saved:
       EmptyView()
@@ -561,7 +564,7 @@ struct LessonReadouts: View {
       localized: "**\(correct)** of \(answered) right", table: "Player",
       locale: .appLanguage,
       comment:
-        "At a lesson's end: the answers the learner got right out of those answered. Keep the ** around the first number: it shows large."
+        "At a lesson's end: the answers the learner got right out of those answered. The first number shows large."
     )
 
     for run in score.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true
@@ -796,8 +799,8 @@ private struct LessonUnavailableBody: View {
 }
 
 /// Main's ending of a lesson tried in a goal's wait: the goal's chip over the learner's own lesson
-/// 1, ready with "Start" or still being written with "Continue". It changes in place when lesson 1
-/// gets ready meanwhile, and the other course isn't offered.
+/// 1, ready with "Start", still being written with "Continue" or held by a limit with the way on. It
+/// changes in place when lesson 1 gets ready meanwhile, and the other course isn't offered.
 private struct TriedInWaitLead: View {
   let goalID: String
 
@@ -809,14 +812,21 @@ private struct TriedInWaitLead: View {
   var body: some View {
     let setup = onboarding.onboarding(goalID: goalID)
     let lesson = setup.value?.firstLesson.map { GenerationWait.FirstLesson($0.value1) }
-    let waits = setup.value != nil && lesson.map { FirstLessonStatus($0) == .writing } ?? true
+    let limit = setup.value?.lessonLimit()
+    let waits =
+      setup.value != nil && limit == nil
+      && lesson.map { FirstLessonStatus($0) == .writing } ?? true
 
     VStack(alignment: .leading, spacing: 12) {
       if let view = setup.value {
         Chip(Text(verbatim: view.goal.displayName))
 
         WaitPanel {
-          if let lesson, FirstLessonStatus(lesson) == .ready {
+          if let limit {
+            HeldStrip(
+              title: lesson.map { Text(withSigns: $0.title) } ?? Text(OnboardingCopy.lessonOne),
+              line: limit.heldLessonLine)
+          } else if let lesson, FirstLessonStatus(lesson) == .ready {
             ReadyStrip(title: Text(withSigns: lesson.title), facts: lesson.minutes, arrives: true)
           } else if stoppedRound == round {
             StoppedStrip(failure: .connection) { round += 1 }
@@ -838,7 +848,7 @@ private struct TriedInWaitLead: View {
       let polled = round
 
       let followed = await onboarding.followFirstLesson(goalID: goalID) {
-        $0?.firstLesson.map { $0.value1.status != .writing } ?? false
+        $0?.lessonLimit() != nil || $0?.firstLesson.map { $0.value1.status != .writing } ?? false
       }
 
       if !followed, !Task.isCancelled {
@@ -852,45 +862,67 @@ private struct TriedInWaitLead: View {
   }
 }
 
-/// "Start" once the learner's own lesson 1 is ready, "Continue" until then, which like ✕ goes back
-/// where the lesson was opened. A Start that comes in by itself takes no press made before it showed.
+/// "Start" once the learner's own lesson 1 is ready, a limit's way on while one holds it, and
+/// "Continue" until then or beside that way on for a guest who can still play a ready lesson, which
+/// like ✕ goes back where the lesson was opened. A Start that comes in by itself takes no press made
+/// before it showed.
 private struct TriedInWaitAction: View {
   let goalID: String
 
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
-  @State private var readyAt: Date?
+  @State private var readyAt: ContinuousClock.Instant?
 
   var body: some View {
     let view = onboarding.onboarding(goalID: goalID).value
     let lesson = view?.firstLesson?.value1
     let needsSetup = view?.required.isEmpty == false
-    let ready = lesson?.status == .ready && !needsSetup ? lesson : nil
+    let limit = view?.lessonLimit()
+    let ready = lesson?.status == .ready && !needsSetup && limit == nil ? lesson : nil
 
     Group {
-      if let ready {
-        Button {
-          if let readyAt, Date.now.timeIntervalSince(readyAt) < 0.4 { return }
-          router.dismissTask()
-          router.open(.lesson(lessonId: ready.id, goalId: goalID))
-        } label: {
-          Text(
-            "Start", tableName: "Player", comment: "[start-button] Opens the learner's own lesson 1"
-          )
+      if let limit, limit.needsAccount || limit.offersSubscription {
+        if view?.guide.lesson.hold?.playsReady == true {
+          goOn(ready: nil, needsSetup: needsSetup)
+            .quietAction()
+        } else {
+          LimitLogIn(limit: limit)
         }
+
+        LimitWayOn(limit: limit)
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
       } else {
-        Button {
-          router.dismissTask()
-          if needsSetup { router.open(.goalSetup(goalId: goalID)) }
-        } label: {
-          Text("Continue", tableName: "Player")
-        }
+        goOn(ready: ready, needsSetup: needsSetup)
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
       }
     }
-    .buttonStyle(.mainAction)
-    .keyboardShortcut(.defaultAction)
     .onChange(of: ready != nil) { _, isReady in
       readyAt = isReady ? .now : nil
+    }
+  }
+
+  @ViewBuilder
+  private func goOn(ready: Components.Schemas.OnboardingFirstLesson?, needsSetup: Bool)
+    -> some View
+  {
+    if let ready {
+      Button {
+        guard !SecondTap.cameUnseen(at: readyAt) else { return }
+        router.dismissTask()
+        router.open(.lesson(lessonId: ready.id, goalId: goalID))
+      } label: {
+        Text(
+          "Start", tableName: "Player", comment: "[start-button] Opens the learner's own lesson 1")
+      }
+    } else {
+      Button {
+        router.dismissTask()
+        if needsSetup { router.open(.goalSetup(goalId: goalID)) }
+      } label: {
+        Text("Continue", tableName: "Player")
+      }
     }
   }
 }
@@ -1150,7 +1182,7 @@ private struct LessonWaitAlternative: View {
   }
 
   private var content: some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: sectionTitleGap) {
       SectionTitle(
         Text(
           "Ready to start now", tableName: "Player",

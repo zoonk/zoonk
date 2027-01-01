@@ -71,7 +71,7 @@
 - “Zoonk for Brands” (our service for companies): “기업용 Zoonk”; beside the logo, “for brands”: “기업용”
 - “claim” (a company's page, by proving the website is theirs): “페이지 소유자로 등록하다”; “take down” (a page): “내리다”
 - “owner” / “admin” (of a company's page): “소유자” / “관리자”
-- On a company's bill, “finished lesson”: “완료한 레슨”; “AI usage”: “AI 사용”; “billing month”: “청구 기간”
+- On a company's bill, “completed lesson”: “완료한 레슨”; “AI usage”: “AI 사용”; “billing month”: “청구 기간”
 - On a company's page and dashboard, “people”: “이용자”, never “구성원”, which is a “member” of its team; “monthly limit”: “월간 한도”; a “picture” Zoonk draws: “이미지”, never “사진”
 
 ## Feature names and states
@@ -79,7 +79,7 @@
 - “Buddy”: “짝꿍”; “study buddy”: “공부 짝꿍”
 - “personal tutor” (what marketing pages call the buddy): “개인 튜터”
 - Buddy stages “Baby” / “Young” / “Adult”: “아기” / “어린이” / “어른”
-- “Brain Power”: “두뇌력”
+- “Brain Power”: “두뇌력”, before its amount (“두뇌력 1,200”)
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “두뇌력” (the name is already short, so it stays whole)
 - “mission”: “미션”
 - “call” (speaking practice): “대화”, not “전화”

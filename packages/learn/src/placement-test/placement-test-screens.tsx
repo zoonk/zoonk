@@ -67,7 +67,7 @@ function NextLessonRow({ title }: { title: string }) {
   );
 }
 
-/** The lesson a test starts the learner on, under its stage's row as All stages shows it. */
+/** The lesson a test starts the learner on, under its stage's row as Full plan shows it. */
 export function UpNextLesson({ stage = null, title }: { stage?: number | null; title: string }) {
   const stageName = usePathStageName();
 
@@ -97,7 +97,7 @@ export function UpNextLesson({ stage = null, title }: { stage?: number | null; t
   );
 }
 
-/** The main action a result offers on All stages: the next lesson when it's known, else the way back. */
+/** The main action a result offers on Full plan: the next lesson when it's known, else the way back. */
 export function useResultAction({
   nextLesson,
   onboarding,

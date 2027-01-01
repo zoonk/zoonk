@@ -199,17 +199,72 @@ export const sourceLookups = pgTable(
 export type SourceLookup = typeof sourceLookups.$inferSelect;
 
 /**
- * The current edition is metadata, so lessons and items carry over between editions. A blueprint
- * read from a learner's private uploads is private to that learner and deleted with them.
+ * What people call an exam ("Concurso do Banco Central", "ENEM"): one row, one public page a language
+ * and one line in Admin, whatever language its notices are in and however many jobs, phases or papers
+ * it has. Each of those is a reading of its notice (`exam_blueprints`). A private exam is the
+ * learner's who uploaded it.
+ */
+export const exams = pgTable(
+  "exams",
+  {
+    country: varchar({ length: 2 }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    /** The country and the normalized name, never a job's. */
+    identityKey: text("identity_key").notNull(),
+    /** The language its name is in, which search reads the name's words by. */
+    language: varchar({ length: 10 }).notNull(),
+    /** Another name for that exam, kept so the same words lead there again. It has no readings. */
+    mergedIntoId: uuid("merged_into_id"),
+    name: text().notNull(),
+    ownerId: uuid("owner_id"),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+    visibility: libraryVisibility().default("public").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.mergedIntoId],
+      foreignColumns: [t.id],
+      name: "exams_merged_into_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({ columns: [t.ownerId], foreignColumns: [users.id], name: "exams_owner_id_fkey" })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("exams_identity_key_key").on(t.identityKey),
+    index("exams_merged_into_id_idx").on(t.mergedIntoId),
+    index("exams_owner_id_idx").on(t.ownerId),
+    index("exams_search_idx")
+      .using(
+        "gin",
+        sql`library_search_vector((language)::text, ARRAY[name, replace(identity_key, '-'::text, ' '::text)])`,
+      )
+      .where(sql`(visibility = 'public'::"LibraryVisibility")`),
+  ],
+);
+export type Exam = typeof exams.$inferSelect;
+
+/**
+ * One reading of an exam's notice: the job, phase or paper in `role`, or everything the notice
+ * covers when it has none. The current edition is metadata, so lessons and items carry over between
+ * editions. A blueprint read from a learner's private uploads is private to that learner and deleted
+ * with them.
  */
 export const examBlueprints = pgTable(
   "exam_blueprints",
   {
     board: text(),
-    country: varchar({ length: 2 }).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     edition: jsonb(),
     examDate: timestamp("exam_date", { precision: 3 }),
+    examId: uuid("exam_id").notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 })
       .defaultNow()
       .$defaultFn(appNow)
@@ -217,15 +272,16 @@ export const examBlueprints = pgTable(
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
-    identityKey: text("identity_key").notNull(),
     language: varchar({ length: 10 }).notNull(),
     model: text().notNull(),
-    name: text().notNull(),
     nextCheckAt: timestamp("next_check_at", { precision: 3 }),
     ownerId: uuid("owner_id"),
     promptVersion: text("prompt_version").notNull(),
     registrationEndsAt: timestamp("registration_ends_at", { precision: 3 }),
+    /** The job, phase or paper as the notice names it, never as a learner typed it. */
     role: text(),
+    /** The normalized role, empty for a reading of the whole notice. */
+    roleKey: text("role_key").default("").notNull(),
     runId: text("run_id").notNull(),
     sourceId: uuid("source_id"),
     structure: jsonb().notNull(),
@@ -240,6 +296,13 @@ export const examBlueprints = pgTable(
   },
   (t) => [
     foreignKey({
+      columns: [t.examId],
+      foreignColumns: [exams.id],
+      name: "exam_blueprints_exam_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
       columns: [t.ownerId],
       foreignColumns: [users.id],
       name: "exam_blueprints_owner_id_fkey",
@@ -253,15 +316,13 @@ export const examBlueprints = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("set null"),
-    uniqueIndex("exam_blueprints_language_identity_key_key").on(t.language, t.identityKey),
+    uniqueIndex("exam_blueprints_exam_id_language_role_key_key").on(
+      t.examId,
+      t.language,
+      t.roleKey,
+    ),
     index("exam_blueprints_next_check_at_idx").on(t.nextCheckAt),
     index("exam_blueprints_owner_id_idx").on(t.ownerId),
-    index("exam_blueprints_search_idx")
-      .using(
-        "gin",
-        sql`library_search_vector((language)::text, ARRAY[name, board, role, replace(identity_key, '-'::text, ' '::text)])`,
-      )
-      .where(sql`(visibility = 'public'::"LibraryVisibility")`),
     index("exam_blueprints_source_id_idx").on(t.sourceId),
   ],
 );

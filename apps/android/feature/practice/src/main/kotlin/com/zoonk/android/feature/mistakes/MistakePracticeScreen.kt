@@ -273,10 +273,11 @@ private fun PracticeDone(
     if (state.unsaved || state.finishing || state.summary == null) {
         RunFinished(
             title = stringResource(if (state.unsaved) R.string.mistakes_practice_not_saved else R.string.practice_done_title),
+            headerTitle = stringResource(R.string.mistakes_practice_title),
             action = stringResource(R.string.mistakes_practice_done),
             saving = state.finishing,
             onClose = viewModel::leave,
-            error = unsavedLine(state, first = R.string.player_not_saved),
+            error = unsavedLine(state, first = null),
             actions = { if (state.unsaved) RetryFinish(state, viewModel) },
         ) {}
         return
@@ -392,17 +393,17 @@ private fun NeedsUpdate(
     }
 }
 
-/** Under the title while a completion that didn't get through waits for "Try again". */
+/** Under the title while a completion that didn't get through waits for "Try again"; [first] is null when the title says it. */
 @Composable
 private fun unsavedLine(
     state: PracticeState,
-    @StringRes first: Int,
+    @StringRes first: Int?,
 ): String? =
     when {
         !state.unsaved || state.finishing -> null
         rememberOffline() -> stringResource(R.string.generation_connection_lost)
         state.finishFailures > 1 -> stringResource(R.string.practice_save_error_repeat)
-        else -> stringResource(first)
+        else -> first?.let { stringResource(it) }
     }
 
 @Composable

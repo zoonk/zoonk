@@ -38,7 +38,7 @@
 - “picture” / “image”: “imagem”, not “figura”
 - “learning path”: “trilha”
 - “prerequisite”: “base”, not “pré-requisito”
-- “Brain Power”: “Poder Mental”
+- “Brain Power”: “Poder Mental”, and after an amount “de Poder Mental” (“1.200 de Poder Mental”)
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “PM”
 - “count” (an answer toward the learner’s score): “contar” (“Não contou”, “Essa resposta já contou”), never “contabilizar”
 - “score”, including an exam's “band”: “pontuação”, not “nota” or “faixa”; the admission cut-off stays “nota de corte”
@@ -65,7 +65,7 @@
 - “job” (a company's opening): “vaga”; who applies: “candidato”; “practice interview”: “entrevista de treino”, never “entrevista prática”, which is a hands-on one
 - A person's “own Zoonk plan”, beside a company's: “o próprio plano do Zoonk de cada pessoa”, never “plano de estudos”
 - “support ticket”: “chamado”; “change” (an edit to a company's page): “mudança”, not “alteração”; “role” (on a company's team): “função”, never “cargo”, which is a job
-- On a company's bill, “finished lesson”: “aula concluída”; “AI usage”: “uso de IA”; “billing month”: “mês de cobrança”
+- On a company's bill, “completed lesson”: “aula concluída”; “AI usage”: “uso de IA”; “billing month”: “mês de cobrança”
 
 ## Feature names and states
 

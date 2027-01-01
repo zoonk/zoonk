@@ -53,7 +53,7 @@ import com.zoonk.android.feature.stages.formatPlanDate
 import com.zoonk.android.feature.stages.isInAnotherYear
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -77,16 +77,15 @@ internal fun MockColumnsSection(
     exam: ExamView,
     navigator: AppNavigator,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(
-            stringResource(R.string.exam_mocks_title),
-            detail =
-                when {
-                    exam.mocks.isEmpty() -> null
-                    exam.mocks.all { it.scoring == ExamMockSummary.Scoring.NET } -> stringResource(R.string.exam_mocks_score)
-                    else -> stringResource(R.string.exam_mocks_right_answers)
-                },
-        )
+    PageSection(
+        stringResource(R.string.exam_mocks_title),
+        detail =
+            when {
+                exam.mocks.isEmpty() -> null
+                exam.mocks.all { it.scoring == ExamMockSummary.Scoring.NET } -> stringResource(R.string.exam_mocks_score)
+                else -> stringResource(R.string.exam_mocks_right_answers)
+            },
+    ) {
         MockColumnsChart(exam, navigator)
     }
 }
@@ -175,11 +174,11 @@ private fun Modifier.barBottom(): Modifier =
     }
 
 /** The share a column fills: right answers, or the net score where wrong answers cost. */
-private val ExamMockSummary.share: Float
+private val ExamMockSummary.share: Double
     get() {
-        if (total <= 0) return 0f
+        if (total <= 0) return 0.0
         val value = if (scoring == ExamMockSummary.Scoring.NET) measure else correct
-        return (value / total).toFloat().coerceIn(0f, 1f)
+        return (value / total).coerceIn(0.0, 1.0)
     }
 
 @Composable
@@ -192,7 +191,7 @@ private fun TakenColumn(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val locale = currentLocale()
-    val percent = formatPercent(mock.share.toDouble(), locale)
+    val percent = formatPercent(mock.share, locale)
     val axis =
         axisDate(
             mock.finishedAt
@@ -225,7 +224,7 @@ private fun TakenColumn(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(maxOf(mock.share, LEAST_FILL))
+                    .fillMaxHeight(maxOf(mock.share.toFloat(), LEAST_FILL))
                     .clip(BAR_SHAPE)
                     .background(fill),
             )

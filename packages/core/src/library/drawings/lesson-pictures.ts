@@ -1,14 +1,14 @@
 import "server-only";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type SavedLessonMap } from "../lessons/lesson-map";
 import { type Moment, toShown } from "./book-picture";
-import { type Endings, cardSheet, firstSheet, rulerSheet } from "./crop-lesson";
+import { type Endings, type SmallCopy, cardSheet, firstSheet, rulerSheet } from "./crop-lesson";
 import { type DrawingBook } from "./drawing-contract";
 import { endPicture } from "./drawing-shapes";
 import { type DrawnExplanation, drawnExplanationSchema } from "./drawn-contract";
 import { type Stage } from "./page/open-stage";
 import { type RecordedDrawing, stateKey } from "./program/record-drawing";
-import { type DrawingToSave } from "./save-drawing";
 
 export type LessonPicture = { name: string; png: Buffer };
 
@@ -16,6 +16,7 @@ export type LessonPicture = { name: string; png: Buffer };
 export type LessonOnBook = {
   book: DrawingBook;
   screens: readonly { content: unknown; kind: string }[];
+  summary: SavedLessonMap | null;
 };
 
 /** The drawing at each moment of one screen, its wrong answers included, with what's said there. */
@@ -97,6 +98,16 @@ function endingsOf({
   };
 }
 
+/** The small copies as the lesson has them: its map has every case, and the last question shares them. */
+function copiesOf({ summary }: LessonOnBook, { map }: DrawnLesson): SmallCopy[] {
+  const cases = summary?.ideas.flatMap((idea) => idea.cases ?? []) ?? [];
+
+  return map.names.flatMap(({ case: id }, index) => {
+    const one = cases[index];
+    return one ? [{ id, part: one.part, place: one.place }] : [];
+  });
+}
+
 function nightSheet({ book, places }: Endings, lesson: DrawnLesson, stage: Stage) {
   return stage.shoot(
     lesson.cases.map(({ name }, index) =>
@@ -111,16 +122,17 @@ function nightSheet({ book, places }: Endings, lesson: DrawnLesson, stage: Stage
  * decides its small copies: the cases on a ruler, and as they come out in the last question.
  */
 export async function photographLesson({
-  drawing: { parts, words },
-  lesson: { book, screens },
+  lesson,
   recorded,
   stage,
+  words,
 }: {
-  drawing: Pick<DrawingToSave, "parts" | "words">;
   lesson: LessonOnBook;
   recorded: RecordedDrawing;
   stage: Stage;
+  words: DrawnLesson;
 }): Promise<{ found: string[]; pictures: LessonPicture[] }> {
+  const { book, screens } = lesson;
   const endings = endingsOf({ book, recorded, words });
 
   const played = screens.flatMap((screen, index) => {
@@ -148,7 +160,7 @@ export async function photographLesson({
     ),
     firstSheet(endings, words, stage),
     rulerSheet(endings, words, stage),
-    cardSheet({ endings, lesson: words, parts: parts?.parts ?? {}, stage }),
+    cardSheet({ book, copies: copiesOf(lesson, words), lesson: words, stage }),
     nightSheet(endings, words, stage),
   ]);
 

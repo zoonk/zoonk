@@ -18,13 +18,15 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { mockGuestSession, mockSession, mockSiteSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { startCourseWithPlan } from "./_test-utils/start-course-with-plan";
+import { createPathGoals } from "./create-goals";
+import { readGoalPreparation } from "./goal-preparation";
 import { findCoursePathStart, startCoursePath } from "./start-course-goal";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
@@ -790,5 +792,54 @@ describe("course starts across languages", () => {
     const second = await startCoursePath({ courseId: edition.id, input: { language: "pt" } });
 
     expect(second).toMatchObject({ goal: { id: first.goal.id }, status: "existing" });
+  });
+});
+
+describe("starting a course on a company's page", () => {
+  it("starts the company's own course as it wrote it, in a language it has no edition in too", async () => {
+    const { source } = await startFamily();
+    const user = await userFixture();
+    mockSiteSession({ organizationId: source.organizationId ?? "", userId: user.id });
+
+    const started = await startCoursePath({ courseId: source.id, input: { language: "pt" } });
+
+    expect(started).toMatchObject({
+      goal: { language: source.language, primaryCourseId: source.id },
+      status: "created",
+    });
+
+    const goalId = started.status === "created" ? started.goal.id : "";
+
+    await expect(readGoalPreparation(goalId)).resolves.toMatchObject({ needsResearch: false });
+  });
+
+  it("starts nothing that isn't the company's: another's course, an exam or a goal of their own", async () => {
+    const [{ source }, other, exam, user, brand] = await Promise.all([
+      startFamily(),
+      publicCourse(),
+      examBlueprintFixture(),
+      userFixture(),
+      organizationFixture({ kind: "brand" }),
+    ]);
+
+    mockSiteSession({ organizationId: brand.id, userId: user.id });
+
+    await expect(
+      Promise.all(
+        [source, other].map((course) => startCoursePath({ courseId: course.id, input: {} })),
+      ),
+    ).resolves.toStrictEqual([{ status: "notFound" }, { status: "notFound" }]);
+
+    const draft = { language: "en", prompt: "Pass it", title: "Pass it" };
+
+    await expect(
+      createPathGoals({ goals: [{ ...draft, examBlueprintId: exam.id, kind: "exam" }] }),
+    ).resolves.toStrictEqual({ status: "invalidReference" });
+
+    await expect(createPathGoals({ goals: [{ ...draft, kind: "learn" }] })).resolves.toStrictEqual({
+      status: "invalidReference",
+    });
+
+    await expect(db.$count(tables.goals, matching.goals({ userId: user.id }))).resolves.toBe(0);
   });
 });

@@ -4,24 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.brands.mark
@@ -30,14 +24,16 @@ import com.zoonk.android.feature.exam.examDayText
 import com.zoonk.android.feature.exam.examMomentTitle
 import com.zoonk.android.feature.session.Cover
 import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.CoverShelf
+import com.zoonk.android.feature.session.HeldLessonCover
 import com.zoonk.android.feature.session.LearnCover
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.OpeningWaitLine
 import com.zoonk.android.feature.session.PathStop
 import com.zoonk.android.feature.session.StageLesson
-import com.zoonk.android.feature.session.StageRows
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
+import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.cover
 import com.zoonk.android.feature.session.isLong
 import com.zoonk.android.feature.session.learnKind
@@ -55,32 +51,23 @@ import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.InlineFailure
-import com.zoonk.android.ui.components.KindMark
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.LimitSubject
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
-import com.zoonk.android.ui.components.WholeWordsText
-import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.comesBackLine
-import com.zoonk.android.ui.components.gateSentence
-import com.zoonk.android.ui.components.limitWords
-import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.api.models.LearnerSummaryCompany
 import com.zoonk.api.models.StageCloser
 import com.zoonk.api.models.LearnCover as Turn
 
-/** No room at its sides: it ends the stage's row and, where the name is long, starts the line under it. */
+/** No room at its sides: it ends the stage's row and, at a large text size, starts the line under a long name. */
 @Composable
-internal fun AllStagesLink(onClick: () -> Unit) {
-    TextButton(onClick = onClick, size = ButtonSize.Small, contentPadding = PaddingValues(vertical = 4.dp)) {
+internal fun AllStagesLink(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TextButton(onClick = onClick, modifier = modifier, size = ButtonSize.Small, contentPadding = PaddingValues(vertical = 4.dp)) {
         Text(stringResource(R.string.navigation_plan), Modifier.weight(1f, fill = false))
         ListRowChevron()
     }
@@ -102,7 +89,7 @@ internal fun LearnStage(
     val road = picked?.road ?: day.road
     val lead = day.next?.toPathStop()?.takeIf { day.cover == Turn.STOP && picked == null }
     val all = { actions.navigate(AppRoute.Plan()) }
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth()) {
         if (road != null) {
             val days =
                 day.countdown
@@ -116,43 +103,15 @@ internal fun LearnStage(
                 onMark = actions.navigate,
                 onGoal = all,
                 selectedStage = picked?.stage?.number,
+                progress = day.progress,
             )
         }
         Column(Modifier.pageItem()) {
             if (road != null) {
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    FlowRow(
-                        modifier = Modifier.padding(end = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (day.cover != Turn.EXAM_OVER || picked != null) {
-                            val title = stage?.title ?: day.goal.displayName
-                            WholeWordsText(
-                                title,
-                                modifier = Modifier.semantics { heading() },
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            )
-                            stage?.subject?.let { Eyebrow(it, filled = true) }
-                        }
-                    }
-                    AllStagesLink(all)
-                }
-            }
-            if (picked == null) {
-                when (day.cover) {
-                    Turn.STOP -> lead?.let { StopCover(it, model, viewModel, actions, skipping) }
-                    Turn.EXAM_DAY -> day.exam?.let { ExamDayCover(it, ticks, actions) }
-                    Turn.EXAM_OVER -> ExamOverCover(model, viewModel, actions)
-                    Turn.FINISHED -> FinishedCover(model, viewModel, actions, skipping)
-                    Turn.REBUILD -> RebuildCover(model.read, viewModel, actions)
-                    Turn.UNKNOWN_DEFAULT_OPEN_API -> Unit
-                }
-                OpeningWaitLine(rememberWaitState(viewModel.pending is LearnTap.Next))
+                val title = stage?.title ?: day.goal.displayName
+                // A mock, a test or an essay comes before the stage's lessons, and isn't on their subject.
+                val subject = stage?.subject.takeUnless { lead?.kind?.isLong == true }
+                LearnHeading(title.takeIf { day.cover != Turn.EXAM_OVER || picked != null }, all, subject, underRoad = true)
             }
             val rows =
                 stage
@@ -160,34 +119,44 @@ internal fun LearnStage(
                     .orEmpty()
                     .mapNotNull { it.toPathStop() }
                     .filter { it.key != lead?.key }
-            if (rows.isNotEmpty()) {
-                StageRows(
-                    rows.map { stop ->
-                        val replay = stop.lessonId?.takeIf { stop.isOver }
+                    .sortedBy { it.isLearned }
+                    .map { stop ->
+                        val replay = stop.lessonId?.takeIf { stop.isLearned }
                         StageLesson(
                             stopTitle(stop),
                             stop.picture,
-                            stop.isOver,
-                            when {
-                                replay != null -> ({ actions.navigate(AppRoute.Lesson(replay.toString())) })
-                                stop.kind == StopKind.Lesson && stop.lessonId == null -> actions.prepare.takeIf { picked == null }
-                                stop.canStart -> ({ actions.start(stop, LearnTap.Stop(stop.key)) })
-                                else -> null
-                            },
+                            stop.isLearned,
+                            kind = stop.kind.learnKind,
+                            busy = viewModel.pending == LearnTap.Stop(stop.key),
+                            onClick =
+                                when {
+                                    replay != null -> ({ actions.navigate(AppRoute.Lesson(replay.toString())) })
+                                    stop.kind == StopKind.Lesson && stop.lessonId == null -> actions.prepare.takeIf { picked == null }
+                                    stop.canStart -> ({ actions.start(stop, LearnTap.Stop(stop.key)) })
+                                    else -> null
+                                },
+                            known = stop.status == StopStatus.Known,
                         )
-                    },
-                    Modifier.padding(top = 16.dp),
-                )
-            }
-            stage?.closer?.takeIf { it.state == StageCloser.State.SKIPPED }?.let { closer ->
-                val kind =
-                    when (closer.kind) {
-                        StageCloser.Kind.CALL -> StopKind.Call
-                        StageCloser.Kind.TRICKSTER -> StopKind.Trickster
-                        StageCloser.Kind.UNKNOWN_DEFAULT_OPEN_API -> return@let
                     }
-                val stop = PathStop(closer.stopKey, kind, StopStatus.Skipped, planItemId = closer.planItemId)
-                CloserRow(stop, viewModel, actions)
+            val closer =
+                stage?.closer?.takeIf { it.state == StageCloser.State.SKIPPED }?.let { closer ->
+                    val kind =
+                        when (closer.kind) {
+                            StageCloser.Kind.CALL -> StopKind.Call
+                            StageCloser.Kind.TRICKSTER -> StopKind.Trickster
+                            StageCloser.Kind.UNKNOWN_DEFAULT_OPEN_API -> null
+                        }
+                    kind?.let { PathStop(closer.stopKey, it, StopStatus.Skipped, planItemId = closer.planItemId) }
+                }
+            val lessons = rows + listOfNotNull(closer?.let { closerLesson(it, viewModel, actions) })
+            val wait = rememberWaitState(viewModel.pending is LearnTap.Next)
+            when {
+                picked != null -> CoverShelf(lessons)
+                day.cover == Turn.STOP -> lead?.let { CoverShelf(lessons) { StopCover(it, model, viewModel, actions, skipping, wait) } }
+                day.cover == Turn.EXAM_DAY -> day.exam?.let { CoverShelf(lessons) { ExamDayCover(it, ticks, actions) } }
+                day.cover == Turn.EXAM_OVER -> CoverShelf(lessons) { ExamOverCover(model, viewModel, actions) }
+                day.cover == Turn.FINISHED -> Finished(model, viewModel, actions, skipping, wait)
+                day.cover == Turn.REBUILD -> CoverShelf(lessons) { RebuildCover(model.read, viewModel, actions) }
             }
             val failure = viewModel.failed
             if (failure is LearnTap.Stop || failure == LearnTap.Prepare || failure == LearnTap.KeepGoing) {
@@ -205,9 +174,14 @@ private fun StopCover(
     viewModel: LearnViewModel,
     actions: LearnActions,
     skipping: Boolean,
+    wait: WaitState,
 ) {
     val cover = stop.cover()
-    val limit = stop.hold
+    stop.hold?.let {
+        HeldLessonCover(cover, it, actions.navigate)
+        return
+    }
+    val stage = model.read.learn.stage
     val active = stop.status == StopStatus.Active
     val waiting = stop.kind == StopKind.Lesson && stop.lessonId == null
     val busy = viewModel.pending
@@ -215,17 +189,6 @@ private fun StopCover(
     val failed = viewModel.failed == tap
     val shown =
         when {
-            limit != null -> {
-                val words = limitWords(limit, LimitSubject.Lessons)
-                val line =
-                    if (limit.needsAccount) {
-                        stringResource(R.string.limit_lessons_guest_line)
-                    } else {
-                        gateSentence(words.title.orEmpty(), if (words.opened) null else comesBackLine(limit, mentionSubscription = false))
-                    }
-                cover.copy(line = line)
-            }
-
             waiting -> {
                 cover.copy(
                     title = stringResource(R.string.learn_next_lessons),
@@ -239,12 +202,6 @@ private fun StopCover(
         }
     val action =
         when {
-            limit != null -> {
-                val title = if (limit.needsAccount) R.string.limit_create_account else R.string.subscription_subscribe
-                val route = if (limit.needsAccount) AppRoute.Login else AppRoute.Subscription
-                CoverAction(stringResource(title), { actions.navigate(route) })
-            }
-
             waiting -> {
                 CoverAction(
                     stringResource(R.string.learn_get_lessons),
@@ -262,18 +219,58 @@ private fun StopCover(
                 )
             }
         }
+    // What takes a while, what the learner may not want now, and a topic they've shown they know.
     val skip =
-        if (stop.canSkip && (stop.kind.isLong || stop.kind == StopKind.Review || failed)) {
-            CoverAction(stringResource(R.string.learn_skip), { actions.skip(stop) }, skipping, busy == null)
+        if (stop.canSkip && (stop.kind.isLong || stop.kind == StopKind.Review || stop.canSkipTopic || failed)) {
+            val label = if (stop.canSkipTopic) R.string.learn_skip_topic else R.string.learn_skip
+            CoverAction(stringResource(label), { actions.skip(stop) }, skipping, busy == null)
         } else {
             null
         }
-    LearnCover(shown, action, second = skip, progress = stop.answeredShare.takeIf { active })
-    if (failed && !skipping) InlineFailure(stringResource(R.string.learn_open_failed), Modifier.revealWhenShown().padding(top = 8.dp))
+    LearnCover(
+        shown,
+        action,
+        second = skip,
+        progress = stop.answeredShare.takeIf { active && it > 0 },
+        askedOften = stop.kind == StopKind.Lesson && stage?.askedOften == true,
+    ) {
+        OpeningWaitLine(wait)
+        if (failed && !skipping) InlineFailure(stringResource(R.string.learn_open_failed), Modifier.revealWhenShown().padding(top = 8.dp))
+    }
+}
+
+/** Back to the learner's own stage, and "Add back" on one that left the plan as known. */
+@Composable
+internal fun StageWaysOn(
+    model: LearnModel,
+    viewModel: LearnViewModel,
+    actions: LearnActions,
+) {
+    val known =
+        model.picked
+            ?.stage
+            ?.takeIf { it.known == true }
+            ?.stops
+            ?.firstNotNullOfOrNull { stop -> stop.toPathStop()?.takeIf { it.status == StopStatus.Known } }
+
+    Column(Modifier.pageItem().padding(top = 24.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BackToStage(model, actions)
+            if (known != null) {
+                val adding = viewModel.pending == LearnTap.AddBack
+                OutlinedButton(onClick = { viewModel.addBack(model.read, known.key) }, busy = adding, enabled = viewModel.pending == null) {
+                    Text(stringResource(R.string.plan_add_back))
+                }
+            }
+        }
+        if (viewModel.failed == LearnTap.AddBack) {
+            InlineFailure(stringResource(R.string.learn_save_failed), Modifier.revealWhenShown().padding(top = 8.dp))
+        }
+    }
 }
 
 @Composable
-internal fun BackToStage(
+private fun BackToStage(
     model: LearnModel,
     actions: LearnActions,
 ) {
@@ -281,16 +278,14 @@ internal fun BackToStage(
         model.read.learn.road
             ?.current
             ?.number
-    Row(Modifier.pageItem().padding(top = 24.dp)) {
-        OutlinedButton(onClick = { actions.navigate(AppRoute.Learn) }, leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
-            Text(
-                if (number != null) {
-                    stringResource(R.string.learn_back_to_stage, number)
-                } else {
-                    stringResource(R.string.learn_back_to_page, stringResource(R.string.navigation_learn))
-                },
-            )
-        }
+    OutlinedButton(onClick = { actions.navigate(AppRoute.Learn) }, leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
+        Text(
+            if (number != null) {
+                stringResource(R.string.learn_back_to_stage, number)
+            } else {
+                stringResource(R.string.learn_back_to_page, stringResource(R.string.navigation_learn))
+            },
+        )
     }
 }
 
@@ -360,12 +355,14 @@ private fun ExamOverCover(
     )
 }
 
+/** A finished goal: its next level with the fights still to win, or what's left to do in it. */
 @Composable
-private fun FinishedCover(
+private fun Finished(
     model: LearnModel,
     viewModel: LearnViewModel,
     actions: LearnActions,
     skipping: Boolean,
+    wait: WaitState,
 ) {
     val finished = model.learn.finished
     val offer = finished?.offer?.toNextLevel()
@@ -373,38 +370,36 @@ private fun FinishedCover(
     val fights = finished?.fights.orEmpty().mapNotNull { it.toPathStop() }
     val first = fights.firstOrNull()?.takeIf { next == null }
     val newGoal = CoverAction(stringResource(R.string.gate_start_goal), { actions.navigate(AppRoute.StartGoal()) })
-    when {
-        next != null -> {
-            val title =
-                if (next is NextLevel.Aim) {
-                    stringResource(
-                        R.string.story_next_level_aim,
-                        next.to,
-                    )
-                } else {
-                    stringResource(R.string.story_next_level)
-                }
-            LearnCover(
-                Cover(title, stringResource(R.string.story_next_level_line), null),
-                CoverAction(
-                    stringResource(R.string.story_next_level_keep_going),
-                    { viewModel.keepGoing(model.read, next) },
-                    viewModel.pending == LearnTap.KeepGoing,
-                ),
-            )
-        }
+    CoverShelf(fights.filter { it != first }.map { closerLesson(it, viewModel, actions) }) {
+        when {
+            next != null -> {
+                val title =
+                    if (next is NextLevel.Aim) {
+                        stringResource(
+                            R.string.story_next_level_aim,
+                            next.to,
+                        )
+                    } else {
+                        stringResource(R.string.story_next_level)
+                    }
+                LearnCover(
+                    Cover(title, stringResource(R.string.story_next_level_line), null),
+                    CoverAction(
+                        stringResource(R.string.story_next_level_keep_going),
+                        { viewModel.keepGoing(model.read, next) },
+                        viewModel.pending == LearnTap.KeepGoing,
+                    ),
+                )
+            }
 
-        first != null -> {
-            StopCover(first, model, viewModel, actions, skipping)
-        }
+            first != null -> {
+                StopCover(first, model, viewModel, actions, skipping, wait)
+            }
 
-        else -> {
-            LearnCover(Cover(stringResource(R.string.learn_plan_finished), "", null), newGoal)
+            else -> {
+                LearnCover(Cover(stringResource(R.string.learn_plan_finished), "", null), newGoal)
+            }
         }
-    }
-    for (fight in fights) {
-        if (fight == first) continue
-        CloserRow(fight, viewModel, actions)
     }
     if (first != null) {
         OutlinedButton(onClick = newGoal.onClick, Modifier.padding(top = 16.dp), size = ButtonSize.Large) { Text(newGoal.label) }
@@ -414,26 +409,20 @@ private fun FinishedCover(
     }
 }
 
+/** A fight or a call the learner passed over, or lost, stays theirs to play. */
 @Composable
-private fun CloserRow(
+private fun closerLesson(
     stop: PathStop,
     viewModel: LearnViewModel,
     actions: LearnActions,
-) {
+): StageLesson {
     val tap = LearnTap.Stop(stop.key)
-    ListRow(
-        modifier = Modifier.bleed(LIST_ITEM_INSET),
-        headline = { Text(stopTitle(stop)) },
-        leading = {
-            if (stop.kind == StopKind.Trickster) {
-                Trickster(Modifier.size(32.dp), face = true)
-            } else {
-                RowPicture { KindMark(stop.kind.learnKind) }
-            }
-        },
-        leadingIsGlyph = false,
-        meta = stop.stage?.let { { Text(stageName(it.toLong())) } },
-        chevron = false,
+    return StageLesson(
+        stopTitle(stop),
+        picture = null,
+        done = false,
+        kind = stop.kind.learnKind,
+        detail = stop.stage?.let { stageName(it.toLong()) },
         busy = viewModel.pending == tap,
         onClick = { actions.start(stop, tap) },
     )

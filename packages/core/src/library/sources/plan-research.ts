@@ -19,19 +19,23 @@ import { formatExamName } from "../../exams/exam-name";
 import { type GoalClarification } from "../../goals/goal-clarifications";
 import { type ReferenceSyllabusNeed } from "../curriculum/goal-curriculum-inputs";
 import { type ExamIdentity } from "../exams/exam-identity";
-import { getResearchGoal, toLearnerWords, toResearchPlanInput } from "../exams/exam-learners";
+import { getResearchGoal, toLearnerWords, toResearchPlanInput } from "../exams/research-goal";
 import { type ResearchAnalytics, toPlanAnalytics } from "./research-analytics";
 
 export type ResearchGoal = {
-  /** An exam each country runs its own version of, whose country the learner hasn't given yet. */
-  awaitingCountry: boolean;
+  /** The learner hasn't said yet which exam it is: whose country's, or which of its jobs, phases or papers. */
+  awaitingIdentity: boolean;
   /** What onboarding asked about the learner's words, and their answers. */
   clarifications: GoalClarification[];
   contentCountry: string | null;
   details: string;
   /** The notice the goal reads now, such as the one onboarding found. */
   examBlueprintId: string | null;
+  /** The exam it's known to be for, such as its page's, even before a notice was read for its job. */
+  examId: string | null;
   id: string;
+  /** The job the exam is looked for, in the learner's words. */
+  job: string | null;
   kind: GoalKind;
   language: string;
   planGoal: string;

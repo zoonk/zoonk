@@ -16,7 +16,7 @@ struct JobFacts: View {
           Text(
             "Posted in \(Locale.appLanguage.languageName(original))", tableName: "Brands",
             comment: "Opens the job as the company posted it. The value is a language name."
-          ).underline().frame(minHeight: minimumRowHeight)
+          ).underline().frame(minHeight: minimumRowHeight).contentShape(.rect)
         }
       }
     }
@@ -87,5 +87,23 @@ extension JobPay {
         comment: "Annual pay, with one amount or a range.")
     case nil: return range
     }
+  }
+}
+
+struct FactRow: View {
+  let label: Text
+  let value: Text
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      label
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+
+      value
+        .typeStyle(.reading.weight(.medium))
+        .foregroundStyle(Color(.foreground))
+    }
+    .accessibilityElement(children: .combine)
   }
 }

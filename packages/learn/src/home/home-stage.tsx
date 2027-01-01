@@ -6,7 +6,7 @@ import { type StageWithStops } from "@zoonk/core/view-models/learn/learn-contrac
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "../_components/chip";
-import { StageLesson, StageLessons } from "../_components/stage-lessons";
+import { StageLesson, StageLessonSkeleton, StageLessons } from "../_components/stage-lessons";
 import { useStopTitle } from "../_components/stop-copy";
 import { type StopOpen } from "../_components/stop-row";
 import { canStartStop, getStopKind } from "../session/set-stops";
@@ -15,7 +15,13 @@ import { useHome } from "./home-context";
 import { HEADING_CLASS } from "./home-layout";
 
 const HEADING_NAME_CLASS =
-  "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold wrap-anywhere lg:text-xl lg:tracking-tight";
+  "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold lg:text-xl lg:tracking-tight";
+
+/** With large text, "Full plan" goes under a name whose longest word doesn't fit beside it. */
+const HEADING_NAME_STYLE: React.CSSProperties = {
+  flex: "1 1 min-content",
+  overflowWrap: "break-word",
+};
 
 /** The heading before the stage is known: its name on the way, and the words every plan shows. */
 export function StageHeadingSkeleton() {
@@ -45,8 +51,8 @@ export function StageHeading({
   title: string;
 }) {
   return (
-    <div className={HEADING_CLASS} data-slot="stage-heading">
-      <h1 className={HEADING_NAME_CLASS}>
+    <div className={cn(HEADING_CLASS, "flex-wrap")} data-slot="stage-heading">
+      <h1 className={HEADING_NAME_CLASS} style={HEADING_NAME_STYLE}>
         {title}
         {subject && <span className={cn(CHIP_CLASS, "max-w-full")}>{subject}</span>}
       </h1>
@@ -95,15 +101,14 @@ function CloserLesson({ closer }: { closer: StageCloser }) {
   );
 }
 
+const LOADING_LESSONS = ["one", "two", "three"];
+
 /** A stage's lessons on their way: as many as a stage usually has, each in the room it takes. */
-export function StageRowsSkeleton() {
+export function StageRowsSkeleton({ className }: { className?: string }) {
   return (
-    <StageLessons aria-hidden="true">
-      {["one", "two", "three"].map((row) => (
-        <li className="flex h-12 items-center gap-3" key={row}>
-          <Skeleton className="size-8 rounded-lg" />
-          <Skeleton className="h-3 w-40 rounded-sm" />
-        </li>
+    <StageLessons aria-hidden="true" className={className} count={LOADING_LESSONS.length}>
+      {LOADING_LESSONS.map((lesson) => (
+        <StageLessonSkeleton key={lesson} />
       ))}
     </StageLessons>
   );
@@ -127,12 +132,13 @@ export function StageRows({ except, stage }: { except?: string; stage: StageWith
   }
 
   return (
-    <StageLessons>
+    <StageLessons count={ordered.length + (closer ? 1 : 0)}>
       {ordered.map((stop) => (
         <StageLesson
           done={isLearned(stop)}
           key={stop.key}
           kind={getStopKind(stop)}
+          known={stop.status === "known"}
           open={stopOpen(stop)}
           picture={stop.picture}
           title={title(stop)}

@@ -92,13 +92,8 @@ const missionSchema = z
         description:
           "`done` once every step is done, `skipped` once every step is done or skipped with at least one skipped, `open` otherwise",
       }),
-    steps: z
-      .array(stepSchema)
-      .meta({
-        description:
-          "In order. A step that doesn't exist for the learner is left out, such as an essay for an exam with no writing",
-      }),
-    total: countSchema.meta({ description: "Steps the mission has for the learner" }),
+    steps: z.array(stepSchema).meta({ description: "In order" }),
+    total: countSchema.meta({ description: "Steps the mission has" }),
   })
   .meta({ id: "OnboardingMission" });
 

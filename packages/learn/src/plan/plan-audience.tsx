@@ -9,7 +9,7 @@ import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { type LessonAudience, useAudienceNames } from "../_components/audience-mark";
-import { PageSectionTitle } from "../_components/page";
+import { PageSection, PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { useHearMissions } from "../missions/mission-done-context";
@@ -61,7 +61,7 @@ function ChangeAudienceDialog({
 
 /**
  * Under the pick, what it promises; while its lessons are written, or after writing them stopped,
- * how that's going instead, with the mark Learn and All stages use for it, since the promise isn't true yet.
+ * how that's going instead, with the mark Learn and Full plan use for it, since the promise isn't true yet.
  */
 function usePickedLine() {
   const words = useRebuildWords();
@@ -202,7 +202,7 @@ export function PlanAudienceChoice({
     ) : undefined;
 
   return (
-    <section aria-labelledby={labelId} className="flex flex-col gap-2">
+    <PageSection aria-labelledby={labelId}>
       <PageSectionTitle id={labelId}>{title}</PageSectionTitle>
 
       <ChoiceList
@@ -244,6 +244,6 @@ export function PlanAudienceChoice({
       />
 
       <ChangeAudienceDialog asking={asking} onCancel={cancel} onConfirm={confirm} saving={saving} />
-    </section>
+    </PageSection>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { CodeSnippet } from "@zoonk/learn/code/code-listing";
+import { CodeSnippet } from "@zoonk/learn/code/code-snippet";
 import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
 import { parseRichInline, parseRichLine } from "@zoonk/learn/rich-text/rich-text-parser";
 import { readWholeCodeFence } from "@zoonk/utils/code-fence";

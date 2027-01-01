@@ -16,7 +16,7 @@ extension AccountFailure {
   /// What a learner was shown when the failure is on our side, not what they gave or an offline device.
   var shown: ShownFailure? {
     switch self {
-    case .signIn:
+    case .passkeyUnavailable, .signIn:
       .signIn
     case .emailCodeDelivery, .passkeyChange, .profileSave, .accountDeletion, .signOut:
       .change
@@ -31,7 +31,7 @@ extension AccountFailure {
 /// The first segment of main's path for the same screen, so a failure on web and on the app lands in
 /// one place when they share a cause.
 enum FailureScreen: String, Sendable {
-  case activity, ask, buddy
+  case activity, buddy
   /// Main's `/b/[brandSlug]`: one brand's page.
   case brand = "b"
   case catalog = "courses"
@@ -151,12 +151,11 @@ extension AppRoute {
     case .mockChooser, .mock: .mock
     case .mistakes, .mistakePractice: .mistakes
     case .lessons: .lessons
-    case .speaking: .speaking
+    case .speaking, .speakingExam, .speakingCalls: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
-    case .ask: .ask
     case .person, .personProject, .personSkill, .ownPage, .ownProject, .ownDomain: .page
     case .brands: .following
-    case .brand, .brandCourse, .product, .job: .brand
+    case .brand, .companyCourse, .companyLesson, .product, .job: .brand
     case .catalog, .course: .catalog
     case .search: .search
     case .session, .questionBlock: .session
@@ -200,6 +199,7 @@ extension AppSheet {
     case .feedback, .keyboardShortcuts: .support
     case .chooseFocus, .makeRoom, .makeRoomForPlan: .plan
     case .mindMapMaker: .mindMaps
+    case .readyLessons: .start
     case .search: .search
     case .signIn, .signInAfterLesson: .login
     case .subscription: .subscription

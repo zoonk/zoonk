@@ -16,6 +16,7 @@ import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
+import com.zoonk.api.models.PlanAddition
 import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.SkillOutline
@@ -291,7 +292,7 @@ class FakePlanApi : PlanApi {
     override suspend fun addBack(
         session: AuthenticatedSession,
         goalId: UUID,
-        key: String,
+        addition: PlanAddition,
     ) {}
 
     override suspend fun end(

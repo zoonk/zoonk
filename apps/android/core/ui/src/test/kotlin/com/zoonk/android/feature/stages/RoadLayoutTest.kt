@@ -63,6 +63,17 @@ class RoadLayoutTest {
     }
 
     @Test
+    fun aWholePlanThatFitsSpreadsFromOneEdgeToTheOther() {
+        for (current in 0..4) {
+            val road = Road((1L..4L).map { RoadMark(it, "") }, current, goal = "", reachesGoal = true)
+            val layout = RoadLayout(road, 800.dp, null, false)
+            assertEquals(if (current == 0) 38f else 34f, layout.x(0).value, 0.01f)
+            assertEquals(776f, layout.flag.value, 0.01f)
+            assertEquals(listOf(0, 1, 2, 3), layout.visible())
+        }
+    }
+
+    @Test
     fun finishingAheadCentersItsCheckWithoutMovingTheLearner() {
         val road = Road((11L..19L).map { RoadMark(it, "") }, current = 0, goal = "Photography", reachesGoal = false)
         val layout = RoadLayout(road, 390.dp, null, false, fromStage = 14)

@@ -50,7 +50,7 @@ export async function readOpenedFrom({
     return { origin: { kind: "entry", path: "/start" }, waitingGoal: null };
   }
 
-  const { firstLesson, generationId, goal } = result.onboarding;
+  const { firstLesson, generationId, goal, guide } = result.onboarding;
 
   return {
     origin,
@@ -61,6 +61,7 @@ export async function readOpenedFrom({
             firstLesson,
             generationId,
             goalId: goal.id,
+            hold: guide.lesson.hold,
             home: origin.path === "/learn",
             kind: goal.kind,
             name: goal.displayName,

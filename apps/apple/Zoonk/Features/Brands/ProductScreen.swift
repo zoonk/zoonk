@@ -39,25 +39,18 @@ struct ProductScreen: View {
     return ProfileColumns {
       Section {
         ProfileHeading(name: summary.name, line: summary.line) {
-          CompanyMark(summary, size: 52)
+          CompanyMark(summary, size: $0 ? 80 : 52)
         } facts: {
-          FlowLayout(spacing: 16, rowSpacing: 0) {
-            if let url = product.website { ProfileWebsite(url: url) }
-            if let url = product.helpURL {
-              Link(destination: url) {
-                Text("Help", tableName: "Brands", comment: "[support] A product’s help site.")
-                  .frame(
-                    minHeight: minimumRowHeight)
-              }
+          if let url = product.website { ProfileWebsite(url: url) }
+          if let url = product.helpURL {
+            Link(destination: url) {
+              Text("Help", tableName: "Brands", comment: "[support] A product’s help site.")
+                .contentShape(NearestHitArea())
             }
           }
         }
-      }
-      .sectionSpacing(12)
-      Section {
         ProfileTabs(name: summary.name, tab: $tab) {
-          Text("About", tableName: "Brands", comment: "A product and what it does.").tag(
-            ProductTab.about)
+          BrandWords.courses.tag(ProductTab.courses)
           Text("Updates", tableName: "Brands", comment: "What’s new in the product.").tag(
             ProductTab.updates)
           Text("Jobs", tableName: "Brands").tag(ProductTab.jobs)
@@ -68,7 +61,12 @@ struct ProductScreen: View {
       .sectionSpacing(20)
     } details: {
       switch tab {
-      case .about: about(product)
+      case .courses:
+        if product.finder.isEmpty {
+          NoLessons()
+        } else {
+          BrandLessonList(finder: product.finder, brand: brand)
+        }
       case .updates: updates(product)
       case .jobs: CompanyJobs(brand: brand, product: summary)
       case .people: CompanyPeople(visit: people, brand: brand, product: summary)
@@ -77,54 +75,6 @@ struct ProductScreen: View {
     .onVisitEnd { people.next.leave() }
     .toolbar { ProfileActions(brand: brand, product: summary, site: site) }
     .loads(tab == .jobs ? [store.jobs(brandSlug: brand.slug)] : [], refreshable: false)
-  }
-
-  @ViewBuilder private func about(_ product: BrandProduct) -> some View {
-    // Written in another language only, or just added.
-    if product.about == nil && product.uses.isEmpty && product.more.isEmpty
-      && product.howTo.isEmpty
-    {
-      NoCourses()
-    }
-    if let about = product.about {
-      Section { Text(verbatim: about).typeStyle(.reading).listRowSeparator(.hidden) }
-    }
-    ForEach(product.uses) { use in
-      Section {
-        ForEach(use.courses) { course in BrandCourseRow(course: course, company: product.brand) }
-      } header: {
-        SectionTitle(Text(verbatim: use.title), role: .section)
-        if let line = use.line {
-          Text(verbatim: line).typeStyle(.body).foregroundStyle(.mutedForeground)
-        }
-      }
-    }
-    if !product.howTo.isEmpty {
-      Section {
-        ForEach(Array(product.howTo.enumerated()), id: \.element.id) { index, course in
-          BrandCourseRow(course: course, company: product.brand, step: index + 1)
-        }
-      } header: {
-        SectionTitle(
-          Text(
-            "How to use \(product.summary.name)", tableName: "Brands",
-            comment:
-              "Over the numbered courses that teach one product to someone who has it. The value is its name."
-          ), role: .section)
-      }
-    }
-    if !product.more.isEmpty {
-      Section {
-        ForEach(product.more) { course in BrandCourseRow(course: course, company: product.brand) }
-      } header: {
-        SectionTitle(
-          product.uses.isEmpty
-            ? Text("Courses", tableName: "Brands")
-            : Text(
-              "More courses", tableName: "Brands", comment: "Other courses about the product."),
-          role: .section)
-      }
-    }
   }
 
   @ViewBuilder private func updates(_ product: BrandProduct) -> some View {

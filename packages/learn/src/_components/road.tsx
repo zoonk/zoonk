@@ -1,13 +1,14 @@
 "use client";
 
+import { type GoalNumber } from "@zoonk/core/plans/goal-number-contract";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { emSquare } from "./em-square";
-import { FLAG_FROM, RoadLine, getFlagPosition, getPosition } from "./road-line";
+import { RoadBuddy } from "./road-buddy";
+import { FLAG_FROM, RoadLine, getFlagPosition } from "./road-line";
 import { RoadMark } from "./road-mark";
 import { type RoadPlace, type RoadPlaces, type RoadStage, getRoadPlaces } from "./road-places";
 import { ANYWHERE, getDotSizes, getRoadReach, getRoadStyle } from "./road-reach";
@@ -128,49 +129,6 @@ function RoadEnd({
   );
 }
 
-function RoadBuddy({
-  arrives,
-  buddy,
-  center,
-  reach,
-  stands,
-}: {
-  arrives: boolean;
-  buddy: LearnBuddy | null;
-  center: RoadCenter;
-  reach: RoadReach;
-  stands: NonNullable<RoadPlaces["buddy"]>;
-}) {
-  const shown = getPlaceClass({ center, offset: stands.offset, reach });
-  const isOnRoad = stands.on !== "stage";
-
-  const style: CSSPropertiesWithVariables = {
-    "--travel-y": isOnRoad ? "-1.225em" : "0.25em",
-    bottom: isOnRoad ? "1.9em" : "3.375em",
-    insetInlineStart: getPosition(stands.offset),
-  };
-
-  return (
-    shown && (
-      <span
-        className={cn(
-          "pointer-events-none absolute z-2 w-0 justify-center",
-          shown,
-          arrives && "animate-travel",
-        )}
-        style={style}
-      >
-        <BuddyArt
-          buddy={buddy}
-          expression="happy"
-          fit="ink"
-          reaction={arrives ? { act: "hop" } : undefined}
-        />
-      </span>
-    )
-  );
-}
-
 /**
  * The learner's plan as a road of numbered stages: done ones behind, theirs with their buddy on it,
  * the Trickster or a call after every group, and the goal's flag at the end. It takes the width it's
@@ -187,6 +145,7 @@ export function Road({
   landed,
   onNear,
   onOpen,
+  progress,
   ref,
   seen,
   size = "page",
@@ -206,6 +165,8 @@ export function Road({
   onNear?: (stage: RoadStage) => void;
   /** Shows a stage on the page itself, instead of loading its address. */
   onOpen?: (stage: RoadStage) => void;
+  /** Where the screen doesn't say it itself. */
+  progress?: GoalNumber | null;
   /** The list of its marks. */
   ref?: React.Ref<HTMLOListElement>;
   seen?: RoadStage["id"];
@@ -290,6 +251,7 @@ export function Road({
             arrives={moves}
             buddy={buddy}
             center={center}
+            progress={progress}
             reach={reach}
             stands={places.buddy}
           />

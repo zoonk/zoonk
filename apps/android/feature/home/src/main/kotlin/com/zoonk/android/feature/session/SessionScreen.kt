@@ -228,7 +228,7 @@ private fun NextStop(
                 skips,
                 navigator,
                 app.snackbars,
-                lessonsFor = { goal, lesson -> rememberFirstLessonTries(app, goal, lesson, navigator::open) },
+                lessonsFor = { goal, lesson -> rememberFirstLessonTries(app, goal, lesson) },
                 story = story,
             )
         }

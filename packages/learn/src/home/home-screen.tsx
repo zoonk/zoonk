@@ -2,9 +2,12 @@
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
+import { type LearnCover } from "@zoonk/core/view-models/learn/learn-contract";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
+import { CoverShelf } from "../_components/cover";
 import { Page } from "../_components/page";
+import { isLongStop } from "../_components/stop-copy";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
@@ -83,17 +86,14 @@ function usePlanBeingWritten({
 }
 
 /** What the page comes down to now, with the page's one button. */
-function HomeCover() {
-  const { learn } = useHome();
-  const { cover, exam, next } = learn;
+function HomeCover({ cover }: { cover: Exclude<LearnCover, "finished"> }) {
+  const { exam, next } = useHome().learn;
 
   switch (cover) {
     case "examDay":
       return exam && <ExamDayCover exam={exam} />;
     case "examOver":
       return <ExamOverCover resultReported={exam?.resultReported ?? false} />;
-    case "finished":
-      return <HomeFinished />;
     case "rebuild":
       return <RebuildCover />;
     case "stop":
@@ -110,11 +110,18 @@ function HomeStage() {
     <>
       <StageHeading
         hasStages={road !== null}
-        subject={stage?.subject}
+        // A mock, a test or an essay comes before the stage's lessons, and isn't on their subject.
+        subject={cover === "stop" && next && isLongStop(next) ? null : stage?.subject}
         title={stage?.title ?? goal.displayName}
       />
-      <HomeCover />
-      {stage && <StageRows except={cover === "stop" ? next?.key : undefined} stage={stage} />}
+      {cover === "finished" ? (
+        <HomeFinished />
+      ) : (
+        <CoverShelf>
+          <HomeCover cover={cover} />
+          {stage && <StageRows except={cover === "stop" ? next?.key : undefined} stage={stage} />}
+        </CoverShelf>
+      )}
     </>
   );
 }

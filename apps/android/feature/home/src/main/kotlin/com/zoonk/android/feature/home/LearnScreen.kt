@@ -28,12 +28,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -66,6 +66,11 @@ import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.player.model.LessonLoad
+import com.zoonk.android.feature.session.Cover
+import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.CoverShelf
+import com.zoonk.android.feature.session.HeldLessonCover
+import com.zoonk.android.feature.session.LearnCover
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.session.startLabel
 import com.zoonk.android.feature.stages.ActiveGoalsMenu
@@ -76,6 +81,7 @@ import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.TryLessonEntry
+import com.zoonk.android.feature.wait.playsReady
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.feature.wait.rememberFollowedLessonOne
 import com.zoonk.android.feature.wait.rememberGoalTries
@@ -101,10 +107,11 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.RowPicture
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
@@ -155,7 +162,7 @@ fun LearnScreen(
         if (same && app.goalSwitch.pending.value == null) navigator.open(tapped.route)
     }
 
-    CompositionLocalProvider(LocalTryLessons provides rememberEntryTries(app, navigator::open)) {
+    CompositionLocalProvider(LocalTryLessons provides rememberEntryTries(app)) {
         TabRootScaffold { padding ->
             when (shownAccess) {
                 LearnerAccess.Visitor -> {
@@ -357,8 +364,6 @@ private fun FirstGoal(
         padding = padding,
         goal = goal,
         explanation = explanation,
-        // Main names the box where other sections stand beside it, or where the goal menu doesn't start a goal.
-        titled = explanation != null || summary?.waitingGoals?.isNotEmpty() == true,
         guest = summary?.identity?.isAnonymous == true,
         isSending = sender.isSending,
         error = sender.error,
@@ -397,7 +402,6 @@ internal fun FirstGoalPage(
     padding: PaddingValues,
     goal: TextFieldState,
     explanation: LearnerSummaryGoal?,
-    titled: Boolean,
     guest: Boolean,
     isSending: Boolean,
     error: GoalError?,
@@ -415,14 +419,14 @@ internal fun FirstGoalPage(
             if (explanation != null) ExplanationContinue(explanation, navigate)
             page()
             unfinished()
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (titled) {
-                    SectionHeader(title = stringResource(R.string.learn_start_goal))
-                }
+            // A titled section above it, so the box's title keeps them apart.
+            PageSection(
+                if (explanation != null) stringResource(R.string.learn_start_goal) else null,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 GoalBox(
                     state = goal,
                     onSubmit = onSend,
-                    note = if (guest) stringResource(R.string.onboarding_start_free) else null,
                     isSubmitting = isSending,
                     onPasteMaterial = onPasteMaterial,
                     leading = {
@@ -452,13 +456,12 @@ private fun ExplanationContinue(
     explanation: LearnerSummaryGoal,
     navigate: (AppRoute) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(title = stringResource(R.string.learn_quick_explanation))
+    PageSection(stringResource(R.string.learn_quick_explanation)) {
         ListRow(
             headline = { Text(explanation.displayName) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             highlighted = true,
-            leading = { androidx.compose.material3.Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null) },
+            leading = { MarkIcon(R.drawable.ic_play_arrow) },
             supporting = listRowDescription(stringResource(R.string.learn_continue_draft)),
             onClick = { navigate(AppRoute.Explain(explanation.id.toString())) },
         )
@@ -481,7 +484,6 @@ internal fun UnfinishedGoal(
         supporting = listRowDescription(stringResource(R.string.learn_unfinished_setup)),
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         leading = { RowPicture { PlaceMark(R.drawable.ic_edit) } },
-        leadingIsGlyph = false,
         onClick = { navigate(AppRoute.StartGoal(draftId = draft.draftId.toString())) },
     )
 }
@@ -676,47 +678,44 @@ private fun LearnPreparing(
     val goalId = onboarding.goal.id.toString()
     val followed = rememberFollowedLessonOne(app.onboarding, goalId, onboarding, GenerationKind.FirstLesson)
     val lessonOne = followed.lessonOne
-    val wait = setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop)
+    val wait =
+        setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop, limit = lessonOne.limit)
     val opened = rememberSaveable(goalId) { wait.key }
     val ready = wait as? SetupWait.LessonReady
     val guard = rememberPressGuard(wait.key, arrives = true)
     val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId, goalId = goalId)) }
-    val lessons = rememberGoalTries(app, goalId, navigator::open)
-    if (ready != null) {
-        LearnPage(padding) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { AllStagesLink(allStages) }
-            val lesson = ready.lesson
-            val cover =
-                com.zoonk.android.feature.session.Cover(
-                    lesson.title.orEmpty(),
-                    lesson.line.orEmpty(),
-                    LearnKind.Lesson,
-                    lesson.picture,
-                )
-            com.zoonk.android.feature.session
-                .LearnCover(
-                    cover,
-                    com.zoonk.android.feature.session.CoverAction(
-                        cover.startLabel(),
-                        guard.guarded {
-                            start(lesson.id)
-                        },
-                    ),
-                )
-        }
-        return
-    }
+    val lessons = rememberGoalTries(app, goalId)
+    val lesson = ready?.lesson ?: lessonOne.lesson
+    val title = lesson?.title
+    val held = wait is SetupWait.Held
+    val waits = ready == null && !held
+    val offersTry = waits || (held && lessons.playsReady(onboarding.guide.lesson.hold))
     LearnPage(
         padding,
-        bottomBar = {
-            TaskActions { main ->
-                PlayLessonNow(lessons, main)
-            }
-        },
+        columnWidth = Dp.Unspecified,
+        bottomBar =
+            if (offersTry) {
+                {
+                    TaskActions { main ->
+                        PlayLessonNow(lessons, main)
+                    }
+                }
+            } else {
+                null
+            },
     ) {
-        LearnPageHeader(stringResource(R.string.learn_title), allStages = allStages)
-        LessonOneReadyStatus(false) {
-            SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
+        val name = stringResource(R.string.wait_lesson_one)
+        LearnHeading(name.takeIf { title != null || !waits }, allStages)
+        val cover = Cover(title ?: name, lesson?.line.orEmpty(), LearnKind.Lesson, lesson?.picture)
+        val action = ready?.let { CoverAction(cover.startLabel(), guard.guarded { start(it.lesson.id) }) }
+        when {
+            wait is SetupWait.Held -> CoverShelf(emptyList()) { HeldLessonCover(cover, wait.limit, navigator::open) }
+            title != null -> CoverShelf(emptyList()) { LearnCover(cover, action) }
+        }
+        if (waits) {
+            LessonOneReadyStatus(false) {
+                SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
+            }
         }
     }
 }
@@ -817,10 +816,14 @@ internal fun LearnAtRest(
     }
 }
 
-/** One readable column, scrolled, as main's `Page`, over the page's [bottomBar] when it has one. */
+/**
+ * One readable column, scrolled, as main's `Page`, over the page's [bottomBar] when it has one. With no [columnWidth] it's as
+ * wide as the page.
+ */
 @Composable
 internal fun LearnPage(
     padding: PaddingValues,
+    columnWidth: Dp = PAGE_WIDTH,
     note: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable () -> Unit,
@@ -844,7 +847,7 @@ internal fun LearnPage(
                     Column(
                         modifier =
                             Modifier
-                                .widthIn(max = PAGE_WIDTH)
+                                .widthIn(max = columnWidth)
                                 .fillMaxWidth()
                                 .padding(pagePadding())
                                 .padding(bottom = noteRoom.height),
@@ -855,7 +858,7 @@ internal fun LearnPage(
                     }
                 }
                 if (bottomBar != null) {
-                    BottomBar(note = note, columnWidth = PAGE_WIDTH, columnAtStart = atStart, noteRoom = noteRoom, content = bottomBar)
+                    BottomBar(note = note, columnWidth = columnWidth, columnAtStart = atStart, noteRoom = noteRoom, content = bottomBar)
                 }
             }
         }

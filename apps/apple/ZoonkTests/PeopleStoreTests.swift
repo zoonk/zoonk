@@ -94,6 +94,17 @@ struct PeopleStoreTests {
     #expect(page.shownNow?.title == "Pottery")
   }
 
+  @Test func aPhotoTakenOffThePageLeavesTheAccountToo() async throws {
+    var account = CurrentAccount.planTestAccount
+    account.user.image = "https://zoonk.test/old.webp"
+    let session = SessionStore.preview(account: account)
+    let store = PeopleStore(
+      api: PeopleAPI(clients: .test(PageSwitchServer())), cache: AppCache(session: session))
+
+    #expect(await store.save(.removePhoto) == nil)
+    #expect(session.account?.user.image == nil)
+  }
+
   private func openPage() async throws -> (PageSwitchServer, PeopleStore) {
     let server = PageSwitchServer()
     let store = PeopleStore(
@@ -143,6 +154,10 @@ private actor PageSwitchServer: ClientTransport {
       return jsonResponse(#"{"changed":true,"id":null,"page":\#(page)}"#)
     }
 
+    if operationID == "removePagePhoto" {
+      return jsonResponse(#"{"changed":true,"id":null,"page":\#(page)}"#)
+    }
+
     if operationID == "getOwnShare" {
       return readsShare
         ? jsonResponse(#"{"address":\#(address),"code":["1"]}"#) : failed
@@ -186,7 +201,7 @@ private actor PageSwitchServer: ClientTransport {
 
     return #"""
       {"addresses":{"page":\#(address),"site":null,"siteState":"needsPlus"},"adultOn":null,"ageNeeded":null,"belt":null,"contact":null,
-      "cvGenerationId":null,"interests":[],"isReviewAsked":false,"isSearchable":true,"line":null,
+      "cvGenerationId":null,"interests":[],"isReviewAsked":false,"isSearchable":true,"isVerified":false,"line":null,
       "links":[\#(links)],"name":"Ana Souza","now":\#(now),"photoState":"hidden","photoUrl":null,
       "place":null,"projects":[],"removedReason":null,"showsBelt":true,"showsPlace":true,
       "skills":[],"state":"\#(losesAnswer != nil && !isPublished ? "private" : "public")","username":"\#(username)",

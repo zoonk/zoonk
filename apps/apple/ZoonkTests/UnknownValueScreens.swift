@@ -32,9 +32,9 @@ enum UnknownValueScreens {
         NamedJob(named).job.sections.map(\.kind.rawValue)
           == named.opening.sections.filter { $0.kind != .unrecognized }.map(\.kind.rawValue)
       }),
-    "BrandRequest.files.kind": check(
-      BrandRequest.File.self, isNew: { !$0.isPhoto },
-      isLeftOut: { String(localized: $0.label) == "Your file" }),
+    "CallPage.mock": check(
+      CallPage.self, isNew: { $0.mock?.value1 == .unrecognized },
+      isLeftOut: { $0.mock.flatMap { speakingMockName($0.value1.rawValue) } == nil }),
     "ChallengeWin.kind": check(
       ChallengeWin.self, isNew: { $0.kind == .unrecognized },
       isLeftOut: { win in
@@ -136,6 +136,13 @@ enum UnknownValueScreens {
     },
     "SpeakingPaperTask.mode": speakingPaper(\.mode, isNew: .unrecognized, known: .monologue),
     "SpeakingPaperTask.stimulus": speakingPaper(\.stimulus, isNew: .unrecognized, known: .topic),
+    "SpeakingTaskPreview.level": check(
+      Components.Schemas.SpeakingTaskPreview.self, isNew: { $0.level == .unrecognized },
+      isLeftOut: { preview in
+        var tried = preview
+        tried.task.lastTry = .init(atLevel: 1, conversationId: "1", nearLevel: 0, rated: 2)
+        return LastResult(tried, open: { _ in })?.score == nil
+      }),
     "SpeakingTask.mode": speakingTask(\.mode, isNew: .unrecognized, known: .monologue),
     "SpeakingTask.stimulus": speakingTask(\.stimulus, isNew: .unrecognized, known: .topic),
     "SpeakingTask.role": check(
@@ -143,7 +150,7 @@ enum UnknownValueScreens {
       isLeftOut: { CharacterRow.role($0.role) == nil }),
     "SpeakingPaperTask.role": check(
       Components.Schemas.SpeakingPaperTask.self, isNew: { $0.role == .unrecognized },
-      isLeftOut: { SpeakingPaperSection.role($0.role) == nil }),
+      isLeftOut: { CharacterRow(role: $0.role).name.isEmpty }),
     "TeachingChange.form": check(
       Components.Schemas.TeachingChange.self, isNew: { $0.form == .unrecognized },
       isLeftOut: { $0.form.title == nil }),
@@ -176,19 +183,32 @@ enum UnknownValueScreens {
       }),
   ]
 
-  /// The exam page's speaking tasks draw the same whatever the value.
+  /// An exam's speaking task draws the same whatever the value, in its list and on its own page.
   private static func speakingPaper<Value: Equatable>(
     _ field: WritableKeyPath<Components.Schemas.SpeakingPaperTask, Value>, isNew new: Value,
     known: Value
   ) -> @MainActor (Any) -> Bool {
-    check(
-      Components.Schemas.SpeakingPaper.self,
-      isNew: { $0.tasks.contains { $0[keyPath: field] == new } },
-      isLeftOut: { paper in
-        var other = paper
-        for index in other.tasks.indices { other.tasks[index][keyPath: field] = known }
-        return drawsAlike(paper, other) { SpeakingPaperSection(paper: $0, goalId: "1") }
-      })
+    { answer in
+      let papers = check(
+        Components.Schemas.SpeakingPaper.self,
+        isNew: { $0.tasks.contains { $0[keyPath: field] == new } },
+        isLeftOut: { paper in
+          var other = paper
+          for index in other.tasks.indices { other.tasks[index][keyPath: field] = known }
+          return drawsAlike(paper, other) {
+            SpeakingPaperSection(paper: $0, goalId: "1")
+          }
+        })
+      let previews = check(
+        Components.Schemas.SpeakingTaskPreview.self,
+        isNew: { $0.task[keyPath: field] == new },
+        isLeftOut: { preview in
+          var other = preview
+          other.task[keyPath: field] = known
+          return drawsAlike(preview, other) { UnwrittenExamTask(speakingTask: $0) }
+        })
+      return papers(answer) || previews(answer)
+    }
   }
 
   /// Whom an exam's call is with draws the same whatever the value.

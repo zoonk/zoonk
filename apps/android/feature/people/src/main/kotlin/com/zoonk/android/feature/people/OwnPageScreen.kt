@@ -59,6 +59,7 @@ import com.zoonk.android.feature.brands.FACT_ROOM
 import com.zoonk.android.feature.brands.MenuItem
 import com.zoonk.android.feature.brands.ProfileHeader
 import com.zoonk.android.feature.brands.ProfilePage
+import com.zoonk.android.feature.brands.SocialLinks
 import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.feature.onboarding.start.picked
 import com.zoonk.android.feature.stages.WhileShown
@@ -82,7 +83,6 @@ import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OnFirstLine
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.ResourceScaffold
@@ -236,11 +236,14 @@ private fun OwnPageContent(
     }
 }
 
-/** Nothing they wrote or chose to show, so what they learned here counts once it's switched on. */
+/**
+ * Nothing they wrote or chose to show, so what they learned here counts once it's switched on. Their photo may have come
+ * with their account.
+ */
 private val OwnPage.isUnbegun: Boolean
     get() =
         state == OwnPage.State.PRIVATE && listOfNotNull(contact, line, place).isEmpty() && experience.isEmpty() && interests.isEmpty() &&
-            links.isEmpty() && projects.isEmpty() && skills.none { it.isShown || it.isTyped } && photoState != OwnPage.PhotoState.SHOWN
+            links.isEmpty() && projects.isEmpty() && skills.none { it.isShown || it.isTyped }
 
 @Composable
 private fun OwnActions(
@@ -349,12 +352,13 @@ private fun OwnHeader(
                 style = MaterialTheme.typography.bodyLarge,
             )
         },
+        isVerified = page.isVerified,
         wideMark = WIDE_PHOTO,
     ) {
         if (!isPublic) PlainFact(stringResource(R.string.people_only_you), R.drawable.ic_lock)
         page.place?.takeIf { page.showsPlace }?.let { PlainFact(it) }
         page.belt?.takeIf { page.showsBelt }?.let { BeltFact(it) }
-        PersonLinks(page.links.filter { it.isShown }.map { it.url })
+        SocialLinks(page.links.filter { it.isShown }.map { it.url })
         page.addresses?.let { Addresses(it, app, pages) }
     }
 }
@@ -379,7 +383,6 @@ private fun OwnPhoto(
     )
 }
 
-/** One that came from another account isn't theirs to show here yet. */
 internal val OwnPage.ownPhoto: String? get() = photoUrl.takeUnless { photoState == OwnPage.PhotoState.NEEDS_UPLOAD }
 
 /** Where the page is: ours, then the person's own, which opens where it's set up. */
@@ -475,41 +478,36 @@ private fun BrokenRules() {
 @Composable
 private fun CvWait(pages: OwnPageViewModel) {
     val run by pages.cvFollower.run.collectAsStateWithLifecycle()
-    Column(Modifier.padding(top = 24.dp).widthIn(max = FORM_WIDTH), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(companyMarkSize(PLACE_MARK))
-                    .background(
-                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                        RoundedCornerShape(companyMarkSize(PLACE_MARK) * PLACE_CORNER_SHARE),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
+    UnderPhoto { wordsStart ->
+        Column(
+            Modifier.widthIn(max = FORM_WIDTH).padding(start = wordsStart, top = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (pages.isSendingCv) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 } else {
                     MarkIcon(R.drawable.ic_description, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                Text(
+                    pages.cvName ?: stringResource(R.string.people_cv_yours),
+                    Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.MiddleEllipsis,
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
-            Text(
-                pages.cvName ?: stringResource(R.string.people_cv_yours),
-                Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.MiddleEllipsis,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
-        }
-        if (!pages.isSendingCv) {
-            GenerationWait(
-                GenerationKind.CvImport,
-                run,
-                onRetry =
-                    pages.cvFollower::retry.takeIf {
-                        run.failure ==
-                            GenerationFailure.Connection
-                    },
-            )
+            if (!pages.isSendingCv) {
+                GenerationWait(
+                    GenerationKind.CvImport,
+                    run,
+                    onRetry =
+                        pages.cvFollower::retry.takeIf {
+                            run.failure ==
+                                GenerationFailure.Connection
+                        },
+                )
+            }
         }
     }
 }

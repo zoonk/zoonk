@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.player
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -57,7 +55,7 @@ import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageText
@@ -135,9 +133,7 @@ fun LessonWaitingScreen(
             else -> run.awaited
         }
     val refused =
-        (current as? LessonWriting.Refused)?.refusal?.takeIf {
-            it == LessonRefusal.NotFound || it == LessonRefusal.Failed
-        }
+        (current as? LessonWriting.Refused)?.refusal?.takeIf { it == LessonRefusal.NotFound }
 
     if (refused != null) {
         LessonFrame(
@@ -312,8 +308,7 @@ private fun ReadyNow(
         }
 
     val kind = if (alternative is ReadyAlternative.ReadyAlternativeLessonValue) LearnKind.Lesson else LearnKind.Review
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.player_ready_now))
+    PageSection(stringResource(R.string.player_ready_now), modifier) {
         ListRow(
             headline = { Text(label) },
             modifier = Modifier.bleed(LIST_ITEM_INSET).fillMaxWidth(),

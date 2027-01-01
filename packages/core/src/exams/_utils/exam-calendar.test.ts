@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { type ExamBlueprint } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
+import { type ExamReading } from "../../library/exams/exam-reading";
 import { getExamFormat } from "../view/_utils/exam-format";
 import { getExamCalendar, getGoalDateKind } from "./exam-calendar";
 
@@ -16,7 +16,7 @@ function examBlueprint({
   days: string[];
   ownerId?: string | null;
   year: number;
-}): ExamBlueprint {
+}): ExamReading {
   const generatedAt = new Date("2026-09-01T00:00:00Z");
 
   return {
@@ -37,6 +37,7 @@ function examBlueprint({
       year,
     },
     examDate: null,
+    examId: randomUUID(),
     generatedAt,
     id: randomUUID(),
     identityKey: `test-exam-${randomUUID()}`,
@@ -48,6 +49,7 @@ function examBlueprint({
     promptVersion: "test",
     registrationEndsAt: null,
     role: null,
+    roleKey: "",
     runId: "test",
     sourceId: null,
     structure: {},
@@ -62,11 +64,7 @@ function toBasisDays(days: string[]) {
   return days.map((date) => ({ citation, date, kind: "exam", label: "Physics", startTime: null }));
 }
 
-function withBasis(
-  blueprint: ExamBlueprint,
-  days: string[],
-  earlier: string[] = [],
-): ExamBlueprint {
+function withBasis(blueprint: ExamReading, days: string[], earlier: string[] = []): ExamReading {
   const edition = blueprint.edition as Record<string, unknown>;
 
   return {
@@ -295,6 +293,83 @@ describe(getExamCalendar, () => {
       days: [{ date: "2027-06-03" }],
       estimated: true,
       stageDays: [],
+    });
+  });
+
+  it("keeps a day estimated from a passed notice an estimate once the next sittings are announced", () => {
+    const blueprint = withBasis(examBlueprint({ days: ["2026-09-13"], year: 2026 }), [
+      "2027-03-14",
+    ]);
+
+    const goal = goalOn("2027-09-12", { examDay: "official" });
+
+    expect(getExamCalendar({ blueprint, goal })).toMatchObject({
+      days: [{ date: "2027-09-12" }],
+      estimated: true,
+      stageDays: [],
+    });
+  });
+
+  it("keeps the day a learner sat the exam once a later sitting's notice replaces its own", () => {
+    const march = examBlueprint({ days: ["2027-03-14"], year: 2027 });
+
+    const blueprint = {
+      ...march,
+      edition: {
+        ...(march.edition as object),
+        expectedFrom: { dates: [], notices: toBasisDays(["2026-12-13"]) },
+      },
+    };
+
+    expect(getExamCalendar({ blueprint, goal: goalOn("2026-12-13") })).toMatchObject({
+      days: [{ date: "2026-12-13" }],
+      estimated: false,
+      stageDays: [{ date: "2026-12-13" }],
+    });
+  });
+
+  it("never ends an exam expected in December because March's sitting passed", () => {
+    const march = withBasis(examBlueprint({ days: ["2027-03-14"], year: 2027 }), [
+      "2027-03-14",
+      "2027-07-04",
+    ]);
+
+    const edition = march.edition as { expectedFrom: object };
+
+    const blueprint = {
+      ...march,
+      edition: {
+        ...edition,
+        expectedFrom: { ...edition.expectedFrom, notices: toBasisDays(["2026-12-13"]) },
+      },
+    };
+
+    expect(getExamCalendar({ blueprint, goal: goalOn("2027-12-12") })).toMatchObject({
+      days: [{ date: "2027-12-12" }],
+      estimated: true,
+      stageDays: [],
+    });
+  });
+
+  it("never takes the notice's sitting for the exam's when the learner prepares for a later one", () => {
+    const blueprint = withBasis(examBlueprint({ days: ["2027-03-14"], year: 2027 }), [
+      "2027-03-14",
+      "2027-07-04",
+    ]);
+
+    const july = goalOn("2027-07-04", { examMonth: 7, examYear: 2027 });
+    const march = goalOn("2027-03-14", { examYear: 2027 });
+
+    expect(getExamCalendar({ blueprint, goal: july })).toMatchObject({
+      days: [{ date: "2027-07-04" }],
+      estimated: true,
+      stageDays: [],
+    });
+
+    expect(getExamCalendar({ blueprint, goal: march })).toMatchObject({
+      days: [{ date: "2027-03-14" }],
+      estimated: false,
+      stageDays: [{ date: "2027-03-14" }],
     });
   });
 

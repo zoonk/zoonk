@@ -2,28 +2,23 @@ package com.zoonk.android.feature.brands
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.R
-import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.unknownValue
-import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.ui.testing.ShownWords
-import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.models.BrandOpening
 import com.zoonk.api.models.BrandOpeningPay
 import com.zoonk.api.models.BrandOpeningSection
-import com.zoonk.api.models.BrandRequest
+import com.zoonk.api.models.CompanyCourse
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** What a person brought to a company stays readable when it has a kind or a status this build doesn't know. */
 @RunWith(AndroidJUnit4::class)
 class BrandsUnknownValuesTest {
     @get:Rule
@@ -32,24 +27,11 @@ class BrandsUnknownValuesTest {
     private val shown by lazy { ShownWords(compose) }
 
     @Test
-    fun aFileOfANewKindIsCalledAFile() {
-        val document = knownValue<BrandRequest>("BrandRequest.files.kind").copy(fileLine = LINE)
-        val new = unknownValue<BrandRequest>("BrandRequest.files.kind").copy(fileLine = LINE)
-        val words = shownRequest(new)
+    fun aLessonOfANewKindStillShowsOnItsPage() {
+        val lesson = unknownValue<CompanyCourse>("CompanyCourse.kind")
 
-        assertEquals(shownRequest(document), words)
-        assertTrue(words.containsAll(listOf(appString(R.string.brands_your_file), LINE)))
-    }
-
-    @Test
-    fun aRequestWithANewStatusKeepsWhatTheLearnerWroteAndCanBeChanged() {
-        val request =
-            knownValue<BrandRequest>("BrandRequest.files.kind")
-                .copy(need = null, status = BrandRequest.Status.UNKNOWN_DEFAULT_OPEN_API, words = LINE)
-        val words = shownRequest(request)
-
-        assertTrue(words.containsAll(listOf(appString(R.string.cannot_show_yet), LINE, appString(R.string.brands_change))))
-        assertFalse(appString(R.string.load_failed_try_again) in words)
+        assertTrue(lesson.title in shownLessons(lesson))
+        assertEquals(shownLessons(lesson.copy(kind = CompanyCourse.Kind.WHY)), shownLessons(lesson))
     }
 
     @Test
@@ -80,23 +62,12 @@ class BrandsUnknownValuesTest {
 
     private fun shownFacts(job: BrandOpening) = shown.of { Column { JobFacts(job) } }
 
-    private fun shownRequest(request: BrandRequest): List<String> {
-        val plan = CompanyPlanViewModel(SavedStateHandle()) { _, _ -> WriteOutcome.Obsolete }
-        return shown.of {
-            UnderstoodAsk(
-                request = request,
-                status = request.status,
-                run = GenerationRun(),
-                plan = plan,
-                restart = AskRestart(start = {}, busy = false, error = null),
-                onReconnect = {},
-                onChange = {},
-                onLearnOnZoonk = {},
-                navigate = {},
-                onClose = {},
-            )
+    private fun shownLessons(lesson: CompanyCourse) =
+        shown.of {
+            LazyVerticalGrid(GridCells.Fixed(1)) {
+                productLessons(listOf(PageEntry.Company(lesson)), RowLook(color = null, finished = emptySet(), onOpen = {})) {}
+            }
         }
-    }
 }
 
 private const val LINE = "Bikes that fit in a lift"

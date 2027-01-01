@@ -31,7 +31,7 @@ function StoppedAction({ rebuild }: { rebuild: StoppedRebuild }) {
 
 /**
  * New lessons the learner asked for, as one row in the offer's slot until they're in: being written,
- * or stopped with its way on (Try again, or an account for a guest). All stages says it in the same
+ * or stopped with its way on (Try again, or an account for a guest). Full plan says it in the same
  * words.
  */
 export function HomeRebuild() {
@@ -60,7 +60,7 @@ export function HomeRebuild() {
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         {body && <ListRowDescription>{body}</ListRowDescription>}
-        {/* Under the words, as All stages' notice has it, so a narrow column never squeezes them. */}
+        {/* Under the words, as Full plan's notice has it, so a narrow column never squeezes them. */}
         {shown !== "preparing" && (
           <span className="mt-2 flex">
             <StoppedAction rebuild={shown} />

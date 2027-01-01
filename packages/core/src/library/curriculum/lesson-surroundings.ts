@@ -1,5 +1,5 @@
 import "server-only";
-import { loadCourseReadersKnow } from "../../brands/problems/readers-know";
+import { loadCourseReadersKnow } from "../../brands/written-courses/readers-know";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
 import { loadLessonDataTables } from "../data-tables/load-data-tables";
 import { loadLessonExams, loadLessonShortAnswers } from "../lessons/_utils/lesson-exams";

@@ -3,6 +3,8 @@
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
+import { CoverShelf } from "../_components/cover";
+import { CoverFrame } from "../_components/cover-frame";
 import { EnterButton, EnterLink } from "../_components/enter-button";
 import { ChangeSaveError } from "../_components/save-error";
 import { StageLesson, StageLessons } from "../_components/stage-lessons";
@@ -18,7 +20,7 @@ import { useSessionAction } from "../session/use-session-action";
 import { RelatedCourses } from "../stages/related-courses";
 import { usePathStageName } from "../stages/stage-name";
 import { useHome } from "./home-context";
-import { CoverFrame, NextCover } from "./home-cover";
+import { NextCover } from "./home-cover";
 
 function NextLevelCover({ offer }: { offer: NextLevel }) {
   const t = useExtracted();
@@ -60,7 +62,7 @@ function FightRows({ fights }: { fights: readonly GoalStop[] }) {
 
   return (
     fights.length > 0 && (
-      <StageLessons>
+      <StageLessons count={fights.length}>
         {fights.map((stop) => (
           <StageLesson
             detail={stop.stage ? stageName(stop.stage) : undefined}
@@ -84,18 +86,22 @@ function NothingNext({ fights }: { fights: readonly GoalStop[] }) {
 
   if (!fight) {
     return (
-      <CoverFrame subject={{ kind: "goalEnd" }} title={t("You finished your plan.")}>
-        <EnterLink href={newGoalHref} size="lg">
-          {t("New goal")}
-        </EnterLink>
-      </CoverFrame>
+      <CoverShelf>
+        <CoverFrame subject={{ kind: "goalEnd" }} title={t("You finished your plan.")}>
+          <EnterLink href={newGoalHref} size="lg">
+            {t("New goal")}
+          </EnterLink>
+        </CoverFrame>
+      </CoverShelf>
     );
   }
 
   return (
     <>
-      <NextCover key={fight.key} stop={fight} />
-      <FightRows fights={others} />
+      <CoverShelf>
+        <NextCover key={fight.key} stop={fight} />
+        <FightRows fights={others} />
+      </CoverShelf>
       <LearnLink
         className={buttonVariants({ className: "self-start", size: "lg", variant: "outline" })}
         href={newGoalHref}
@@ -120,10 +126,10 @@ export function HomeFinished() {
   return (
     <>
       {offer && offer.kind !== "related" ? (
-        <>
+        <CoverShelf>
           <NextLevelCover offer={offer} />
           <FightRows fights={fights} />
-        </>
+        </CoverShelf>
       ) : (
         <NothingNext fights={fights} />
       )}

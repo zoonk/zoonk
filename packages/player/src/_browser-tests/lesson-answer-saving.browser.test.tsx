@@ -3,7 +3,7 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { type Mock, afterEach, assert, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { placeTimelineEvents, press } from "../_test-utils/activity-player";
 import { RIGHT_OPTION, WRONG_OPTION, answer } from "../_test-utils/check-answers";
 import { TestIntl } from "../_test-utils/render";
@@ -520,7 +520,7 @@ describe("saving answers", () => {
     await answer(RIGHT_OPTION, "Correct!");
     failing.resolve({ reason: "failed" });
 
-    await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
+    await expect.element(notSaved()).toBeVisible();
 
     left.unmount();
 
@@ -553,7 +553,7 @@ describe("saving answers", () => {
     await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
   });
 
-  it("saves an answer given before a start that failed once trying again starts the lesson", async () => {
+  it("keeps the lesson on screen when its start fails, and saves the answer once Continue starts it", async () => {
     const lesson = buildLesson([teachingStep("check"), teachingStep("explanation")]);
     const failing = Promise.withResolvers<LessonStartOutcome>();
 
@@ -567,10 +567,15 @@ describe("saving answers", () => {
 
     await answer(RIGHT_OPTION, "Correct!");
     failing.resolve({ reason: "failed" });
-    await page.getByRole("button", { name: /^Try again/u }).click();
+
+    await expect.element(notSaved()).toBeVisible();
+
+    await userEvent.keyboard("{Enter}");
 
     await expect.poll(() => vi.mocked(adapters.checkStep).mock.calls.length).toBe(1);
     await expect.poll(() => unsentKeys()).toStrictEqual([]);
+    await expect.element(notSaved()).not.toBeInTheDocument();
+    await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
   });
 
   it.each([
@@ -603,7 +608,8 @@ describe("saving answers", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
     failing.resolve({ reason: "failed" });
 
-    await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
+    await expect.element(page.getByText("We couldn’t check your answer this time.")).toBeVisible();
+    await expect.element(field).toHaveValue(typed);
 
     left.unmount();
 

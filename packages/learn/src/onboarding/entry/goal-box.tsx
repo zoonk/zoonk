@@ -70,7 +70,7 @@ export function takeEarlyPastes({
  * The limit stays out of the server's HTML: a browser cuts a paste at `maxLength` before the page's
  * code arrives. What was pasted then goes to `onPaste` as a paste would, and the words typed stay:
  * at once in a box that keeps material, and when the words are sent in a box without room for it
- * (All stages', the buddy's), which carries it to Start.
+ * (Full plan's, the buddy's), which carries it to Start.
  */
 function useEarlyPaste({
   goal,
@@ -281,7 +281,7 @@ export function ComposerBox({
 }
 
 /**
- * The box a goal is typed in on every app page that starts one (Learn, All stages, the buddy): "I want
+ * The box a goal is typed in on every app page that starts one (Learn, Full plan, the buddy): "I want
  * to" and an example from the learner's own country.
  */
 export function GoalBox(props: Omit<ComposerBoxProps, "autoFocusOnPointer" | "example" | "label">) {

@@ -24,6 +24,9 @@ import {
   CourseFormat,
   CourseLevel,
   CourseWeightsStatus,
+  DraftAskKind,
+  DraftAskProblem,
+  DraftAskState,
   FeedbackContentKind,
   FeedbackStatus,
   FollowUpKind,
@@ -133,7 +136,15 @@ export const brandDocumentState = pgEnum("BrandDocumentState", BrandDocumentStat
 export const brandDocumentProblem = pgEnum("BrandDocumentProblem", BrandDocumentProblem);
 export const brandBillNoticeKind = pgEnum("BrandBillNoticeKind", BrandBillNoticeKind);
 export const brandChargeKind = pgEnum("BrandChargeKind", BrandChargeKind);
-export const academyCourseKind = pgEnum("AcademyCourseKind", AcademyCourseKind);
+export const draftAskKind = pgEnum("DraftAskKind", DraftAskKind);
+export const draftAskProblem = namedEnum("DraftAskProblem", DraftAskProblem, {
+  madeUp: "made_up",
+  noLesson: "no_lesson",
+  noSteps: "no_steps",
+  tooMuch: "too_much",
+});
+export const draftAskState = pgEnum("DraftAskState", DraftAskState);
+export const academyCourseKind = namedEnum("AcademyCourseKind", AcademyCourseKind, { why: "idea" });
 export const certificateKind = namedEnum("CertificateKind", CertificateKind, {
   languageLevel: "language_level",
 });
@@ -179,6 +190,7 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   checkSpeechClip: "check_speech_clip",
   checkUploadVisibility: "check_upload_visibility",
   classifyMistakeCause: "classify_mistake_cause",
+  draftCompanyLesson: "draft_company_lesson",
   drawTutorFigure: "draw_tutor_figure",
   endWebPlusBesideStore: "end_web_plus_beside_store",
   expirePersonPage: "expire_person_page",
@@ -186,6 +198,7 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   findRoleBrands: "find_role_brands",
   gradeMockEssays: "grade_mock_essays",
   judgeGoalAudience: "judge_goal_audience",
+  keepGooglePhoto: "keep_google_photo",
   makeChapterMindMap: "make_chapter_mind_map",
   makeMindMap: "make_mind_map",
   placeExamSkills: "place_exam_skills",
@@ -213,7 +226,6 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   updateLessonsShowing: "update_lessons_showing",
   voiceContentFix: "voice_content_fix",
   voiceWord: "voice_word",
-  writeAcademy: "write_academy",
   writeBrandCourse: "write_brand_course",
   writeLesson: "write_lesson",
   writeSecondTake: "write_second_take",

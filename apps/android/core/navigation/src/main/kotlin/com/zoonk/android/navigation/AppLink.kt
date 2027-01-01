@@ -178,18 +178,17 @@ object AppLink {
                         val scenario = query["scenarioId"]
                         if (listOfNotNull(goal, chapter, scenario).any { !uuid.matches(it) }) return null
                         if (kind != "practice" && goal == null) return null
-                        val from = query["from"]
                         when (kind) {
-                            "practice" -> AppRoute.Call(kind, goal, chapter ?: return null, from = from)
+                            "practice" -> AppRoute.Call(kind, goal, chapter ?: return null)
                             "personal" -> AppRoute.Call(kind, goal, scenarioId = scenario)
-                            "speakingMock" -> AppRoute.Call(kind, goal, from = from)
-                            "examSpeaking" -> AppRoute.Call(kind, goal, task = query["task"] ?: return null, from = from)
+                            "speakingMock" -> AppRoute.Call(kind, goal)
+                            "examSpeaking" -> AppRoute.Call(kind, goal, task = query["task"] ?: return null)
                             else -> null
                         }
                     }
 
                     "speaking" -> {
-                        AppRoute.Speaking(task = query["task"])
+                        AppRoute.Speaking
                     }
 
                     "settings" -> {
@@ -379,7 +378,7 @@ object AppLink {
                     }
 
                     "conversation" -> {
-                        AppRoute.Conversation(conversationId = second, from = query["from"], mock = query["mock"])
+                        AppRoute.Conversation(conversationId = second, mock = query["mock"])
                     }
 
                     "explain" -> {
@@ -394,10 +393,6 @@ object AppLink {
                         AppRoute.Brand(slug = second)
                     }
 
-                    "ask" -> {
-                        AppRoute.Ask(requestId = second)
-                    }
-
                     "c" -> {
                         AppRoute.Certificate(code = second)
                     }
@@ -408,6 +403,14 @@ object AppLink {
 
                     "m" -> {
                         AppRoute.SharedMindMap(code = second)
+                    }
+
+                    "speaking" -> {
+                        when (second) {
+                            "calls" -> AppRoute.YourCalls
+                            "exam" -> AppRoute.SpeakingExam
+                            else -> null
+                        }
                     }
 
                     "mind-maps" -> {
@@ -450,7 +453,7 @@ object AppLink {
                     }
 
                     first == "start" && second == "course" -> {
-                        AppRoute.CourseStart(courseId = third, chapterId = query["chapter"])
+                        AppRoute.CourseStart(courseId = third, chapterId = query["chapter"], job = query["job"])
                     }
 
                     else -> {
@@ -461,7 +464,8 @@ object AppLink {
 
             4 -> {
                 when (third.takeIf { first == "b" }) {
-                    "courses" -> AppRoute.BrandCourse(brandSlug = second, slug = path[3])
+                    "courses" -> AppRoute.CompanyCourse(brandSlug = second, slug = path[3])
+                    "lessons" -> AppRoute.CompanyLesson(brandSlug = second, courseSlug = path[3])
                     "jobs" -> AppRoute.Job(brandSlug = second, slug = path[3])
                     "products" -> AppRoute.Product(brandSlug = second, slug = path[3])
                     "topics" -> AppRoute.Brand(slug = second, topic = path[3])
@@ -470,9 +474,21 @@ object AppLink {
             }
 
             5 -> {
-                ProductTab.entries
-                    .find { first == "b" && third == "products" && it.path == path[4] }
-                    ?.let { AppRoute.Product(brandSlug = second, slug = path[3], tab = it) }
+                when (third.takeIf { first == "b" }) {
+                    "lessons" -> {
+                        AppRoute.CompanyLesson(brandSlug = second, courseSlug = path[3], lessonSlug = path[4])
+                    }
+
+                    "products" -> {
+                        ProductTab.entries.find { it.path == path[4] }?.let {
+                            AppRoute.Product(brandSlug = second, slug = path[3], tab = it)
+                        }
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
             }
 
             else -> {

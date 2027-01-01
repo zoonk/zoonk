@@ -48,20 +48,17 @@
         }
       }
     },
-    "%@ BP" : {
-      "comment" : "The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”."
-    },
     "%@ BP to go" : {
       "comment" : "How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”."
+    },
+    "%@ Brain Power (BP)" : {
+      "comment" : "The learner's Brain Power atop the Level page. The unit's short form follows its full name in parentheses, since the rest of the page uses the short form alone, such as “4,340 Brain Power (BP)”. A language whose short form is the full name leaves the parentheses out."
     },
     "%@ Energy" : {
       "comment" : "A calendar day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”."
     },
     "%@ of %@ right in the last %lld days" : {
 
-    },
-    "%@ today" : {
-      "comment" : "[energy-level] The buddy's Energy now, as a big number, such as “72% today”."
     },
     "%@, Level %@" : {
       "comment" : "Accessible label of the chip that opens Statistics. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation.",
@@ -134,6 +131,29 @@
                       "value" : "%arg answers"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days at full Energy" : {
+      "comment" : "A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “3 days at full Energy”. Energy is this page's title, the battery, never Brain Power. Start with the number, and write no percent or other number.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld day at full Energy"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld days at full Energy"
                 }
               }
             }
@@ -256,6 +276,9 @@
     "Day" : {
       "comment" : "Audio graph axis: the calendar's days"
     },
+    "Day without study" : {
+      "comment" : "What a day on which the learner studied nothing takes from Energy, beside its percent. Neutral: never “missed” or “skipped”."
+    },
     "Days studied" : {
 
     },
@@ -274,29 +297,6 @@
     "Every belt earned" : {
 
     },
-    "Full on %lld days" : {
-      "comment" : "Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "Full on %lld day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "Full on %lld days"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Gray" : {
       "comment" : "The gray belt's color, under it on the belt rack"
     },
@@ -308,6 +308,12 @@
     },
     "Green belt" : {
       "comment" : "Name of the green belt"
+    },
+    "How it works" : {
+      "comment" : "Title over what raises and lowers Energy, on the Energy page"
+    },
+    "How strong your study habit is" : {
+      "comment" : "Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop."
     },
     "Less" : {
       "comment" : "[activity-legend] The light end of a heatmap's legend: less activity."
@@ -366,9 +372,6 @@
     "Past 12 months" : {
 
     },
-    "Past 30 days" : {
-      "comment" : "Title of the Energy chart"
-    },
     "Patterns" : {
       "comment" : "Title of the stat with when the learner answers best"
     },
@@ -386,6 +389,9 @@
     },
     "Red belt" : {
       "comment" : "Name of the red belt"
+    },
+    "Right answer" : {
+      "comment" : "What one right answer adds to Energy, beside its percent"
     },
     "Right answers" : {
       "comment" : "[accuracy-rate] Statistics row: the share of answers right"
@@ -405,9 +411,6 @@
     "This page didn’t load" : {
 
     },
-    "Today" : {
-      "comment" : "Under the Energy chart's last bar"
-    },
     "Upcoming" : {
 
     },
@@ -422,6 +425,9 @@
     },
     "White belt" : {
       "comment" : "Name of the white belt"
+    },
+    "Wrong answer" : {
+      "comment" : "What one wrong answer takes from Energy, beside its percent"
     },
     "Yellow" : {
       "comment" : "The yellow belt's color, under it on the belt rack"

@@ -1,12 +1,11 @@
 "use client";
 
-import { publishChangeAction, publishEditsAction } from "@/lib/dashboard/change-actions";
+import { publishChangeAction, publishEditAction } from "@/lib/dashboard/change-actions";
 import { type CompanyJobDetail } from "@zoonk/core/brands/openings/get-company-job";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { isSameList } from "@zoonk/utils/same-list";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { flushSync } from "react-dom";
@@ -16,10 +15,8 @@ import { usePublish } from "../use-publish";
 import { JobFactRows } from "./job-fact-rows";
 import { JobLines } from "./job-lines";
 import { type JobSection, type JobWords, NEW_JOB, cleanJob, toJobWords } from "./job-words";
-import { TaughtIn } from "./taught-in";
 import { isApplyAddress } from "./web-address";
 
-const NO_COURSES: readonly { id: string; title: string }[] = [];
 const SECTIONS = ["about", "does", "asks", "plus", "offers", "steps", "company"] as const;
 
 function useSectionTitles(): Record<JobSection, string> {
@@ -56,34 +53,6 @@ function useSectionTitles(): Record<JobSection, string> {
   };
 }
 
-/** What teaches each requirement, apart from its words: a line has to be live before a course is tied to it. */
-function useTaught(lessons: CompanyJobDetail["lessons"]) {
-  const [draft, setDraft] = useState<Record<string, string[]>>({});
-
-  const edits = Object.entries(draft).flatMap(([line, courseIds]) => {
-    const saved = lessons[line];
-
-    return saved && !isSameList(saved.courseIds.toSorted(), courseIds.toSorted())
-      ? [
-          {
-            id: saved.lineId,
-            model: "OpeningLine",
-            setCourses: courseIds,
-            was: { setCourses: saved.courseIds },
-          },
-        ]
-      : [];
-  });
-
-  return {
-    clear: () => setDraft({}),
-    courseIdsOf: (line: string) => draft[line] ?? lessons[line]?.courseIds ?? [],
-    edits,
-    set: (line: string, courseIds: string[]) =>
-      setDraft((current) => ({ ...current, [line]: courseIds })),
-  };
-}
-
 /**
  * A job as its company keeps it: its facts, then its posting line by line, in the order people read
  * it. The page is its own form, and nothing is live before Publish.
@@ -91,13 +60,11 @@ function useTaught(lessons: CompanyJobDetail["lessons"]) {
 export function JobEditor({
   actions,
   children,
-  courses = NO_COURSES,
   job,
 }: {
   actions?: React.ReactNode;
   /** Beside the posting, such as who prepares for it. */
   children?: React.ReactNode;
-  courses?: readonly { id: string; title: string }[];
   /** Left out for a new one. */
   job?: CompanyJobDetail;
 }) {
@@ -115,9 +82,7 @@ export function JobEditor({
   });
 
   const [open, setOpen] = useState<{ line: number; section: JobSection } | null>(null);
-  const taught = useTaught(job?.lessons ?? {});
-
-  const isChanged = Object.keys(set).length > 0 || taught.edits.length > 0;
+  const isChanged = Object.keys(set).length > 0;
   const missing = ready.title === "" ? "title" : !isApplyAddress(words.applyUrl) && "applyUrl";
   /** Set once someone presses with something missing, which its field then says. */
   const [asked, setAsked] = useState(false);
@@ -154,7 +119,6 @@ export function JobEditor({
       message: job ? t("The job is updated") : t("The job is on your page"),
       onPublished: (kept) => {
         keep(kept);
-        taught.clear();
 
         if (!job) {
           router.push("/dashboard/jobs");
@@ -162,12 +126,7 @@ export function JobEditor({
       },
       save: (keyOf) =>
         job
-          ? publishEditsAction([
-              ...(Object.keys(set).length > 0
-                ? [{ id: job.id, model: "BrandOpening", set, was }]
-                : []),
-              ...taught.edits,
-            ])
+          ? publishEditAction({ id: job.id, model: "BrandOpening", set, was })
           : publishChangeAction(added, keyOf(added)),
     });
   };
@@ -215,7 +174,7 @@ export function JobEditor({
             />
             {SECTIONS.map((section) => (
               <JobLines
-                countLessons={(line) => job?.lessons[line]?.count ?? 0}
+                countLessons={(line) => job?.lessons[line] ?? 0}
                 isParagraph={section === "about" || section === "company"}
                 key={section}
                 lines={words[section]}
@@ -223,16 +182,6 @@ export function JobEditor({
                 onChange={(lines) => edit({ [section]: lines })}
                 onOpen={(line) => setOpen(line === null ? null : { line, section })}
                 open={open?.section === section ? open.line : null}
-                renderOpen={(line) =>
-                  job?.lessons[line] &&
-                  courses.length > 0 && (
-                    <TaughtIn
-                      courseIds={taught.courseIdsOf(line)}
-                      courses={courses}
-                      onChange={(courseIds) => taught.set(line, courseIds)}
-                    />
-                  )
-                }
                 title={titles[section]}
               />
             ))}

@@ -1,3 +1,4 @@
+import { getString, parseJsonOrNull } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type GatewayCharge } from "../pricing/call-cost";
 
@@ -25,6 +26,15 @@ const successfulModelAttemptSchema = z.object({
     .array(z.object({ credentialType: z.string().optional(), success: z.boolean().optional() }))
     .optional(),
   success: z.literal(true),
+});
+
+const failedAttemptSchema = z.object({ error: z.string() });
+const failedModelSchema = z.object({ providerAttempts: z.array(failedAttemptSchema) });
+
+const failedCallSchema = z.object({
+  providerMetadata: z.object({
+    gateway: z.object({ routing: z.object({ modelAttempts: z.array(failedModelSchema) }) }),
+  }),
 });
 
 const servedTierSchema = z.enum(["flex", "priority"]);
@@ -96,4 +106,14 @@ export function readGatewayMetadata(
     serviceTier: servedTierSchema.safeParse(gateway?.serviceTier).data,
     speed: z.literal("fast").safeParse(routing?.speed).data,
   };
+}
+
+/** What each model's providers answered in a call that failed. Empty when the gateway didn't say. */
+export function readFailedAttempts(error: Error): string[][] {
+  const body = parseJsonOrNull(getString(error.cause, "responseBody") ?? "");
+  const routing = failedCallSchema.safeParse(body).data?.providerMetadata.gateway.routing;
+
+  return (routing?.modelAttempts ?? []).map(({ providerAttempts }) =>
+    providerAttempts.map((attempt) => attempt.error),
+  );
 }

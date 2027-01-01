@@ -1,10 +1,13 @@
 package com.zoonk.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,8 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.language.LanguagePracticeNotice
@@ -32,13 +35,14 @@ import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.stopQuestionCount
 import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.feature.session.toPathStop
+import com.zoonk.android.feature.subscription.AllowanceLeft
 import com.zoonk.android.feature.subscription.LessonAllowance
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
-import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.EnergyBattery
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -46,17 +50,53 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.RowPicture
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.comesBackDay
 import com.zoonk.android.ui.components.revealWhenShown
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnQuietRow
 import com.zoonk.api.models.OnboardingMissions
+
+/** Main's `HomeEnergy`. */
+@Composable
+internal fun LearnEnergy(
+    aside: LearnAsideState,
+    besideLessons: Boolean,
+) {
+    val energy = aside.buddy.energy ?: return
+    val share = energy / PERCENT
+    ListRow(
+        headline = { Text(stringResource(R.string.stats_energy)) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        onClick = { aside.actions.navigate(AppRoute.StatsEnergy) },
+        leading = {
+            val battery: @Composable (Dp) -> Unit = { EnergyBattery(share.toFloat(), Modifier.requiredWidth(it)) }
+            if (besideLessons) {
+                RowPicture { battery(rowMarkSize() * 1.5f) }
+            } else {
+                // Wider than the missions' marks under it, it reaches into the gap after it, so the words start on one edge.
+                Box(Modifier.size(rowMarkSize()).wrapContentWidth(Alignment.Start, unbounded = true), contentAlignment = Alignment.Center) {
+                    battery(rowMarkSize() * 1.25f)
+                }
+            }
+        },
+        meta = {
+            Text(
+                formatPercent(share, currentLocale()),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
+            )
+        },
+    )
+}
 
 @Composable
 internal fun LearnMissions(
@@ -75,7 +115,7 @@ internal fun LearnMissions(
     } else if (missions.isNotEmpty()) {
         if (full) {
             val locale = currentLocale()
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(SECTION_TITLE_GAP)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Buddy(aside.buddy, Modifier.size(20.dp), crop = BuddyCrop.Face)
                     SectionHeader(
@@ -182,10 +222,7 @@ private fun LimitRow(
     onSubscribe: () -> Unit,
 ) {
     val label = stringResource(R.string.limit_free_lessons)
-    val locale = currentLocale()
-    val whenWords =
-        shown.limit?.let { comesBackDay(it) }
-            ?: pluralStringResource(R.plurals.limit_left, shown.left, formatNumber(shown.left.toDouble(), locale))
+    val back = shown.limit?.let { comesBackDay(it) }
 
     SheetRow(
         title = label,
@@ -194,18 +231,8 @@ private fun LimitRow(
                 headline = { Text(label) },
                 modifier = Modifier.bleed(LIST_ITEM_INSET),
                 onClick = open,
-                leadingIsGlyph = false,
                 leading = { RowPicture { PlaceMark(R.drawable.ic_lock) } },
-                meta = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        AllowanceCells(shown.left, shown.total)
-                        Text(
-                            whenWords,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.zoonkType.data.withTabularFigures(),
-                        )
-                    }
-                },
+                meta = { if (back == null) AllowanceLeft(shown) else AllowanceLeft(shown, back) },
             )
         },
         opened = opened,
@@ -242,7 +269,6 @@ internal fun QuietRow(
     ListRow(
         headline = { Text(if (mistakes) stringResource(R.string.search_practice_mistakes) else stopTitle(stop)) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        leadingIsGlyph = false,
         leading = {
             RowPicture {
                 KindMark(if (mistakes) LearnKind.Mistakes else LearnKind.Review)
@@ -254,3 +280,5 @@ internal fun QuietRow(
     )
     if (aside.failed() == tap) InlineFailure(stringResource(R.string.learn_step_open_failed), Modifier.revealWhenShown())
 }
+
+private const val PERCENT = 100

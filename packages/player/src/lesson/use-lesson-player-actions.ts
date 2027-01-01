@@ -2,11 +2,13 @@
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
 import { gradeStepAnswer, needsPrivateCheck } from "@zoonk/core/lesson-player/grade-step-answer";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
+import { createUuid } from "@zoonk/utils/uuid";
 import { type Dispatch, use, useEffect, useEffectEvent } from "react";
 import { isMissedTry } from "../activities/_utils/hands-on-tools";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
 import { isServerGradedAnswer } from "./_utils/lesson-steps";
 import { ungradedAnswers } from "./_utils/ungraded-answers";
+import { checkAsGuess } from "./check-as-guess";
 import { type LessonPlayerActions } from "./lesson-player-context";
 import {
   type LessonPlayerAction,
@@ -33,6 +35,8 @@ import {
 type ActionsInput = {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
+  /** On a company's page every answer is a guess. */
+  isPageLesson: boolean;
   lesson: Pick<LessonPlayerLesson, "id" | "language" | "steps">;
   state: LessonPlayerState;
   track: (event: AnalyticsEvent) => void;
@@ -80,7 +84,8 @@ function useCompletionSave({
 }: Pick<ActionsInput, "adapters" | "dispatch" | "state"> &
   Pick<ReturnType<typeof useLessonRun>, "closeClock" | "ensureRun" | "flushUnsaved" | "startRun">) {
   const saveCompletion = useEffectEvent(async () => {
-    const [allSaved, run] = await Promise.all([flushUnsaved(), ensureRun()]);
+    const run = await ensureRun();
+    const allSaved = run !== null && (await flushUnsaved());
 
     const skippedWritingStepIds = state.skippedWritingStepIds.filter(
       (id) => !state.openerIds.includes(id),
@@ -144,7 +149,9 @@ function useCompletionSave({
 }
 
 export function useLessonPlayerActions(options: ActionsInput) {
-  const { adapters, dispatch, lesson, state, track, viewer, writeExampleLines } = options;
+  const { adapters, dispatch, isPageLesson, lesson, state, track, viewer, writeExampleLines } =
+    options;
+
   const lessonRun = useLessonRun({ adapters, dispatch, lesson, state, viewer });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
   const ungraded = ungradedAnswers({ lesson, viewer: lessonRun.viewer });
@@ -174,7 +181,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
     }
 
     const event = analyticsFor({ answer, step }, state.lessonId);
-    const attemptId = crypto.randomUUID();
+    const attemptId = createUuid();
 
     if (event) {
       track(event);
@@ -200,15 +207,10 @@ export function useLessonPlayerActions(options: ActionsInput) {
 
     writeExampleLines();
 
-    if (answer.kind === "hook") {
-      const result = revealGuess({ optionId: answer.optionId, step });
-      track({ name: "Hook Answered", properties: { lesson_id: state.lessonId } });
+    if (answer.kind === "hook" || isPageLesson) {
       void ensureRun();
-
-      if (result) {
-        dispatch({ counts: false, result, stepId: step.id, type: "checkResolved" });
-      }
-
+      const { id: lessonId, language } = lesson;
+      checkAsGuess({ answer, dispatch, language, lessonId, step, track });
       return;
     }
 
@@ -230,6 +232,13 @@ export function useLessonPlayerActions(options: ActionsInput) {
   };
 
   const kept = use(KeptChoicesContext);
+
+  /** For what comes many times a second, such as typing: a start that failed waits for an answer. */
+  const startOnce = () => {
+    if (state.run.status === "idle") {
+      void ensureRun();
+    }
+  };
 
   const actions: LessonPlayerActions = {
     acceptRecording: recordingHandler(state, dispatch),
@@ -268,21 +277,20 @@ export function useLessonPlayerActions(options: ActionsInput) {
         dispatch({ stepId, type: "skipWriting" });
       }
     },
-    ...practiceActions(adapters, dispatch, ensureRun),
+    ...practiceActions({ adapters, dispatch, ensureRun, startOnce }),
     engage: () => {
       dispatch({ type: "engaged" });
-
-      if (state.run.status === "idle") {
-        void ensureRun();
-      }
+      startOnce();
     },
     explainFirst: () => dispatch({ type: "explainFirst" }),
-    finishDrawnPlay: (stepId) => dispatch({ stepId, type: "drawnPlayed" }),
+    finishDrawnPlay: (stepId) => dispatch({ stepId, type: "drawnPlayed", works: true }),
     goBack: () => {
       writeExampleLines();
       dispatch({ direction: "prev", type: "navigate" });
     },
     knowThis: () => dispatch({ type: "knowThis" }),
+    missDrawnTry: (stepId) => dispatch({ stepId, type: "drawnPlayed", works: false }),
+    pickScreen: (stepId) => dispatch({ stepId, type: "navigate" }),
     restoreSkipped: () => {
       const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
       setChosenToday(choice, false, kept);
@@ -291,7 +299,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
     retryCompletion: () => dispatch({ type: "completionRetried" }),
     retryStart: () => void ensureRun(),
     selectAnswer: (stepId, answer) => {
-      void ensureRun();
+      startOnce();
       dispatch({ answer, stepId, type: "selectAnswer" });
     },
     skipSpeaking: (stepIds, { opening }) => dispatch({ opening, stepIds, type: "skipSpeaking" }),

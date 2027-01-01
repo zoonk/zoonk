@@ -1,8 +1,11 @@
 import "server-only";
+import { setInterval } from "node:timers/promises";
 import { type TransactionClient, db, eq, foundRow, sql, tables } from "@zoonk/db";
 
 /** What a written lesson holds besides its own row, each keyed by `lesson_id`. */
 const WRITTEN_TABLES = ["library_steps", "lesson_words", "lesson_sentences"] as const;
+
+const FINISHED_CHECK_MS = 1000;
 
 async function copyRows({
   from,
@@ -86,4 +89,32 @@ export async function finishSeededLessonWriting(lessonId: string): Promise<void>
       .returning({ id: tables.lessons.id })
       .then(foundRow);
   });
+}
+
+/**
+ * Resolves with the lesson `runId` was writing once `finishSeededLessonWriting` finished it, or
+ * with null at once when the run holds no lesson. @internal
+ */
+export async function waitForFinishedWriting(runId: string): Promise<string | null> {
+  const held = await db.query.lessons.findFirst({
+    columns: { id: true },
+    where: { contentRunId: runId, contentStatus: "running" },
+  });
+
+  if (!held) {
+    return null;
+  }
+
+  for await (const _ of setInterval(FINISHED_CHECK_MS)) {
+    const lesson = await db.query.lessons.findFirst({
+      columns: { contentStatus: true },
+      where: { id: held.id },
+    });
+
+    if (lesson?.contentStatus !== "running") {
+      return lesson?.contentStatus === "completed" ? held.id : null;
+    }
+  }
+
+  return null;
 }

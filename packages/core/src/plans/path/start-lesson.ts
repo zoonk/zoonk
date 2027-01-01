@@ -1,5 +1,52 @@
-import { type QueueUnit } from "./plan-units";
+import { isWorkFinished } from "../_utils/work-progress";
+import { type PathItem } from "./path-item";
+import { type PlannerLesson, type QueueUnit } from "./plan-units";
 import { listBuiltOnSkills } from "./skill-order";
+
+/**
+ * The lesson written for the learner leads until they skip it. In a situation, the first lesson
+ * left there leads instead, until they begin that one.
+ */
+export function findStartLesson({
+  finishedLessons = new Map(),
+  isStarted,
+  lessonId,
+  lessons,
+  saved,
+  situations,
+}: {
+  finishedLessons?: ReadonlyMap<string, Date>;
+  isStarted: (item: PathItem) => boolean;
+  lessonId: string | null | undefined;
+  /** In course order. */
+  lessons: readonly Pick<PlannerLesson, "chapterId" | "lessonId">[];
+  saved: readonly PathItem[];
+  situations: ReadonlySet<string>;
+}): string | null {
+  const opening = lessons.find((lesson) => lesson.lessonId === lessonId);
+  const item = saved.find((row) => row.lessonId !== null && row.lessonId === lessonId);
+
+  if (!lessonId || item?.status === "skipped") {
+    return null;
+  }
+
+  const isBegun = item && (isWorkFinished(item.status) || isStarted(item));
+
+  if (isBegun || !opening?.chapterId || !situations.has(opening.chapterId)) {
+    return lessonId;
+  }
+
+  const finished = new Set([
+    ...finishedLessons.keys(),
+    ...saved.flatMap((row) => (isWorkFinished(row.status) ? (row.lessonId ?? []) : [])),
+  ]);
+
+  const left = lessons.find(
+    (lesson) => lesson.chapterId === opening.chapterId && !finished.has(lesson.lessonId),
+  );
+
+  return left?.lessonId ?? null;
+}
 
 /** First whatever the plan's own order: the learner may be playing it while the plan is laid out. */
 export function putOpeningFirst({

@@ -34,7 +34,7 @@ export function MissionsSection({
   }
 
   return (
-    <PageSection aria-labelledby={titleId} className="gap-1" data-slot="missions-section">
+    <PageSection aria-labelledby={titleId} data-slot="missions-section">
       <PageSectionHeader>
         <span className="flex items-center gap-2">
           <BuddyArt buddy={buddy} className="size-5" view="face" />

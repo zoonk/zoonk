@@ -8,10 +8,9 @@ import {
   applyCommandExit,
   runForegroundCommand,
 } from "../../../scripts/dev/process.mts";
-import { waitForTurn } from "../../../scripts/dev/queue.mts";
-import { ensureApiClient } from "./api-client.mts";
 import { assertDeviceUnclaimed, deviceClaims } from "./device-claims.mts";
 import { type Lease, leaseSimulator, releaseLease } from "./leases.mts";
+import { buildForSimulator } from "./simulator-build.mts";
 import {
   type Simulator,
   getNewestSimulators,
@@ -20,7 +19,7 @@ import {
   listSimulators,
 } from "./simulators.mts";
 import { printTestFailures } from "./test-failures.mts";
-import { splitXcodebuildTestArgs, xcodebuildLocalArguments } from "./xcodebuild-args.mts";
+import { splitXcodebuildTestArgs } from "./xcodebuild-args.mts";
 
 const CLOSE_CRASH_ALERTS_SCRIPT = path.resolve(
   import.meta.dirname,
@@ -28,8 +27,6 @@ const CLOSE_CRASH_ALERTS_SCRIPT = path.resolve(
 );
 
 const MAX_HOLD_SECONDS = 2_147_483;
-
-const SIMULATOR_HOST_ARCH = process.arch === "arm64" ? "arm64" : "x86_64";
 
 function cleanUpAfterAppCrashes({ device, reportsBefore }: Lease) {
   const crashes = findSimulatorAppCrashes({ reportsBefore, udid: device.udid });
@@ -68,56 +65,16 @@ function reportFailedRunClaim({ device, result }: { device: Simulator; result: C
   }
 }
 
-async function buildForTesting({
-  buildArgs,
-  command,
-  configuration,
-  derivedDataPath,
-  testProductsPath,
-}: {
-  buildArgs: string[];
-  command: string;
-  configuration: string;
-  derivedDataPath: string;
-  testProductsPath: string;
-}): Promise<CommandResult> {
-  ensureApiClient();
-  const turn = await waitForTurn();
-
-  try {
-    const localArgs = xcodebuildLocalArguments({ configuration, derivedDataPath });
-    mkdirSync(path.dirname(testProductsPath), { recursive: true });
-
-    return await runForegroundCommand({
-      args: [
-        ...buildArgs,
-        ...localArgs,
-        "-destination",
-        "generic/platform=iOS Simulator",
-        `ARCHS=${SIMULATOR_HOST_ARCH}`,
-        "ONLY_ACTIVE_ARCH=YES",
-        "-testProductsPath",
-        testProductsPath,
-        "build-for-testing",
-      ],
-      command,
-      currentDirectory: process.cwd(),
-      environment: { ...process.env, ZOONK_API_CLIENT_READY: "1", ...turn?.environment },
-      stdio: ["inherit", "inherit", "inherit"],
-    });
-  } finally {
-    turn?.release();
-  }
-}
-
 async function test({
   args,
   command,
   destination,
+  newest,
 }: {
   args: string[];
   command: string;
   destination?: string;
+  newest: boolean;
 }) {
   if (args.some((arg) => arg === "-destination" || arg.startsWith("-destination="))) {
     throw new Error("Use TEST_DESTINATION to select a simulator through the lease.");
@@ -143,12 +100,11 @@ async function test({
 
   try {
     // Phase 1: compile against the generic simulator SDK without leasing or booting any simulator.
-    const buildResult = await buildForTesting({
-      buildArgs,
+    const buildResult = await buildForSimulator({
+      args: [...buildArgs, "-testProductsPath", testProductsPath, "build-for-testing"],
       command,
       configuration,
       derivedDataPath,
-      testProductsPath,
     });
 
     if (buildResult.code !== 0 || buildResult.signal) {
@@ -159,7 +115,8 @@ async function test({
     // Phase 2: lease a slimmed simulator and execute the prebuilt test products.
     const { lease, turn } = await leaseSimulator({
       automatic: destination === undefined,
-      getCandidates: destination ? () => getTestDestination(destination) : getTestSimulators,
+      getCandidates: () =>
+        destination ? getTestDestination(destination) : getTestSimulators({ newest }),
       kind: "test",
       label: destination ?? "an iPhone test simulator",
     });
@@ -175,8 +132,7 @@ async function test({
 
       const result = await runForegroundCommand({
         args: [
-          // CI's log names each test as it starts, so a run that is cut off still shows where it was.
-          ...testArgs.filter((arg) => !process.env.CI || arg !== "-quiet"),
+          ...testArgs,
           ...defaultResultBundleArgs,
           "-testProductsPath",
           testProductsPath,
@@ -277,16 +233,22 @@ async function hold(named: string) {
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
+  const newest = args[0] === "--newest" && Boolean(args.shift());
   const destination = args[0] === "--destination" ? args.splice(0, 2)[1] : undefined;
   const [command, ...commandArguments] = args;
 
   if (command === "--hold" && commandArguments[0]) {
     await hold(commandArguments[0]);
   } else if (command && command !== "--hold") {
-    await test({ args: commandArguments, command, ...(destination ? { destination } : {}) });
+    await test({
+      args: commandArguments,
+      command,
+      newest,
+      ...(destination ? { destination } : {}),
+    });
   } else {
     throw new Error(
-      "Usage: with-simulator.mts <xcodebuild command> | --hold <simulator name or udid>",
+      "Usage: with-simulator.mts [--newest] <xcodebuild command> | --hold <simulator name or udid>",
     );
   }
 }

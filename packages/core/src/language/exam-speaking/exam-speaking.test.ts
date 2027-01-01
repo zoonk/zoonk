@@ -27,6 +27,7 @@ import { listSpeakingPaperTasks, saveSpeakingPaper } from "../../exams/mocks/moc
 import { listCurrentUserMilestones } from "../../milestones/list-milestones";
 import { startWrittenCall, writeTestCall } from "../conversations/_test-utils/write-test-call";
 import { completeLanguageConversation } from "../conversations/complete-language-conversation";
+import { getCallPage } from "../conversations/get-call-page";
 import { getLanguageConversation } from "../conversations/get-language-conversation";
 import { findNextCallWriting } from "../conversations/prepare-language-calls";
 import { startLanguageConversation } from "../conversations/start-language-conversation";
@@ -484,6 +485,10 @@ describe("exam speaking tasks", () => {
     });
 
     expect(byKey.get("t1")?.lastTry).toBeNull();
+
+    await expect(
+      getCallPage({ goalId: goal.id, kind: "examSpeaking", task: "t3" }),
+    ).resolves.toMatchObject({ page: { speakingTask: { number: 3, task: byKey.get("t3") } } });
   });
 
   it("takes a card the learner opened and never called instead of writing another", async () => {

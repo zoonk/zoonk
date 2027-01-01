@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient, asc, desc, jsonAt, sameAs } from "@zoonk/db";
+import { WITH_EXAM } from "../../library/exams/exam-reading";
 import {
   type LearnerExamBlueprint,
   loadLearnerBlueprint,
@@ -11,6 +12,7 @@ import { readEssayContent } from "./_utils/essay-content";
 import { listPracticeWritingTasks } from "./_utils/practice-writing-tasks";
 import { getWritingScope, isSameWritingScope } from "./_utils/writing-scope";
 import { matchesWritingTaskBasis } from "./_utils/writing-task-basis";
+import { hasSameLength } from "./writing-length";
 
 export type WritingRequest = { count: number; taskKey: string };
 
@@ -73,7 +75,7 @@ async function loadWritingContext({
     const stored = await tx.query.goals.findFirst({
       columns: { language: true },
       where: { id: goalId, kind: "exam", userId },
-      with: { examBlueprint: true, plan: { columns: { settings: true } } },
+      with: { examBlueprint: { with: WITH_EXAM }, plan: { columns: { settings: true } } },
     });
 
     return stored && toLearnerExamGoal(stored, tx);
@@ -168,6 +170,7 @@ export async function loadUnseenWritingPrompts({
       own?.scope.available &&
       !used.has(item.id) &&
       matchesWritingTaskBasis({ prompt: writing, task: own.task }) &&
+      hasSameLength({ prompt: writing, task: own.task }) &&
       isSameWritingScope({ choices: own.scope.choices, prompt: writing })
       ? [{ id: item.id, writing }]
       : [];

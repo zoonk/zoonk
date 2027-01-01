@@ -1,8 +1,11 @@
 import "server-only";
-import { getBillingCurrency } from "@/lib/billing-currency";
+import { DEFAULT_CURRENCY, countryToCurrency } from "@zoonk/utils/currency";
+import { getIpCountry } from "@zoonk/utils/locale-request";
 import { headers } from "next/headers";
 
+/** By the same country as `/pricing`'s page (`page-routes.ts`), so both show the same price. */
 export async function getRequestBillingCurrency(): Promise<string> {
   "use cache: private";
-  return getBillingCurrency(await headers());
+  const country = getIpCountry(await headers());
+  return country ? countryToCurrency(country) : DEFAULT_CURRENCY;
 }

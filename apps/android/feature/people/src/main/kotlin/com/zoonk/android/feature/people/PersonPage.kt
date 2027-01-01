@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.people
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,18 +24,16 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.brands.FACT_ICON
 import com.zoonk.android.feature.brands.FACT_ROOM
-import com.zoonk.android.feature.brands.FactLink
 import com.zoonk.android.feature.brands.FollowButton
 import com.zoonk.android.feature.brands.ProfileHeader
 import com.zoonk.android.feature.brands.ProfilePage
+import com.zoonk.android.feature.brands.SocialLinks
 import com.zoonk.android.feature.brands.WebsiteFact
-import com.zoonk.android.feature.social.SocialNetwork
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.PersonTab
@@ -93,9 +90,11 @@ internal fun PersonPage(
     ) { width ->
         when (tab) {
             PersonTab.Experience -> {
-                places(person.experience.map { it.shown() }, navigator::open) { place, role ->
-                    RoleWords(role, place.name)
-                    RolePictures(role.projects) { navigator.open(AppRoute.PersonProject(username, it.id.toString())) }
+                places(person.experience.map { it.shown() }) { place, role, wordsStart ->
+                    RoleWords(role, place, wordsStart) { navigator.open(AppRoute.Brand(it)) }
+                    RolePictures(role.projects, Modifier.padding(start = wordsStart)) {
+                        navigator.open(AppRoute.PersonProject(username, it.id.toString()))
+                    }
                 }
             }
 
@@ -158,6 +157,7 @@ private fun PersonHeader(
         mark = { PersonPhoto(person.name, person.photoUrl, it) },
         line = person.line,
         headline = person.now?.let { now -> { PersonHeadline(now, onBrand = { navigate(AppRoute.Brand(it)) }) } },
+        isVerified = person.isVerified,
         wideMark = WIDE_PHOTO,
         facts =
             if (place == null && belt == null && site == null && links.isEmpty()) {
@@ -168,7 +168,7 @@ private fun PersonHeader(
                     belt?.let { BeltFact(it) }
                     // How to reach them is there.
                     site?.let { WebsiteFact(it.url, it.label) }
-                    PersonLinks(links)
+                    SocialLinks(links)
                 }
             },
     )
@@ -248,26 +248,6 @@ private val BELTS =
         ProfileBelt.Color.GRAY to (Belt.Gray to R.string.people_belt_gray),
         ProfileBelt.Color.BLACK to (Belt.Black to R.string.people_belt_black),
     )
-
-/** Someone's own addresses, each its network's mark or a globe: one block, so it moves to the next line whole. */
-@Composable
-internal fun PersonLinks(links: List<String>) {
-    if (links.isEmpty()) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        links.forEach { url ->
-            FactLink(url, linkName(url)) { MarkIcon(linkIcon(url), size = FACT_ICON) }
-        }
-    }
-}
-
-/** The network an address is on, or its site for any other. */
-internal fun linkName(url: String): String =
-    SocialNetwork.of(url)?.label ?: url
-        .toUri()
-        .host
-        ?.removePrefix("www.") ?: url
-
-internal fun linkIcon(url: String): Int = SocialNetwork.of(url)?.icon ?: R.drawable.ic_language
 
 /** Filled until pressed, since it's the one thing a page's bar asks for. */
 @Composable

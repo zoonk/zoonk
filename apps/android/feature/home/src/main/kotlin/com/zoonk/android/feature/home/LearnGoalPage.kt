@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
@@ -211,7 +210,9 @@ fun LearnGoalPage(
                 canStart = { idle() && viewModel.pending == null },
                 start = { stop, tap -> if (idle()) viewModel.start(model, stop, tap) },
                 skip = { stop ->
-                    if (idle() && viewModel.pending == null) skips.skip(stop.ref(model.goalId), stop.kind, StopSkipSurface.Learn(learn))
+                    if (idle() && viewModel.pending == null) {
+                        skips.skip(stop.ref(model.goalId), stop.kind, StopSkipSurface.Learn(learn), topic = stop.canSkipTopic)
+                    }
                 },
                 openMission = { opens ->
                     if (opens is MissionOpens.Stop) {
@@ -309,7 +310,7 @@ fun LearnGoalPage(
                     }
                 }
                 if (picked != null) {
-                    item(key = "back", contentType = "back") { BackToStage(model, actions) }
+                    item(key = "back", contentType = "back") { StageWaysOn(model, viewModel, actions) }
                 } else {
                     item(key = "list", contentType = "list") {
                         LearnList(model, aside, beside, Modifier.pageItem().padding(top = 12.dp))
@@ -349,12 +350,12 @@ internal fun LearnPlaceholder(padding: PaddingValues) {
     }
 }
 
-/** Each item reads as one centered column of main's page width, whatever the window. */
+/** Each item runs between the road's edges, whatever the window. */
 @Composable
-internal fun Modifier.pageItem(): Modifier = widthIn(max = PAGE_WIDTH).fillMaxWidth().padding(horizontal = pageMargin())
+internal fun Modifier.pageItem(): Modifier = fillMaxWidth().padding(horizontal = pageMargin())
 
 /** A `ListRow` on the page: as wide as [pageItem]'s column with its margin, which the row insets itself. */
 @Composable
-internal fun Modifier.pageRow(): Modifier = widthIn(max = PAGE_WIDTH).fillMaxWidth().padding(horizontal = pageListMargin())
+internal fun Modifier.pageRow(): Modifier = fillMaxWidth().padding(horizontal = pageListMargin())
 
 private const val SWITCHING_ALPHA = 0.6f

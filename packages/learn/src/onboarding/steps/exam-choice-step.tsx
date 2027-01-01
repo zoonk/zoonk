@@ -4,7 +4,7 @@ import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contr
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { PageSectionTitle } from "../../_components/page";
+import { PageSection, PageSectionTitle } from "../../_components/page";
 import { ExamOptionChecks, ExamPickLimit, UnavailableChoice } from "../../plan/exam-choice-picks";
 import { useExamChoiceQuestion } from "../../plan/exam-choice-question";
 import { ChoiceList } from "../choice-list";
@@ -30,19 +30,32 @@ export function ExamChoiceStep(props: ExamChoiceStepProps) {
   return <ExamChoiceForm key={JSON.stringify(offered)} {...props} />;
 }
 
-function ExamChoiceForm({ choices, onAnswer, pending }: ExamChoiceStepProps) {
+/** The choices still asked: once the learner picks another exam, the ones listed with the first go with it. */
+function listAsked({ choices, picks }: { choices: ExamChoiceView[]; picks: Picks }) {
+  const replaced = choices.findIndex(
+    ({ group, replacesOthers, subjects }) => replacesOthers && picks[group]?.[0] !== subjects[0],
+  );
+
+  return replaced === -1 ? choices : choices.slice(0, replaced + 1);
+}
+
+function ExamChoiceForm({ choices: offered, onAnswer, pending }: ExamChoiceStepProps) {
   const t = useExtracted();
 
   const [picks, setPicks] = useState<Picks>(() =>
-    Object.fromEntries(choices.map((choice) => [choice.group, choice.subjects])),
+    Object.fromEntries(offered.map((choice) => [choice.group, choice.subjects])),
   );
 
+  const choices = listAsked({ choices: offered, picks });
   const isComplete = choices.every((choice) => (picks[choice.group] ?? []).length > 0);
-  const required = choices.some((choice) => choice.required);
+  // Their exam is settled by now: only the choices listed with it can be left for later.
+  const left = choices.length > 1 ? choices.filter((choice) => !choice.replacesOthers) : choices;
+  const required = left.some((choice) => choice.required);
   const question = useExamChoiceQuestion();
   // One choice that makes up the whole exam is the screen's question, with the buddy saying why.
   const [only] = choices;
-  const asked = choices.length === 1 && only?.required ? only : null;
+  const isAskedAlone = offered.length === 1 && only?.required;
+  const asked = only && (isAskedAlone || only.replacesOthers) ? only : null;
 
   const answerWith = (picked: Picks) => {
     const chosen = choices.flatMap((choice) => {
@@ -84,8 +97,8 @@ function ExamChoiceForm({ choices, onAnswer, pending }: ExamChoiceStepProps) {
         }));
 
         return (
-          <section className="flex flex-col gap-1" key={choice.group}>
-            {!asked && <PageSectionTitle>{question(choice)}</PageSectionTitle>}
+          <PageSection key={choice.group}>
+            {choice !== asked && <PageSectionTitle>{question(choice)}</PageSectionTitle>}
             <UnavailableChoice choice={choice} />
 
             {choice.take > 1 ? (
@@ -110,7 +123,7 @@ function ExamChoiceForm({ choices, onAnswer, pending }: ExamChoiceStepProps) {
                 value={picks[choice.group]?.[0] ?? null}
               />
             )}
-          </section>
+          </PageSection>
         );
       })}
     </StepForm>

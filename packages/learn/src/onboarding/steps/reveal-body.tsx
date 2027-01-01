@@ -91,7 +91,7 @@ function FirstSetRows({
   const isUntouched = next.block.stops[0]?.key === startStop.key;
 
   return (
-    <PageSection aria-labelledby={titleId} className="gap-2" data-slot="first-set">
+    <PageSection aria-labelledby={titleId} data-slot="first-set">
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>
           {isUntouched
@@ -287,7 +287,7 @@ export function RevealBody({
           <OnboardingTitle className="text-balance">
             {preparing ? t("Choosing your first lessons") : t("Your plan is ready")}
           </OnboardingTitle>
-          {/* On Learn and All stages the goal's name is already in the page's switcher. */}
+          {/* On Learn and Full plan the goal's name is already in the page's switcher. */}
           {!embedded && <OnboardingDescription>{goalName}</OnboardingDescription>}
         </OnboardingHeading>
       </div>

@@ -1,7 +1,9 @@
-<img alt="Learn anything. Fork everything. Zu, Zoonk's green buddy, among a molecule, a triangle, sheet music and a balance." src="./.github/assets/banner.png">
+<img alt="Zoonk. Learn anything. It’s open source." src="./.github/assets/banner.png">
 
 <p align="center">
-  Type what you want to learn. Your first lesson is ready in a few minutes, and a study plan follows it.
+  Want to learn something but don’t know where to start?
+  <br />
+  Zoonk builds you a study plan and teaches you in short, interactive lessons.
   <br />
   <br />
   <a href="https://www.zoonk.com">Start learning</a>

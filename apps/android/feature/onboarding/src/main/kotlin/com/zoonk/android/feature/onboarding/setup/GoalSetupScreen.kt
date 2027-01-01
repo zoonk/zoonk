@@ -84,6 +84,8 @@ import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.LimitNotice
+import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.NotFoundMessage
@@ -138,7 +140,7 @@ fun GoalSetupScreen(
             app.onboarding,
             app.plans,
             navigator,
-            tries = rememberGoalTries(app, route.goalId, navigator::open),
+            tries = rememberGoalTries(app, route.goalId),
             prepareLearn = { app.home.learn.refresh() },
             stops = app.goalStops,
             onReportPlacement = placementReport::open,
@@ -272,7 +274,14 @@ fun GoalSetupScreen(
             }
         },
         actions = {
-            if (view != null && step != null && testing == null && frame != SetupFrame.Required && frame != SetupFrame.Overview) {
+            // A question with no way past it has Back only. The exam's job is required too, but a learner can leave to look it up.
+            val offersMore =
+                when (frame) {
+                    SetupFrame.Required -> step == PathOnboardingStep.TARGET
+                    SetupFrame.Overview -> false
+                    else -> true
+                }
+            if (view != null && step != null && testing == null && offersMore) {
                 val profile = step.profileQuestion != null
                 MoreMenu(
                     enabled = !vm.isStartingOver && vm.leaving == null,
@@ -307,7 +316,7 @@ fun GoalSetupScreen(
                             supportingPane = fold == null && !testSplits && (testing == null || bookFold == null),
                             foldAside = testing?.asking == null,
                             aside = { view?.let { PlanSoFar(it.goal, it.instrument) } },
-                            failure = setupFailure(vm, step, onReportAnswers),
+                            failure = setupFailure(vm, step, navigator, onReportAnswers),
                         ),
                     LocalStepPressGuard provides stepGuard,
                 ) {
@@ -400,9 +409,12 @@ private fun ColumnScope.SetupStep(
 
     CompositionLocalProvider(
         LocalPlanStart provides planStart,
-        LocalSetupWait provides SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, view.guide),
+        LocalSetupWait provides
+            SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, lessonOne.limit, view.guide),
         LocalOnboardingAnnounce provides announce,
-        LocalRequired provides (frame == SetupFrame.Required && vm.isRequired(step, view)),
+        // The exam's job is required, yet a learner may not know it, so its question keeps its second answer.
+        LocalRequired provides
+            (frame == SetupFrame.Required && step != PathOnboardingStep.TARGET && vm.isRequired(step, view)),
     ) {
         val questions = rememberSaveableStateHolder()
         when {
@@ -541,16 +553,21 @@ private fun ColumnScope.QuestionStep(
         }
 
         PathOnboardingStep.TARGET -> {
-            val words = rememberUnsentWords(vm.goalId, step.value, count = 1, openingTarget(given, details))
-            TextStep(
-                when (details.text("examTarget")) {
-                    "position" -> TextQuestion.Position
-                    "score" -> TextQuestion.Score
-                    else -> TextQuestion.Admission
-                },
-                pending,
-                words,
-            ) { vm.answer(it, words = words.values) }
+            if (view.examJobs.isEmpty()) {
+                val words = rememberUnsentWords(vm.goalId, step.value, count = 1, openingTarget(given, details))
+                TextStep(
+                    when (details.text("examTarget")) {
+                        "position" -> TextQuestion.Position
+                        "score" -> TextQuestion.Score
+                        else -> TextQuestion.Admission
+                    },
+                    pending,
+                    words,
+                ) { vm.answer(it, words = words.values) }
+            } else {
+                val words = rememberUnsentWords(vm.goalId, step.value, count = 2, openingJob(given, details, view.examJobs))
+                JobStep(view.examJobs, pending, words) { vm.answer(it, words = words.values) }
+            }
         }
 
         PathOnboardingStep.TARGET_DATE -> {
@@ -644,6 +661,7 @@ private fun ColumnScope.QuestionStep(
                 doors,
                 subject = subject,
                 planRevealed = view.planRevealed,
+                tailor = vm.tailor,
                 onTailor =
                     { navigator.open(AppRoute.GoalSetup(view.goal.id.toString(), tailor = true)) }
                         .takeIf { view.canTailor && !vm.tailor },
@@ -753,13 +771,26 @@ private fun MenuText(
 private fun setupFailure(
     vm: GoalSetupViewModel,
     step: PathOnboardingStep?,
+    navigator: AppNavigator,
     onReport: () -> Unit,
 ): (@Composable () -> Unit)? {
     val queue = vm.flow.queue
     val refused = queue.refusedAnswer?.takeIf { it.step == step }
+    val limit = queue.refusedLimit?.takeIf { refused != null }
     return when {
         queue.failed -> {
             { SaveErrorText(queue.failures, onRetry = vm::retry, onReport = onReport) }
+        }
+
+        limit != null -> {
+            {
+                LimitNotice(
+                    limit,
+                    LimitSubject.Help,
+                    onCreateAccount = { navigator.open(AppRoute.Login) },
+                    onSubscribe = { navigator.open(AppRoute.Subscription) },
+                )
+            }
         }
 
         refused != null || (vm.saveFailed && step != PathOnboardingStep.PLAN) -> {

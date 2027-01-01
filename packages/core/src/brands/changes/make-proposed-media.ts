@@ -4,8 +4,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { companyScope } from "./_utils/change-scope";
 import { logBrandChange } from "./_utils/log-change";
-import { companyScope } from "./_utils/submit-changes";
 
 /**
  * Says yes to making the pictures and audio a tool's proposal needs, on the company's bill. Only

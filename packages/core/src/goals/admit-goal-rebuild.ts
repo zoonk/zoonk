@@ -138,7 +138,7 @@ export async function admitGoalRebuild({
         graphSaved: goalRebuildGraphWasSaved(input),
       };
 
-      if (work.graphSaved || input.admitted === true) {
+      if (work.graphSaved || input.admitted === true || input.unasked === true) {
         return unchanged({ changed: false, work });
       }
 

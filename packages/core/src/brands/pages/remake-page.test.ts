@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyAcademy } from "../../_test-utils/company-academy";
-import { getAcademy } from "../academy/get-academy";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { listCompanyCourses } from "../lessons/company-courses";
 import { listCompanyProducts } from "../products/list-company-products";
 import { readBrandSite } from "./read-brand-site";
 import { findProductsAgain, readSiteAgain, swapProducts } from "./remake-page";
@@ -70,17 +70,10 @@ async function oldPage() {
     .set({ websiteDocumentId: website.id })
     .where(eq(tables.products.id, product.id));
 
-  const [own, academy] = await Promise.all([
+  const [own] = await Promise.all([
     productFixture({ name: "Papertrail Classes", organizationId }),
     companyAcademy({ organizationId, productId: product.id }),
   ]);
-
-  const { hidden, last, other } = academy.courses;
-
-  await db
-    .update(tables.courses)
-    .set({ model: "test" })
-    .where(matching.courses({ id: { in: [hidden.id, last.id, other.id] } }));
 
   const run = { organizationId, runId: randomUUID() };
 
@@ -102,8 +95,7 @@ async function oldPage() {
     };
   };
 
-  const topicId = academy.topics.first.id;
-  return { domain: organization.domain ?? "", look, organizationId, own, owner, run, topicId };
+  return { domain: organization.domain ?? "", look, organizationId, own, owner, run };
 }
 
 type Run = { organizationId: string; runId: string };
@@ -119,9 +111,20 @@ async function findAgain(run: Run) {
   return found;
 }
 
+/** Signs in someone at the company, about to change the product its website named. */
+async function editAs({
+  organizationId,
+  owner,
+}: Pick<Awaited<ReturnType<typeof oldPage>>, "organizationId" | "owner">) {
+  await signInAs(owner);
+  const where = { name: "Papertrail", organizationId };
+  return foundRow(await db.query.products.findFirst({ where })).id;
+}
+
 describe("making a page again", () => {
-  it("puts what's sold in the place of features, and keeps what the company made or hid", async () => {
+  it("puts what's sold in the place of features, and leaves every course and product of its own", async () => {
     const { domain, look, organizationId, own, run } = await oldPage();
+    const before = await look();
     mockSite(domain);
 
     const found = await findAgain(run);
@@ -131,20 +134,9 @@ describe("making a page again", () => {
     await swapProducts({ ...run, found, language: "en" });
 
     await expect(look()).resolves.toStrictEqual({
-      courses: ["Ask for a deposit", "Raise your price"],
+      courses: before.courses,
       products: ["Papertrail", own.name],
     });
-
-    const owed = await db.query.academyWrites.findMany({
-      orderBy: { product: { name: "asc" } },
-      where: { product: { organizationId } },
-      with: { product: true },
-    });
-
-    expect(owed.map(({ product, status }) => [product.name, status])).toStrictEqual([
-      ["Papertrail", "pending"],
-      [own.name, "pending"],
-    ]);
 
     await expect(
       db.query.brandSites.findFirst({ where: { organizationId } }).then(foundRow),
@@ -168,11 +160,7 @@ describe("making a page again", () => {
 
     await expect(look()).resolves.toMatchObject({ products: ["Papertrail", own.name] });
 
-    const { id } = foundRow(
-      await db.query.products.findFirst({ where: { name: "Papertrail", organizationId } }),
-    );
-
-    await signInAs(owner);
+    const id = await editAs({ organizationId, owner });
 
     await publishBrandChanges({
       input: { fixes: [{ changes: [{ archive: true, id, model: "Product" }] }] },
@@ -184,26 +172,38 @@ describe("making a page again", () => {
     await expect(look()).resolves.toMatchObject({ products: [own.name] });
   });
 
-  it("keeps a topic the company named, with its courses", async () => {
-    const { domain, look, organizationId, owner, run, topicId } = await oldPage();
+  it("keeps what the company added by hand or renamed, which its website calls something else", async () => {
+    const { domain, look, own, owner, run, organizationId } = await oldPage();
     mockSite(domain);
+    const found = await findAgain(run);
+    await swapProducts({ ...run, found, language: "en" });
 
-    await signInAs(owner);
+    const id = await editAs({ organizationId, owner });
 
-    await expect(
-      publishBrandChanges({
-        input: {
-          fixes: [{ changes: [{ id: topicId, model: "BrandTopic", set: { en: "Our people" } }] }],
-        },
-        organizationId,
-      }),
-    ).resolves.toMatchObject({ status: "published" });
-
-    await swapProducts({ ...run, found: await findAgain(run), language: "en" });
-
-    await expect(look()).resolves.toMatchObject({
-      courses: ["Ask for a deposit", "Raise your price", "Say no kindly"],
+    await publishBrandChanges({
+      input: {
+        fixes: [
+          { changes: [{ id, model: "Product", set: { name: "Papertrail Billing" } }] },
+          {
+            changes: [
+              {
+                create: { name: "Receipts", words: { en: { line: "A photo is enough." } } },
+                model: "Product",
+              },
+            ],
+          },
+        ],
+      },
+      organizationId,
     });
+
+    await swapProducts({ ...run, found, language: "en" });
+
+    const { products } = await look();
+
+    expect(products.toSorted()).toStrictEqual(
+      ["Papertrail Billing", "Receipts", own.name].toSorted(),
+    );
   });
 
   it("changes nothing when the website can't be read", async () => {
@@ -219,9 +219,9 @@ describe("making a page again", () => {
     await expect(readSiteAgain(run)).resolves.toBeNull();
     await expect(look()).resolves.toStrictEqual(before);
 
-    const { courses } = await getAcademy({ language: "en", organizationId });
-
-    expect(courses).not.toHaveLength(0);
+    await expect(listCompanyCourses({ language: "en", organizationId })).resolves.not.toHaveLength(
+      0,
+    );
   });
 
   it("makes nothing of a website that became one we don't make pages for", async () => {

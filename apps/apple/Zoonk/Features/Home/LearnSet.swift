@@ -21,21 +21,24 @@ struct LearnActions: View {
   @ViewBuilder
   private func stopActions(_ stop: GoalStop) -> some View {
     if let limit = stop.hold?.helpLimit {
-      LimitLogIn(limit: limit)
-        .disabled(busy != nil)
-
-      LimitWayOn(limit: limit)
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
+      HeldCoverActions(limit: limit)
         .disabled(busy != nil)
     } else {
-      if busy == .skip || (stop.canSkip && (stop.isLongTask || stop.kind == .review || failed)) {
+      if busy == .skip || (stop.canSkip && (offersSkip(stop) || failed)) {
         button(.skip) {
-          Text(
-            "Skip", tableName: "Home",
-            comment:
-              "Leaves out a long task, such as a mock exam, and goes on to the next lessons."
-          )
+          if stop.canSkipTopic == true {
+            Text(
+              "Skip topic", tableName: "Home",
+              comment:
+                "Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan."
+            )
+          } else {
+            Text(
+              "Skip", tableName: "Home",
+              comment:
+                "Leaves out a long task, such as a mock exam, and goes on to the next lessons."
+            )
+          }
         }
         .buttonStyle(.outline)
       }
@@ -53,6 +56,11 @@ struct LearnActions: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+  }
+
+  /// What takes a while, what the learner may not want now, and a topic they've shown they know.
+  private func offersSkip(_ stop: GoalStop) -> Bool {
+    stop.isLongTask || stop.kind == .review || stop.canSkipTopic == true
   }
 
   @ViewBuilder
@@ -84,5 +92,23 @@ struct LearnActions: View {
       label()
     }
     .disabled(busy != nil && busy != action)
+  }
+}
+
+/// Main's `HeldCover` buttons: the way on from what a limit holds, under its picture, with "Log in"
+/// beside it for a guest who may already have an account.
+struct HeldCoverActions: View {
+  let limit: HelpLimit
+
+  var body: some View {
+    if limit.needsAccount {
+      LogInButton()
+        .buttonStyle(.outline)
+    }
+
+    LimitWayOn(limit: limit)
+      // main-action-in-page -- The way on sits under the picture of what's held.
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
   }
 }

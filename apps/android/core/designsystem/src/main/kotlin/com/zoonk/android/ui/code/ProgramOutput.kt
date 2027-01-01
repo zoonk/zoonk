@@ -12,7 +12,21 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
 import com.zoonk.android.ui.theme.zoonkType
 
-fun isProgramOutputLanguage(language: String?): Boolean = language == "text" || language == "plaintext" || language == "txt"
+private val OUTPUTS = setOf("plaintext", "text", "txt")
+
+/** What a program prints. Under a name it's a file someone keeps, such as a `robots.txt`. */
+fun isProgramOutput(
+    language: String?,
+    title: String?,
+): Boolean = title == null && language in OUTPUTS
+
+private val FILE = Regex("\\S*[./]\\S*")
+
+/** Whether it's what someone types in the field its [title] names. One named as a file is that file. */
+fun isForField(
+    language: String?,
+    title: String?,
+): Boolean = language == "text" && title != null && !FILE.matches(title)
 
 @Composable
 fun ProgramOutput(

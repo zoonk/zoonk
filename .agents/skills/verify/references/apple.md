@@ -8,14 +8,10 @@ How to measure requests, memory, leaks, CPU and hangs for the iPhone and iPad ap
 
   ```sh
   UDID=<your simulator>
-  (cd apps/apple && xcodebuild -quiet -skipPackagePluginValidation -packageAuthorizationProvider netrc \
-    -project Zoonk.xcodeproj -scheme Zoonk \
-    -configuration Debug -destination "id=$UDID" -derivedDataPath DerivedData/Simulator build)
-  xcrun simctl install $UDID apps/apple/DerivedData/Simulator/Build/Products/Debug-iphonesimulator/Zoonk.app
+  xcrun simctl install $UDID "$(make -sC apps/apple simulator-app | tail -1)"
   xcrun simctl launch --terminate-running-process $UDID com.zoonk.dev
   ```
 
-- Use the signed app from `DerivedData/Simulator` for anything that signs in. `make test` installs an unsigned app from `DerivedData/Make` that cannot read the Keychain. If the app logs a missing Keychain entitlement or shows "Account unavailable" right after a test run, reinstall the signed app before measuring.
 - Sign in with email as a persona copy (`pnpm dev:persona <name>`). The code is the newest message for that address in the mailbox's JSON: `curl -s <mailbox URL>/api/emails`.
 - To open a screen directly, launch a Debug build with `SIMCTL_CHILD_ZOONK_DEBUG_LINK=/conversation/<id>` (any app path, as `AppRoute+URL.swift` reads it); add `SIMCTL_CHILD_ZOONK_DEBUG_SIGN_IN_EMAIL` and `SIMCTL_CHILD_ZOONK_DEBUG_SIGN_IN_CODE` to sign in first. A local universal link opens Safari instead.
 - Other agents may run Zoonk on other simulators, so always take the process of your own device: `PID=$(pgrep -f "CoreSimulator/Devices/$UDID/.*/Zoonk.app/Zoonk$")`.

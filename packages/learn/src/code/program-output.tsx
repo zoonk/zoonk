@@ -4,7 +4,7 @@ export function ProgramOutput({ className, text }: { className?: string; text: s
   return (
     <pre
       className={cn(
-        "min-w-0 font-mono text-sm leading-6 tracking-normal wrap-anywhere whitespace-pre-wrap tab-4",
+        "font-code min-w-0 text-start text-sm leading-6 tracking-normal wrap-anywhere whitespace-pre-wrap tab-4",
         className,
       )}
       dir="ltr"
@@ -13,8 +13,4 @@ export function ProgramOutput({ className, text }: { className?: string; text: s
       {text}
     </pre>
   );
-}
-
-export function isProgramOutputFence(language: string | null): boolean {
-  return language === "text" || language === "plaintext" || language === "txt";
 }

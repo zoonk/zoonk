@@ -72,6 +72,15 @@ enum OnboardingError: Error, Equatable, Sendable {
   case unreadable(title: String)
   case failed(APIError)
 
+  /// The limit that refused it, for the notice every limit shares.
+  var helpLimit: HelpLimit? {
+    switch self {
+    case .limit(let limit): limit.help
+    case .signUpRequired: .signUpRequired
+    default: nil
+    }
+  }
+
   /// The server's own answer, as opposed to a request that may or may not have reached it.
   var isAnswer: Bool {
     if case .failed = self {
@@ -545,6 +554,14 @@ struct OnboardingAPI: Sendable {
     switch output {
     case .ok(let response):
       return try response.body.json.known
+    case .code402(let response):
+      throw Self.error(try response.body.json)
+    case .forbidden(let response):
+      throw Self.error(try response.body.json)
+    case .tooManyRequests(let response):
+      let refusal = Self.error(try response.body.json)
+      // After a short break the same answer can go out again; a used-up day refuses it.
+      throw refusal.helpLimit == nil ? OnboardingError.failed(.unavailable) : refusal
     case .unprocessableContent:
       throw OnboardingError.refused
     case .unauthorized:
@@ -894,11 +911,16 @@ struct OnboardingAPI: Sendable {
   func startCourse(
     courseID: String,
     chapterID: String?,
+    job: String?,
     level: String?,
     language: String,
     token: String
   ) async throws -> String {
     var body: [String: Any] = ["language": language, "timeZone": TimeZone.current.identifier]
+
+    if let job {
+      body["job"] = job
+    }
 
     // A chapter's start doesn't ask the level: the plan starts at that chapter.
     if let chapterID {

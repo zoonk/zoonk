@@ -55,6 +55,7 @@ import com.zoonk.android.feature.account.AccountFailure
 import com.zoonk.android.feature.account.AccountStore
 import com.zoonk.android.feature.account.UsernameChoice
 import com.zoonk.android.feature.account.UsernameField
+import com.zoonk.android.feature.social.linkName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
@@ -65,7 +66,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
@@ -76,6 +77,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnPage
+import com.zoonk.api.models.OwnPlace
 import com.zoonk.api.models.PageDetailsInput
 import com.zoonk.api.models.ProfileBelt
 import kotlinx.coroutines.launch
@@ -334,12 +336,9 @@ private fun WhatPeopleSee(
         }
     }
     BesideName(page, pages)
-    Shown(
-        stringResource(R.string.people_tab_experience),
-        page.experience.flatMap { place -> place.roles.map { SeenItem(it.id, it.title, place.name, it.isShown) } },
-        pages,
-        PageSection.Roles,
-    )
+    val (schools, work) = page.experience.partition { it.kind == OwnPlace.Kind.SCHOOL }
+    Shown(stringResource(R.string.people_tab_experience), work.flatMap { it.seen() }, pages, PageSection.Roles)
+    Shown(stringResource(R.string.people_education), schools.flatMap { it.seen() }, pages, PageSection.Roles)
     Shown(
         stringResource(R.string.people_tab_projects),
         page.projects.map { SeenItem(it.id, it.title, null, it.isShown) },
@@ -368,6 +367,8 @@ private fun WhatPeopleSee(
         PageSection.Links,
     )
 }
+
+private fun OwnPlace.seen() = roles.map { SeenItem(it.id, it.title, name, it.isShown) }
 
 private class SeenItem(
     val id: UUID,
@@ -446,8 +447,7 @@ private fun BesideName(
 private fun SeenGroup(
     title: String,
     rows: @Composable ColumnScope.() -> Unit,
-) = Column {
-    SectionHeader(title)
+) = PageSection(title) {
     Column(Modifier.bleed(LIST_ITEM_INSET), content = rows)
 }
 

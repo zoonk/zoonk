@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { PROFILE_FACTS_CLASS } from "./profile-facts";
 import { VerifiedMark } from "./verified-mark";
 
 /** The mark's size, with its corner, for a mark that has a shape of its own. */
@@ -30,26 +31,34 @@ export function ProfileHeader({
   return (
     <header
       className={cn(
-        "grid items-center gap-y-3 pt-2 sm:items-start sm:gap-y-1",
-        // The second row takes what's left of a tall mark, so few words still sit close to the name.
-        mark
-          ? "grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:grid-rows-[auto_1fr] sm:gap-x-5"
-          : "grid-cols-1",
+        "grid items-center gap-y-3 pt-2 sm:gap-y-1",
+        mark ? "grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-5" : "grid-cols-1",
       )}
     >
       {mark && <div className="sm:row-span-2">{mark}</div>}
-      <h1 className="text-title flex min-w-0 items-center gap-2">
-        <span className="min-w-0 wrap-anywhere">{name}</span>
-        {isVerified && <VerifiedMark />}
+      {/* The rows share what a tall mark leaves over, and the words meet in the middle. */}
+      <h1 className="text-title min-w-0 wrap-anywhere sm:self-end">
+        {name}
+        {isVerified && (
+          <>
+            {/* Joined to the last word, so the check never starts a line alone. */}
+            {"\u00A0"}
+            <VerifiedMark className="inline-block -translate-y-0.75 align-middle" />
+          </>
+        )}
       </h1>
       {(headline || line || facts) && (
         <div
-          className={cn("flex flex-col gap-1", mark && "col-span-2 sm:col-span-1 sm:col-start-2")}
+          className={cn(
+            "flex flex-col gap-1 sm:self-start",
+            mark && "col-span-2 sm:col-span-1 sm:col-start-2",
+          )}
+          data-slot="profile-words"
         >
           {headline && <p className="max-w-2xl text-base text-pretty">{headline}</p>}
           {line && <p className="text-muted-foreground max-w-2xl text-base text-pretty">{line}</p>}
           {facts && (
-            <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm">
+            <div className={cn("text-muted-foreground pt-1 text-sm", PROFILE_FACTS_CLASS)}>
               {facts}
             </div>
           )}

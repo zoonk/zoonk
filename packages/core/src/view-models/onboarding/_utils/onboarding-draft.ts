@@ -179,10 +179,11 @@ async function withDraftCountries({
     db.query.userLearningProfiles.findFirst({ where: { userId } }),
     readRecentCountries(userId),
     db.query.examBlueprints.findMany({
-      columns: { country: true, id: true },
+      columns: { id: true },
       where: {
         id: { in: understanding.goals.flatMap((goal) => goal.draft.examBlueprintId ?? []) },
       },
+      with: { exam: { columns: { country: true } } },
     }),
   ]);
 
@@ -192,7 +193,7 @@ async function withDraftCountries({
       const { language } = goal.draft;
 
       const examCode =
-        blueprints.find((row) => row.id === goal.draft.examBlueprintId)?.country ?? null;
+        blueprints.find((row) => row.id === goal.draft.examBlueprintId)?.exam.country ?? null;
 
       const exam =
         goal.draft.kind === "exam" && examCode !== getLanguageCountry(language)

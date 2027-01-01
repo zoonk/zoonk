@@ -120,6 +120,7 @@ import com.zoonk.android.feature.stats.LevelButton
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.feature.tutor.LocalTutorDrawing
 import com.zoonk.android.feature.update.LocalAppUpdates
+import com.zoonk.android.feature.wait.ReadyLessonsHost
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppSection
@@ -142,6 +143,7 @@ import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.code.LocalCodeLanguages
 import com.zoonk.android.ui.components.Belt
 import com.zoonk.android.ui.components.BeltMark
+import com.zoonk.android.ui.components.EnergyBattery
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LocalNotFoundSearch
 import com.zoonk.android.ui.components.LocalPrivatePictures
@@ -249,13 +251,15 @@ fun ZoonkApp(
             val sendFeedback = rememberSendFeedback(app, "sidebar")
 
             SearchHost(app, navigator) {
-                AppShell(
-                    navigator,
-                    entryProvider,
-                    sendFeedback::open,
-                    summary = summary.value.takeIf { signedIn },
-                    visitor = visitor,
-                )
+                ReadyLessonsHost(app.readyLessons, app.subscriptions.allowance, navigator, summary.value?.activeGoalId?.toString()) {
+                    AppShell(
+                        navigator,
+                        entryProvider,
+                        sendFeedback::open,
+                        summary = summary.value.takeIf { signedIn },
+                        visitor = visitor,
+                    )
+                }
             }
         }
     }
@@ -615,8 +619,9 @@ private fun AppNavigationSuite(
     val search = LocalAppSearch.current
     val searchLabel = stringResource(R.string.navigation_search)
     val labels = AppTab.entries.map { it.title(buddy) } + listOfNotNull(searchLabel.takeIf { search != null })
-    // As main's tab bar, a page of its own (settings, statistics, a Study place, the catalog) marks no tab.
-    val markedTab = navigator.selectedTab.takeUnless { route.marksNoTab }
+    // As main's tab bar: Practice for the pages it lists, and no tab for a page of its own (settings, statistics, the catalog).
+    val shownPlace = StudyPlace.entries.firstOrNull { it.isShowing(route) }
+    val markedTab = if (shownPlace != null) AppTab.Practice else navigator.selectedTab.takeUnless { route.marksNoTab }
 
     when (navigationSuiteType) {
         NavigationSuiteType.NavigationBar -> {
@@ -677,8 +682,6 @@ private fun AppNavigationSuite(
         }
 
         NavigationSuiteType.NavigationDrawer -> {
-            val shownPlace = StudyPlace.entries.firstOrNull { it.isShowing(route) }
-
             PermanentDrawerSheet {
                 DrawerSearchBar(Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).padding(top = 12.dp))
 
@@ -694,7 +697,7 @@ private fun AppNavigationSuite(
                         DrawerVisitorLinks(navigator)
                     } else {
                         AppTab.entries.filter { it != AppTab.Practice }.forEach { tab ->
-                            val isSelected = tab == markedTab && shownPlace == null
+                            val isSelected = tab == markedTab
                             DrawerItem(
                                 label = tab.title(buddy),
                                 pending = tab == AppTab.Buddy && pendingBuddy,
@@ -760,13 +763,15 @@ private fun DrawerLearnerPlaces(
     StatsPage.entries.drop(1).forEach { page ->
         val isSelected = page.route == navigator.currentRoute
 
+        val isLearnersOwn = page == StatsPage.Level || page == StatsPage.Energy
         val belt = summary?.level?.takeIf { page == StatsPage.Level }?.let { Belt.fromKey(it.color.value) }
         DrawerItem(
             stringResource(page.label),
             {
                 when {
+                    isLearnersOwn && summary == null -> Skeleton(Modifier.size(24.dp), RoundedCornerShape(4.dp))
+                    page == StatsPage.Energy -> EnergyBattery(((summary?.buddy?.energy ?: 0.0) / 100).toFloat(), Modifier.width(24.dp))
                     belt != null -> BeltMark(belt, Modifier.width(24.dp))
-                    page == StatsPage.Level && summary == null -> Skeleton(Modifier.size(24.dp), RoundedCornerShape(4.dp))
                     else -> NavigationIcon(page.icon.drawable(isSelected))
                 }
             },
@@ -859,16 +864,6 @@ private fun AppTab.title(buddy: LearnerSummaryBuddy?): String {
     return buddyName(BuddyKind.of(buddy.kind.value), buddy.name)
 }
 
-/** Pages main's phone tab bar marks no tab for: a page the sidebar lists on its own, settings and the catalog. */
-private val AppRoute.marksNoTab: Boolean
-    get() =
-        isOutsideTabs ||
-            section == AppSection.Settings ||
-            section == AppSection.Catalog ||
-            StudyPlace.Mistakes.isShowing(this) ||
-            StudyPlace.Speaking.isShowing(this) ||
-            StudyPlace.Lessons.isShowing(this)
-
 /** Material's gap between the navigation bar's items. */
 private val BAR_ITEM_GAP = 8.dp
 
@@ -876,12 +871,14 @@ private val BAR_ITEM_GAP = 8.dp
 private val RAIL_LABEL_WIDTH = 72.dp
 
 /**
- * Pages main's sidebar marks no tab for: the statistics, onboarding (a goal's start and setup), and the collection and
- * certificates its menus open.
+ * Pages main marks no tab for: the statistics, onboarding (a goal's start and setup), settings, the catalog, and the
+ * collection and certificates its menus open.
  */
-private val AppRoute.isOutsideTabs: Boolean
+private val AppRoute.marksNoTab: Boolean
     get() =
         section == AppSection.Statistics ||
+            section == AppSection.Settings ||
+            section == AppSection.Catalog ||
             section == AppSection.Onboarding ||
             this == AppRoute.Collection ||
             this == AppRoute.Certificates ||

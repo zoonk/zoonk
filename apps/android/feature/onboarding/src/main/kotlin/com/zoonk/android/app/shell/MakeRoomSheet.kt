@@ -131,11 +131,6 @@ internal fun MakeRoomContent(
             if (failed) {
                 InlineFailure(stringResource(R.string.goal_switcher_start_failed), politeness = LiveRegionMode.Assertive)
             }
-            Text(
-                stringResource(R.string.goal_switcher_make_room_subscribe),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
             SubscribeButton(onSubscribe, Modifier.fillMaxWidth(), ButtonSize.Large)
         }
     }

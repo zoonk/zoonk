@@ -1233,6 +1233,9 @@ importers:
       '@zoonk/learner-web':
         specifier: workspace:*
         version: link:../../packages/learner-web
+      '@zoonk/page-markdown':
+        specifier: workspace:*
+        version: link:../../packages/page-markdown
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player
@@ -1525,9 +1528,21 @@ importers:
       free-email-domains:
         specifier: 1.16.47
         version: 1.16.47
+      hast-util-from-html:
+        specifier: 2.1.0
+        version: 2.1.0
+      hast-util-to-mdast:
+        specifier: 10.1.4
+        version: 10.1.4
       jose:
         specifier: 'catalog:'
         version: 6.3.1
+      mdast-util-gfm:
+        specifier: 3.1.0
+        version: 3.1.0(supports-color@10.2.2)
+      mdast-util-to-markdown:
+        specifier: 2.2.6
+        version: 2.2.6
       mediabunny:
         specifier: 1.66.8
         version: 1.66.8
@@ -1613,6 +1628,9 @@ importers:
       '@types/geojson':
         specifier: 7946.0.16
         version: 7946.0.16
+      '@types/hast':
+        specifier: 3.0.5
+        version: 3.0.5
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
@@ -1759,6 +1777,9 @@ importers:
       lucide-react:
         specifier: 'catalog:'
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      mediabunny:
+        specifier: 1.66.8
+        version: 1.66.8
       next:
         specifier: 'catalog:'
         version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1768,6 +1789,9 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1778,6 +1802,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
       '@zoonk/i18n':
         specifier: workspace:*
         version: link:../i18n
@@ -2159,15 +2186,18 @@ importers:
       '@zoonk/core':
         specifier: workspace:*
         version: link:../core
+      '@zoonk/learn':
+        specifier: workspace:*
+        version: link:../learn
+      '@zoonk/player':
+        specifier: workspace:*
+        version: link:../player
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../ui
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils
-      diff:
-        specifier: 10.0.1
-        version: 10.0.1
       lucide-react:
         specifier: 'catalog:'
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
@@ -2348,6 +2378,9 @@ importers:
       '@zoonk/core':
         specifier: workspace:*
         version: link:../../../packages/core
+      '@zoonk/editor':
+        specifier: workspace:*
+        version: link:../../../packages/editor
       '@zoonk/learn':
         specifier: workspace:*
         version: link:../../../packages/learn
@@ -7150,9 +7183,6 @@ packages:
 
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
-
-  diff@10.0.1:
-    resolution: {integrity: sha512-fWUzbsVHDNoW/++dd0s3nrRiidk2uU12VJYV+km5D1KrDmYeBytG2aNcdHQqB/M2dHGBtrKAV2/sFVCvk1392w==}
 
   diff@5.2.2:
     resolution: {integrity: sha512-vtcDfH3TOjP8UekytvnHH1o1P4FcUdt4eQ1Y+Abap1tk/OB2MWQvcwS2ClCd1zuIhc3JKOx6p3kod8Vfys3E+A==}
@@ -14001,8 +14031,6 @@ snapshots:
   devlop@1.1.0:
     dependencies:
       dequal: 2.0.3
-
-  diff@10.0.1: {}
 
   diff@5.2.2: {}
 

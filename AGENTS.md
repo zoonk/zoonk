@@ -46,10 +46,10 @@ This file holds the owner's principles, the rules every task needs and [where to
 - **Reusable product behavior is reachable through the public API** ([Main](apps/main/AGENTS.md), [API](apps/api/AGENTS.md)).
 - **Main, Apple and Android are one product.** When a change alters what a learner sees or does in Main (a feature, a fix, copy, a contract), make the same change in the [Apple](apps/apple/AGENTS.md) and [Android](apps/android/AGENTS.md) apps in the same task, and name in your handoff a platform you couldn't change. Behavior that core or the API already decides for every client needs only the contract and each app's test fixtures. A difference you find between the platforms, or between screens that do one job (what it shows, says or does, its structure, a shared piece's look), is drift and part of your task, however long it's been on main and however many screens use the piece: fix it in the shared piece in the same PR, with web as the reference unless web is the one that's wrong. Ask the user, with your recommendation, only when aligning them needs a product decision none of them has made. A handoff never lists drift as known differences.
 - **AI work starts only from a POST** by a learner or a guest, never from a GET, a render or a page load, so a crawler or a prefetch can't spend; only system work the platform starts, such as the daily sweeps, is exempt. Generation runs inside an API workflow step, one model call per step, except an interactive call the learner is waiting on, and a step that fails throws: no retry wrappers or loops, `maxRetries` or `RetryableError`. Work a write owes is recorded in the write's transaction (`oweFollowUps`), never decided by an app ([generation](packages/core/AGENTS.md#follow-ups-and-generation), [retries](packages/core/AGENTS.md#retries)).
-- **An app's proxy (`proxy.ts`) reads only the request** (URL, headers, cookies): no database, cache or service calls; a page answers its own 404 or redirect. Instrumentation's `register()` loads only what every server needs at once.
+- **`proxy.ts` reads only the request, and runs only where a rewrite can't decide:** no database, cache or service; a page answers its own 404 or redirect. Instrumentation's `register()` loads only what every server needs at once.
 - **A render, a prefetch or a read endpoint makes no unnecessary write**; the learner's POST does ([what a GET may write](packages/core/AGENTS.md#reads-caching-and-invalidation)).
 - **What a client sends is a claim.** Every entry point gets the same request twice, concurrently, forged and after a partial failure. A decision that spends, publishes, grants, cancels or limits reads facts the server wrote, and a limit or a "once" is claimed atomically before the work ([admission](packages/core/AGENTS.md#admission)).
-- **A price is in Stripe, found by its lookup key,** never in an environment variable or by its ID ([prices](.agents/guides/company-billing.md#prices)).
+- **A price is in Stripe, found by its lookup key,** never in an environment variable or by its ID ([prices](.agents/guides/company-prices.md)).
 - **A limit or budget never interrupts or shortens what a learner already started,** such as a call or a lesson: it refuses the next start.
 
 ## Verification
@@ -83,16 +83,16 @@ When you're:
 - **Querying the database:** [Drizzle queries](.agents/guides/drizzle.md)
 - **Changing the schema or a migration:** [Database package](packages/db/AGENTS.md)
 - **Changing a core capability, a read, caching, admission or follow-ups:** [Core package](packages/core/AGENTS.md), [stored content](.agents/guides/stored-content.md)
-- **Finding, reusing, placing, saving or asking content, whose lesson or question it is:** [Whose content it is](.agents/guides/content-ownership.md)
-- **Reading or changing something of a company's, for a person, their AI or a learner on its site:** [Acting for a company](.agents/guides/company-changes.md)
-- **Starting AI work a company's learner can reach, or changing a company's bill:** [Who pays](.agents/guides/company-billing.md)
+- **Finding, reusing, placing or saving content, whoever's it is:** [Whose content it is](.agents/guides/content-ownership.md)
+- **Reading or changing something of a company's, whoever asks:** [Acting for a company](.agents/guides/company-changes.md)
+- **Changing a company's lessons or look:** [Lessons](.agents/guides/company-lessons.md), [look](.agents/guides/company-look.md)
+- **AI work a company may pay for, or its bill:** [Who pays](.agents/guides/company-billing.md)
 - **Reading, showing or storing an exam's text:** [Exams in the learner's language](.agents/guides/exam-language.md)
 - **Changing a route, the OpenAPI contract or a workflow:** [API app](apps/api/AGENTS.md)
 - **Changing a page or a Server Action in Main:** [Main app](apps/main/AGENTS.md)
 - **Writing or changing an AI prompt, task or model choice:** [AI package](packages/ai/AGENTS.md), [evals](apps/evals/AGENTS.md), [stored content](.agents/guides/stored-content.md)
 - **Working in Admin or the staff CLI (`pnpm zoonk`):** [Admin](apps/admin/AGENTS.md), [CLI](apps/cli/AGENTS.md)
-- **Working in the Apple app:** [Apple app](apps/apple/AGENTS.md)
-- **Working in the Android app:** [Android app](apps/android/AGENTS.md)
+- **Working in the Apple or Android app:** [Apple](apps/apple/AGENTS.md), [Android](apps/android/AGENTS.md)
 - **Changing Turborepo configuration:** the installed `turbo` package's `docs/README.md`
 - **Making something faster, cheaper or more reliable, or about to state a cause, a limit or a saving:** [Evidence before a decision](.agents/guides/evidence.md)
 - **Starting the app, signing in, databases:** [Running the app locally](.agents/guides/local-app.md)

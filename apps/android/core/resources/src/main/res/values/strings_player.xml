@@ -67,8 +67,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_explain_answer_title">Why that answer misses</string>
     <!-- Heading of the panel that recaps the lesson, not a button. -->
     <string name="player_from_the_lesson">From the lesson</string>
-    <string name="player_offer_taking_time">Taking your time? %1$s can explain it another way.</string>
-    <string name="player_offer_no_thanks">No thanks</string>
     <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
     <string name="player_unchecked_already_checked">This question was already checked a few times today, so this answer doesn’t count.</string>
     <plurals name="player_key_points">
@@ -152,8 +150,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_unsupported_description">It won’t count against you.</string>
     <!-- Button that opens the app's store page to install the latest version. -->
     <string name="player_update_app">Update</string>
-    <string name="player_start_failed_title">We couldn’t open this lesson</string>
-    <string name="player_start_failed_description">Nothing you did was lost.</string>
     <string name="player_slow_down_title">Take a short break</string>
     <plurals name="player_slow_down_description">
         <item quantity="one">You opened a lot of lessons quickly. This one opens on its own in %1$s second.</item>
@@ -169,7 +165,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_chapter">Back to chapter</string>
     <string name="player_back_to_unit">Back to unit</string>
     <string name="player_part_of">This is part of</string>
-    <!-- [lesson-position] Position of the current lesson within the full sequence. -->
+    <!-- Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">
         <item quantity="one">%1$s of %2$s lesson</item>
         <item quantity="other">%1$s of %2$s lessons</item>
@@ -216,6 +212,16 @@ Marks the learner's answer as wrong. -->
     <string name="player_increase">Increase %1$s</string>
     <!-- Over what works well in a text the learner wrote or said. -->
     <string name="player_this_works">This works</string>
+    <string name="player_press_here">Press here to go on</string>
+    <!-- [play-clip] Starts a short silent video -->
+    <string name="player_clip_play">Play</string>
+    <string name="player_clip_pause">Pause</string>
+    <!-- The play button on a picture, which opens a video of it. %1$s is what the lesson or the course is called. -->
+    <string name="player_watch">Watch: %1$s</string>
+    <!-- Read by screen readers before what one way of doing something does well. -->
+    <string name="player_way_good_for">Good for:</string>
+    <!-- Read by screen readers before where one way of doing something falls short. -->
+    <string name="player_way_stops_at">Stops at:</string>
     <!-- Over the one thing to improve in a text the learner wrote or said. -->
     <string name="player_one_thing_to_change">One thing to change</string>
 </resources>

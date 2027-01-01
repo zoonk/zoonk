@@ -73,6 +73,10 @@ struct SubjectScreen: View {
   }
 }
 
+/// The page's header, its readouts and a notice sit main's `DetailAside` gap (`gap-5`) apart: this
+/// over the padding of the row that follows.
+private let asideRowGap = 20 - rowPadding
+
 private struct SubjectContent: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -96,7 +100,7 @@ private struct SubjectContent: View {
 
   var body: some View {
     PaneBeside(
-      isAvailable: written != nil || hasDetails, paneEdge: .trailing, primaryShare: 0.55
+      isAvailable: hasWrittenResults || hasDetails, paneEdge: .trailing, primaryShare: 0.55
     ) {
       ZoonkList {
         writtenSections
@@ -110,7 +114,7 @@ private struct SubjectContent: View {
       ZoonkList {
         header
           // A written part's estimate reads with its title, as main's does.
-          .sectionSpacing(written != nil && !beside ? 0 : detailSectionGap)
+          .sectionSpacing(!showsReadouts && !beside ? 0 : detailSectionGap)
         if !beside { writtenSections }
         coversSection
         chaptersSection
@@ -121,17 +125,41 @@ private struct SubjectContent: View {
     }
     .farTopicSheet($farTopic, goal: goal) { router.open($0) }
     .presentsSheet(isPresented: $showsTopics) {
-      SubjectTopicsSheet(goal: goal, syllabus: syllabus, subject: subject, open: $openTopics)
+      SubjectTopicsSheet(
+        goal: goal, syllabus: syllabus, subject: subject,
+        questions: written?.tasks?.map(\.label) ?? [], minimum: writtenMinimum,
+        open: $openTopics)
     }
     .bottomBar(
       note: writeNote,
       ask: .subject(goalId: goal.id, subjectKey: subject.key, module: goal.kind != .exam)
     ) {
-      // A written part's main action is writing: its lessons are a small part of its time.
-      // An unfinished task opens where it was left; once the day's grading is used the bar says
-      // when it returns instead of offering a tap that would be refused.
+      // The next lesson leads, with writing beside it when the exam also asks the subject in
+      // writing: knowing it comes first. With none left, or for a test that only asks for writing,
+      // writing is the main action. An unfinished task opens where it was left; once the day's
+      // grading is used the bar says when it returns instead of offering a tap that would be refused.
       // Every task waiting for an exam choice leaves nothing to write until it's made, on Learn.
-      if let choice = written?.pendingChoice, choice.all {
+      if let chapterId = nextChapterId {
+        if let written, let taskKey = written.unfinished?.taskKey ?? written.nextTaskKey {
+          WriteNowButton(goalId: goal.id, taskKey: taskKey, failed: $writeFailed)
+            .buttonStyle(.outline)
+            .barBesideMain()
+        }
+
+        Button {
+          router.open(goal.chapterRoute(chapterId))
+        } label: {
+          if subject.lessonsDone > 0 {
+            Text("Continue", tableName: "Plan", comment: "Opens the subject's next chapter")
+          } else {
+            Text(
+              "Start", tableName: "Plan",
+              comment: "[start-button] Opens the subject's first chapter")
+          }
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      } else if let choice = written?.pendingChoice, choice.all {
         Button {
           router.showRoot(of: .learn)
         } label: {
@@ -150,22 +178,9 @@ private struct SubjectContent: View {
         .frame(maxWidth: .infinity, minHeight: 44)
       } else if let written {
         WriteNowButton(
-          goalId: goal.id, taskKey: written.unfinished?.taskKey,
+          goalId: goal.id, taskKey: written.unfinished?.taskKey ?? written.nextTaskKey,
           continues: written.unfinished != nil, failed: $writeFailed
         )
-        .keyboardShortcut(.defaultAction)
-      } else if let chapterId = nextChapterId {
-        Button {
-          router.open(goal.chapterRoute(chapterId))
-        } label: {
-          if subject.lessonsDone > 0 {
-            Text("Continue", tableName: "Plan", comment: "Opens the subject's next chapter")
-          } else {
-            Text(
-              "Start", tableName: "Plan",
-              comment: "[start-button] Opens the subject's first chapter")
-          }
-        }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       }
@@ -184,6 +199,18 @@ private struct SubjectContent: View {
     syllabus.writtenPractice?.subject(for: subject)
   }
 
+  /// The learner's score, how it moved and their answers, once they wrote one.
+  private var hasWrittenResults: Bool {
+    guard let written else { return false }
+    return written.points.range != nil || !written.trend.isEmpty || !written.answers.isEmpty
+  }
+
+  /// No lesson teaches it: only writing moves its preparation, and there's nothing to draw a map of.
+  private var isOnlyWritten: Bool { written != nil && subject.lessonsTotal == 0 }
+
+  /// A written test's estimated score, once there is one, takes the place of its preparation.
+  private var showsReadouts: Bool { !isOnlyWritten || written?.points.range == nil }
+
   private var writeNote: BarNote? {
     if writeFailed {
       return BarNote(
@@ -191,7 +218,7 @@ private struct SubjectContent: View {
           "That didn’t go through. Try again in a moment.", table: "Plan"))
     }
 
-    guard let choice = written?.pendingChoice else { return nil }
+    guard nextChapterId == nil, let choice = written?.pendingChoice else { return nil }
 
     if choice.all {
       return BarNote(WritingLabels.choiceLine(choice.groups), tone: .status)
@@ -216,16 +243,27 @@ private struct SubjectContent: View {
 
   private var facts: [String] {
     let score = subjectScore(share: subject.share, qualifyingParts: subject.qualifyingParts)
-    if let written {
-      return writtenFacts(written) + score
-    }
-
-    return [origin].compactMap { $0 } + score
+    let lead = written == nil ? origin : writtenCount
+    return [lead].compactMap(\.self) + score
   }
 
-  private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
-    (written.tasks ?? []).map(\.label)
-      + [written.minutes.map { studyDuration(minutes: $0) }].compactMap(\.self)
+  /// How many questions the written test has, when it's more than one.
+  private var writtenCount: String? {
+    guard let count = written?.questions, count > 1 else { return nil }
+
+    return String(
+      localized: "\(count) written questions", table: "Plan",
+      comment:
+        "How many questions of an exam's written test are answered in writing, not by picking an option."
+    )
+  }
+
+  /// The least to earn in the written test, said with the exam's words and never over the
+  /// percentage: how ready someone is isn't points, so it would read as a pass.
+  private var writtenMinimum: String? {
+    written.flatMap { written in
+      written.points.minimum.map { minimumText($0, max: written.points.max) }
+    }
   }
 
   private var origin: String? {
@@ -257,32 +295,32 @@ private struct SubjectContent: View {
   }
 
   private var header: some View {
-    Section {
-      PageHeader(
-        subject.shortName,
-        facts: facts)
+    let notice = subject.notPlannedReason.flatMap(SubjectNotPlannedNotice.Reason.init)
 
-      if let knownLine {
-        knownLine
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-      }
+    return Section {
+      VStack(alignment: .leading, spacing: 4) {
+        PageHeader(subject.shortName, facts: facts)
 
-      if !sharedExams.isEmpty {
+        if let knownLine {
+          knownLine
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
+
         AlsoInExams(exams: sharedExams)
-          .listRowSeparator(.hidden)
       }
+      .listBlock()
+      .listRowSeparator(.hidden)
+      .rowInsets(.bottom, showsReadouts || notice != nil ? asideRowGap : 0)
 
-      // A written part's headline is its estimated points instead: lessons are a small part of
-      // its time.
-      if written == nil {
+      if showsReadouts {
         SubjectReadouts(subject: subject)
+          .rowInsets(.bottom, notice == nil ? 0 : asideRowGap)
       }
 
-      if let reason = subject.notPlannedReason.flatMap(SubjectNotPlannedNotice.Reason.init) {
+      if let notice {
         SubjectNotPlannedNotice(
-          goalId: goal.id, reason: reason, areas: subject.areas, module: goal.kind != .exam,
+          goalId: goal.id, reason: notice, areas: subject.areas, module: goal.kind != .exam,
           restoring: restoring
         )
         .listRowSeparator(.hidden)
@@ -299,9 +337,9 @@ private struct SubjectContent: View {
 
   @ViewBuilder
   private var moreSection: some View {
-    let mindMaps = learner.summary.value?.places.mindMaps == true
+    let mindMaps = !isOnlyWritten && learner.summary.value?.places.mindMaps == true
 
-    if mindMaps || !subject.topics.isEmpty || cadencePractice != nil {
+    if mindMaps || asksAnything || cadencePractice != nil {
       Section {
         if mindMaps {
           Button {
@@ -315,14 +353,14 @@ private struct SubjectContent: View {
           }
         }
 
-        if !subject.topics.isEmpty {
+        if asksAnything {
           Button {
             showsTopics = true
           } label: {
             ListRow(SubjectTopicsSheet.title(fromMaterial: syllabus.fromMaterial)) {
               RowSymbol("checklist")
             } trailing: {
-              topicsCount
+              if !subject.topics.isEmpty { topicsCount }
             }
             .disclosureChevron()
           }
@@ -330,6 +368,10 @@ private struct SubjectContent: View {
         if let practice = cadencePractice { cadenceRow(practice) }
       }
     }
+  }
+
+  private var asksAnything: Bool {
+    !subject.topics.isEmpty || written?.tasks?.isEmpty == false || writtenMinimum != nil
   }
 
   private var topicsCount: Text {
@@ -397,10 +439,10 @@ private struct SubjectContent: View {
     }
   }
 
-  /// Main's `SubjectWrittenPractice`: when the exam's written parts are practiced, on a subject the
-  /// plan teaches in one.
+  /// Main's `SubjectWrittenPractice`: when the exam's written parts are practiced, on the page of one
+  /// that's only written. It's the whole plan's choice, so a subject with lessons leaves it there.
   private var cadencePractice: GoalPlan.WrittenPractice? {
-    guard let practice = syllabus.writtenPractice, !subject.isExtra,
+    guard let practice = syllabus.writtenPractice, isOnlyWritten, !subject.isExtra,
       subject.notPlannedReason == nil,
       subject.areas.contains(where: practice.parts.contains)
     else { return nil }
@@ -473,8 +515,7 @@ private struct SubjectChapterRow: View {
   }
 
   private var isQuiet: Bool {
-    chapter.state == .done || chapter.writing
-      || (chapter.chapterId == nil && chapter.skillId == nil)
+    chapter.state == .done || (chapter.chapterId == nil && chapter.skillId == nil)
   }
 
   private var content: some View {
@@ -497,11 +538,6 @@ private struct SubjectChapterRow: View {
   @ViewBuilder private var mark: some View {
     if chapter.state == .current {
       StatusMark(status: .next)
-    } else if chapter.writing {
-      ProgressView()
-        .controlSize(.mini)
-        .markColumn()
-        .accessibilityHidden(true)
     } else if isStarted {
       GoalRing(share: Double(chapter.lessonsDone) / Double(chapter.lessonsTotal), size: ring) {}
         .markColumn()
@@ -514,7 +550,8 @@ private struct SubjectChapterRow: View {
   }
 
   private var isStarted: Bool {
-    chapter.state != .done && chapter.lessonsDone > 0 && chapter.lessonsTotal > 0
+    chapter.state != .done && !chapter.writing && chapter.lessonsDone > 0
+      && chapter.lessonsTotal > 0
   }
 
   /// What the mark says, read before the title.
@@ -524,10 +561,6 @@ private struct SubjectChapterRow: View {
         LocalizedStringResource(
           "chapterMarkNext", defaultValue: "Up next", table: "Plan",
           comment: "Spoken on the path's next chapter, before its title"))
-    }
-
-    if chapter.writing {
-      return writingLine(far: chapter.far, lessons: chapter.plannedLessons)
     }
 
     if isStarted {
@@ -632,7 +665,9 @@ private struct SubjectReadouts: View {
 
   var body: some View {
     if subject.preparation != nil || subject.notPlannedReason == nil {
-      VStack(alignment: .leading, spacing: 12) {
+      // The number's line stands taller than its figures, where main's is as tall as they are: the
+      // room over and under it gives that back.
+      VStack(alignment: .leading, spacing: 8) {
         AccessibilityStack(alignment: .lastTextBaseline, spacing: 12, stackedSpacing: 4) {
           FigureLine(share: share, said: said)
             .fixedSize(horizontal: false, vertical: true)
@@ -652,10 +687,10 @@ private struct SubjectReadouts: View {
           }
         }
 
-        CoverageBar(studied: coverage.studied, known: coverage.known)
+        CoverageBar(studied: coverage.studied, known: coverage.known, height: 8)
       }
+      .padding(.top, -6)
       .layoutBlock(.readout)
-      .padding(.bottom, 8)
       .accessibilityElement(children: .combine)
       .listRowSeparator(.hidden)
     }
@@ -683,9 +718,9 @@ private struct SubjectReadouts: View {
     }
 
     return AttributedString(
-      localized: "**\(share)** study progress", table: "Plan",
+      localized: "**\(share)** prepared", table: "Plan",
       comment:
-        "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
+        "How ready the learner is for their exam, in the words of \"Your preparation\", like \"14% prepared\""
     )
   }
 }
@@ -799,6 +834,10 @@ private struct SubjectTopicsSheet: View {
   let goal: LearnerGoal
   let syllabus: GoalSyllabus
   let subject: SyllabusSubject
+  /// The questions answered in writing, in the exam's own words: their kind, length and marks.
+  let questions: [String]
+  /// The least to earn in them.
+  let minimum: String?
   @Binding var open: Set<SyllabusSubject.Topic.ID>
 
   @State private var farTopic: FarTopic?
@@ -806,14 +845,30 @@ private struct SubjectTopicsSheet: View {
   var body: some View {
     let runs = headingRuns
     let showFrequency = setsApart(subject.topics.map { $0.frequency == .high })
+    let room = TopicEndRoom(runs.flatMap(\.groups))
 
     NavigationStack {
       ZoonkList {
+        if asksInWriting {
+          Section {
+            ForEach(questions, id: \.self) { ListRow(Text($0)) }
+          } header: {
+            if !runs.isEmpty {
+              SectionLabel(
+                Text(
+                  "Written questions", tableName: "Plan",
+                  comment: "Labels an exam subject's questions that are answered in writing"))
+            }
+          } footer: {
+            if let minimum { SectionFooter { Text(verbatim: minimum) } }
+          }
+        }
+
         ForEach(Array(runs.enumerated()), id: \.offset) { index, run in
           Section {
-            ForEach(groupTopics(run.topics, name: \.name), id: \.topic.id) { group in
+            ForEach(run.groups, id: \.topic.id) { group in
               TopicGroupRow(
-                goal: goal, group: group, showFrequency: showFrequency,
+                goal: goal, group: group, showFrequency: showFrequency, room: room,
                 isExpanded: Binding {
                   open.contains(group.topic.id)
                 } set: { isOpen in
@@ -827,6 +882,11 @@ private struct SubjectTopicsSheet: View {
           } header: {
             if let heading = run.heading {
               SectionLabel(Text(heading))
+            } else if index == 0, asksInWriting {
+              SectionLabel(
+                Text(
+                  "Topics", tableName: "Plan",
+                  comment: "Labels the topics an exam subject tests"))
             }
           } footer: {
             if index == runs.count - 1, let source = subject.topicFrequencySource {
@@ -846,14 +906,19 @@ private struct SubjectTopicsSheet: View {
     .zoonkSheet()
   }
 
-  private var headingRuns: [(heading: String?, topics: [SyllabusSubject.Topic])] {
-    subject.topics.reduce(into: []) { runs, topic in
-      if let last = runs.indices.last, runs[last].heading == topic.heading {
-        runs[last].topics.append(topic)
-      } else {
-        runs.append((topic.heading, [topic]))
+  private var asksInWriting: Bool { !questions.isEmpty || minimum != nil }
+
+  private var headingRuns: [(heading: String?, groups: [TopicGroup<SyllabusSubject.Topic>])] {
+    let runs: [(heading: String?, topics: [SyllabusSubject.Topic])] =
+      subject.topics.reduce(into: []) { runs, topic in
+        if let last = runs.indices.last, runs[last].heading == topic.heading {
+          runs[last].topics.append(topic)
+        } else {
+          runs.append((topic.heading, [topic]))
+        }
       }
-    }
+
+    return runs.map { ($0.heading, groupTopics($0.topics, name: \.name)) }
   }
 
   /// A chapter opens on the page, so the sheet closes on the way.
@@ -874,6 +939,8 @@ private struct SubjectTopicsSheet: View {
 }
 
 extension TopicGroup where Topic == SyllabusSubject.Topic {
+  fileprivate var opens: Bool { !children.isEmpty || !chapters.isEmpty }
+
   /// Its topics studied (or known) of all of them; nil for a lone topic or one without a status.
   fileprivate var studiedCount: (studied: Int, total: Int)? {
     guard !children.isEmpty, items.allSatisfy({ $0.status != nil }) else {
@@ -890,6 +957,18 @@ extension TopicGroup where Topic == SyllabusSubject.Topic {
   fileprivate var chapters: [SyllabusSubject.Chapter] {
     var seen = Set<String>()
     return items.flatMap(\.chapters).filter { seen.insert($0.chapterId ?? $0.title).inserted }
+  }
+}
+
+/// What some row of the subject ends with: a row without it keeps its room, so chips and counts end
+/// on one edge.
+private struct TopicEndRoom {
+  let hasChevron: Bool
+  let widestCount: String?
+
+  init(_ groups: [TopicGroup<SyllabusSubject.Topic>]) {
+    hasChevron = groups.contains(where: \.opens)
+    widestCount = groups.compactMap(\.studiedCount?.total).max().map { "\($0)/\($0)" }
   }
 }
 
@@ -1013,23 +1092,23 @@ private struct TopicGroupRow: View {
   let group: TopicGroup<SyllabusSubject.Topic>
   /// Whether "Asked a lot" sets any of the subject's topics apart (`setsApart`).
   let showFrequency: Bool
+  let room: TopicEndRoom
   @Binding var isExpanded: Bool
   let showFar: (FarTopic) -> Void
   /// Opens a chapter from the sheet, which closes on the way.
   let onOpen: (AppRoute) -> Void
 
   var body: some View {
-    let chapters = group.chapters
-
-    if group.children.isEmpty && chapters.isEmpty {
+    if !group.opens {
       line
+        .keepsChevronColumn(room.hasChevron)
     } else {
       DisclosureGroup(isExpanded: $isExpanded) {
         ForEach(group.children, id: \.topic.id) { child in
           ChildTopicRow(child: child)
         }
 
-        ForEach(chapters) { chapter in
+        ForEach(group.chapters) { chapter in
           chapterRow(chapter)
         }
       } label: {
@@ -1041,6 +1120,8 @@ private struct TopicGroupRow: View {
 
   private var line: some View {
     let mark = TopicMarkState(group: group.items)
+    let isFrequent = showFrequency && group.isFrequent
+    let count = group.studiedCount
 
     return ListRow(
       numberedTopic(group.number, group.text, legibility: legibility)
@@ -1050,18 +1131,26 @@ private struct TopicGroupRow: View {
       TopicMark(mark: mark)
     } trailing: {
       HStack(spacing: 8) {
-        if showFrequency, group.isFrequent {
+        if isFrequent {
           FrequencyChip()
         }
 
-        if let count = group.studiedCount {
-          Text(verbatim: "\(count.studied)/\(count.total)")
+        if let widest = room.widestCount, isFrequent || count != nil {
+          Text(verbatim: widest)
+            .hidden()
+            .overlay(alignment: .trailing) {
+              if let count {
+                Text(verbatim: "\(count.studied)/\(count.total)")
+                  .fixedSize()
+                  .accessibilityLabel(
+                    Text(
+                      "\(count.studied) of \(count.total) topics studied", tableName: "Plan",
+                      comment:
+                        "Read aloud for a topic's count of its sub-items studied, shown as \"3/5\""
+                    ))
+              }
+            }
             .monospacedDigit()
-            .accessibilityLabel(
-              Text(
-                "\(count.studied) of \(count.total) topics studied", tableName: "Plan",
-                comment: "Read aloud for a topic's count of its sub-items studied, shown as \"3/5\""
-              ))
         }
       }
     }

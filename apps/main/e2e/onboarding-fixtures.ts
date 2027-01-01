@@ -9,13 +9,15 @@ import {
   planItemFixture,
   plannedSkills,
 } from "@zoonk/testing/fixtures/goals";
+import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import {
   choiceItemContent,
   itemFixture,
   skillFixture,
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { FE_STRUCTURE, examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 
 const ROUNDS = [
   ["Adding like terms", "Solving one-step equations", "Using parentheses"],
@@ -161,7 +163,7 @@ export function solvePlacementEquation(question: string): string | null {
   return equation ? String(Number(equation.total) - Number(equation.addend)) : null;
 }
 
-export async function createMappedGoal(userId: string, { exam = false } = {}) {
+export async function createMappedGoal(userId: string, { exam = false, written = false } = {}) {
   const blueprint = exam ? await examBlueprintFixture() : null;
 
   const goal = await goalFixture({
@@ -173,8 +175,17 @@ export async function createMappedGoal(userId: string, { exam = false } = {}) {
     userId,
   });
 
-  await mapGoalSkills({ goalId: goal.id });
+  await mapGoalSkills({ goalId: goal.id, written });
   return goal;
+}
+
+export async function findExamWithChoice(goalId: string) {
+  const blueprint = await examBlueprintFixture({ name: "FE", structure: FE_STRUCTURE });
+
+  await db
+    .update(tables.goals)
+    .set({ examBlueprintId: blueprint.id })
+    .where(eq(tables.goals.id, goalId));
 }
 
 export async function createGoalAtAboutYou(userId: string, answered: string[] = BEFORE_ABOUT_YOU) {
@@ -190,8 +201,24 @@ export async function createGoalAtAboutYou(userId: string, answered: string[] = 
   return goal;
 }
 
-/** Replaces the empty plan a goal the app started has, as its build would. */
-export async function mapGoalSkills({ goalId }: { goalId: string }) {
+export async function writeSkillLesson({ skillId, title }: { skillId: string; title: string }) {
+  const { lesson } = await playableLessonFixture({ lesson: { title }, steps: ["check"] });
+  await lessonSkillFixture({ lessonId: lesson.id, skillId });
+  return lesson.id;
+}
+
+/**
+ * Replaces the empty plan a goal the app started has, as its build would. What follows a finished
+ * test needs `written` lessons: without them the test asks for some, and whether that ask is over
+ * decides between the plan's wait and its reveal.
+ */
+export async function mapGoalSkills({
+  goalId,
+  written = false,
+}: {
+  goalId: string;
+  written?: boolean;
+}) {
   await db.delete(tables.plans).where(eq(tables.plans.goalId, goalId));
 
   const suffix = randomUUID();
@@ -215,16 +242,19 @@ export async function mapGoalSkills({ goalId }: { goalId: string }) {
       .map((skill, index) =>
         skillPrerequisiteFixture({ prerequisiteId: skills[index]?.id ?? "", skillId: skill.id }),
       ),
-    ...skills.map((skill, position) =>
-      planItemFixture({
+    ...skills.map(async (skill, position) => {
+      const title = `Lesson ${position + 1}`;
+
+      return planItemFixture({
         kind: "lesson",
+        lessonId: written ? await writeSkillLesson({ skillId: skill.id, title }) : null,
         planId: plan.id,
         position,
         skillId: skill.id,
         stageId: (roundOf[position] ?? 0) + 1,
-        titleSnapshot: `Lesson ${position + 1}`,
-      }),
-    ),
+        titleSnapshot: title,
+      });
+    }),
     ...skills.flatMap((skill, index) =>
       [1, 2].map((copy) =>
         itemFixture({

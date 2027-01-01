@@ -70,9 +70,6 @@
     "%@ points" : {
       "comment" : "A number of points with decimals, like 2.5 points"
     },
-    "%@ study progress" : {
-      "comment" : "Study progress after a mock exam, like “18% study progress”."
-    },
     "%@, not sure" : {
       "comment" : "A cell of the mock exam's answer sheet the learner marked with the \"Not sure\" button. %@ is \"Question 12\" or \"Written part\", so use a form that agrees with both."
     },
@@ -503,9 +500,6 @@
         }
       }
     },
-    "All questions answered" : {
-      "comment" : "Nothing left open when handing in"
-    },
     "An answer wasn’t saved." : {
       "comment" : "During a mock exam: one of the learner's answers couldn't be saved."
     },
@@ -650,6 +644,9 @@
     "Keep studying" : {},
     "Keep them" : {
       "comment" : "Keeps the known lessons"
+    },
+    "Leaving the ones you weren’t sure of blank would have added %@ points." : {
+      "comment" : "The points have decimals, like 2.5"
     },
     "Leaving the ones you weren’t sure of blank would have added %lld points." : {
       "localizations" : {
@@ -1140,9 +1137,6 @@
     "What stood out" : {
       "comment" : "The mock's insights"
     },
-    "What you missed now comes sooner" : {
-      "comment" : "On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line."
-    },
     "Work on: %@." : {
       "comment" : "Under a mock exam's score when only the subject to work on is named: the words of the second half of “Strongest: {best}. Work on: {worst}.”"
     },
@@ -1263,6 +1257,12 @@
     },
     "Take a mock exam" : {
       "comment" : "Title shown instead of the page that starts a mock exam until it can open"
+    },
+    "These topics now come sooner" : {
+      "comment" : "On a mock exam's result: the plan now studies these topics sooner, since the learner got questions on them wrong. The topics follow, one per line."
+    },
+    "%@ prepared" : {
+      "comment" : "How ready the learner is for their exam, in the words of “Your preparation”, like “18% prepared”."
     }
   },
   "version" : "1.0"

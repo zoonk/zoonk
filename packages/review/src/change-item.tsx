@@ -2,6 +2,7 @@ import {
   type ReviewItem,
   type ReviewPart,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -14,11 +15,14 @@ import {
   UndoIcon,
 } from "lucide-react";
 import { ChangedText } from "./changed-text";
+import { CoverChange } from "./cover-change";
 import { Labeled, Note } from "./labeled";
 import { listChanges } from "./list-changes";
+import { LookSides } from "./look-sides";
 import { MarkedWords } from "./marked-words";
 import { type ReviewWords } from "./review-words";
 import { ScreenChange, ScreenLine } from "./screen-change";
+import { withoutMarks } from "./without-marks";
 
 type Item<Kind extends ReviewItem["kind"]> = Extract<ReviewItem, { kind: Kind }>;
 
@@ -140,18 +144,6 @@ function LessonHeading({ canDo, description, title }: Omit<OutlineLesson, "items
   );
 }
 
-/** Where everything is new, marking every word as new only hides them. */
-function withoutMarks<Told extends OutlineLesson["items"][number]>(item: Told): Told {
-  return {
-    ...item,
-    lines: item.lines.map((line) => ({
-      ...line,
-      before: line.after,
-      correct: line.correct && { after: line.correct.after, before: line.correct.after },
-    })),
-  };
-}
-
 /** Every screen of a lesson that's new, as one read from top to bottom. */
 export function NewLesson({ items, words }: { items: OutlineLesson["items"]; words: ReviewWords }) {
   return (
@@ -252,8 +244,43 @@ function Rewrite({
   );
 }
 
-export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWords }) {
+/** A product's picture at the size its page draws it. */
+function MarkChange({
+  item: { after, before },
+  words: { pictures },
+}: {
+  item: Item<"picture">;
+  words: ReviewWords;
+}) {
+  return (
+    <div className="flex gap-6">
+      {before && (
+        <Labeled label={pictures.removed}>
+          <ProductMark className="size-14" image={before} name="" />
+        </Labeled>
+      )}
+      {after && (
+        <Labeled label={pictures.added}>
+          <ProductMark className="size-14" image={after} name="" />
+        </Labeled>
+      )}
+    </div>
+  );
+}
+
+export function ChangeItem({
+  isDecided = false,
+  item,
+  words,
+}: {
+  /** Nobody has to decide on it anymore, so what it replaces isn't there now. */
+  isDecided?: boolean;
+  item: ReviewItem;
+  words: ReviewWords;
+}) {
   switch (item.kind) {
+    case "cover":
+      return <CoverChange item={item} words={words} />;
     case "field":
       return <FieldChange item={item} words={words} />;
     case "forgotten":
@@ -270,6 +297,8 @@ export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWor
       );
     case "list":
       return <ListChange item={item} words={words} />;
+    case "look":
+      return <LookSides isDecided={isDecided} item={item} words={words} />;
     case "outline":
       return <Outline item={item} words={words} />;
     case "release":
@@ -282,6 +311,8 @@ export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWor
           <p className="wrap-anywhere">{item.into ?? item.was}</p>
         </Labeled>
       );
+    case "picture":
+      return <MarkChange item={item} words={words} />;
     case "presence":
       return <Note icon={PRESENCE_ICONS[item.change]}>{words.presence[item.change]}</Note>;
     case "screen":

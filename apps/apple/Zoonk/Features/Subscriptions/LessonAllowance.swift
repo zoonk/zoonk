@@ -15,3 +15,13 @@ struct LessonAllowance: View {
       back: limit?.comesBackReadout())
   }
 }
+
+extension Allowance {
+  /// Main's `useLeftWords`.
+  var leftWords: String {
+    String(
+      localized: "\(left) left", table: "Home", locale: .appLanguage,
+      comment:
+        "On a row of lessons, beside their cells: how many the learner has left, as in “2 left”.")
+  }
+}

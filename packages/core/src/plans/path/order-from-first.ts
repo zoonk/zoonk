@@ -1,5 +1,5 @@
 import { isWorkFinished } from "../_utils/work-progress";
-import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
+import { type ChapterLesson, type CourseOrder, chapterKey } from "./chapter-turns";
 import { type SavedStop, listOpeningChapters } from "./opening-chapters";
 import { orderStageChapters } from "./order-stage-chapters";
 
@@ -7,7 +7,7 @@ type OrderInput<Item> = {
   /** The goal's lesson 1 while it opens the path. */
   first: Item | undefined;
   items: readonly Item[];
-  order: ChapterOrder;
+  order: CourseOrder;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   saved: { fixed: ReadonlySet<number>; stops: readonly SavedStop[] };
   studiedSkillIds?: ReadonlySet<string>;

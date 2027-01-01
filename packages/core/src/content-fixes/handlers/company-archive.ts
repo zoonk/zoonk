@@ -3,6 +3,13 @@ import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { type FixUnit, type Resolution, refuse } from "../_utils/resolved-change";
 import { type FixContext, type PlanRoots, defineFixHandler, idSchema } from "./fix-handler";
+import { pressProposal } from "./press-proposal";
+
+/** A press that restores a row by its id, with the state every archived row of the model has. */
+function restoreProposal<State>(model: string, { rules, state }: { rules: string; state: State }) {
+  const press = pressProposal({ model, op: "restore", rules });
+  return { ...press, schema: press.schema.transform(({ id }) => ({ id, state })) };
+}
 
 type ArchiveOp = "archive" | "restore";
 
@@ -27,6 +34,8 @@ export function archiveHandlers<Model extends string, State>(spec: {
   ) => Promise<{ archived: boolean; gone?: string; problem?: string; state: State } | undefined>;
   model: Model;
   planRoots?: (id: string, state: State) => PlanRoots;
+  /** For what can be put back later by its id alone, since archiving takes nothing else away. */
+  restoring?: { rules: string; state: State };
   rules: string;
   state: z.ZodType<State>;
   table: string;
@@ -107,12 +116,7 @@ export function archiveHandlers<Model extends string, State>(spec: {
   return {
     archive: defineFixHandler({
       ...handler("archive"),
-      proposal: {
-        rules: `{ model: "${spec.model}", id, archive: true }. ${spec.rules}`,
-        schema: z
-          .strictObject({ archive: z.literal(true), id: idSchema, model: z.literal(spec.model) })
-          .transform(({ id }) => ({ id: idSchema.parse(id) })),
-      },
+      proposal: pressProposal({ model: spec.model, op: "archive", rules: spec.rules }),
       resolve: (db, proposed, scope) => archive(db, proposed.id, scope),
       revert: (db, stored, _context, scope) => restore(db, stored, scope),
       toProposed: ({ id }) => ({ id }),
@@ -120,6 +124,7 @@ export function archiveHandlers<Model extends string, State>(spec: {
     restore: defineFixHandler({
       ...handler("restore"),
       named: ({ id }: { id: string; state: State }) => id,
+      proposal: spec.restoring && restoreProposal(spec.model, spec.restoring),
       resolve: (db, proposed: { id: string; state: State }, scope) => restore(db, proposed, scope),
       revert: (db, stored, _context, scope) => archive(db, stored.id, scope),
       toProposed: ({ id, state }) => ({ id, state }),

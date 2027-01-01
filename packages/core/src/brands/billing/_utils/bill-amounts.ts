@@ -18,6 +18,9 @@ export const LESSON_HOLD_MICROS = 800_000;
  */
 export const PERSON_DAY_STARTS = { goal: 3, lesson: 10 } as const;
 
+/** Lessons on a company's page that one person can finish in a day on its bill. The rest are free. */
+export const PERSON_DAY_FINISHES = 10;
+
 /** What a new lesson takes from one person's day, or from a page's guests'. */
 export const LESSON_DAY_MICROS = 500_000;
 
@@ -43,6 +46,10 @@ export const HOLD_LIFE_MS: Record<HoldWork, number> = {
 
 export function toWorkKey(work: HoldWork, id: string): string {
   return `${work}:${id}`;
+}
+
+export function toRewriteWork(fixId: string): string {
+  return `rewrite:${fixId}`;
 }
 
 export function toFinishKey({ lessonId, userId }: { lessonId: string; userId: string }): string {

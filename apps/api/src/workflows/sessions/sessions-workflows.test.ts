@@ -48,7 +48,7 @@ async function nurseWithWrittenLessons() {
   ]);
 
   const [plan, taught] = await Promise.all([
-    planFixture({ goalId: goal.id, inputsKey: "stages:2:preparation-test" }),
+    planFixture({ goalId: goal.id, inputsKey: "stages:3:preparation-test" }),
     playableLessonFixture({ steps: ["explanation"] }),
   ]);
 
@@ -114,7 +114,7 @@ describe(sessionPreparationWorkflow, () => {
     const [chapter, nextChapter, plan, ...lessons] = await Promise.all([
       libraryChapterFixture(),
       libraryChapterFixture(),
-      planFixture({ goalId: goal.id, inputsKey: "stages:2:preparation-test" }),
+      planFixture({ goalId: goal.id, inputsKey: "stages:3:preparation-test" }),
       libraryLessonFixture(),
       libraryLessonFixture({ contentStatus: "completed" }),
       libraryLessonFixture(),

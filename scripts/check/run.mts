@@ -1,7 +1,9 @@
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { once } from "node:events";
 import { readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { waitForTurn } from "../dev/queue.mts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const SECOND = 1000;
@@ -25,6 +27,7 @@ const FIXES: Check[] = [
  */
 const CHECKS = [
   "//#lint",
+  "typecheck",
   "check:types",
   "//#check:queries",
   "//#knip",
@@ -77,7 +80,7 @@ async function runFixes(): Promise<Failure[]> {
 }
 
 /** CI replays nothing: a pass from a Mac doesn't show that a path's letter case works on Linux. */
-function runChecks(): boolean {
+async function runChecks(): Promise<boolean> {
   const options = [
     "--continue=always",
     "--output-logs=errors-only",
@@ -85,12 +88,14 @@ function runChecks(): boolean {
     ...(process.env.CI ? ["--force"] : []),
   ];
 
-  const { status } = spawnSync("pnpm", ["exec", "turbo", "run", ...CHECKS, ...options], {
+  // Never synchronous: that would stop the turn's heartbeat, and others would take it for abandoned.
+  const child = spawn("pnpm", ["exec", "turbo", "run", ...CHECKS, ...options], {
     cwd: ROOT,
     stdio: "inherit",
   });
 
-  return status === 0;
+  const exit: unknown[] = await once(child, "exit");
+  return exit[0] === 0;
 }
 
 /** The content of every file that differs from the index, to tell what the fixes wrote. */
@@ -113,6 +118,9 @@ function editedFiles(): Map<string, string> {
   );
 }
 
+const turn = await waitForTurn();
+Object.assign(process.env, turn?.environment);
+
 const before = editedFiles();
 const failed = await runFixes();
 const after = editedFiles();
@@ -121,7 +129,7 @@ const rewritten = [...new Set([...before.keys(), ...after.keys()])].filter(
   (path) => before.get(path) !== after.get(path),
 );
 
-const passed = runChecks();
+const passed = await runChecks();
 
 for (const { name, output } of failed) {
   process.stdout.write(`\n── ${name}\n\n${output.trim()}\n`);

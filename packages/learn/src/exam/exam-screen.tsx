@@ -123,17 +123,19 @@ function ExamAbout({
   entry,
   lastDays,
   preparation,
+  syllabus,
 }: {
   entry: boolean;
   lastDays: boolean;
   preparation: ExamPreparationView | null;
+  syllabus: SyllabusSectionView | null;
 }) {
   const format = useExamFormatRow();
   const scoring = useExamScoringRow();
 
   return (
     <ListGroup data-slot="exam-about">
-      {preparation && <ExamPreparation {...preparation} />}
+      {preparation && <ExamPreparation syllabus={syllabus} view={preparation} />}
       {lastDays && <MocksRow entry={entry} />}
       {format && !lastDays && (
         <SheetRow
@@ -187,18 +189,10 @@ function ExamSpeaking({ opens }: { opens: boolean }) {
 }
 
 function ExamSpeakingContent() {
-  const { exam, hrefs, openSpeakingTask } = useExamScreen();
+  const { exam, hrefs } = useExamScreen();
 
   if (exam.speaking) {
-    return (
-      <SpeakingPaperSection
-        key={openSpeakingTask}
-        taskHref={hrefs.callTask}
-        openTask={openSpeakingTask}
-        paper={exam.speaking}
-        resultHref={hrefs.examTask}
-      />
-    );
+    return <SpeakingPaperSection paper={exam.speaking} taskHref={hrefs.callTask} />;
   }
 
   if (!exam.speakingMock) {
@@ -220,7 +214,6 @@ export function ExamScreen({
   hrefs,
   mockAction = null,
   opensAt = null,
-  openSpeakingTask = null,
   preparation,
   syllabus,
 }: {
@@ -230,7 +223,6 @@ export function ExamScreen({
   mockAction?: React.ReactNode;
   /** The section the page was opened at, scrolled into view. */
   opensAt?: "speaking" | null;
-  openSpeakingTask?: string | null;
   /** How ready the learner is; null before there's anything to measure. */
   preparation: ExamPreparationView | null;
   /** The exam's subjects, each to its own page; null while the plan is being made. */
@@ -241,7 +233,7 @@ export function ExamScreen({
   const barAction = lastDays ? null : mockAction;
 
   return (
-    <ExamScreenContext value={{ actions, exam, hrefs, openSpeakingTask }}>
+    <ExamScreenContext value={{ actions, exam, hrefs }}>
       <DetailLayout
         aside={
           <div className="flex flex-col gap-8">
@@ -250,6 +242,7 @@ export function ExamScreen({
               entry={lastDays && mockAction !== null}
               lastDays={lastDays}
               preparation={preparation}
+              syllabus={syllabus}
             />
           </div>
         }

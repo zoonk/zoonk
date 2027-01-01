@@ -12,28 +12,96 @@ import { SectionLabel } from "./specimen-page";
 
 const TOTAL = 28;
 
-type Shot = Pick<React.ComponentProps<typeof Road>, "daysLeft" | "seen" | "stages" | "total">;
+type Shot = Pick<
+  React.ComponentProps<typeof Road>,
+  "daysLeft" | "progress" | "seen" | "stages" | "total"
+>;
+
+function getProgress({ level = null, value }: { level?: "A1" | null; value: number }) {
+  return { done: Math.round(value * 1000), level, total: 1000, value };
+}
 
 const MIDWAY = 11;
 
 const SHOTS: Readonly<Record<string, Shot>> = {
-  buddies: { stages: getStages({ at: MIDWAY, total: TOTAL }), total: TOTAL },
-  "buddies-finished": { stages: getStages({ at: 12, total: 11 }), total: 11 },
-  call: { stages: getStages({ at: 9.5, closer: "call", total: TOTAL }), total: TOTAL },
-  days: { daysLeft: 12, stages: getStages({ at: 17, total: TOTAL }), total: TOTAL },
-  end: { stages: getStages({ at: 10, total: 11 }), total: 11 },
-  finished: { stages: getStages({ at: 12, total: 11 }), total: 11 },
-  first: { stages: getStages({ at: 1, total: TOTAL }), total: TOTAL },
-  high: { stages: getStages({ at: 117, total: 260 }), total: 260 },
-  last: { stages: getStages({ at: 11.5, total: 11 }), total: 11 },
-  midway: { stages: getStages({ at: MIDWAY, total: TOTAL }), total: TOTAL },
-  past: { seen: 5, stages: getStages({ at: MIDWAY, total: TOTAL }), total: TOTAL },
-  seen: { seen: 12, stages: getStages({ at: MIDWAY, total: TOTAL }), total: TOTAL },
-  trickster: { stages: getStages({ at: 12.5, total: TOTAL }), total: TOTAL },
+  buddies: {
+    progress: getProgress({ value: 0.39 }),
+    stages: getStages({ at: MIDWAY, total: TOTAL }),
+    total: TOTAL,
+  },
+  "buddies-finished": {
+    progress: getProgress({ value: 1 }),
+    stages: getStages({ at: 12, total: 11 }),
+    total: 11,
+  },
+  call: {
+    progress: getProgress({ level: "A1", value: 0.091 }),
+    stages: getStages({ at: 9.5, closer: "call", total: TOTAL }),
+    total: TOTAL,
+  },
+  days: {
+    daysLeft: 12,
+    progress: getProgress({ value: 0.036 }),
+    stages: getStages({ at: 17, total: TOTAL }),
+    total: TOTAL,
+  },
+  end: {
+    progress: getProgress({ value: 0.82 }),
+    stages: getStages({ at: 10, total: 11 }),
+    total: 11,
+  },
+  finished: {
+    progress: getProgress({ value: 1 }),
+    stages: getStages({ at: 12, total: 11 }),
+    total: 11,
+  },
+  "finished-seen": {
+    progress: getProgress({ value: 1 }),
+    seen: 24,
+    stages: getStages({ at: 29, total: TOTAL }),
+    total: TOTAL,
+  },
+  first: {
+    progress: getProgress({ value: 0.004 }),
+    stages: getStages({ at: 1, total: TOTAL }),
+    total: TOTAL,
+  },
+  high: {
+    progress: getProgress({ value: 0.45 }),
+    stages: getStages({ at: 117, total: 260 }),
+    total: 260,
+  },
+  last: {
+    progress: getProgress({ value: 0.96 }),
+    stages: getStages({ at: 11.5, total: 11 }),
+    total: 11,
+  },
+  midway: {
+    progress: getProgress({ value: 0.39 }),
+    stages: getStages({ at: MIDWAY, total: TOTAL }),
+    total: TOTAL,
+  },
+  past: {
+    progress: getProgress({ value: 0.39 }),
+    seen: 5,
+    stages: getStages({ at: MIDWAY, total: TOTAL }),
+    total: TOTAL,
+  },
+  seen: {
+    progress: getProgress({ value: 0.39 }),
+    seen: 12,
+    stages: getStages({ at: MIDWAY, total: TOTAL }),
+    total: TOTAL,
+  },
+  trickster: {
+    progress: getProgress({ value: 0.43 }),
+    stages: getStages({ at: 12.5, total: TOTAL }),
+    total: TOTAL,
+  },
 };
 
 const KINDS: readonly BuddyKind[] = ["zu", "beep", "noodle", "otto"];
-const WIDTHS = ["320px", "390px", "640px", "1000px"] as const;
+const WIDTHS = ["320px", "390px", "640px", "1000px", "1900px"] as const;
 
 function hrefFor({ stage }: RoadPlace) {
   return `#stage-${stage.id}`;
@@ -56,7 +124,14 @@ function Live() {
         }
       }}
     >
-      <Road buddy={BUDDY} hrefFor={hrefFor} seen={seen} stages={stages} total={TOTAL} />
+      <Road
+        buddy={BUDDY}
+        hrefFor={hrefFor}
+        progress={getProgress({ level: "A1", value: 0.391 })}
+        seen={seen}
+        stages={stages}
+        total={TOTAL}
+      />
     </div>
   );
 }

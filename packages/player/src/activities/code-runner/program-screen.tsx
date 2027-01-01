@@ -124,7 +124,7 @@ export function ProgramScreen({
       <div aria-live="polite" className="grid grid-cols-1 *:col-start-1 *:row-start-1">
         <pre
           className={cn(
-            "grid min-w-0 content-start gap-x-2 font-mono text-sm leading-6 tracking-normal wrap-anywhere whitespace-pre-wrap tab-4",
+            "font-code grid min-w-0 content-start gap-x-2 text-sm leading-6 tracking-normal wrap-anywhere whitespace-pre-wrap tab-4",
             isGoal ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-[0_minmax(0,1fr)] gap-x-0",
             status && "invisible",
           )}

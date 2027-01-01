@@ -118,6 +118,8 @@ export async function loadCapture(page: Page, url: string) {
     }
   });
 
+  page.on("pageerror", (error) => failures.push(error.message));
+
   page.on("requestfailed", (request) => {
     if (CAPTURE_ASSETS.has(request.resourceType())) {
       failures.push(`${request.failure()?.errorText} ${request.url()}`);
@@ -134,7 +136,7 @@ export async function loadCapture(page: Page, url: string) {
     const image = await page.screenshot(options);
 
     if (failures.length > 0) {
-      throw new Error(`Failed assets for ${url}: ${failures.join(", ")}`);
+      throw new Error(`${url} failed while it was captured: ${failures.join(", ")}`);
     }
 
     return image;

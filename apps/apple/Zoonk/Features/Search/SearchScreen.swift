@@ -50,8 +50,9 @@ struct SearchScreen: View {
       }
     }
     .modifier(SearchTitle(isFieldPinned: horizontalSizeClass == .compact))
-    // On a phone the tab bar doesn't turn the search tab into a field, so it stays under the
-    // title; wider windows keep the system's place in the bar, which leaves the tabs reachable.
+    // A phone's field stays under the title from iOS 27; iOS 26 moves it into the tab bar whatever
+    // the placement. Wider windows keep the system's place in the bar, which leaves the tabs
+    // reachable.
     .searchable(
       text: $query,
       isPresented: $isSearching,
@@ -59,7 +60,8 @@ struct SearchScreen: View {
         ? .navigationBarDrawer(displayMode: .always) : .automatic,
       prompt: Self.prompt
     )
-    .task(id: query) {
+    // The goal can arrive after the learner types, and its plan is read only then.
+    .task(id: [query, learner.summary.value?.shownGoal?.id]) {
       await searchCatalog()
     }
     .catalogDestinations()
@@ -108,8 +110,8 @@ struct SearchScreen: View {
     groups.isEmpty ? [] : fallback.map { [$0] } ?? []
   }
 
-  /// On a phone the field is pinned under the bar, so the bar names the page; a header under the
-  /// field would head nothing.
+  /// On a phone the bar names the page: iOS 27 pins the field under it, and a header below the field
+  /// would head nothing.
   @ViewBuilder
   private var header: some View {
     if horizontalSizeClass != .compact {
@@ -126,7 +128,7 @@ struct SearchScreen: View {
           Button {
             perform(item.action)
           } label: {
-            ListRow(Text(item.title)) {
+            ListRow(Text(item.title), description: item.detail.map { Text(verbatim: $0) }) {
               if item.id == "buddy" {
                 BuddyCharacter(
                   look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face
@@ -154,9 +156,9 @@ struct SearchScreen: View {
 
   @ViewBuilder
   private var catalogSection: some View {
-    if let text, let found = people.list(.search(text)).value, !found.people.isEmpty {
+    if let searched, let found = people.list(.search(searched)).value, !found.people.isEmpty {
       Section {
-        PersonRows(rows: found.people)
+        PersonRows(rows: found.people, showsVerified: false)
       } header: {
         SearchGroupLabel(
           title: Text("People", tableName: "People", comment: "People found by name."))
@@ -181,47 +183,38 @@ struct SearchScreen: View {
           SearchGroupLabel(title: Text(AppTab.brands.title))
         }
       }
-      if !results.courses.isEmpty || !results.chapters.isEmpty {
-        Section {
-          ForEach(results.courses) { course in
-            RowLink(
-              value: CourseDestination.course(CourseReference(id: course.id, title: course.title))
-            ) {
-              Label(course.title, systemImage: "book.closed")
+    }
+    if let matches = found?.catalog, !matches.isEmpty {
+      Section {
+        ForEach(matches) { match in
+          RowLink(value: match.destination) {
+            ListRow(match.title, description: match.course.map { Text(verbatim: $0) }) {
+              RowSymbol(match.systemImage)
             }
           }
-
-          ForEach(results.chapters) { chapter in
-            RowLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
-              Label {
-                VStack(alignment: .leading, spacing: 4) {
-                  Text(withSigns: chapter.title)
-                  Text(chapter.courseTitle)
-                    .typeStyle(.note)
-                    .foregroundStyle(.mutedForeground)
-                }
-              } icon: {
-                Image(systemName: "rectangle.stack")
-              }
-            }
-          }
-        } header: {
-          SearchGroupLabel(
-            title: Text(
-              "In the catalog", tableName: "Search", comment: "Search results from the catalog"))
         }
+      } header: {
+        SearchGroupLabel(
+          title: Text(
+            "In the catalog", tableName: "Search", comment: "Search results from the catalog"))
       }
     }
   }
 
   private var text: String? {
-    catalogText(query)
+    catalogText(query.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+  }
+
+  /// Main looks up the plan, people and the catalog from two characters.
+  private var searched: String? {
+    text.flatMap { $0.count < 2 ? nil : $0 }
   }
 
   private var groups: [SearchGroup] {
     searchGroups(
       summary: learner.summary.value, isSignedIn: !session.state.isSignedOut,
-      syllabus: syllabus?.value, mocks: exam?.value?.mocks ?? [], searching: text != nil
+      found: found, isLanguage: syllabus?.value?.goal.kind == "language",
+      mocks: exam?.value?.mocks ?? [], searching: text != nil
     )
     .compactMap { group in
       guard let text else {
@@ -233,6 +226,10 @@ struct SearchScreen: View {
       let items = group.id == "mocks" ? Array(matching.prefix(6)) : matching
       return items.isEmpty ? nil : SearchGroup(id: group.id, title: group.title, items: items)
     }
+  }
+
+  private var found: SearchFound? {
+    searched.map { SearchFound(text: $0, syllabus: syllabus?.value, catalog: catalogResults) }
   }
 
   private var syllabus: Resource<GoalSyllabus>? {
@@ -250,7 +247,7 @@ struct SearchScreen: View {
   }
 
   private var catalogResults: CatalogSearchResults? {
-    catalog.search(query: query)?.value
+    searched.flatMap { catalog.search(query: $0)?.value }
   }
 
   private var fallback: SearchGroup? {
@@ -258,7 +255,7 @@ struct SearchScreen: View {
   }
 
   private func searchCatalog() async {
-    guard let results = catalog.search(query: query) else {
+    guard let searched, let results = catalog.search(query: searched) else {
       return
     }
 
@@ -273,8 +270,8 @@ struct SearchScreen: View {
       return
     }
 
-    let matchingPeople = text.map { people.list(.search($0)) }
-    async let names: Void = { await matchingPeople?.load() }()
+    let matchingPeople = people.list(.search(searched))
+    async let names: Void = matchingPeople.load()
     await results.load()
     await names
     await planLoaded
@@ -321,7 +318,11 @@ private struct SearchTitle: ViewModifier {
 
   func body(content: Content) -> some View {
     if isFieldPinned {
-      content.navigationTitle(Text(AppTab.search.title))
+      content
+        .navigationTitle(Text(AppTab.search.title))
+        // Left to the system, iOS 27.3 draws the small title on the first opening and the large one
+        // on the next, which moves every row down.
+        .toolbarTitleDisplayMode(.inline)
     } else {
       content.barTitleAfterHero(String(localized: AppTab.search.title))
     }

@@ -42,35 +42,19 @@ Account repairs
                                            publishing their page ("preview"). With --apply, clear
                                            it, so they're asked again. Never prints the year.
 
+Exam repairs
+  staff repair-duplicate-exam <copyExamId> <keptExamId> [--apply]
+                                           One exam stored under two names: what each has, the
+                                           jobs both have and how many learners would move. With
+                                           --apply, merge the copy into the kept one, as Admin's
+                                           "Merge into another exam" does. It can't be undone.
+
 Release repairs
   staff repair-exam-reading <examBlueprintId> [--apply]
                                            Name the shared exam whose notice would be read again.
                                            With --apply, read it again with this release's
                                            instructions, as Admin's "Read notice again" does, and
                                            print the reading's workflow run. Spends about $2.
-  staff repair-language-courses [--apply]
-                                           List the bands of shared language courses an older
-                                           outline wrote, the ones learners are on first: their
-                                           chapters, written lessons, learners, and what
-                                           outlining them all again costs. With --apply, start
-                                           that and print its workflow run. It also writes the
-                                           next two lessons of each goal studied in the last
-                                           month ("plansStudied"), at a lesson's usual cost. A
-                                           course changes only once a band's new chapters are
-                                           complete, and learners keep what they finished and
-                                           chose. Run it without --apply to see what's left; one
-                                           that stopped goes on when applied again.
-  staff repair-language-plan-sizes [--apply]
-                                           List the language plans whose situations their sizing
-                                           stretched past the skill graph's lessons; with --apply,
-                                           put them back and lay out each path again, and lay out
-                                           again any other path out of date ("relaid"). Running it
-                                           again finds nothing left.
-  staff repair-language-plan-sizes <planId> --graph <languageSkillGraphId> [--apply]
-                                           The same for one plan it lists as unverified, whose own
-                                           skill graph a goal with the same answers replaced:
-                                           size it from the graph you name, the one that replaced
-                                           it. A graph sharing no situation leaves it unverified.
 
 Lessons to try
   staff write-sample-openings              Per app language, the openings the lessons to try would

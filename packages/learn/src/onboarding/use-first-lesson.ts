@@ -1,42 +1,54 @@
 "use client";
 
+import { type LessonOneHeld } from "@zoonk/core/sessions/next-hold-contract";
 import {
   type OnboardingFirstLesson,
-  type OnboardingStep,
+  type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useEffect, useState } from "react";
+import { type LessonLimit, toLessonLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { usePoll } from "../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
-import { type OnboardingActions } from "./onboarding-actions";
+import { type FirstLessonReply } from "./onboarding-actions";
 import { getFirstLesson, getUnreadLesson, getWaitRun, isRunStopped } from "./steps/wait-run";
 
 export type FirstLessonRead = {
   firstLesson: OnboardingFirstLesson | null;
   generationId: string | null;
   goalId: string;
+  hold: LessonOneHeld | null;
 };
 
 /**
  * The goal says which lesson is lesson 1, and the run's stream when it's ready. A lesson the stream
  * names that the goal didn't is read again, and once the stream is over the goal is asked until
  * lesson 1 is ready. Reads that keep failing stop `run` as a lost connection, so its Reconnect reads
- * again without starting the run over.
+ * again without starting the run over. `limit` is what holds lesson 1, which no wait ends.
  */
 export function useFirstLesson({
   generation,
   onRead,
-  onRequired,
+  paused = false,
   read,
   readFirstLesson,
-}: Pick<OnboardingActions, "readFirstLesson"> & {
+  rereads = false,
+}: {
   generation: GenerationRun | null;
-  onRead: (read: FirstLessonRead) => void;
-  /** A question the goal can't be planned without came up while waiting: it comes before lesson 1. */
-  onRequired: (steps: OnboardingStep[]) => void;
+  onRead: (read: FirstLessonRead, asking: OnboardingView | null) => void;
+  /** An answer is on its way: its reply brings the setup, and either could overwrite the newer one. */
+  paused?: boolean;
   read: FirstLessonRead;
-}): { firstLesson: GenerationFirstLesson | null; run: GenerationRun | null } {
+  readFirstLesson: (goalId: string) => Promise<FirstLessonReply>;
+  /** `read` is from before a lesson the learner has just started, which may have been their last. */
+  rereads?: boolean;
+}): {
+  firstLesson: GenerationFirstLesson | null;
+  limit: LessonLimit | null;
+  run: GenerationRun | null;
+} {
   const { generationId, goalId } = read;
+  const limit = useLiveLimit(read.hold && toLessonLimit(read.hold));
 
   const firstLesson = getFirstLesson({
     read: read.firstLesson,
@@ -46,6 +58,7 @@ export function useFirstLesson({
 
   const unread = getUnreadLesson({ read: read.firstLesson, run: generation });
   const [readFor, setReadFor] = useState<string | null>(null);
+  const [stale, setStale] = useState(rereads);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -60,28 +73,25 @@ export function useFirstLesson({
   const streamOver =
     generation?.ended || generation?.status === "ready" || isRunStopped(generation);
 
-  const waits = streamOver && (!firstLesson || firstLesson.status === "writing");
+  const waits = streamOver && !limit && (!firstLesson || firstLesson.status === "writing");
 
   const { here } = usePageVisit();
 
   const poll = usePoll({
-    active: visible && ((unread !== null && unread !== readFor) || waits),
+    active: !paused && visible && (stale || (unread !== null && unread !== readFor) || waits),
     here,
     intervalMs: 3000,
     key: `${goalId}:${followed}:${unread}`,
     onPoll: async (signal) => {
-      const next = await readFirstLesson(goalId);
+      const { asking, ...next } = await readFirstLesson(goalId);
 
       if (!signal.aborted) {
         setReadFor(unread);
-        onRead({ firstLesson: next.firstLesson, generationId: followed, goalId });
-
-        if (next.required.length > 0) {
-          onRequired(next.required);
-        }
+        setStale(false);
+        onRead({ ...next, generationId: followed, goalId }, asking);
       }
     },
   });
 
-  return { firstLesson, run: generation && getWaitRun({ poll, run: generation }) };
+  return { firstLesson, limit, run: generation && getWaitRun({ poll, run: generation }) };
 }

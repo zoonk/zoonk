@@ -34,11 +34,9 @@ val AppRoute.screen: String
 
             is AppRoute.Certificate -> "c"
 
-            is AppRoute.Speaking -> "speaking"
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls -> "speaking"
 
             AppRoute.Brands -> "brands"
-
-            is AppRoute.Ask -> "ask"
 
             // Never whose it is.
             is AppRoute.Person, is AppRoute.PersonProject -> "person"
@@ -70,7 +68,7 @@ val AppRoute.screen: String
             is AppRoute.Catalog -> "courses"
 
             is AppRoute.CatalogCourse, is AppRoute.CatalogChapter, is AppRoute.CatalogLesson, is AppRoute.Brand,
-            is AppRoute.Product, is AppRoute.BrandCourse, is AppRoute.Job,
+            is AppRoute.Product, is AppRoute.CompanyCourse, is AppRoute.CompanyLesson, is AppRoute.Job,
             -> "b"
 
             is AppRoute.StartGoal, is AppRoute.GoalSetup, is AppRoute.CourseStart -> "start"

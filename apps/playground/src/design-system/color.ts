@@ -138,7 +138,7 @@ export const COLOR_GROUPS: readonly ColorGroup[] = [
         meaning: "A pick's fill, as light as `muted`, in its line's place: never with a ring.",
         name: "selected-tint",
         tint: true,
-        use: "Under a picked answer, choice, card or toggle (`ANSWER_TONE.picked`, `ChoiceList`, `Toggle`).",
+        use: "Under a picked answer, choice, card or toggle (`ANSWER_TONE.picked`, `ChoiceList`, `Toggle`), and the ask button while it offers help.",
       },
       {
         meaning: "A check on a filled pick.",

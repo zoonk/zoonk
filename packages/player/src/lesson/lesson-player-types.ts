@@ -59,6 +59,8 @@ export type LessonStepResult = LessonStepCheckResult & {
   /** The learner said a spoken take was right, so it counts neither way, as a run restores it. */
   disputed?: boolean;
   heard: SpokenAnswerHeard | null;
+  /** Asked only so they decide first, as on a company's page: nothing counts, keeps or repeats it. */
+  isGuess?: boolean;
   /** A verdict given on the device whose save the server hasn't answered yet. */
   savePending?: boolean;
 };
@@ -66,7 +68,6 @@ export type LessonStepResult = LessonStepCheckResult & {
 type LessonPlayerTier = "free" | "guest" | "plus";
 
 export type LessonRunRefusal =
-  | { reason: "failed" }
   | { reason: "limitReached"; tier: LessonPlayerTier }
   | {
       availableAt: string;
@@ -86,6 +87,7 @@ export type LessonRunAnswers = LibraryLessonRun["answers"];
 export type LessonRunHyperdrive = LibraryLessonRun["hyperdrive"];
 
 export type LessonStartOutcome =
+  | { reason: "failed" }
   | { reason: "opened" }
   | LessonRunRefusal
   | {

@@ -1,4 +1,5 @@
 import "server-only";
+import { db, keepDatabaseWarm } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { requestSiteHost } from "../brands/sites/request";
@@ -15,9 +16,18 @@ export async function getSession() {
     return null;
   }
 
-  const session = await auth.api.getSession({ headers: requestHeaders });
+  // Only the browser's own read (`/api/auth/get-session`) writes the renewed cookie, and it skips a
+  // session renewed that day, so renewing here would let the cookie run out under an active learner.
+  // The phone apps have no cookie: a token without the origin browsers send is theirs.
+  const isBrowser = !requestHeaders.has("authorization") || requestHeaders.has("origin");
+
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableRefresh: isBrowser },
+  });
 
   if (session) {
+    keepDatabaseWarm();
     cacheTag(getUserSessionCacheTag(session.user.id));
   }
 
@@ -49,6 +59,7 @@ export async function getLearnerSession(): Promise<LearnerSession | null> {
       return null;
     }
 
+    keepDatabaseWarm();
     cacheTag(getUserSessionCacheTag(learner.user.id));
     return { session: learner.session, site: learner.site, user: learner.user };
   }
@@ -58,10 +69,16 @@ export async function getLearnerSession(): Promise<LearnerSession | null> {
 }
 
 /** Who is logged in at the company's address this request is for, whatever they agreed to. */
-async function getSiteAccount() {
+export async function getSiteAccount() {
   const request = await headers();
   const host = requestSiteHost(request);
-  return host ? siteIdentity({ host, request }) : null;
+  const account = host ? await siteIdentity({ host, request }) : null;
+
+  if (account) {
+    keepDatabaseWarm();
+  }
+
+  return account;
 }
 
 export async function getSiteUserId(): Promise<string | null> {
@@ -84,8 +101,6 @@ export async function getMemberSession(): Promise<MemberSession | null> {
   if (!learner?.site || learner.site.custom || learner.user.isAnonymous) {
     return null;
   }
-
-  const { db } = await import("@zoonk/db");
 
   const member = await db.query.members.findFirst({
     where: { organizationId: learner.site.organizationId, userId: learner.user.id },

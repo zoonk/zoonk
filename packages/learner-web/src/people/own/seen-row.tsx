@@ -60,7 +60,7 @@ export function SeenButton({
 
 export function SeenGroup({ children, title }: { children: React.ReactNode; title: string }) {
   return (
-    <Section className="gap-1">
+    <Section>
       <PageSectionTitle>{title}</PageSectionTitle>
       <ListGroup>{children}</ListGroup>
     </Section>

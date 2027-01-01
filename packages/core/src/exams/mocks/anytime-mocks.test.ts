@@ -13,7 +13,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
-import { buildExamIdentityKey } from "../../library/exams/exam-identity";
+import { findSharedReading, toReadingIdentity } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
 import { awardMilestonesIn } from "../../milestones/award-milestones";
 import { parsePlanGraph } from "../../plans/path/plan-state";
@@ -433,6 +433,42 @@ describe("mocks taken any time", () => {
     await expect(readMock(id)).resolves.toMatchObject({ adapt: null });
   });
 
+  it("offers nothing from an old mock on a topic the learner has missed since", async () => {
+    const { goal, plan, skills, user } = await anytimeSetup();
+    const skillId = skills[0]?.id ?? "";
+    const id = await startMath(goal.id);
+
+    await answerSection({ id, rightOn: new Set([skillId]) });
+    await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
+
+    await expect(readMock(id)).resolves.toMatchObject({ adapt: { skip: { lessons: 1 } } });
+
+    const [missed] = await mockQuestionFixtures({
+      blueprintId: goal.examBlueprintId ?? "",
+      count: 1,
+      skillId,
+    });
+
+    await attemptFixture({
+      answeredAt: new Date(Date.now() + 1000),
+      evidence: "independent",
+      isCorrect: false,
+      itemId: missed?.id,
+      skillId,
+      userId: user.id,
+    });
+
+    await expect(readMock(id)).resolves.toMatchObject({ adapt: null });
+
+    await expect(
+      adaptPlanFromMock({ blockId: id, input: { offer: "skip", timeZone: UTC } }),
+    ).resolves.toStrictEqual({ status: "unchanged" });
+
+    await expect(
+      db.$count(tables.planItems, matching.planItems({ planId: plan.id, status: "testedOut" })),
+    ).resolves.toBe(0);
+  });
+
   it("withdraws the objective skip offer when the notice defines the topic as written", async () => {
     const { goal, plan, skills } = await anytimeSetup();
     const [first] = skills;
@@ -443,24 +479,12 @@ describe("mocks taken any time", () => {
 
     expect(before.adapt?.skip?.lessons).toBe(1);
 
-    const identity = {
-      board: null,
-      country: "BR",
-      language: goal.language,
-      name: `Mock exam ${crypto.randomUUID()}`,
-      ownerId: null,
-      role: null,
-    };
-
     const [blueprint, source] = await Promise.all([
-      db
-        .update(tables.examBlueprints)
-        .set({ identityKey: buildExamIdentityKey(identity), name: identity.name })
-        .where(eq(tables.examBlueprints.id, goal.examBlueprintId!))
-        .returning()
-        .then(foundRow),
+      findSharedReading(goal.examBlueprintId!).then(foundRow),
       sourceFixture(),
     ]);
+
+    const identity = toReadingIdentity(blueprint);
 
     const content = readBlueprintContent(blueprint);
     const { structure } = content;

@@ -97,7 +97,7 @@ export async function writeAnaPhasedExam(
     await db.query.goals.findFirst({
       columns: {},
       where: { id: goalId },
-      with: { examBlueprint: true },
+      with: { examBlueprint: { with: { exam: true } } },
     }),
   );
 
@@ -121,7 +121,21 @@ export async function writeAnaPhasedExam(
 
   const phased = buildPhasedExam({ firstDay: first.date, language: source.language });
   const examDates = phased.dates.map((day) => ({ ...first, date: day.date, label: day.label }));
-  const { id: _id, ...fields } = source;
+  const { exam, id: _id, ...fields } = source;
+
+  const { id: examId } = foundRow(
+    await db
+      .insert(tables.exams)
+      .values({
+        country: exam.country,
+        identityKey: `private:${userId}:${exam.identityKey}-phased-${goalId}`,
+        language: exam.language,
+        name: exam.name,
+        ownerId: userId,
+        visibility: "private",
+      })
+      .returning({ id: tables.exams.id }),
+  );
 
   const copy = foundRow(
     await db
@@ -133,7 +147,7 @@ export async function writeAnaPhasedExam(
           dates: [...dates.filter((date) => date.kind !== "exam"), ...examDates],
         },
         examDate: new Date(`${phased.dates.at(-1)?.date}T00:00:00.000Z`),
-        identityKey: `${source.identityKey}-phased-${goalId}`,
+        examId,
         ownerId: userId,
         structure: { ...structure, mock: { ...mock, sections: phased.sections } },
         topicFrequency: source.topicFrequency ?? undefined,

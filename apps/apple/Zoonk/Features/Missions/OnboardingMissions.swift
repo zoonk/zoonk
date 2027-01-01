@@ -13,7 +13,7 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
     case review, mistakes, challenge
     case courseGoal, placement, chapterTest
     case languageGoal, call, pronunciation, levelTest
-    case examGoal, focus, mock, essay
+    case examGoal, focus, mock
   }
 
   enum State: String, UnknownAPIValue, Sendable {
@@ -192,10 +192,6 @@ extension OnboardingMissions.StepKey {
         comment: "Onboarding mission step: pick what an exam plan focuses on")
     case .mock:
       String(localized: "Take the mock exam", table: "Home", comment: "Mission: a mock exam")
-    case .essay:
-      String(
-        localized: "Write an essay", table: "Home",
-        comment: "Onboarding mission step: an exam's writing")
     }
   }
 
@@ -220,11 +216,10 @@ extension OnboardingMissions.StepKey {
     case .chapterTest: LearnKind.test.systemImage
     case .languageGoal: "translate"
     case .call: LearnKind.conversation.systemImage
-    case .pronunciation: "mic"
+    case .pronunciation: "waveform"
     case .examGoal: "graduationcap"
     case .mock: LearnKind.mock.systemImage
     case .focus: "scope"
-    case .essay: LearnKind.essay.systemImage
     }
   }
 }

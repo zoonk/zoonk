@@ -1,20 +1,22 @@
 "use server";
 
-import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type FirstLessonReply } from "@zoonk/learn/onboarding/onboarding-actions";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
+import { readSetup } from "./read-setup";
 
-/** Lesson 1 with the setup decision that gates it: a required question comes before it. */
+/** Lesson 1 with what comes before it: the cap that holds it, or the setup that asks a required question. */
 export async function readFirstLessonAction(
   goalId: Unchecked<string>,
-): Promise<Pick<OnboardingView, "firstLesson" | "required">> {
-  const result = isUuid(goalId) ? await getPathOnboarding({ goalId }) : null;
+  tailor?: Unchecked<boolean>,
+): Promise<FirstLessonReply> {
+  const setup = isUuid(goalId) ? await readSetup({ goalId, tailor: tailor === true }) : null;
 
-  if (result?.status !== "ready") {
+  if (!setup) {
     throw new Error("Could not read onboarding");
   }
 
-  const { firstLesson, required } = result.onboarding;
-  return { firstLesson, required };
+  const { asking, onboarding } = setup;
+
+  return { asking, firstLesson: onboarding.firstLesson, hold: onboarding.guide.lesson.hold };
 }

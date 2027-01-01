@@ -1,4 +1,4 @@
-import { diffArrays } from "diff";
+import { compareLists } from "./compare-lists";
 
 export type EntryChange = "added" | "kept" | "moved" | "removed";
 
@@ -14,23 +14,15 @@ export function listChanges({
   before: readonly string[];
 }): { after: EntryChange[]; before: EntryChange[] } {
   const [inBefore, inAfter] = [new Set(before), new Set(after)];
-  const parts = diffArrays([...before], [...after]);
+  const runs = compareLists({ after, before });
 
   const changesOf = (side: "after" | "before"): EntryChange[] =>
-    parts
-      .filter((part) => !(side === "before" ? part.added : part.removed))
-      .flatMap((part) =>
-        part.value.map((key): EntryChange => {
-          if (!part.added && !part.removed) {
-            return "kept";
-          }
-
-          if (inBefore.has(key) && inAfter.has(key)) {
-            return "moved";
-          }
-
-          return side === "after" ? "added" : "removed";
-        }),
+    runs
+      .filter(({ kind }) => kind !== (side === "after" ? "removed" : "added"))
+      .flatMap(({ kind, values }) =>
+        values.map((key) =>
+          kind !== "kept" && inBefore.has(key) && inAfter.has(key) ? "moved" : kind,
+        ),
       );
 
   return { after: changesOf("after"), before: changesOf("before") };

@@ -1,7 +1,6 @@
 import { db, foundRow } from "@zoonk/db";
 import { findReleaseLessons, listReleaseNews } from "../../../library/products/release-news";
 import { type BrandProduct } from "../contract";
-import { offersLanguage, productWordsIn } from "./offered-language";
 import { type PageParts } from "./page-parts";
 
 const MAX_UPDATES = 50;
@@ -36,14 +35,13 @@ async function readUpdates({
   });
 }
 
-/** One product of a page, with what people do with it. Null when the page has no such product. */
 export async function readProductParts({
   language,
   page,
   productSlug,
 }: {
   language: string;
-  page: Pick<PageParts, "allCourses" | "products">;
+  page: Pick<PageParts, "allCourses" | "companyCourses" | "products">;
   productSlug: string;
 }): Promise<ProductParts | null> {
   const listed = page.products.find(({ slug }) => slug === productSlug);
@@ -52,45 +50,23 @@ export async function readProductParts({
     return null;
   }
 
-  const [{ docsSource, uses, website, words }, updates] = await Promise.all([
+  const [{ docsSource, website }, updates] = await Promise.all([
     db.query.products
       .findFirst({
         columns: { website: true },
         where: { id: listed.id },
-        with: {
-          docsSource: { columns: { url: true } },
-          uses: {
-            columns: { id: true, topicId: true },
-            orderBy: { position: "asc" },
-            with: {
-              words: {
-                columns: { line: true, title: true },
-                where: { language, use: { product: { organization: offersLanguage(language) } } },
-              },
-            },
-          },
-          words: productWordsIn(language),
-        },
+        with: { docsSource: { columns: { url: true } } },
       })
       .then(foundRow),
     readUpdates({ id: listed.id, language }),
   ]);
 
-  const courses = page.allCourses.filter(({ product }) => product.id === listed.id);
-
-  const teaching = (topicId: string | null) =>
-    courses.filter((course) => topicId && !course.isHowTo && course.topicId === topicId);
-
   return {
     ...listed,
-    about: words[0]?.about ?? null,
-    courses,
+    companyCourses: page.companyCourses.filter(({ product }) => product.id === listed.id),
+    courses: page.allCourses.filter(({ product }) => product.id === listed.id),
     helpUrl: docsSource?.url ?? null,
-    howTo: courses.filter(({ isHowTo }) => isHowTo).map(({ id }) => id),
     updates,
-    uses: uses.flatMap(({ id, topicId, words: [use] }) =>
-      use ? [{ ...use, courseIds: teaching(topicId).map((course) => course.id), id }] : [],
-    ),
     website,
   };
 }

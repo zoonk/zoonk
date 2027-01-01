@@ -1,12 +1,9 @@
 package com.zoonk.android.ui.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -18,7 +15,8 @@ import com.zoonk.android.ui.format.varietyName
 
 /**
  * Main's `GoalMark`: a language goal's flag (`languageFlag`, as the API names it), or the goal's first
- * letter on a quiet tile. A goal started with a [company] wears that company's mark. Decorative: [goalSpokenName] says the country beside the goal's title.
+ * letter on a quiet tile. A goal started with a [company] wears that company's mark. All three grow with the title beside
+ * them, as main's rem-sized marks do. Decorative: [goalSpokenName] says the country beside the goal's title.
  */
 @Composable
 fun GoalMark(
@@ -26,28 +24,34 @@ fun GoalMark(
     languageFlag: String? = null,
     company: BrandMark? = null,
 ) {
+    val size = companyMarkSize(MARK_SIZE)
+
     if (company != null) {
-        CompanyMark(company, size = MARK_SIZE)
+        CompanyMark(company, size = size, isTiny = true)
         return
     }
 
     val flag = languageFlag?.let(::flagEmoji)
 
     if (flag != null) {
-        Box(Modifier.size(MARK_SIZE).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-            Text(flag, style = MaterialTheme.typography.bodyMedium)
-        }
+        LetterMark(
+            letter = flag,
+            size = size,
+            share = MARK_FLAG_SHARE,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         return
     }
 
     Surface(
         shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier.size(MARK_SIZE).clearAndSetSemantics {},
+        modifier = Modifier.size(size).clearAndSetSemantics {},
     ) {
         LetterMark(
             letter = markLetter(title),
-            size = MARK_SIZE,
+            size = size,
             share = MARK_LETTER_SHARE,
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.labelSmall,
@@ -72,6 +76,9 @@ fun goalSpokenName(
     if (targetLanguage == null || targetRegion == null) return title
     return stringResource(R.string.goal_with_variety, title, varietyName(targetLanguage, targetRegion, currentLocale()))
 }
+
+/** A flag is wider than its font size, so this leaves it the whole box's width. */
+private const val MARK_FLAG_SHARE = 0.7f
 
 /** Main's `text-[0.625rem]` on its `size-4.5` tile. */
 private const val MARK_LETTER_SHARE = 0.56f

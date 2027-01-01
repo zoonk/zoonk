@@ -6,6 +6,8 @@ struct DataNote: View {
   var url: URL?
   var fileId: String?
   var fileName: String?
+  /// Whoever wrote the numbers vouches for `source`, so its name is enough without an address.
+  var isNamed = false
 
   var body: some View {
     Group {
@@ -24,6 +26,8 @@ struct DataNote: View {
         }
       } else if let source, let url {
         Text("Source: \(name(source, url: url))", tableName: "Player")
+      } else if let source, isNamed {
+        Text("Source: \(AttributedString(source))", tableName: "Player")
       } else {
         Text("Example numbers, not real data", tableName: "Player")
       }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="plan_title">All stages</string>
+    <string name="plan_title">Full plan</string>
     <string name="plan_day_is_here">The day is here</string>
     <plurals name="plan_days_left">
         <item quantity="one">%d day left</item>
@@ -26,7 +26,6 @@
 
     <string name="plan_options">Plan options</string>
     <string name="plan_adjust_plan">Adjust plan</string>
-    <string name="plan_about_exam">About the exam</string>
     <string name="plan_full_course">See the full course</string>
     <string name="plan_share">Share the plan</string>
     <string name="plan_rename_goal">Rename goal</string>
@@ -47,8 +46,8 @@
     <string name="plan_goal_limit_reached">That’s as many goals as you can study at once. Pause another goal to resume this one.</string>
     <string name="plan_save_failed">That didn’t save. Try again.</string>
 
-    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
-    <string name="plan_readout_study">%1$s study progress</string>
+    <!-- How ready the learner is for their exam, in the words of "Your preparation": "14% prepared". -->
+    <string name="plan_readout_study">%1$s prepared</string>
     <string name="plan_study_progress">Study progress</string>
     <string name="plan_short_mocks">From shorter mock exams</string>
     <plurals name="plan_short_mocks_count">
@@ -56,7 +55,7 @@
         <item quantity="other">From your last %d shorter mock exams</item>
     </plurals>
     <string name="plan_full_mocks">From full mock exams</string>
-    <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
+    <!-- How much of the plan is done, big at the Plan's top, or read after the title of a lesson left halfway: "3% done". -->
     <string name="plan_readout_done">%1$s done</string>
     <string name="plan_you_are_here_suffix">, you are here</string>
     <string name="plan_done_suffix">, done</string>
@@ -103,7 +102,7 @@
         <item quantity="other">%d more chapters</item>
     </plurals>
     <string name="plan_show_fewer_chapters">Show fewer chapters</string>
-    <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
+    <!-- %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d of %2$d lesson</item>
         <item quantity="other">%1$d of %2$d lessons</item>
@@ -158,16 +157,9 @@
     <string name="plan_measure_progress">The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_review_once">Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you review every topic once.</string>
+    <string name="plan_measure_exam">Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_mock_exam">Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you take a mock exam.</string>
-    <!-- [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
-    <string name="plan_next">Next</string>
-    <string name="plan_next_topics_count_most">Study the topics that count most</string>
-    <string name="plan_next_keep_going">Keep going with your lessons</string>
-    <string name="plan_next_review_forgetting">Review what you’re starting to forget</string>
-    <string name="plan_next_review_every_topic">Review every topic once</string>
-    <string name="plan_still_first_mock">Take your first mock exam</string>
-    <string name="plan_still_trickster">Face the Trickster</string>
 
     <string name="plan_change_changed">Your plan changed.</string>
     <string name="plan_change_own_level_first">For your new level, these come first: %1$s.</string>
@@ -196,9 +188,9 @@
     <string name="plan_change_harder">Harder lessons from now on.</string>
     <string name="plan_change_easier">Easier lessons from now on.</string>
     <string name="plan_change_usual_difficulty">Lessons at the usual difficulty from now on.</string>
-    <string name="plan_change_writing_weekly">Writing practice as often as recommended from now on.</string>
-    <string name="plan_change_writing_biweekly">Writing practice half as often as recommended from now on.</string>
-    <string name="plan_change_writing_final_weeks">Writing practice only in the final weeks from now on.</string>
+    <string name="plan_change_writing_weekly">Writing practice more often from now on.</string>
+    <string name="plan_change_writing_biweekly">Writing practice now and then from now on.</string>
+    <string name="plan_change_writing_final_weeks">Writing practice only close to the exam from now on.</string>
     <string name="plan_change_extras_added">Exam strategy added to your plan.</string>
     <string name="plan_change_extras_removed">Exam strategy isn’t in your plan.</string>
     <string name="plan_change_exam_choice">%1$s: %2$s.</string>
@@ -298,11 +290,7 @@
         <item quantity="one">Every %d lesson</item>
         <item quantity="other">Every %d lessons</item>
     </plurals>
-    <string name="plan_cadence_final_weeks">Only the final weeks</string>
-    <plurals name="plan_cadence_lessons_recommended">
-        <item quantity="one">Every %d lesson (recommended)</item>
-        <item quantity="other">Every %d lessons (recommended)</item>
-    </plurals>
+    <string name="plan_cadence_final_weeks">Close to the exam</string>
 
     <string name="plan_try_again">Try again</string>
     <string name="plan_full_course_switch">Keep studying after the exam</string>
@@ -489,6 +477,8 @@
         <item quantity="one">%d more stage</item>
         <item quantity="other">%d more stages</item>
     </plurals>
+    <!-- [stages-filter] The first choice over a plan's stages, before its subjects: the stages of every subject. -->
+    <string name="plan_stages_all">All</string>
     <!-- A row on the list of a plan's numbered stages: shows and hides the ones far ahead. -->
     <string name="plan_far_stages">More stages</string>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->

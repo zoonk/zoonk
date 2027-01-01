@@ -35,12 +35,12 @@ private struct LevelProgression: View {
           ))
       } end: {
         Text(
-          "\(level.totalBrainPower.formatted(.number.locale(.appLanguage))) BP",
+          "\(level.totalBrainPower.formatted(.number.locale(.appLanguage))) Brain Power (BP)",
           tableName: "Progress",
           comment:
-            "The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”."
+            "The learner's Brain Power atop the Level page. The unit's short form follows its full name in parentheses, since the rest of the page uses the short form alone, such as “4,340 Brain Power (BP)”. A language whose short form is the full name leaves the parentheses out."
         )
-        .typeStyle(.rowTitle.monospaced())
+        .typeStyle(.rowTitle.monospacedDigit())
         .foregroundStyle(.brainText)
       }
       .accessibilityElement(children: .combine)
@@ -55,7 +55,7 @@ private struct LevelProgression: View {
 
     NextLevel(level: level)
 
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: sectionTitleGap) {
       SectionTitle(
         Text("Belts", tableName: "Progress", comment: "Title of the belts on the Level page")
       ) {
@@ -97,7 +97,7 @@ private struct NextLevel: View {
       }
       .typeStyle(.rowTitle)
     } else {
-      VStack(alignment: .leading, spacing: 12) {
+      VStack(alignment: .leading, spacing: sectionTitleGap) {
         SectionTitle(title) {
           Text(
             "\(level.bpToNextLevel.formatted(.number.locale(.appLanguage))) BP to go",
