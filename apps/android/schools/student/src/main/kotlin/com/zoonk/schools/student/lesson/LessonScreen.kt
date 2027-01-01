@@ -16,6 +16,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.code.isRevealed
@@ -57,8 +58,10 @@ import com.zoonk.schools.student.signing.rememberSigning
 import com.zoonk.schools.student.signing.signedWords
 import com.zoonk.schools.student.study.NotRead
 import com.zoonk.schools.student.study.StudyEnd
-import com.zoonk.schools.student.study.TalkItem
+import com.zoonk.schools.student.study.TalkButton
 import com.zoonk.schools.student.study.ToToday
+import com.zoonk.schools.ui.ClassGoalLine
+import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.android.R as ZoonkR
 
 /** A lesson the student's class was given, in the player every app of ours has. */
@@ -155,15 +158,17 @@ private fun PlayedLesson(
                 limits = NoLimits,
                 slots =
                     LessonSlots(
-                        end = { _, _, unsaved -> LessonEnd(given, model, navigator, onClose, unsaved) },
+                        end = { _, _, unsaved -> LessonEnd(given, model, app, navigator, onClose, unsaved) },
                         refused = { refusal -> Refused(refusal) },
                         refusedBar = { refusal -> refusedBar(refusal, onClose, model::retryStart) },
-                        header = { SignButton(signing, words) },
+                        header = {
+                            SignButton(signing, words)
+                            TalkButton(navigator)
+                        },
                         menu =
                             LessonMenu(
                                 report = { close ->
                                     signing?.let { SigningItem(it, close) }
-                                    TalkItem(navigator, close)
                                 },
                                 settings = { _ -> SoundsItem(sounds, onChange = { sounds = it }) },
                             ),
@@ -204,11 +209,20 @@ private fun refusedBar(
 private fun LessonEnd(
     given: GivenLesson,
     model: SchoolLessonViewModel,
+    app: SchoolsContainer,
     navigator: SchoolNavigator,
     onClose: () -> Unit,
     unsaved: @Composable RowScope.() -> Unit,
 ) {
     val after = model.after ?: return PageLoading()
+    val goal: @Composable () -> Unit = {
+        val today by app.today.student.collectShown()
+        val age =
+            LocalPeopleHere.current.current
+                ?.who
+                ?.age
+        today.value?.goal?.let { ClassGoalLine(it.share.toFloat(), buddies = age != null && age < 13) }
+    }
     val certificate = after.certificate
     val next = after.next
     val heard = given.lesson.steps.any { it.isHeard }
@@ -226,12 +240,13 @@ private fun LessonEnd(
                 unsaved,
                 done,
                 heard,
+                goal,
                 onOpen = { navigator.open(CertificatePage(certificate.code)) },
             )
         }
 
         next != null -> {
-            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, next = next.title) { main ->
+            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, goal, next) { main ->
                 done()
                 Button(onClick = model::openNext, modifier = main, busy = model.isOpeningNext) {
                     EndLabel(stringResource(ZoonkR.string.player_next_lesson), ZoonkR.drawable.ic_arrow_forward, heard)
@@ -240,7 +255,7 @@ private fun LessonEnd(
         }
 
         else -> {
-            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved) { main ->
+            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, goal) { main ->
                 Button(onClick = onClose, modifier = main) {
                     EndLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, heard)
                 }

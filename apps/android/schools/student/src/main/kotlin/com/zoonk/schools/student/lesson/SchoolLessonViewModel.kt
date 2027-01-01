@@ -11,6 +11,8 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.audio.SpokenTakes
+import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.LessonRunViewModel
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.model.PlayableLesson
@@ -28,6 +30,7 @@ import com.zoonk.schools.data.GivenLesson
 import com.zoonk.schools.data.GivenLessonStore
 import com.zoonk.schools.data.LessonAfter
 import com.zoonk.schools.data.SchoolDomain
+import com.zoonk.schools.data.SchoolSpeech
 import com.zoonk.schools.data.StudentStore
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -42,6 +45,7 @@ class SchoolLessonViewModel(
     choices: TodayChoices,
     drafts: DraftStore,
     saved: SavedStateHandle,
+    private val speech: SchoolSpeech = students.lessonSpeech(),
 ) : LessonRunViewModel(
         lessonId = given.key,
         firstAnswer = null,
@@ -50,17 +54,21 @@ class SchoolLessonViewModel(
         choices = choices,
         drafts = drafts,
         saved = saved,
+        takes = SpokenTakes(speech, cache),
     ) {
     /** What comes after, once the lesson is saved. */
     var after by mutableStateOf<LessonAfter?>(null)
         private set
 
-    private var workId: UUID? = null
-
     override val places get() = lessons.places
 
-    /** A school has nobody who grades what's said out loud. */
-    override val gradesSpeech get() = false
+    override suspend fun sendTake(
+        session: AuthenticatedSession,
+        stepId: String,
+        recording: VoiceRecording,
+        usedHelp: Boolean?,
+        openedRunId: UUID?,
+    ) = speech.hear(session, stepId, recording, usedHelp)
 
     override val explainsAnswers get() = given.isAiOn
 
@@ -81,7 +89,7 @@ class SchoolLessonViewModel(
     ): LibraryLessonRun {
         val started = lessons.api.start(session, given)
         val run = started.run
-        workId = run.runId
+        speech.workId = run.runId
         return LibraryLessonRun(
             answers = run.answers,
             clockId = started.clockId,
@@ -106,7 +114,7 @@ class SchoolLessonViewModel(
         session: AuthenticatedSession,
         stepId: String,
         answer: String,
-    ) = lessons.api.why(session, UUID.fromString(stepId), checkNotNull(workId))
+    ) = lessons.api.why(session, UUID.fromString(stepId), checkNotNull(speech.workId))
 
     override suspend fun sendClock(
         session: AuthenticatedSession,

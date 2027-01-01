@@ -33,6 +33,9 @@ enum class Place(
     /** With no lessons a student has no subjects to find their marks in. */
     Marks(R.string.school_place_marks, ZoonkR.drawable.ic_bar_chart, ZoonkR.drawable.ic_bar_chart_filled),
     Classes(R.string.school_place_classes, ZoonkR.drawable.ic_group),
+    School(R.string.school_place_school, ZoonkR.drawable.ic_school),
+    Library(R.string.school_place_library, ZoonkR.drawable.ic_library),
+    Results(R.string.school_place_results, ZoonkR.drawable.ic_bar_chart),
     Messages(R.string.school_place_messages, ZoonkR.drawable.ic_chat_bubble),
 }
 
@@ -111,24 +114,8 @@ class SchoolNavigator(
 /** Saved with the window, and gone with whoever it's for. */
 @Composable
 fun rememberSchoolNavigator(): SchoolNavigator {
-    val today = rememberNavBackStack(PlaceRoot(Place.Today))
-    val subjects = rememberNavBackStack(PlaceRoot(Place.Subjects))
-    val marks = rememberNavBackStack(PlaceRoot(Place.Marks))
-    val classes = rememberNavBackStack(PlaceRoot(Place.Classes))
-    val messages = rememberNavBackStack(PlaceRoot(Place.Messages))
+    val stacks = Place.entries.associateWith { place -> rememberNavBackStack(PlaceRoot(place)) }
     val tasks = rememberNavBackStack()
     val selected = rememberSaveable { mutableStateOf(Place.Today) }
-    return remember(today, subjects, marks, classes, messages, tasks, selected) {
-        SchoolNavigator(
-            mapOf(
-                Place.Today to today,
-                Place.Subjects to subjects,
-                Place.Marks to marks,
-                Place.Classes to classes,
-                Place.Messages to messages,
-            ),
-            selected,
-            tasks,
-        )
-    }
+    return remember { SchoolNavigator(stacks, selected, tasks) }
 }

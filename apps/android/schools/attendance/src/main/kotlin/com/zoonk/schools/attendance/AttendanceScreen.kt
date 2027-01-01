@@ -43,7 +43,6 @@ import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SelectionChip
@@ -124,15 +123,15 @@ private fun Roll(
 
     PageScaffold(
         onBack = onBack,
-        title = { Text(title) },
         // With no signal only today is on the phone.
         actions = {
-            if (roll.isOpen) ClassAlerts(roll.students.filter { it.alerts.isNotEmpty() })
             if (mayTake && roll.hasCards) {
                 val label = stringResource(R.string.school_attendance_use_cards)
                 IconButton(onClick = model::openCards) { Icon(painterResource(R.drawable.ic_qr_code_scanner), contentDescription = label) }
             }
-            if (!isOffline) AnotherDay(roll, onPick = { model.open(it, slot = null) })
+            val day = formatDate(roll.day.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDayShort, roll.today.toJavaLocalDate())
+            val shown = factsLine(roll.className, day)
+            if (isOffline) Text(shown) else AnotherDay(roll, shown, onPick = { model.open(it, slot = null) })
         },
         bottomBar =
             if (mayTake) {
@@ -163,6 +162,9 @@ private fun Roll(
             wide("title") {
                 Column(Modifier.padding(bottom = 14.dp), Arrangement.spacedBy(16.dp)) {
                     Title(roll, title, missing)
+                    if (isOffline && roll.isOpen) {
+                        Text(stringResource(R.string.school_attendance_alerts_offline), color = MaterialTheme.zoonk.warningText)
+                    }
                     if (roll.slots.size > 1) Slots(roll, onPick = { model.open(roll.day, it) })
                     if (base.waiting?.wasTried == true) SavedOnPhone()
                     Found(roll.students.filter { it.found?.words != null && !roll.codes.of(marks[it.enrollmentId]).isHere })
@@ -204,22 +206,18 @@ private fun Title(
             .singleOrNull()
             ?.takeIf { roll.every == SeeRollOutput.Every.LESSON }
             ?.let { nameOf(it, roll) }
-    val day = formatDate(roll.day.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDayShort, roll.today.toJavaLocalDate())
+
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PageTitleRow(title) {
             if (roll.isOpen) {
                 Readout(
-                    stringResource(R.string.school_attendance_missing, missing, roll.students.size),
+                    missing.toString(),
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     MaterialTheme.typography.displaySmall,
                 )
             }
         }
-        Text(
-            factsLine(roll.className, day, slot),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        slot?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
@@ -275,7 +273,7 @@ private fun Student(
             student.told?.let {
                 stringResource(if (it.comesLater) R.string.school_family_away_later else R.string.school_attendance_told)
             },
-        ) + student.alerts
+        )
     FaceTile(
         initials = student.name.initials,
         name = student.name.short,
@@ -294,39 +292,12 @@ private fun Student(
             when {
                 isLate -> ZoonkR.drawable.ic_schedule
                 isAway && student.found != null -> ZoonkR.drawable.ic_check
-                student.told != null -> ZoonkR.drawable.ic_chat_bubble
+                student.told != null -> ZoonkR.drawable.ic_home
                 else -> null
             },
-        warning = ZoonkR.drawable.ic_error.takeIf { student.alerts.isNotEmpty() },
+        alerts = student.alerts,
+        personId = student.personId,
     )
-}
-
-/**
- * What everyone with these students must know. The phone draws the faces from what it kept, which has no alerts, so this comes in after
- * them and sits in the bar, where it moves no face from under a finger. Whose it is opens in a sheet, since the class may be looking
- * at the same screen.
- */
-@Composable
-private fun ClassAlerts(students: List<SeeRollOutputStudentsInner>) {
-    if (students.isEmpty()) return
-    var isOpen by rememberSaveable { mutableStateOf(false) }
-    val title = stringResource(R.string.school_attendance_alerts)
-    TextButton(
-        onClick = { isOpen = true },
-        Modifier.semantics { contentDescription = "$title, ${students.size}" },
-        leadingIcon = { MarkIcon(ZoonkR.drawable.ic_error, tint = MaterialTheme.zoonk.warning) },
-    ) { Text(students.size.toString()) }
-    if (!isOpen) return
-    TitledSheet(title, onDismiss = { isOpen = false }) {
-        DayRows(students) { student ->
-            ListRow(
-                headline = { Text(student.name.full) },
-                supporting = {
-                    Column { student.alerts.forEach { Text(it, color = MaterialTheme.colorScheme.onSurface) } }
-                },
-            )
-        }
-    }
 }
 
 /** Whoever isn't in the room and was looked for, and where they are. */
@@ -456,12 +427,14 @@ private fun Why(
 @Composable
 private fun AnotherDay(
     roll: SeeRollOutput,
+    shown: String,
     onPick: (kotlinx.datetime.LocalDate) -> Unit,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    IconButton(onClick = { isOpen = true }) {
-        Icon(painterResource(ZoonkR.drawable.ic_calendar_month), stringResource(R.string.school_attendance_another_day))
-    }
+    TextButton(
+        onClick = { isOpen = true },
+        trailingIcon = { Icon(painterResource(ZoonkR.drawable.ic_unfold_more), stringResource(R.string.school_attendance_another_day)) },
+    ) { Text(shown) }
     if (isOpen) {
         PickDay(
             roll.day.toJavaLocalDate(),

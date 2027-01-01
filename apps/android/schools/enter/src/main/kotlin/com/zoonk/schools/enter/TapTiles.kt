@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -35,7 +36,7 @@ internal val tileColor: Color
 internal fun <T> TapTiles(
     items: List<T>,
     columns: (width: Dp) -> Int,
-    corner: Dp,
+    corner: Dp?,
     label: @Composable (T) -> String,
     enabled: Boolean,
     onTap: (T, label: String) -> Unit,
@@ -52,7 +53,7 @@ internal fun <T> TapTiles(
                             Modifier
                                 .weight(1f)
                                 .aspectRatio(1f)
-                                .clip(RoundedCornerShape(corner))
+                                .clip(if (corner == null) CircleShape else RoundedCornerShape(corner))
                                 .background(tileColor)
                                 .clickable(enabled = enabled, role = Role.Button) { onTap(item, said) }
                                 .semantics(mergeDescendants = true) { contentDescription = said },

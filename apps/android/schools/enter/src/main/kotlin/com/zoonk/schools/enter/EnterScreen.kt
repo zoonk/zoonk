@@ -1,7 +1,6 @@
 package com.zoonk.schools.enter
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,7 +44,6 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
@@ -53,7 +52,6 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -62,13 +60,18 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.FindClassOutput
 import com.zoonk.schools.data.FamilyProof
 import com.zoonk.schools.data.StudentsSchool
+import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CodeEntry
 import com.zoonk.schools.ui.CodeKind
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ProblemLine
+import com.zoonk.schools.ui.QuestionPage
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.StepPage
-import com.zoonk.schools.ui.cursorHere
+import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.android.R as ZoonkR
 
 /** The way in, whoever it is. [onLeave] closes it over an app somebody is signed in to; null when there's nothing behind it. */
@@ -175,8 +178,6 @@ private fun WithClass(
     }
 }
 
-private val FindClassOutput.shownSchool get() = ShownSchool(school.name, school.color, school.crestUrl)
-
 @Composable
 private fun EmailStep(
     model: EnterViewModel,
@@ -214,10 +215,13 @@ private fun EmailStep(
         Button(onClick = model::sendEmailCode, modifier = Modifier.fillMaxWidth(), busy = model.isBusy) {
             Text(stringResource(ZoonkR.string.account_continue))
         }
-        Ways {
-            WayRow(ZoonkR.drawable.ic_key, stringResource(R.string.school_enter_student)) { model.go(model.studentStart) }
-            ListDivider()
-            WayRow(ZoonkR.drawable.ic_group, stringResource(R.string.school_enter_family)) { model.go(EnterStep.FamilyAddress) }
+        val openSchool = rememberOpenSchoolPage()
+        Doors {
+            Door(stringResource(R.string.school_enter_student), PictureKind.LoginCode) { model.go(model.studentStart) }
+            Door(stringResource(R.string.school_enter_family), PictureKind.Home) { model.go(EnterStep.FamilyAddress) }
+        }
+        TextButton(onClick = { openSchool("join") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text(stringResource(R.string.school_enter_invitation))
         }
     }
 }
@@ -239,6 +243,7 @@ private fun FamilyAddressStep(
         }
     AddressStep(
         title = title,
+        kind = PictureKind.Home,
         field = model.address,
         label = stringResource(if (takesPhones) R.string.school_enter_address else ZoonkR.string.account_email),
         fills = if (takesPhones) ContentType.EmailAddress + ContentType.PhoneNumber else ContentType.EmailAddress,
@@ -256,6 +261,7 @@ private fun StudentAddressStep(
     onBack: (() -> Unit)?,
 ) = AddressStep(
     title = stringResource(R.string.school_enter_student_email_title),
+    kind = PictureKind.Message,
     field = model.studentEmail,
     label = stringResource(ZoonkR.string.account_email),
     fills = ContentType.EmailAddress,
@@ -266,6 +272,7 @@ private fun StudentAddressStep(
             codeProblem(model.problem)
         },
     isBusy = model.isBusy,
+    otherWays = { OtherWays(model, email = false, code = true) },
     onSend = model::sendStudentCode,
     onBack = onBack,
 )
@@ -274,15 +281,18 @@ private fun StudentAddressStep(
 @Composable
 private fun AddressStep(
     title: String,
+    kind: PictureKind,
     field: TextFieldState,
     label: String,
     fills: ContentType,
     problem: String?,
     isBusy: Boolean,
+    otherWays: @Composable () -> Unit = {},
     onSend: () -> Unit,
     onBack: (() -> Unit)?,
-) = StepPage(
+) = QuestionPage(
     title = title,
+    kind = kind,
     onBack = onBack,
     bar = {
         TaskActions { main ->
@@ -296,7 +306,7 @@ private fun AddressStep(
         OutlinedTextField(
             state = field,
             modifier =
-                Modifier.fillMaxWidth().cursorHere().semantics {
+                Modifier.fillMaxWidth().semantics {
                     contentType = fills
                     if (problem != null) error(problem)
                 },
@@ -309,6 +319,7 @@ private fun AddressStep(
         )
         problem?.let { ProblemLine(it) }
     }
+    otherWays()
 }
 
 @Composable
@@ -317,7 +328,7 @@ private fun EmailCodeStep(
     step: EnterStep.EmailCode,
     onBack: (() -> Unit)?,
 ) {
-    StepPage(title = stringResource(R.string.school_enter_code_sent, step.email), onBack = onBack) {
+    QuestionPage(kind = PictureKind.Message, title = stringResource(R.string.school_enter_code_sent, step.email), onBack = onBack) {
         CodeOf(
             model,
             CodeKind.Digits,
@@ -341,16 +352,37 @@ private fun ClassCodeStep(
         model.problem?.let {
             stringResource(if (it == EnterProblem.Wrong) R.string.school_enter_class_code_wrong else R.string.school_enter_failed)
         }
-    StepPage(title = stringResource(R.string.school_enter_class_code_title), onBack = onBack) {
+    QuestionPage(kind = PictureKind.LoginCode, title = stringResource(R.string.school_enter_class_code_title), onBack = onBack) {
         CodeOf(model, CodeKind.Letters, stringResource(R.string.school_enter_class_code), problem, model::findClass)
-        Ways {
-            WayRow(R.drawable.ic_qr_code_scanner, stringResource(R.string.school_enter_use_card)) { model.go(EnterStep.Camera) }
-            ListDivider()
-            WayRow(ZoonkR.drawable.ic_mail, stringResource(R.string.school_enter_use_email)) { model.go(EnterStep.StudentAddress) }
-            ListDivider()
-            WayRow(ZoonkR.drawable.ic_login, stringResource(R.string.school_enter_not_student)) { model.go(EnterStep.Email) }
-        }
+        OtherWays(model)
     }
+}
+
+@Composable
+private fun OtherWays(
+    model: EnterViewModel,
+    email: Boolean = true,
+    card: Boolean = true,
+    code: Boolean = false,
+    group: FindClassOutput? = null,
+) {
+    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+        Doors {
+            if (email && group?.hasEmails != false) EmailDoor(model)
+            if (card) Door(stringResource(R.string.school_enter_use_card), PictureKind.LoginCard) { model.go(EnterStep.Camera) }
+            if (code || group != null) {
+                val title = if (group == null) R.string.school_enter_use_class_code else R.string.school_enter_another_class
+                Door(stringResource(title), PictureKind.LoginCode) { model.go(EnterStep.ClassCode) }
+            }
+            if (email && group?.hasEmails == false) EmailDoor(model)
+        }
+        TextButton(onClick = { model.go(EnterStep.Email) }) { Text(stringResource(R.string.school_enter_not_student)) }
+    }
+}
+
+@Composable
+private fun EmailDoor(model: EnterViewModel) {
+    Door(stringResource(R.string.school_enter_use_email), PictureKind.Message) { model.go(EnterStep.StudentAddress) }
 }
 
 /** The class as numbers, big enough for a small finger. A tablet several classes share shows each. */
@@ -360,12 +392,17 @@ private fun NumberStep(
     group: FindClassOutput,
     onBack: (() -> Unit)?,
 ) {
-    StepPage(
+    QuestionPage(
         title = stringResource(R.string.school_enter_number_title),
         onBack = onBack,
-        school = group.shownSchool,
-        width = 720.dp,
-        gap = 20.dp,
+        line = group.school.name,
+        art =
+            if (model.classes.orEmpty().size == 1) {
+                { ClassCircle(group.name, size = 72.dp) }
+            } else {
+                null
+            },
+        wide = true,
     ) {
         val classes = model.classes.orEmpty()
         if (classes.size > 1) {
@@ -373,28 +410,16 @@ private fun NumberStep(
                 // Each stays where it was, whichever is shown.
                 classes.sortedBy { it.name }.forEach { one -> ClassPill(one.name, one.code == group.code) { model.pickClass(one) } }
             }
-        } else {
-            Text(group.name, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
         }
         TapTiles(
             items = group.numbers,
-            columns = tilesOf(72.dp),
-            corner = 16.dp,
+            columns = tilesOf(60.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
+            corner = null,
             label = { it.number.toString() },
             enabled = true,
             onTap = { picked, _ -> model.pickNumber(picked) },
         ) { Text(it.number.toString(), style = MaterialTheme.typography.headlineSmall.withTabularFigures()) }
-        Ways {
-            WayRow(R.drawable.ic_qr_code_scanner, stringResource(R.string.school_enter_use_card)) { model.go(EnterStep.Camera) }
-            ListDivider()
-            if (group.hasEmails) {
-                WayRow(ZoonkR.drawable.ic_mail, stringResource(R.string.school_enter_use_email)) { model.go(EnterStep.StudentAddress) }
-                ListDivider()
-            }
-            WayRow(ZoonkR.drawable.ic_add, stringResource(R.string.school_enter_another_class)) { model.go(EnterStep.ClassCode) }
-            ListDivider()
-            WayRow(ZoonkR.drawable.ic_login, stringResource(R.string.school_enter_not_student)) { model.go(EnterStep.Email) }
-        }
+        OtherWays(model, group = group)
     }
 }
 
@@ -424,7 +449,12 @@ private fun CardCodeStep(
     group: FindClassOutput,
     onBack: (() -> Unit)?,
 ) {
-    StepPage(title = stringResource(R.string.school_enter_card_code_title), onBack = onBack, school = group.shownSchool) {
+    QuestionPage(
+        title = stringResource(R.string.school_enter_card_code_title),
+        onBack = onBack,
+        kind = PictureKind.LoginCard,
+        line = group.school.name,
+    ) {
         CodeOf(model, CodeKind.Letters, stringResource(R.string.school_enter_card_code), codeProblem(model.problem), model::give)
     }
 }
@@ -434,13 +464,9 @@ private fun CameraStep(
     model: EnterViewModel,
     onBack: (() -> Unit)?,
 ) {
-    StepPage(title = stringResource(R.string.school_enter_card_title), onBack = onBack) {
+    QuestionPage(kind = PictureKind.LoginCard, title = stringResource(R.string.school_enter_card_title), onBack = onBack) {
         CardCamera(onSquare = model::read)
-        Ways {
-            WayRow(ZoonkR.drawable.ic_key, stringResource(R.string.school_enter_use_class_code)) { model.go(EnterStep.ClassCode) }
-            ListDivider()
-            WayRow(ZoonkR.drawable.ic_login, stringResource(R.string.school_enter_not_student)) { model.go(EnterStep.Email) }
-        }
+        OtherWays(model, card = false, code = true)
     }
 }
 
@@ -453,7 +479,8 @@ private fun CardStep(
     val people = model.peopleHere
     when {
         people.isNotEmpty() -> {
-            StepPage(
+            QuestionPage(
+                kind = PictureKind.LoginCard,
                 title = stringResource(R.string.school_enter_adult_here, formatList(people, currentLocale())),
                 onBack = null,
                 bar = {
@@ -466,7 +493,7 @@ private fun CardStep(
         }
 
         model.problem != null -> {
-            StepPage(title = stringResource(R.string.school_enter_failed), onBack = onBack) {
+            QuestionPage(kind = PictureKind.LoginCard, title = stringResource(R.string.school_enter_failed), onBack = onBack) {
                 Button(onClick = { model.go(model.step) }) { Text(stringResource(ZoonkR.string.load_failed_try_again)) }
             }
         }
@@ -484,22 +511,19 @@ private fun DeviceStep(
     model: EnterViewModel,
     onBack: (() -> Unit)?,
 ) {
-    StepPage(title = stringResource(R.string.school_enter_device_title), onBack = onBack) {
+    QuestionPage(title = stringResource(R.string.school_enter_device_title), onBack = onBack) {
         model.problem?.let { ProblemLine(stringResource(R.string.school_enter_failed)) }
-        Ways {
-            WayRow(
-                ZoonkR.drawable.ic_mobile,
+        Doors {
+            Door(
                 stringResource(R.string.school_enter_device_mine),
-                stringResource(R.string.school_enter_device_mine_detail),
-                enabled = !model.isBusy,
-            ) { model.sayDevice(isShared = false) }
-            ListDivider()
-            WayRow(
-                ZoonkR.drawable.ic_school,
+                PictureKind.Laptop,
+                line = stringResource(R.string.school_enter_device_mine_detail),
+            ) { if (!model.isBusy) model.sayDevice(isShared = false) }
+            Door(
                 stringResource(R.string.school_enter_device_school),
-                stringResource(R.string.school_enter_device_school_detail),
-                enabled = !model.isBusy,
-            ) { model.sayDevice(isShared = true) }
+                PictureKind.School,
+                line = stringResource(R.string.school_enter_device_school_detail),
+            ) { if (!model.isBusy) model.sayDevice(isShared = true) }
         }
     }
 }
@@ -510,23 +534,11 @@ private fun AskTeacher(
     schoolLeft: Boolean,
     onBack: (() -> Unit)?,
 ) {
-    StepPage(title = null, onBack = onBack) {
-        Column(
-            Modifier.fillMaxWidth().padding(top = 96.dp),
-            Arrangement.spacedBy(24.dp),
-            Alignment.CenterHorizontally,
-        ) {
-            val colors = MaterialTheme.colorScheme
-            Box(Modifier.size(128.dp).background(colors.surfaceContainerHigh, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(painterResource(ZoonkR.drawable.ic_back_hand), null, Modifier.size(64.dp), tint = colors.onSurface)
-            }
-            StepTitle(
-                stringResource(if (schoolLeft) R.string.school_enter_school_left else R.string.school_enter_hand_up),
-                Modifier.pageTitle(),
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
+    QuestionPage(
+        title = stringResource(if (schoolLeft) R.string.school_enter_school_left else R.string.school_enter_hand_up),
+        onBack = onBack,
+        kind = PictureKind.AskAdult,
+    ) {}
 }
 
 /**
@@ -552,14 +564,15 @@ private fun FamilyStep(
             if (step.proof is FamilyProof.Address) {
                 TypedCodeStep(model, sentTo, onBack, model::checkFamilyCode, model::sendFamilyCode)
             } else {
-                StepPage(title = stringResource(R.string.school_enter_code_sent, sentTo), onBack = onBack) {
+                QuestionPage(kind = PictureKind.Message, title = stringResource(R.string.school_enter_code_sent, sentTo), onBack = onBack) {
                     CodeWithAnother(model, model::checkFamilyCode, model::sendFamilyCode)
                 }
             }
         }
 
         else -> {
-            StepPage(
+            QuestionPage(
+                kind = PictureKind.Home,
                 title =
                     stringResource(
                         if (step.proof is FamilyProof.Address) R.string.school_enter_code_title else R.string.school_enter_family_title,
@@ -600,7 +613,7 @@ private fun TypedCodeStep(
     onBack: (() -> Unit)?,
     onTyped: (String) -> Unit,
     onAgain: () -> Unit,
-) = StepPage(title = stringResource(R.string.school_enter_code_title), onBack = onBack) {
+) = QuestionPage(kind = PictureKind.Message, title = stringResource(R.string.school_enter_code_title), onBack = onBack) {
     Text(stringResource(R.string.school_enter_code_if_known, address), style = MaterialTheme.typography.bodyLarge)
     CodeWithAnother(model, onTyped, onAgain)
 }
@@ -628,7 +641,8 @@ private fun StudentCodeStep(
         TypedCodeStep(model, step.email.address, onBack, model::checkStudentCode, model::sendStudentCodeAgain)
         return
     }
-    StepPage(
+    QuestionPage(
+        kind = PictureKind.Message,
         title = stringResource(R.string.school_enter_code_title),
         onBack = onBack,
         bar =
@@ -653,7 +667,7 @@ private fun PickSchoolStep(
     schools: List<StudentsSchool>,
     onBack: (() -> Unit)?,
 ) {
-    StepPage(title = stringResource(R.string.school_enter_pick_school), onBack = onBack) {
+    QuestionPage(title = stringResource(R.string.school_enter_pick_school), onBack = onBack) {
         model.problem?.let { ProblemLine(stringResource(R.string.school_enter_failed)) }
         Ways {
             schools.forEachIndexed { at, one ->
@@ -676,7 +690,8 @@ private fun AccountHereStep(
     account: AccountHere,
     onBack: (() -> Unit)?,
     onStay: () -> Unit,
-) = StepPage(
+) = QuestionPage(
+    kind = PictureKind.Home,
     title = stringResource(if (account.isOther) R.string.school_enter_here_as else R.string.school_enter_are_you, account.name),
     onBack = onBack,
     bar = {
@@ -708,23 +723,6 @@ private fun CodeOf(
 @Composable
 private fun Ways(rows: @Composable () -> Unit) {
     Column(Modifier.bleed(16.dp).dividedRows()) { rows() }
-}
-
-@Composable
-private fun WayRow(
-    @DrawableRes icon: Int,
-    words: String,
-    detail: String? = null,
-    enabled: Boolean = true,
-    onOpen: () -> Unit,
-) {
-    ListRow(
-        headline = { Text(words) },
-        onClick = onOpen,
-        enabled = enabled,
-        leading = { MarkIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-        supporting = listRowDescription(detail),
-    )
 }
 
 @Composable

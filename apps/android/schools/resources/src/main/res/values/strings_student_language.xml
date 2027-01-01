@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="school_language_where">Where do you start?</string>
+    <string name="school_language_coming">Your first lesson is on its way</string>
+    <string name="school_language_find">Find where to start</string>
+    <string name="school_language_again">Practice again</string>
+    <string name="school_language_review">Review words</string>
+    <string name="school_language_know">I know some %1$s</string>
+    <string name="school_language_unsure">I don’t know</string>
+</resources>

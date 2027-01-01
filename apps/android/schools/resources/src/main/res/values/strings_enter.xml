@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="school_enter_invitation">I have an invitation</string>
     <string name="school_enter_student">I’m a student</string>
     <string name="school_enter_family">I’m a parent or guardian</string>
     <string name="school_enter_address_title">Which email or phone does the school have for you?</string>
@@ -12,11 +13,11 @@
     <!-- %1$s is a phone number or an email address somebody typed. -->
     <string name="school_enter_code_if_known">If your school has %1$s, a code is on its way there.</string>
     <string name="school_enter_not_student">I’m not a student</string>
-    <string name="school_enter_use_card">Use my card</string>
-    <string name="school_enter_use_email">Use my email</string>
+    <string name="school_enter_use_card">I have a card</string>
+    <string name="school_enter_use_email">I use my email</string>
     <string name="school_enter_student_email_title">What’s your email?</string>
     <string name="school_enter_pick_school">Which school?</string>
-    <string name="school_enter_use_class_code">Use my class’s code</string>
+    <string name="school_enter_use_class_code">I have a class code</string>
     <string name="school_enter_another_class">Another class</string>
     <string name="school_enter_class_code_title">What’s your class’s code?</string>
     <string name="school_enter_class_code">Your class’s code</string>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,21 +23,20 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.SelectionChip
-import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.schools.R
 import com.zoonk.schools.paper.GrayImage
+import com.zoonk.schools.ui.PersonFace
+import com.zoonk.schools.ui.SchoolPerson
+import com.zoonk.schools.ui.StudentTiles
+import com.zoonk.schools.ui.ThingHead
 
 private const val LETTERS = "ABCDEF"
 
@@ -50,22 +50,26 @@ internal fun NowRead(
     isWaiting: Boolean,
     read: PileCount,
 ) {
-    val name = asked?.let { book.findName(it) }
+    val student = asked?.let { book.findStudent(it) }
     val stranger = model.stranger
     val shown = model.shown
     when {
-        asked != null && name == null -> {
-            AskOwner(asked.read.nameStrip, read.unread, model)
-        }
-
-        asked != null && asked.isBlank -> {
-            AskBlank(name?.full.orEmpty(), model)
-        }
-
         asked != null -> {
-            asked.settled.doubts
-                .firstOrNull()
-                ?.let { AskRow(it, name?.short.orEmpty(), model) }
+            when {
+                student == null -> {
+                    AskOwner(asked.read.nameStrip, read.unread, model)
+                }
+
+                asked.isBlank -> {
+                    AskBlank(student, model)
+                }
+
+                else -> {
+                    asked.settled.doubts
+                        .firstOrNull()
+                        ?.let { AskRow(it, student.name.short, model) }
+                }
+            }
         }
 
         stranger != null -> {
@@ -96,8 +100,6 @@ private fun Quiet(
     text,
     modifier,
     MaterialTheme.colorScheme.onSurfaceVariant,
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis,
     style = MaterialTheme.typography.bodyMedium,
 )
 
@@ -135,9 +137,12 @@ private fun AskRow(
         }
         doubt.piece?.let { Paper(it, stringResource(R.string.school_tests_row)) }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LETTERS.take(doubt.bubbles).forEachIndexed { choice, letter ->
-                    OutlinedButton(onClick = { model.onRow(doubt.number, choice) }, Modifier.weight(1f)) { Text(letter.toString()) }
+                    OutlinedButton(
+                        onClick = { model.onRow(doubt.number, choice) },
+                        Modifier.widthIn(min = 52.dp),
+                    ) { Text(letter.toString()) }
                 }
             }
             OutlinedButton(onClick = { model.onRow(doubt.number, null) }, Modifier.fillMaxWidth()) {
@@ -155,12 +160,11 @@ private fun AskOwner(
     students: List<Owner>,
     model: PileViewModel,
 ) {
-    val label = stringResource(R.string.school_tests_students)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Heading(stringResource(R.string.school_tests_whose))
         nameStrip?.let { Paper(it, stringResource(R.string.school_tests_top)) }
-        SelectionChips(Modifier.semantics { contentDescription = label }) {
-            students.forEach { SelectionChip(it.name.short, selected = false, onClick = { model.onOwner(it.enrollmentId) }) }
+        ThingHead(stringResource(R.string.school_tests_whose))
+        StudentTiles(students.map { SchoolPerson(it.personId, it.name.full, it.name.short) }) {
+            model.onOwner(students.first { owner -> owner.personId == it.id }.enrollmentId)
         }
         TextButton(onClick = model::onForget, edge = ButtonEdge.Start) { Text(stringResource(R.string.school_tests_skip)) }
     }
@@ -169,13 +173,18 @@ private fun AskOwner(
 /** Nothing is marked on it. Someone who wasn't there gets no zero for that. */
 @Composable
 private fun AskBlank(
-    name: String,
+    student: Owner,
     model: PileViewModel,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Quiet(name)
-            Heading(stringResource(R.string.school_tests_nothing_marked))
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PersonFace(student.personId, student.name.initials, size = 96.dp)
+            Text(stringResource(R.string.school_attendance_was_here, student.name.full), style = MaterialTheme.typography.headlineMedium)
+            Quiet(stringResource(R.string.school_tests_nothing_marked))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = model::onLeaveOut, Modifier.weight(1f)) { Text(stringResource(R.string.school_tests_was_away)) }
@@ -199,10 +208,11 @@ private fun Shown(read: ShownRead) {
             },
         )
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+        PersonFace(read.student.personId, read.student.name.initials)
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-            Text(read.name.full, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+            Text(read.student.name.full, style = MaterialTheme.typography.titleMedium)
             read.score?.let { (got, of) ->
-                Readout(stringResource(R.string.school_tests_score, got, of), style = MaterialTheme.typography.displaySmall)
+                Readout(stringResource(R.string.school_tests_score, got, of), style = MaterialTheme.typography.bodyMedium)
             }
             if (note.isNotEmpty()) Quiet(note)
         }

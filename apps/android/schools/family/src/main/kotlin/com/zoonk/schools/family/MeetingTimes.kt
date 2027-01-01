@@ -44,6 +44,7 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeMeetingTimesOutput
 import com.zoonk.schools.api.models.SeeMeetingTimesOutputTaken
+import com.zoonk.schools.api.models.SeeMeetingTimesOutputTimesInner
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.showSchoolDay
@@ -168,31 +169,40 @@ private fun OfferedTimes(
     val current = picked.takeIf { id -> offered.times.any { it.id == id } }
 
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        offered.times
-            .groupBy {
-                it.startsAt
-                    .toJavaInstant()
-                    .atZone(zone)
-                    .toLocalDate()
-            }.forEach { (_, times) ->
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        showSchoolDay(times.first().startsAt.toJavaInstant(), offered.timeZone, DateStyle.WeekdayDay),
-                        Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        times.forEach { time ->
-                            SelectionChip(
-                                showSchoolTime(time.startsAt.toJavaInstant(), offered.timeZone),
-                                selected = time.id == current,
-                                onClick = { picked = time.id },
-                                role = Role.RadioButton,
-                            )
+        offered.times.groupBy { it.how }.forEach { (how, slots) ->
+            val where =
+                when (how) {
+                    SeeMeetingTimesOutputTimesInner.How.PHONE -> R.string.school_meetings_phone
+                    SeeMeetingTimesOutputTimesInner.How.VIDEO -> R.string.school_meetings_video
+                    else -> R.string.school_meetings_in_person
+                }
+            Text(stringResource(where), style = MaterialTheme.typography.titleMedium)
+            slots
+                .groupBy {
+                    it.startsAt
+                        .toJavaInstant()
+                        .atZone(zone)
+                        .toLocalDate()
+                }.forEach { (_, times) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            showSchoolDay(times.first().startsAt.toJavaInstant(), offered.timeZone, DateStyle.WeekdayDay),
+                            Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            times.forEach { time ->
+                                SelectionChip(
+                                    showSchoolTime(time.startsAt.toJavaInstant(), offered.timeZone),
+                                    selected = time.id == current,
+                                    onClick = { picked = time.id },
+                                    role = Role.RadioButton,
+                                )
+                            }
                         }
                     }
                 }
-            }
+        }
         Button(
             onClick = { current?.let(onBook) },
             modifier = Modifier.fillMaxWidth(),
