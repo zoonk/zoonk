@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -29,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +77,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.rememberResultsListState
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.components.shortcutListKey
 import com.zoonk.android.ui.format.currentLocale
@@ -406,10 +405,7 @@ internal fun searchedMocks(
         ?.mocks
         .orEmpty()
 
-/**
- * [highlighted] is what Enter opens, shown on its tint as main's palette highlights it. New [words] start at their first
- * match. A lazy list follows its first row when others land above it, as the server's do, so one still at its top is held there.
- */
+/** [highlighted] is what Enter opens, shown on its tint as main's palette highlights it. */
 @Composable
 private fun SearchResults(
     groups: List<SearchGroup>,
@@ -420,11 +416,8 @@ private fun SearchResults(
 ) {
     val locale = currentLocale()
     val label = MaterialTheme.typography.labelMedium
-    val list = key(words) { rememberLazyListState() }
 
-    SideEffect { if (!list.canScrollBackward) list.requestScrollToItem(0) }
-
-    LazyColumn(modifier.fillMaxSize(), state = list) {
+    LazyColumn(modifier.fillMaxSize(), state = rememberResultsListState(words)) {
         groups.forEach { group ->
             item(key = "group-${group.id}", contentType = "header") {
                 Text(
