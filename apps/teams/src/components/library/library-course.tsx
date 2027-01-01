@@ -1,6 +1,8 @@
 "use client";
 
 import { PlanButton } from "@/components/billing/plan-button";
+import { LESSONS_ACROSS } from "@/components/courses/draft/lesson-cards";
+import { LessonsSection } from "@/components/courses/lessons-section";
 import { useCourseRefusals } from "@/components/courses/use-refusals";
 import { type WritingCost, useWritingPrice } from "@/components/courses/writing-price";
 import { useGive } from "@/components/give/give";
@@ -155,9 +157,10 @@ export function LibraryCourse({ opensOn, ...shown }: InCompany & { opensOn: stri
 
   return (
     <>
-      <PictureCards>
-        {chapters.length > 1
-          ? chapters.map((chapter) => (
+      {chapters.length > 1 ? (
+        <div>
+          <PictureCards most={LESSONS_ACROSS}>
+            {chapters.map((chapter) => (
               <PictureCard
                 key={chapter.id}
                 open={{ onClick: () => setOpenId(chapter.id) }}
@@ -168,11 +171,18 @@ export function LibraryCourse({ opensOn, ...shown }: InCompany & { opensOn: stri
                   count: chapter.lessons.length,
                 })}
               </PictureCard>
-            ))
-          : first?.lessons.map(({ id, picture, title }) => (
+            ))}
+          </PictureCards>
+        </div>
+      ) : (
+        <LessonsSection>
+          <PictureCards most={LESSONS_ACROSS}>
+            {first?.lessons.map(({ id, picture, title }) => (
               <PictureCard key={id} picture={picture} title={title} />
             ))}
-      </PictureCards>
+          </PictureCards>
+        </LessonsSection>
+      )}
       {open && chapters.length > 1 && (
         <ChapterSheet chapter={open} onClose={() => setOpenId(null)} {...shown} />
       )}

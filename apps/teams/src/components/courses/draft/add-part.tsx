@@ -124,16 +124,6 @@ type PartsProps = {
   training: SeenTraining;
 };
 
-function useAddPartLabel(): string {
-  const t = useExtracted();
-
-  return t({
-    description:
-      "On the last card of a course, with a plus: adds a lesson, a practice, a test or something to sign.",
-    message: "Something else",
-  });
-}
-
 /** Adds to a course, or changes a part it has besides its lessons. */
 export function PartsSheet({
   company,
@@ -144,7 +134,13 @@ export function PartsSheet({
   training,
 }: PartsProps & { onClose: () => void }) {
   const parts = useParts(training);
-  const title = useAddPartLabel();
+  const t = useExtracted();
+
+  const title = t({
+    description: "In a course's menu: adds a lesson, a practice, a test or something to sign.",
+    message: "Add to it",
+  });
+
   const [opened, setOpened] = useState<Part | "list">("list");
 
   return (
@@ -203,7 +199,13 @@ export function PartsSheet({
 
 /** The last card of a draft. */
 export function AddPart(props: PartsProps) {
-  const label = useAddPartLabel();
+  const t = useExtracted();
+
+  const label = t({
+    description:
+      "On the last card of a course, with a plus: adds a lesson, a practice, a test or something to sign.",
+    message: "Something else",
+  });
   const [isOpen, setIsOpen] = useState(false);
 
   // A law's course is what the law asks, and takes nothing of the company's own here.

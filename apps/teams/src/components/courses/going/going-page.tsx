@@ -6,6 +6,7 @@ import { LessonCards } from "@/components/courses/draft/lesson-cards";
 import { listToSettle } from "@/components/courses/draft/list-to-settle";
 import { SettleNext } from "@/components/courses/draft/settle-next";
 import { SettleStillRight } from "@/components/courses/draft/settle-still-right";
+import { LessonsSection } from "@/components/courses/lessons-section";
 import { type SeenTraining } from "@/components/courses/seen-training";
 import { Give } from "@/components/give/give";
 import { ThingHead } from "@/components/look/thing-head";
@@ -23,7 +24,6 @@ import {
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath } from "@/lib/required-paths";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
@@ -70,19 +70,6 @@ async function readNotes(company: string, trainingId: string) {
   return (notes.status === "ready" ? notes.data : [])
     .filter((note) => note.trainingId === trainingId && note.answer === null)
     .map(({ from, id, lesson, words }) => ({ from, id, lesson: lesson?.title ?? null, words }));
-}
-
-function LessonsSection({ children }: { children: React.ReactNode }) {
-  const t = useExtracted();
-
-  return (
-    <PageSection>
-      <PageSectionTitle>
-        {t({ description: "Title of a page with the lessons of a course.", message: "Lessons" })}
-      </PageSectionTitle>
-      {children}
-    </PageSection>
-  );
 }
 
 function Lessons({ company, training }: { company: string; training: SeenTraining }) {
@@ -232,11 +219,7 @@ export async function LedPage({
         company={company}
         seen={seen}
       >
-        {kept && (
-          <LessonsSection>
-            <KeptLessons company={company} lessons={kept.lessons} trainingId={trainingId} />
-          </LessonsSection>
-        )}
+        {kept && <KeptLessons company={company} lessons={kept.lessons} trainingId={trainingId} />}
       </Going>
     </PlaceChildPage>
   );

@@ -1,4 +1,5 @@
 import { LESSONS_ACROSS } from "@/components/courses/draft/lesson-cards";
+import { LessonsSection } from "@/components/courses/lessons-section";
 import { type getKeptCourse } from "@/lib/keep-right";
 import { getStillRightLessonPath } from "@/lib/training-paths";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
@@ -13,15 +14,17 @@ export function KeptLessons({
   trainingId: string;
 }) {
   return (
-    <PictureCards most={LESSONS_ACROSS}>
-      {lessons.map(({ id, picture, title }) => (
-        <PictureCard
-          key={id}
-          open={{ href: getStillRightLessonPath({ company, lessonId: id, trainingId }) }}
-          picture={picture}
-          title={title}
-        />
-      ))}
-    </PictureCards>
+    <LessonsSection>
+      <PictureCards most={LESSONS_ACROSS}>
+        {lessons.map(({ id, picture, title }) => (
+          <PictureCard
+            key={id}
+            open={{ href: getStillRightLessonPath({ company, lessonId: id, trainingId }) }}
+            picture={picture}
+            title={title}
+          />
+        ))}
+      </PictureCards>
+    </LessonsSection>
   );
 }
