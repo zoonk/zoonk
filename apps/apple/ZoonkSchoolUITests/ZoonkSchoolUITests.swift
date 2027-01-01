@@ -16,7 +16,7 @@ struct ZoonkSchoolUITests {
     try start(as: person)
     defer { app.terminate() }
 
-    try #require(app.staticTexts["Today"].waitForExistence(timeout: 30))
+    try #require(app.tabBars.buttons["Today"].waitForExistence(timeout: 30))
     #expect(app.tabBars.buttons.allElementsBoundByIndex.map(\.label) == places)
     look(person)
 
@@ -30,36 +30,27 @@ struct ZoonkSchoolUITests {
     try start(as: "town")
     defer { app.terminate() }
 
-    #expect(app.staticTexts["Winter math test"].waitForExistence(timeout: 30))
-    #expect(app.staticTexts["3 of 7 classes"].exists)
-    #expect(!app.staticTexts["The whole school"].exists)
-    #expect(app.staticTexts["here, in the 2 schools counted so far"].exists)
+    // The one to call first, then the tests, then every school.
+    #expect(app.staticTexts["Birch Middle School"].firstMatch.waitForExistence(timeout: 30))
+    #expect(app.buttons["See the school"].exists)
+    let test = NSPredicate(format: "label CONTAINS %@", "3 of 7 classes")
+    #expect(app.buttons.matching(test).firstMatch.exists)
     look("town-1-schools")
 
-    // A row's label is all of its words, the crest's letters too.
-    app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Alder Elementary")).firstMatch
-      .tap()
+    try pick("Alder Elementary")
     try #require(app.staticTexts["Dana Whitlock"].waitForExistence(timeout: 10))
     #expect(app.staticTexts["here, in the 9 classes counted so far"].exists)
     #expect(app.buttons["Email Dana Whitlock"].exists)
     look("town-2-school")
   }
 
-  @Test func whoeverLeadsASchoolReachesWhosMissingAndTheClassThatHasntSaid() throws {
+  @Test func whoeverLeadsASchoolReachesTheClassThatHasntSaid() throws {
     try start(as: "principal")
     defer { app.terminate() }
-    let student = app.buttons["Freya Holm"]
-    try #require(student.waitForExistence(timeout: 30))
+    #expect(app.staticTexts["Everybody’s accounted for so far"].waitForExistence(timeout: 30))
     look("principal")
-    student.tap()
-    try #require(app.navigationBars["Freya Holm"].waitForExistence(timeout: 10))
-    app.navigationBars.buttons.firstMatch.tap()
-
-    let late = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "June Abbott"))
-      .firstMatch
-    try #require(late.waitForExistence(timeout: 10))
-    late.tap()
-    #expect(app.staticTexts["Who’s missing?"].waitForExistence(timeout: 10))
+    try press("1A, attendance not taken")
+    #expect(app.staticTexts["Who’s away?"].waitForExistence(timeout: 10))
   }
 
   @Test func aChildGetsInWithTheirClassesCodeAndPictures() throws {
@@ -202,7 +193,7 @@ struct ZoonkSchoolUITests {
     look("attendance")
     try press("Done")
     #expect(app.staticTexts["Saved on this device"].waitForExistence(timeout: 10))
-    #expect(app.buttons["Attendance, 25 of 26"].exists)
+    #expect(app.buttons["25 of 26 here"].exists)
     look("attendance-saved-here")
 
     try press("Your account, Grace Lin")

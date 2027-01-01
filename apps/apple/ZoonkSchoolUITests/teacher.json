@@ -199,7 +199,50 @@
             }
           ],
           "untaken": [],
-          "classes": []
+          "classes": [
+            {
+              "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
+              "className": "6A",
+              "next": {
+                "day": "2026-12-24",
+                "starts": "09:45",
+                "startsAt": "2026-12-24T19:45:00.000Z"
+              },
+              "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "subjects": [
+                {
+                  "classSubjectId": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "next": {
+                    "day": "2026-12-24",
+                    "starts": "09:45",
+                    "startsAt": "2026-12-24T19:45:00.000Z"
+                  },
+                  "subjectKey": "math",
+                  "subjectName": { "en": "Mathematics" }
+                },
+                {
+                  "classSubjectId": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "next": {
+                    "day": "2026-12-24",
+                    "starts": "12:00",
+                    "startsAt": "2026-12-24T22:00:00.000Z"
+                  },
+                  "subjectKey": "science",
+                  "subjectName": { "en": "Science" }
+                },
+                {
+                  "classSubjectId": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "next": {
+                    "day": "2026-12-24",
+                    "starts": "14:00",
+                    "startsAt": "2026-12-25T00:00:00.000Z"
+                  },
+                  "subjectKey": "english",
+                  "subjectName": { "en": "English language arts" }
+                }
+              ]
+            }
+          ]
         }
       }
     },
@@ -342,7 +385,50 @@
             }
           ],
           "untaken": [],
-          "classes": []
+          "classes": [
+            {
+              "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
+              "className": "6A",
+              "next": {
+                "day": "2026-12-24",
+                "starts": "09:45",
+                "startsAt": "2026-12-24T19:45:00.000Z"
+              },
+              "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "subjects": [
+                {
+                  "classSubjectId": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "next": {
+                    "day": "2026-12-24",
+                    "starts": "09:45",
+                    "startsAt": "2026-12-24T19:45:00.000Z"
+                  },
+                  "subjectKey": "math",
+                  "subjectName": { "en": "Mathematics" }
+                },
+                {
+                  "classSubjectId": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "next": {
+                    "day": "2026-12-24",
+                    "starts": "12:00",
+                    "startsAt": "2026-12-24T22:00:00.000Z"
+                  },
+                  "subjectKey": "science",
+                  "subjectName": { "en": "Science" }
+                },
+                {
+                  "classSubjectId": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "next": {
+                    "day": "2026-12-24",
+                    "starts": "14:00",
+                    "startsAt": "2026-12-25T00:00:00.000Z"
+                  },
+                  "subjectKey": "english",
+                  "subjectName": { "en": "English language arts" }
+                }
+              ]
+            }
+          ]
         }
       }
     },
@@ -854,7 +940,50 @@
             ],
             "toCheck": [],
             "untaken": [],
-            "classes": []
+            "classes": [
+              {
+                "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
+                "className": "6A",
+                "next": {
+                  "day": "2026-12-24",
+                  "starts": "09:45",
+                  "startsAt": "2026-12-24T19:45:00.000Z"
+                },
+                "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+                "subjects": [
+                  {
+                    "classSubjectId": "6a69be74-632b-734f-8767-c1656aa11477",
+                    "next": {
+                      "day": "2026-12-24",
+                      "starts": "09:45",
+                      "startsAt": "2026-12-24T19:45:00.000Z"
+                    },
+                    "subjectKey": "math",
+                    "subjectName": { "en": "Mathematics" }
+                  },
+                  {
+                    "classSubjectId": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                    "next": {
+                      "day": "2026-12-24",
+                      "starts": "12:00",
+                      "startsAt": "2026-12-24T22:00:00.000Z"
+                    },
+                    "subjectKey": "science",
+                    "subjectName": { "en": "Science" }
+                  },
+                  {
+                    "classSubjectId": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                    "next": {
+                      "day": "2026-12-24",
+                      "starts": "14:00",
+                      "startsAt": "2026-12-25T00:00:00.000Z"
+                    },
+                    "subjectKey": "english",
+                    "subjectName": { "en": "English language arts" }
+                  }
+                ]
+              }
+            ]
           }
         }
       }
