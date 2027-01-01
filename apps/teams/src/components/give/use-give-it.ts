@@ -9,8 +9,8 @@ import { useTellSent } from "../hears/use-tell-sent";
 import { useNames } from "../people/use-names";
 import { useChange } from "../use-change";
 import { useRequestId } from "../use-request-id";
-import { giveAction, giveByLinkAction } from "./give-actions";
-import { type Giving } from "./giving";
+import { giveAction, giveByLinkAction, sendToChatAction } from "./give-actions";
+import { type Giving, LINK_PEOPLE } from "./giving";
 import { type Preview, getStarting } from "./use-preview";
 
 function useRefusals(): Record<string, string> {
@@ -67,6 +67,7 @@ export function useGiveIt({
   const t = useExtracted();
   const refusals = useRefusals();
   const { change, pending } = useChange();
+  const { change: changeLink, pending: isLinking } = useChange();
   const { toRequestId } = useRequestId();
   const tellSent = useTellSent(company);
   const toNames = useNames();
@@ -159,10 +160,38 @@ export function useGiveIt({
     });
 
   const giveByLink = (giving: Giving) =>
-    change(() => giveByLinkAction({ company, input: toInput(giving) }), {
+    changeLink(() => giveByLinkAction({ company, input: toInput(giving) }), {
       onReady: ({ path }) => setLink(path),
       refusals,
     });
 
-  return { giveByLink, giveIt, link, pending };
+  /** Nobody else is there, so whoever comes by the link gets it, and whoever sent it doesn't. */
+  const sendToChat = (giving: Giving) => {
+    const { by, what } = giving;
+
+    if (what.kind !== "situation" && what.kind !== "training") {
+      giveByLink({ ...giving, to: { kind: "everyone" }, whoeverJoins: true });
+      return;
+    }
+
+    changeLink(
+      () =>
+        sendToChatAction({
+          company,
+          input: {
+            by,
+            maxPeople: LINK_PEOPLE,
+            teamName: t({
+              description:
+                "The name a small company's one team gets when its owner sends the first link to a group chat.",
+              message: "Team",
+            }),
+            what,
+          },
+        }),
+      { onReady: ({ path }) => setLink(path), refusals },
+    );
+  };
+
+  return { giveByLink, giveIt, isLinking, link, pending, sendToChat };
 }

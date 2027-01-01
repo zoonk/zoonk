@@ -25,8 +25,6 @@ export async function findOfferedPicture(
 
 /**
  * What a course's picture can be.
- *
- * @lintignore The page that changes a course's picture reads it.
  */
 export const listPictures = defineTeamsRead({
   input: z.strictObject({}),

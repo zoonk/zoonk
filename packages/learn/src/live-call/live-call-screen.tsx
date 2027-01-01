@@ -19,8 +19,8 @@ import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskBody } from "../_components/task-layout";
 import { formatClock } from "../_utils/clock";
 import { TaskFrame } from "../shell/task-frame";
-import { CallAnnouncer, CallControls, CallTurn } from "./call-control";
-import { CallEndedStatus } from "./call-problem";
+import { CallControls, CallTurn } from "./call-control";
+import { type CallEnding, CallFoot } from "./call-foot";
 import { TypedReply } from "./call-reply";
 import { CharacterRow } from "./character-row";
 import { type LiveCall } from "./use-live-call";
@@ -28,8 +28,6 @@ import { type LiveCall } from "./use-live-call";
 const SECONDS_PER_MINUTE = 60;
 const PERCENT = 100;
 const NO_BREAK_SPACE = "\u00A0";
-
-export type CallEnding = { onRetry: () => void; state: "failed" | "saving" };
 
 export type CallCharacter = { detail: string; name: string; place?: string };
 
@@ -203,21 +201,11 @@ export function LiveCallScreen({
         fit="always"
         footer={
           <div className="lg:max-w-column flex w-full flex-col gap-3 lg:mx-auto lg:px-4">
-            <CallAnnouncer
-              call={call}
-              ended={ending?.state === "saving"}
-              name={name}
-              saving={saving}
-            />
-            {ending ? (
-              <CallEndedStatus onRetry={ending.onRetry} saving={saving} state={ending.state} />
-            ) : (
-              <>
-                <CallTurn call={call} name={name} tip={tip} />
-                <TypedReply call={call} />
-                <CallControls call={call} helpPopup={helpPopup} onEnd={onEnd} onHelp={onHelp} />
-              </>
-            )}
+            <CallFoot call={call} ending={ending ?? null} name={name} saving={saving}>
+              <CallTurn call={call} name={name} tip={tip} />
+              <TypedReply call={call} />
+              <CallControls call={call} helpPopup={helpPopup} onEnd={onEnd} onHelp={onHelp} />
+            </CallFoot>
           </div>
         }
         headerTitle={

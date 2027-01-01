@@ -1,6 +1,7 @@
+import { type PracticeFaceName } from "@zoonk/core/practice/practice-person";
 import { type FaceLook } from "./face-look";
 
-/** Whoever is in one of our own practices, by its id: the same face in every language. */
+/** Whoever is in one of our own practices, by its id (`person.face`): the same face in every language. */
 export const READY_LOOKS = {
   "first-call": {
     age: "middle",
@@ -75,4 +76,4 @@ export const READY_LOOKS = {
     shape: "round",
     skin: "olive",
   },
-} as const satisfies Readonly<Record<string, FaceLook>>;
+} as const satisfies Readonly<Record<PracticeFaceName, FaceLook>>;

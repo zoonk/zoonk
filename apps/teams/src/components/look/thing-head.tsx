@@ -1,5 +1,6 @@
 import { CourseArt } from "@zoonk/learn/_components/course-cover";
 import { PageTitle } from "@zoonk/learn/_components/page";
+import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Opens, OpensBox } from "./opens";
 
@@ -11,7 +12,10 @@ export function ThingHead({
   children,
   title,
   ...art
-}: Pick<React.ComponentProps<typeof CourseArt>, "ground" | "isDraft" | "photo" | "picture"> & {
+}: Pick<
+  React.ComponentProps<typeof CourseArt>,
+  "art" | "ground" | "isDraft" | "photo" | "picture"
+> & {
   /** One thing under its name: `HeadCount`, or `HeadLine`. */
   children?: React.ReactNode;
   title: string;
@@ -35,7 +39,7 @@ export function ThingHead({
 /** One line under the name that isn't a count, such as the document a draft came from. */
 export function HeadLine({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-muted-foreground flex min-w-0 items-center gap-2 text-base [&_svg]:size-4 [&_svg]:shrink-0">
+    <p className="text-muted-foreground flex min-w-0 items-start gap-2 text-base [&_svg]:mt-1 [&_svg]:size-4 [&_svg]:shrink-0">
       {children}
     </p>
   );
@@ -84,6 +88,9 @@ export function HeadCount({
         open={open}
       >
         {words}
+        {open && (
+          <ChevronRightIcon aria-hidden="true" className="ms-1 inline size-4 align-text-bottom" />
+        )}
       </OpensBox>
     </p>
   );

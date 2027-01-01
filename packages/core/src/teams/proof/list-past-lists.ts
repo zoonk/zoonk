@@ -6,6 +6,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { listRecent } from "../joining/_utils/dropped-list";
 import { pastListSchema } from "./_utils/past-list";
+import { listLoose, looseSchema } from "./loose-records";
 
 /** The ones added in the last 30 days, and the ones that wait for their people. */
 export const listPastLists = defineTeamsRead({
@@ -21,6 +22,8 @@ export const listPastLists = defineTeamsRead({
         records: z.int().positive(),
       }),
     ),
+    /** Kept by their own name, since nobody said yet which of the company's trainings they count for. */
+    loose: z.array(looseSchema),
     /** Kept until their people are there. */
     waiting: z.array(
       z.object({ fileName: z.string().nullable(), id: uuidSchema(), people: z.int().positive() }),
@@ -28,12 +31,13 @@ export const listPastLists = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }) => {
-    const [recent, waits] = await Promise.all([
+    const [recent, waits, loose] = await Promise.all([
       listRecent(db, { kind: "proofs", now }),
       db.query.teamsImports.findMany({
         orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { appliedAt: { isNull: true }, kind: "proofs", undoneAt: { isNull: true } },
       }),
+      listLoose(db),
     ]);
 
     const lists = recent.filter(({ undoneAt }) => !undoneAt);
@@ -51,6 +55,7 @@ export const listPastLists = defineTeamsRead({
         const records = recordsOf.get(id);
         return appliedAt && records ? [{ addedAt: appliedAt, fileName, id, records }] : [];
       }),
+      loose,
       waiting: waits.flatMap(({ fileName, id, rows }) => {
         const { data } = pastListSchema.safeParse(rows);
         const people = new Set(data?.lines.map(({ name }) => normalizeString(name))).size;

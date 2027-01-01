@@ -1,47 +1,10 @@
 import { getTryLessonPath } from "@/lib/try-paths";
-import { type SeenTry, type TriedLesson } from "@zoonk/core/teams/try/see-tried";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { BookOpenIcon, PenLineIcon } from "lucide-react";
+import { type SeenTry } from "@zoonk/core/teams/try/see-tried";
+import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
 import { WhoseLaw } from "./whose-law";
 
 type Course = Extract<SeenTry, { kind: "course" }>;
-
-function LessonRow({ id, minutes, need, title }: TriedLesson & { need: string }) {
-  const t = useExtracted();
-
-  const inside = (
-    <>
-      <ListRowIcon>{id ? <BookOpenIcon /> : <PenLineIcon />}</ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-      </ListRowContent>
-      {minutes !== null && (
-        <ListRowTrailing>
-          {t({
-            description: "At the end of a lesson's row: about how long it takes.",
-            message: "{minutes, number} min",
-            values: { minutes },
-          })}
-        </ListRowTrailing>
-      )}
-    </>
-  );
-
-  return id ? (
-    <ListRowLink href={getTryLessonPath(id, need)}>{inside}</ListRowLink>
-  ) : (
-    <ListRow>{inside}</ListRow>
-  );
-}
 
 /** Null when every one of them opens. */
 function useUnwritten({ lessons, source }: Course): string | null {
@@ -81,14 +44,18 @@ export function TriedCourse({ need, ...course }: Course & { need: string }) {
       {course.source === "law" && <WhoseLaw cardId={course.cardId} />}
       {unwritten && <p className="text-reading leading-relaxed text-balance">{unwritten}</p>}
       {course.lessons.length > 0 && (
-        <ListGroup as="ol">
-          {course.lessons.map((lesson, index) => (
-            // oxlint-disable-next-line react/no-array-index-key -- Two lessons can have one name, and the list never moves.
-            <li key={index}>
-              <LessonRow {...lesson} need={need} />
-            </li>
+        <PictureCards>
+          {course.lessons.map(({ id, picture, title }, index) => (
+            <PictureCard
+              // oxlint-disable-next-line react/no-array-index-key -- Two lessons can have one name, and the list never moves.
+              key={index}
+              open={id ? { href: getTryLessonPath(id, need) } : undefined}
+              picture={picture}
+              state={id ? "ready" : "waiting"}
+              title={title}
+            />
           ))}
-        </ListGroup>
+        </PictureCards>
       )}
     </div>
   );

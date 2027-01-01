@@ -1,7 +1,6 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
-import { getColleaguePath } from "@/lib/practice-paths";
 import { type ColleagueInvite } from "@zoonk/core/practice/join-colleague";
 import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
@@ -9,6 +8,7 @@ import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { joinColleagueAction } from "./colleague-actions";
 import { PartFacts } from "./colleague-parts";
+import { underBarOf } from "./face-header";
 import { usePracticeAction } from "./use-practice-action";
 
 export function JoinColleague({
@@ -23,7 +23,7 @@ export function JoinColleague({
   const t = useExtracted();
   const join = usePracticeAction();
   const by = getFirstName(invite.by);
-  const person = getFirstName(invite.person);
+  const person = getFirstName(invite.person.name);
 
   return (
     <TaskFrame
@@ -39,16 +39,13 @@ export function JoinColleague({
           })}
         </TaskMainButton>
       }
-      headerTitle={t("With {name}", { name: by })}
+      under={underBarOf(
+        invite.person,
+        invite.side === "play"
+          ? t("You’re {name}", { name: person })
+          : t("{colleague} plays {name}", { colleague: by, name: person }),
+      )}
     >
-      <header>
-        <h1 className="text-title text-balance">
-          {invite.side === "play"
-            ? t("You’re {name}", { name: person })
-            : t("{colleague} plays {name}", { colleague: by, name: person })}
-        </h1>
-        <PageSubtitle>{invite.title}</PageSubtitle>
-      </header>
       {invite.part && <PartFacts {...invite.part} />}
     </TaskFrame>
   );
@@ -61,8 +58,12 @@ function NoWayIn({ company, line, title }: { company: string; line: string; titl
     <TaskFrame
       exitHref={getCompanyPath(company, "/practice")}
       footer={
-        <TaskMainLink href={getColleaguePath(company)}>
-          {t("Practice with a colleague")}
+        <TaskMainLink href={getCompanyPath(company, "/practice")}>
+          {t({
+            description:
+              "A button. Leads to everybody somebody can practice a hard conversation with.",
+            message: "Pick somebody",
+          })}
         </TaskMainLink>
       }
     >

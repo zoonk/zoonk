@@ -7,10 +7,24 @@ import { changeTrainingAction, findColleaguesAction } from "@/lib/actions/traini
 import { getCompanyPath } from "@/lib/company-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { DropdownMenuItem, DropdownMenuSwitchItem } from "@zoonk/ui/components/dropdown-menu";
-import { ArchiveIcon, PencilIcon, UserCheckIcon, UsersIcon } from "lucide-react";
+import {
+  ArchiveIcon,
+  FileMinusIcon,
+  ImageIcon,
+  PencilIcon,
+  PlusIcon,
+  UserCheckIcon,
+  UsersIcon,
+  WandSparklesIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type SeenTraining } from "./course-draft";
+import { AskForChangeSheet, useAskLabel } from "./ask-for-change";
+import { canChange } from "./can-change";
+import { PartsSheet } from "./draft/add-part";
+import { LeftOutSheet, useLeftOutLabel } from "./left-out-sheet";
+import { PickPicture } from "./pick-picture";
+import { type SeenTraining } from "./seen-training";
 import { useTakeOff } from "./take-off";
 import { useCourseRefusals } from "./use-refusals";
 
@@ -18,16 +32,27 @@ const MAX_TITLE = 80;
 
 export function CourseMenu({
   company,
-  training: { id: trainingId, isOpen, keeper, state, title },
+  parts,
+  training,
 }: {
   company: string;
+  /** What adding to it or changing it takes, once people have it. Its draft has a card and a bar for these. */
+  parts?: Omit<React.ComponentProps<typeof PartsSheet>, "company" | "onClose" | "training">;
   training: SeenTraining;
 }) {
+  const { id: trainingId, isOpen, isRequired, keeper, points, state, title } = training;
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const { change, pending, save } = useChange();
-  const [opened, setOpened] = useState<"keeper" | "name" | null>(null);
+
+  const [opened, setOpened] = useState<
+    "change" | "keeper" | "leftOut" | "name" | "parts" | "picture" | null
+  >(null);
+
   const close = () => setOpened(null);
+
+  const askLabel = useAskLabel();
+  const leftOutLabel = useLeftOutLabel();
 
   const takeOff = useTakeOff({
     back: getCompanyPath(company, "/courses"),
@@ -38,10 +63,41 @@ export function CourseMenu({
   return (
     <>
       <MoreMenu busy={pending}>
+        {parts && canChange(training) && (
+          <DropdownMenuItem onClick={() => setOpened("change")}>
+            <WandSparklesIcon aria-hidden="true" />
+            {askLabel}
+          </DropdownMenuItem>
+        )}
+        {parts && !isRequired && (
+          <DropdownMenuItem onClick={() => setOpened("parts")}>
+            <PlusIcon aria-hidden="true" />
+            {t({
+              description:
+                "Title of a sheet that adds a lesson, a practice, a test or something to sign.",
+              message: "Add to the course",
+            })}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => setOpened("name")}>
           <PencilIcon aria-hidden="true" />
           {t("Rename")}
         </DropdownMenuItem>
+        {!isRequired && (
+          <DropdownMenuItem onClick={() => setOpened("picture")}>
+            <ImageIcon aria-hidden="true" />
+            {t({
+              description: "Opens the pictures a course's cover can have.",
+              message: "Change its picture",
+            })}
+          </DropdownMenuItem>
+        )}
+        {points.leftOut > 0 && (
+          <DropdownMenuItem onClick={() => setOpened("leftOut")}>
+            <FileMinusIcon aria-hidden="true" />
+            {leftOutLabel}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => setOpened("keeper")}>
           <UserCheckIcon aria-hidden="true" />
           {keeper
@@ -73,6 +129,24 @@ export function CourseMenu({
           {takeOff.label}
         </DropdownMenuItem>
       </MoreMenu>
+      {opened === "change" && parts && (
+        <AskForChangeSheet
+          company={company}
+          cost={parts.cost}
+          onClose={close}
+          title={askLabel}
+          trainingId={trainingId}
+        />
+      )}
+      {opened === "parts" && parts && (
+        <PartsSheet company={company} onClose={close} training={training} {...parts} />
+      )}
+      {opened === "leftOut" && (
+        <LeftOutSheet company={company} onClose={close} trainingId={trainingId} />
+      )}
+      {opened === "picture" && (
+        <PickPicture company={company} onClose={close} trainingId={trainingId} />
+      )}
       {opened === "name" && (
         <EditTextDialog
           label={t({

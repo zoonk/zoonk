@@ -1,9 +1,10 @@
-import { type GenerationStatus, type TransactionClient, db } from "@zoonk/db";
+import { type GenerationStatus, type TeamsSituation, type TransactionClient, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
-import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { type LessonIcon, lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { readAsOf, readChangedAt } from "../languages/lesson-dates";
+import { drawnPersonSchema, readDrawnPerson } from "../pictures/drawn-person";
 import { type Brief, TEST_WORK, isGoing, isNamedOnly } from "./brief";
 import { findCourseTest } from "./course-test";
 import { readPolicyDocument } from "./policy-document";
@@ -61,10 +62,25 @@ export const situationSchema = z
     id: uuidSchema(),
     isRead: z.boolean(),
     isTested: z.boolean(),
+    person: drawnPersonSchema.nullable(),
     picture: lessonIconSchema.nullable(),
     title: z.string(),
   })
   .nullable();
+
+export function toSituation(
+  { id, page, state, title }: Pick<TeamsSituation, "id" | "page" | "state" | "title">,
+  { picture, readIds }: { picture: LessonIcon | null; readIds: readonly string[] },
+): z.input<typeof situationSchema> {
+  return {
+    id,
+    isRead: readIds.includes(id),
+    isTested: state === "ready",
+    person: readDrawnPerson({ page }),
+    picture,
+    title,
+  };
+}
 
 export const policySchema = z
   .object({

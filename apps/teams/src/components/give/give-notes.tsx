@@ -15,7 +15,6 @@ import { isValidLocale } from "@zoonk/utils/locale";
 import { formatMoney } from "@zoonk/utils/math-answer";
 import {
   BanknoteIcon,
-  ClockIcon,
   DoorOpenIcon,
   LanguagesIcon,
   type LucideIcon,
@@ -153,13 +152,11 @@ function MissingLanguage({
 
 export function GiveNotes({
   arriving,
-  hasDate,
   preview,
   ...asking
 }: Asking & {
   /** Whoever isn't in yet, and gets it as they come. */
   arriving: number;
-  hasDate: boolean;
   preview: Preview | null;
 }) {
   const t = useExtracted();
@@ -171,14 +168,6 @@ export function GiveNotes({
 
   return (
     <ul className="text-muted-foreground flex flex-col gap-3 text-sm empty:hidden">
-      {hasDate && (
-        <Note icon={ClockIcon}>
-          {t({
-            description: "Under a date for a training: the law counts it as paid work.",
-            message: "It has a date, so it’s done in work time",
-          })}
-        </Note>
-      )}
       {preview && !preview.isReady && (
         <Note icon={PenLineIcon}>
           {t({
@@ -237,16 +226,6 @@ export function GiveNotes({
             message:
               "{count, plural, one {# person gets it once they’re in} other {# people get it once they’re in}}",
             values: { count: arriving },
-          })}
-        </Note>
-      )}
-      {preview && preview.whoHaveIt > 0 && (
-        <Note icon={UserCheckIcon}>
-          {t({
-            description: "People who already took a course, or are taking it.",
-            message:
-              "{count, plural, one {# person has it already} other {# people have it already}}",
-            values: { count: preview.whoHaveIt },
           })}
         </Note>
       )}

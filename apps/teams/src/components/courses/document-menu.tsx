@@ -5,7 +5,8 @@ import { MoreMenu } from "@/components/more-menu";
 import { useChange } from "@/components/use-change";
 import { readAgainAction, skipUnreadAction, takeOutAction } from "@/lib/actions/document-actions";
 import { askToSignAction } from "@/lib/actions/training-actions";
-import { getDraftPath } from "@/lib/training-paths";
+import { getCompanyPath } from "@/lib/company-paths";
+import { DOCUMENTS_PATH, getCoursePath } from "@/lib/training-paths";
 import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
 import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -65,20 +66,12 @@ export function DocumentMenu({
         tabIndex={-1}
         type="file"
       />
-      <MoreMenu
-        busy={pending}
-        label={t({
-          description: "Opens what can be done with a document. {title} is its name.",
-          message: "More for {title}",
-          values: { title },
-        })}
-        row
-      >
+      <MoreMenu busy={pending}>
         {isWhole && (
           <DropdownMenuItem
             onClick={() =>
               change(() => askToSignAction(company, { documentId }), {
-                onReady: ({ trainingId }) => router.push(getDraftPath({ company, trainingId })),
+                onReady: ({ trainingId }) => router.push(getCoursePath({ company, trainingId })),
                 refusals,
               })
             }
@@ -129,7 +122,7 @@ export function DocumentMenu({
           onClose={() => setIsLeaving(false)}
           onConfirm={() =>
             change(() => takeOutAction(company, { documentId }), {
-              onReady: () => setIsLeaving(false),
+              onReady: () => router.push(getCompanyPath(company, DOCUMENTS_PATH)),
               refusals,
             })
           }

@@ -6,7 +6,7 @@ import { getGivenPath, getPracticePath } from "@/lib/learn-paths";
 import { PATHS_PATH } from "@/lib/month-paths";
 import { leadsPeople, runsCompany } from "@/lib/places";
 import { getCertificatePath, getReadyLawPath, getRequirementPath } from "@/lib/required-paths";
-import { DOCUMENTS_PATH, getDocumentPath, getDraftPath } from "@/lib/training-paths";
+import { DOCUMENTS_PATH, getCoursePath, getDocumentPath } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { type CompanySearch } from "@zoonk/core/teams/search/search-company";
 import { searchByWords } from "@zoonk/utils/word-search";
@@ -18,6 +18,7 @@ import {
   GlobeIcon,
   type LucideIcon,
   MessagesSquareIcon,
+  PlusIcon,
   ShieldCheckIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -30,6 +31,9 @@ export type PaletteItem = {
   id: string;
   label: string;
 };
+
+/** What the search didn't find, made from the words themselves. */
+export type MakeItem = { icon: LucideIcon; id: "make"; label: string; makes: string };
 
 type PaletteGroup = { items: PaletteItem[]; label: string };
 
@@ -103,7 +107,7 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
   const toMade = ({ id, isReady, isRequired }: Found) =>
     isReady && !isRequired && leadsPeople(company)
       ? getTrainingPath(address, id)
-      : getDraftPath({ company: address, trainingId: id });
+      : getCoursePath({ company: address, trainingId: id });
 
   // Whoever also makes them finds two by one name: theirs to do, and where it's made.
   const toDetail = (workId: string | null) => (workId && role !== "learns" ? t("For you") : null);
@@ -199,4 +203,23 @@ export function usePaletteGroups({
     ...(isAnswered ? inCompany : inCompany.map((group) => keepNamed(group))),
     keepNamed({ items: pages, label: t("Pages") }),
   ].filter(({ items }) => items.length > 0);
+}
+
+/** Whoever writes courses can have one made of any words, whatever was found. */
+export function useMakeItem({ isClosed, role }: MyCompany, words: string): MakeItem | null {
+  const t = useExtracted();
+
+  return words && role !== "learns" && !isClosed
+    ? {
+        icon: PlusIcon,
+        id: "make",
+        label: t({
+          description:
+            "Last row of a company's search: makes a new course from what somebody typed. {words} is that, such as “refunds”.",
+          message: "Make a course: {words}",
+          values: { words },
+        }),
+        makes: words,
+      }
+    : null;
 }

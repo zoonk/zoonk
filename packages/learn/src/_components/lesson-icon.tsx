@@ -13,9 +13,14 @@ export type LessonIconProps = { className?: string; icon: LessonIcon; size: numb
 export function LessonIconImage({
   className,
   icon,
+  loading,
   size,
   sizes = `${String(size)}px`,
-}: LessonIconProps & { sizes?: string }) {
+}: LessonIconProps & {
+  /** `lazy` for one far down a public page, or hidden until somebody picks it. */
+  loading?: "lazy";
+  sizes?: string;
+}) {
   return (
     // oxlint-disable-next-line next/no-img-element -- Icons are stored at both sizes already; srcSet picks one without the optimizer.
     <img
@@ -26,6 +31,7 @@ export function LessonIconImage({
       decoding="async"
       draggable={false}
       height={size}
+      loading={loading}
       sizes={sizes}
       src={icon.smallUrl}
       srcSet={`${icon.smallUrl} ${String(SMALL_WIDTH)}w, ${icon.url} ${String(LARGE_WIDTH)}w`}

@@ -9,6 +9,7 @@ export const tooExpensivePt: PracticePage = {
   person: {
     about: "simpática e esperta",
     age: 51,
+    face: "too-expensive",
     gender: "woman",
     name: "Helena Brandão",
     relation: "compra para o Hotel Amieiro",

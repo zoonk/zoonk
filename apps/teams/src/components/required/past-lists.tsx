@@ -13,6 +13,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { LooseTrainings } from "./loose-trainings";
 
 function PastRow({
   children,
@@ -45,7 +46,7 @@ export function PastLists({
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
 
-  const { added, waiting } = lists;
+  const { added, loose, waiting } = lists;
 
   const pasted = t({
     description: "A list of past training somebody pasted, with no file name.",
@@ -92,6 +93,7 @@ export function PastLists({
           </ListGroup>
         </PageSection>
       )}
+      <LooseTrainings company={company} loose={loose} />
     </>
   );
 }

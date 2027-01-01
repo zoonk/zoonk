@@ -6,53 +6,15 @@ import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type Place } from "@zoonk/core/requirements/where";
 import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLink,
-  ListRowNumber,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
+import { PersonLines } from "./law-asks";
+import { type Ask, LawLine, type Line, usePlainLine } from "./law-line";
 
-type Ask = LawCard["asks"][number];
-
-type Line = {
-  detail?: string;
-  href: string | null;
-  key: string;
-  /** The lesson's, from 1, on the first line about it. Undefined where no lesson of ours stands behind it. */
-  number?: number | null;
-  title: string;
-};
-
-function LawLine({ line: { detail, href, number, title }, note }: { line: Line; note?: string }) {
-  const inside = (
-    <>
-      {number !== undefined && <ListRowNumber>{number}</ListRowNumber>}
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-        {detail && <ListRowDescription>{detail}</ListRowDescription>}
-      </ListRowContent>
-    </>
-  );
-
-  return href ? (
-    <ListRowLink href={href}>{inside}</ListRowLink>
-  ) : (
-    <ListRow className="items-center">
-      {inside}
-      {note && <ListRowTrailing className="font-sans text-sm">{note}</ListRowTrailing>}
-    </ListRow>
-  );
-}
+/** Where a law's page has the lessons of its course. */
+export const LESSONS_ID = "lessons";
 
 function useLawTitle(): (card: LawCard) => string {
   const t = useExtracted();
@@ -144,7 +106,7 @@ function CourseLines({
   const lines = useCourseLines({ asks, card, company, lessons, place });
 
   return (
-    <PageSection>
+    <PageSection className="scroll-mt-20" id={LESSONS_ID}>
       <PageSectionHeader>
         <PageSectionTitle>{title(card)}</PageSectionTitle>
         {action}
@@ -156,18 +118,6 @@ function CourseLines({
       </ListGroup>
     </PageSection>
   );
-}
-
-function usePlainLine(card: LawCard, place?: Place): (ask: Ask) => Line {
-  const locale = useAppLocale();
-  const conditionOf = useConditionWords(place);
-
-  return (ask) => ({
-    detail: conditionOf(ask, card),
-    href: null,
-    key: ask.id,
-    title: readWords(ask.words, locale),
-  });
 }
 
 function PlainLines({
@@ -209,53 +159,6 @@ function PlainLines({
                   : undefined
               }
             />
-          ))}
-        </ListGroup>
-      </PageSection>
-    )
-  );
-}
-
-function PersonLines({
-  asks,
-  card,
-  place,
-  recordHref,
-}: {
-  asks: readonly Ask[];
-  card: LawCard;
-  place?: Place;
-  recordHref?: string;
-}) {
-  const t = useExtracted();
-  const toLine = usePlainLine(card, place);
-
-  return (
-    asks.length > 0 && (
-      <PageSection>
-        <PageSectionHeader>
-          <PageSectionTitle>
-            {t({
-              description: "Beside a training that a person has to teach, never a screen.",
-              message: "Taught in person",
-            })}
-          </PageSectionTitle>
-          {recordHref && (
-            <LearnLink
-              className={buttonVariants({ edge: "end", size: "sm", variant: "ghost" })}
-              href={recordHref}
-            >
-              {t({
-                description:
-                  "[navigation-action] Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
-                message: "Record a class",
-              })}
-            </LearnLink>
-          )}
-        </PageSectionHeader>
-        <ListGroup>
-          {asks.map((ask) => (
-            <LawLine key={ask.id} line={toLine(ask)} />
           ))}
         </ListGroup>
       </PageSection>

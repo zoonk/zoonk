@@ -14,6 +14,7 @@ export const toldAboutHarassment: ReadySituation = {
     person: {
       about: "nervous, choosing her words",
       age: 27,
+      face: "told-about-harassment",
       gender: "woman",
       name: "Nora Blake",
       relation: "a year on your team",

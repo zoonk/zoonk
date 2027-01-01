@@ -8,6 +8,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readPictures } from "../pictures/read-pictures";
 import { listMissingNeeds } from "../required/company-part";
+import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { isGoing, isNamedOnly, isUnchecked, readBrief } from "./brief";
 import { EDITIONS_IN_ORDER } from "./in-order";
 
@@ -16,8 +17,12 @@ const MAX_TRAININGS = 500;
 const trainingSchema = z.object({
   documents: z.int(),
   id: uuidSchema(),
+  /** Only a person can teach it. */
+  isInPerson: z.boolean(),
   /** Its lessons have names, or are getting them, and nobody said to write them yet. */
   isNamedOnly: z.boolean(),
+  /** Anybody at the company may take it. */
+  isOpen: z.boolean(),
   isOurs: z.boolean(),
   isRequired: z.boolean(),
   /** Nobody knows yet what it leaves out. */
@@ -95,7 +100,10 @@ export const listTrainings = defineTeamsRead({
       trainings.flatMap(({ editions }) => editions.slice(0, 1)),
     );
 
-    const pictureOf = await readPictures(trainings);
+    const [pictureOf, inPerson] = await Promise.all([
+      readPictures(trainings),
+      findTaughtInPerson(client, { trainingIds: trainings.map(({ id }) => id) }),
+    ]);
 
     return trainings.map((training) => {
       const { cardId, editions, id, keeper, points, state, title } = training;
@@ -108,7 +116,9 @@ export const listTrainings = defineTeamsRead({
       return {
         documents: documentIds.length,
         id,
+        isInPerson: inPerson.has(id),
         isNamedOnly: isNamedOnly(brief),
+        isOpen: training.isOpen,
         isOurs: cardId !== null && editions.length === 0,
         isRequired: cardId !== null,
         isUnchecked: isUnchecked(brief, courseId),

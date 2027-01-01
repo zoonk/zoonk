@@ -1,5 +1,6 @@
 import { CourseShelves } from "@/components/course-shelves";
-import { Piece } from "@/components/pieces";
+import { PickScene, PriceScene, WallScene } from "@/components/scene/course-scenes";
+import { LessonScene } from "@/components/scene/lesson-scene";
 import { SitePage } from "@/components/site-page";
 import { TeamBox } from "@/components/team-box";
 import { getPageMetadata } from "@/lib/page-metadata";
@@ -7,7 +8,6 @@ import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
-import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { formatPrice } from "@zoonk/utils/currency";
@@ -46,34 +46,32 @@ function PickIdea() {
       lead={t({
         description: "Under “Give one. Or let them pick.”",
         message:
-          "Give Excel to Finance with a date, like any course of your own. Or leave the door open, and each person learns what they want in a space only they see.",
+          "Give Excel to Finance by a day. Or let each person learn what they want, where only they see it.",
       })}
-      scene={
-        <Scene height={860} phone={620}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "What a company gave one person, and by when.",
-            })}
-            at={[0, 70, 330, -5]}
-            cut={665}
-            name="courses"
-            phone={[14, 20, 220, -5]}
-          />
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "Somebody’s own space, where they type anything they want to learn.",
-            })}
-            at={[280, 200, 330, 4]}
-            cut={630}
-            layer={3}
-            name="ownCourses"
-            phone={[156, 180, 215, 4]}
-          />
-        </Scene>
-      }
+      scene={<PickScene />}
       tone="violet"
+    />
+  );
+}
+
+function LessonIdea() {
+  const t = useExtracted();
+
+  return (
+    <IdeaField
+      flip
+      headline={t.rich({
+        description:
+          "On the page about courses: in a lesson people move a drawing and learn from what it does. <em> marks the part on its own line.",
+        message: "Move it. <em>See what happens.</em>",
+        values: { em },
+      })}
+      lead={t({
+        description: "Under “Move it. See what happens.”, beside a picture of a lesson.",
+        message: "Each lesson is a few minutes of trying things, on any phone.",
+      })}
+      scene={<LessonScene />}
+      tone="sky"
     />
   );
 }
@@ -102,20 +100,7 @@ function PriceIdea({ currency }: { currency: BillCurrency }) {
           person: formatPrice(person, currency, locale),
         },
       })}
-      scene={
-        <Scene height={820} phone={560}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A month’s bill: the people, and the new lessons and practice.",
-            })}
-            at={[90, 60, 390, -4]}
-            cut={605}
-            name="billing"
-            phone={[50, 20, 290, -4]}
-          />
-        </Scene>
-      }
+      scene={<PriceScene />}
       tone="peach"
     />
   );
@@ -128,21 +113,7 @@ export function CoursesPage({ currency }: { currency: BillCurrency }) {
     <SitePage currency={currency} path="/courses" tone="mint">
       <SplitHero
         clip
-        scene={
-          <Scene height={780} phone={425}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "Zoonk’s courses: two languages, and subjects we can write.",
-              })}
-              at={[150, 50, 380, 4]}
-              cut={705}
-              eager
-              name="zoonkCourses"
-              phone={[70, 20, 250, 4]}
-            />
-          </Scene>
-        }
+        scene={<WallScene />}
         title={t.rich({
           description:
             "On the page about courses: a company asks for training on any subject. <em> marks the part on its own line.",
@@ -167,6 +138,7 @@ export function CoursesPage({ currency }: { currency: BillCurrency }) {
         />
       </SplitHero>
       <CourseShelves />
+      <LessonIdea />
       <PickIdea />
       <PriceIdea currency={currency} />
     </SitePage>

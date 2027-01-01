@@ -6,7 +6,7 @@ import { createSiteSheet } from "@zoonk/ui/sheet-sources";
  * committed. `next dev` scans all the app scans instead (`everything`), since a list written at its
  * start would miss a file a page starts importing while it runs.
  */
-export const { siteSheetList, writeSiteSheetSources } = createSiteSheet({
+export const writeSiteSheetSources = createSiteSheet({
   app: import.meta.dirname,
   at: "components/public/public-site",
 });

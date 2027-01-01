@@ -8,6 +8,8 @@ import {
   type FacePart,
   INK,
   MOOD_LINE,
+  MOUTH,
+  OPEN_MOUTH,
   getFaceParts,
   getMouthColor,
 } from "./face-parts";
@@ -64,10 +66,12 @@ function Eye({ at, look }: { at: number; look: { away: number; open: number; wid
  */
 export function FaceDrawing({
   className,
+  isTalking = false,
   look,
   mood = "listening",
 }: {
   className?: string;
+  isTalking?: boolean;
   look: FaceLook;
   mood?: FaceMood;
 }) {
@@ -87,7 +91,11 @@ export function FaceDrawing({
     >
       <rect fill={FACE_GROUNDS[look.clothesColor]} height={FACE_BOX} width={FACE_BOX} />
       <Parts parts={behind} />
-      <Line path={mouth} stroke={getMouthColor(look)} />
+      {isTalking ? (
+        <path d={OPEN_MOUTH} fill={MOUTH} stroke={INK} strokeWidth={MOOD_LINE} />
+      ) : (
+        <Line path={mouth} stroke={getMouthColor(look)} />
+      )}
       <Eye at={EYES.left} look={eyes} />
       <Eye at={EYES.right} look={eyes} />
       <Parts parts={over} />

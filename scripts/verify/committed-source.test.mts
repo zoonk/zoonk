@@ -40,7 +40,8 @@ test("reports unknown root entries and each kind of task identifier in committed
     ]);
 
     git("rm", "-qr", "SWEEP", "handoff.md");
-    writeFileSync(join(root, "scripts/probe.mts"), `sha512-aT${markers[1]}P5==\n`);
+    const random = `sha512-aT${markers[1]}P5==\nmsgctxt "${markers[1]}dY"\n`;
+    writeFileSync(join(root, "scripts/probe.mts"), random);
     git("commit", "-qam", "clean fixture");
 
     writeFileSync(join(root, "scripts/probe.mts"), markers.join("\n"));

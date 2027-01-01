@@ -7,16 +7,16 @@ import { give } from "@zoonk/core/teams/giving/give";
 import { listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { listTargets, previewGiving } from "@zoonk/core/teams/giving/preview-giving";
 import { sendToChat } from "@zoonk/core/teams/giving/send-to-chat";
+import { applyPeopleList } from "@zoonk/core/teams/joining/apply-people-list";
+import { addAndNamePeople, bringAndNamePeople } from "@zoonk/core/teams/joining/import-people";
 import { makeJoinLink } from "@zoonk/core/teams/joining/join-links";
+import { readPeopleList } from "@zoonk/core/teams/joining/people-list";
 import { seeOffer } from "@zoonk/core/teams/money/see-offer";
 import { seeWritingCost } from "@zoonk/core/teams/trainings/see-writing-cost";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
+import { LINK_PEOPLE } from "./giving";
 
-/** How many people one link for a group chat lets in. Whoever runs the company still says yes to each. */
-const LINK_PEOPLE = 200;
-
-const companySchema = z.object({ company: z.string() });
 const givingSchema = sentTo(give);
 
 const previewSchema = sentTo(previewGiving);
@@ -30,19 +30,22 @@ export type GiveChoices = {
   things: z.output<typeof listGiveable.output>;
 };
 
+const openingSchema = z.object({ company: z.string(), personIds: z.array(z.string()).default([]) });
+
 export async function openGiveAction(
-  sent: Unchecked<z.input<typeof companySchema>>,
+  sent: Unchecked<z.input<typeof openingSchema>>,
 ): Promise<TeamsAnswer<GiveChoices>> {
-  const { data } = companySchema.safeParse(sent);
+  const { data } = openingSchema.safeParse(sent);
 
   if (!data) {
     return INVALID;
   }
 
-  const asked = { company: data.company, input: {} };
+  const { company, personIds } = data;
+  const asked = { company, input: {} };
 
   const [targets, things, cost, offer] = await Promise.all([
-    readTeams(listTargets, asked),
+    readTeams(listTargets, { company, input: { personIds } }),
     readTeams(listGiveable, asked),
     readTeams(seeWritingCost, asked),
     readTeams(seeOffer, asked),
@@ -98,4 +101,30 @@ export async function giveByLinkAction(
 
 export async function sendToChatAction(sent: Unchecked<Sent<typeof sendToChat>>) {
   return changeSent(sendToChat, sent);
+}
+
+const newNamesSchema = z.object({
+  company: z.string(),
+  people: z.array(z.object({ email: z.string(), name: z.string() })).min(1),
+});
+
+/** Brings in whoever is typed where a course is given, and says who they are there, or asks. */
+export async function bringNewAction(sent: Unchecked<z.input<typeof newNamesSchema>>) {
+  const { data } = newNamesSchema.safeParse(sent);
+  return data ? bringAndNamePeople(data) : INVALID;
+}
+
+const answeredSchema = sentTo(applyPeopleList);
+
+/** The same once somebody answered who each of them is. */
+export async function bringAnsweredAction(sent: Unchecked<z.input<typeof answeredSchema>>) {
+  const { data } = answeredSchema.safeParse(sent);
+  return data ? addAndNamePeople({ company: data.company, ...data.input }) : INVALID;
+}
+
+const listSchema = sentTo(readPeopleList);
+
+export async function readNewAction(sent: Unchecked<z.input<typeof listSchema>>) {
+  const { data } = listSchema.safeParse(sent);
+  return data ? readTeams(readPeopleList, data) : INVALID;
 }

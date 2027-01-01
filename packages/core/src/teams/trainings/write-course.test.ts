@@ -1,14 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { ask } from "../_test-utils/ask-teams";
+import { ask, get } from "../_test-utils/ask-teams";
 import { leaveOneNaming, makeOwnTraining } from "../_test-utils/own-training";
 import { startPaying } from "../_test-utils/paying-team";
 import { readHolds } from "../_test-utils/teams-courses";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { MAX_FREE_LESSONS } from "../writing/claim-free-course";
 import { requestNaming } from "../writing/request-writing";
+import { changeBrief } from "./brief";
 import { BY_HAND } from "./find-teachable-course";
 import { seeTraining } from "./see-training";
+import { seeWritingCost } from "./see-writing-cost";
 import { writeWhatFailed } from "./write-again";
 import { writeCourse } from "./write-course";
 
@@ -52,6 +55,56 @@ function write(
 function see(world: TeamsWorld, trainingId: string) {
   return ask(world, { as: "writer", capability: seeTraining, sent: { trainingId } });
 }
+
+describe("what writing costs", () => {
+  it("says what the press that follows it costs: nothing in the free course, as long as it has tries", async () => {
+    const world = await makeTeamsWorld({ isPaid: false });
+    const { organizationId } = world;
+    const [free, other] = [await ownCourse(world), await ownCourse(world)];
+    const { courseId, trainingId } = free;
+
+    const readCost = (sent: { trainingId?: string } = {}) =>
+      get(world, { as: "writer", capability: seeWritingCost, sent });
+
+    const readKind = async (sent?: { trainingId: string }) => (await readCost(sent)).kind;
+
+    await db.transaction((tx) =>
+      requestNaming(tx, {
+        courseId,
+        payer: { kind: "free", organizationId, trainingId },
+        trainingId,
+        userId: world.people.writer.userId,
+      }),
+    );
+
+    await expect(readKind({ trainingId })).resolves.toBe("free");
+    await expect(readKind({ trainingId: other.trainingId })).resolves.toBe("noPlan");
+    await expect(readKind()).resolves.toBe("noPlan");
+
+    await db.transaction((tx) =>
+      changeBrief(tx, {
+        change: () => ({ freeLessons: MAX_FREE_LESSONS }),
+        organizationId,
+        trainingId,
+      }),
+    );
+
+    await expect(readKind({ trainingId })).resolves.toBe("noPlan");
+
+    await startPaying(world);
+
+    await expect(readCost({ trainingId })).resolves.toMatchObject({
+      checkCents: null,
+      kind: "company",
+    });
+
+    await world.db
+      .insert(tables.teamsPoints)
+      .values({ key: randomUUID(), textHash: "policy", trainingId, words: "Ask for the receipt." });
+
+    await expect(readCost({ trainingId })).resolves.toMatchObject({ checkCents: 1 });
+  });
+});
 
 describe("a course whose lessons are named", () => {
   it("costs nothing and says about how much, until one press writes the kept lessons once", async () => {
@@ -126,6 +179,44 @@ describe("a course whose lessons are named", () => {
     await expect(write(world, { lessonIds: [first], trainingId })).resolves.toMatchObject({
       data: { lessons: 1 },
     });
+  });
+
+  it("isn't written by trying again on a page from before its lessons had names", async () => {
+    const { lessonIds, trainingId, world } = await namedCourse();
+    const again = { as: "writer" as const, capability: writeWhatFailed, sent: { trainingId } };
+
+    await expect(ask(world, again)).resolves.toMatchObject({ data: { lessons: 0 } });
+    await expect(readHolds(world.organizationId)).resolves.toStrictEqual([]);
+
+    await expect(see(world, trainingId)).resolves.toMatchObject({
+      data: { about: { cents: expect.any(Number) }, stage: "named" },
+    });
+
+    // The press that says how much still writes what they pick.
+    await expect(
+      write(world, { lessonIds: lessonIds.slice(0, 1), trainingId }),
+    ).resolves.toMatchObject({ data: { lessons: 1 } });
+  });
+
+  it("waits for a yes to its price when its company began to pay after a free try", async () => {
+    const world = await makeTeamsWorld();
+    await startPaying(world);
+    const course = await ownCourse(world);
+    const { organizationId } = world;
+    const { trainingId } = course;
+
+    // As a free course is left when we couldn't name its lessons.
+    await db.transaction((tx) =>
+      changeBrief(tx, {
+        change: () => ({ askedToWrite: new Date(0).toISOString() }),
+        organizationId,
+        trainingId,
+      }),
+    );
+
+    await askForNames(world, course);
+
+    await expect(see(world, trainingId)).resolves.toMatchObject({ data: { stage: "named" } });
   });
 
   it("takes no lesson of another course", async () => {

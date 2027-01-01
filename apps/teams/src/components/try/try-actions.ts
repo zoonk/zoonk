@@ -2,17 +2,15 @@
 
 import { type PracticeAnswer } from "@/components/practice/use-practice-action";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getLanguagePath } from "@/lib/library-paths";
+import { getGivePath } from "@/lib/give-paths";
+import { getLanguagePath, getTriedChaptersPath } from "@/lib/library-paths";
 import { getPickedLawPath } from "@/lib/required-paths";
-import { getSendPath, getThingPath } from "@/lib/send-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { getTryRunPath } from "@/lib/try-paths";
 import { findVisit } from "@/lib/visit";
 import { type PreviewAnswer } from "@zoonk/core/brands/courses/lesson-preview";
 import { showChange } from "@zoonk/core/cache/show-change";
 import { reviewRun } from "@zoonk/core/practice/review-run";
-import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
-import { seeChat } from "@zoonk/core/teams/giving/send-to-chat";
 import { type Brought, bringVisit } from "@zoonk/core/teams/try/bring-visit";
 import {
   endVisitorPractice,
@@ -89,16 +87,16 @@ export async function checkTriedAnswerAction(input: Unchecked<PreviewAnswer>) {
   return checkTriedAnswer(input);
 }
 
-function toPath(brought: Brought, getGivePath: typeof getThingPath): string {
+function toPath(brought: Brought): string {
   switch (brought.kind) {
     case "course":
       return getGivePath({ kind: "training", trainingId: brought.trainingId });
     case "law":
-      return brought.isReady
-        ? getGivePath({ kind: "training", trainingId: brought.trainingId })
-        : `/required/${brought.trainingId}`;
+      return `/required/${brought.trainingId}`;
     case "language":
       return getLanguagePath(brought.language);
+    case "library":
+      return getTriedChaptersPath(brought.chapterId);
     case "lawPage":
       return getPickedLawPath(brought.cardId);
     case "need":
@@ -129,11 +127,8 @@ export async function giveToCompanyAction(sent: Unchecked<z.input<typeof givingS
     ? await bringVisit({ company, visit })
     : { kind: "need", need: typed };
 
-  const chat = await readTeams(seeChat, { company, input: {} });
-  const isForChat = chat.status === "ready" && chat.data.isOpen;
-
   return {
-    href: getCompanyPath(company, toPath(brought, isForChat ? getSendPath : getThingPath)),
+    href: getCompanyPath(company, toPath(brought)),
     /** For the box it opens on, which never reads somebody's words from an address. */
     need: brought.kind === "need" ? brought.need : null,
   };

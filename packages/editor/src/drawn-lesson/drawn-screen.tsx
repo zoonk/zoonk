@@ -4,7 +4,6 @@ import { type DrawnDetail, type LessonScreen } from "@zoonk/core/brands/courses/
 import {
   type DrawnExplanation,
   drawnBoardSchema,
-  drawnExplanationSchema,
 } from "@zoonk/core/library/drawings/drawn-contract";
 import { type DrawnLine as Line } from "@zoonk/core/library/drawings/drawn-lines";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -15,6 +14,7 @@ import { type DrawnDraft, sayOnPicture } from "./drawn-draft";
 import { DrawnBoard, DrawnMap } from "./drawn-ends";
 import { DrawnIcon, type Editing, Lines } from "./drawn-parts";
 import { PictureWords } from "./picture-words";
+import { readDrawn } from "./words-on-picture";
 
 /** What a press or a try comes to: what it's called, then why. */
 function Outcomes({ lines, ...editing }: Editing & { lines: readonly Line[] }) {
@@ -45,11 +45,6 @@ function Outcomes({ lines, ...editing }: Editing & { lines: readonly Line[] }) {
   );
 }
 
-function readDrawn(content: LessonScreen["content"]): DrawnExplanation | null {
-  const drawn = drawnExplanationSchema.safeParse(content.drawn);
-  return drawn.success ? drawn.data : null;
-}
-
 const isOutcome = ({ role }: Line) => role === "right" || role === "miss" || role === "why";
 
 /** What people see first, and beside it what comes out once they press. */
@@ -73,7 +68,7 @@ function DrawnMoment({
     onPicture: draft.onPicture,
     onSay: (now: string, text: string) =>
       update((current: DrawnDraft) => sayOnPicture(current, now, text)),
-    problems: new Set(problems.keys()),
+    problems,
   };
 
   const start = drawn.kind === "still" ? drawn.place : drawn.start;

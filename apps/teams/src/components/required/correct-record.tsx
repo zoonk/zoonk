@@ -30,7 +30,7 @@ const KEYS = [
 type Said = Record<(typeof KEYS)[number], string>;
 
 /** All of a record that somebody can correct, or that says what they can. */
-type Correctable = Pick<
+export type Correctable = Pick<
   ProofRecord,
   "doneOn" | "id" | "jobTitle" | "minutes" | "name" | "source" | "taught"
 >;
@@ -61,7 +61,7 @@ function listChanges(before: Said, after: Said) {
 }
 
 /** What Zoonk measured itself has no field here. */
-function CorrectSheet({
+export function CorrectSheet({
   company,
   onClose,
   record,

@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { personLookSchema } from "../people/person-look-contract";
+import { drawnPersonSchema } from "../pictures/drawn-person";
 
 const whoShownSchema = z.object({
   as: z.enum(["buddy", "lead", "person"]),
@@ -17,6 +18,8 @@ export const monthItemSchema = z.object({
   dueOn: z.date().nullable(),
   isRequired: z.boolean(),
   kind: z.enum(["do", "learn", "meet", "practice", "say"]),
+  /** Whom a practice is with. */
+  person: drawnPersonSchema.nullable(),
   picture: lessonIconSchema.nullable(),
   startedOn: z.date().nullable(),
   title: z.string(),

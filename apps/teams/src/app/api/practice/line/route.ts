@@ -32,14 +32,16 @@ function toLine(event: PracticeEvent): string {
 
 function toEvents({
   leaves,
+  mood,
   stream,
-}: {
-  leaves: boolean;
-  stream: ReadableStream<string>;
-}): ReadableStream<string> {
+}: Pick<Extract<PracticeEvent, { kind: "done" }>, "leaves"> &
+  Pick<Extract<PracticeEvent, { kind: "mood" }>, "mood"> & {
+    stream: ReadableStream<string>;
+  }): ReadableStream<string> {
   return stream.pipeThrough(
     new TransformStream<string, string>({
       flush: (controller) => controller.enqueue(toLine({ kind: "done", leaves })),
+      start: (controller) => controller.enqueue(toLine({ kind: "mood", mood })),
       transform: (words, controller) => controller.enqueue(toLine({ kind: "words", words })),
     }),
   );
@@ -72,11 +74,16 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const leaves = heard.data.leaves !== null;
+  const { mood } = heard.data.turn;
 
   if (answer.data.kind === "saved") {
-    const words = toLine({ kind: "words", words: answer.data.words });
-    const done = toLine({ kind: "done", leaves });
-    return new Response(`${words}${done}`, { headers: HEADERS });
+    const events: PracticeEvent[] = [
+      { kind: "mood", mood },
+      { kind: "words", words: answer.data.words },
+      { kind: "done", leaves },
+    ];
+
+    return new Response(events.map((event) => toLine(event)).join(""), { headers: HEADERS });
   }
 
   const { saved, stream } = answer.data;
@@ -90,7 +97,7 @@ export async function POST(request: Request): Promise<Response> {
     }),
   );
 
-  return new Response(toEvents({ leaves, stream }).pipeThrough(new TextEncoderStream()), {
+  return new Response(toEvents({ leaves, mood, stream }).pipeThrough(new TextEncoderStream()), {
     headers: HEADERS,
   });
 }

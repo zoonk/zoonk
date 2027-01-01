@@ -1,20 +1,22 @@
-import { type Filter, type TeamsWork, desc, tables } from "@zoonk/db";
+import { type Filter, type TeamsWork, desc } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
-import { matching } from "../access/matching";
 import { notThere } from "../access/teams-answer";
 import { BY_NAME, whoIsAfter } from "../people/_utils/after-person";
+import { findPeopleByName } from "../people/_utils/find-by-name";
 import { readToday } from "../people/_utils/read-today";
 import { personLookSchema } from "../people/person-look-contract";
 import { readCoverage } from "../required/_utils/coverage";
 import { signatureSchema } from "../work/work-facts";
+import { pickShown, readProvenOn } from "./_utils/describe-people";
 import { findNews, findTraining } from "./_utils/find-training";
 import { type WorkState, toState, workStateSchema } from "./_utils/work-state";
 
 const PAGE_SIZE = 50;
+const MAX_SEARCH = 100;
 
 const signedSchema = z.object({ on: z.date(), version: z.date() });
 
@@ -34,20 +36,32 @@ async function readStates(
   { today, trainingId }: { today: Date; trainingId: string },
 ): Promise<ReadonlyMap<string, WorkState>> {
   const coverage = await readCoverage(client, { today, trainingIds: [trainingId] });
-  const { coveredIds, missing } = coverage(trainingId);
+  const { covered, missing } = coverage(trainingId);
 
   return new Map<string, WorkState>([
-    ...coveredIds.map((id) => [id, "done"] as const),
+    ...covered.map(({ id }) => [id, "done"] as const),
     ...missing
       .filter(({ excused }) => !excused)
       .map(({ hasStarted, id }) => [id, hasStarted ? "started" : "notYet"] as const),
   ]);
 }
 
+/** Null is whoever is in no team, and left out is everybody. */
+function inTeam(groupId: string | null | undefined): Filter<"teamsPeople"> {
+  if (groupId === undefined) {
+    return {};
+  }
+
+  return groupId === null ? { NOT: { groups: true } } : { groups: { groupId } };
+}
+
 export const listProgress = defineTeamsRead({
   input: z.strictObject({
     about: z.enum(["course", "news"]).default("course"),
     after: uuidSchema().optional(),
+    /** One team's people. Null: whoever is in none. */
+    groupId: uuidSchema().nullable().optional(),
+    search: z.string().trim().max(MAX_SEARCH).optional(),
     state: workStateSchema.optional(),
     trainingId: uuidSchema(),
   }),
@@ -71,7 +85,7 @@ export const listProgress = defineTeamsRead({
     today: z.date(),
   }),
   reach: "people",
-  run: async ({ db: client, now }, { about, after, state, trainingId }) => {
+  run: async ({ db: client, now }, { about, after, groupId, search, state, trainingId }) => {
     const [training, { timeZone, today }, news] = await Promise.all([
       findTraining(client, trainingId),
       readToday(client, now),
@@ -100,30 +114,32 @@ export const listProgress = defineTeamsRead({
 
     const newsWhere = state ? ofNews[state] : { works: given };
 
-    const next = await whoIsAfter(client, after);
+    const [next, named] = await Promise.all([
+      whoIsAfter(client, after),
+      search ? findPeopleByName(client, search) : null,
+    ]);
 
     const found = await client.query.teamsPeople.findMany({
       limit: PAGE_SIZE + 1,
       orderBy: BY_NAME,
-      where: { AND: [stateOf ? { id: { in: ids } } : newsWhere, next], leftOn: { isNull: true } },
+      where: {
+        AND: [
+          stateOf ? { id: { in: ids } } : newsWhere,
+          next,
+          named ? { id: { in: named.map(({ id }) => id) } } : {},
+          inTeam(groupId),
+        ],
+        leftOn: { isNull: true },
+      },
       with: { works: { orderBy: (row) => [desc(row.round), desc(row.createdAt)], where: given } },
     });
 
     const people = found.slice(0, PAGE_SIZE);
 
-    const lookOf = await client.findLooks(people.map(({ id }) => id));
-
-    const lastProofs = await client.$groups(
-      tables.teamsProofs,
-      { by: ["personId"], max: "doneOn" },
-      matching.teamsProofs({
-        correctedBy: false,
-        personId: { in: people.map(({ id }) => id) },
-        trainingId,
-      }),
-    );
-
-    const provenOn = new Map(lastProofs.map(({ max, personId }) => [personId, max]));
+    const [provenOn, lookOf] = await Promise.all([
+      readProvenOn(client, { personIds: people.map(({ id }) => id), trainingId }),
+      client.findLooks(people.map(({ id }) => id)),
+    ]);
 
     const hashes = people.flatMap(({ works }) => toOwnHash(signedOf(works)));
 
@@ -139,10 +155,8 @@ export const listProgress = defineTeamsRead({
     return {
       next: found.length > PAGE_SIZE ? (people.at(-1)?.id ?? null) : null,
       people: people.map(({ id, name, works }) => {
-        const open = works.find(({ doneOn }) => !doneOn);
         const isDone = (stateOf?.get(id) ?? toState(works)) === "done";
-        const last = works.find(({ doneOn }) => doneOn);
-        const shown = isDone ? last : (open ?? works[0]);
+        const shown = pickShown(works, { isDone });
         const signed = signedOf(works);
         const version = signed && savedOn.get(signed.of ?? signed.textHash);
 

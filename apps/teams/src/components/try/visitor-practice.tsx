@@ -6,6 +6,7 @@ import { PracticeResult } from "@/components/practice/practice-result";
 import { usePracticeAction } from "@/components/practice/use-practice-action";
 import { usePracticeEnd } from "@/components/practice/use-practice-end";
 import { NEW_COMPANY_PATH } from "@/lib/company-paths";
+import { type GivingCompany } from "@/lib/giving-company";
 import { NEED_PARAM } from "@/lib/site-paths";
 import { getTriedPath } from "@/lib/try-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
@@ -24,7 +25,7 @@ export function VisitorPractice({
   runId,
 }: {
   /** Null: the account starts here. */
-  company: string | null;
+  company: GivingCompany | null;
   need: string;
   /** Names a visitor's practice to our server, in place of a company's address. */
   place: string;
@@ -88,19 +89,21 @@ export function VisitorPractice({
           )}
         </TaskActions>
       }
-      headerTitle={practice.title}
     >
       <PracticeResult
         end={ended}
         isReviewing={isReviewing}
-        note={t({
-          description:
-            "Under how a practice went, for somebody trying it before an account. The next person is their team.",
-          message: "Only you see how it went. Your team’s stay theirs too",
-        })}
         onReview={askForReview}
         practice={practice}
-      />
+      >
+        <p className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Under how a practice went, for somebody trying it before an account. The next person is their team.",
+            message: "Only you see how it went. Your team’s stay theirs too",
+          })}
+        </p>
+      </PracticeResult>
     </TaskFrame>
   );
 }

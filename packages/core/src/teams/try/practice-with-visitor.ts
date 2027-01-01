@@ -125,10 +125,10 @@ export function getReadyRoles({ locale, readyId }: { locale: SupportedLocale; re
     timesBefore: 0,
   });
 
-  const { cues, hides, limit } = scene;
+  const { cues, hides, limit, opening } = scene;
 
   return {
     answers: { goals, offer, person, story, title },
-    plays: { cues, hides, limit, name: person.name, title, wants },
+    plays: { cues, hides, limit, opening, person, wants },
   };
 }

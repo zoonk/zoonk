@@ -192,4 +192,5 @@ export const DRAFT_READS: Partial<Record<string, readonly FullRead[]>> = {
     inOwnWorld(onlyName),
     inOwnWorld(useOfficialText),
   ],
+  seeWritingCost: [inOwnWorld(({ draft: { trainingId } }) => ({ trainingId }))],
 };

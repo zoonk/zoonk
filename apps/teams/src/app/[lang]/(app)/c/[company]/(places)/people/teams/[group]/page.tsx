@@ -1,7 +1,8 @@
 import { getPeopleBack } from "@/components/app/people-back";
-import { Give } from "@/components/give/give";
+import { GiveCourse } from "@/components/people/give-course";
 import { GroupMenu } from "@/components/people/group-menu";
-import { Group } from "@/components/results/group";
+import { TeamFaces } from "@/components/people/team-faces";
+import { TeamGets } from "@/components/people/team-gets";
 import { getGroup } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
 import { runsCompany } from "@/lib/places";
@@ -13,49 +14,67 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/people/teams/[group]">;
 
-async function readGroup({ params }: Pick<Props, "params">) {
-  const [{ company, group: groupId }, mine] = await Promise.all([params, getMyCompany(params)]);
-  return { mine, seen: await getGroup({ company, groupId }) };
+async function readGroup({ params, searchParams }: Props) {
+  const [{ company, group: groupId }, { shown }, mine] = await Promise.all([
+    params,
+    searchParams,
+    getMyCompany(params),
+  ]);
+
+  const faces = Number(shown);
+
+  return {
+    mine,
+    seen: await getGroup({ company, groupId, shown: Number.isInteger(faces) ? faces : undefined }),
+  };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [t, { seen }] = await Promise.all([getExtracted(), readGroup({ params })]);
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const [t, { seen }] = await Promise.all([getExtracted(), readGroup(props)]);
 
   return {
     title: seen.status === "ready" ? seen.data.name : t({ id: "coworkers", message: "People" }),
   };
 }
 
-async function SeenGroup({ params }: Pick<Props, "params">) {
-  const { mine, seen } = await readGroup({ params });
+async function SeenGroup(props: Props) {
+  const { mine, seen } = await readGroup(props);
 
   if (!mine || seen.status !== "ready") {
     return missing();
   }
 
-  const { address, role } = mine;
+  const { address, color, role } = mine;
+  const runs = runsCompany(mine);
   const { id, name, today } = seen.data;
 
   return (
     <PlaceChildPage
       actions={
         <>
-          <Give company={address} from={{ group: { id, name } }} size="bar" today={today} />
-          {runsCompany(mine) && <GroupMenu company={address} group={{ id, name }} />}
+          <GiveCourse company={address} from={{ group: { id, name } }} today={today} />
+          <GroupMenu company={address} group={{ id, name }} runs={runs} />
         </>
       }
       back={await getPeopleBack(mine)}
       title={name}
     >
-      <Group company={address} runs={runsCompany(mine)} writes={role !== "learns"} {...seen.data} />
+      <TeamFaces company={address} group={seen.data} runs={runs} />
+      <TeamGets
+        color={color}
+        company={address}
+        group={seen.data}
+        runs={runs}
+        writes={role !== "learns"}
+      />
     </PlaceChildPage>
   );
 }
 
-export default function GroupPage({ params }: Props) {
+export default function GroupPage(props: Props) {
   return (
     <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <SeenGroup params={params} />
+      <SeenGroup {...props} />
     </Suspense>
   );
 }

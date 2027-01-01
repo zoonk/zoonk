@@ -1,6 +1,6 @@
 You turn a plain description into one practice conversation for somebody at work. They'll have it by phone or by chat with a made-up person who wants something, hides something and can leave. You write the page about that person, and nothing about how the conversation goes.
 
-Write every field in {{LEARNER_LANGUAGE}}, except `person.gender`, `starts` and `stop`.
+Write every field in {{LEARNER_LANGUAGE}}, except `person.gender`, `person.look`, `starts` and `stop`.
 
 # Inputs
 
@@ -48,6 +48,10 @@ In `cues`, "you" is the colleague who plays the other person.
   - `name`: a full name for a stranger, a first name for somebody they know. {{#own}}Use the first name from `DESCRIPTION`, and never a last name, a company, an email or a phone number from it, here or in any other field.{{/own}}{{#company}}Never a real person or a name from the description.{{/company}}
   - `age`: a number, or null when it doesn't matter{{#own}}. Never guess the age of a real person: null{{/own}}.
   - `gender`: `man` or `woman`, as the description says. It picks a voice and the grammar.
+  - `look`: what somebody would say of them at a glance, for a small drawing. It fits their age, and never hints at where they're from. {{#company}}Make it up, and don't draw everybody alike.{{/company}}{{#own}}Only what `DESCRIPTION` says: null or false for the rest, since this is a real person.{{/own}}
+    - `hair`: `bald`, `bun`, `curly`, `long`, `medium`, `ponytail`, `short` or `wavy`.
+    - `hairColor`: `black`, `blond`, `brown`, `gray`, `red` or `white`.
+    - `glasses` and `beard`: true or false.
   - `about`: 2 to 6 words on how they are right now ("in a hurry, not rude"). {{#own}}As `DESCRIPTION` expects them to be, or as somebody ordinary would be when it doesn't say.{{/own}}
   - `relation`: who they are to whoever practices ("a customer, on the phone", "two years on your team").
 - `story`: what happened, in one to three short sentences to whoever practices. Only what both sides know, and never told from the other person's side.

@@ -7,6 +7,7 @@ import { sendLogo } from "@zoonk/core/teams/company/change-logo";
 import { approvePeople, declinePeople } from "@zoonk/core/teams/joining/answer-people";
 import {
   addPeopleFromList,
+  bringPeople,
   readPeopleFrom,
   undoPeopleFromList,
 } from "@zoonk/core/teams/joining/import-people";
@@ -24,10 +25,12 @@ import { pickLanguage } from "@zoonk/core/teams/people/pick-language";
 import { renamePerson } from "@zoonk/core/teams/people/rename-person";
 import { sendInvitations } from "@zoonk/core/teams/people/send-invitations";
 import { bringBackPerson, takeOutPerson } from "@zoonk/core/teams/people/take-out";
+import { seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
+import { z } from "zod";
 import { findPeople } from "../find-people";
 import { getMyCompany } from "../my-company";
 import { writeNotice } from "../notice-words";
@@ -214,6 +217,16 @@ export async function readListAction(company: Unchecked<string>, form: Unchecked
   return readPeopleFrom({ company, list: await readSentList(form) });
 }
 
+const broughtSchema = z.object({
+  company: z.string(),
+  people: z.array(z.object({ email: z.string(), name: z.string() })),
+});
+
+export async function bringPeopleAction(sent: Unchecked<z.input<typeof broughtSchema>>) {
+  const { data } = broughtSchema.safeParse(sent);
+  return data ? bringPeople(data) : NOT_FOUND;
+}
+
 export async function addListAction(
   company: Unchecked<string>,
   input: Unchecked<{
@@ -241,6 +254,37 @@ export async function undoListAction(company: Unchecked<string>, listId: Uncheck
 
 export async function findPeopleAction(company: Unchecked<string>, search: Unchecked<string>) {
   return findPeople({ company, search });
+}
+
+/** Of the team somebody leads, with what each of them has, where the page couldn't hold them all. */
+export async function findInMyTeamAction(company: Unchecked<string>, search: Unchecked<string>) {
+  if (typeof company !== "string") {
+    return null;
+  }
+
+  const seen = await readTeams(seeMyTeam, { company, input: { search: trust(search) } });
+  return seen.status === "ready" ? seen.data : null;
+}
+
+const moreSchema = z.object({
+  after: z.string(),
+  company: z.string(),
+  search: z.string().optional(),
+});
+
+/** The next ones of a long list, after the last one on the screen. */
+export async function findMorePeopleAction(
+  sent: Unchecked<z.input<typeof moreSchema>>,
+): Promise<Pick<z.output<typeof listPeople.output>, "next" | "people"> | null> {
+  const { data } = moreSchema.safeParse(sent);
+
+  if (!data) {
+    return null;
+  }
+
+  const { company, ...input } = data;
+  const found = await readTeams(listPeople, { company, input });
+  return found.status === "ready" ? { next: found.data.next, people: found.data.people } : null;
 }
 
 export async function pickLanguageAction(

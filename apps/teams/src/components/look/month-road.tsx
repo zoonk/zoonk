@@ -8,10 +8,22 @@ import { useExtracted } from "next-intl";
 import { type Opens, OpensBox } from "./opens";
 
 /** Somebody's first month: down on a phone, across where there's room. A long one scrolls sideways. */
-export function MonthRoad({ className, ...props }: React.ComponentProps<"ol">) {
+export function MonthRoad({
+  className,
+  isStill = false,
+  ...props
+}: React.ComponentProps<"ol"> & {
+  /** Nothing on it opens, so a keyboard scrolls the road itself. */
+  isStill?: boolean;
+}) {
   return (
     <div className="@container/road">
-      <div className="@3xl/road:-mx-(--page-gutter,0px) @3xl/road:scrollbar-none @3xl/road:overflow-x-auto @3xl/road:overscroll-x-contain @3xl/road:px-(--page-gutter,0px)">
+      <div
+        aria-label={isStill ? props["aria-label"] : undefined}
+        className="focus-visible:inset-ring-ring/50 @3xl/road:scroll-fade-x rounded-lg outline-none focus-visible:inset-ring-[3px] @3xl/road:-mx-(--page-gutter,0px) @3xl/road:scrollbar-none @3xl/road:overflow-x-auto @3xl/road:overscroll-x-contain @3xl/road:px-(--page-gutter,0px)"
+        role={isStill ? "group" : undefined}
+        tabIndex={isStill ? 0 : undefined}
+      >
         <ol
           className={cn(
             "flex flex-col @3xl/road:grid @3xl/road:auto-cols-[minmax(8rem,1fr)] @3xl/road:grid-flow-col @3xl/road:py-1.5",
@@ -65,7 +77,6 @@ export function MonthStop({
   isLast = false,
   open,
   picture = null,
-  plus,
   state = "ahead",
   title,
 }: {
@@ -77,8 +88,6 @@ export function MonthStop({
   isLast?: boolean;
   open?: Opens;
   picture?: LessonIcon | null;
-  /** On the line after it, such as an editor's "+" (`MonthPlus`). */
-  plus?: React.ReactNode;
   state?: MonthStopState;
   title: string;
 }) {
@@ -88,7 +97,7 @@ export function MonthStop({
   return (
     <li
       aria-current={state === "next" ? "step" : undefined}
-      className="relative flex flex-col pb-5 last:pb-0 has-data-[slot=month-plus]:pb-9 @3xl/road:pb-0"
+      className="relative flex flex-col pb-5 last:pb-0 @3xl/road:pb-0"
       data-slot="month-stop"
       data-state={state}
     >
@@ -146,7 +155,6 @@ export function MonthStop({
           )}
         </span>
       </OpensBox>
-      {plus}
     </li>
   );
 }

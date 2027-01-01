@@ -7,6 +7,7 @@ import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
 import { bringBack } from "../../people/stays";
+import { findTaken } from "./find-taken";
 import { inviteNewEmails } from "./invite-new-email";
 import { leaveTeams } from "./leave-teams";
 import { type Made, type Member, personFieldsSchema } from "./list-contract";
@@ -70,11 +71,15 @@ const factsOf = ({ firstDay, ...person }: TeamsPerson) => ({
   firstDay: firstDay && toIsoDay(firstDay),
 });
 
-/** What the list wrote and nobody wrote over since. */
+/** What the list wrote and nobody wrote over since, less an email or a number that somebody else has by now. */
 async function keepDecided(db: SystemDb, lot: readonly Changed[]): Promise<Changed[]> {
-  const people = await db.query.teamsPeople.findMany({
-    where: { id: { in: lot.map(({ id }) => id) } },
-  });
+  const [isTaken, people] = await Promise.all([
+    findTaken(
+      db,
+      lot.map(({ before }) => before),
+    ),
+    db.query.teamsPeople.findMany({ where: { id: { in: lot.map(({ id }) => id) } } }),
+  ]);
 
   const byId = new Map(people.map((person) => [person.id, factsOf(person)]));
 
@@ -90,7 +95,13 @@ async function keepDecided(db: SystemDb, lot: readonly Changed[]): Promise<Chang
       ...one,
       after,
       before: personFieldsSchema.parse(
-        Object.fromEntries(Object.entries(before).filter(([key]) => isTheirs(key))),
+        Object.fromEntries(
+          Object.entries(before).filter(
+            ([key, value]) =>
+              isTheirs(key) &&
+              !((key === "email" || key === "number") && isTaken(key, value, one.id)),
+          ),
+        ),
       ),
     };
   });
@@ -114,7 +125,7 @@ async function restorePeople(
     personIds: lot.flatMap(({ before, id }) => ("email" in before ? [id] : [])),
   });
 
-  return { ...made, changed: made.changed.slice(lot.length) };
+  return { ...made, changed: made.changed.slice(0, -lot.length) };
 }
 
 async function restoreTeams(
@@ -169,7 +180,8 @@ export async function undoLot(
     return { ...made, ended: made.ended.slice(size) };
   }
 
-  const changed = made.changed.slice(0, size);
+  // The last first: an email one of them took can be what another had before.
+  const changed = made.changed.slice(-size);
 
   if (changed.length > 0) {
     return restorePeople(tx, { ...given, lot: changed });

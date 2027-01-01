@@ -2,16 +2,19 @@ import { getStartHref } from "@/lib/start-path";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { TEAM_PRICES, toBillCents } from "@zoonk/company-prices/team-amounts";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SitePrice, SitePriceLines, SitePricesField } from "@zoonk/ui/components/site-prices";
 import { formatPrice } from "@zoonk/utils/currency";
-import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { MonthCard } from "./month-card";
 
 /** “$5” or “£4”: a longer one, such as “R$19”, leaves no room for the words beside it. */
 const SHORT_PRICE = 3;
+
+const PICTURE_SIZE = 112;
 
 function PriceCard({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
@@ -102,43 +105,63 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
   );
 }
 
+/** What each person gets, each as its picture. */
 function Included() {
   const t = useExtracted();
 
-  const lines = [
-    t({
-      description: "On the prices, what a company gets.",
-      message: "Every Zoonk course, on any subject",
-    }),
-    t({
-      description: "On the prices, what a company gets: the training a law asks for.",
-      message: "Every mandatory course we’ve written",
-    }),
-    t({
-      description: "On the prices, what a company gets: hard conversations to practice with an AI.",
-      message: "Practice calls and chats",
-    }),
-    t({
-      description:
-        "On the prices, what a company gets: an AI it already uses, such as Claude, can write its courses.",
-      message: "Courses your own AI writes",
-    }),
-    t({
-      description: "On the prices, what a company gets: a record it can show an inspector.",
-      message: "Who finished, with proof",
-    }),
-    t({
-      description: "On the prices, what a company gets.",
-      message: "A monthly limit on new lessons and practice",
-    }),
+  const things: { name: string; picture: StickerName }[] = [
+    {
+      name: t({
+        description: "On the prices, what a company gets.",
+        message: "Every Zoonk course, on any subject",
+      }),
+      picture: "bookshelf",
+    },
+    {
+      name: t({
+        description: "On the prices, what a company gets: the training a law asks for.",
+        message: "Every mandatory course we’ve written",
+      }),
+      picture: "balance scale",
+    },
+    {
+      name: t({
+        description:
+          "On the prices, what a company gets: hard conversations to practice with an AI.",
+        message: "Practice calls and chats",
+      }),
+      picture: "telephone",
+    },
+    {
+      name: t({
+        description:
+          "On the prices, what a company gets: an AI it already uses, such as Claude, can write its courses.",
+        message: "Courses your own AI writes",
+      }),
+      picture: "robot",
+    },
+    {
+      name: t({
+        description: "On the prices, what a company gets: a record it can show an inspector.",
+        message: "Who finished, with proof",
+      }),
+      picture: "certificate",
+    },
+    {
+      name: t({
+        description: "On the prices, what a company gets.",
+        message: "A monthly limit on new lessons and practice",
+      }),
+      picture: "piggy bank",
+    },
   ];
 
   return (
-    <ul className="st-card st-plan teams-included">
-      {lines.map((line) => (
-        <li key={line}>
-          <CheckIcon aria-hidden="true" />
-          {line}
+    <ul className="teams-included">
+      {things.map(({ name, picture }) => (
+        <li className="st-card" key={name}>
+          <LessonPicture loading="lazy" picture={getSticker(picture)} size={PICTURE_SIZE} />
+          {name}
         </li>
       ))}
     </ul>

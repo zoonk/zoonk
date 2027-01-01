@@ -1,6 +1,7 @@
 /* oxlint-disable max-classes-per-file -- The browser's two connection objects, as one fake. */
 import { type Page } from "@playwright/test";
 import { type LiveCallSetup } from "@zoonk/core/live-calls/live-call-setup-contract";
+import { type PracticeMood } from "@zoonk/core/practice/practice-person";
 import { getString } from "@zoonk/utils/json";
 
 const CONNECTION = "019b0000-0000-7000-8000-0000000000aa";
@@ -9,7 +10,7 @@ const WRAP_UP_SECONDS = 45;
 
 const SAYS_MS = 700;
 
-type Heard = { door?: string; goalsDone: boolean[]; isDanger?: boolean; leaves?: boolean };
+type Heard = { door?: string; isDanger?: boolean; leaves?: boolean; mood: PracticeMood };
 
 /** As our server would say it. The rules themselves are core's to test. */
 export type CallPlan = { heard: Record<string, Heard>; starts: Record<string, string> };
@@ -231,13 +232,13 @@ export async function fakeVoice(
 
     const {
       door,
-      goalsDone,
       isDanger = false,
       leaves = false,
-    } = plan.heard[text] ?? { goalsDone: [] };
+      mood,
+    } = plan.heard[text] ?? { mood: "annoyed" };
 
     await route.fulfill({
-      json: { goOn: door ? toNote(door) : null, goalsDone, isDanger, leaves, note: "Your mood" },
+      json: { goOn: door ? toNote(door) : null, isDanger, leaves, mood, note: "Your mood" },
     });
   });
 

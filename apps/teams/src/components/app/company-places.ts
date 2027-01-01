@@ -48,7 +48,7 @@ export function usePlaceNames(): Record<PlaceId, string> {
 
   return {
     courses: t("Courses"),
-    home: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
+    home: t("Home"),
     people: t({
       description: "[coworkers] The page of everybody who works at a company.",
       id: "coworkers",
@@ -59,7 +59,8 @@ export function usePlaceNames(): Record<PlaceId, string> {
       message: "Practice",
     }),
     required: t({
-      description: "The page of trainings a law or the company asks everybody for.",
+      description:
+        "The page of trainings a law or the company asks everybody for. One short word, such as “Pflicht” in German: a phone's menu has room for ten letters.",
       message: "Required",
     }),
     settings: t("Settings"),

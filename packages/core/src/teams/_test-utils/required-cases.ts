@@ -121,6 +121,10 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ correctedProofId }) => ({ id: correctedProofId }),
   },
   seeProofFolder: { can: LEAD, input: () => ({}) },
+  seeRecord: {
+    can: RUN,
+    input: ({ people, refunds }) => ({ personId: people.noah.id, trainingId: refunds.trainingId }),
+  },
   seeSentFile: { can: RUN, input: ({ waitingCertificateId }) => ({ id: waitingCertificateId }) },
   startPastTraining: {
     can: RUN,

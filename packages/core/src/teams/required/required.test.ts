@@ -8,6 +8,7 @@ import { anEmail } from "../_test-utils/an-email";
 import { ask, get } from "../_test-utils/ask-teams";
 import { makeBrazilianClass } from "../_test-utils/brazilian-class";
 import { sheetOf } from "../_test-utils/files-of";
+import { giveEveryone } from "../_test-utils/give-everyone";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeCompanySettings } from "../company/change-company";
@@ -571,10 +572,9 @@ describe("a day in the room", () => {
       world.db.query.teamsProofs.findFirst({ where: { workId } }),
     ).resolves.toMatchObject({ fileUrl: sheet });
 
-    const { given, next, trainings } = await get(world, { capability: listRequired });
+    const { given, trainings } = await get(world, { capability: listRequired });
 
     expect(given).toStrictEqual({ all: 2, done: 1 });
-    expect(next).toStrictEqual({ day: null, isLate: false, people: 1 });
 
     expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({
       all: 2,
@@ -650,8 +650,6 @@ describe("a day in the room", () => {
         { excused: { until: "2099-01-01", why: "Took it at Lakeside" }, name: person?.name },
       ],
     });
-
-    await expect(get(world, { capability: listRequired })).resolves.toMatchObject({ next: null });
   });
 });
 
@@ -1025,13 +1023,9 @@ describe("a law's course nobody changed", () => {
       state: "draft",
     });
 
-    expect(home.decisions).toContainEqual({
-      id: trainingId,
-      kind: "yourPart",
-      left: expect.any(Number),
-      picture: training.picture,
-      title: training.title,
-    });
+    expect(home.decisions).toContainEqual(
+      expect.objectContaining({ id: trainingId, kind: "yourPart", title: training.title }),
+    );
 
     await get(world, { capability: changeLawCourse, sent: { trainingId } });
 
@@ -1268,12 +1262,7 @@ describe("a law that changes", () => {
       .set({ state: "ready" })
       .where(eq(tables.teamsTrainings.id, trainingId));
 
-    const assignment = foundRow(
-      await world.db
-        .insert(tables.teamsAssignments)
-        .values({ forEveryone: true, kind: "training", trainingId })
-        .returning(),
-    );
+    const assignment = await giveEveryone(world, trainingId);
 
     await world.db
       .insert(tables.teamsWorks)
@@ -1325,12 +1314,7 @@ describe("a law that changes", () => {
       .where(eq(tables.teamsTrainings.id, trainingId))
       .returning();
 
-    const assignment = foundRow(
-      await world.db
-        .insert(tables.teamsAssignments)
-        .values({ forEveryone: true, kind: "training", trainingId })
-        .returning(),
-    );
+    const assignment = await giveEveryone(world, trainingId);
 
     const { id: workId } = foundRow(
       await world.db

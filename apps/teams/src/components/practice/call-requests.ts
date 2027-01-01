@@ -4,6 +4,7 @@ import {
   getCallAddress,
   heardLineSchema,
 } from "@/lib/practice-call-contract";
+import { type PracticeMood } from "@zoonk/core/practice/practice-person";
 import { type HeardLine, type LineAnswer } from "@zoonk/learn/live-call/use-line-answers";
 
 type Call = { company: string; runId: string };
@@ -30,7 +31,7 @@ export async function leaveCall(call: Call & { connectionId: string }): Promise<
 
 async function readAnswer(
   response: Response,
-  onGoals: (goalsDone: boolean[]) => void,
+  onMood: (mood: PracticeMood) => void,
 ): Promise<LineAnswer | null> {
   const heard = heardLineSchema.nullable().parse(await response.json());
 
@@ -38,13 +39,13 @@ async function readAnswer(
     return null;
   }
 
-  const { goalsDone, goOn, isDanger, leaves, note } = heard;
+  const { goOn, isDanger, leaves, mood, note } = heard;
 
   if (isDanger) {
     return { endsNow: true, goOn: null, leaves: true, note };
   }
 
-  onGoals(goalsDone);
+  onMood(mood);
   return { endsNow: false, goOn, leaves, note };
 }
 
@@ -54,14 +55,14 @@ export async function sendCallLine({
   connectionId,
   goesOn,
   line,
-  onGoals,
+  onMood,
   ...call
 }: Call & {
   answered: string;
   connectionId: string;
   goesOn: boolean;
   line: string;
-  onGoals: (goalsDone: boolean[]) => void;
+  onMood: (mood: PracticeMood) => void;
 }): Promise<HeardLine | null> {
   const requestId = crypto.randomUUID();
 
@@ -73,5 +74,5 @@ export async function sendCallLine({
     text: line,
   });
 
-  return response.ok ? { answer: readAnswer(response, onGoals) } : null;
+  return response.ok ? { answer: readAnswer(response, onMood) } : null;
 }

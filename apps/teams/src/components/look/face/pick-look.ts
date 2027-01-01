@@ -1,3 +1,5 @@
+import { type PracticeLook } from "@zoonk/core/practice/practice-person";
+import { type DrawnPerson } from "@zoonk/core/teams/pictures/drawn-person";
 import {
   type ClothesColor,
   type FaceLook,
@@ -5,9 +7,7 @@ import {
   type HairStyle,
   type SkinTone,
 } from "./face-look";
-
-/** What a practice says of the person in it. */
-export type DrawnPerson = { age: number | null; gender: "man" | "woman"; name: string };
+import { READY_LOOKS } from "./ready-looks";
 
 type Some<Option> = readonly [Option, ...Option[]];
 
@@ -24,6 +24,32 @@ const HAIR_OF: Readonly<
     old: ["setWaves", "bob", "bun", "curls", "waves", "sidePart"],
     young: ["long", "ponytail", "longCurls", "fringe", "bun", "braids", "bob", "afro", "waves"],
   },
+};
+
+/** The hair a writer said, as the drawing has it. */
+const HAIR_SAID: Readonly<
+  Record<
+    NonNullable<PracticeLook["hair"]>,
+    Readonly<Record<DrawnPerson["gender"], Some<HairStyle>>>
+  >
+> = {
+  bald: { man: ["bald", "tufts"], woman: ["buzz"] },
+  bun: { man: ["bun"], woman: ["bun"] },
+  curly: { man: ["curls", "afro"], woman: ["longCurls", "curls"] },
+  long: { man: ["long"], woman: ["long", "braids"] },
+  medium: { man: ["sidePart", "quiff"], woman: ["bob", "fringe"] },
+  ponytail: { man: ["ponytail"], woman: ["ponytail"] },
+  short: { man: ["crop", "sidePart", "buzz"], woman: ["sidePart", "curls"] },
+  wavy: { man: ["quiff"], woman: ["waves"] },
+};
+
+const HAIR_COLOR_SAID: Readonly<Record<NonNullable<PracticeLook["hairColor"]>, Some<HairColor>>> = {
+  black: ["black"],
+  blond: ["blond"],
+  brown: ["brown", "darkBrown", "chestnut"],
+  gray: ["gray"],
+  red: ["red"],
+  white: ["silver"],
 };
 
 const SKINS: Some<SkinTone> = ["light", "fair", "olive", "tan", "brown", "dark", "deep"];
@@ -49,6 +75,8 @@ const HAIR_COLORS_OF: Readonly<Record<"dark" | "light", Some<HairColor>>> = {
   dark: ["black", "darkBrown", "black", "brown"],
   light: ["brown", "blond", "darkBrown", "red", "black", "chestnut"],
 };
+
+const GRAYS: Some<HairColor> = ["silver", "gray"];
 
 const LIGHT_SKINS = new Set<SkinTone>(["fair", "light"]);
 
@@ -87,8 +115,16 @@ function getAge(age: number | null, chance: number): FaceLook["age"] {
   return age >= MIDDLE_FROM ? "middle" : "young";
 }
 
-/** A look for anybody a practice only names, always the same one. It never guesses where they're from, or what they believe. */
-export function pickLook({ age: years, gender, name }: DrawnPerson): FaceLook {
+/**
+ * One of ours as it was drawn, or a look for anybody else, always the same one: what the practice says of them,
+ * and the rest by their name. It never guesses where they're from, or what they
+ * believe.
+ */
+export function pickLook({ age: years, face, gender, look: said, name }: DrawnPerson): FaceLook {
+  if (face) {
+    return READY_LOOKS[face];
+  }
+
   const chanceOf = (part: string) => toNumber(`${part}:${name}`) % HUNDRED;
 
   function pick<Option>(part: string, options: Some<Option>): Option {
@@ -97,25 +133,23 @@ export function pickLook({ age: years, gender, name }: DrawnPerson): FaceLook {
 
   const age = getAge(years, chanceOf("age"));
   const skin = pick("skin", SKINS);
-  const hair = pick("hair", HAIR_OF[gender][age]);
+  const hair = pick("hair", said?.hair ? HAIR_SAID[said.hair][gender] : HAIR_OF[gender][age]);
   const natural = pick("hair color", HAIR_COLORS_OF[LIGHT_SKINS.has(skin) ? "light" : "dark"]);
   const isMan = gender === "man";
+  // Nobody's drawn with what the practice says they haven't.
+  const hasBeard = isMan && (said ? said.beard : chanceOf("beard") < HAS_BEARD);
+  const hasGlasses = said ? said.glasses : chanceOf("glasses") < HAS_GLASSES[age];
+  const ofAge = age === "old" ? pick("gray", GRAYS) : natural;
 
   return {
     age,
-    beard:
-      isMan && chanceOf("beard") < HAS_BEARD
-        ? pick("which beard", ["full", "short", "mustache", "goatee"])
-        : undefined,
+    beard: hasBeard ? pick("which beard", ["full", "short", "mustache", "goatee"]) : undefined,
     clothes: pick("clothes", age === "old" ? OLD_CLOTHES : CLOTHES),
     clothesColor: pick("clothes color", COLORS),
     earrings: !isMan && chanceOf("earrings") < HAS_EARRINGS,
-    glasses:
-      chanceOf("glasses") < HAS_GLASSES[age]
-        ? pick("which glasses", ["round", "square"])
-        : undefined,
+    glasses: hasGlasses ? pick("which glasses", ["round", "square"]) : undefined,
     hair,
-    hairColor: age === "old" ? pick("gray", ["silver", "gray"]) : natural,
+    hairColor: said?.hairColor ? pick("hair color", HAIR_COLOR_SAID[said.hairColor]) : ofAge,
     shape: pick("shape", SHAPES),
     skin,
   };

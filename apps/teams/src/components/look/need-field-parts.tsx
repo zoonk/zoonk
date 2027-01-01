@@ -13,13 +13,25 @@ import { useFormStatus } from "react-dom";
 
 const MOST_WORDS = 500;
 
-export function NeedFieldInput(props: { defaultValue?: string; id: string; placeholder: string }) {
+export function NeedFieldInput({
+  isLarge,
+  ...props
+}: {
+  defaultValue?: string;
+  id: string;
+  isLarge: boolean;
+  placeholder: string;
+}) {
   const kept = useKeptTyping(props);
 
   return (
     <input
       autoComplete="off"
-      className="placeholder:text-muted-foreground h-11 w-full min-w-0 flex-1 bg-transparent text-ellipsis outline-none"
+      className={cn(
+        "placeholder:text-muted-foreground w-full min-w-0 flex-1 bg-transparent text-ellipsis outline-none",
+        // On a phone the sentence's start lies over it, so a press there types too.
+        isLarge ? "h-11" : "h-13 pt-5 @xl/need:h-11 @xl/need:pt-0",
+      )}
       enterKeyHint="go"
       maxLength={MOST_WORDS}
       name="need"
@@ -99,7 +111,7 @@ export function NeedFieldSubmit({ isLarge, isPosted }: { isLarge: boolean; isPos
   return (
     <Button
       busy={isPosted ? isSent : pending}
-      className={cn("shrink-0", !isLarge && "px-3 @xl/need:px-4")}
+      className={cn("ms-auto shrink-0", !isLarge && "px-3 @xl/need:px-4")}
       ref={button}
       size="lg"
       type="submit"

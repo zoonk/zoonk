@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { ListChecksIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useState } from "react";
 
@@ -54,24 +53,16 @@ export function usePicking(): Picking {
   return picking;
 }
 
-export function PickButton() {
+/** Beside the list, while some of it is being picked. */
+export function StopPicking() {
   const t = useExtracted();
-  const { isPicking, start, stop } = usePicking();
+  const { isPicking, stop } = usePicking();
 
   return (
-    <Button
-      className="ms-auto shrink-0"
-      edge="end"
-      icon={!isPicking && <ListChecksIcon aria-hidden="true" />}
-      onClick={isPicking ? stop : start}
-      variant="ghost"
-    >
-      {isPicking
-        ? t({ description: "A button. Ends picking people from a list.", message: "Cancel" })
-        : t({
-            description: "A button. Lets somebody pick several people from a list.",
-            message: "Select",
-          })}
-    </Button>
+    isPicking && (
+      <Button className="ms-auto" edge="end" onClick={stop} size="sm" variant="ghost">
+        {t({ description: "A button. Ends picking people from a list.", message: "Cancel" })}
+      </Button>
+    )
   );
 }

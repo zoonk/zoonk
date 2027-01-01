@@ -15,6 +15,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { readTimeZone } from "../lessons/_utils/read-returns";
 import { CLOCK, readClock } from "../messages/owe-message";
 import { whereTheyMayLead } from "../people/_utils/find-leads";
+import { personLookSchema } from "../people/person-look-contract";
 import { finishWork } from "../work/finish-work";
 import { type Who, findPlaces } from "./_utils/find-who";
 import { addWorkingDays } from "./_utils/month-days";
@@ -138,6 +139,7 @@ const rowSchema = z.object({
   isBefore: z.boolean(),
   kind: z.enum(["do", "meet", "say"]),
   leads: z.boolean(),
+  look: personLookSchema,
   personId: uuidSchema(),
   personName: z.string(),
   title: z.string(),
@@ -170,10 +172,19 @@ export const seeNewPeopleToMe = defineOwnRead({
     const system = systemDb(db, organizationId);
     const rows = await listForNewPeople(system, { personId, runs, today });
 
-    const led = await findLed(system, { actor, personIds: rows.map((row) => row.personId) });
+    const personIds = rows.map((row) => row.personId);
+
+    const [led, lookOf] = await Promise.all([
+      findLed(system, { actor, personIds }),
+      system.findLooks(personIds),
+    ]);
 
     return {
-      rows: rows.map(({ who: _who, ...row }) => ({ ...row, leads: led.has(row.personId) })),
+      rows: rows.map(({ who: _who, ...row }) => ({
+        ...row,
+        leads: led.has(row.personId),
+        look: lookOf(row.personId),
+      })),
       today,
     };
   },

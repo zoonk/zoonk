@@ -3,6 +3,7 @@ import {
   type DrawnTry,
   drawnLessonSchema,
 } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
+import { type DropNeed } from "./what-can-go";
 
 /** What a line does on its screen, so an editor sets it as the lesson does. */
 type LineRole = "button" | "label" | "miss" | "question" | "right" | "text" | "title" | "why";
@@ -196,6 +197,40 @@ function dropCases(words: DrawnLesson, gone: ReadonlySet<string>): DrawnLesson {
       },
     }),
   };
+}
+
+/** As few as `drawnLessonSchema` takes of each. */
+const LEAST = { cases: 2, names: 1, places: 2, practice: 1, put: 3 } as const;
+
+function countEach(drops: readonly string[]): Record<string, number> {
+  return Object.fromEntries(
+    [...Map.groupBy(drops, String)].map(([drop, all]) => [drop, all.length]),
+  );
+}
+
+/** What a lesson has to keep as somebody takes its cases and tries out one after the other. */
+export function listDropNeeds({ cases, map, practice, question }: DrawnLesson): DropNeed[] {
+  const dropOf = (id: string | undefined) => `cases.${cases.findIndex((one) => one.id === id)}`;
+
+  return [
+    { least: LEAST.cases, of: countEach(cases.map(({ id }) => dropOf(id))) },
+    { least: LEAST.names, of: countEach(map.names.map((name) => dropOf(name.case))) },
+    ...(practice.length > 0
+      ? [{ least: LEAST.practice, of: countEach(practice.map((_, index) => `practice.${index}`)) }]
+      : []),
+    ...(question
+      ? [
+          {
+            least: LEAST.places,
+            of: countEach(question.places.map((place) => dropOf(place.case))),
+          },
+          {
+            least: LEAST.put,
+            of: countEach(question.put.map(({ at }) => dropOf(question.places[at]?.case))),
+          },
+        ]
+      : []),
+  ];
 }
 
 /** The picture's words by what its program writes, whatever they were changed to before. */

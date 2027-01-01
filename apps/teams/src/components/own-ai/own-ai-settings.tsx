@@ -19,7 +19,7 @@ import { ConnectOwnAi } from "./connect-own-ai";
 
 type OwnAi = z.output<typeof seeOwnAi.output>;
 
-export function SuggestSwitch({
+function SuggestSwitch({
   ai: { canChange, proposes },
   company,
 }: {

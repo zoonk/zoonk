@@ -207,8 +207,10 @@ describe("what a company's AI asks for", () => {
 
     expect(decisions).toContainEqual(
       expect.objectContaining({
-        kind: "proposals",
-        one: { id: proposalId, kind: "course", title: "Refund a late order" },
+        id: proposalId,
+        kind: "proposal",
+        title: "Refund a late order",
+        what: "course",
       }),
     );
 

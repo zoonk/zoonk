@@ -4,17 +4,17 @@ import { TeamsProposalState } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
-import { countInTeams } from "../ai/count-teams";
 import { givenBySchema } from "../giving/_utils/give-contract";
 import { readRule } from "../giving/_utils/law-giving";
 import { sortRows } from "../path/path-parts";
 import { describeRows, describedThingSchema } from "../path/see-paths";
-import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
+import { readGiven, readTitle, readTo } from "./_utils/read-proposed";
 import { closeProposal } from "./close-proposal";
 import {
   type Proposal,
@@ -24,13 +24,7 @@ import {
   readProposals,
 } from "./find-proposal";
 import { pictureWordsSchema, readPictureWords } from "./picture-words";
-import {
-  type ProposedTo,
-  listParts,
-  payloadSchema,
-  reachesPeople,
-  toProposalKind,
-} from "./proposal-contract";
+import { listParts, payloadSchema, reachesPeople, toProposalKind } from "./proposal-contract";
 
 const MAX_LISTED = 100;
 const MAX_WHY = 1000;
@@ -54,6 +48,8 @@ const toSchema = z.object({
 const givingSchema = toSchema.extend({
   by: givenBySchema,
   everyMonths: z.int().nullable(),
+  /** Of a course or a practice that's there already. */
+  picture: lessonIconSchema.nullable(),
   thing: z.string().nullable(),
   whoeverJoins: z.boolean(),
 });
@@ -73,35 +69,6 @@ async function findToolNames(
       : [];
 
   return new Map(clients.map(({ clientId, name }) => [clientId, name]));
-}
-
-async function readTo(
-  client: CompanyDb,
-  { organizationId, to }: { organizationId: string; to: ProposedTo },
-) {
-  const [groups, people] = await Promise.all([
-    to.kind === "teams"
-      ? client.query.teamsGroups.findMany({
-          columns: { id: true, name: true },
-          where: { id: { in: [...to.groupIds] } },
-        })
-      : null,
-    countInTeams(db, { groupIds: to.kind === "teams" ? to.groupIds : null, organizationId }),
-  ]);
-
-  return { groups: groups?.toSorted(byName) ?? null, people };
-}
-
-async function readTitle(
-  client: CompanyDb,
-  { id, kind }: { id: string; kind: "situation" | "training" },
-): Promise<string | null> {
-  const found =
-    kind === "training"
-      ? await client.query.teamsTrainings.findFirst({ where: { id } })
-      : await client.query.teamsSituations.findFirst({ where: { id } });
-
-  return found?.title ?? null;
 }
 
 export const seeProposal = defineTeamsRead({
@@ -142,31 +109,13 @@ export const seeProposal = defineTeamsRead({
     const onPicture = await readPictureWords(db, proposal);
     const { today } = await readToday(client, now);
 
-    const readGiven = async () => {
-      if (!give || give.what.kind === "newCourse") {
-        return null;
-      }
-
-      const { what } = give;
-
-      if (what.kind === "training") {
-        return readTitle(client, { id: what.trainingId, kind: "training" });
-      }
-
-      if (what.kind === "situation") {
-        return readTitle(client, { id: what.situationId, kind: "situation" });
-      }
-
-      return what.kind === "language" ? what.language : what.words;
-    };
-
     return {
       batchId,
       give: give && {
         ...(await readTo(client, { organizationId, to: give.to })),
+        ...(await readGiven(client, give.what)),
         by: give.by,
         everyMonths: (await readRule(client, give)).everyMonths,
-        thing: await readGiven(),
         whoeverJoins: give.whoeverJoins,
       },
       id: proposal.id,

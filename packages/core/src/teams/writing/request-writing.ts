@@ -11,11 +11,9 @@ import { hasLivePlan } from "../has-live-plan";
 import { type TeamsJob, type WritingPayer } from "../jobs";
 import { dropTired } from "../money/tried-enough";
 import { changeBrief } from "../trainings/brief";
-import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
+import { MAX_FREE_LESSONS, claimFreeCourse, findFreeCourseId } from "./claim-free-course";
 import { findLook, hasNamedEnough, isAtWork, openWork } from "./course-work";
 import { type NotHeld, holdCourse, holdLessons } from "./hold-writing";
-
-const MAX_FREE_LESSONS = 12;
 
 type Asked = {
   now?: Date;
@@ -297,7 +295,8 @@ export async function requestNaming(
 
   await changeBrief(tx, {
     change: ({ askedToWrite, namings }) => ({
-      ...(payer.kind === "free" && { askedToWrite: askedToWrite ?? askedAt }),
+      // Of a free course that's tried again once the company pays, nobody saw the price yet.
+      askedToWrite: payer.kind === "free" ? (askedToWrite ?? askedAt) : null,
       namings: [...namings, askedAt],
     }),
     organizationId,

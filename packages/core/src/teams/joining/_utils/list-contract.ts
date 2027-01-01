@@ -27,6 +27,7 @@ const factsShape = {
 
 const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
+  isNamed: z.boolean(),
   lead: z.string().nullable(),
   leads: z.array(ledSchema),
   // A list somebody sent before we kept these is still theirs to add.
@@ -81,6 +82,8 @@ export const agreedSchema = z.object({
   change: z.array(changeSchema),
   leads: z.array(ledSchema).default([]),
   leave: z.array(uuidSchema()),
+  /** Whoever on it was at the company already. */
+  there: z.array(uuidSchema()).default([]),
 });
 
 export type Agreed = z.infer<typeof agreedSchema>;
@@ -169,6 +172,15 @@ export const planSchema = z.object({
   /** Whoever leads one of these teams from now on. */
   leads: z.array(ledSchema.extend({ lines: z.array(z.string()), name: z.string() })),
   missing: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+  /** Whoever is typed by the name of somebody who's there, with another email. Left out, they're two people. */
+  namesakes: z.array(
+    z.object({
+      email: z.string(),
+      id: z.string(),
+      person: z.object({ email: z.string(), id: uuidSchema(), name: z.string() }),
+      row: z.int(),
+    }),
+  ),
   /** Whoever isn't added before somebody types an email of their own (`writeListEmails`). */
   needEmail: z.array(
     z.object({
@@ -184,6 +196,8 @@ export const planSchema = z.object({
   teamDoubts: z.array(
     z.object({ id: z.string(), people: z.array(z.string()), sameAs: z.string(), team: z.string() }),
   ),
+  /** Whoever on it is at the company already. */
+  there: z.array(z.object({ id: uuidSchema(), name: z.string() })),
   unread: z.object({
     /** By the names over them. */
     columns: z.array(z.string()),

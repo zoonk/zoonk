@@ -17,9 +17,9 @@ async function openClass({
   return { ...(await openShop({ baseURL, lead, worker: phone })), phone };
 }
 
-/** Their team came ticked, without whoever leads it, who can't record their own. */
+/** Their team came picked, without whoever leads it, who can't record their own. */
 async function recordOne(page: Page, worker: string) {
-  await expect(page.getByRole("checkbox", { name: worker })).toBeChecked();
+  await expect(page.getByRole("button", { name: worker })).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("button", { name: "Record 1 person" }).click();
 }
@@ -37,7 +37,7 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   });
 
   await page.goto(`/c/${company}/courses/${trainingId}`);
-  await page.getByRole("link", { name: "Record who was taught in person" }).click();
+  await page.getByRole("link", { name: "Record a class" }).click();
   await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   const actions = `**/courses/${trainingId}/taught`;
@@ -56,12 +56,14 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
 
   await recordOne(page, worker);
 
-  await expect(page.getByRole("heading", { name: "1 of 1" })).toBeVisible();
+  await expect(page.getByText("1 of 1 person")).toBeVisible();
 
   const theirs = await phone.newPage();
   await theirs.goto(`/c/${company}`);
 
-  await expect(theirs.getByText(`Nothing from ${company} today`)).toBeVisible();
+  await expect(
+    theirs.getByRole("listitem").filter({ hasText: "Safe lifting" }).getByText("Done"),
+  ).toBeAttached();
 });
 
 /** One word to a browser, and wider than a phone. */
@@ -103,14 +105,16 @@ test("a class that still has to be signed says so, with a message for whoever wa
 
   await expect(page.getByRole("heading", { name: "1 person still has to sign" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Remind 1 person" }).click();
+  await page.getByRole("button", { name: /^Remind /u }).click();
   await page.getByRole("button", { exact: true, name: "Send" }).click();
 
   await expect(page.getByText("Sent to 1 person")).toBeVisible();
 
   await page.goto(`/c/${company}/required/${trainingId}`);
 
-  await expect(page.getByText("Signature left")).toBeVisible();
+  await page.getByRole("button", { name: worker }).click();
+
+  await expect(page.getByRole("dialog").getByText("Signature left")).toBeVisible();
 
   const { id: workId } = foundRow(await db.query.teamsWorks.findFirst({ where: { trainingId } }));
   const theirs = await phone.newPage();

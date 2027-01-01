@@ -105,6 +105,14 @@ function findFirst(views: ReturnType<typeof useViews>, locale: string) {
   return theirs ?? views.find(({ places }) => places.length === 0) ?? first;
 }
 
+/** What the page opens on, with its name where others can be picked. */
+export function useFirstView(card: LawCard) {
+  const locale = useAppLocale();
+  const views = useViews(card);
+  const first = findFirst(views, locale);
+  return { name: views.length > 1 ? first?.name : undefined, rules: first?.rules };
+}
+
 const TITLE_ID = "questions-title";
 
 export function LawQuestions({ card, course }: Omit<OfLaw, "view">) {

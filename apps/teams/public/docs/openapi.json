@@ -2863,7 +2863,13 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "isInPerson": {
+                            "type": "boolean"
+                          },
                           "isNamedOnly": {
+                            "type": "boolean"
+                          },
+                          "isOpen": {
                             "type": "boolean"
                           },
                           "isOurs": {
@@ -2933,7 +2939,9 @@
                         "required": [
                           "documents",
                           "id",
+                          "isInPerson",
                           "isNamedOnly",
+                          "isOpen",
                           "isOurs",
                           "isRequired",
                           "isUnchecked",
@@ -3114,9 +3122,6 @@
                                 {
                                   "type": "object",
                                   "properties": {
-                                    "canSay": {
-                                      "type": "boolean"
-                                    },
                                     "id": {
                                       "type": "string",
                                       "format": "uuid",
@@ -3124,12 +3129,15 @@
                                     },
                                     "name": {
                                       "type": "string"
+                                    },
+                                    "canSay": {
+                                      "type": "boolean"
                                     }
                                   },
                                   "required": [
-                                    "canSay",
                                     "id",
-                                    "name"
+                                    "name",
+                                    "canSay"
                                   ],
                                   "additionalProperties": false
                                 },
@@ -3289,6 +3297,11 @@
                                       "minimum": -9007199254740991,
                                       "maximum": 9007199254740991
                                     },
+                                    "on": {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    },
                                     "people": {
                                       "type": "integer",
                                       "minimum": -9007199254740991,
@@ -3301,6 +3314,7 @@
                                   "required": [
                                     "days",
                                     "done",
+                                    "on",
                                     "people",
                                     "words"
                                   ],
@@ -4844,16 +4858,16 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "id": {
+                          "title": {
                             "type": "string"
                           },
-                          "title": {
+                          "id": {
                             "type": "string"
                           }
                         },
                         "required": [
-                          "id",
-                          "title"
+                          "title",
+                          "id"
                         ],
                         "additionalProperties": false
                       }
@@ -4863,6 +4877,9 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "title": {
+                            "type": "string"
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
@@ -4870,15 +4887,12 @@
                           },
                           "isDraft": {
                             "type": "boolean"
-                          },
-                          "title": {
-                            "type": "string"
                           }
                         },
                         "required": [
+                          "title",
                           "id",
-                          "isDraft",
-                          "title"
+                          "isDraft"
                         ],
                         "additionalProperties": false
                       }
@@ -5016,44 +5030,6 @@
                         "additionalProperties": false
                       }
                     },
-                    "next": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "day": {
-                              "anyOf": [
-                                {
-                                  "type": "string",
-                                  "format": "date",
-                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "isLate": {
-                              "type": "boolean"
-                            },
-                            "people": {
-                              "type": "integer",
-                              "exclusiveMinimum": 0,
-                              "maximum": 9007199254740991
-                            }
-                          },
-                          "required": [
-                            "day",
-                            "isLate",
-                            "people"
-                          ],
-                          "additionalProperties": false
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
                     "today": {
                       "type": "string",
                       "format": "date",
@@ -5143,6 +5119,19 @@
                           "isWaiting": {
                             "type": "boolean"
                           },
+                          "nextOn": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The nearest day somebody has to take it by, or it stops being good for somebody"
+                          },
                           "recorded": {
                             "type": "integer",
                             "minimum": 0,
@@ -5175,6 +5164,7 @@
                           "isGiven",
                           "isLaw",
                           "isWaiting",
+                          "nextOn",
                           "recorded",
                           "taught",
                           "title"
@@ -5186,7 +5176,6 @@
                   "required": [
                     "given",
                     "loose",
-                    "next",
                     "today",
                     "trainings"
                   ],
@@ -7427,12 +7416,80 @@
                                   "woman"
                                 ]
                               },
+                              "look": {
+                                "type": "object",
+                                "properties": {
+                                  "beard": {
+                                    "type": "boolean"
+                                  },
+                                  "glasses": {
+                                    "type": "boolean"
+                                  },
+                                  "hair": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "bald",
+                                          "bun",
+                                          "curly",
+                                          "long",
+                                          "medium",
+                                          "ponytail",
+                                          "short",
+                                          "wavy"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "hairColor": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "black",
+                                          "blond",
+                                          "brown",
+                                          "gray",
+                                          "red",
+                                          "white"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "beard",
+                                  "glasses",
+                                  "hair",
+                                  "hairColor"
+                                ]
+                              },
                               "name": {
                                 "type": "string"
                               },
                               "relation": {
                                 "type": "string",
                                 "description": "Aim for 40 characters or fewer."
+                              },
+                              "face": {
+                                "type": "string",
+                                "enum": [
+                                  "first-call",
+                                  "hard-feedback",
+                                  "no-to-a-raise",
+                                  "refund-after-45-days",
+                                  "sofa-arrived-torn",
+                                  "strangers-address",
+                                  "told-about-harassment",
+                                  "too-expensive"
+                                ]
                               }
                             },
                             "required": [
