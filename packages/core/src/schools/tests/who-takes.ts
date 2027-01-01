@@ -1,4 +1,5 @@
 import "server-only";
+import { type Assignment } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, notLeftOn } from "../access/school-day";
@@ -19,20 +20,33 @@ type WhoTakes<Needs extends keyof ReadTest> = {
   test: Pick<ReadTest, Needs>;
 };
 
+/** The few places a test is for, by id: the ones it names, or its own grade's in a test for many classes. */
+export async function findTakers(
+  db: SchoolsDb,
+  { enrollmentIds, id, roundTestId }: Pick<Assignment, "enrollmentIds" | "id" | "roundTestId">,
+): Promise<ReadonlySet<string> | null> {
+  if (enrollmentIds.length > 0) {
+    return new Set(enrollmentIds);
+  }
+
+  // Null is the whole class.
+  return roundTestId ? ((await listRoundTakers(db, [id])).get(id) ?? new Set()) : null;
+}
+
 /** Whom a test is for: everyone the class has now, or the few it names who didn't leave, and may only start tomorrow. */
 export async function listWhoTakes({ db, now, school, test: { row } }: WhoTakes<"row">) {
-  const { classId, classSubject, enrollmentIds, id, roundTestId } = row;
-  const takers = roundTestId && (await listRoundTakers(db, [id])).get(id);
+  const { classId, classSubject, enrollmentIds } = row;
+  const takers = await findTakers(db, row);
 
   return listClassmates({
     db,
     school,
     where:
-      enrollmentIds.length > 0
+      takers && enrollmentIds.length > 0
         ? {
             ...notLeftOn(getSchoolDay({ now, timeZone: school.timeZone })),
             classId,
-            id: { in: enrollmentIds },
+            id: { in: [...takers] },
           }
         : {
             ...inClassNow({

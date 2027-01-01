@@ -1,12 +1,11 @@
 import "server-only";
 import { eq, foundRow, sql, tables } from "@zoonk/db";
-import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
-import { inClassOn } from "../attendance/expected-students";
 import { holdTest } from "../tests/hold-test";
 import { answerQuestions } from "../work/answer-questions";
 import {
@@ -15,10 +14,10 @@ import {
   readAssignmentContent,
 } from "../work/assignment-content";
 import { toJson } from "../work/to-json";
-import { listAway } from "./list-away";
 import { CARD_LETTERS, MOST_TEAMS } from "./room-answers";
 import { type RoomRules, readRoomRules } from "./room-rules";
 import { type RoomSet, listAsked, openRoomSet } from "./room-set";
+import { listWhoAnswers } from "./who-answers";
 
 const MOST_STUDENTS = 200;
 const MOST_QUESTIONS = 16;
@@ -273,16 +272,8 @@ export const saveRoom = defineSchoolChange({
       return refuse("notYet");
     }
 
-    const date = parseIsoDay(day);
-
-    const inClass = await db.query.enrollments.findMany({
-      columns: { id: true, personId: true },
-      where: inClassOn({ classId, day: date }),
-    });
-
-    const away = await listAway({ classId, day: date, db });
-    const present = new Set(inClass.flatMap(({ id }) => (away.has(id) ? [] : [id])));
-    const known = new Set(inClass.map(({ id }) => id));
+    const { testId } = set;
+    const { known, present, students } = await listWhoAnswers({ classId, day, db, testId });
 
     const choicesOf = new Map(
       listAsked(set).map(({ choices, question }) => [question.id, choices.length]),
@@ -303,8 +294,6 @@ export const saveRoom = defineSchoolChange({
       counted.flatMap(({ answers }) => answers.map(({ enrollmentId }) => enrollmentId)),
     );
 
-    const { testId } = set;
-
     const { isNew } = testId
       ? await openTest({ asked: counted, classSubjectId, db, testId })
       : await openCheck({
@@ -324,7 +313,7 @@ export const saveRoom = defineSchoolChange({
       classId,
       db,
       now,
-      students: inClass.filter(({ id }) => answered.has(id)),
+      students: students.filter(({ id }) => answered.has(id)),
     });
 
     const recorded = await answerQuestions({

@@ -193,7 +193,7 @@ export async function getTestRoom(assignmentId: string): Promise<SchoolAnswer<Ro
   "use cache: private";
 
   return withData(await askSchool(seeCardTest, { assignmentId }), async (test) => {
-    const { classId, classSubjectId, content, title } = test;
+    const { classId, classSubjectId, content, takerIds, title } = test;
     const room = await askSchool(seeRoom, { classId, classSubjectId });
 
     return withData(room, async (seen) => {
@@ -211,6 +211,7 @@ export async function getTestRoom(assignmentId: string): Promise<SchoolAnswer<Ro
             title,
           },
           skills: [],
+          students: seen.students.filter(({ enrollmentId }) => takerIds.includes(enrollmentId)),
           topic: null,
         },
         status: "ready",

@@ -11,6 +11,8 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { addClassSubject, changeClass } from "../classes/change-class";
 import { makeClass } from "../classes/make-class";
 import { hurrySchoolWorks } from "../due/school-due";
+import { getTestRoom } from "../room/get-room";
+import { saveRoom } from "../room/save-room";
 import { listMyWork } from "../student/list-my-work";
 import { changeTest } from "../tests/draft-test";
 import { giveTest } from "../tests/give-test";
@@ -37,15 +39,19 @@ const WHEN = { day: ROUND_DAY, ends: null, starts: null };
 const namesOf = async (school: TownSchool) =>
   (await school.copies()).map(({ className, gradeKey }) => `${className} ${gradeKey}`).toSorted();
 
-/** Its teacher picks screens, today. */
-async function giveCopy(school: TownSchool, className = "6A") {
+/** Its teacher picks screens, or cards, today. */
+async function giveCopy(
+  school: TownSchool,
+  className = "6A",
+  way: "cards" | "screens" = "screens",
+) {
   const copy = (await school.copies()).find((one) => one.className === className);
   const assignmentId = copy?.id ?? "";
 
   await school.within((db) =>
     db
       .update(tables.assignments)
-      .set({ rules: { ...readTestRules(copy?.rules), way: "screens" } })
+      .set({ rules: { ...readTestRules(copy?.rules), way } })
       .where(eq(tables.assignments.id, assignmentId)),
   );
 
@@ -196,6 +202,60 @@ describe("a test many classes take", () => {
     await expect(askSchool(seeTestToTake, { assignmentId: idOf("6") })).resolves.toMatchObject({
       status: "notFound",
     });
+  });
+
+  it("asks with cards only the students of the grade it's for, and keeps nobody else's answer", async () => {
+    await school.within(async (db) => {
+      await db
+        .update(tables.schoolClasses)
+        .set({ gradeKeys: ["6", "7"] })
+        .where(eq(tables.schoolClasses.id, school.classId("6A")));
+
+      await db
+        .update(tables.enrollments)
+        .set({ gradeKey: "7" })
+        .where(eq(tables.enrollments.id, school.enrollmentId(BO)));
+    });
+
+    await town.giveRoundTo(town.townId);
+    await town.follow();
+    const assignmentId = await giveCopy(school, "6A", "cards");
+
+    const room = await ready(getTestRoom(assignmentId));
+
+    expect(room?.students.map(({ personId }) => personId)).toStrictEqual([school.personId(ANA)]);
+
+    const [first] = room?.set?.questions ?? [];
+
+    await ready(
+      changeSchool(saveRoom, {
+        asked: [
+          {
+            answers: [ANA, BO].map((name) => ({
+              at: new Date().toISOString(),
+              choice: first?.right ?? 0,
+              enrollmentId: school.enrollmentId(name),
+              id: randomUUID(),
+              via: "tap" as const,
+            })),
+            hands: null,
+            questionId: first?.id ?? "",
+          },
+        ],
+        by: room?.seenBy ?? "",
+        classSubjectId: room?.classSubjectId ?? "",
+        day: ROUND_DAY,
+        roomId: randomUUID(),
+        sealed: room?.set?.sealed ?? "",
+        teams: [],
+      }),
+    );
+
+    const answered = await school.within((db) =>
+      db.query.workAnswers.findMany({ where: { assignmentId } }),
+    );
+
+    expect(answered.map(({ personId }) => personId)).toStrictEqual([school.personId(ANA)]);
   });
 
   it("puts a key right in classes that sat it, that didn't yet, and that were getting theirs at that moment", async () => {
