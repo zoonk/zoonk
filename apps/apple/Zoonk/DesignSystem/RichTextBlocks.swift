@@ -145,15 +145,12 @@ struct RichTable: View {
   let rows: [[String]]
   let inline: (String) -> RichInline
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
   @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 88
   @State private var visibleWidth: CGFloat?
 
   /// Main's `p-2`, and `ps-4`/`pe-4` at the table's edges.
   private let cellPadding: CGFloat = 8
   private let edgePadding: CGFloat = 16
-  private static let nameStyle = TypeStyle.body.weight(.semibold)
 
   var body: some View {
     Group {
@@ -181,55 +178,27 @@ struct RichTable: View {
   }
 
   private var cells: some View {
-    Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
-      GridRow {
-        ForEach(Array(header.enumerated()), id: \.offset) { index, cell in
-          self.cell(
-            cell, column: index, style: Self.nameStyle, isWhole: isWholeName(cell)
-          )
-          .gridColumnAlignment(alignments[index].horizontal)
-          .background {
-            GeometryReader {
-              Color.clear.preference(key: HeaderHeight.self, value: $0.size.height)
-            }
-          }
-        }
-      }
-
-      ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-        Divider()
-
-        GridRow {
-          ForEach(Array(row.enumerated()), id: \.offset) { index, cell in
-            self.cell(cell, column: index, style: .body)
-          }
-        }
-      }
-    }
-    // A row's cells are as tall as their own lines, so the header's fill spans its tallest cell.
-    .backgroundPreferenceValue(HeaderHeight.self) { height in
+    TableLayout(columns: header.count) {
       Color.muted
-        .frame(height: height)
-        .frame(maxHeight: .infinity, alignment: .top)
+      ForEach(rows.indices, id: \.self) { _ in Divider() }
+
+      ForEach(Array(header.enumerated()), id: \.offset) { index, cell in
+        self.cell(cell, column: index, style: .body.weight(.semibold))
+      }
+      ForEach(Array(rows.joined().enumerated()), id: \.offset) { index, cell in
+        self.cell(cell, column: index % header.count, style: .body)
+      }
     }
   }
 
-  /// In two columns, a name that half the table has room for stays on one line, as main's do.
-  private func isWholeName(_ name: String) -> Bool {
-    guard header.count == 2, let visibleWidth else { return false }
-    let room = visibleWidth / 2 - edgePadding - cellPadding
-    let width = Self.nameStyle.width(
-      of: String(inline(name).text.characters), dynamicTypeSize: dynamicTypeSize,
-      legibility: legibilityWeight)
-    return width <= room
-  }
-
-  private func cell(
-    _ markup: String, column: Int, style: TypeStyle, isWhole: Bool = false
-  ) -> some View {
+  private func cell(_ markup: String, column: Int, style: TypeStyle) -> some View {
     RichInlineText(inline(markup))
       .typeStyle(alignments[column] == .leading ? style : style.monospacedDigit())
-      .fixedSize(horizontal: isWhole, vertical: true)
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(
+        maxWidth: .infinity,
+        alignment: Alignment(horizontal: alignments[column].horizontal, vertical: .top)
+      )
       .padding(.vertical, cellPadding)
       .padding(.leading, column == 0 ? edgePadding : cellPadding)
       .padding(.trailing, column == header.count - 1 ? edgePadding : cellPadding)
@@ -241,11 +210,69 @@ struct RichTable: View {
   }
 }
 
-private struct HeaderHeight: PreferenceKey {
-  static let defaultValue: CGFloat = 0
+/// A table's columns and rows: what lies behind each row (the header's fill, a rule over every other),
+/// then the cells, row by row. Every row is as tall as its cells at the width their columns end up
+/// with. `Grid` sizes a row before that, which leaves an empty line under it.
+private struct TableLayout: Layout {
+  let columns: Int
 
-  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-    value = max(value, nextValue())
+  func sizeThatFits(
+    proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) -> CGSize {
+    let widths = widths(of: subviews, in: proposal.width)
+    return CGSize(
+      width: widths.reduce(0, +),
+      height: rows(of: subviews).map { height(of: $0, widths) }.reduce(0, +))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    let widths = widths(of: subviews, in: bounds.width)
+    var corner = bounds.origin
+
+    for (row, ground) in zip(rows(of: subviews), subviews) {
+      let height = height(of: row, widths)
+      ground.place(at: corner, proposal: ProposedViewSize(width: bounds.width, height: height))
+
+      for (cell, width) in zip(row, widths) {
+        cell.place(at: corner, proposal: ProposedViewSize(width: width, height: nil))
+        corner.x += width
+      }
+
+      corner = CGPoint(x: bounds.minX, y: corner.y + height)
+    }
+  }
+
+  private func rows(of subviews: Subviews) -> [Subviews.SubSequence] {
+    let count = subviews.count / (columns + 1)
+    return (0..<count).map { row in
+      let start = count + row * columns
+      return subviews[start..<start + columns]
+    }
+  }
+
+  private func height(of row: Subviews.SubSequence, _ widths: [CGFloat]) -> CGFloat {
+    zip(row, widths)
+      .map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }
+      .max() ?? 0
+  }
+
+  /// The same share each. A column that needs less leaves the rest to the others, and what nobody needs
+  /// is shared again.
+  private func widths(of subviews: Subviews, in room: CGFloat?) -> [CGFloat] {
+    let rows = rows(of: subviews)
+    var widths = (0..<columns).map { column in
+      rows.map { $0[$0.startIndex + column].sizeThatFits(.unspecified).width }.max() ?? 0
+    }
+    guard let room, room.isFinite else { return widths }
+
+    var left = room
+    for (taken, column) in widths.indices.sorted(by: { widths[$0] < widths[$1] }).enumerated() {
+      widths[column] = min(widths[column], left / CGFloat(columns - taken))
+      left -= widths[column]
+    }
+    return widths.map { $0 + left / CGFloat(columns) }
   }
 }
 
