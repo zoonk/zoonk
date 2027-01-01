@@ -90,7 +90,7 @@ test("something to write goes from the library to a student, with what to read f
   const schoolClass = await signInMathTeacher({ baseURL, context, isWriting: true, students: 1 });
 
   await page.goto(`/library/${schoolClass.itemId}`);
-  await page.getByRole("link", { name: /^Activity/u }).click();
+  await page.getByRole("link", { name: /^Class activity/u }).click();
   await page.getByRole("link", { name: /^Give the writing to/u }).click();
 
   // All of it is filled in, and all of it is the teacher's to change.
