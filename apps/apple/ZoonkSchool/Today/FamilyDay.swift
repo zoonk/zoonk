@@ -26,7 +26,7 @@ struct FamilyDay: View {
       if isOnly, day.children.count == 1, let child = day.children.first {
         VStack(alignment: .leading, spacing: 24) {
           ChildHead(child: child, timeZone: zone(of: child))
-          ChildDoors(child: child)
+          ChildDoors(child: child, isOnToday: true)
         }
         .padding(.top, asksSomething ? 0 : 16)
         .followsBlock()

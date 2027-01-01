@@ -113,6 +113,8 @@ struct ChildDoors: View {
   @Environment(SchoolRouter.self) private var router
 
   let child: FamilyChild
+  /// Where the button that says they're away is under the page already.
+  var isOnToday = false
 
   @State private var takingBack = OneChange()
 
@@ -131,7 +133,7 @@ struct ChildDoors: View {
 
       Doors {
         // Once the school year has no class left, there's no day to be away from.
-        if child.nextClassDay != nil {
+        if child.nextClassDay != nil, !isOnToday {
           Door(
             String(
               localized: "Away or late", table: "Family",
