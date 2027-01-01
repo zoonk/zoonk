@@ -104,7 +104,8 @@ export function SchoolCover({
           {line && (
             <CoverLine
               className={cn(
-                "col-start-1 row-start-1 min-h-0 @min-[32rem]/cover:w-full @min-[32rem]/cover:max-w-none",
+                // A row of its own where there's room, its words clear of the cover's paper.
+                "col-start-1 row-start-1 min-h-0 @min-[32rem]/cover:w-full @min-[32rem]/cover:max-w-none @min-[32rem]/cover:pe-[max(0px,100%-var(--container-lg))]",
                 isAlarm && ALARM_INK_CLASS,
               )}
             >

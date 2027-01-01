@@ -96,7 +96,7 @@ export async function readAskedAt(
 }
 
 /** Every set of questions somebody had written on these, for one age. */
-export async function listQuestionWriting({
+async function listQuestionWriting({
   ids,
   language,
   stage,

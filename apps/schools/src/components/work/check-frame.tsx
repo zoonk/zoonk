@@ -84,7 +84,8 @@ export function CheckFrame({
         >
           {work}
         </div>
-        <div className="border-border max-h-[58%] shrink-0 overflow-y-auto border-t px-4 pt-4 pb-4 lg:max-h-none lg:border-t-0 lg:px-0 lg:pt-10">
+        {/* Where there's room its fields end on the page's own edge, and the focus ring around them isn't cut. */}
+        <div className="border-border max-h-[58%] shrink-0 overflow-y-auto border-t px-4 pt-4 pb-4 lg:-mx-1 lg:max-h-none lg:border-t-0 lg:px-1 lg:pt-10">
           {side}
         </div>
       </div>
