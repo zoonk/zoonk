@@ -47,7 +47,7 @@ private class FakePractice : PracticeApi {
             QUESTIONS.map { id ->
                 ApiJson
                     .decodeFromString<TestQuestion>(
-                        """{"context":null,"image":null,"visual":null,"citation":null,"entry":null,"format":"multipleChoice","key":null,
+                        """{"context":null,"image":null,"visual":null,"citation":null,"entry":null,"format":"multipleChoice","heard":null,"key":null,
                         "left":null,"options":["Earth","Mars"],"points":1,"question":"Which is red?","questionId":"$id","right":null,
                         "select":null,"set":null,"skillId":null,"unit":null,"own":null,"saidAt":null}""",
                     ).asQuestion()
