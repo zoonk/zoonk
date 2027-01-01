@@ -32,7 +32,14 @@ export function AnswersWait({ failed, onRetry }: { failed: boolean; onRetry: () 
 function AnswerLimit({ limit }: { limit: HelpLimit }) {
   const routes = useLearnRoutes();
 
-  return <HelpLimitNotice limit={limit} linkComponent={LearnLink} routes={routes} />;
+  return (
+    <HelpLimitNotice
+      className="min-h-0 max-w-xl py-0 text-start lg:ms-auto"
+      limit={limit}
+      linkComponent={LearnLink}
+      routes={routes}
+    />
+  );
 }
 
 /** Nothing when nothing failed, so the bar keeps no room for it. A gate's own bar holds Try again. */

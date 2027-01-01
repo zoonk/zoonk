@@ -56,7 +56,7 @@ function BottomBar({
             <div
               className={cn(
                 ROW_CLASS,
-                "pt-[max(1rem,var(--page-gutter))] text-sm in-data-tone:pb-[max(1rem,var(--page-gutter))] **:data-[slot=limit-row]:min-h-0 **:data-[slot=limit-row]:py-0 lg:text-end lg:**:data-[slot=limit-row]:justify-end lg:**:data-[slot=limit-row-label]:flex-none lg:**:data-[slot=subscribe-gate]:items-end",
+                "pt-[max(1rem,var(--page-gutter))] text-sm in-data-tone:pb-[max(1rem,var(--page-gutter))] lg:text-end lg:**:data-[slot=subscribe-gate]:items-end",
                 className,
               )}
             >
