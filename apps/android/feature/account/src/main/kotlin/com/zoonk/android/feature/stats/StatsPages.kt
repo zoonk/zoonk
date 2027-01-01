@@ -401,6 +401,7 @@ internal fun EnergyPage(context: StatsContext) {
             .collectShown()
             .value.value ?: return StatsEmpty()
     val share = (energy.currentEnergy / PERCENT).toFloat()
+    val fullDays = energy.insights?.fullEnergyDays ?: 0
 
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -417,7 +418,7 @@ internal fun EnergyPage(context: StatsContext) {
 
         YearCalendar(energyDays(energy.days), energyLook(), context.inspector)
 
-        energy.insights?.fullEnergyDays?.takeIf { it > 0 }?.let { EnergyFullDays(it) }
+        if (fullDays > 0) EnergyFullDays(fullDays)
 
         EnergyHowItWorks(energy.changes)
     }
