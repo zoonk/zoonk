@@ -48,7 +48,7 @@ private struct SubjectScreen: View {
 
       if !earlier.isEmpty {
         Section {
-          Doors { ForEach(earlier, id: \.id) { door($0, in: subject) } }
+          FirstDoors(earlier, id: \.id) { door($0, in: subject) }
             .listBlock()
         } header: {
           SectionTitle(
@@ -163,16 +163,14 @@ private struct HandedInScreen: View {
       String(localized: HandedInPage.title), dependencies.student.subject[page.classSubjectID]
     ) { subject in
       Section {
-        Doors {
-          ForEach(subject.work, id: \.key) { item in
-            ItemDoor(
-              item: item, languages: subject.languages, opener: opener,
-              line: item.isAgain
-                ? String(
-                  localized: "Try again", table: "Study",
-                  comment: "Takes a test they already handed in once more.") : nil,
-              isDone: !item.isAgain)
-          }
+        FirstDoors(subject.work, id: \.key) { item in
+          ItemDoor(
+            item: item, languages: subject.languages, opener: opener,
+            line: item.isAgain
+              ? String(
+                localized: "Try again", table: "Study",
+                comment: "Takes a test they already handed in once more.") : nil,
+            isDone: !item.isAgain)
         }
         .listBlock()
       }

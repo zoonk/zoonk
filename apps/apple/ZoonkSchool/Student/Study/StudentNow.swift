@@ -89,7 +89,7 @@ struct StudentNow<First: View, After: View>: View {
         Doors {
           first
           ForEach(isCut ? Array(cards.prefix(Self.most)) : cards) { $0.door }
-          if isCut { more(cards.count - Self.most) }
+          if isCut { MoreDoor(count: cards.count - Self.most) { showsAll = true } }
           after
         }
         if opener.failed, day.now.map(opener.hasFailed) != true { NotSavedLine() }
@@ -196,26 +196,6 @@ struct StudentNow<First: View, After: View>: View {
     Card(
       item.key,
       ItemDoor(item: item, languages: languages, opener: opener, kind: kind, line: line))
-  }
-
-  private func more(_ count: Int) -> some View {
-    Door(
-      String(
-        localized: "waitingMore", defaultValue: "\(count) more", table: "Look",
-        comment:
-          "[button] Opens the list of everything that waits for somebody, past the first ones."),
-      art: .drawing { side in
-        AnyView(
-          Image(systemName: "ellipsis")
-            .resizable().scaledToFit()
-            .foregroundStyle(.mutedForeground)
-            .frame(width: side * 0.25)
-            .frame(width: side * 0.6, height: side * 0.6)
-            .background(Color(.background), in: .circle))
-      }
-    ) {
-      showsAll = true
-    }
   }
 
   private func testLine(_ item: StudentItem) -> String? {
