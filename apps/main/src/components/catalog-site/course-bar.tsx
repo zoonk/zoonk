@@ -11,6 +11,7 @@ import { getCourseStartHref } from "@zoonk/learner-web/lib/goals/goal-start-href
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
+import { keepDashes } from "@zoonk/utils/spaced-marks";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -28,7 +29,7 @@ function JobLink({ courseId, job: { day, name, pay } }: { courseId: string; job:
       rel="nofollow"
     >
       <span>
-        {name}
+        {keepDashes(name)}
         {(day ?? pay) && (
           <small>
             <FactSegments facts={[pay, day]} />

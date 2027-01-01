@@ -11,6 +11,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
+import { keepDashes } from "@zoonk/utils/spaced-marks";
 import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
@@ -156,7 +157,7 @@ export function CourseContinueLink({
 
   const label = job ? (
     <span>
-      {job.name}
+      {keepDashes(job.name)}
       <small>{t("Continue your plan")}</small>
     </span>
   ) : (
