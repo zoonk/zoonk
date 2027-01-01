@@ -70,7 +70,6 @@ export function DuolingoClasses() {
   return (
     <SchoolProviders>
       <CheckLanguages
-        asksLogins={false}
         duolingo={{
           classes: classes.map(({ code, name, students }) => ({
             gradeKeys: [GRADE],

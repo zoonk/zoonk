@@ -14,8 +14,6 @@ type Cast = {
   /** Whose two children go to different schools. */
   parent: string;
   principal: string;
-  /** Two entries a list may have twice, each with the other way it was written. */
-  same: readonly (readonly [string, string])[];
   school: SchoolId;
   /** Where the other child goes. */
   siblingSchool: SchoolId;
@@ -30,10 +28,6 @@ const WORLD: Cast = {
   parent: "Aisha Khan",
   principal: "Dana Cole",
   reported: "Diego",
-  same: [
-    ["Maya Singh", "Maya J. Singh"],
-    ["Leo Vance", "Leonard Vance"],
-  ],
   school: "riverbend",
   siblingSchool: "maple",
   students: [
@@ -70,10 +64,6 @@ const BRAZIL: Cast = {
   parent: "Regina Siqueira",
   principal: "Cláudia Peçanha",
   reported: "Mateus",
-  same: [
-    ["Maria Souza", "Maria J. Souza"],
-    ["Léo Prado", "Leonardo Prado"],
-  ],
   school: "aguas",
   siblingSchool: "cedro",
   students: [
