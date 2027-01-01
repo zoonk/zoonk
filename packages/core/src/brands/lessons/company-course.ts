@@ -82,6 +82,13 @@ export const companyCourseSchema = z
       .meta({
         description: "What someone has by the end of a course. Null for a lesson by itself",
       }),
+    needs: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "What people need before they start a course, in a sentence. Null when it needs nothing, or for a lesson by itself",
+      }),
     product: brandCourseProductSchema,
     slug: z.string().meta({ description: "Its address under the brand, which never changes" }),
     title: z.string(),

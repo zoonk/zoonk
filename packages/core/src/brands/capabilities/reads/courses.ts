@@ -31,6 +31,10 @@ const courseFields = {
     .string()
     .nullable()
     .meta({ description: "On the page: what someone has by the end of it, or null for none" }),
+  needs: z
+    .string()
+    .nullable()
+    .meta({ description: "On the page: what people need before it, or null for nothing" }),
   onPage: z
     .boolean()
     .meta({
@@ -55,7 +59,7 @@ function companyCourses(actor: BrandActor) {
 
 const WITH_KIND = {
   academyCourse: {
-    columns: { kind: true, originalId: true, position: true },
+    columns: { kind: true, needs: true, originalId: true, position: true },
     with: { original: { columns: { kind: true } } },
   },
 } as const;
@@ -65,6 +69,7 @@ type Kind = AcademyCourseKind | null;
 function toCourse(course: {
   academyCourse: {
     kind: Kind;
+    needs: string | null;
     original: { kind: Kind } | null;
     originalId: string | null;
     position: number | null;
@@ -85,6 +90,7 @@ function toCourse(course: {
     kind: course.academyCourse?.kind ?? course.academyCourse?.original?.kind ?? null,
     language: course.language,
     line: course.academyCourse ? toCourseLine(course) : null,
+    needs: course.academyCourse?.needs ?? null,
     onPage: (course.academyCourse?.position ?? null) !== null,
     originalId: course.academyCourse?.originalId ?? null,
     productId: course.productId,

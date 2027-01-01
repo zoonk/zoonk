@@ -36,6 +36,7 @@ function toCourse(lesson: Lesson, kind: CompanyCourse["kind"], language: string)
     kind,
     language,
     line: null,
+    needs: null,
     product: PRODUCT,
     slug: title,
     title,

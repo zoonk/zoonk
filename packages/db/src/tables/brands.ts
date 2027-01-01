@@ -1089,6 +1089,8 @@ export const academyCourses = pgTable(
     kind: academyCourseKind(),
     /** The course's own language. */
     language: varchar({ length: 10 }).notNull(),
+    /** What people need before they start it, in a sentence. */
+    needs: text(),
     /** The same course in the page's main language. Null for that one, whose place every language takes. */
     originalId: uuid("original_id"),
     /**

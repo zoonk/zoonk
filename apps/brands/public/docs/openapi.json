@@ -1515,6 +1515,13 @@
                               "null"
                             ]
                           },
+                          "needs": {
+                            "description": "On the page: what people need before it, or null for nothing",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "onPage": {
                             "type": "boolean",
                             "description": "Published on the page, hidden or not. false for a team's, and for one that waits for AcademyCourse.publish, which nobody finds"
@@ -1574,6 +1581,7 @@
                           "kind",
                           "language",
                           "line",
+                          "needs",
                           "onPage",
                           "originalId",
                           "productId",
@@ -1739,6 +1747,13 @@
                         "null"
                       ]
                     },
+                    "needs": {
+                      "description": "On the page: what people need before it, or null for nothing",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "onPage": {
                       "type": "boolean",
                       "description": "Published on the page, hidden or not. false for a team's, and for one that waits for AcademyCourse.publish, which nobody finds"
@@ -1870,6 +1885,7 @@
                     "kind",
                     "language",
                     "line",
+                    "needs",
                     "onPage",
                     "originalId",
                     "productId",

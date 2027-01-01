@@ -88,6 +88,7 @@ function toCourseFields(row: CourseRow): PageCourseFields | TeamCourseFields {
     cover: _cover,
     kind,
     line: _line,
+    needs: _needs,
     waits: _waits,
     ...course
   } = row;
@@ -120,7 +121,7 @@ export const courseCreate = createHandler({
       : prepareTeamCourse(db, fields, company);
   },
   row: courseRow,
-  rules: `A lesson on the company's page: create: { kind, title, language, cover, lessons: [{ screens }], productId?, problemId?, originalId? }. kind is why or howTo, and describe_changes with guide: why, howTo or code says how to make one: read it first. title is what people get, as they'd say it: "Send an invoice". Its last screen can have action: { label, url }, which opens the product. originalId: the same lesson in another language. A course on the page, lessons in order that add up to one bigger thing: create: { kind, title, line, language, chapters: [{ title, lessons: [{ title, screens } or { id }] }], productId? }. { id } is a lesson the page has, which stays there too. It's on the page once every lesson has its screens; one sent without them waits for Lesson.setScreens, and AcademyCourse.publish then puts the course there. In another language, originalId names the course, and one in each chapter and lesson what it says again. A course only the company's team opens: create: { audience: "team", title, description, language, chapters, productId? }, up to 20 chapters with up to 10 lessons each. ${lessonRules} guide: lesson says how.`,
+  rules: `A lesson on the company's page: create: { kind, title, language, cover, lessons: [{ screens }], productId?, problemId?, originalId? }. kind is why or howTo, and describe_changes with guide: why, howTo or code says how to make one: read it first. title is what people get, as they'd say it: "Send an invoice". Its last screen can have action: { label, url }, which opens the product. originalId: the same lesson in another language. A course on the page, lessons in order that add up to one bigger thing: create: { kind, title, line, needs, language, chapters: [{ title, lessons: [{ title, screens } or { id }] }], productId? }. { id } is a lesson the page has, which stays there too. It's on the page once every lesson has its screens; one sent without them waits for Lesson.setScreens, and AcademyCourse.publish then puts the course there. In another language, originalId names the course, and one in each chapter and lesson what it says again. A course only the company's team opens: create: { audience: "team", title, description, language, chapters, productId? }, up to 20 chapters with up to 10 lessons each. ${lessonRules} guide: lesson says how.`,
   table: "courses",
   toFields: toCourseFields,
   undo: courseArchive.undoCreate,
@@ -128,7 +129,7 @@ export const courseCreate = createHandler({
   write: async (tx, { id, organizationId, row }, context) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
     const visibility = row.audience === "team" ? "private" : "public";
-    const { cover, kind, language, originalId, problemId, title, waits } = row;
+    const { cover, kind, language, needs, originalId, problemId, title, waits } = row;
 
     await tx.insert(tables.courses).values({
       ...companyProvenance(context),
@@ -160,6 +161,7 @@ export const courseCreate = createHandler({
         id,
         kind,
         language,
+        needs,
         organizationId,
         originalId,
         problemId,

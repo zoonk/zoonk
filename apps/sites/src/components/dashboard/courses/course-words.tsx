@@ -23,10 +23,10 @@ const FORM_ID = "course-words";
 
 const MAX_LINE = 600;
 
-type Words = { line: string | null; title: string };
+type Words = { line: string | null; needs: string | null; title: string };
 
-function clean({ line, title }: Words): Words {
-  return { line: line?.trim() || null, title: title.trim() };
+function clean({ line, needs, title }: Words): Words {
+  return { line: line?.trim() || null, needs: needs?.trim() || null, title: title.trim() };
 }
 
 /** Words written where they're read: a field only once someone goes to change them. */
@@ -67,13 +67,13 @@ function InPlaceField({
 }
 
 export function useCourseWords({
-  course: { id, line, title },
+  course: { id, line, needs, title },
 }: {
-  course: Pick<BrandCourseDetail, "id" | "line" | "title">;
+  course: Pick<BrandCourseDetail, "id" | "line" | "needs" | "title">;
 }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
-  const saved: Words = { line, title };
+  const saved: Words = { line, needs, title };
   const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({ clean, saved });
   const isChanged = Object.keys(set).length > 0;
   const isComplete = words.title.trim() !== "";
@@ -176,6 +176,19 @@ export function CourseWordsForm({
         />
         {isTheirs("line") && (
           <TheirChange onTake={() => takeTheirs("line")} words={saved.line ?? ""} />
+        )}
+        <InPlaceField
+          aria-label={t("What people need first")}
+          className="text-muted-foreground text-base"
+          language={language}
+          maxLength={MAX_LINE}
+          onChange={(needs) => edit({ needs })}
+          placeholder={t("What people need first")}
+          readOnly={isFixed}
+          value={words.needs ?? ""}
+        />
+        {isTheirs("needs") && (
+          <TheirChange onTake={() => takeTheirs("needs")} words={saved.needs ?? ""} />
         )}
       </div>
     </form>
