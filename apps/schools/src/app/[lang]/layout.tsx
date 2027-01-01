@@ -98,6 +98,7 @@ export const instant = {
         name: null,
         place: null,
         plan: null,
+        reads: null,
         school: null,
         show: null,
         skill: null,

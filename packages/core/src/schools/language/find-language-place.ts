@@ -12,10 +12,8 @@ export function findLanguagePlace({
   const start =
     chapterId === null ? 0 : lessons.findIndex((lesson) => lesson.chapterId === chapterId);
 
-  const waiting =
-    start < 0
-      ? null
-      : (lessons.find((lesson, index) => index >= start && !done.has(lesson.id)) ?? null);
+  const ahead = start < 0 ? [] : lessons.slice(start);
+  const waiting = ahead.find(({ id, isHeld }) => !isHeld && !done.has(id)) ?? null;
 
   const next = waiting?.ready ? waiting : null;
   const review = lessons.filter((lesson) => lesson.ready && done.has(lesson.id));

@@ -36,7 +36,8 @@ const SETTINGS_READERS = ["finance", "office", "principal", "townOffice"] as con
 const HEALTH_WRITERS = ["office", "principal"] as const;
 const PEOPLE_WRITERS = ["office", "principal"] as const;
 
-const PEOPLE_READERS = [
+/** Whoever works at the school itself and sees its people. */
+const STAFF_HERE = [
   "coordinator",
   "counselor",
   "helper",
@@ -45,8 +46,9 @@ const PEOPLE_READERS = [
   "office",
   "principal",
   "substitute",
-  "townOffice",
 ] as const;
+
+const PEOPLE_READERS = [...STAFF_HERE, "townOffice"] as const;
 
 const SCHOOL_WIDE = ["coordinator", "counselor", "office", "principal"] as const;
 
@@ -252,6 +254,11 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   seeSchoolLook: {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeWhoBrings: {
+    can: STAFF_HERE,
+    canElsewhere: STAFF_HERE,
     input: ({ schoolId }) => ({ schoolId }),
   },
   ...YEAR_CASES,

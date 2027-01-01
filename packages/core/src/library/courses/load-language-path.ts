@@ -4,11 +4,14 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { schoolLanguageId } from "../curriculum/school-language-id";
 import { loadLessonCovers } from "../lessons/lesson-covers";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
+import { listClaimed } from "../official-units/writing-rows";
 import { type CourseLesson } from "./load-course-lessons";
 
 export type LanguageLesson = CourseLesson & {
   chapterId: string;
   chapterTitle: string;
+  /** Our checks held it back, so everybody goes on to the next one until our team puts it right. */
+  isHeld: boolean;
   level: CourseLevel;
   ready: boolean;
 };
@@ -117,13 +120,21 @@ export async function loadLanguagePath(courseId: string): Promise<LanguagePath |
 
   const { language, targetLanguage } = course;
 
-  const covers = await loadLessonCovers({
-    lessonIds: course.courseChapters.flatMap(({ chapter }) =>
-      chapter.lessons.flatMap(({ lesson }) =>
-        lesson.contentStatus === "completed" ? [lesson.id] : [],
-      ),
-    ),
-  });
+  const all = course.courseChapters.flatMap(({ chapter }) =>
+    chapter.lessons.map(({ lesson }) => lesson),
+  );
+
+  const written = all.filter(({ contentStatus }) => contentStatus === "completed");
+  const unwritten = all.filter((lesson) => !written.includes(lesson));
+
+  const [covers, claimed] = await Promise.all([
+    loadLessonCovers({ lessonIds: written.map(({ id }) => id) }),
+    listClaimed({ itemIds: unwritten.map(({ id }) => id), language, stage: course.stage }),
+  ]);
+
+  const stopped = new Set(
+    claimed.filter(({ state }) => state === "stopped").map(({ itemId }) => itemId),
+  );
 
   return {
     courseId,
@@ -135,6 +146,7 @@ export async function loadLanguagePath(courseId: string): Promise<LanguagePath |
               chapterId: chapter.id,
               chapterTitle: chapter.title,
               id: lesson.id,
+              isHeld: lesson.setAsideAt !== null || stopped.has(lesson.id),
               level,
               minutes: lesson.estimatedMinutes,
               picture: covers.get(lesson.id)?.picture ?? null,

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { askedMinutes, beginsOn, classDates, practiceDays } from "./week";
+import {
+  type WeeklyRule,
+  addRule,
+  askedMinutes,
+  beginsOn,
+  classDates,
+  findClassRule,
+  listOwnAmounts,
+  practiceDays,
+} from "./week";
 
 const from = "2026-03-02";
 
@@ -10,7 +19,7 @@ const calendar = [2, 3, 4, 5, 6].map((day) => ({
 
 const dates = classDates(calendar, from);
 
-const rules = [
+const rules: WeeklyRule[] = [
   { enrollmentIds: [], from, minutes: 20 },
   { enrollmentIds: [], from: "2026-03-09", minutes: 30 },
 ];
@@ -44,5 +53,30 @@ describe("a class's week", () => {
     expect(askedMinutes({ ...first, rules: [{ enrollmentIds: ["two"], from, minutes: 20 }] })).toBe(
       0,
     );
+  });
+
+  it("gives some their own amount over everybody's, and takes it back with the next one for everybody", () => {
+    const next = "2026-03-09";
+    const asked = { from: next, minutes: 10 };
+    const both = addRule(rules, { ...asked, enrollmentIds: ["ana", "ben"] });
+    const split = addRule(both, { ...asked, enrollmentIds: ["ben"], minutes: 15 });
+    const again = addRule(split, { enrollmentIds: [], from: next, minutes: 40 });
+
+    const askAll = (given: typeof rules) =>
+      ["ana", "ben", "cleo"].map((enrollmentId) =>
+        askedMinutes({ dates: [next], enrollmentId, from: next, joined: from, rules: given }),
+      );
+
+    expect(askAll(both)).toStrictEqual([10, 10, 30]);
+    expect(askAll(split)).toStrictEqual([10, 15, 30]);
+    expect(findClassRule(split)?.minutes).toBe(30);
+
+    expect(listOwnAmounts(split)).toStrictEqual([
+      { enrollmentIds: ["ana"], minutes: 10 },
+      { enrollmentIds: ["ben"], minutes: 15 },
+    ]);
+
+    expect(askAll(again)).toStrictEqual([40, 40, 40]);
+    expect(listOwnAmounts(again)).toStrictEqual([]);
   });
 });

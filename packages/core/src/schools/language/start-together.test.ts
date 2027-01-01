@@ -145,10 +145,11 @@ describe("a class starting a language together", () => {
 
     await ready(changeSchool(setWeeklyMinutes, change));
 
-    const { rule, weeks } = await ready(askSchool(seeLanguageWeeks, destination));
+    const { own, rule, weeks } = await ready(askSchool(seeLanguageWeeks, destination));
     const practice = { minutes: 11, target: 20 };
 
-    expect(rule).toStrictEqual({ enrollmentIds: [enrollmentId], from: "2026-10-12", minutes: 30 });
+    expect(rule).toStrictEqual({ enrollmentIds: [], from: "2026-10-05", minutes: 20 });
+    expect(own).toStrictEqual([{ enrollmentIds: [enrollmentId], minutes: 30 }]);
     expect(weeks[0]?.students).toMatchObject([{ ...practice, enrollmentId }]);
 
     await signInWithSchoolSession({ personId, schoolId: school.schoolId });
@@ -245,5 +246,28 @@ describe("a class starting a language together", () => {
 
     expect(runs.map((run) => run.itemId)).toStrictEqual([next]);
     expect(rows).toHaveLength(1);
+  });
+
+  it("asks for the lesson after one our checks held back", async () => {
+    const { school, lessonId, next } = await languageClass();
+
+    await db
+      .update(tables.lessons)
+      .set({ setAsideAt: new Date() })
+      .where(eq(tables.lessons.id, lessonId));
+
+    const { runs } = await claimOwedContent({
+      now: new Date(),
+      owed: [{ kind: "writeLanguageLesson", rowId: lessonId, schoolId: school.schoolId, tries: 1 }],
+    });
+
+    await endWriting({
+      ids: (await db.query.contentWritings.findMany({ where: { itemId: next } })).map(
+        ({ id }) => id,
+      ),
+      state: "written",
+    });
+
+    expect(runs.map(({ itemId }) => itemId)).toStrictEqual([next]);
   });
 });

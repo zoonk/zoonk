@@ -310,6 +310,13 @@ async function writeLanguage({
   if (lessonId) {
     const written = await isLessonWritten({ analytics: { schoolId, writingId }, lessonId });
     await endWritingStep({ ids, state: written ? "written" : "stopped" });
+
+    if (!written) {
+      await reportFromWorkflow("A lesson of a language was held back", {
+        tags: { "writing.id": writingId },
+      });
+    }
+
     return;
   }
 
