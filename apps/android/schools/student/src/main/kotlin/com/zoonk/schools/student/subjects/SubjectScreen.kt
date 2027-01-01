@@ -51,7 +51,7 @@ internal fun SubjectScreen(
     ReadPage(
         page.name,
         remember(page.classSubjectId) { app.students.subject(page.classSubjectId) },
-        onBack = { navigator.back() },
+        navigator = navigator,
     ) { subject ->
         subject.finishedCourseId?.let { OwnCertificate(page.classSubjectId, it, app, navigator) }
         subject.units.forEach { unit ->

@@ -24,7 +24,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.scaffold.ResourceContent
@@ -190,9 +189,6 @@ private fun <T : Any> OwnDay(
     PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, modifier.fillMaxSize()) {
         ResourceContent(state, onRetry = refresh) { shown ->
             PageColumn {
-                if (LocalPeopleHere.current.current?.kind != WhoAmIOutput.Kind.ADULT) {
-                    PageTitleRow(stringResource(R.string.school_place_today))
-                }
                 content(shown)
             }
         }

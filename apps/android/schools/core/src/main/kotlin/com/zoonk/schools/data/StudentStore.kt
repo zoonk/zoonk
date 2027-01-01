@@ -40,6 +40,9 @@ class StudentStore(
     private val cache: AppCache,
 ) {
     private val work = setOf(SchoolDomain.OwnWork)
+    val languages = StudentLanguages(api, cache)
+
+    fun lessonSpeech() = SchoolSpeech(api)
 
     private val subjectPages =
         cache.keyed<String, OpenMySubjectOutput>(Audience.SignedIn, work) { session, id ->

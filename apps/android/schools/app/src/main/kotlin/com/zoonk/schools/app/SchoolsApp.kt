@@ -40,6 +40,7 @@ import com.zoonk.schools.family.ReportPage
 import com.zoonk.schools.navigation.rememberSchoolNavigator
 import com.zoonk.schools.student.buddy.BuddySheet
 import com.zoonk.schools.student.study.StudentMenuItems
+import com.zoonk.schools.student.study.TalkButton
 import com.zoonk.schools.ui.LocalPeopleHere
 
 /**
@@ -197,9 +198,9 @@ private fun PersonApp(
                     title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
                     actions = {
                         if (isStudent) {
+                            TalkButton(navigator)
                             AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->
                                 StudentMenuItems(
-                                    navigator,
                                     close,
                                     onPickBuddy = { isPickingBuddy = true }.takeIf { signedIn.here.hasLessons },
                                 )

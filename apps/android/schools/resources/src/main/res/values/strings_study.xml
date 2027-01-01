@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="school_talk_somebody">Talk to somebody</string>
     <!-- Where a student asks for a person at school to talk to, with no reason asked. -->
     <string name="school_talk_title">Need to talk?</string>
     <!-- The same words for a lesson that doesn't exist and one that isn't this student's. -->

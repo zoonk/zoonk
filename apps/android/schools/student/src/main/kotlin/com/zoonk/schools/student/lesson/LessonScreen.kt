@@ -57,7 +57,7 @@ import com.zoonk.schools.student.signing.rememberSigning
 import com.zoonk.schools.student.signing.signedWords
 import com.zoonk.schools.student.study.NotRead
 import com.zoonk.schools.student.study.StudyEnd
-import com.zoonk.schools.student.study.TalkItem
+import com.zoonk.schools.student.study.TalkButton
 import com.zoonk.schools.student.study.ToToday
 import com.zoonk.android.R as ZoonkR
 
@@ -158,12 +158,14 @@ private fun PlayedLesson(
                         end = { _, _, unsaved -> LessonEnd(given, model, navigator, onClose, unsaved) },
                         refused = { refusal -> Refused(refusal) },
                         refusedBar = { refusal -> refusedBar(refusal, onClose, model::retryStart) },
-                        header = { SignButton(signing, words) },
+                        header = {
+                            SignButton(signing, words)
+                            TalkButton(navigator)
+                        },
                         menu =
                             LessonMenu(
                                 report = { close ->
                                     signing?.let { SigningItem(it, close) }
-                                    TalkItem(navigator, close)
                                 },
                                 settings = { _ -> SoundsItem(sounds, onChange = { sounds = it }) },
                             ),
@@ -231,7 +233,7 @@ private fun LessonEnd(
         }
 
         next != null -> {
-            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, next = next.title) { main ->
+            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, next = next) { main ->
                 done()
                 Button(onClick = model::openNext, modifier = main, busy = model.isOpeningNext) {
                     EndLabel(stringResource(ZoonkR.string.player_next_lesson), ZoonkR.drawable.ic_arrow_forward, heard)

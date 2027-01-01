@@ -28,18 +28,24 @@ import com.zoonk.android.R as ZoonkR
  * nobody can be behind.
  */
 @Composable
-fun ClassGoalLine(share: Float) {
+fun ClassGoalLine(
+    share: Float,
+    buddies: Boolean = true,
+    quiet: Boolean = false,
+) {
     val isThere = share >= 1f
     val said = stringResource(R.string.school_goal_share, formatPercent(share.toDouble(), currentLocale()))
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(if (isThere) R.string.school_goal_there else R.string.school_goal_title))
+        if (!quiet) SectionHeader(stringResource(if (isThere) R.string.school_goal_there else R.string.school_goal_title))
         Column(Modifier.clearAndSetSemantics { contentDescription = said }) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                if (share > 0f) Spacer(Modifier.weight(share.coerceAtMost(1f)))
-                Row(horizontalArrangement = Arrangement.spacedBy((-6).dp), verticalAlignment = Alignment.Bottom) {
-                    TEAM_BUDDIES.indices.forEach { TeamBuddy(it, 48.dp, isHappy = isThere) }
+                if (share > 0f || !buddies) Spacer(Modifier.weight(if (buddies) share.coerceAtMost(1f) else 1f))
+                if (buddies) {
+                    Row(horizontalArrangement = Arrangement.spacedBy((-6).dp), verticalAlignment = Alignment.Bottom) {
+                        TEAM_BUDDIES.indices.forEach { TeamBuddy(it, 48.dp, isHappy = isThere) }
+                    }
                 }
-                if (share < 1f) Spacer(Modifier.weight(1f - share))
+                if (buddies && share < 1f) Spacer(Modifier.weight(1f - share))
                 Icon(painterResource(ZoonkR.drawable.ic_flag), contentDescription = null, Modifier.size(24.dp))
             }
             Meter(share, Modifier.fillMaxWidth())

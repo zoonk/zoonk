@@ -78,7 +78,7 @@ private class FakeOwnWork : OwnWorkApi {
 
     fun task(text: String = this.text): SeeHandInOutput =
         ApiJson.decodeFromString(
-            """{"accepts":["text"],"files":[],"isYearOpen":true,"prompt":"","readFor":null,"reply":null,
+            """{"today":"2026-09-14","accepts":["text"],"files":[],"isYearOpen":true,"prompt":"","readFor":null,"reply":null,
                 "state":"${if (isHandedIn) "handedIn" else "open"}","languages":["en"],"subjectKey":"science",
                 "subjectName":{"en":"Science"},"text":${JsonPrimitive(text)},"texts":[],"title":"Water","workId":"$WORK"}""",
         )

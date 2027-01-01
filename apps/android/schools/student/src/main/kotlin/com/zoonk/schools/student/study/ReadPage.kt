@@ -8,6 +8,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.ResourcePage
 
@@ -16,14 +17,18 @@ import com.zoonk.schools.ui.ResourcePage
 internal fun <T : Any> ReadPage(
     title: String,
     resource: Resource<T>,
-    onBack: () -> Unit,
+    navigator: SchoolNavigator,
+    canTalk: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
     /** The page's main action, or null where what was read has none. */
     bottomBar: (T) -> (@Composable ColumnScope.() -> Unit)? = { null },
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
     val state by resource.collectShown()
-    ResourcePage(title, resource, state, onBack, actions, bottomBar = state.value?.let(bottomBar)) { shown ->
+    ResourcePage(title, resource, state, { navigator.back() }, actions = {
+        actions()
+        if (canTalk) TalkButton(navigator)
+    }, bottomBar = state.value?.let(bottomBar)) { shown ->
         PageColumn {
             PageTitleRow(title)
             content(shown)

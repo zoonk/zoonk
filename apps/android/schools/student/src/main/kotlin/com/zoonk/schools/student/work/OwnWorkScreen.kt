@@ -72,7 +72,7 @@ internal fun OwnWorkScreen(
     ReadPage(
         page.title,
         work,
-        onBack = { navigator.back() },
+        navigator = navigator,
         bottomBar = { shown ->
             when (shown) {
                 is OwnWork.ToHandIn -> handInBar(model) { navigator.back() }

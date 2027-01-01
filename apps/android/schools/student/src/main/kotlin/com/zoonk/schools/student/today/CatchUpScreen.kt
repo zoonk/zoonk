@@ -39,7 +39,7 @@ internal fun CatchUpScreen(
     ReadPage(
         stringResource(R.string.school_today_away),
         app.today.student,
-        onBack = { navigator.back() },
+        navigator = navigator,
         bottomBar = { day ->
             day.catchUp.orEmpty().firstNotNullOfOrNull { it.items.firstOrNull() }?.let { first ->
                 { TaskActions { main -> StartButton(first, opener, main) } }

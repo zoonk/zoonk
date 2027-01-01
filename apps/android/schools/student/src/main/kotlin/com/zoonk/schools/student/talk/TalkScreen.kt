@@ -111,7 +111,8 @@ internal fun TalkScreen(
     ReadPage(
         stringResource(R.string.school_talk_title),
         talk,
-        onBack = { navigator.back() },
+        navigator = navigator,
+        canTalk = false,
         bottomBar = { shown -> shown.helper?.takeIf { shown.asked == null }?.let { helper -> { AskBar(helper, model) } } },
     ) { shown ->
         shown.helper?.let { Helper(it, shown.asked) }

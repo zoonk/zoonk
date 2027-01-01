@@ -34,8 +34,11 @@ import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.FinishLessonOutputFinished
+import com.zoonk.schools.data.NextLesson
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.buddy.BuddyCheer
+import com.zoonk.schools.ui.KindPicture
+import com.zoonk.schools.ui.PictureKind
 import com.zoonk.android.R as ZoonkR
 
 /** A page a student's work ends on, with their buddy glad of it: [title], then what came of it. */
@@ -81,7 +84,7 @@ internal fun StudyEnd(
     navigator: SchoolNavigator,
     onClose: () -> Unit,
     header: @Composable RowScope.() -> Unit = {},
-    next: String? = null,
+    next: NextLesson? = null,
     actions: @Composable (main: Modifier) -> Unit = { main ->
         Button(onClick = onClose, modifier = main) { Text(stringResource(ZoonkR.string.player_done)) }
     },
@@ -90,12 +93,13 @@ internal fun StudyEnd(
         AnswerMarks(finished)
         if (next != null) {
             Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
+                KindPicture(PictureKind.Lesson, picture = next.picture)
                 Text(
                     stringResource(ZoonkR.string.player_next_lesson),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Text(next, style = MaterialTheme.typography.titleMedium)
+                Text(next.title, style = MaterialTheme.typography.titleMedium)
             }
         }
     }

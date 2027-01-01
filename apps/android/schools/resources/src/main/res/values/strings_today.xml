@@ -33,7 +33,7 @@
     <string name="school_today_not_here">Not here</string>
     <!-- Opens the day of a whole school, for whoever runs it. -->
     <string name="school_today_whole_school">The whole school</string>
-    <string name="school_today_away">While you were away</string>
+    <string name="school_today_away">What you missed</string>
     <!-- [open-action] Opens what waits for someone. -->
     <string name="school_today_open_missed">Open</string>
     <!-- On a student's Today when nothing is left to do. -->

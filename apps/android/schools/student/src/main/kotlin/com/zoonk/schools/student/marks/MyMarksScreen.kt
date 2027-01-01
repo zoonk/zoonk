@@ -72,7 +72,7 @@ internal fun MyMarksScreen(
     app: SchoolsContainer,
     navigator: SchoolNavigator,
 ) {
-    ReadPage(page.name, app.students.marks, onBack = { navigator.back() }) { Marks(it, navigator) }
+    ReadPage(page.name, app.students.marks, navigator = navigator) { Marks(it, navigator) }
 }
 
 /** The same page in the app's bar, for a student with no lessons and so no subjects to open it from. */
