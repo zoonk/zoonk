@@ -10,8 +10,6 @@ struct TodayScreen: View {
 
   @State private var answers = FamilyAnswers()
 
-  private var worksHere: Bool { person.schools.contains { !$0.roles.isEmpty } }
-
   /// The school their menu shows, where its day may be theirs to see.
   private var school: SchoolHere? {
     sessions.here.school.flatMap { $0.isTown || $0.areas["attendance"] == nil ? nil : $0 }
@@ -32,7 +30,7 @@ struct TodayScreen: View {
     case .student:
       StudentDayPage(day: store.student)
     case .family,
-      .adult where person.hasFamily && !worksHere:
+      .adult where person.hasOnlyFamily:
       if store.isAnotherDays(in: person.schools) {
         AnotherDay(family: store.family)
           .barTitleAfterHero(String(localized: SchoolPlace.today.title))
@@ -49,7 +47,7 @@ struct TodayScreen: View {
         .hearsWhatWasTold(of: only)
         .asksFamily(answers, store.family)
       }
-    case .adult where worksHere:
+    case .adult where person.worksAtSchool:
       // A teacher's own children come under their day, from whichever school they go to.
       let classes = school.map { store.schools[$0.id] }
       let others: [any CachedResource] =

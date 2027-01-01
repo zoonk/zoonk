@@ -373,6 +373,8 @@ private struct SaidBubble: View {
         Text(verbatim: words)
           .multilineTextAlignment(.leading)
           .textSelection(.enabled)
+          // VoiceOver's own word for it, where the check is for the eye.
+          .accessibilityAddTraits(isPressed ? .isSelected : [])
       }
       .typeStyle(.reading)
       .wordedIn(language)

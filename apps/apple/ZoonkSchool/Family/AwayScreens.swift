@@ -101,6 +101,7 @@ private struct AwayDaysScreen: View {
 
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
+  @Environment(SchoolSessions.self) private var sessions
   @Environment(\.stacksContent) private var isStacked
 
   let child: FamilyChild
@@ -266,7 +267,10 @@ private struct AwayDaysScreen: View {
     )
     let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
     let (family, id) = (dependencies.family, child.id)
-    let isAlone = dependencies.today.family.value?.children.count == 1
+    // Only then is the child's own page right on Today.
+    let isOnToday =
+      dependencies.today.family.value?.children.count == 1
+      && sessions.current?.who.hasOnlyFamily == true
 
     change.run("away", [reason.rawValue, starts, ends, words]) { key in
       await family.sayAway(id, reason: reason, starts: starts, ends: ends, words: words, key: key)
@@ -274,7 +278,7 @@ private struct AwayDaysScreen: View {
       family.told.said = (id, next)
       // Back to where the child is, which says what the school knows and takes it back.
       router.open(.today)
-      if !isAlone { router.open(ChildPage(childID: id)) }
+      if !isOnToday { router.open(ChildPage(childID: id)) }
     }
   }
 }

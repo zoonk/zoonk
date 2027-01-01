@@ -20,6 +20,7 @@ private struct LanguageWords: View {
   }
 
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.isCoveredByTask) private var isCovered
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
   @State private var word: LanguageWord
@@ -70,7 +71,9 @@ private struct LanguageWords: View {
           : $0.result.correct ?? ""
       }
     )
-    .onVisitEnd { change.leave() }
+    // Help can open over it, and the answer is there when they're back.
+    .onChange(of: isCovered, initial: true) { change.isCovered = isCovered }
+    .onDisappear { change.leave() }
   }
 
   private func result(of meaning: String) -> AnswerOptionResult? {
@@ -134,6 +137,7 @@ struct LanguageCheckPage: SchoolPage {
 
 private struct LanguageCheck: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.isCoveredByTask) private var isCovered
   @Environment(\.lessonAudio) private var audio
   @Environment(SchoolDependencies.self) private var dependencies
   @State private var question: LanguageStart
@@ -193,7 +197,9 @@ private struct LanguageCheck: View {
         }
       }
     }
-    .onVisitEnd { change.leave() }
+    // Help can open over it, and the answer is there when they're back.
+    .onChange(of: isCovered, initial: true) { change.isCovered = isCovered }
+    .onDisappear { change.leave() }
   }
 
   private func listen(_ url: URL) -> some View {

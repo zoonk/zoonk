@@ -1,26 +1,25 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// What a family answered on this visit, kept over the list its rows come and go in. A question that
-/// was answered stays where it was, to be changed, though the school asks it no more.
+extension FamilyQuestion: AskedOfFamily {}
+
+/// What a family is asked and answered on this visit, kept over the list its rows come and go in.
 @MainActor
 @Observable
 final class FamilyAnswers {
-  private(set) var questions: [FamilyQuestion] = []
-  /// By the message, what they pressed.
-  fileprivate var said: [String: String] = [:]
-  fileprivate var index = 0
+  private(set) var queue = AskedQueue<FamilyQuestion>()
   fileprivate let booking = OneChange()
   @ObservationIgnored private var flows: [String: AnswerFlow] = [:]
 
-  func take(_ asked: [FamilyQuestion]) {
-    let now = Dictionary(asked.map { ($0.deliveryId, $0) }) { first, _ in first }
-    let kept = questions.compactMap {
-      now[$0.deliveryId] ?? (said[$0.deliveryId] == nil ? nil : $0)
-    }
-    let known = Set(kept.map(\.deliveryId))
-    questions = kept + asked.filter { !known.contains($0.deliveryId) }
+  var questions: [FamilyQuestion] { queue.questions }
+
+  func take(_ asked: [FamilyQuestion]) { queue.take(asked) }
+
+  fileprivate func answer(_ question: FamilyQuestion, _ choice: String?) {
+    queue.answer(question.deliveryId, choice)
   }
+
+  fileprivate func goOn(of count: Int) { queue.goOn(of: count) }
 
   fileprivate func flow(_ question: FamilyQuestion, _ messages: FamilyMessages) -> AnswerFlow {
     if let flow = flows[question.deliveryId] { return flow }
@@ -32,9 +31,7 @@ final class FamilyAnswers {
   func leave() {
     booking.leave()
     for flow in flows.values { flow.leave() }
-    questions = questions.filter { said[$0.deliveryId] == nil }
-    said = [:]
-    index = 0
+    queue.leave()
   }
 }
 
@@ -58,7 +55,7 @@ struct FamilyQuestions: View {
   var body: some View {
     let together = day.together
     let count = answers.questions.count + together.count
-    let index = min(answers.index, count - 1)
+    let index = min(answers.queue.index, count - 1)
 
     Group {
       if answers.questions.indices.contains(index) {
@@ -79,7 +76,7 @@ struct FamilyQuestions: View {
   }
 
   private func pager(_ index: Int, _ count: Int) -> Pager {
-    Pager(current: index + 1, of: count) { answers.index = (index + 1) % count }
+    Pager(current: index + 1, of: count) { answers.goOn(of: count) }
   }
 }
 
@@ -108,7 +105,7 @@ private struct Question: View {
     let asked = AskedMessage.split(
       kind: question.kind, title: question.title, words: question.words)
     let flow = answers.flow(question, messages)
-    let said = question.choices.first { $0.key == answers.said[question.deliveryId] }
+    let said = question.choices.first { $0.key == answers.queue.said[question.deliveryId] }
     let from = question.from
 
     QuestionPanel(
@@ -127,7 +124,7 @@ private struct Question: View {
             choices: question.choices, chosen: nil, language: question.language, flow: flow
           ) { choice, next in
             // What the school does now is on the message's own page.
-            if next == .looking { open() } else { answers.said[question.deliveryId] = choice }
+            if next == .looking { open() } else { answers.answer(question, choice) }
           }
         } else {
           Button(action: open) { Text(verbatim: question.answer).wordedIn(question.language) }
@@ -171,7 +168,7 @@ private struct Question: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
       Button {
-        answers.said[question.deliveryId] = nil
+        answers.answer(question, nil)
       } label: {
         Text("Change", tableName: "Family", comment: "Answers a school's question again.")
       }

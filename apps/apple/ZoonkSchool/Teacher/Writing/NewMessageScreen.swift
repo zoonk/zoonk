@@ -108,6 +108,8 @@ private struct Writing: View {
     recipients?.students.first { $0.personId == page.personID }
   }
 
+  private var isSending: Bool { sending.running != nil }
+
   private var title: String {
     student.map { $0.adults.asList } ?? String(localized: NewMessagePage.title)
   }
@@ -136,6 +138,7 @@ private struct Writing: View {
 
       if let recipients, student == nil {
         Section { whoFor(recipients, draft.chosen(from: .init(recipients))).listBlock() }
+          .disabled(isSending)
       }
 
       Section {
@@ -157,6 +160,8 @@ private struct Writing: View {
         }
         .listBlock()
       }
+      // What's on its way is what they see, until it's sent or didn't go.
+      .disabled(isSending)
 
       Section {
         VStack(alignment: .leading, spacing: 20) {
@@ -181,6 +186,7 @@ private struct Writing: View {
         }
         .listBlock()
       }
+      .disabled(isSending)
 
       if let to {
         Delivery(people: draft.chosen(from: to))
@@ -188,7 +194,7 @@ private struct Writing: View {
     }
     .barTitleAfterHero(title)
     .bottomBar(note: note(to: to).map { BarNote($0) }) {
-      BusyButton(isBusy: sending.running != nil) {
+      BusyButton(isBusy: isSending) {
         if let message { send(message) }
       } label: {
         sendWords(to)

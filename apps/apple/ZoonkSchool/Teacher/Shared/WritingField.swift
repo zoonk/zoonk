@@ -9,11 +9,13 @@ struct WritingField: View {
   /// The first field of a page has the cursor.
   var startsFocused = false
 
+  @Environment(\.isEnabled) private var isEnabled
   @State private var isFocused = false
 
   var body: some View {
     MultilineTextField(
-      text: $text, limit: limit, prompt: prompt, label: prompt, isFocused: $isFocused
+      text: $text, limit: limit, prompt: prompt, label: prompt, isFocused: $isFocused,
+      isReadOnly: !isEnabled
     )
     .typeStyle(.message)
     .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
