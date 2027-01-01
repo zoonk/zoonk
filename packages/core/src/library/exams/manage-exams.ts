@@ -53,7 +53,10 @@ export async function mergeExamForAdmin({ approval, ...ids }: Merge): Promise<Ex
     : toWriteResult(into.id, await joinExams({ fromId: from.id, intoId: into.id }));
 }
 
-/** One job, phase or paper read twice: the learners of `fromId` study `intoId` from now on. */
+/**
+ * One job, phase or paper read twice: the learners of `fromId` study `intoId` from now on. Read in
+ * two languages, it's two copies for the people of each.
+ */
 export async function mergeExamJobForAdmin({ approval, ...ids }: Merge): Promise<ExamWriteResult> {
   const gate = await approveStaffWrite({ approval, write: { ...ids, kind: "mergeExamJob" } });
 
@@ -67,7 +70,9 @@ export async function mergeExamJobForAdmin({ approval, ...ids }: Merge): Promise
     return { status: "notFound" };
   }
 
-  return from.id === into.id || from.examId !== into.examId
+  const isOneJob = from.examId === into.examId && from.language === into.language;
+
+  return from.id === into.id || !isOneJob
     ? { status: "invalid" }
     : toWriteResult(into.examId, await joinExamJobs({ from, into }));
 }

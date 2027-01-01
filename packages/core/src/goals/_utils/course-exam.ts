@@ -1,7 +1,10 @@
 import "server-only";
-import { db } from "@zoonk/db";
-import { type ExamEntry } from "../../library/exams/exam-entries";
+import { type TransactionClient, db } from "@zoonk/db";
+import { isSamePick } from "../../exams/choices/exam-choices";
+import { type ExamEntry, listPickedEntries } from "../../library/exams/exam-entries";
+import { findSharedReading } from "../../library/exams/exam-identity";
 import { type ExamWithEntries, loadExamEntries } from "../../library/exams/load-exam-entries";
+import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 
 /** The exam a page is for, read in the page's language; null for every other course. */
 export async function loadCourseExam(courseId: string): Promise<ExamWithEntries | null> {
@@ -26,23 +29,31 @@ export function findNamedEntry({
   return exam.entries.find((entry) => entry.name === job) ?? null;
 }
 
-/** An entry by its names in the goal's language, which its plan keeps the pick by; null when its notice there is another. */
-export async function translateEntry({
-  entry,
-  exam,
-  language,
-}: {
-  entry: ExamEntry;
-  exam: ExamWithEntries;
-  language: string;
-}): Promise<ExamEntry | null> {
-  const translated = await loadExamEntries({ examId: exam.id, language });
+/**
+ * An entry by its names in the goal's language, which its plan keeps the pick by. An option is the
+ * one in the same place of the same notice. Null when the notice is gone.
+ */
+export async function translateEntry(
+  { entry, examId, language }: { entry: ExamEntry; examId: string; language: string },
+  client: TransactionClient = db,
+): Promise<ExamEntry | null> {
+  const { pick, reading } = entry;
 
-  const listOfNotice = ({ entries }: ExamWithEntries) =>
-    entries.filter(({ reading }) => reading.roleKey === entry.reading.roleKey);
+  if (!pick) {
+    const exam = await loadExamEntries({ examId, language }, client);
+    return exam?.entries.find((named) => named.reading.roleKey === reading.roleKey) ?? null;
+  }
 
-  const named = translated && listOfNotice(translated)[listOfNotice(exam).indexOf(entry)];
-  return named && (!entry.pick || named.reading.id === entry.reading.id) ? named : null;
+  const blueprint = await findSharedReading(reading.id, client);
+
+  if (!blueprint) {
+    return null;
+  }
+
+  const translated = await toLearnerBlueprint({ blueprint, language }, client);
+  const options = [reading, translated].map((read) => listPickedEntries(read));
+  const place = options[0]?.findIndex((option) => option.pick && isSamePick(option.pick, pick));
+  return options[1]?.[place ?? -1] ?? null;
 }
 
 /** What a start with no name is for: all the exam's one notice says. Null when several were read, so the app asks. */

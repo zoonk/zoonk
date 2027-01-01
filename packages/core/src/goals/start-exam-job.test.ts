@@ -231,5 +231,18 @@ describe("starting one of an exam's jobs from its page", () => {
 
     expect(settings).toMatchObject({ examChoices: [{ group: "Job", subjects: ["Psychologist"] }] });
     await expect(readOnboarding(goal.id)).resolves.toMatchObject({ required: [] });
+
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({
+        examBlueprintId: readings[0]?.id ?? "",
+        language: "pt",
+        words: { Clerk: "Escriturário", Job: "Cargo", Psychologist: "Psicólogo" },
+      });
+
+    // The same job from an app in another language is the plan they have.
+    await expect(
+      startCoursePath({ courseId: page.id, input: { job: "Psychologist", language: "pt" } }),
+    ).resolves.toMatchObject({ goal: { id: goal.id }, status: "existing" });
   });
 });

@@ -135,8 +135,12 @@ export async function findStartJob({
   language?: string;
 }): Promise<string | null> {
   const exam = job && isUuid(courseId) ? await loadCourseExam(courseId) : null;
+
   const entry = exam && findNamedEntry({ exam, job });
-  const named = entry && language ? await translateEntry({ entry, exam, language }) : entry;
+
+  const named =
+    entry && language ? await translateEntry({ entry, examId: exam.id, language }) : entry;
+
   return named?.name ?? null;
 }
 
@@ -284,7 +288,7 @@ async function startExam({
 
   const named =
     found && decision.kind !== "same"
-      ? await translateEntry({ entry: found, exam: source, language })
+      ? await translateEntry({ entry: found, examId: source.id, language })
       : found;
 
   const entry = named ?? findOnlyEntry(exam);

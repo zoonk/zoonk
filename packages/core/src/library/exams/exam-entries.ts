@@ -15,7 +15,7 @@ export type ExamEntry = {
  * In a notice read for several jobs, each is an entry of its own, whatever everyone sits beside it.
  * So is each option of a choice that is all a candidate sits.
  */
-function listPickedEntries(reading: LearnerExamBlueprint): ExamEntry[] {
+export function listPickedEntries(reading: LearnerExamBlueprint): ExamEntry[] {
   const { edition, structure } = readLearnerExamContent(reading);
   const jobs = new Set(edition.jobs);
 

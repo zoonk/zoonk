@@ -23,20 +23,24 @@ export function ExamActions({
   examId,
   hasNotice,
   hasSkillGraph,
+  isOnly,
   isShared,
   jobId,
   name,
-  others,
+  mergeTargets,
 }: {
   examId: string;
   hasNotice: boolean;
   hasSkillGraph: boolean;
   /** A learner's own exam is never merged with another. */
+  /** The exam's one job, which moves with the whole exam. */
+  isOnly: boolean;
   isShared: boolean;
   jobId: string;
   name: string;
   /** The exam's other jobs, phases or papers. */
-  others: AdminTarget[];
+  /** The exam's other jobs read in this one's language: the same job in another one is its own copy. */
+  mergeTargets: AdminTarget[];
 }) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const toggle = (next: Dialog) => (open: boolean) => setDialog(open ? next : null);
@@ -52,19 +56,21 @@ export function ExamActions({
                 Reset skill graph
               </DropdownMenuItem>
             ) : null}
-            {isShared && others.length > 0 ? (
+            {isShared && !isOnly ? (
               <>
                 <DropdownMenuItem onClick={() => setDialog("move")} variant="destructive">
                   <CornerUpRightIcon aria-hidden="true" />
                   Move to another exam
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setDialog("merge")} variant="destructive">
-                  <MergeIcon aria-hidden="true" />
-                  Merge into another job
-                </DropdownMenuItem>
+                {mergeTargets.length > 0 ? (
+                  <DropdownMenuItem onClick={() => setDialog("merge")} variant="destructive">
+                    <MergeIcon aria-hidden="true" />
+                    Merge into another job
+                  </DropdownMenuItem>
+                ) : null}
               </>
             ) : null}
-            {isShared && others.length === 0 ? (
+            {isShared && isOnly ? (
               <DropdownMenuItem onClick={() => setDialog("mergeExam")} variant="destructive">
                 <MergeIcon aria-hidden="true" />
                 Merge into another exam
@@ -125,7 +131,7 @@ export function ExamActions({
         name={name}
         onOpenChange={toggle("merge")}
         open={dialog === "merge"}
-        others={others}
+        others={mergeTargets}
       />
 
       <MergeExamDialog

@@ -76,14 +76,17 @@ async function ExamJobContent({ params, searchParams }: PageProps<"/exams/jobs/[
               examId={job.exam.id}
               hasNotice={Boolean(job.source)}
               hasSkillGraph={Boolean(job.skillGraph)}
+              isOnly={isOnly}
               isShared={job.ownerId === null}
               jobId={job.id}
               name={examName(job)}
-              others={job.others.map((other) => ({
-                id: other.id,
-                name: other.role ?? job.exam.name,
-                note: languageName(other.language),
-              }))}
+              mergeTargets={job.others
+                .filter((other) => other.language === job.language)
+                .map((other) => ({
+                  id: other.id,
+                  name: other.role ?? job.exam.name,
+                  note: languageName(other.language),
+                }))}
             />
           </>
         }

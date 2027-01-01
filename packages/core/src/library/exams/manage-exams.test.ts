@@ -187,15 +187,20 @@ describe(mergeExamJobForAdmin, () => {
     const source = await sourceFixture();
     const auditor = await examBlueprintFixture({ role: "Auditor" });
 
-    const [analyst, elsewhere] = await Promise.all([
+    const [analyst, elsewhere, translated] = await Promise.all([
       examBlueprintFixture({ examId: auditor.examId, role: "Analista" }),
       examBlueprintFixture({ role: "Auditor" }),
+      examBlueprintFixture({ examId: auditor.examId, language: "es", role: "Auditor" }),
     ]);
 
     const learner = await learnerOn(analyst);
 
     await expect(
       asStaff(mergeExamJobForAdmin, { fromId: analyst.id, intoId: elsewhere.id }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+
+    await expect(
+      asStaff(mergeExamJobForAdmin, { fromId: analyst.id, intoId: translated.id }),
     ).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(
