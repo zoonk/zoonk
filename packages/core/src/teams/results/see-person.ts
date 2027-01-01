@@ -8,14 +8,18 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { notThere } from "../access/teams-answer";
 import { isInAMonth, isOnMonthAlone } from "../path/_utils/in-a-month";
 import { byName } from "../people/_utils/by-name";
+import { WORKS_THERE } from "../people/_utils/find-by-name";
 import { findStillHere } from "../people/_utils/find-to-change";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
-import { personLookSchema } from "../people/person-look-contract";
+import { personLookSchema, shownPersonSchema } from "../people/person-look-contract";
+import { drawnPersonSchema, readDrawnPerson } from "../pictures/drawn-person";
 import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { getProofFile } from "../proof/_utils/proof-file";
 import { findWhatWaits } from "../work/give-missing";
 import { toState, workStateSchema } from "./_utils/work-state";
+
+const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
 
@@ -31,6 +35,7 @@ const workSchema = z.object({
   kind: z.enum(KINDS),
   language: z.string().nullable(),
   passed: z.enum(["notYet", "passed"]).nullable(),
+  person: drawnPersonSchema,
   picture: lessonIconSchema.nullable(),
   state: workStateSchema,
   title: z.string().nullable(),
@@ -41,6 +46,7 @@ const waitSchema = workSchema.pick({
   isRequired: true,
   kind: true,
   language: true,
+  person: true,
   picture: true,
   title: true,
 });
@@ -87,7 +93,7 @@ async function readWaits(
     columns: { id: true, language: true, words: true },
     where: { id: { in: waits.map(({ assignmentId }) => assignmentId) } },
     with: {
-      situation: { columns: { ...PICTURED_SITUATION, title: true } },
+      situation: { columns: { ...PICTURED_SITUATION, page: true, title: true } },
       training: { columns: { ...PICTURED_TRAINING, title: true } },
     },
   });
@@ -108,6 +114,7 @@ async function readWaits(
             isRequired: Boolean(given.training?.cardId),
             kind,
             language: given.language,
+            person: readDrawnPerson(given.situation),
             picture: pictureOf(given.training, given.situation),
             title: given.training?.title ?? given.situation?.title ?? given.words,
           },
@@ -142,13 +149,20 @@ export const seePerson = defineTeamsRead({
     ),
     /** Only while it's ahead. */
     firstDay: z.date().nullable(),
-    groups: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+    groups: z.array(
+      namedSchema.extend({
+        /** Whoever else leads it, besides them and whoever reads. */
+        leads: z.array(shownPersonSchema),
+      }),
+    ),
     hasMonth: z.boolean(),
     id: uuidSchema(),
     isAway: z.boolean(),
     look: personLookSchema,
     name: z.string(),
-    shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
+    shown: z.array(
+      z.object({ id: uuidSchema(), person: drawnPersonSchema, title: z.string().nullable() }),
+    ),
     today: z.date(),
     /** What they get on their first day. */
     waits: z.array(waitSchema),
@@ -163,10 +177,20 @@ export const seePerson = defineTeamsRead({
 
     const earlier = await client.findEarlier(listed);
 
-    const [person, works, shown, proofs, { today }] = await Promise.all([
+    const [person, leads, works, shown, proofs, { today }] = await Promise.all([
       client.query.teamsPeople.findFirst({
         where: { id: personId, leftOn: { isNull: true } },
         with: { groups: { with: { group: { columns: { id: true, name: true } } } } },
+      }),
+      client.query.teamsGroupPeople.findMany({
+        columns: { groupId: true },
+        where: {
+          group: { people: { personId } },
+          leads: true,
+          person: WORKS_THERE,
+          personId: { notIn: [actor.personId, personId] },
+        },
+        with: { person: { columns: { id: true, name: true } } },
       }),
       client.query.teamsWorks.findMany({
         orderBy: (row) => [desc(row.doneOn), asc(row.dueOn), asc(row.id)],
@@ -176,14 +200,14 @@ export const seePerson = defineTeamsRead({
             columns: { forEveryone: true, language: true, pathId: true, words: true },
             with: { targets: { where: { personId } } },
           },
-          situation: { columns: { ...PICTURED_SITUATION, title: true } },
+          situation: { columns: { ...PICTURED_SITUATION, page: true, title: true } },
           training: { columns: { ...PICTURED_TRAINING, title: true } },
         },
       }),
       client.query.teamsShownPractices.findMany({
         orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { personId, until: { gt: now } },
-        with: { situation: { columns: { title: true } } },
+        with: { situation: { columns: { ...PICTURED_SITUATION, page: true, title: true } } },
       }),
       client.query.teamsProofs.findMany({
         orderBy: { doneOn: "desc" },
@@ -206,7 +230,7 @@ export const seePerson = defineTeamsRead({
 
     const [waits, lookOf] = await Promise.all([
       readWaits(client, { now, organizationId, person, today }),
-      client.findLooks([personId]),
+      client.findLooks([personId, ...leads.map(({ person: lead }) => lead.id)]),
     ]);
 
     const pictureOf = await readPictures(
@@ -229,13 +253,25 @@ export const seePerson = defineTeamsRead({
         validUntil: proof.validUntil,
       })),
       firstDay: person.firstDay && person.firstDay > today ? person.firstDay : null,
-      groups: person.groups.map(({ group }) => group).toSorted(byName),
+      groups: person.groups
+        .map(({ group }) => ({
+          ...group,
+          leads: leads
+            .filter(({ groupId }) => groupId === group.id)
+            .map(({ person: lead }) => ({ ...lead, look: lookOf(lead.id) }))
+            .toSorted(byName),
+        }))
+        .toSorted(byName),
       hasMonth: works.some((work) => isInAMonth(work)),
       id: person.id,
       isAway: isAwayOn(today, person),
       look: lookOf(personId),
       name: person.name,
-      shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
+      shown: shown.map(({ id, situation }) => ({
+        id,
+        person: readDrawnPerson(situation),
+        title: situation?.title ?? null,
+      })),
       today,
       // One they have already is among their works.
       waits: waits.filter(({ id }) => !works.some(({ assignmentId }) => assignmentId === id)),
@@ -252,6 +288,7 @@ export const seePerson = defineTeamsRead({
           kind,
           language: assignment.language,
           passed: result,
+          person: readDrawnPerson(situation),
           picture: pictureOf(training, situation),
           state: toState([work]),
           title: training?.title ?? situation?.title ?? assignment.words,

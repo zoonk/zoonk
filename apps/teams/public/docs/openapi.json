@@ -4858,16 +4858,16 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "id": {
+                          "title": {
                             "type": "string"
                           },
-                          "title": {
+                          "id": {
                             "type": "string"
                           }
                         },
                         "required": [
-                          "id",
-                          "title"
+                          "title",
+                          "id"
                         ],
                         "additionalProperties": false
                       }
@@ -4877,6 +4877,9 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "title": {
+                            "type": "string"
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
@@ -4884,15 +4887,12 @@
                           },
                           "isDraft": {
                             "type": "boolean"
-                          },
-                          "title": {
-                            "type": "string"
                           }
                         },
                         "required": [
+                          "title",
                           "id",
-                          "isDraft",
-                          "title"
+                          "isDraft"
                         ],
                         "additionalProperties": false
                       }
@@ -7416,12 +7416,80 @@
                                   "woman"
                                 ]
                               },
+                              "look": {
+                                "type": "object",
+                                "properties": {
+                                  "beard": {
+                                    "type": "boolean"
+                                  },
+                                  "glasses": {
+                                    "type": "boolean"
+                                  },
+                                  "hair": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "bald",
+                                          "bun",
+                                          "curly",
+                                          "long",
+                                          "medium",
+                                          "ponytail",
+                                          "short",
+                                          "wavy"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "hairColor": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "black",
+                                          "blond",
+                                          "brown",
+                                          "gray",
+                                          "red",
+                                          "white"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "beard",
+                                  "glasses",
+                                  "hair",
+                                  "hairColor"
+                                ]
+                              },
                               "name": {
                                 "type": "string"
                               },
                               "relation": {
                                 "type": "string",
                                 "description": "Aim for 40 characters or fewer."
+                              },
+                              "face": {
+                                "type": "string",
+                                "enum": [
+                                  "first-call",
+                                  "hard-feedback",
+                                  "no-to-a-raise",
+                                  "refund-after-45-days",
+                                  "sofa-arrived-torn",
+                                  "strangers-address",
+                                  "told-about-harassment",
+                                  "too-expensive"
+                                ]
                               }
                             },
                             "required": [

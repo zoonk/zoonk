@@ -11,6 +11,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -21,7 +22,6 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -94,7 +94,7 @@ export function AskQuestion({
         {answerers.map((person) => (
           <ListRowButton key={person.id} onClick={() => setAsking(person)}>
             <ListRowLeading>
-              <PersonAvatar person={person} />
+              <PersonFace isNamed person={person} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>

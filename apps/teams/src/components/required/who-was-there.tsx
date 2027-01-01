@@ -1,10 +1,11 @@
 "use client";
 
 import { EverybodyButton } from "@/components/people/listed-people";
-import { PeopleChecks } from "@/components/people/people-checks";
 import { PersonPicker } from "@/components/people/person-picker";
+import { listShortNames } from "@/components/people/short-names";
 import { useChange } from "@/components/use-change";
 import { findGroupPeopleAction } from "@/lib/actions/proof-actions";
+import { FaceWall, FaceWallAdd, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import {
   ListGroup,
   ListRowButton,
@@ -14,7 +15,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { CheckIcon, PlusIcon, UsersIcon } from "lucide-react";
+import { CheckIcon, UsersIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 
@@ -98,7 +99,7 @@ function AddPeople({
   );
 }
 
-/** A team comes ticked, like somebody picked by name, and whoever was absent is unticked before it's recorded. */
+/** A team comes picked, like somebody added by name, and a press on whoever was absent leaves them out. */
 export function WhoWasThere({
   company,
   groups,
@@ -120,6 +121,13 @@ export function WhoWasThere({
   const t = useExtracted();
   const title = useWhoWasThere();
   const [isAdding, setIsAdding] = useState(false);
+  const labels = listShortNames(people);
+
+  const press = (personId: string) =>
+    onChange(
+      new Set(here.has(personId) ? [...here].filter((id) => id !== personId) : [...here, personId]),
+    );
+
   const isEverybody = people.length > 0 && people.every(({ id }) => here.has(id));
 
   return (
@@ -133,30 +141,25 @@ export function WhoWasThere({
           />
         )}
       </PageSectionHeader>
-      <ListGroup>
-        {people.length > 0 && (
-          <PeopleChecks
-            label={title}
-            onChange={(ids) => onChange(new Set(ids))}
-            people={people}
-            value={[...here]}
+      <FaceWall>
+        {people.map((person) => (
+          <FaceWallPerson
+            isPicked={here.has(person.id)}
+            key={person.id}
+            label={labels.get(person.id)}
+            open={{ onClick: () => press(person.id) }}
+            person={person}
           />
-        )}
-        <ListRowButton chevron={false} onClick={() => setIsAdding(true)}>
-          <ListRowIcon className="w-6">
-            <PlusIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>
-              {t({
-                description:
-                  "A button. Adds a person, or a whole team, to the list of who was in a training.",
-                message: "Add people",
-              })}
-            </ListRowTitle>
-          </ListRowContent>
-        </ListRowButton>
-      </ListGroup>
+        ))}
+        <FaceWallAdd
+          label={t({
+            description:
+              "A button. Adds a person, or a whole team, to the list of who was in a training.",
+            message: "Add people",
+          })}
+          onClick={() => setIsAdding(true)}
+        />
+      </FaceWall>
       {isAdding && (
         <AddPeople
           company={company}
@@ -164,9 +167,8 @@ export function WhoWasThere({
           here={here}
           onClose={() => setIsAdding(false)}
           onPerson={(person) => {
-            const others = [...here].filter((id) => id !== person.id);
             onAdd([person]);
-            onChange(new Set(here.has(person.id) ? others : [...others, person.id]));
+            press(person.id);
           }}
           onTeam={(team) => {
             const others = team.filter(({ id }) => id !== selfId);

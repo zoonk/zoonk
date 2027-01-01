@@ -1,13 +1,12 @@
 import "server-only";
-import { asc, db } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
-import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
-import { findWeek, readMonth } from "./_utils/read-month";
+import { isOver, readMonth } from "./_utils/read-month";
 import { monthItemSchema } from "./month-contract";
 
 const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
@@ -17,29 +16,20 @@ export const seeFirstMonth = defineTeamsRead({
   name: "seeFirstMonth",
   needs: "leads",
   output: z.object({
-    awayUntil: z.date().nullable(),
     buddy: namedSchema.extend({ met: z.int(), until: z.date().nullable() }).nullable(),
     id: uuidSchema(),
-    isAway: z.boolean(),
+    isOver: z.boolean(),
     items: z.array(monthItemSchema),
+    lastDay: z.date(),
     me: uuidSchema(),
-    name: z.string(),
-    shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
     today: z.date(),
-    week: z.int(),
-    weeks: z.int(),
   }),
   reach: "people",
   run: async ({ actor: { organizationId, personId: me }, db: client, now }, { personId }) => {
-    const [person, shown, { today }] = await Promise.all([
+    const [person, { today }] = await Promise.all([
       client.query.teamsPeople.findFirst({
         where: { id: personId, leftOn: { isNull: true } },
         with: { buddy: { columns: { id: true, name: true } } },
-      }),
-      client.query.teamsShownPractices.findMany({
-        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-        where: { answeredAt: { isNull: true }, personId, until: { gt: now } },
-        with: { situation: { columns: { title: true } } },
       }),
       readToday(client, now),
     ]);
@@ -50,10 +40,9 @@ export const seeFirstMonth = defineTeamsRead({
       return notThere();
     }
 
-    const { awayUntil, buddy, buddyUntil } = person;
+    const { buddy, buddyUntil } = person;
 
     return {
-      awayUntil,
       buddy: buddy && {
         ...buddy,
         met: month.items.filter(
@@ -62,13 +51,11 @@ export const seeFirstMonth = defineTeamsRead({
         until: buddyUntil,
       },
       id: person.id,
-      isAway: isAwayOn(today, person),
+      isOver: isOver(month, today),
       items: month.items,
+      lastDay: month.lastDay,
       me,
-      name: person.name,
-      shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
       today,
-      ...findWeek(month, today),
     };
   },
   tool: false,

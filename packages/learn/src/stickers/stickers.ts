@@ -10,6 +10,14 @@ export const STICKERS = {
     smallUrl: new URL("files/alarm-clock-96.webp", import.meta.url).href,
     url: new URL("files/alarm-clock-256.webp", import.meta.url).href,
   },
+  "alphabet block": {
+    smallUrl: new URL("files/alphabet-block-96.webp", import.meta.url).href,
+    url: new URL("files/alphabet-block-256.webp", import.meta.url).href,
+  },
+  "application form": {
+    smallUrl: new URL("files/application-form-96.webp", import.meta.url).href,
+    url: new URL("files/application-form-256.webp", import.meta.url).href,
+  },
   atom: {
     smallUrl: new URL("files/atom-96.webp", import.meta.url).href,
     url: new URL("files/atom-256.webp", import.meta.url).href,
@@ -18,13 +26,25 @@ export const STICKERS = {
     smallUrl: new URL("files/backpack-96.webp", import.meta.url).href,
     url: new URL("files/backpack-256.webp", import.meta.url).href,
   },
+  bacterium: {
+    smallUrl: new URL("files/bacterium-96.webp", import.meta.url).href,
+    url: new URL("files/bacterium-256.webp", import.meta.url).href,
+  },
   "balance scale": {
     smallUrl: new URL("files/balance-scale-96.webp", import.meta.url).href,
     url: new URL("files/balance-scale-256.webp", import.meta.url).href,
   },
+  banknote: {
+    smallUrl: new URL("files/banknote-96.webp", import.meta.url).href,
+    url: new URL("files/banknote-256.webp", import.meta.url).href,
+  },
   "bar chart": {
     smallUrl: new URL("files/bar-chart-96.webp", import.meta.url).href,
     url: new URL("files/bar-chart-256.webp", import.meta.url).href,
+  },
+  "beer mug": {
+    smallUrl: new URL("files/beer-mug-96.webp", import.meta.url).href,
+    url: new URL("files/beer-mug-256.webp", import.meta.url).href,
   },
   bell: {
     smallUrl: new URL("files/bell-96.webp", import.meta.url).href,
@@ -82,6 +102,10 @@ export const STICKERS = {
     smallUrl: new URL("files/computer-96.webp", import.meta.url).href,
     url: new URL("files/computer-256.webp", import.meta.url).href,
   },
+  "computer monitor": {
+    smallUrl: new URL("files/computer-monitor-96.webp", import.meta.url).href,
+    url: new URL("files/computer-monitor-256.webp", import.meta.url).href,
+  },
   contract: {
     smallUrl: new URL("files/contract-96.webp", import.meta.url).href,
     url: new URL("files/contract-256.webp", import.meta.url).href,
@@ -114,6 +138,14 @@ export const STICKERS = {
     smallUrl: new URL("files/dice-96.webp", import.meta.url).href,
     url: new URL("files/dice-256.webp", import.meta.url).href,
   },
+  "door lock": {
+    smallUrl: new URL("files/door-lock-96.webp", import.meta.url).href,
+    url: new URL("files/door-lock-256.webp", import.meta.url).href,
+  },
+  ear: {
+    smallUrl: new URL("files/ear-96.webp", import.meta.url).href,
+    url: new URL("files/ear-256.webp", import.meta.url).href,
+  },
   envelope: {
     smallUrl: new URL("files/envelope-96.webp", import.meta.url).href,
     url: new URL("files/envelope-256.webp", import.meta.url).href,
@@ -145,6 +177,14 @@ export const STICKERS = {
   forklift: {
     smallUrl: new URL("files/forklift-96.webp", import.meta.url).href,
     url: new URL("files/forklift-256.webp", import.meta.url).href,
+  },
+  "gas cylinder": {
+    smallUrl: new URL("files/gas-cylinder-96.webp", import.meta.url).href,
+    url: new URL("files/gas-cylinder-256.webp", import.meta.url).href,
+  },
+  "gas pump": {
+    smallUrl: new URL("files/gas-pump-96.webp", import.meta.url).href,
+    url: new URL("files/gas-pump-256.webp", import.meta.url).href,
   },
   gear: {
     smallUrl: new URL("files/gear-96.webp", import.meta.url).href,
@@ -182,6 +222,14 @@ export const STICKERS = {
     smallUrl: new URL("files/headphones-96.webp", import.meta.url).href,
     url: new URL("files/headphones-256.webp", import.meta.url).href,
   },
+  "helping hand": {
+    smallUrl: new URL("files/helping-hand-96.webp", import.meta.url).href,
+    url: new URL("files/helping-hand-256.webp", import.meta.url).href,
+  },
+  "hotel bed": {
+    smallUrl: new URL("files/hotel-bed-96.webp", import.meta.url).href,
+    url: new URL("files/hotel-bed-256.webp", import.meta.url).href,
+  },
   house: {
     smallUrl: new URL("files/house-96.webp", import.meta.url).href,
     url: new URL("files/house-256.webp", import.meta.url).href,
@@ -193,6 +241,10 @@ export const STICKERS = {
   key: {
     smallUrl: new URL("files/key-96.webp", import.meta.url).href,
     url: new URL("files/key-256.webp", import.meta.url).href,
+  },
+  ladder: {
+    smallUrl: new URL("files/ladder-96.webp", import.meta.url).href,
+    url: new URL("files/ladder-256.webp", import.meta.url).href,
   },
   laptop: {
     smallUrl: new URL("files/laptop-96.webp", import.meta.url).href,
@@ -209,6 +261,10 @@ export const STICKERS = {
   "light bulb": {
     smallUrl: new URL("files/light-bulb-96.webp", import.meta.url).href,
     url: new URL("files/light-bulb-256.webp", import.meta.url).href,
+  },
+  "lightning bolt": {
+    smallUrl: new URL("files/lightning-bolt-96.webp", import.meta.url).href,
+    url: new URL("files/lightning-bolt-256.webp", import.meta.url).href,
   },
   "magnifying glass": {
     smallUrl: new URL("files/magnifying-glass-96.webp", import.meta.url).href,
@@ -250,6 +306,14 @@ export const STICKERS = {
     smallUrl: new URL("files/mirror-96.webp", import.meta.url).href,
     url: new URL("files/mirror-256.webp", import.meta.url).href,
   },
+  mop: {
+    smallUrl: new URL("files/mop-96.webp", import.meta.url).href,
+    url: new URL("files/mop-256.webp", import.meta.url).href,
+  },
+  motorcycle: {
+    smallUrl: new URL("files/motorcycle-96.webp", import.meta.url).href,
+    url: new URL("files/motorcycle-256.webp", import.meta.url).href,
+  },
   "name tag": {
     smallUrl: new URL("files/name-tag-96.webp", import.meta.url).href,
     url: new URL("files/name-tag-256.webp", import.meta.url).href,
@@ -286,6 +350,10 @@ export const STICKERS = {
     smallUrl: new URL("files/piggy-bank-96.webp", import.meta.url).href,
     url: new URL("files/piggy-bank-256.webp", import.meta.url).href,
   },
+  "police badge": {
+    smallUrl: new URL("files/police-badge-96.webp", import.meta.url).href,
+    url: new URL("files/police-badge-256.webp", import.meta.url).href,
+  },
   "price tag": {
     smallUrl: new URL("files/price-tag-96.webp", import.meta.url).href,
     url: new URL("files/price-tag-256.webp", import.meta.url).href,
@@ -305,6 +373,14 @@ export const STICKERS = {
   receipt: {
     smallUrl: new URL("files/receipt-96.webp", import.meta.url).href,
     url: new URL("files/receipt-256.webp", import.meta.url).href,
+  },
+  "restaurant menu": {
+    smallUrl: new URL("files/restaurant-menu-96.webp", import.meta.url).href,
+    url: new URL("files/restaurant-menu-256.webp", import.meta.url).href,
+  },
+  robot: {
+    smallUrl: new URL("files/robot-96.webp", import.meta.url).href,
+    url: new URL("files/robot-256.webp", import.meta.url).href,
   },
   "running shoe": {
     smallUrl: new URL("files/running-shoe-96.webp", import.meta.url).href,
@@ -329,6 +405,10 @@ export const STICKERS = {
   "speech bubble": {
     smallUrl: new URL("files/speech-bubble-96.webp", import.meta.url).href,
     url: new URL("files/speech-bubble-256.webp", import.meta.url).href,
+  },
+  stage: {
+    smallUrl: new URL("files/stage-96.webp", import.meta.url).href,
+    url: new URL("files/stage-256.webp", import.meta.url).href,
   },
   stethoscope: {
     smallUrl: new URL("files/stethoscope-96.webp", import.meta.url).href,
@@ -362,9 +442,21 @@ export const STICKERS = {
     smallUrl: new URL("files/toolbox-96.webp", import.meta.url).href,
     url: new URL("files/toolbox-256.webp", import.meta.url).href,
   },
+  tunnel: {
+    smallUrl: new URL("files/tunnel-96.webp", import.meta.url).href,
+    url: new URL("files/tunnel-256.webp", import.meta.url).href,
+  },
   umbrella: {
     smallUrl: new URL("files/umbrella-96.webp", import.meta.url).href,
     url: new URL("files/umbrella-256.webp", import.meta.url).href,
+  },
+  warehouse: {
+    smallUrl: new URL("files/warehouse-96.webp", import.meta.url).href,
+    url: new URL("files/warehouse-256.webp", import.meta.url).href,
+  },
+  "work glove": {
+    smallUrl: new URL("files/work-glove-96.webp", import.meta.url).href,
+    url: new URL("files/work-glove-256.webp", import.meta.url).href,
   },
 } as const satisfies Readonly<Record<string, LessonIcon>>;
 

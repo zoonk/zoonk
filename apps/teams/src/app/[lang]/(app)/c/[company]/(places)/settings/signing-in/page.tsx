@@ -8,7 +8,7 @@ type Props = PageProps<"/[lang]/c/[company]/settings/signing-in">;
 /** Links to join are made and stopped where people are brought in. */
 async function ToLinks({ params }: Props) {
   const [{ company }, locale] = await Promise.all([params, getAppLocale()]);
-  return permanentRedirect({ href: getCompanyPath(company, "/people/link"), locale });
+  return permanentRedirect({ href: getCompanyPath(company, "/people/add"), locale });
 }
 
 export default function SigningInPage(props: Props) {

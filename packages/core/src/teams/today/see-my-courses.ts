@@ -30,8 +30,6 @@ const courseSchema = z.object({
   waitsFor: z.enum(WORK_NEEDS).nullable(),
 });
 
-type MyCourse = z.output<typeof courseSchema>;
-
 async function listBegunIds(database: OwnDb): Promise<string[]> {
   const [parts, done] = await Promise.all([
     database.query.teamsOwnParts.findMany({

@@ -39,7 +39,7 @@ test("a role opens beside the settings, keeps the list there and leads back", as
 
   await page.goto(`${settings}/signing-in`);
 
-  await expect(page).toHaveURL(new RegExp(`/c/${company}/people/link$`, "u"));
+  await expect(page).toHaveURL(new RegExp(`/c/${company}/people/add$`, "u"));
 });
 
 test("on a phone the list is the page, and what's picked takes its place", async ({

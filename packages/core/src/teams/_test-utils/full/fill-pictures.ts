@@ -3,7 +3,6 @@ import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { READY_SITUATIONS } from "../../../practice/ready/ready-situations";
 import { getLawPicture } from "../../../requirements/law-pictures";
 import { lawCards } from "../../../requirements/requirements";
-import { WORK_PICTURES } from "../../../requirements/work-pictures";
 import { type TeamsWorld } from "../teams-world";
 
 /** A picture for whatever can have one. The library's are everybody's, so another test may have drawn them first. */
@@ -15,7 +14,6 @@ export async function fillPictures({
   const names = new Set([
     ...lawCards.map((card) => getLawPicture(card)),
     ...READY_SITUATIONS.map(({ picture }) => picture),
-    ...Object.values(WORK_PICTURES),
   ]);
 
   await db

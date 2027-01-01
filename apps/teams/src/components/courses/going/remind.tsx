@@ -5,7 +5,7 @@ import { useDayWords } from "@/components/given/day";
 import { useLeavesAt } from "@/components/hears/use-leaves-at";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { writeToPeopleAction } from "@/components/results/lead-actions";
-import { useWritten } from "@/components/results/write-to";
+import { useWritten } from "@/components/results/use-written";
 import { useChange } from "@/components/use-change";
 import { openReminderAction } from "@/lib/actions/going-actions";
 import { type Hears } from "@zoonk/core/teams/messages/who-hears";
