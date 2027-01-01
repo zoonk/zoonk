@@ -1,27 +1,20 @@
 import SwiftUI
 
 struct DayListWords {
-  /// What the list is of.
-  let title: Text
-  /// The whole list, beside `needs`. A word for "all" has a gender in most languages, so each list
-  /// brings its own.
-  let all: Text
   let find: Text
-  /// The ones that need something.
-  let needs: Text
+  /// How many need something, for VoiceOver.
+  let needs: (Int) -> Text
   let nothing: Text
 }
 
 /// A day by school or by class, one row for each: a long one is searched, or cut to the ones that
 /// need something.
 struct DayList<Item, Row: View>: View {
-  private enum Only: Hashable { case needs }
-
   /// As many as somebody goes through at once. With more, they look for one by its name.
   private static var easyToSee: Int { 12 }
 
   @State private var typed = ""
-  @State private var only: Only?
+  @State private var onlyNeeds = false
 
   let items: [Item]
   let id: KeyPath<Item, String>
@@ -34,7 +27,7 @@ struct DayList<Item, Row: View>: View {
   var body: some View {
     let needs = items.filter(hasNeed)
     // With nothing left to look at there's no way back from an empty list but the whole one.
-    let isCut = only == .needs && !needs.isEmpty
+    let isCut = onlyNeeds && !needs.isEmpty
     let asked = typed.trimmingCharacters(in: .whitespaces)
     let shown = (isCut ? needs : items).filter {
       asked.isEmpty || name($0).localizedStandardContains(asked)
@@ -43,15 +36,15 @@ struct DayList<Item, Row: View>: View {
     if items.count > Self.easyToSee {
       SearchField(prompt: words.find, typed: $typed).followsBlock()
       if !needs.isEmpty {
-        FilterChips(groups: [Only.needs], selection: $only, name: words.title) { group in
-          if group == nil {
-            words.all
-            Text(items.count, format: .number).fixedSize()
-          } else {
-            words.needs
-            Text(needs.count, format: .number).fixedSize()
+        ToggleChip(isOn: isCut) {
+          onlyNeeds.toggle()
+        } label: {
+          HStack(spacing: 6) {
+            Image(systemName: "exclamationmark.circle").foregroundStyle(Color(.warning))
+            Text(needs.count, format: .number)
           }
         }
+        .accessibilityLabel(words.needs(needs.count))
         .listBlock()
         .followsBlock()
       }

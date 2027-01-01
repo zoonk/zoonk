@@ -15,7 +15,7 @@ private struct MeetingsScreen: View {
   @State private var weeksAhead = 0
   @State private var picked: Set<WeekHour> = []
   @State private var opened: WeekHour?
-  @State private var isOffering = false
+  @State private var offering: Offer?
   @State private var wasOffered = false
 
   let schoolID: String
@@ -43,7 +43,7 @@ private struct MeetingsScreen: View {
     .bottomBar(note: note) {
       if !picked.isEmpty {
         Button {
-          isOffering = true
+          offering = Offer(hours: picked)
         } label: {
           Text(
             "Offer \(picked.count) hours", tableName: "Teacher",
@@ -53,9 +53,9 @@ private struct MeetingsScreen: View {
         .buttonStyle(.mainAction)
       }
     }
-    .presentsSheet(isPresented: $isOffering) {
-      OfferTimes(schoolID: schoolID, hours: picked) {
-        picked = []
+    .presentsSheet(item: $offering) { offer in
+      OfferTimes(schoolID: schoolID, hours: offer.hours, today: now.day) {
+        if offer.hours != nil { picked = [] }
         wasOffered = true
       }
     }
@@ -79,27 +79,29 @@ private struct MeetingsScreen: View {
     ZoonkList {
       Section { ThingHead(String(localized: title), art: .kind(.plan)) }
       Section {
-        MeetingWeek(
-          firstHour: firstHour, from: from, times: times.map { ($0.hour(in: zone), $0) },
-          picked: picked, goBack: weeksAhead > 0 ? { weeksAhead -= 1 } : nil,
-          goOn: { weeksAhead += 1 }, press: { picked.formSymmetricDifference([$0]) },
-          open: { opened = $0 }
-        )
+        VStack(alignment: .leading, spacing: 12) {
+          MeetingWeek(
+            week: MeetingWeekDays(
+              now: now, weeksAhead: weeksAhead, after: firstHour,
+              meetings: times.map { $0.hour(in: zone) }),
+            times: times.map { ($0.hour(in: zone), $0) }, picked: picked,
+            goBack: weeksAhead > 0 ? { weeksAhead -= 1 } : nil, goOn: { weeksAhead += 1 },
+            press: { picked.formSymmetricDifference([$0]) }, open: { opened = $0 })
+          Button {
+            offering = Offer(hours: nil)
+          } label: {
+            OfferTimes.otherHours
+          }
+          .buttonStyle(.outline)
+        }
         .listBlock()
       }
     }
   }
 
-  /// Tomorrow, or so many weeks after it.
-  private var from: String {
-    let today = PlanDate.today(
-      dependencies.clock.now, in: TimeZone(identifier: zone) ?? .gmt)
-    let day = (PlanDate.date(today) ?? .now).addingTimeInterval(
-      Double(1 + weeksAhead * 7) * 86_400)
-    return PlanDate.isoDate(day)
-  }
+  private var now: WeekHour { WeekHour(at: dependencies.clock.now, in: zone) }
 
-  /// The one their classes are over by. The hours before it are a press away.
+  /// The one their classes are over by.
   private var firstHour: Int {
     let ends = (dependencies.today.teacher.value?.meetings ?? [])
       .filter { $0.schoolId == schoolID }.compactMap { $0.ends?.split(separator: ":") }
@@ -110,27 +112,34 @@ private struct MeetingsScreen: View {
   }
 }
 
-extension OfferedMeeting {
-  fileprivate func hour(in zone: String) -> WeekHour {
+/// The hours they pressed, or some the week doesn't show.
+private struct Offer: Identifiable {
+  /// As they were pressed, so the sheet says them until it's gone.
+  let hours: Set<WeekHour>?
+  var id: Bool { hours == nil }
+}
+
+extension WeekHour {
+  fileprivate init(at moment: Date, in zone: String) {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: zone) ?? .gmt
-    return WeekHour(
-      day: PlanDate.today(startsAt, in: calendar.timeZone),
-      hour: calendar.component(.hour, from: startsAt))
+    self.init(
+      day: PlanDate.today(moment, in: calendar.timeZone),
+      hour: calendar.component(.hour, from: moment))
   }
 }
 
-/// Five days by the hour. An empty hour is pressed to offer it, and one with somebody in it opens.
+extension OfferedMeeting {
+  fileprivate static var stillFree: String {
+    String(localized: "Still free", table: "Teacher", comment: "A time nobody took.")
+  }
+
+  fileprivate func hour(in zone: String) -> WeekHour { WeekHour(at: startsAt, in: zone) }
+}
+
+/// A week by the hour. An empty hour is pressed to offer it, and one with somebody in it opens.
 private struct MeetingWeek: View {
-  private static let days = 5
-  /// When schools meet families. Whatever they have outside of it widens the week.
-  private static let earliest = 7
-  private static let latest = 20
-
-  @State private var showsAll = false
-
-  let firstHour: Int
-  let from: String
+  let week: MeetingWeekDays
   let times: [(hour: WeekHour, time: OfferedMeeting)]
   let picked: Set<WeekHour>
   /// Nil on the first week.
@@ -140,19 +149,13 @@ private struct MeetingWeek: View {
   let open: (WeekHour) -> Void
 
   var body: some View {
-    let days = workDays
-    let shown = times.filter { days.contains($0.hour.day) }
-    let hours = shown.map(\.hour.hour)
-    let first = min(showsAll ? Self.earliest : firstHour, hours.min() ?? 24)
-    let last = max(Self.latest, hours.max() ?? 0)
-
     VStack(alignment: .leading, spacing: 8) {
       WeekSteps(before: goBack, after: goOn).frame(maxWidth: .infinity, alignment: .trailing)
 
       Grid(horizontalSpacing: 6, verticalSpacing: 6) {
         GridRow {
           Color.clear.frame(width: 56, height: 1)
-          ForEach(days, id: \.self) { day in
+          ForEach(week.days, id: \.self) { day in
             Text(verbatim: dayWords(day))
               .typeStyle(.meta.weight(.medium))
               .dynamicTypeSize(...DynamicTypeSize.large)
@@ -160,7 +163,7 @@ private struct MeetingWeek: View {
               .frame(maxWidth: .infinity)
           }
         }
-        ForEach(first...last, id: \.self) { hour in
+        ForEach(week.hours, id: \.self) { hour in
           GridRow(alignment: .top) {
             // All of them with AM or PM where one needs it, as the last one does.
             Text(verbatim: PlanDate.timeOfDay(minutes: hour * 60))
@@ -171,35 +174,14 @@ private struct MeetingWeek: View {
               .minimumScaleFactor(0.7)
               .frame(width: 56, alignment: .leading)
               .padding(.top, 4)
-            ForEach(days, id: \.self) { day in
+            ForEach(week.days, id: \.self) { day in
               let one = WeekHour(day: day, hour: hour)
-              cell(one, shown.filter { $0.hour == one }.map(\.time))
+              cell(one, times.filter { $0.hour == one }.map(\.time))
             }
           }
         }
       }
-
-      if first > Self.earliest {
-        Button {
-          showsAll = true
-        } label: {
-          Text(
-            "Other hours", tableName: "Teacher",
-            comment: "[button] Shows the hours of a day before the ones a teacher can pick.")
-        }
-        .buttonStyle(.outline)
-      }
     }
-  }
-
-  /// The next days somebody works, from one on.
-  private var workDays: [String] {
-    guard let first = PlanDate.date(from) else { return [] }
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = .gmt
-    return (0..<Self.days + 2).map { first.addingTimeInterval(Double($0) * 86_400) }
-      .filter { ![1, 7].contains(calendar.component(.weekday, from: $0)) }
-      .prefix(Self.days).map(PlanDate.isoDate)
   }
 
   private func dayWords(_ day: String) -> String {
@@ -208,7 +190,9 @@ private struct MeetingWeek: View {
 
   private func cell(_ hour: WeekHour, _ here: [OfferedMeeting]) -> some View {
     let isPicked = picked.contains(hour)
-    let who = here.compactMap(\.child)
+    let coming = here.filter { $0.childId != nil }
+    let who =
+      here.isEmpty ? [] : coming.isEmpty ? [OfferedMeeting.stillFree] : coming.compactMap(\.child)
     let when = "\(dayWords(hour.day)), \(PlanDate.clockTime(minutes: hour.hour * 60))"
 
     return Button {
@@ -222,11 +206,11 @@ private struct MeetingWeek: View {
               : here.isEmpty ? Color.muted.opacity(0.6) : Color.success.opacity(0.15))
         if isPicked {
           Image(systemName: "checkmark").foregroundStyle(Color(.background))
-        } else if !here.isEmpty, who.isEmpty {
+        } else if !here.isEmpty, coming.isEmpty {
           Image(systemName: "checkmark").foregroundStyle(.successText)
         } else {
           FlowLayout(spacing: 2, rowAlignment: .center) {
-            ForEach(here.filter { $0.childId != nil }, id: \.id) { one in
+            ForEach(coming, id: \.id) { one in
               PersonFace(
                 person: FacePerson(id: one.childId ?? one.id, name: one.child ?? ""), size: 26)
             }
@@ -238,6 +222,7 @@ private struct MeetingWeek: View {
       .contentShape(.rect)
     }
     .buttonStyle(.press)
+    .disabled(here.isEmpty && week.hasBegun(hour))
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(verbatim: ([when] + who).joined(separator: ", ")))
     .accessibilityAddTraits(isPicked ? [.isButton, .isSelected] : .isButton)
@@ -283,8 +268,7 @@ private struct MeetingsOfHour: View {
 
   private func row(_ time: OfferedMeeting) -> some View {
     ListRow(
-      time.child
-        ?? String(localized: "Still free", table: "Teacher", comment: "A time nobody took."),
+      time.child ?? OfferedMeeting.stillFree,
       description: time.takenBy.map { Text(verbatim: $0) }, stackedLeadingSpacing: 2,
       valuePart: .declared
     ) {
@@ -329,11 +313,34 @@ private struct OfferTimes: View {
   @State private var minutes = OfferTimes.lengths[0]
   @State private var way = Way.inPerson
   @State private var place = ""
+  @State private var own: OwnHours
   @State private var offering = OneChange()
 
   let schoolID: String
-  let hours: Set<WeekHour>
+  /// Nil to say them here, where the week doesn't show them.
+  let hours: Set<WeekHour>?
   let offered: () -> Void
+
+  static var otherHours: Text {
+    Text(
+      "Other hours", tableName: "Teacher",
+      comment:
+        "A day and hours a teacher can meet families in, which the week on the page doesn't show.")
+  }
+
+  init(schoolID: String, hours: Set<WeekHour>?, today: String, offered: @escaping () -> Void) {
+    self.schoolID = schoolID
+    self.hours = hours
+    self.offered = offered
+    _own = State(initialValue: OwnHours(today: today))
+  }
+
+  private var title: Text {
+    guard let hours else { return Self.otherHours }
+    return Text(
+      "\(hours.count) hours", tableName: "Teacher",
+      comment: "How many hours a teacher can meet families in.")
+  }
 
   var body: some View {
     let list = dependencies.teacher.classes.lists[schoolID]
@@ -341,10 +348,10 @@ private struct OfferTimes: View {
     let chosen = classes.first { $0.id == classID } ?? classes.first
 
     DetailsSheet(
-      title: Text(
-        "\(hours.count) hours", tableName: "Teacher",
-        comment: "How many hours a teacher can meet families in."), note: note
+      title: title, note: note
     ) {
+      if hours == nil { Section { OwnHoursFields(own: $own).listBlock() } }
+
       Section {
         if classes.count > 1 {
           ChipChoices(title: Text("Class", tableName: "Teacher")) {
@@ -405,7 +412,9 @@ private struct OfferTimes: View {
       } label: {
         Text(
           "Send to \(chosen?.name ?? "")", tableName: "Teacher",
-          comment: "[button] A teacher sends the hours they can meet to a class, such as 7B.")
+          comment:
+            "[to-class] On a button. A teacher sends the hours they can meet to a class, such as 7B."
+        )
       }
       .buttonStyle(.mainAction)
       .disabled(chosen == nil || (way == .video && trimmedPlace.isEmpty))
@@ -447,7 +456,9 @@ private struct OfferTimes: View {
       }
     let times = MeetingsToOffer(
       classId: classID,
-      evenings: hours.evenings.map { .init(day: $0.day, ends: $0.ends, starts: $0.starts) },
+      evenings: (hours?.evenings ?? [own.evening]).map {
+        .init(day: $0.day, ends: $0.ends, starts: $0.starts)
+      },
       how: how, minutes: minutes, note: "",
       place: way == .phone || trimmedPlace.isEmpty ? nil : trimmedPlace)
     let writing = dependencies.teacher.writing
@@ -458,5 +469,54 @@ private struct OfferTimes: View {
       offered()
       dismiss()
     }
+  }
+}
+
+/// A day and hours the week doesn't show: a Saturday, or from half past six. Read and picked in GMT,
+/// since a school's day is the same one wherever its teacher is.
+private struct OwnHours {
+  let days: PartialRangeFrom<Date>
+  var day: Date
+  var starts: Date { didSet { ends = min(starts + oldValue.distance(to: ends), lastMinute) } }
+  var ends: Date
+
+  init(today: String) {
+    days = (PlanDate.date(today) ?? .now)...
+    day = PlanDate.date(MeetingWeekDays.saturday(after: today)) ?? .now
+    starts = Date(timeIntervalSince1970: 9 * 3600)
+    ends = Date(timeIntervalSince1970: 10 * 3600)
+  }
+
+  private var lastMinute: Date { Date(timeIntervalSince1970: 86_340) }
+
+  /// A talk fits in it.
+  var laterTimes: ClosedRange<Date> { min(starts + 600, lastMinute)...lastMinute }
+
+  var evening: Evening {
+    Evening(
+      day: PlanDate.isoDate(day), from: Int(starts.timeIntervalSince1970) / 60,
+      to: Int(ends.timeIntervalSince1970) / 60)
+  }
+}
+
+private struct OwnHoursFields: View {
+  @Binding var own: OwnHours
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      DatePicker(selection: $own.day, in: own.days, displayedComponents: .date) {
+        Text("Day", tableName: "Teacher")
+      }
+      Divider()
+      DatePicker(selection: $own.starts, displayedComponents: .hourAndMinute) {
+        Text("Starts", tableName: "Teacher")
+      }
+      Divider()
+      DatePicker(selection: $own.ends, in: own.laterTimes, displayedComponents: .hourAndMinute) {
+        Text("Ends", tableName: "Teacher")
+      }
+    }
+    .typeStyle(.rowTitle)
+    .environment(\.timeZone, .gmt)
   }
 }

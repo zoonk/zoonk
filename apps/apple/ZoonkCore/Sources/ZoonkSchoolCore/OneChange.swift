@@ -30,6 +30,19 @@ public final class OneChange {
 
   @ObservationIgnored private var sent: (what: AnyHashable, key: UUID)?
   @ObservationIgnored private var visit = 0
+  /// What came back while another page stood over this one.
+  @ObservationIgnored private var held: (@MainActor () -> Void)?
+
+  /// Something opened over the page, such as a call for help, and the page is still there under it:
+  /// how the change ended waits until it's seen again. For a page the school goes on without, since
+  /// what was answered can't be answered again.
+  public var isCovered = false {
+    didSet {
+      guard !isCovered, let held else { return }
+      self.held = nil
+      held()
+    }
+  }
 
   public init() {}
 
@@ -54,7 +67,7 @@ public final class OneChange {
       switch result {
       case .done(.done(let value)):
         sent = nil
-        if visit == mine { next(value) }
+        if visit == mine { show { next(value) } }
       // Kept for the office, which has it now.
       case .done(.held): sent = nil
       case .done(.refused(let refusal)): settle(ChangeProblem(refusal), in: mine)
@@ -71,9 +84,14 @@ public final class OneChange {
   public func leave() {
     visit += 1
     problem = nil
+    held = nil
   }
 
   private func settle(_ problem: ChangeProblem, in asked: Int) {
-    if visit == asked { self.problem = problem }
+    if visit == asked { show { self.problem = problem } }
+  }
+
+  private func show(_ end: @escaping @MainActor () -> Void) {
+    if isCovered { held = end } else { end() }
   }
 }

@@ -32,8 +32,6 @@ struct FamilyToday: Equatable {
       .sorted { $0.key < $1.key }
       .map { $0.value.sorted { $0.startsAt < $1.startsAt } }
   }
-
-  var asksNothing: Bool { questions.isEmpty && meetings.isEmpty }
 }
 
 extension DataDomain {
@@ -55,6 +53,7 @@ final class TodayStore {
   let schools: SchoolReads<String, SchoolToday>
   let student: Resource<StudentToday>
   let family: Resource<FamilyToday>
+  let questions = FinishQuestions()
 
   private let kept: KeptThings
   private let sessions: SchoolSessions

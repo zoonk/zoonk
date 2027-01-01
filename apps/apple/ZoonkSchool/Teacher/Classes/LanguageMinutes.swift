@@ -7,7 +7,7 @@ import ZoonkSchoolsAPI
 struct AmountTiles: View {
   static let usual = 20
   static let notSaved = LocalizedStringResource("That didn’t save. Try again.", table: "Today")
-  private static let amounts = [10, usual, 30]
+  static let amounts = [10, usual, 30]
 
   var picked: Int?
   /// The one on its way.
@@ -55,34 +55,47 @@ struct AmountTiles: View {
 /// Another amount, only some students, or no goal at all.
 struct LanguageMinutesPage: SchoolPage {
   let subjectID: String
+  let saved: (Int) -> Void
+
+  static func == (one: Self, other: Self) -> Bool { one.subjectID == other.subjectID }
+  func hash(into hasher: inout Hasher) { hasher.combine(subjectID) }
 
   var failureScreen: FailureScreen { .classes }
-  var screen: some View { LanguageMinutesSheet(subjectID: subjectID) }
+  var screen: some View { LanguageMinutesSheet(subjectID: subjectID, saved: saved) }
 }
 
 private struct LanguageMinutesSheet: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(\.dismiss) private var dismiss
+  /// Nil while one of the three is picked.
   @State private var typed: String?
+  @State private var tile: Int?
   /// Nil until somebody is taken out or put back.
-  @State private var picked: Set<String>?
+  @State private var picked: PickedStudents?
   @State private var change = OneChange()
-  private let faceWidth = FaceWidth()
 
   let subjectID: String
+  let saved: (Int) -> Void
 
   private var report: LanguageWeeks? { dependencies.teacher.languages.weeks[subjectID].value }
   private var students: [LanguageWeeks.WeeksPayloadPayload.StudentsPayloadPayload] {
     report?.weeks.first?.students ?? []
   }
   private var asked: Int { report?.rule?.minutes ?? 0 }
-  private var text: String { typed ?? "\(asked > 0 ? asked : AmountTiles.usual)" }
-  private var amount: Int? { Int(text).flatMap { (1...300).contains($0) ? $0 : nil } }
+  private var start: Int { asked > 0 ? asked : AmountTiles.usual }
+  private var text: String {
+    typed ?? (tile != nil || AmountTiles.amounts.contains(start) ? "" : "\(start)")
+  }
+  private var amount: Int? {
+    guard let typed else { return tile ?? start }
+    return Int(typed).flatMap { (1...300).contains($0) ? $0 : nil }
+  }
 
   /// Everybody until somebody is taken out.
-  private var whom: Set<String> {
-    let some = report?.rule?.enrollmentIds ?? []
-    return picked ?? Set(some.isEmpty ? students.map(\.enrollmentId) : some)
+  private var whom: PickedStudents {
+    picked
+      ?? PickedStudents(
+        here: students.map(\.enrollmentId), saved: report?.rule?.enrollmentIds ?? [])
   }
 
   var body: some View {
@@ -92,7 +105,10 @@ private struct LanguageMinutesSheet: View {
     ) {
       Section {
         VStack(alignment: .leading, spacing: 20) {
-          AmountTiles(picked: amount) { typed = "\($0)" }
+          AmountTiles(picked: amount) {
+            tile = $0
+            typed = nil
+          }
           LineField(
             text: Binding(get: { text }, set: { typed = $0 }),
             title: Text("Another amount", tableName: "Teacher"), limit: 6, keyboard: .numberPad)
@@ -117,36 +133,44 @@ private struct LanguageMinutesSheet: View {
         .quietAction()
       }
       BusyButton(isBusy: change.running == "save") {
-        // Nobody left out means the class, so whoever joins it later has it too.
-        if let amount {
-          save(amount, of: whom.count == students.count ? [] : whom.sorted(), as: "save")
-        }
+        if let amount { save(amount, of: whom.listed, as: "save") }
       } label: {
         Text("Save", tableName: "Teacher")
       }
       .buttonStyle(.mainAction)
-      .disabled(amount == nil || whom.isEmpty)
+      .disabled(amount == nil || whom.picked.isEmpty)
     }
     .interactiveDismissDisabled(change.running != nil)
   }
 
   private var whomLabel: Text {
-    whom.count == students.count
+    whom.isEveryone
       ? Text("Everyone", tableName: "Teacher")
-      : Text("\(whom.count) students", tableName: "Teacher")
+      : Text("\(whom.picked.count) students", tableName: "Teacher")
   }
 
+  /// Everybody or nobody with one press, and each by their face.
   private var faces: some View {
-    FaceGrid(faceWidth: faceWidth.value) {
-      ForEach(students, id: \.enrollmentId) { student in
-        let isOn = whom.contains(student.enrollmentId)
-
-        FaceTile(
-          id: student.personId, name: ShownName(student.name), tone: isOn ? .solid : .plain,
-          isOn: isOn, mark: isOn ? "checkmark" : nil
-        ) { picked = whom.symmetricDifference([student.enrollmentId]) }
+    VStack(alignment: .leading, spacing: 12) {
+      ToggleChip(isOn: whom.isEveryone) {
+        pick { $0.toggleEveryone() }
+      } label: {
+        Text("Everyone", tableName: "Teacher")
       }
+      FaceWall(
+        people: students.map { student in
+          FaceWall.Person(
+            id: student.personId, name: ShownName(student.name),
+            isPicked: whom.picked.contains(student.enrollmentId), keepsGround: true
+          ) { pick { $0.toggle(student.enrollmentId) } }
+        })
     }
+  }
+
+  private func pick(_ change: (inout PickedStudents) -> Void) {
+    var next = whom
+    change(&next)
+    picked = next
   }
 
   /// Who has another amount, since one for everyone would take it from them.
@@ -179,6 +203,7 @@ private struct LanguageMinutesSheet: View {
     change.run(name, [AnyHashable(amount), students]) { key in
       await store.ask(amount, of: students, in: subjectID, key: key)
     } then: { _ in
+      saved(amount)
       dismiss()
     }
   }
@@ -191,7 +216,7 @@ struct LanguageStarts: View {
 
   static func words(_ report: LanguageWeeks, _ week: LanguageWeeks.WeeksPayloadPayload) -> String {
     String(
-      localized: "From \(PlanDate.text(report.starts, today: week.from))", table: "Teacher",
+      localized: "Starts \(PlanDate.text(report.starts, today: week.from))", table: "Teacher",
       comment: "The day a new number of minutes a week starts.")
   }
 

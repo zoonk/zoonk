@@ -10,6 +10,7 @@ final class AttendanceModel {
   private var taps = RollTaps()
   /// Whoever was tapped last, unless a second tap brought them back.
   private(set) var pickedID: String?
+  private(set) var alerts = RollAlerts()
 
   init(place: RollPlace) {
     self.place = place
@@ -20,6 +21,7 @@ final class AttendanceModel {
   func taking(_ base: RollBase) -> RollOnDevice? { base.taking(taps, at: .now) }
 
   func mark(_ student: String, as code: RollCode?, over base: RollBase) {
+    alerts.touch(base.roll)
     var next = marks(over: base)
     next[student] = code?.key
     taps.say(next, over: base.marks)
@@ -28,6 +30,7 @@ final class AttendanceModel {
 
   /// The faces then say who's missing, to be put right with a tap before "Done".
   func keepCards(_ seen: Set<String>, over base: RollBase) {
+    alerts.touch(base.roll)
     taps.say(base.roll.marks(fromCards: seen, over: marks(over: base)), over: base.marks)
     pickedID = nil
   }
@@ -40,6 +43,7 @@ final class AttendanceModel {
 
   func forgetTaps() {
     taps = RollTaps()
+    alerts = RollAlerts()
     pickedID = nil
   }
 }

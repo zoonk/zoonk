@@ -9,9 +9,6 @@ struct TodayScreen: View {
   let person: SchoolPerson
 
   @State private var answers = FamilyAnswers()
-  @State private var questions = FinishQuestions()
-
-  private var worksHere: Bool { person.schools.contains { !$0.roles.isEmpty } }
 
   /// The school their menu shows, where its day may be theirs to see.
   private var school: SchoolHere? {
@@ -33,7 +30,7 @@ struct TodayScreen: View {
     case .student:
       StudentDayPage(day: store.student)
     case .family,
-      .adult where person.hasFamily && !worksHere:
+      .adult where person.hasOnlyFamily:
       if store.isAnotherDays(in: person.schools) {
         AnotherDay(family: store.family)
           .barTitleAfterHero(String(localized: SchoolPlace.today.title))
@@ -50,7 +47,7 @@ struct TodayScreen: View {
         .hearsWhatWasTold(of: only)
         .asksFamily(answers, store.family)
       }
-    case .adult where worksHere:
+    case .adult where person.worksAtSchool:
       // A teacher's own children come under their day, from whichever school they go to.
       let classes = school.map { store.schools[$0.id] }
       let others: [any CachedResource] =
@@ -61,11 +58,11 @@ struct TodayScreen: View {
 
         if let classes, let school, !day.hasClasses, classes.mayHaveClasses {
           // Whoever runs the school and has no class of their own there.
-          LeaderDay(read: classes, school: school, own: day, questions: questions)
+          LeaderDay(read: classes, school: school, own: day, questions: store.questions)
         } else {
           TeacherDay(
             read: day, isOffline: store.teacher.lastReadFailed,
-            hasMore: hasTown || classes?.mayHaveClasses == true, questions: questions)
+            hasMore: hasTown || classes?.mayHaveClasses == true, questions: store.questions)
           if let day = classes?.value {
             ClassCircles(day: day, mayTake: school?.areas["attendance"] == .change)
           }
@@ -73,7 +70,7 @@ struct TodayScreen: View {
         if person.hasTown { TownDay(read: store.town) }
         if person.hasFamily { FamilyUnderDay(schools: person.schools, answers: answers) }
       }
-      .onVisitEnd { questions.leave() }
+      .onVisitEnd { dependencies.today.questions.leave() }
       .asksFamily(answers, store.family)
     // A kind of person newer than this build has no day here to show either.
     case .adult, .unknown:

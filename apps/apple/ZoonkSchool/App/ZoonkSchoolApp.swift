@@ -20,6 +20,7 @@ struct ZoonkSchoolApp: App {
         .environment(dependencies)
         .environment(dependencies.sessions)
         .environment(dependencies.waiting)
+        .environment(dependencies.alarms)
         .zoonkStyles()
     }
     .backgroundTask(.urlSession(SignalWake.identifier)) {
@@ -58,6 +59,7 @@ private struct SchoolWindow: View {
       }
     }
     .environment(\.imageLoader, dependencies.images)
+    .environment(\.holdsSheetsWhileSending, true)
     .environment(\.lessonAudio, .recordings(dependencies.speech))
     .environment(dependencies.baseMaps)
     .onChange(of: sessions.authenticatedSession, initial: true) { _, session in

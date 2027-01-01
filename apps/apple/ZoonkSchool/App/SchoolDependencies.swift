@@ -34,6 +34,7 @@ final class SchoolDependencies {
   let family: FamilyStore
   let familyMessages: FamilyMessages
   let talks: TalksStore
+  let alarms: Alarms
   let papers = PaperFiles()
 
   init(
@@ -66,6 +67,7 @@ final class SchoolDependencies {
     family = FamilyStore(client: client, cache: cache)
     familyMessages = FamilyMessages(client: client, cache: cache)
     talks = TalksStore(client: client, cache: cache)
+    alarms = Alarms(client: client, cache: cache)
     drafts = OwnDrafts(kept: kept, sessions: sessions)
     self.student = student
     let schoolFiles = SchoolFiles(client: client, sessions: sessions)
@@ -87,6 +89,7 @@ final class SchoolDependencies {
       kept.forgetCopies(exceptOf: Set(sessions.here.people.map(\.ownerID)))
     }
     sessions.whenLeft { _ in forgetCopies() }
+    sessions.whenLeft { [today] _ in today.questions.forget() }
     forgetCopies()
   }
 

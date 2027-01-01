@@ -223,13 +223,13 @@ struct ComingPage: SchoolPage {
     guard let day = child.nextClassDay, day != child.today.day else {
       return String(
         localized: "Coming up", table: "Family",
-        comment: "A page with what a child has to do and bring in the next days.")
+        comment: "[next-days] A page with what a child has to do and bring in the next days.")
     }
 
     return String(
       localized: "For \(PlanDate.weekdayName(day))", table: "Family",
       comment:
-        "A page with what a child has to do and bring for their next day at school. %@ is a weekday."
+        "[day] A page with what a child has to do and bring for their next day at school. %@ is a weekday or a date."
     )
   }
 }

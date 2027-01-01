@@ -24,7 +24,15 @@ struct BusyButton<Title: View>: View {
     }
     .environment(\.isBusy, isBusy)
     .accessibilityBusy(isBusy)
+    .preference(key: IsSendingKey.self, value: isBusy)
   }
+}
+
+/// Whether a button of this view is sending what's on it.
+struct IsSendingKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
 }
 
 private struct BusyButtonLabel<Title: View>: View {

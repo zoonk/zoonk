@@ -17,23 +17,26 @@ struct PersonApp: View {
   var body: some View {
     @Bindable var router = router
 
-    TabView(selection: $router.place) {
-      ForEach(places, id: \.self) { place in
-        Tab(value: place) {
-          PlaceRoot(place: place, person: person)
-        } label: {
-          Label {
-            Text(place.title)
-          } icon: {
-            Image(systemName: place.symbol)
+    UnderAlarms {
+      TabView(selection: $router.place) {
+        ForEach(places, id: \.self) { place in
+          Tab(value: place) {
+            PlaceRoot(place: place, person: person)
+          } label: {
+            Label {
+              Text(place.title)
+            } icon: {
+              Image(systemName: place.symbol)
+            }
           }
         }
       }
+      .tabViewStyle(.sidebarAdaptable)
     }
-    .tabViewStyle(.sidebarAdaptable)
     .asksWhichIsRight()
     .saysWhatWasRefused()
     .modifier(SchoolLayer(depth: 0))
+    .modifier(WatchesAlarms(who: person.who))
     .environment(router)
     #if DEBUG
       .onAppear {
@@ -46,6 +49,9 @@ struct PersonApp: View {
         router.open(ReportPage(childID: childID))
       }
       reportToOpen = nil
+    }
+    .onChange(of: sessions.here.school?.id) { before, _ in
+      if before != nil { router.forgetPages() }
     }
     .onChange(of: places) {
       // Another school, or what the school changed: a place that's gone can't stay open.
@@ -108,7 +114,7 @@ private struct SchoolLayer: ViewModifier {
     content
       .environment(\.isCoveredByTask, router.tasks.count > depth)
       .presentsCover(item: router.task(over: depth)) { task in
-        AnyView(task.screen.modifier(SchoolLayer(depth: depth + 1)))
+        AnyView(UnderAlarms { task.screen }.modifier(SchoolLayer(depth: depth + 1)))
           .environment(router)
           .environment(\.isTaskScreen, true)
           .zoonkStyles()

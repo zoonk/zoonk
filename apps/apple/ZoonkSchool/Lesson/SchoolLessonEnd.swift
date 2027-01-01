@@ -61,8 +61,10 @@ struct SchoolLessonEnd: View {
   @ViewBuilder private var actions: some View {
     switch completion.status {
     case .ready:
-      Button(action: finish) { Text("Finish", tableName: "Player") }
-        .buttonStyle(.mainAction)
+      Button(action: finish) {
+        Text("Finish", tableName: "Player", comment: "[finish-button] Ends a lesson.")
+      }
+      .buttonStyle(.mainAction)
     case .failed:
       Button(action: finish) { Text("Try again", tableName: "Player") }
         .buttonStyle(.mainAction)

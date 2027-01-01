@@ -137,22 +137,18 @@ private struct QuickNote: View {
 
       if about.hasFamilies {
         Section {
-          ChipChoices(title: Text("Who can read it", tableName: "Teacher")) {
-            ToggleChip(isOn: !familySees, kind: .one) {
-              familySees = false
-            } label: {
-              Text(
-                "Their teachers", tableName: "Teacher",
-                comment: "Who can read a note about a student: only the people who teach them.")
-            }
-            ToggleChip(isOn: familySees, kind: .one) {
-              familySees = true
-            } label: {
-              Text(
-                "Their family too", tableName: "Teacher",
-                comment: "Who can read a note about a student: their teachers and their family.")
-            }
-          }
+          SettingToggle(
+            isOn: $familySees,
+            title: Text(
+              "The family sees it", tableName: "Teacher",
+              comment: "A switch: a note about a student is shown to their family."),
+            // The same for every child: who the school keeps from one is never told here.
+            description: Text(
+              "The adults your school lets see them", tableName: "Teacher",
+              comment:
+                "Under the switch that shows a note about a student to their family: only the adults their school allows read it."
+            )
+          )
           .listBlock()
         }
       }

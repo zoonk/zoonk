@@ -210,6 +210,148 @@ struct ZoonkSchoolUITests {
     #expect(!app.alerts.firstMatch.exists)
   }
 
+  /// Pressing the time that's already open took every tap back, and a child who was away was saved as
+  /// here.
+  @Test func pressingTheOpenTimeOfAttendanceKeepsWhoIsAway() throws {
+    var roll = try #require(
+      answers(of: "teacher").first { $0["operation"] as? String == "seeRoll" })
+    var body = try #require(roll["body"] as? [String: Any])
+    var data = try #require(body["data"] as? [String: Any])
+    let times = [1, 2].map {
+      [
+        "slot": $0, "classSubjectId": NSNull(), "isTaken": false, "starts": NSNull(),
+        "subjectName": NSNull(),
+      ] as [String: Any]
+    }
+    data["every"] = "session"
+    data["slot"] = times[0]
+    data["slots"] = times
+    body["data"] = data
+    roll["body"] = body
+
+    try start(as: "teacher", with: [roll])
+    defer { app.terminate() }
+    try press("Take attendance")
+    try press("Amara Osei")
+    let menu = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", ", change"))
+      .firstMatch
+    try #require(menu.waitForExistence(timeout: 10))
+    menu.tap()
+    try pick("Morning")
+    try press("Done")
+    #expect(app.buttons["25 of 26 here"].waitForExistence(timeout: 10))
+  }
+
+  @Test func aNoteForTheNextClassOutlivesTheClassItWasWrittenIn() throws {
+    // Five minutes before 6A ends, and then after it did.
+    let taken = try #require(
+      answers(of: "teacher").first {
+        $0["operation"] as? String == "listToday" && $0["after"] != nil
+      })
+    try start(
+      as: "teacher", with: [taken.filter { $0.key != "after" }], now: "2026-12-24T21:25:00Z",
+      later: "2026-12-24T21:35:00Z")
+    defer { app.terminate() }
+
+    try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+    app.tabBars.buttons["Classes"].tap()
+    try pick("6A")
+    try press("Note or photo")
+    let note = app.textViews["For next class"].firstMatch
+    try #require(note.waitForExistence(timeout: 10))
+    note.tap()
+    note.type("Bring the jars.")
+    look("note-before-the-end")
+
+    XCUIDevice.shared.press(.home)
+    app.activate()
+    try #require(note.waitForExistence(timeout: 10), "Expected the note to stay open")
+    #expect(note.value as? String == "Bring the jars.")
+    try press("Done")
+
+    app.tabBars.buttons["Today"].tap()
+    try pick("Did 6A have class?")
+    try press("Note or photo")
+    try #require(note.waitForExistence(timeout: 10))
+    #expect(note.value as? String == "Bring the jars.")
+    look("note-after-the-end")
+  }
+
+  @Test func aTeacherFindsAChildsFamilyByName() throws {
+    try start(as: "teacher")
+    defer { app.terminate() }
+    try #require(app.tabBars.buttons["Messages"].waitForExistence(timeout: 30))
+    app.tabBars.buttons["Messages"].tap()
+    try press("Write")
+    let name = app.textFields["A name"].firstMatch
+    try #require(name.waitForExistence(timeout: 10))
+    name.tap()
+    name.type("Ava")
+    #expect(
+      app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Ava Moss’s family"))
+        .firstMatch.waitForExistence(timeout: 10))
+    look("find-a-family")
+  }
+
+  @Test func aMissingChildIsOverEveryPageAndEveryTask() throws {
+    let omar: [String: Any] = [
+      "absenceId": "missing", "className": "7B", "isTaken": false, "name": "Omar Saleh",
+      "personId": "omar",
+    ]
+    try start(
+      as: "teacher",
+      with: [
+        [
+          "operation": "seeAlarms",
+          "body": [
+            "data": ["alarms": [omar], "only": NSNull(), "revision": "1", "waiting": 0]
+              as [String: Any]
+          ],
+        ]
+      ])
+    defer { app.terminate() }
+    let asks = app.staticTexts["Where is Omar Saleh (7B)?"].firstMatch
+    try #require(asks.waitForExistence(timeout: 30))
+
+    app.tabBars.buttons["Messages"].tap()
+    #expect(asks.isHittable)
+    app.tabBars.buttons["Today"].tap()
+    try press("Take attendance")
+    try #require(app.buttons["Done"].firstMatch.waitForExistence(timeout: 10))
+    try waitUntil("the missing child over attendance") { asks.isHittable }
+    look("alarm-over-attendance")
+  }
+
+  @Test func hoursOfferedToFamiliesAreSentOnce() throws {
+    try start(
+      as: "teacher",
+      with: [
+        ["operation": "listMyMeetings", "body": ["data": [Any]()]],
+        [
+          "operation": "offerMeetings", "seconds": 6,
+          "body": ["data": ["asked": 1, "times": 1]],
+        ],
+      ])
+    defer { app.terminate() }
+    try #require(app.tabBars.buttons["Messages"].waitForExistence(timeout: 30))
+    app.tabBars.buttons["Messages"].tap()
+    try press("Meetings")
+    let hour = app.buttons.matching(
+      NSPredicate(format: "label ENDSWITH %@ AND enabled == true", "7:00 PM")
+    ).firstMatch
+    try #require(hour.waitForExistence(timeout: 10))
+    hour.tap()
+    try pick("Offer 1 ")
+    try press("Send to 6A")
+    try waitUntil("a sheet that stays while it sends") { !app.buttons["Close"].isEnabled }
+    look("offer-sending")
+
+    try waitUntil("the sheet to go") { !app.buttons["Close"].exists }
+    #expect(app.staticTexts["Families can pick a time now"].waitForExistence(timeout: 10))
+    let offer = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Offer 1 "))
+    #expect(!offer.firstMatch.exists)
+  }
+
   @Test func aStudentPlaysTheirClassLessonToItsEnd() throws {
     try start(as: "lesson")
     defer { app.terminate() }
@@ -436,10 +578,15 @@ struct ZoonkSchoolUITests {
   }
 
   /// Opens the app as somebody from this folder. `answers` come before theirs.
-  private func start(as person: String, with answers: [[String: Any]] = []) throws {
+  /// `later` is the time once the app was left and opened again.
+  private func start(
+    as person: String, with answers: [[String: Any]] = [], now: String? = nil, later: String? = nil
+  ) throws {
     var stored = try stored(person)
     let theirs = try #require(stored["answers"] as? [[String: Any]])
     stored["answers"] = answers + theirs
+    if let now { stored["now"] = now }
+    stored["later"] = later
     app.launchEnvironment["ZOONK_STORED_PERSON"] = try json(stored)
     app.launch()
   }
