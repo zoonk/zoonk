@@ -2608,7 +2608,7 @@ msgstr "Sobre o curso"
 #: src/components/courses/going/about-it.tsx
 msgctxt "KlVZge"
 msgid "Keeps it right"
-msgstr "Mantém o conteúdo correto"
+msgstr "Quem cuida"
 
 #. Beside how many people know what changed in a course. {day} is when they were told, such as “Dec 12”.
 #: src/components/courses/going/about-it.tsx

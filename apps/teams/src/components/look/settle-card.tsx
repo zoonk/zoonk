@@ -63,7 +63,7 @@ export function SettleCard({
               className={cn(
                 "text-muted-foreground text-sm",
                 !asks &&
-                  "w-full text-center text-xs @2xl/settle:order-1 @2xl/settle:mx-2 @2xl/settle:w-auto @2xl/settle:text-sm",
+                  "w-full text-center text-xs @2xl/settle:order-1 @2xl/settle:ms-3 @2xl/settle:w-auto @2xl/settle:text-sm",
               )}
             >
               {amount}

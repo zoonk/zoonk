@@ -78,7 +78,7 @@ export function FaceWallPerson({
         {children}
       </PersonFace>
       {detail && (
-        <span className="text-muted-foreground text-2xs order-2 font-mono tabular-nums">
+        <span className="text-muted-foreground text-2xs order-2 -mx-1 font-mono tabular-nums">
           {detail}
         </span>
       )}
