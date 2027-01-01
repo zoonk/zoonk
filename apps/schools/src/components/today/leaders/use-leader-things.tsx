@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { type PrivateCount, usePrivateCounts } from "../use-private-counts";
 import { type WaitingSchool } from "../use-waiting-lines";
 import { type SchoolLineKind, WAITING_ORDER } from "../waiting-order";
@@ -53,6 +54,7 @@ export function useLeaderThings({
     return WAITING_ORDER[school.reads].flatMap((kind, rank) =>
       drawn[kind].map((thing, index) => ({
         ...thing,
+        art: thing.person && <PersonFace isNamed person={thing.person} size="88cqw" />,
         crest: schools.length > 1 ? school.crest : null,
         key: `${school.id}:${kind}:${index}`,
         kind,
