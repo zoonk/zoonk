@@ -185,6 +185,47 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
     await expect(see()).resolves.toMatchObject({ data: { taken: null } });
   });
 
+  it("says where a talk is before anybody books it, and keeps a video's address for whoever did", async () => {
+    await offer("ida", "6A");
+
+    await as("max", () =>
+      changeSchool(offerMeetings, {
+        classId: school.classId("7A"),
+        evenings: [{ day: "2026-09-10", ends: "18:30", starts: "18:00" }],
+        how: "video",
+        minutes: 10,
+        personIds: null,
+        place: "https://meet.example.com/max",
+      }),
+    );
+
+    const mother = ["Rosa", "Reis"] as const;
+
+    const see = (deliveryId: string) =>
+      as("mother", () => askSchool(seeMeetingTimes, { deliveryId }));
+
+    await expect(see(await copyOf(ANA, mother))).resolves.toMatchObject({
+      data: { times: expect.arrayContaining([expect.objectContaining({ place: "Room 4" })]) },
+    });
+
+    const byVideo = await copyOf(LEO, mother);
+    const seen = await see(byVideo);
+    const times = seen.status === "ready" ? seen.data.times : [];
+
+    expect(times.map(({ how, place }) => ({ how, place }))).toContainEqual({
+      how: "video",
+      place: null,
+    });
+
+    await as("mother", () =>
+      changeSchool(bookMeeting, { deliveryId: byVideo, slotId: times[0]?.id ?? "" }),
+    );
+
+    await expect(see(byVideo)).resolves.toMatchObject({
+      data: { taken: { place: "https://meet.example.com/max" } },
+    });
+  });
+
   it("shows one parent nothing of the other's meeting, and each books their own", async () => {
     const father = school.personId(["Olaf", "Holt"]);
 

@@ -33,6 +33,29 @@ export function useMeetingWays(): Record<Way, string> {
   };
 }
 
+/** "At school, Room 12": whether to drive there, before anybody picks an hour. */
+export function MeetingPlace({
+  className,
+  how,
+  place,
+}: Pick<Times["times"][number], "how" | "place"> & { className?: string }) {
+  const ways = useMeetingWays();
+  const Icon = WAY_ICONS[how];
+
+  return (
+    <span className={cn("flex items-center gap-2 text-base wrap-anywhere", className)}>
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
+      {how === "video" && place ? (
+        <a className="soft-link" href={place} rel="noreferrer" target="_blank">
+          {ways[how]}
+        </a>
+      ) : (
+        [ways[how], place].filter(Boolean).join(", ")
+      )}
+    </span>
+  );
+}
+
 /** The one they have, with where it is, and what gives it back. */
 function Booked({
   busy,
@@ -49,8 +72,6 @@ function Booked({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const ways = useMeetingWays();
-  const Icon = WAY_ICONS[how];
 
   const { day, time } = showSchoolMoment({
     at: startsAt,
@@ -67,16 +88,7 @@ function Booked({
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-3xl font-semibold tracking-tight">{time}</span>
           <span className="text-lg">{day}</span>
-          <span className="text-muted-foreground flex items-center gap-2 text-base wrap-anywhere">
-            <Icon aria-hidden="true" className="size-4 shrink-0" />
-            {how === "video" && place ? (
-              <a className="soft-link" href={place} rel="noreferrer" target="_blank">
-                {ways[how]}
-              </a>
-            ) : (
-              (place ?? ways[how])
-            )}
-          </span>
+          <MeetingPlace className="text-muted-foreground" how={how} place={place} />
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -98,13 +110,16 @@ function Booked({
 }
 
 function DayTimes({
-  day,
+  id: groupId,
+  isPlaceShown,
   onPick,
   picked,
   timeZone,
   times,
 }: {
-  day: string;
+  id: string;
+  /** Said here where the teacher's other times are somewhere else. */
+  isPlaceShown: boolean;
   onPick: (id: string) => void;
   picked: string | null;
   timeZone: string;
@@ -115,10 +130,11 @@ function DayTimes({
   const [first] = times;
 
   return (
-    <div aria-labelledby={`day-${day}`} className="flex flex-col gap-3" role="group">
-      <span className="text-base font-medium" id={`day-${day}`}>
-        {first && show(first.startsAt).day}
-      </span>
+    <div aria-labelledby={groupId} className="flex flex-col gap-3" role="group">
+      <div className="flex flex-col gap-1" id={groupId}>
+        <span className="text-base font-medium">{first && show(first.startsAt).day}</span>
+        {isPlaceShown && first && <MeetingPlace how={first.how} place={first.place} />}
+      </div>
       <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
         {times.map(({ id, startsAt }) => (
           <Button
@@ -137,7 +153,7 @@ function DayTimes({
   );
 }
 
-/** The times still free, by day. One tap picks and one books. */
+/** How and where, then the times still free by day. One tap picks and one books. */
 export function OfferedTimes({
   busy,
   onBook,
@@ -155,15 +171,24 @@ export function OfferedTimes({
 }) {
   const t = useExtracted();
 
-  const days = Map.groupBy(times, ({ startsAt }) =>
-    getIsoDay({ now: new Date(startsAt), timeZone }),
+  const toPlace = ({ how, place }: Times["times"][number]) => JSON.stringify([how, place]);
+  const [first] = times;
+  const isOnePlace = new Set(times.map((time) => toPlace(time))).size === 1;
+
+  const days = Map.groupBy(
+    times,
+    (time) => `${getIsoDay({ now: new Date(time.startsAt), timeZone })} ${toPlace(time)}`,
   );
 
   return (
-    <div className="flex flex-col gap-8">
-      {[...days].map(([day, own]) => (
+    <div className="flex flex-col gap-6">
+      {isOnePlace && first && (
+        <MeetingPlace className="text-lg" how={first.how} place={first.place} />
+      )}
+      {[...days].map(([day, own], index) => (
         <DayTimes
-          day={day}
+          id={`times-${index}`}
+          isPlaceShown={!isOnePlace}
           key={day}
           onPick={onPick}
           picked={picked}
