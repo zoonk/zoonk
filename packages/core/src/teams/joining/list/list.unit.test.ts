@@ -476,9 +476,11 @@ describe("reading a list of people", () => {
       };
 
       const long = await planOf(57);
+
       expect(long.plan).toMatchObject({ added: [{ email: long.email }], needEmail: [] });
 
       const tooLong = await planOf(300);
+
       expect(tooLong.plan).toMatchObject({ added: [], needEmail: [{ written: tooLong.email }] });
     },
   );
