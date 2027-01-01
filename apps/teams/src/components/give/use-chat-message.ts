@@ -2,8 +2,14 @@ import { useExtracted } from "next-intl";
 import { type NamedThing } from "./giving";
 
 /** What goes in a team's group chat with the link, ready to send. */
-export function useChatMessage({ minutes = 0, thing, title }: NamedThing, url: string): string {
+export function useChatMessage(what: NamedThing | undefined, url: string): string {
   const t = useExtracted();
+
+  if (!what) {
+    return url;
+  }
+
+  const { minutes = 0, thing, title } = what;
 
   if (thing.kind === "situation") {
     return t({

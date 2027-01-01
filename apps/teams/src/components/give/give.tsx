@@ -4,6 +4,7 @@ import { useCompany } from "@/components/app/company-context";
 import { useSheetHost } from "@/components/app/sheet-host";
 import { ConfirmingPayment } from "@/components/billing/confirming-payment";
 import { GiveMonthSheet } from "@/components/path/give-month";
+import { useSheetReading } from "@/components/use-sheet-reading";
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { CourseArt } from "@zoonk/learn/_components/course-cover";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -11,10 +12,9 @@ import { type Ground } from "@zoonk/learn/_components/ground";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { type GiveChoices, openGiveAction } from "./give-actions";
 import { GiveForm } from "./give-form";
 import { GiveWhat } from "./give-what";
@@ -122,27 +122,13 @@ function GiveSheet({
   reading: Reading;
 }) {
   const t = useExtracted();
-  const [isOpen, setIsOpen] = useState(true);
-  const [choices, setChoices] = useState<GiveChoices | null>(null);
+  const { isOpen, read: choices, setIsOpen, setRead: setChoices } = useSheetReading(reading);
   const [picked, setPicked] = useState<NamedThing | null>(made);
   const [month, setMonth] = useState<{ id: string; title: string } | null>(null);
   const [person] = from.people?.length === 1 ? from.people : [];
   const what = from.what ?? picked;
   const title = useSheetTitle({ from, what });
   const color = useCompany()?.current.color;
-
-  const settle = useEffectEvent((read: GiveChoices | null) => {
-    setChoices(read);
-
-    if (!read) {
-      setIsOpen(false);
-      showErrorToast(t("Something went wrong. Try again."));
-    }
-  });
-
-  useEffect(() => {
-    void reading.then(settle);
-  }, [reading]);
 
   return (
     <>

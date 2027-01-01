@@ -19,7 +19,8 @@ export function GiveLink({
 }: {
   offer: Offer | null;
   path: string;
-  what: NamedThing;
+  /** What they get as they come in. Left out, the link only brings them. */
+  what?: NamedThing;
 }) {
   const t = useExtracted();
   const money = useMoney(offer?.currency ?? "usd");

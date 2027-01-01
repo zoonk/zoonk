@@ -119,6 +119,15 @@ async function openTheirs({
   return openTwoTeams([{ email, name: "Paula Nunes", role: "owns" }]);
 }
 
+async function openTheirCourses({
+  page,
+  ...paula
+}: Parameters<typeof openTheirs>[0] & { page: Page }) {
+  const theirs = await openTheirs(paula);
+  await page.goto(`/c/${theirs.address}/courses`);
+  return theirs;
+}
+
 test("a bot that opens every address and presses nothing spends nothing", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   const map = await sitemap.text();
@@ -429,9 +438,7 @@ test("a subject nobody wrote is named first, and says what writing it costs", as
   context,
   page,
 }) => {
-  const { address } = await openTheirs({ baseURL, context });
-
-  await page.goto(`/c/${address}/courses`);
+  const { address } = await openTheirCourses({ baseURL, context, page });
   await page.getByRole("link", { name: "From Zoonk" }).click();
   await page.getByRole("button", { name: "Excel for everyday work" }).click();
 
@@ -455,9 +462,7 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
   context,
   page,
 }) => {
-  const { address } = await openTheirs({ baseURL, context });
-
-  await page.goto(`/c/${address}/courses`);
+  const { address } = await openTheirCourses({ baseURL, context, page });
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Write one yourself" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill("Close the shop");

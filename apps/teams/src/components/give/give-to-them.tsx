@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuestionsFirst } from "@/components/required/use-questions-first";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
@@ -18,22 +17,14 @@ import {
   type GiveFrom,
   type NamedThing,
   getDueIn,
-  getProposedDay,
   hasTargets,
   mayBeJoined,
-  toGiving,
 } from "./giving";
 import { PickLawGroup } from "./pick-law-group";
-import { getFirstWhen, getLawDueIn, toGroup, useDraft } from "./use-draft";
+import { getFirstWhen, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
-import {
-  countArriving,
-  countPeople,
-  countWaiting,
-  getToldOn,
-  knowsDay,
-  usePreview,
-} from "./use-preview";
+import { countArriving, countPeople, countWaiting, knowsDay, usePreview } from "./use-preview";
+import { useTerms } from "./use-terms";
 
 /** A link brings people to one team, or to the company. */
 function canLink({ draft, from }: { draft: Draft; from: GiveFrom }): boolean {
@@ -139,12 +130,18 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
   });
 
   const isDayKnown = knowsDay({ choices, isRead });
-  const toldOn = getToldOn({ choices, preview, today });
-  const when = draft.when ?? { day: getProposedDay(toldOn), kind: "day" };
-  const giving = toGiving(draft, { from, thing, when });
-  const lawDueIn = getLawDueIn({ draft, law });
+
+  const { askFirst, giving, lawDueIn, left, question, toldOn, when } = useTerms({
+    choices,
+    company,
+    draft,
+    from,
+    preview,
+    today,
+    what,
+  });
+
   const lawGroup = law?.groups.find(({ id }) => id === draft.lawGroup);
-  const { askFirst, left, question } = useQuestionsFirst(company, from.first);
   const targets = choices?.targets ?? null;
 
   const update = (next: Partial<Draft>) => {

@@ -49,11 +49,11 @@ async function makeLink(page: Page, { address, browser }: { address: string; bro
   await page.goto(`/c/${address}/people/add`);
   await page.getByRole("button", { name: "Send a link" }).click();
   await page.getByRole("button", { name: "Make the link" }).click();
-  const link = page.getByRole("textbox", { name: "Link" });
+  const link = page.getByRole("dialog").getByText(/\/j\//u);
 
-  await expect(link).toHaveValue(/\/j\//u);
+  await expect(link).toBeVisible();
 
-  const path = new URL(await link.inputValue()).pathname;
+  const path = new URL(await link.innerText()).pathname;
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
   return { path, phone };
 }
