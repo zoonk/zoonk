@@ -61,7 +61,7 @@ async function findMedia({
   const [t, locale, cost] = await Promise.all([
     getExtracted(),
     getAppLocale(),
-    getWritingCost(company).then(readyOrMissing),
+    getWritingCost({ company }).then(readyOrMissing),
   ]);
 
   const { currency } = cost;

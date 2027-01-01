@@ -17,7 +17,6 @@ import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
 import { LINK_PEOPLE } from "./giving";
 
-const companySchema = z.object({ company: z.string() });
 const givingSchema = sentTo(give);
 
 const previewSchema = sentTo(previewGiving);
@@ -31,19 +30,22 @@ export type GiveChoices = {
   things: z.output<typeof listGiveable.output>;
 };
 
+const openingSchema = z.object({ company: z.string(), personIds: z.array(z.string()).default([]) });
+
 export async function openGiveAction(
-  sent: Unchecked<z.input<typeof companySchema>>,
+  sent: Unchecked<z.input<typeof openingSchema>>,
 ): Promise<TeamsAnswer<GiveChoices>> {
-  const { data } = companySchema.safeParse(sent);
+  const { data } = openingSchema.safeParse(sent);
 
   if (!data) {
     return INVALID;
   }
 
-  const asked = { company: data.company, input: {} };
+  const { company, personIds } = data;
+  const asked = { company, input: {} };
 
   const [targets, things, cost, offer] = await Promise.all([
-    readTeams(listTargets, asked),
+    readTeams(listTargets, { company, input: { personIds } }),
     readTeams(listGiveable, asked),
     readTeams(seeWritingCost, asked),
     readTeams(seeOffer, asked),

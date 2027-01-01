@@ -174,6 +174,18 @@ msgctxt "XPKvU_"
 msgid "The lesson is updated"
 msgstr "Lekcja została zaktualizowana"
 
+#. In place of “Take it out”, once somebody took every other practice out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "Y9hYvG"
+msgid "The last practice stays."
+msgstr "Ostatnie ćwiczenie zostaje."
+
+#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "NYAzCQ"
+msgid "The lesson needs this one."
+msgstr "Ten ekran jest potrzebny w lekcji."
+
 #. Brings back a screen somebody took out of a lesson.
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 msgctxt "AimrTE"
@@ -201,6 +213,12 @@ msgstr "Ekran {number}"
 msgctxt "JnkeAS"
 msgid "What it taught"
 msgstr "Czego uczyła ta lekcja"
+
+#. Over a lesson somebody was changing, after somebody else published a change to it: theirs had no place left. {count} is how many of theirs.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "CpsQ0l"
+msgid "{count, plural, one {The lesson changed, so one of your changes is gone.} other {The lesson changed, so # of your changes are gone.}}"
+msgstr "{count, plural, one {Lekcja się zmieniła, więc jedna z twoich zmian zniknęła.} few {Lekcja się zmieniła, więc # z twoich zmian zniknęły.} many {Lekcja się zmieniła, więc # z twoich zmian zniknęło.} other {Lekcja się zmieniła, więc # z twoich zmian zniknęło.}}"
 
 #. Somebody changed words on a lesson's picture. {words} is what they typed, which is longer than its place there.
 #: src/drawn-lesson/drawn-lesson-editor.tsx
@@ -263,12 +281,6 @@ msgctxt "iEhh6m"
 msgid "Why"
 msgstr "Dlaczego"
 
-#. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
-#: src/drawn-lesson/drawn-line.tsx
-msgctxt "kOJdfK"
-msgid "The picture still shows {number}. Ask for a change, and it’s drawn again for the new number."
-msgstr "Ilustracja nadal pokazuje liczbę {number}. Poproś o zmianę, a narysujemy ją od nowa z nową liczbą."
-
 #: src/drawn-lesson/drawn-screen.tsx
 msgctxt "Y3gdBy"
 msgid "What people see first"
@@ -299,6 +311,12 @@ msgstr "Przewiń w lewo"
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Przewiń w prawo"
+
+#. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
+#: src/drawn-lesson/number-left.tsx
+msgctxt "kOJdfK"
+msgid "The picture still shows {number}. Ask for a change, and it’s drawn again for the new number."
+msgstr "Ilustracja nadal pokazuje liczbę {number}. Poproś o zmianę, a narysujemy ją od nowa z nową liczbą."
 
 #: src/drawn-lesson/picture-words.tsx
 msgctxt "RkzGRZ"

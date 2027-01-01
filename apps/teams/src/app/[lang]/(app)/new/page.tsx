@@ -67,7 +67,7 @@ async function Start({ searchParams }: Pick<Props, "searchParams">) {
     <FreshVisit>
       <NewCompany
         backHref={getWayBack({ hasCompany: Boolean(mine?.companies.length), need })}
-        company={isForAnother(query) || start.listed.length > 0 ? null : running}
+        company={isForAnother(query) || start.listed.length > 0 ? null : (running?.address ?? null)}
         language={locale}
         need={need}
         place={toPickedPlace(place, need)}

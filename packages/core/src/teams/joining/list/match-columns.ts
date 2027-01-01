@@ -12,6 +12,9 @@ export type MatchedColumns = {
   unread: number[];
 };
 
+/** As long as an address can be. */
+export const MAX_EMAIL = 254;
+
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u;
 /** With a slip in it, such as no dot, it was still meant as one. */
 const MEANT_AS_EMAIL = /^[^\s@<>]*@[^\s@<>]*$/u;
@@ -198,13 +201,12 @@ export function splitAddress(text: string): {
   mistyped: string | null;
   name: string;
 } {
-  const [email = null] = EMAIL_INSIDE.exec(text) ?? [];
-  const [mistyped = null] = (email === null && MEANT_INSIDE.exec(text)) || [];
-  const address = email ?? mistyped;
+  const [address = null] = EMAIL_INSIDE.exec(text) ?? MEANT_INSIDE.exec(text) ?? [];
+  const isWhole = address !== null && isEmail(address);
 
   return {
-    email,
-    mistyped,
+    email: isWhole ? address : null,
+    mistyped: isWhole ? null : address,
     name: address
       ? dropPhone(text.replace(address, " "))
           .replaceAll(/[<>"(),;]+/gu, " ")
@@ -214,5 +216,5 @@ export function splitAddress(text: string): {
 }
 
 export function isEmail(text: string): boolean {
-  return EMAIL.test(text);
+  return text.length <= MAX_EMAIL && EMAIL.test(text);
 }

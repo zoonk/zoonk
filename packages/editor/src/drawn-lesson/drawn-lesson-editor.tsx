@@ -7,8 +7,10 @@ import {
 import {
   type BrandLessonDetail,
   type DrawnDetail,
+  type LessonScreen,
 } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { type DrawnLine } from "@zoonk/core/library/drawings/drawn-lines";
+import { canGoWithout } from "@zoonk/core/library/drawings/what-can-go";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
@@ -23,6 +25,7 @@ import { type DrawnDraft, NO_DRAFT, toEdits, toggleDropped } from "./drawn-draft
 import { DrawnScreen } from "./drawn-screen";
 import { DrawnStrip } from "./drawn-strip";
 import { readKeptDrawnDraft, useDrawnDraft } from "./use-drawn-draft";
+import { listPictureWords, listPictures, readDrawn } from "./words-on-picture";
 
 type Publish = (edits: DrawnEditsInput) => Promise<DrawnAnswer>;
 
@@ -68,13 +71,36 @@ function useDrawnPublish({
 function Drop({
   disabled,
   isDropped,
+  isNeeded,
+  isPractice,
   onToggle,
 }: {
   disabled: boolean;
   isDropped: boolean;
+  /** So much went already that this one has to stay. */
+  isNeeded: boolean;
+  isPractice: boolean;
   onToggle: () => void;
 }) {
   const t = useExtracted();
+
+  if (isNeeded) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        {isPractice
+          ? t({
+              description:
+                "In place of “Take it out”, once somebody took every other practice out of a lesson.",
+              message: "The last practice stays.",
+            })
+          : t({
+              description:
+                "In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.",
+              message: "The lesson needs this one.",
+            })}
+      </p>
+    );
+  }
 
   return (
     <Button disabled={disabled} onClick={onToggle} size="sm" variant="outline">
@@ -111,9 +137,14 @@ function usePlaces({
       : t("Screen {number}", { number: String(number) });
   };
 
+  const isWrongOn = (screen: LessonScreen | undefined) =>
+    listPictures(screen ? readDrawn(screen.content) : null)
+      .flatMap((seen) => listPictureWords(detail.drawing, seen))
+      .some(({ text }) => problems.has(text.trim()));
+
   const screens = detail.screens.map(({ drop, lines }, index) => ({
     drop,
-    hasProblem: lines.some(({ at }) => problems.has(at)),
+    hasProblem: lines.some(({ at }) => problems.has(at)) || isWrongOn(lesson.screens[index]),
     isDropped: drop !== undefined && draft.dropped.includes(drop),
     lines,
     name: toName(lines, index + 1),
@@ -153,7 +184,8 @@ function Editor({
   const top = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const written = useDrawnDraft({ detail, lessonId: lesson.id, started });
-  const { clear, isChanged, problems, update } = written;
+  const { clear, draft, isChanged, lost, problems, update } = written;
+  const { dropped } = draft;
 
   const { publish, publishing, tooLong } = useDrawnPublish({
     detail,
@@ -190,6 +222,17 @@ function Editor({
   return (
     <>
       <div className="flex scroll-mt-28 flex-col gap-8" ref={top}>
+        {lost > 0 && !publishing && (
+          <p className="text-sm" role="status">
+            {t({
+              description:
+                "Over a lesson somebody was changing, after somebody else published a change to it: theirs had no place left. {count} is how many of theirs.",
+              message:
+                "{count, plural, one {The lesson changed, so one of your changes is gone.} other {The lesson changed, so # of your changes are gone.}}",
+              values: { count: lost },
+            })}
+          </p>
+        )}
         <DrawnStrip current={places.indexOf(place)} detail={detail} onPick={go} places={places} />
         <section aria-label={place.name} className="flex flex-col gap-8" key={screen?.id ?? "map"}>
           <div inert={isDropped} className={isDropped ? "opacity-40" : undefined}>
@@ -217,6 +260,8 @@ function Editor({
               <Drop
                 disabled={publishing}
                 isDropped={isDropped}
+                isNeeded={!isDropped && !canGoWithout(detail.needs, [...dropped, drop])}
+                isPractice={drop.startsWith("practice")}
                 onToggle={() => update((now) => toggleDropped(now, drop))}
               />
             </div>

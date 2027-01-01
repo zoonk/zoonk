@@ -27,6 +27,7 @@ const factsShape = {
 
 const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
+  isNamed: z.boolean(),
   lead: z.string().nullable(),
   leads: z.array(ledSchema),
   // A list somebody sent before we kept these is still theirs to add.

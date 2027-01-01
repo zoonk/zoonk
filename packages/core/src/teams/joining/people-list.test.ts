@@ -73,6 +73,9 @@ async function readAs(world: TeamsWorld, text: string) {
   return { listId, plan: plan.status === "ready" ? plan.data : null };
 }
 
+const changePerson = (world: TeamsWorld, personId: string, changes: object) =>
+  world.db.update(tables.teamsPeople).set(changes).where(eq(tables.teamsPeople.id, personId));
+
 async function snapshot(world: TeamsWorld) {
   const [groups, members, people, stays] = await Promise.all([
     world.db.query.teamsGroups.findMany({
@@ -608,13 +611,10 @@ describe("bringing people from a list", () => {
     const company = world.address;
     const { marcus, nina, noah, victor } = world.people;
 
-    const change = (personId: string, changes: object) =>
-      world.db.update(tables.teamsPeople).set(changes).where(eq(tables.teamsPeople.id, personId));
-
-    await change(noah.id, { role: "owns" });
-    await change(marcus.id, { number: "1", userId: null });
-    await change(nina.id, { number: "2", userId: null });
-    await change(victor.id, { number: "3", userId: null });
+    await changePerson(world, noah.id, { role: "owns" });
+    await changePerson(world, marcus.id, { number: "1", userId: null });
+    await changePerson(world, nina.id, { number: "2", userId: null });
+    await changePerson(world, victor.id, { number: "3", userId: null });
 
     const before = await world.db.query.teamsPeople.findFirst({ where: { id: marcus.id } });
 
@@ -647,8 +647,8 @@ describe("bringing people from a list", () => {
     ]);
 
     const cameByIt = await userFixture();
-    await change(marcus.id, { inviteDigest: listId });
-    await change(nina.id, { userId: cameByIt.id });
+    await changePerson(world, marcus.id, { inviteDigest: listId });
+    await changePerson(world, nina.id, { userId: cameByIt.id });
 
     await world.as("maya", () => undoPeopleFromList({ company, listId }));
 
@@ -658,6 +658,79 @@ describe("bringing people from a list", () => {
       { email: "nina@else.example", inviteDigest: null, userId: cameByIt.id },
       { email: victor.email, inviteDigest: null, userId: null },
     ]);
+  });
+
+  it("undoes the rest of a list when somebody else has an old email or number by now", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const company = world.address;
+    const { marcus, nina, victor } = world.people;
+
+    await changePerson(world, marcus.id, { number: "1", userId: null });
+    await changePerson(world, nina.id, { number: "2", place: "Porto" });
+
+    const freed = foundRow(
+      await world.db.query.teamsPeople.findFirst({ where: { id: marcus.id } }),
+    ).email;
+
+    await world.as("maya", async () => {
+      const { listId } = await readAs(
+        world,
+        `Name,Email,Employee number,Location\nMarcus Lee,marcus@else.example,1,\nNina Park,${nina.email},3,Lisbon`,
+      );
+
+      await addPeopleFromList({ answers: {}, company, left: [], listId });
+      await changePerson(world, victor.id, { email: freed, number: "2", userId: null });
+      await undoPeopleFromList({ company, listId });
+
+      await expect(
+        world.db.query.teamsImports.findFirst({ columns: { made: true }, where: { id: listId } }),
+      ).resolves.toStrictEqual({ made: null });
+    });
+
+    await expect(
+      world.db.query.teamsPeople.findMany({
+        columns: { email: true, number: true, place: true },
+        orderBy: { name: "asc" },
+        where: { id: { in: [marcus.id, nina.id, victor.id] } },
+      }),
+    ).resolves.toMatchObject([
+      { email: "marcus@else.example", number: "1" },
+      { email: nina.email, number: "3", place: "Porto" },
+      { email: freed, number: "2" },
+    ]);
+  });
+
+  it("keeps both of two emails typed for a list at once", async () => {
+    const world = await makeTeamsWorld();
+
+    const listId = await world.as("maya", () =>
+      readPeopleText({ company: world.address, text: "Name,Email\nAda Bell,\nBo Lin," }),
+    );
+
+    const open = holdLock({
+      lock: (tx) =>
+        tx.execute(sql`SELECT 1 FROM teams_imports WHERE id = ${listId}::uuid FOR UPDATE`),
+    });
+
+    const holder = await open.pid;
+
+    const typed = Promise.all(
+      ["ada@finch.example", "bo@finch.example"].map((email, row) =>
+        get(world, {
+          capability: writeListEmails,
+          sent: { emails: { [String(row)]: email }, listId },
+        }),
+      ),
+    );
+
+    await waitForBlockedStatement(holder, /teams_imports/u, 2);
+    open.release();
+    await Promise.all([open.done, typed]);
+
+    const plan = await world.as("maya", () => getPeopleList({ company: world.address, listId }));
+
+    expect(plan).toMatchObject({ data: { needEmail: [] }, status: "ready" });
   });
 
   it("adds a messy 1,200 a lot at a time, once each when a lot dies halfway, and undoes them from the middle", async () => {

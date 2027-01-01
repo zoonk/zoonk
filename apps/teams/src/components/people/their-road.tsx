@@ -134,6 +134,7 @@ export function TheirRoad({
           description: "A new person's first weeks at work.",
           message: "First month",
         })}
+        isStill
       >
         {items.map((item) => {
           const by = findStopBy({ item, items, me });

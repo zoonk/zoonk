@@ -25,14 +25,8 @@ export function ReadyField({ company }: { company: string }) {
         message: "Our team should be ready for",
       })}
       placeholder={t({
-        description:
-          "The empty field's example, after “Our team should be ready for” or, on a phone, “Ready for”.",
+        description: "The empty field's example, after “Our team should be ready for”.",
         message: "a refund after 45 days…",
-      })}
-      shortLabel={t({
-        description:
-          "“Our team should be ready for” on a phone, where the whole sentence leaves no room to type.",
-        message: "Ready for",
       })}
     />
   );

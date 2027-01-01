@@ -25,6 +25,7 @@ import { pickLanguage } from "@zoonk/core/teams/people/pick-language";
 import { renamePerson } from "@zoonk/core/teams/people/rename-person";
 import { sendInvitations } from "@zoonk/core/teams/people/send-invitations";
 import { bringBackPerson, takeOutPerson } from "@zoonk/core/teams/people/take-out";
+import { seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
@@ -253,6 +254,16 @@ export async function undoListAction(company: Unchecked<string>, listId: Uncheck
 
 export async function findPeopleAction(company: Unchecked<string>, search: Unchecked<string>) {
   return findPeople({ company, search });
+}
+
+/** Of the team somebody leads, with what each of them has, where the page couldn't hold them all. */
+export async function findInMyTeamAction(company: Unchecked<string>, search: Unchecked<string>) {
+  if (typeof company !== "string") {
+    return null;
+  }
+
+  const seen = await readTeams(seeMyTeam, { company, input: { search: trust(search) } });
+  return seen.status === "ready" ? seen.data : null;
 }
 
 const moreSchema = z.object({

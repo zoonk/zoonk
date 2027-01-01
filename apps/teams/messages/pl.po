@@ -2968,9 +2968,9 @@ msgctxt "e6Ph5-"
 msgid "Address"
 msgstr "Adres"
 
-#. A tab: the courses a company has.
+#. [your-courses] A tab: the courses a company has.
 #: src/components/courses/shelf/shelf-tabs.tsx
-msgctxt "PeLLG7"
+msgctxt "yourCourses"
 msgid "Yours"
 msgstr "Twoje"
 
@@ -4192,17 +4192,12 @@ msgctxt "k2VQGH"
 msgid "A course from a file of yours"
 msgstr "Kurs z twojego pliku"
 
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people.
+#. [more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.
 #: src/components/home/home-days.tsx
 #: src/components/home/queue.tsx
-#: src/components/home/team-grid.tsx
-#: src/components/people/first-people.tsx
-#: src/components/people/use-names.ts
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
+msgctxt "moreThings"
 msgid "{count, number} more"
-msgstr "jeszcze {count, number}"
+msgstr "Jeszcze {count, number}"
 
 #. Beside a large number on the first page of whoever runs a company's training: how many of its people learned something in the last seven days. The whole reads “9 of 14 learned this week”.
 #: src/components/home/home-days.tsx
@@ -4294,6 +4289,16 @@ msgstr "Zapisane lekcje"
 msgctxt "3mX6wB"
 msgid "Find somebody"
 msgstr "Znajdź osobę"
+
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people.
+#: src/components/home/team-grid.tsx
+#: src/components/people/first-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "jeszcze {count, number}"
 
 #. Under a course or a practice an AI made for a company. {tool} is that AI, such as Claude.
 #: src/components/home/use-course-items.tsx
@@ -7577,12 +7582,6 @@ msgctxt "3EanJ2"
 msgid "Download their records"
 msgstr "Pobierz dokumenty tej osoby"
 
-#. Names the button “Let back in”. {name} is somebody who left the company.
-#: src/components/people/let-back-in.tsx
-msgctxt "v8Clof"
-msgid "Let back in: {name}"
-msgstr "Przywróć dostęp: {name}"
-
 #. A button. Puts somebody who left a company back in it.
 #: src/components/people/let-back-in.tsx
 msgctxt "vG3Vp9"
@@ -7657,13 +7656,13 @@ msgstr "Czy „{team}” i „{other}” to ten sam zespół?"
 #: src/components/people/list-questions.tsx
 msgctxt "6GSEEV"
 msgid "You have {email}, and typed {other}"
-msgstr ""
+msgstr "Zapisany adres: {email}, wpisany teraz: {other}"
 
 #. A question with yes or no: somebody typed a person by the name of one who's at the company already, with another email.
 #: src/components/people/list-questions.tsx
 msgctxt "TtfukD"
 msgid "Is this the same {name}?"
-msgstr ""
+msgstr "Czy {name} to ta sama osoba?"
 
 #. Under somebody's name on a list, whose email there belongs to another person. {name} is that other person.
 #: src/components/people/list-questions.tsx
@@ -9025,17 +9024,11 @@ msgctxt "m2TWn-"
 msgid "Our team should be ready for"
 msgstr "Nasz zespół powinien być gotowy na"
 
-#. The empty field's example, after “Our team should be ready for” or, on a phone, “Ready for”.
+#. The empty field's example, after “Our team should be ready for”.
 #: src/components/practice/ready-field.tsx
 msgctxt "DtC5kD"
 msgid "a refund after 45 days…"
 msgstr "zwrot pieniędzy po 45 dniach…"
-
-#. “Our team should be ready for” on a phone, where the whole sentence leaves no room to type.
-#: src/components/practice/ready-field.tsx
-msgctxt "iTUSd_"
-msgid "Ready for"
-msgstr "Gotowi na"
 
 #. A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.
 #: src/components/practice/show-screen.tsx

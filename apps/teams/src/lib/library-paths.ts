@@ -21,6 +21,11 @@ export function getLibraryCoursePath({
   return isChapter ? `${path}?${PART_PARAM}=chapter` : path;
 }
 
+/** The chapters a visitor picked before they came in, which their browser remembers. Goes after a company's address. */
+export function getTriedChaptersPath(chapterId: string): string {
+  return `${LIBRARY_PATH}/${chapterId}?${PART_PARAM}=tried`;
+}
+
 /** Goes after a company's address. */
 export function getLanguagePath(language: SupportedLocale): string {
   return `${LIBRARY_PATH}?${LANGUAGE_PARAM}=${language}`;

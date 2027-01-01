@@ -52,10 +52,10 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
   });
 
   // With no plan they wait, and come in the moment it starts.
-  const giveThem = (personIds: string[]) =>
-    planFirst(() =>
-      giveIt({ ...giving, to: { groupIds: [], kind: "some", personIds }, whoeverJoins: false }),
-    );
+  const giveThem = (personIds: string[]) => {
+    const to = { groupIds: [], kind: "some" as const, personIds };
+    planFirst(() => giveIt({ ...giving, to, whoeverJoins: false }), to);
+  };
 
   const bringThem = () =>
     bringing.change(

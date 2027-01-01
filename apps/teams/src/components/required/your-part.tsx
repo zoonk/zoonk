@@ -2,7 +2,7 @@
 
 import { readWords } from "@/lib/read-words";
 import { getRequirementPath } from "@/lib/required-paths";
-import { getDraftPath } from "@/lib/training-paths";
+import { getCoursePath } from "@/lib/training-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -67,7 +67,7 @@ function UntaughtRows({ card, company, required }: OfTraining & { card: LawCard 
             message: "Check it’s still there",
           })}
           key={id}
-          open={{ href: getDraftPath({ company, trainingId }) }}
+          open={{ href: getCoursePath({ company, trainingId }) }}
           title={readWords(words, locale)}
         />
       ))

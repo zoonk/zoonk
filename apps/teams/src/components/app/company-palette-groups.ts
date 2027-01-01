@@ -6,7 +6,7 @@ import { getGivenPath, getPracticePath } from "@/lib/learn-paths";
 import { PATHS_PATH } from "@/lib/month-paths";
 import { leadsPeople, runsCompany } from "@/lib/places";
 import { getCertificatePath, getReadyLawPath, getRequirementPath } from "@/lib/required-paths";
-import { DOCUMENTS_PATH, getDocumentPath, getDraftPath } from "@/lib/training-paths";
+import { DOCUMENTS_PATH, getCoursePath, getDocumentPath } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { type CompanySearch } from "@zoonk/core/teams/search/search-company";
 import { searchByWords } from "@zoonk/utils/word-search";
@@ -107,7 +107,7 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
   const toMade = ({ id, isReady, isRequired }: Found) =>
     isReady && !isRequired && leadsPeople(company)
       ? getTrainingPath(address, id)
-      : getDraftPath({ company: address, trainingId: id });
+      : getCoursePath({ company: address, trainingId: id });
 
   // Whoever also makes them finds two by one name: theirs to do, and where it's made.
   const toDetail = (workId: string | null) => (workId && role !== "learns" ? t("For you") : null);

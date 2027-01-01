@@ -2968,9 +2968,9 @@ msgctxt "e6Ph5-"
 msgid "Address"
 msgstr "Address"
 
-#. A tab: the courses a company has.
+#. [your-courses] A tab: the courses a company has.
 #: src/components/courses/shelf/shelf-tabs.tsx
-msgctxt "PeLLG7"
+msgctxt "yourCourses"
 msgid "Yours"
 msgstr "Yours"
 
@@ -4192,15 +4192,10 @@ msgctxt "k2VQGH"
 msgid "A course from a file of yours"
 msgstr "A course from a file of yours"
 
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people.
+#. [more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.
 #: src/components/home/home-days.tsx
 #: src/components/home/queue.tsx
-#: src/components/home/team-grid.tsx
-#: src/components/people/first-people.tsx
-#: src/components/people/use-names.ts
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
+msgctxt "moreThings"
 msgid "{count, number} more"
 msgstr "{count, number} more"
 
@@ -4294,6 +4289,16 @@ msgstr "Saved lessons"
 msgctxt "3mX6wB"
 msgid "Find somebody"
 msgstr "Find somebody"
+
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people.
+#: src/components/home/team-grid.tsx
+#: src/components/people/first-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "{count, number} more"
 
 #. Under a course or a practice an AI made for a company. {tool} is that AI, such as Claude.
 #: src/components/home/use-course-items.tsx
@@ -7577,12 +7582,6 @@ msgctxt "3EanJ2"
 msgid "Download their records"
 msgstr "Download their records"
 
-#. Names the button “Let back in”. {name} is somebody who left the company.
-#: src/components/people/let-back-in.tsx
-msgctxt "v8Clof"
-msgid "Let back in: {name}"
-msgstr "Let back in: {name}"
-
 #. A button. Puts somebody who left a company back in it.
 #: src/components/people/let-back-in.tsx
 msgctxt "vG3Vp9"
@@ -9025,17 +9024,11 @@ msgctxt "m2TWn-"
 msgid "Our team should be ready for"
 msgstr "Our team should be ready for"
 
-#. The empty field's example, after “Our team should be ready for” or, on a phone, “Ready for”.
+#. The empty field's example, after “Our team should be ready for”.
 #: src/components/practice/ready-field.tsx
 msgctxt "DtC5kD"
 msgid "a refund after 45 days…"
 msgstr "a refund after 45 days…"
-
-#. “Our team should be ready for” on a phone, where the whole sentence leaves no room to type.
-#: src/components/practice/ready-field.tsx
-msgctxt "iTUSd_"
-msgid "Ready for"
-msgstr "Ready for"
 
 #. A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.
 #: src/components/practice/show-screen.tsx

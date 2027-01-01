@@ -1,6 +1,7 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type PeopleDb } from "../../access/company-db";
 
+/** Of whoever has a place there today, as `countThere` counts them, so it never says more than they are. */
 export async function countLearners(
   db: PeopleDb,
   { periodDays, periods, today }: { periodDays: number; periods: number; today: Date },
@@ -11,7 +12,10 @@ export async function countLearners(
 
   const works = await db.query.teamsWorks.findMany({
     columns: { doneOn: true, personId: true, startedOn: true },
-    where: { OR: [{ doneOn: { gte: from } }, { startedOn: { gte: from } }] },
+    where: {
+      OR: [{ doneOn: { gte: from } }, { startedOn: { gte: from } }],
+      person: { leftOn: { isNull: true }, stays: { toDay: { isNull: true } } },
+    },
   });
 
   const learned = works.flatMap(({ doneOn, personId, startedOn }) =>

@@ -1,7 +1,7 @@
 import { type KnownPerson, type PlannedPerson } from "./find-change";
 import { isWholeName } from "./person-name";
-import { type ListedPerson } from "./read-people";
-import { isNamedByAddress, isOneName } from "./same-person";
+import { type ListedPerson, nameFromEmail } from "./read-people";
+import { isMailboxOf, isOneName, isSameName } from "./same-person";
 
 export type Led = { lead: string; team: string };
 
@@ -32,8 +32,16 @@ function lastOf<Key extends keyof ListedPerson>(lines: readonly ListedPerson[], 
   return lines.map((line) => line[key]).findLast((value) => value !== null) ?? null;
 }
 
+/** A list says who somebody is, and never renames whoever logs in by another name than it has. */
+function keepsName({ hasCome, name: saved }: KnownPerson, { email, name }: ListedPerson): boolean {
+  return (
+    isWholeName(saved) &&
+    ((email !== null && name === nameFromEmail(email)) || (hasCome && !isOneName(saved, name)))
+  );
+}
+
 function pickName({ known, lines }: Somebody): string {
-  const written = lines.filter((line) => !isNamedByAddress(line));
+  const written = lines.filter((line) => line.isNamed && !(known && keepsName(known, line)));
 
   // An address alone says no name, and one that's a word can be made whole by it.
   if (written.length === 0 && known && isWholeName(known.name)) {
@@ -71,9 +79,59 @@ function keep(people: Map<string, Somebody>, key: string | null, somebody: Someb
 }
 
 /**
+ * One email is one login, so a line with somebody's email is them only when nothing else on it says otherwise: another
+ * number or another name. An address alone names nobody, and whoever logs in with an address that spells the line's
+ * name is who it spells, whatever name we have for them.
+ */
+function isThem(one: Somebody, line: ListedPerson, { sharesEmail }: { sharesEmail: boolean }) {
+  const { known, lines } = one;
+  const { email, isNamed, name, number } = line;
+  const numbers = lines.flatMap(({ number: written }) => written ?? []);
+
+  if (number !== null && numbers.some((written) => written !== number)) {
+    return false;
+  }
+
+  if (!isNamed) {
+    return true;
+  }
+
+  if (!sharesEmail) {
+    return isOneName(one.name, name);
+  }
+
+  if (number !== null && (numbers.includes(number) || known?.number === number)) {
+    return true;
+  }
+
+  if (known?.hasCome && email && isMailboxOf(name, email) && !isMailboxOf(one.name, email)) {
+    return true;
+  }
+
+  // A company that numbers its people again still has the same people.
+  if (number !== null && known && known.number !== null) {
+    return isSameName(one.name, name);
+  }
+
+  return isOneName(one.name, name);
+}
+
+/** Of two people with one email, whoever it's named after has it. An address alone is whoever's it turns out to be. */
+function rankLine({ email, isNamed, name }: ListedPerson): number {
+  if (email === null) {
+    return 3;
+  }
+
+  if (!isNamed) {
+    return 2;
+  }
+
+  return isMailboxOf(name, email) ? 0 : 1;
+}
+
+/**
  * Who each line is: whoever has its email, or its number at the company, or whoever somebody said it is. Whoever has
- * none of them here is new, and needs an email of their own to come in. The lines with one are read first, so it never
- * depends on which comes first.
+ * none of them here is new, and needs an email of their own to come in.
  */
 export function findWho(
   listed: readonly ListedPerson[],
@@ -102,16 +160,17 @@ export function findWho(
     return one;
   };
 
-  for (const line of [
-    ...listed.filter(({ email }) => email !== null),
-    ...listed.filter(({ email }) => email === null),
-  ]) {
+  // What a person answered goes before any rule, and first, so whoever else has that email is read beside them.
+  const rank = (line: ListedPerson) => (said.has(line.row) ? -1 : rankLine(line));
+
+  for (const line of listed.toSorted((a, b) => rank(a) - rank(b))) {
     const { email, mistyped, name, number, row, sheet } = line;
     const has = email === null ? undefined : byEmail.get(email);
     const numbered = number === null ? undefined : byNumber.get(number);
-    const near = has ?? numbered ?? byId.get(said.get(row));
-    const isThem = near && (isNamedByAddress(line) || isOneName(near.name, name));
-    const one = isThem ? near : email !== null && !has && addNew({ email, name });
+    const near = has ?? numbered;
+    const isNear = near && isThem(near, line, { sharesEmail: near === has });
+    const found = byId.get(said.get(row)) ?? (isNear ? near : null);
+    const one = found ?? (email !== null && !has && addNew({ email, name }));
 
     if (one) {
       one.lines.push(line);
