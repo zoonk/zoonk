@@ -64,7 +64,7 @@ struct LanguageCover: View {
         if seen.check == .offer { check(seen, asksFirst: false) }
       }
     } chip: {
-      if seen.week.target > 0 { WeekRing(week: seen.week) }
+      if seen.week.target > 0 || seen.week.minutes > 0 { WeekRing(week: seen.week) }
     }
   }
 
@@ -154,23 +154,31 @@ struct LanguageCover: View {
   }
 }
 
-/// How much of the week's minutes, which a check closes.
+/// How much of the week's minutes, which a check closes. A class with no goal has the minutes alone.
 private struct WeekRing: View {
   let week: MyLanguage.WeekPayload
 
   var body: some View {
     HStack(spacing: 8) {
-      if week.minutes >= week.target {
-        Image(systemName: "checkmark")
-          .fontWeight(.semibold)
-          .foregroundStyle(.success)
-          .accessibilityLabel(Text("Done", tableName: "Look"))
-      } else {
+      if week.target == 0 {
         Text(
           "\(week.minutes) min", tableName: "Study",
           comment: "How many minutes a student practiced a language this week.")
+      } else {
+        if week.minutes >= week.target {
+          Image(systemName: "checkmark")
+            .fontWeight(.semibold)
+            .foregroundStyle(.success)
+            .accessibilityLabel(Text("Done", tableName: "Look"))
+        } else {
+          Text(
+            "\(week.minutes) of \(week.target) min", tableName: "Study",
+            comment:
+              "How many minutes a student practiced a language this week, of what their class does in one, such as “12 of 20 min”."
+          )
+        }
+        ShareRing(share: Double(week.minutes) / Double(week.target), size: 24)
       }
-      ShareRing(share: Double(week.minutes) / Double(week.target), size: 24)
     }
     .typeStyle(.rowTitle.monospacedDigit())
   }
