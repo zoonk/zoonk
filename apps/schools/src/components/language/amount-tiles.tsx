@@ -1,6 +1,5 @@
 "use client";
 
-import { ON_COVER_CLASS } from "@/components/look/school-cover";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -24,6 +23,10 @@ function Amount({ amount }: { amount: number }) {
   );
 }
 
+/** On a phone a cover's words are on the page itself, where the cover's own plain button would have no edge. */
+const ANSWER_CLASS =
+  "bg-muted hover:bg-muted/70 @min-[32rem]/cover:bg-background @min-[32rem]/cover:hover:bg-background/70 press disabled:opacity-50";
+
 /** How long a class practices each week, where pressing a number is the answer. */
 export function AmountAnswers({
   disabled,
@@ -36,7 +39,7 @@ export function AmountAnswers({
     <div className="grid w-full max-w-sm grid-cols-3 gap-2">
       {AMOUNTS.map((amount) => (
         <button
-          className={cn(TILE_CLASS, ON_COVER_CLASS, "press disabled:opacity-50")}
+          className={cn(TILE_CLASS, ANSWER_CLASS)}
           disabled={disabled}
           key={amount}
           onClick={() => onAnswer(amount)}

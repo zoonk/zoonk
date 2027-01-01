@@ -1,7 +1,7 @@
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { storeLevelTestBankFixture } from "@zoonk/testing/fixtures/level-tests";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { TRIAL } from "../_test-utils/school-contracts";
 import { ready } from "../_test-utils/test-school";
@@ -39,6 +39,13 @@ const readClaims = (subjectKey: string) =>
   });
 
 describe("the questions of a language's check", () => {
+  beforeEach(async () => {
+    await db
+      .update(tables.contentWritings)
+      .set({ state: "written" })
+      .where(matching.contentWritings({ state: "writing" }));
+  });
+
   it("are claimed once, by the first class of any school that asks for a pair without them", async () => {
     const [first, second] = [await askForCheck("ace"), await askForCheck("ace")];
     await Promise.all([first.claim(), first.claim()]);

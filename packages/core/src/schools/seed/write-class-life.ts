@@ -5,6 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { seal } from "../access/seal";
 import { listRollSlots } from "../attendance/roll-slots";
 import { getMainGrade } from "../day/read-class";
+import { toInstant } from "../day/school-time";
 import { buildCalendar } from "../places/calendar";
 import { type YearRules } from "../places/year-schema";
 import {
@@ -18,6 +19,7 @@ import {
 } from "./seeded-ids";
 
 const DAYS = 15;
+const FIRST_LESSON = "8:10";
 const SPREAD = 7;
 const TASKS = ["Quiz", "Project"];
 /** One in so many is away, late, or owes a mark. Which ones never changes between two seeds. */
@@ -57,12 +59,14 @@ async function writeAttendance({
   name,
   rules,
   students,
+  timeZone,
   today,
 }: Pick<ClassLife, "ahead"> &
   Pick<SeededClass, "name" | "students"> & {
     db: SchoolsDb;
     key: string;
     rules: YearRules;
+    timeZone: string;
     today: string;
   }) {
   const classId = seededClassId(key, name);
@@ -105,7 +109,7 @@ async function writeAttendance({
           expected,
           id,
           slot,
-          takenAt: new Date(`${day}T14:10:00Z`),
+          takenAt: toInstant({ day, time: FIRST_LESSON, timeZone }),
         })),
       )
       .onConflictDoNothing();
@@ -221,6 +225,7 @@ export async function writeClassLife({
   key,
   life: { ahead, alert, className, hasMarks, subject },
   rules,
+  timeZone,
   today,
 }: {
   classes: readonly SeededClass[];
@@ -228,6 +233,7 @@ export async function writeClassLife({
   key: string;
   life: ClassLife;
   rules: YearRules;
+  timeZone: string;
   today: string;
 }): Promise<void> {
   const found = classes.find(({ name }) => name === className);
@@ -237,7 +243,7 @@ export async function writeClassLife({
   }
 
   const { name, students } = found;
-  await writeAttendance({ ahead, db, key, name, rules, students, today });
+  await writeAttendance({ ahead, db, key, name, rules, students, timeZone, today });
 
   if (hasMarks !== false) {
     await writeMarks({ db, key, name, rules, students, subject, today });

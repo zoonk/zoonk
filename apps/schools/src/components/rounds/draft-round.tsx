@@ -98,7 +98,11 @@ export function DraftRound({
         <RoundTestsList page={page}>
           {listOpenGrades(page).size > 0 && (
             <PictureCardAdd open={{ onClick: () => setOpen("add") }}>
-              {t("Add a test")}
+              {t({
+                description:
+                  "On a button and over what it opens. A test many classes take gets one more subject.",
+                message: "Add a subject to it",
+              })}
             </PictureCardAdd>
           )}
         </RoundTestsList>

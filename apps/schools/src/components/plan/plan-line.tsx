@@ -35,7 +35,7 @@ export function PlanLine({ onPick, view: { seen } }: { onPick: () => void; view:
         message: "{className}, {when}. Another time",
         values: { className, when },
       })}
-      className="text-muted-foreground -ms-2 h-9 gap-1 px-2 text-base font-normal"
+      className="text-muted-foreground -ms-2 h-auto min-h-9 max-w-[calc(100%+0.5rem)] shrink-0 gap-1 px-2 text-start text-base font-normal"
       onClick={onPick}
       variant="ghost"
     >
