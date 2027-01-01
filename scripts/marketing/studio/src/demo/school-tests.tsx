@@ -174,6 +174,7 @@ export function OfficialExams() {
             className,
             exams: exams.map((exam) => ({ ...exam, realQuestions: exam.questions })),
           }}
+          starts={{ first: null, taught: null }}
         />
       </PlaceChildPage>
     </SchoolApp>
