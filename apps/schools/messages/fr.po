@@ -520,7 +520,7 @@ msgstr "Lettres aux familles"
 #: src/components/work/class-work-list.tsx
 msgctxt "4KGElF"
 msgid "Paths"
-msgstr ""
+msgstr "Parcours"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/classes/[classId]/paths/page.tsx
@@ -668,13 +668,13 @@ msgstr "Cette année"
 #: src/components/search/use-class-tasks.ts
 msgctxt "CftH0i"
 msgid "Class report"
-msgstr ""
+msgstr "Bilan de la classe"
 
 #. Said by a screen reader of a student who finished a learning path and still can't do what it was for.
 #: src/app/[lang]/(app)/classes/[classId]/students/page.tsx
 msgctxt "tHE4YS"
 msgid "still needs a hand"
-msgstr ""
+msgstr "a encore besoin d’aide"
 
 #. Puts a student on the week's list.
 #: src/app/[lang]/(app)/classes/[classId]/students/page.tsx
@@ -1017,7 +1017,7 @@ msgstr "Familles"
 #: src/app/[lang]/(app)/people/[personId]/skills/[skillId]/page.tsx
 msgctxt "miNDJN"
 msgid "Put on the path"
-msgstr ""
+msgstr "Mettre dans le parcours"
 
 #. Asks whom somebody adds to a school.
 #: src/app/[lang]/(app)/people/add/page.tsx
@@ -1198,13 +1198,13 @@ msgstr "Résultats"
 #: src/components/class/class-needs-cover.tsx
 msgctxt "ayTbsJ"
 msgid "Need a hand"
-msgstr ""
+msgstr "Besoin d’aide"
 
 #. Of a skill no student of a grade needs help with.
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "QvrlpV"
 msgid "Nobody needs a hand with it"
-msgstr ""
+msgstr "Personne n’a besoin d’aide ici"
 
 #: src/app/[lang]/(app)/results/square/page.tsx
 #: src/app/[lang]/(app)/results/town/page.tsx
@@ -1243,7 +1243,7 @@ msgstr "Formation des enseignants"
 #: src/app/[lang]/(app)/results/use/page.tsx
 msgctxt "nPYTYd"
 msgid "did some work"
-msgstr ""
+msgstr "ont travaillé"
 
 #. The schools of a town.
 #: src/app/[lang]/(app)/schools/[schoolId]/page.tsx
@@ -3405,12 +3405,12 @@ msgstr "Posez une question sur votre école"
 #: src/components/ask/export-answer-button.tsx
 msgctxt "schoolAnswer"
 msgid "Answer"
-msgstr ""
+msgstr "Réponse"
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "lkcuWx"
 msgid "The numbers on the page, a row for each."
-msgstr ""
+msgstr "Les chiffres de la page, une ligne pour chacun."
 
 #. [item-name] What a school, a class, a subject or a role is called.
 #. [item-name] Over the field with what a piece of work is called.
@@ -3431,7 +3431,7 @@ msgstr "Nom"
 #: src/components/ask/export-answer-button.tsx
 msgctxt "onV9MU"
 msgid "What the number is about."
-msgstr ""
+msgstr "Ce que le chiffre concerne."
 
 #. Over a column of numbers.
 #. Over a column: a student's number in the class.
@@ -3449,12 +3449,12 @@ msgstr "Numéro"
 #: src/components/ask/export-answer-button.tsx
 msgctxt "oWCju3"
 msgid "What part of them, out of a hundred."
-msgstr ""
+msgstr "Quelle part cela représente, en pourcentage."
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "UARBE6"
 msgid "How many there are."
-msgstr ""
+msgstr "Combien il y en a."
 
 #. Over a column of older numbers.
 #. Over a column of older values.
@@ -3462,12 +3462,12 @@ msgstr ""
 #: src/components/history/export-day.tsx
 msgctxt "VWGEKN"
 msgid "Before"
-msgstr ""
+msgstr "Avant"
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "6FZgxX"
 msgid "The same in the stretch of time before. Empty when there’s nothing to compare."
-msgstr ""
+msgstr "La même chose sur la période précédente. Vide s’il n’y a rien à comparer."
 
 #: src/components/ask/export-answer-button.tsx
 #: src/components/history/export-day.tsx
@@ -4341,30 +4341,30 @@ msgstr "Équipe enseignante"
 #: src/components/class/class-needs-cover.tsx
 msgctxt "5PBPy8"
 msgid "{count, plural, one {Need a hand with # skill} other {Need a hand with # skills}}"
-msgstr ""
+msgstr "{count, plural, one {Besoin d’aide sur # compétence} other {Besoin d’aide sur # compétences}}"
 
 #. [button] Opens the learning paths some students could be given, to look at first.
 #: src/components/class/class-needs-cover.tsx
 #: src/components/results/stuck-students.tsx
 msgctxt "yN1Mmo"
 msgid "See the paths"
-msgstr ""
+msgstr "Voir les parcours"
 
 #: src/components/class/download-list-item.tsx
 #: src/components/diary/export-attendance.tsx
 msgctxt "ITNq6G"
 msgid "The student’s number in the class. Empty where a class has none."
-msgstr ""
+msgstr "Le numéro de l’élève dans la classe. Vide si la classe n’en utilise pas."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "AeMjAR"
 msgid "Family name"
-msgstr ""
+msgstr "Nom de famille"
 
 #: src/components/class/download-list-item.tsx
 msgctxt "l6u7J4"
 msgid "The student’s family name."
-msgstr ""
+msgstr "Le nom de famille de l’élève."
 
 #: src/components/class/download-list-item.tsx
 #: src/components/people/name-fields.tsx
@@ -4375,17 +4375,17 @@ msgstr "Prénom"
 #: src/components/class/download-list-item.tsx
 msgctxt "nhbH8l"
 msgid "The student’s first name, as on their papers."
-msgstr ""
+msgstr "Le prénom de l’élève, comme sur ses papiers."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "7qTXws"
 msgid "Goes by"
-msgstr ""
+msgstr "Prénom d’usage"
 
 #: src/components/class/download-list-item.tsx
 msgctxt "QU984L"
 msgid "What everybody calls the student, when it’s another name."
-msgstr ""
+msgstr "Le prénom que tout le monde utilise, si c’en est un autre."
 
 #: src/components/class/download-list-item.tsx
 #: src/components/people/person-facts.tsx
@@ -4397,23 +4397,23 @@ msgstr "Date de naissance"
 #: src/components/class/download-list-item.tsx
 msgctxt "5ST5QG"
 msgid "The day the student was born."
-msgstr ""
+msgstr "Le jour de naissance de l’élève."
 
 #: src/components/class/download-list-item.tsx
 #: src/lib/workbook/report-columns.ts
 msgctxt "qBhq4J"
 msgid "The students’ school year."
-msgstr ""
+msgstr "Le niveau de l’élève."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "1BDbXN"
 msgid "Official numbers"
-msgstr ""
+msgstr "Numéros officiels"
 
 #: src/components/class/download-list-item.tsx
 msgctxt "1ptQjP"
 msgid "The numbers the student has with the government or the school."
-msgstr ""
+msgstr "Les numéros de l’élève auprès de l’administration ou de l’école."
 
 #: src/components/class/download-list-item.tsx
 #: src/components/history/use-records-history-words.ts
@@ -4426,17 +4426,17 @@ msgstr "Adresse"
 #: src/components/class/download-list-item.tsx
 msgctxt "ilo5-Q"
 msgid "Where the student lives. Empty for whoever may not see families."
-msgstr ""
+msgstr "Où vit l’élève. Vide pour qui n’a pas accès aux familles."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "X3jsHN"
 msgid "The adults the school may talk to, with their phones and emails."
-msgstr ""
+msgstr "Les adultes à qui l’école peut parler, avec téléphone et e-mail."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "KZY5hC"
 msgid "A row for each student in the class today."
-msgstr ""
+msgstr "Une ligne par élève de la classe aujourd’hui."
 
 #. [button] Saves a class's students as a spreadsheet.
 #: src/components/class/download-list-item.tsx
@@ -5234,24 +5234,24 @@ msgstr "Indiquer les horaires"
 #: src/components/diary/export-attendance.tsx
 msgctxt "2NefeD"
 msgid "A row for each student, and a column for each time attendance was taken."
-msgstr ""
+msgstr "Une ligne par élève et une colonne par appel."
 
 #: src/components/diary/export-attendance.tsx
 #: src/components/language/roster.tsx
 #: src/lib/workbook/report-columns.ts
 msgctxt "SbJhRw"
 msgid "The student’s name."
-msgstr ""
+msgstr "Le nom de l’élève."
 
 #: src/components/diary/export-attendance.tsx
 msgctxt "-Rs4Om"
 msgid "What was marked that day, by the school’s own codes."
-msgstr ""
+msgstr "Ce qui a été noté ce jour-là, avec les codes de l’école."
 
 #: src/components/diary/export-attendance.tsx
 msgctxt "abTyNH"
 msgid "How many times the student was away."
-msgstr ""
+msgstr "Le nombre d’absences de l’élève."
 
 #: src/components/enter/address-door.tsx
 #: src/components/family/add-to-family.tsx
@@ -6820,12 +6820,12 @@ msgstr "Quand"
 #: src/components/history/export-day.tsx
 msgctxt "o-vZC7"
 msgid "The day and the time, in UTC."
-msgstr ""
+msgstr "Le jour et l’heure, en UTC."
 
 #: src/components/history/export-day.tsx
 msgctxt "20AYuP"
 msgid "Who did it."
-msgstr ""
+msgstr "Qui l’a fait."
 
 #. Over a column: a person's job at a school.
 #: src/components/history/export-day.tsx
@@ -6837,83 +6837,83 @@ msgstr "Rôle"
 #: src/components/history/export-day.tsx
 msgctxt "HU5JEy"
 msgid "What they do at the school."
-msgstr ""
+msgstr "Ce que fait cette personne dans l’école."
 
 #. Over a column of “see” and “change”.
 #: src/components/history/export-day.tsx
 msgctxt "GtwDZw"
 msgid "Seen or changed"
-msgstr ""
+msgstr "Vu ou modifié"
 
 #: src/components/history/export-day.tsx
 msgctxt "S2TvmA"
 msgid "“see” when they opened it, and “change” when they changed it."
-msgstr ""
+msgstr "« see » si c’est ouvert, et « change » si c’est modifié."
 
 #. Over a column: a part of a school's records.
 #: src/components/history/export-day.tsx
 msgctxt "IGB_O9"
 msgid "Part"
-msgstr ""
+msgstr "Partie"
 
 #: src/components/history/export-day.tsx
 msgctxt "BC1LF7"
 msgid "Which part of the records it’s in."
-msgstr ""
+msgstr "Dans quelle partie des données cela se trouve."
 
 #. Over a column: what somebody did.
 #: src/components/history/export-day.tsx
 msgctxt "y9RWqI"
 msgid "What"
-msgstr ""
+msgstr "Quoi"
 
 #: src/components/history/export-day.tsx
 msgctxt "SJvCCj"
 msgid "What they did, by its name in our system."
-msgstr ""
+msgstr "Ce qui a été fait, avec le nom donné par notre système."
 
 #. Over a column: whom a change is about.
 #: src/components/history/export-day.tsx
 msgctxt "g5pX-a"
 msgid "About"
-msgstr ""
+msgstr "Concerne"
 
 #: src/components/history/export-day.tsx
 msgctxt "L06NCO"
 msgid "Whom it’s about, when it’s about somebody."
-msgstr ""
+msgstr "De qui il s’agit, si cela concerne quelqu’un."
 
 #: src/components/history/export-day.tsx
 #: src/lib/workbook/report-columns.ts
 msgctxt "93cVn7"
 msgid "The class, as the school calls it."
-msgstr ""
+msgstr "La classe, avec le nom que l’école lui donne."
 
 #: src/components/history/export-day.tsx
 msgctxt "QEL8fj"
 msgid "What was there. Empty when there was nothing."
-msgstr ""
+msgstr "Ce qu’il y avait. Vide s’il n’y avait rien."
 
 #. Over a column of newer values.
 #: src/components/history/export-day.tsx
 msgctxt "4X-U8o"
 msgid "After"
-msgstr ""
+msgstr "Après"
 
 #: src/components/history/export-day.tsx
 msgctxt "0bMjvf"
 msgid "What’s there since."
-msgstr ""
+msgstr "Ce qu’il y a depuis."
 
 #: src/components/history/export-day.tsx
 msgctxt "djJp6c"
 msgid "History"
-msgstr ""
+msgstr "Historique"
 
 #: src/components/history/export-day.tsx
 msgctxt "LpJYln"
 msgid "A row for each thing somebody opened or changed that day."
-msgstr ""
+msgstr "Une ligne pour chaque chose ouverte ou modifiée ce jour-là."
 
 #: src/components/history/export-day.tsx
 msgctxt "r5enja"
@@ -7726,7 +7726,7 @@ msgstr "Appel téléchargé"
 #: src/components/history/use-records-history-words.ts
 msgctxt "d8cjrt"
 msgid "Class report downloaded"
-msgstr ""
+msgstr "Bilan de la classe téléchargé"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "wzNBTp"
@@ -7818,7 +7818,7 @@ msgstr "Signalement du corrigé d’un contrôle"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "LsJds-"
 msgid "Learning path"
-msgstr ""
+msgstr "Parcours d’apprentissage"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "B1O7Jx"
@@ -7828,7 +7828,7 @@ msgstr "Plan de cours lu"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "c9Hg_K"
 msgid "Lessons asked for"
-msgstr ""
+msgstr "Leçons demandées"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "6e-zy9"
@@ -7838,7 +7838,7 @@ msgstr "Leçons à partir d’un fichier"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "4h8ta6"
 msgid "Questions made"
-msgstr ""
+msgstr "Questions préparées"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "WHL_RX"
@@ -8649,12 +8649,12 @@ msgstr "{date} ({minutes} min)"
 #: src/components/language/roster.tsx
 msgctxt "GuVMTX"
 msgid "A row for each student, and a column for each week."
-msgstr ""
+msgstr "Une ligne par élève et une colonne par semaine."
 
 #: src/components/language/roster.tsx
 msgctxt "dpxEG9"
 msgid "The minutes the student practiced in the week that began that day, and the class’s goal."
-msgstr ""
+msgstr "Les minutes d’exercices de l’élève la semaine qui commence ce jour-là, et l’objectif de la classe."
 
 #: src/components/language/roster.tsx
 msgctxt "G23ITM"
@@ -8900,24 +8900,24 @@ msgstr "Lecture en cours…"
 #: src/components/library/make-questions.tsx
 msgctxt "yuB_Rq"
 msgid "There are plenty of questions on this already."
-msgstr ""
+msgstr "Il y a déjà beaucoup de questions sur ce sujet."
 
 #: src/components/library/make-questions.tsx
 msgctxt "0qNUoF"
 msgid "They didn’t pass our checks. You can ask for others."
-msgstr ""
+msgstr "Elles n’ont pas passé nos vérifications. Vous pouvez en demander d’autres."
 
 #. Three questions a teacher asked for are being written.
 #: src/components/library/make-questions.tsx
 msgctxt "7OCOjS"
 msgid "We’re making 3 questions. They’ll show up here in a few minutes."
-msgstr ""
+msgstr "Nous préparons 3 questions. Elles s’afficheront ici dans quelques minutes."
 
 #. [button] Has three questions written on a topic.
 #: src/components/library/make-questions.tsx
 msgctxt "fCyrpt"
 msgid "Make 3 questions"
-msgstr ""
+msgstr "Préparer 3 questions"
 
 #: src/components/library/make-questions.tsx
 #: src/components/rounds/round-test.tsx
@@ -8930,7 +8930,7 @@ msgstr "Pas encore de questions"
 #: src/components/library/make-questions.tsx
 msgctxt "AcaZhs"
 msgid "Make 3 more"
-msgstr ""
+msgstr "En préparer 3 de plus"
 
 #. Offers a lesson on what somebody typed and nobody has yet.
 #: src/components/library/nothing-found.tsx
@@ -10393,7 +10393,7 @@ msgstr "Quelqu’un l’a déjà ouvert"
 #: src/components/paths/change-path.tsx
 msgctxt "xJf4Qk"
 msgid "That’s as long as a path gets"
-msgstr ""
+msgstr "Un parcours ne peut pas être plus long"
 
 #: src/components/paths/change-path.tsx
 #: src/components/paths/paths-screen.tsx
@@ -10415,43 +10415,43 @@ msgstr "Cette année est clôturée"
 #: src/components/paths/edit-path.tsx
 msgctxt "jCnGlZ"
 msgid "Add {title}"
-msgstr ""
+msgstr "Ajouter {title}"
 
 #. Takes an activity out of a learning path. {title} is its name.
 #: src/components/paths/edit-path.tsx
 msgctxt "3MIQEc"
 msgid "Take out {title}"
-msgstr ""
+msgstr "Retirer {title}"
 
 #. [heading] Activities a teacher could put on a student's learning path.
 #: src/components/paths/edit-path.tsx
 msgctxt "6oC2Id"
 msgid "Add an activity"
-msgstr ""
+msgstr "Ajouter une activité"
 
 #. [heading] Other skills some students could work on in place of this one.
 #: src/components/paths/edit-path.tsx
 msgctxt "u19WNA"
 msgid "Work on something else"
-msgstr ""
+msgstr "Travailler autre chose"
 
 #. [button] Gives one student of a few a learning path apart from the others, to change by itself.
 #: src/components/paths/edit-path.tsx
 msgctxt "YPTr1w"
 msgid "Own path"
-msgstr ""
+msgstr "Parcours individuel"
 
 #. [button] Leaves a few students out of the learning paths a teacher is about to give.
 #: src/components/paths/edit-path.tsx
 msgctxt "VlpaIc"
 msgid "Don’t give this one"
-msgstr ""
+msgstr "Ne pas donner celui-ci"
 
 #. [button] Opens a learning path to change it. {goal} is the skill it's for.
 #: src/components/paths/paths-screen.tsx
 msgctxt "kBR_dP"
 msgid "Change {goal}"
-msgstr ""
+msgstr "Modifier {goal}"
 
 #: src/components/paths/paths-screen.tsx
 #: src/components/work/use-give-work.ts
@@ -10463,61 +10463,61 @@ msgstr "Une personne choisie n’est plus dans la classe"
 #: src/components/paths/paths-screen.tsx
 msgctxt "hCFOG9"
 msgid "Something here isn’t there anymore. Look again."
-msgstr ""
+msgstr "Une des activités n’existe plus. Regardez à nouveau."
 
 #. Learning paths were just given to some students of a class.
 #: src/components/paths/paths-screen.tsx
 msgctxt "7PHXIP"
 msgid "{count, plural, =0 {They already have a path} one {# student has a path} other {# students have a path}}"
-msgstr ""
+msgstr "{count, plural, =0 {Tous ont déjà un parcours} one {# élève a un parcours} other {# élèves ont un parcours}}"
 
 #. No student of a class needs a learning path now.
 #: src/components/paths/paths-screen.tsx
 msgctxt "FtgtcK"
 msgid "Nobody needs a path now"
-msgstr ""
+msgstr "Personne n’a besoin d’un parcours pour l’instant"
 
 #. [button] Gives some students of a class their learning paths.
 #: src/components/paths/paths-screen.tsx
 msgctxt "1W74YH"
 msgid "{count, plural, one {Give it to # student} other {Give them to # students}}"
-msgstr ""
+msgstr "{count, plural, one {Donner à # élève} other {Donner à # élèves}}"
 
 #. [button] Gives the learning paths that have all of their activities, and leaves the others for later.
 #: src/components/paths/paths-screen.tsx
 msgctxt "WXddVB"
 msgid "{count, plural, one {Give the one that’s ready} other {Give the # that are ready}}"
-msgstr ""
+msgstr "{count, plural, one {Donner # parcours prêt} other {Donner les # parcours prêts}}"
 
 #. Activities nobody wrote wait until the school picks a plan.
 #: src/components/paths/paths-screen.tsx
 msgctxt "BezYJR"
 msgid "What isn’t made yet waits for your school’s plan"
-msgstr ""
+msgstr "Ce qui reste à préparer attend la formule de votre école"
 
 #. Some activities are being written. They show up by themselves.
 #: src/components/paths/paths-screen.tsx
 msgctxt "uJPBAV"
 msgid "Being made. It takes a few minutes."
-msgstr ""
+msgstr "En préparation. Cela prend quelques minutes."
 
 #. [button] Has the lessons and questions some learning paths are missing written.
 #: src/components/paths/paths-screen.tsx
 msgctxt "EaN3ay"
 msgid "Make {count, plural, one {# activity} other {# activities}}"
-msgstr ""
+msgstr "Préparer {count, plural, one {# activité} other {# activités}}"
 
 #. Under an activity nobody has written. {kind} is a lesson or a practice.
 #: src/components/paths/stop-row.tsx
 msgctxt "pkaf5x"
 msgid "{kind}, not made yet"
-msgstr ""
+msgstr "{kind}, à préparer"
 
 #. Under a lesson of a learning path.
 #: src/components/paths/stop-row.tsx
 msgctxt "aq1yg7"
 msgid "Lesson, {minutes, number} min"
-msgstr ""
+msgstr "Leçon, {minutes, number} min"
 
 #. [class-exercises] Under the practice about to be given.
 #: src/components/paths/stop-row.tsx
@@ -10530,7 +10530,7 @@ msgstr "Exercices, {count, plural, one {# question} other {# questions}}"
 #: src/components/paths/student-path.tsx
 msgctxt "SNjPX1"
 msgid "{title}, {count, plural, one {question {questions}} other {questions {questions}}}"
-msgstr ""
+msgstr "{title}, {count, plural, one {question {questions}} other {questions {questions}}}"
 
 #. Over an empty box: who an adult is to a student, such as their grandmother. {name} is the student.
 #: src/components/people/add-adult.tsx
@@ -11123,7 +11123,7 @@ msgstr "Personne à la maison ne reçoit les messages"
 #: src/components/person/person-cover.tsx
 msgctxt "9eYFCr"
 msgid "See the path"
-msgstr ""
+msgstr "Voir le parcours"
 
 #. [skill-level] A student got most of the last questions on a skill wrong.
 #: src/components/person/person-cover.tsx
@@ -11131,7 +11131,7 @@ msgstr ""
 #: src/lib/workbook/report-columns.ts
 msgctxt "p-u32v"
 msgid "Needs a hand"
-msgstr ""
+msgstr "Besoin d’aide"
 
 #. Records that a student is leaving the school, with their last day.
 #: src/components/person/person-menu.tsx
@@ -11650,17 +11650,17 @@ msgstr "Nous n’écrivons pas encore pour cet âge."
 #: src/components/practice/heard-practice.tsx
 msgctxt "RDZVQL"
 msgid "Check"
-msgstr ""
+msgstr "Vérifier"
 
 #: src/components/practice/heard-practice.tsx
 msgctxt "xmF49T"
 msgid "Correct!"
-msgstr ""
+msgstr "Bonne réponse !"
 
 #: src/components/practice/heard-practice.tsx
 msgctxt "--l7ni"
 msgid "Not quite"
-msgstr ""
+msgstr "Ce n’est pas ça"
 
 #. Words several students misread.
 #: src/components/reading/class-reading.tsx
@@ -11798,7 +11798,7 @@ msgstr "C’est clôturé. Pourquoi le changer ?"
 #: src/components/results/class-report-view.tsx
 msgctxt "lUU0r3"
 msgid "Their own paths"
-msgstr ""
+msgstr "Parcours individuels"
 
 #. [school-learning] One of two parts of a class's report: what its students know. The other is “Use”.
 #. [school-learning] One of two pages of a school's results: what its students know. The other is “Use”.
@@ -11807,7 +11807,7 @@ msgstr ""
 #: src/lib/workbook/report-words.ts
 msgctxt "schoolLearning"
 msgid "Learning"
-msgstr ""
+msgstr "Apprentissages"
 
 #. [noun] One of two parts of a class's report: who did its work. The other is “Learning”.
 #. [noun] One of two pages of a school's results: how many students did some work. The other is “Learning”.
@@ -11816,19 +11816,19 @@ msgstr ""
 #: src/lib/workbook/report-words.ts
 msgctxt "yqpcOa"
 msgid "Use"
-msgstr ""
+msgstr "Participation"
 
 #. Under how many students of a class did some of its work, such as “26 of 28”.
 #: src/components/results/class-report-view.tsx
 msgctxt "KjV4Fa"
 msgid "took part"
-msgstr ""
+msgstr "ont participé"
 
 #. Under how many things a class was given to do in a term. The number is above it.
 #: src/components/results/class-report-view.tsx
 msgctxt "K7P1iF"
 msgid "{count, plural, one {activity} other {activities}}"
-msgstr ""
+msgstr "{count, plural, one {activité} other {activités}}"
 
 #. Under “No results yet”, in a school that just began: where they come from.
 #: src/components/results/no-results.tsx
@@ -11935,13 +11935,13 @@ msgstr "Bonnes réponses, {count, plural, one {# élève} other {# élèves}} da
 #: src/lib/workbook/report-columns.ts
 msgctxt "TBovrx"
 msgid "Month"
-msgstr ""
+msgstr "Mois"
 
 #. Over a grid of shares by grade and subject: how many students finished or handed in any work that month. {month} is a month's name.
 #: src/components/results/usage-view.tsx
 msgctxt "aL6LMS"
 msgid "Who did some work in {month}"
-msgstr ""
+msgstr "Qui a travaillé en {month}"
 
 #. A grade's result in a subject, and what it was the term before.
 #: src/components/results/use-change-text.ts
@@ -11953,7 +11953,7 @@ msgstr "{share}, contre {before} avant"
 #: src/components/results/use-usage-words.ts
 msgctxt "T1IXKh"
 msgid "{count, number} per student"
-msgstr ""
+msgstr "{count, number} par élève"
 
 #. Over a bar with how children who are learning to write do it now, from marks to whole words.
 #: src/components/results/writing-points.tsx
@@ -13077,7 +13077,7 @@ msgstr "plan cours, préparer cours, préparation, préparations, fiche prépara
 #: src/components/search/use-class-words.ts
 msgctxt "7w5m9l"
 msgid "class report, who did the work, participation, what they know, skills, progress, class results, download results"
-msgstr ""
+msgstr "bilan classe, rapport classe, synthèse, qui a travaillé, travail fait, participation, acquis, compétences, progrès, progression, résultats classe, télécharger résultats, exporter, tableur"
 
 #. [search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -13279,7 +13279,7 @@ msgstr "personnes, élèves, personnel, enseignants, professeurs, nouvel élève
 #: src/components/search/use-page-words.ts
 msgctxt "P1nFQc"
 msgid "results, performance, school average, statistics, charts, reports, compare grades, marks, participation, usage, who uses it"
-msgstr ""
+msgstr "résultats, performances, moyenne école, moyenne générale, statistiques, graphiques, bilans, rapports, comparer niveaux, notes, participation, utilisation, qui utilise"
 
 #. [search-words] What people at a school type to find its settings. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -15626,7 +15626,7 @@ msgstr "Tout est fait"
 #: src/components/student-app/path-dots.tsx
 msgctxt "SH3B1k"
 msgid "{done, number} of {of, number} done"
-msgstr ""
+msgstr "{done, number} sur {of, number} faites"
 
 #: src/components/student-app/pick-buddy-door.tsx
 msgctxt "DWD-Vm"
@@ -15696,20 +15696,20 @@ msgstr "Tout afficher ({count, number})"
 #: src/components/student/skill-answers.tsx
 msgctxt "Dx_TZt"
 msgid "{work}, {day}"
-msgstr ""
+msgstr "{work}, {day}"
 
 #. How many of a few questions a student got right.
 #: src/components/student/skill-answers.tsx
 #: src/components/student/student-done.tsx
 msgctxt "YEAEgy"
 msgid "{right, number} of {of, number} right"
-msgstr ""
+msgstr "{right, number} sur {of, number} justes"
 
 #. [heading] The lessons, exercises and tests a student did, the newest first.
 #: src/components/student/student-done.tsx
 msgctxt "uPbA5F"
 msgid "What they did"
-msgstr ""
+msgstr "Déjà fait"
 
 #: src/components/student/student-notes.tsx
 msgctxt "lTGyNy"
@@ -15726,14 +15726,14 @@ msgstr "Ajouter une remarque"
 #: src/lib/workbook/report-columns.ts
 msgctxt "5KN7mH"
 msgid "Getting there"
-msgstr ""
+msgstr "En bonne voie"
 
 #. [skill-level] A student got most of the last questions on a skill right.
 #: src/components/student/use-level-names.ts
 #: src/lib/workbook/report-columns.ts
 msgctxt "igwURz"
 msgid "Knows it"
-msgstr ""
+msgstr "Acquis"
 
 #: src/components/teaching/teaching-field.tsx
 msgctxt "h2B9vl"
@@ -18507,12 +18507,12 @@ msgstr "Élèves qui ont demandé de l’aide, ou pour qui quelqu’un s’est i
 #: src/lib/records/file-words.ts
 msgctxt "ROFgXL"
 msgid "Phones and emails of students’ families and of staff."
-msgstr ""
+msgstr "Téléphones et e-mails des familles des élèves et du personnel."
 
 #: src/lib/records/file-words.ts
 msgctxt "6T4AeY"
 msgid "Which class each student is or was in, from which day to which."
-msgstr ""
+msgstr "Dans quelle classe est ou était chaque élève, et de quel jour à quel jour."
 
 #: src/lib/records/file-words.ts
 msgctxt "kRkpL9"
@@ -18522,7 +18522,7 @@ msgstr "Quel adulte peut voir chaque élève, venir le chercher et recevoir de s
 #: src/lib/records/file-words.ts
 msgctxt "9ihylA"
 msgid "Times teachers offered to meet families, and who took them."
-msgstr ""
+msgstr "Les créneaux proposés aux familles pour un rendez-vous, et qui les a pris."
 
 #: src/lib/records/file-words.ts
 msgctxt "9HWxJR"
@@ -18537,22 +18537,22 @@ msgstr "Remarques sur les élèves et leur santé."
 #: src/lib/records/file-words.ts
 msgctxt "_y2jN9"
 msgid "Records nobody may delete yet, and why."
-msgstr ""
+msgstr "Les données que personne ne peut encore supprimer, et pourquoi."
 
 #: src/lib/records/file-words.ts
 msgctxt "_CLGMZ"
 msgid "What each family said yes or no to."
-msgstr ""
+msgstr "Ce que chaque famille a accepté ou refusé."
 
 #: src/lib/records/file-words.ts
 msgctxt "NJUyHa"
 msgid "Who changed or opened what, and when."
-msgstr ""
+msgstr "Qui a modifié ou ouvert quoi, et quand."
 
 #: src/lib/records/file-words.ts
 msgctxt "hxpmTA"
 msgid "Who asked to join the school."
-msgstr ""
+msgstr "Qui a demandé à rejoindre l’école."
 
 #: src/lib/records/file-words.ts
 msgctxt "0hVoH4"
@@ -18562,182 +18562,182 @@ msgstr "Ce que les enseignants et les familles se sont écrit."
 #: src/lib/records/file-words.ts
 msgctxt "c1-S5K"
 msgid "Everybody at the school: students, their families and staff."
-msgstr ""
+msgstr "Tout le monde à l’école : les élèves, leurs familles et le personnel."
 
 #: src/lib/records/file-words.ts
 msgctxt "bG1Jub"
 msgid "What each person does at the school, and where."
-msgstr ""
+msgstr "Ce que chaque personne fait dans l’école, et où."
 
 #: src/lib/records/file-words.ts
 msgctxt "4mrkWQ"
 msgid "Where each student is in a language course."
-msgstr ""
+msgstr "Où en est chaque élève dans un cours de langue."
 
 #: src/lib/records/file-words.ts
 msgctxt "uLzLqs"
 msgid "The emails students log in with."
-msgstr ""
+msgstr "Les e-mails avec lesquels les élèves se connectent."
 
 #: src/lib/records/file-words.ts
 msgctxt "G8paD0"
 msgid "The words each student learned in another language."
-msgstr ""
+msgstr "Les mots que chaque élève a appris dans une autre langue."
 
 #: src/lib/records/file-words.ts
 msgctxt "JhBkhh"
 msgid "Days a student was away, and what the family said."
-msgstr ""
+msgstr "Les jours d’absence d’un élève, et ce que la famille a dit."
 
 #: src/lib/records/file-words.ts
 msgctxt "Tcbqut"
 msgid "Each student who was away or late when attendance was taken."
-msgstr ""
+msgstr "Chaque absence ou retard noté pendant un appel."
 
 #: src/lib/records/file-words.ts
 msgctxt "qjlAI9"
 msgid "Each time attendance was taken."
-msgstr ""
+msgstr "Chaque appel."
 
 #: src/lib/records/file-words.ts
 msgctxt "lWFyhW"
 msgid "What each class had planned for a day, and what it did."
-msgstr ""
+msgstr "Ce que chaque classe avait prévu pour un jour, et ce qu’elle a fait."
 
 #: src/lib/records/file-words.ts
 msgctxt "iHyU1G"
 msgid "The subjects of each class."
-msgstr ""
+msgstr "Les matières de chaque classe."
 
 #: src/lib/records/file-words.ts
 msgctxt "vdVYK7"
 msgid "What each grade was given for."
-msgstr ""
+msgstr "Ce que chaque note évalue."
 
 #: src/lib/records/file-words.ts
 msgctxt "J88SM7"
 msgid "The grades teachers wrote."
-msgstr ""
+msgstr "Les notes saisies par les enseignants."
 
 #: src/lib/records/file-words.ts
 msgctxt "nwHYKF"
 msgid "The school’s classes."
-msgstr ""
+msgstr "Les classes de l’école."
 
 #: src/lib/records/file-words.ts
 msgctxt "EVqpx-"
 msgid "The school’s years, with their terms and rules."
-msgstr ""
+msgstr "Les années scolaires, avec leurs périodes et leurs règles."
 
 #: src/lib/records/file-words.ts
 msgctxt "E2Uy9t"
 msgid "Each student’s result in each subject and term."
-msgstr ""
+msgstr "Le résultat de chaque élève par matière et par période."
 
 #: src/lib/records/file-words.ts
 msgctxt "F5uldJ"
 msgid "The courses staff took, and how long they spent."
-msgstr ""
+msgstr "Les formations suivies par le personnel, et le temps passé."
 
 #: src/lib/records/file-words.ts
 msgctxt "EKjfhS"
 msgid "Everything classes were given: lessons, practice, tests and texts."
-msgstr ""
+msgstr "Tout ce que les classes ont reçu : leçons, exercices, contrôles et textes."
 
 #: src/lib/records/file-words.ts
 msgctxt "HMmiL9"
 msgid "Lists of what to teach that the school made."
-msgstr ""
+msgstr "Les listes de ce qu’il faut enseigner, créées par l’école."
 
 #: src/lib/records/file-words.ts
 msgctxt "TnQ2Nb"
 msgid "Which lesson teaches each topic."
-msgstr ""
+msgstr "Quelle leçon enseigne chaque sujet."
 
 #: src/lib/records/file-words.ts
 msgctxt "kd2aEq"
 msgid "Which skills each topic has."
-msgstr ""
+msgstr "Les compétences de chaque sujet."
 
 #: src/lib/records/file-words.ts
 msgctxt "QczBAo"
 msgid "The topics in the school’s own lists."
-msgstr ""
+msgstr "Les sujets des listes de l’école."
 
 #: src/lib/records/file-words.ts
 msgctxt "GoqdSj"
 msgid "Lessons made from a teacher’s own file."
-msgstr ""
+msgstr "Les leçons préparées à partir du fichier d’un enseignant."
 
 #: src/lib/records/file-words.ts
 msgctxt "N36QlU"
 msgid "Texts teachers chose for reading aloud."
-msgstr ""
+msgstr "Les textes choisis par les enseignants pour la lecture à voix haute."
 
 #: src/lib/records/file-words.ts
 msgctxt "xl1Z7P"
 msgid "Each grade and subject of a test many classes took."
-msgstr ""
+msgstr "Chaque niveau et chaque matière d’un contrôle fait par plusieurs classes."
 
 #: src/lib/records/file-words.ts
 msgctxt "Y8J3IE"
 msgid "The name and the official codes of every skill in the other files."
-msgstr ""
+msgstr "Le nom et les codes officiels de chaque compétence des autres fichiers."
 
 #: src/lib/records/file-words.ts
 msgctxt "4s5f4j"
 msgid "Class plans the school changed or wrote."
-msgstr ""
+msgstr "Les plans de cours modifiés ou écrits par l’école."
 
 #: src/lib/records/file-words.ts
 msgctxt "XrSkFG"
 msgid "Tests many classes took at the same time."
-msgstr ""
+msgstr "Les contrôles faits par plusieurs classes en même temps."
 
 #: src/lib/records/file-words.ts
 msgctxt "VyEvQo"
 msgid "Each answer a student gave, and whether it was right."
-msgstr ""
+msgstr "Chaque réponse d’un élève, juste ou non."
 
 #: src/lib/records/file-words.ts
 msgctxt "o4_pkD"
 msgid "What each student did of what they were given."
-msgstr ""
+msgstr "Ce que chaque élève a fait du travail donné."
 
 #: src/lib/records/file-words.ts
 msgctxt "zI-6I6"
 msgid "Writing the school’s teachers prepared."
-msgstr ""
+msgstr "Les sujets d’écriture préparés par les enseignants de l’école."
 
 #. What a column of a file holds: the code that tells one row from the others.
 #: src/lib/records/file-words.ts
 msgctxt "6ki14w"
 msgid "Row code"
-msgstr ""
+msgstr "Code de la ligne"
 
 #. What a column of a file holds: several things.
 #: src/lib/records/file-words.ts
 msgctxt "nOk9mh"
 msgid "List"
-msgstr ""
+msgstr "Liste"
 
 #. What a column of a file holds: a date and a time.
 #: src/lib/records/file-words.ts
 msgctxt "CFI52Z"
 msgid "Day and time (UTC)"
-msgstr ""
+msgstr "Jour et heure (UTC)"
 
 #. What a column of a file holds: several facts together, written as JSON.
 #: src/lib/records/file-words.ts
 msgctxt "gn5xnQ"
 msgid "Details (JSON)"
-msgstr ""
+msgstr "Détails (JSON)"
 
 #. [column-type] What a column of a file holds: words.
 #: src/lib/records/file-words.ts
 msgctxt "columnText"
 msgid "Text"
-msgstr ""
+msgstr "Texte"
 
 #. An absence with a reason the school took.
 #: src/lib/records/record-words.ts
@@ -18772,12 +18772,12 @@ msgstr "Choisissez un élève pour lire ses notes, ses absences, ses travaux et 
 #: src/lib/records/record-words.ts
 msgctxt "4I730h"
 msgid "Column"
-msgstr ""
+msgstr "Colonne"
 
 #: src/lib/records/record-words.ts
 msgctxt "gi6ScJ"
 msgid "Press a file to see its columns. A code in one file finds its row in another. What everyone shares, such as a lesson of ours, has a code and no file here."
-msgstr ""
+msgstr "Choisissez un fichier pour voir ses colonnes. Un code dans un fichier permet de retrouver sa ligne dans un autre. Ce que tout le monde partage, comme une de nos leçons, a un code mais pas de fichier ici."
 
 #. Over the files a student handed in.
 #: src/lib/records/record-words.ts
@@ -18801,7 +18801,7 @@ msgstr "Résultat"
 #: src/lib/records/record-words.ts
 msgctxt "jt9xIi"
 msgid "Finds its row in"
-msgstr ""
+msgstr "Ligne à chercher dans"
 
 #: src/lib/records/record-words.ts
 msgctxt "gAYjnw"
@@ -18859,7 +18859,7 @@ msgstr "Pour quoi"
 #: src/lib/records/record-words.ts
 msgctxt "m0xd0R"
 msgid "What it holds"
-msgstr ""
+msgstr "Contenu"
 
 #. [school-test] A test a teacher gives a class.
 #. [school-test] Questions a class answers, for a grade or not.
@@ -18888,369 +18888,369 @@ msgstr "Vous pouvez envoyer un e-mail à 200 personnes tant que nous n’avons p
 #: src/lib/workbook/report-columns.ts
 msgctxt "ZmlNQ3"
 msgid "Activity"
-msgstr ""
+msgstr "Activité"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wyy_yg"
 msgid "What the class was given to do, by its title."
-msgstr ""
+msgstr "Le titre de ce que la classe avait à faire."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "umLMwD"
 msgid "The skill’s code in the official curriculum. Empty when it has none."
-msgstr ""
+msgstr "Le code de la compétence dans le programme officiel. Vide si elle n’en a pas."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "v7a5T-"
 msgid "The day it was given, or the day of a test."
-msgstr ""
+msgstr "Le jour où la classe l’a reçue, ou le jour du contrôle."
 
 #. Over a column of kinds of activity.
 #: src/lib/workbook/report-columns.ts
 msgctxt "e5x8FT"
 msgid "Kind"
-msgstr ""
+msgstr "Type"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "pCBQnp"
 msgid "What kind of activity it is, such as a lesson or a test."
-msgstr ""
+msgstr "Le type d’activité, comme une leçon ou un contrôle."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "1T-fZk"
 msgid "The month the work was finished in."
-msgstr ""
+msgstr "Le mois où le travail a été terminé."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "jEl1-R"
 msgid "The school’s name."
-msgstr ""
+msgstr "Le nom de l’école."
 
 #. Over a column of skills students learn.
 #: src/lib/workbook/report-columns.ts
 msgctxt "GFhSwY"
 msgid "Skill"
-msgstr ""
+msgstr "Compétence"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "N_G-SZ"
 msgid "What students learn to do, in a few words."
-msgstr ""
+msgstr "Ce que les élèves apprennent à faire, en quelques mots."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wokX_z"
 msgid "The school subject."
-msgstr ""
+msgstr "La matière scolaire."
 
 #. Over a column: how many students finished or handed in some work.
 #: src/lib/workbook/report-columns.ts
 msgctxt "_-lqvg"
 msgid "Students who did it"
-msgstr ""
+msgstr "Élèves qui l’ont faite"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "6gL7ai"
 msgid "How many students finished it or handed it in."
-msgstr ""
+msgstr "Combien d’élèves l’ont terminée ou rendue."
 
 #. Over a column: how many students finished or handed in any work that month.
 #: src/lib/workbook/report-columns.ts
 msgctxt "KWLlXA"
 msgid "Students who did some work"
-msgstr ""
+msgstr "Élèves qui ont travaillé"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "R33LvX"
 msgid "How many students finished or handed in at least one activity that month."
-msgstr ""
+msgstr "Combien d’élèves ont terminé ou rendu au moins une activité ce mois-là."
 
 #. Over a column: how many activities a student did on average.
 #: src/lib/workbook/report-columns.ts
 msgctxt "ipxawL"
 msgid "Activities per student"
-msgstr ""
+msgstr "Activités par élève"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "AuT7If"
 msgid "The activities done, shared out among all the students enrolled."
-msgstr ""
+msgstr "Les activités faites, divisées par le nombre d’élèves inscrits."
 
 #. Over a column: how many students are in a class or a grade.
 #: src/lib/workbook/report-columns.ts
 msgctxt "rWzy4H"
 msgid "Students enrolled"
-msgstr ""
+msgstr "Élèves inscrits"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "QgoPDb"
 msgid "How many students were in those classes that month."
-msgstr ""
+msgstr "Combien d’élèves étaient dans ces classes ce mois-là."
 
 #. [work-done] Over a column of “Yes” and “No”.
 #: src/lib/workbook/report-columns.ts
 msgctxt "workDone"
 msgid "Done"
-msgstr ""
+msgstr "Fait"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "366WgT"
 msgid "Whether the student finished it or handed it in."
-msgstr ""
+msgstr "Si l’élève l’a terminée ou rendue."
 
 #. Over a column: how many students something was for.
 #: src/lib/workbook/report-columns.ts
 msgctxt "8sOawy"
 msgid "Students it was for"
-msgstr ""
+msgstr "Élèves concernés"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "hZBx3d"
 msgid "How many students it was given to."
-msgstr ""
+msgstr "À combien d’élèves elle a été donnée."
 
 #. Over a column: how many activities students finished in all.
 #: src/lib/workbook/report-columns.ts
 msgctxt "HyTPIh"
 msgid "Activities done"
-msgstr ""
+msgstr "Activités faites"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "OQhout"
 msgid "How many activities they finished in all. One that two students did counts twice."
-msgstr ""
+msgstr "Combien d’activités ont été terminées en tout. Une activité faite par deux élèves compte deux fois."
 
 #. Over a column: what part of the students did some work.
 #: src/lib/workbook/report-columns.ts
 msgctxt "Vfz_EK"
 msgid "Took part"
-msgstr ""
+msgstr "Participation"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "uTX6mC"
 msgid "What part of those students did it."
-msgstr ""
+msgstr "Quelle part de ces élèves l’a faite."
 
 #. Over a column: how many questions a student answered.
 #: src/lib/workbook/report-columns.ts
 msgctxt "jVVPcv"
 msgid "Questions answered"
-msgstr ""
+msgstr "Questions répondues"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "BiE_7N"
 msgid "How many of its questions the student answered. Empty when it has none to mark."
-msgstr ""
+msgstr "À combien de ses questions l’élève a répondu. Vide s’il n’y a rien à corriger."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "JXTNL-"
 msgid "The average of the class’s closed grades, on the school’s own scale. Empty when grades are letters or words."
-msgstr ""
+msgstr "La moyenne des notes clôturées de la classe, sur l’échelle de l’école. Vide si les notes sont des lettres ou des mots."
 
 #. Over a column of average grades in the school term before.
 #: src/lib/workbook/report-columns.ts
 msgctxt "H5VHfG"
 msgid "Average grade, term before"
-msgstr ""
+msgstr "Moyenne des notes, période précédente"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "vjx_Az"
 msgid "The same average in the term before."
-msgstr ""
+msgstr "La même moyenne sur la période précédente."
 
 #. Over a column: by how many points a share rose or fell.
 #: src/lib/workbook/report-columns.ts
 msgctxt "k96M7T"
 msgid "Points up or down"
-msgstr ""
+msgstr "Points en plus ou en moins"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "eXqfNb"
 msgid "By how many points the right answers rose or fell since the test before, on the questions both asked, or since the three months before."
-msgstr ""
+msgstr "De combien de points les bonnes réponses ont monté ou baissé depuis le contrôle précédent, sur les questions communes, ou depuis les trois mois précédents."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "szHWcV"
 msgid "How many students are getting there."
-msgstr ""
+msgstr "Combien d’élèves sont en bonne voie."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "4JXqM5"
 msgid "How many students know it."
-msgstr ""
+msgstr "Pour combien d’élèves c’est acquis."
 
 #. Over a column: how many of a student's last answers are counted, four at most.
 #: src/lib/workbook/report-columns.ts
 msgctxt "c8n9G3"
 msgid "Last answers"
-msgstr ""
+msgstr "Dernières réponses"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "c5Bprx"
 msgid "How many of the student’s last answers on this skill the level comes from: four at most."
-msgstr ""
+msgstr "Combien des dernières réponses de l’élève sur cette compétence donnent sa maîtrise : quatre au plus."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "FcvgGo"
 msgid "The day of the student’s last answer on this skill."
-msgstr ""
+msgstr "Le jour de la dernière réponse de l’élève sur cette compétence."
 
 #. Over a column: whether a student knows a skill.
 #: src/lib/workbook/report-columns.ts
 msgctxt "y1Qr81"
 msgid "Level"
-msgstr ""
+msgstr "Maîtrise"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wwLmvb"
 msgid "Where the student stands on this skill. Empty after a single answer, which says nothing yet."
-msgstr ""
+msgstr "Où en est l’élève sur cette compétence. Vide après une seule réponse, qui ne dit encore rien."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "CHbClz"
 msgid "How many students need a hand with it."
-msgstr ""
+msgstr "Combien d’élèves ont besoin d’aide."
 
 #. Over a column: how many questions a student got right.
 #: src/lib/workbook/report-columns.ts
 msgctxt "uHNAQj"
 msgid "Answered right"
-msgstr ""
+msgstr "Bonnes réponses"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "K9C4Ja"
 msgid "How many of those the student got right."
-msgstr ""
+msgstr "Combien étaient justes."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "BDsnlN"
 msgid "What part of the questions students got right the first time."
-msgstr ""
+msgstr "Quelle part des questions les élèves ont réussie du premier coup."
 
 #. Over a column: what part of their questions students got right in the school term before.
 #: src/lib/workbook/report-columns.ts
 msgctxt "uk_wmW"
 msgid "Right answers, term before"
-msgstr ""
+msgstr "Bonnes réponses, période précédente"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "jeU8wo"
 msgid "The same in the term before."
-msgstr ""
+msgstr "La même chose sur la période précédente."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "Ov45LT"
 msgid "How many students those numbers are from."
-msgstr ""
+msgstr "De combien d’élèves viennent ces chiffres."
 
 #. The name of a spreadsheet's tab: a row for each student and each activity.
 #: src/lib/workbook/report-words.ts
 msgctxt "UmEsZF"
 msgid "Activities"
-msgstr ""
+msgstr "Activités"
 
 #. The name of the first tab of a spreadsheet, which explains the others.
 #: src/lib/workbook/report-words.ts
 #: src/lib/workbook/use-save-table.ts
 msgctxt "GurUtW"
 msgid "Read me"
-msgstr ""
+msgstr "À lire en premier"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "XCjtFB"
 msgid "A row for each student and each activity they were given."
-msgstr ""
+msgstr "Une ligne par élève et par activité reçue."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "4D60rD"
 msgid "A row for each skill the class was asked about: how many students stand where."
-msgstr ""
+msgstr "Une ligne par compétence sur laquelle la classe a eu des questions : combien d’élèves à chaque degré de maîtrise."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "D1B3MN"
 msgid "A row for each activity: how many students did it. It says nothing of how well."
-msgstr ""
+msgstr "Une ligne par activité : combien d’élèves l’ont faite. Cela ne dit pas si c’était réussi."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "Q4c3xh"
 msgid "A row for each class and subject: how its questions and its grades went."
-msgstr ""
+msgstr "Une ligne par classe et par matière : les résultats aux questions et les notes."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "X27SvE"
 msgid "A row for each skill of each grade: how many students stand where."
-msgstr ""
+msgstr "Une ligne par compétence de chaque niveau : combien d’élèves à chaque degré de maîtrise."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "qWHq55"
 msgid "A row for each student and each skill they were asked about."
-msgstr ""
+msgstr "Une ligne par élève et par compétence sur laquelle il y a eu des questions."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "9WjekC"
 msgid "A row for each school, grade and subject: how many questions went right."
-msgstr ""
+msgstr "Une ligne par école, niveau et matière : combien de questions ont été réussies."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "VczxfD"
 msgid "The same for each skill the questions were about."
-msgstr ""
+msgstr "La même chose pour chaque compétence des questions."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "JPbcgp"
 msgid "A row for each month, grade and subject: how many students did some work. It says nothing of how well."
-msgstr ""
+msgstr "Une ligne par mois, niveau et matière : combien d’élèves ont travaillé. Cela ne dit pas si c’était réussi."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "5PNhOQ"
 msgid "With fewer than five students a number would be about them, so it’s left empty. So is any number that would give theirs away."
-msgstr ""
+msgstr "Avec moins de cinq élèves, un chiffre en dirait trop sur eux, donc il reste vide. Tout chiffre qui permettrait de deviner le leur aussi."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "wOcbEk"
 msgid "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all of them have to agree."
-msgstr ""
+msgstr "La maîtrise vient des quatre dernières réponses d’un élève sur une compétence, la première fois que chaque question est posée : au moins trois justes, c’est « Acquis », au moins trois fausses, c’est « Besoin d’aide », et deux de chaque, c’est « En bonne voie ». Avec seulement deux ou trois réponses, elles doivent toutes aller dans le même sens."
 
 #. In a downloaded spreadsheet. {day} is a date.
 #: src/lib/workbook/report-words.ts
 #: src/lib/workbook/use-save-table.ts
 msgctxt "6pmZhD"
 msgid "Made on {day}"
-msgstr ""
+msgstr "Créé le {day}"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "AsmxZY"
 msgid "The numbers are from what students were asked in the last three months."
-msgstr ""
+msgstr "Les chiffres viennent des questions posées aux élèves ces trois derniers mois."
 
 #. Which test a spreadsheet's numbers are from. {title} is its name.
 #: src/lib/workbook/report-words.ts
 msgctxt "pcFXPM"
 msgid "The numbers are from this test: {title}"
-msgstr ""
+msgstr "Les chiffres viennent de ce contrôle : {title}"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "A5c955"
 msgid "It names students. Only whoever teaches them or answers for the school’s records may read it."
-msgstr ""
+msgstr "Des élèves y sont nommés. Seules les personnes qui leur enseignent ou qui sont responsables des données de l’école peuvent le lire."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "yCCQvw"
 msgid "It names nobody. It’s for whoever leads the school."
-msgstr ""
+msgstr "Personne n’y est nommé. C’est pour la direction de l’école."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "6mwj6H"
 msgid "It names nobody. It’s for the town’s education office."
-msgstr ""
+msgstr "Personne n’y est nommé. C’est pour le service éducation de la commune."
 
 #. How many students of a class did at least one of its activities in a term.
 #: src/lib/workbook/report-words.ts
 msgctxt "S_W-nm"
 msgid "{done, number} of {of, number} students took part: they finished or handed in at least one activity."
-msgstr ""
+msgstr "{done, number} élèves sur {of, number} ont participé, avec au moins une activité terminée ou rendue."
 
 #. Questions a teacher asks a whole class at once.
 #: src/lib/workbook/report-words.ts
 msgctxt "iV99ni"
 msgid "Asked in class"
-msgstr ""
+msgstr "Questions en classe"

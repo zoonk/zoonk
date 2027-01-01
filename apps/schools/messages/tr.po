@@ -520,7 +520,7 @@ msgstr "Ailelere mektuplar"
 #: src/components/work/class-work-list.tsx
 msgctxt "4KGElF"
 msgid "Paths"
-msgstr ""
+msgstr "Öğrenme yolları"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/classes/[classId]/paths/page.tsx
@@ -668,13 +668,13 @@ msgstr "Bu yıl"
 #: src/components/search/use-class-tasks.ts
 msgctxt "CftH0i"
 msgid "Class report"
-msgstr ""
+msgstr "Sınıf raporu"
 
 #. Said by a screen reader of a student who finished a learning path and still can't do what it was for.
 #: src/app/[lang]/(app)/classes/[classId]/students/page.tsx
 msgctxt "tHE4YS"
 msgid "still needs a hand"
-msgstr ""
+msgstr "hâlâ yardım gerekiyor"
 
 #. Puts a student on the week's list.
 #: src/app/[lang]/(app)/classes/[classId]/students/page.tsx
@@ -1017,7 +1017,7 @@ msgstr "Aileler"
 #: src/app/[lang]/(app)/people/[personId]/skills/[skillId]/page.tsx
 msgctxt "miNDJN"
 msgid "Put on the path"
-msgstr ""
+msgstr "Öğrenme yoluna ekle"
 
 #. Asks whom somebody adds to a school.
 #: src/app/[lang]/(app)/people/add/page.tsx
@@ -1198,13 +1198,13 @@ msgstr "Sonuçlar"
 #: src/components/class/class-needs-cover.tsx
 msgctxt "ayTbsJ"
 msgid "Need a hand"
-msgstr ""
+msgstr "Yardım gerekenler"
 
 #. Of a skill no student of a grade needs help with.
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "QvrlpV"
 msgid "Nobody needs a hand with it"
-msgstr ""
+msgstr "Bu konuda yardım gereken kimse yok"
 
 #: src/app/[lang]/(app)/results/square/page.tsx
 #: src/app/[lang]/(app)/results/town/page.tsx
@@ -1243,7 +1243,7 @@ msgstr "Öğretmen eğitimleri"
 #: src/app/[lang]/(app)/results/use/page.tsx
 msgctxt "nPYTYd"
 msgid "did some work"
-msgstr ""
+msgstr "etkinlik yaptı"
 
 #. The schools of a town.
 #: src/app/[lang]/(app)/schools/[schoolId]/page.tsx
@@ -3405,12 +3405,12 @@ msgstr "Okulunuz hakkında soru sorun"
 #: src/components/ask/export-answer-button.tsx
 msgctxt "schoolAnswer"
 msgid "Answer"
-msgstr ""
+msgstr "Cevap"
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "lkcuWx"
 msgid "The numbers on the page, a row for each."
-msgstr ""
+msgstr "Sayfadaki sayılar, her biri için bir satır."
 
 #. [item-name] What a school, a class, a subject or a role is called.
 #. [item-name] Over the field with what a piece of work is called.
@@ -3431,7 +3431,7 @@ msgstr "Ad"
 #: src/components/ask/export-answer-button.tsx
 msgctxt "onV9MU"
 msgid "What the number is about."
-msgstr ""
+msgstr "Sayının neyle ilgili olduğu."
 
 #. Over a column of numbers.
 #. Over a column: a student's number in the class.
@@ -3449,12 +3449,12 @@ msgstr "Numara"
 #: src/components/ask/export-answer-button.tsx
 msgctxt "oWCju3"
 msgid "What part of them, out of a hundred."
-msgstr ""
+msgstr "Yüzde kaçı olduğu."
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "UARBE6"
 msgid "How many there are."
-msgstr ""
+msgstr "Kaç tane olduğu."
 
 #. Over a column of older numbers.
 #. Over a column of older values.
@@ -3462,12 +3462,12 @@ msgstr ""
 #: src/components/history/export-day.tsx
 msgctxt "VWGEKN"
 msgid "Before"
-msgstr ""
+msgstr "Önce"
 
 #: src/components/ask/export-answer-button.tsx
 msgctxt "6FZgxX"
 msgid "The same in the stretch of time before. Empty when there’s nothing to compare."
-msgstr ""
+msgstr "Bir önceki süredeki karşılığı. Karşılaştıracak bir şey yoksa boş kalır."
 
 #: src/components/ask/export-answer-button.tsx
 #: src/components/history/export-day.tsx
@@ -4341,30 +4341,30 @@ msgstr "Öğretmenleri"
 #: src/components/class/class-needs-cover.tsx
 msgctxt "5PBPy8"
 msgid "{count, plural, one {Need a hand with # skill} other {Need a hand with # skills}}"
-msgstr ""
+msgstr "{count, plural, one {# beceride yardım gerekiyor} other {# beceride yardım gerekiyor}}"
 
 #. [button] Opens the learning paths some students could be given, to look at first.
 #: src/components/class/class-needs-cover.tsx
 #: src/components/results/stuck-students.tsx
 msgctxt "yN1Mmo"
 msgid "See the paths"
-msgstr ""
+msgstr "Yolları gör"
 
 #: src/components/class/download-list-item.tsx
 #: src/components/diary/export-attendance.tsx
 msgctxt "ITNq6G"
 msgid "The student’s number in the class. Empty where a class has none."
-msgstr ""
+msgstr "Öğrencinin sınıftaki numarası. Sınıfta numara yoksa boş kalır."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "AeMjAR"
 msgid "Family name"
-msgstr ""
+msgstr "Soyadı"
 
 #: src/components/class/download-list-item.tsx
 msgctxt "l6u7J4"
 msgid "The student’s family name."
-msgstr ""
+msgstr "Öğrencinin soyadı."
 
 #: src/components/class/download-list-item.tsx
 #: src/components/people/name-fields.tsx
@@ -4375,17 +4375,17 @@ msgstr "Ad"
 #: src/components/class/download-list-item.tsx
 msgctxt "nhbH8l"
 msgid "The student’s first name, as on their papers."
-msgstr ""
+msgstr "Öğrencinin belgelerindeki adı."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "7qTXws"
 msgid "Goes by"
-msgstr ""
+msgstr "Kullandığı ad"
 
 #: src/components/class/download-list-item.tsx
 msgctxt "QU984L"
 msgid "What everybody calls the student, when it’s another name."
-msgstr ""
+msgstr "Herkes öğrenciye başka bir adla sesleniyorsa o ad."
 
 #: src/components/class/download-list-item.tsx
 #: src/components/people/person-facts.tsx
@@ -4397,23 +4397,23 @@ msgstr "Doğum tarihi"
 #: src/components/class/download-list-item.tsx
 msgctxt "5ST5QG"
 msgid "The day the student was born."
-msgstr ""
+msgstr "Öğrencinin doğduğu gün."
 
 #: src/components/class/download-list-item.tsx
 #: src/lib/workbook/report-columns.ts
 msgctxt "qBhq4J"
 msgid "The students’ school year."
-msgstr ""
+msgstr "Öğrencinin sınıf düzeyi."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "1BDbXN"
 msgid "Official numbers"
-msgstr ""
+msgstr "Resmî numaralar"
 
 #: src/components/class/download-list-item.tsx
 msgctxt "1ptQjP"
 msgid "The numbers the student has with the government or the school."
-msgstr ""
+msgstr "Öğrencinin devletteki ya da okuldaki numaraları."
 
 #: src/components/class/download-list-item.tsx
 #: src/components/history/use-records-history-words.ts
@@ -4426,17 +4426,17 @@ msgstr "Ev adresi"
 #: src/components/class/download-list-item.tsx
 msgctxt "ilo5-Q"
 msgid "Where the student lives. Empty for whoever may not see families."
-msgstr ""
+msgstr "Öğrencinin oturduğu yer. Aileleri görme izni olmayanlar için boş kalır."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "X3jsHN"
 msgid "The adults the school may talk to, with their phones and emails."
-msgstr ""
+msgstr "Okulun görüşebileceği yetişkinler, telefonları ve e-postalarıyla."
 
 #: src/components/class/download-list-item.tsx
 msgctxt "KZY5hC"
 msgid "A row for each student in the class today."
-msgstr ""
+msgstr "Bugün sınıfta olan her öğrenci için bir satır."
 
 #. [button] Saves a class's students as a spreadsheet.
 #: src/components/class/download-list-item.tsx
@@ -5234,24 +5234,24 @@ msgstr "Ders saatlerini belirle"
 #: src/components/diary/export-attendance.tsx
 msgctxt "2NefeD"
 msgid "A row for each student, and a column for each time attendance was taken."
-msgstr ""
+msgstr "Her öğrenci için bir satır, alınan her yoklama için bir sütun."
 
 #: src/components/diary/export-attendance.tsx
 #: src/components/language/roster.tsx
 #: src/lib/workbook/report-columns.ts
 msgctxt "SbJhRw"
 msgid "The student’s name."
-msgstr ""
+msgstr "Öğrencinin adı."
 
 #: src/components/diary/export-attendance.tsx
 msgctxt "-Rs4Om"
 msgid "What was marked that day, by the school’s own codes."
-msgstr ""
+msgstr "O gün okulun kendi kodlarıyla ne işaretlendiği."
 
 #: src/components/diary/export-attendance.tsx
 msgctxt "abTyNH"
 msgid "How many times the student was away."
-msgstr ""
+msgstr "Öğrencinin kaç kez gelmediği."
 
 #: src/components/enter/address-door.tsx
 #: src/components/family/add-to-family.tsx
@@ -6820,12 +6820,12 @@ msgstr "Ne zaman"
 #: src/components/history/export-day.tsx
 msgctxt "o-vZC7"
 msgid "The day and the time, in UTC."
-msgstr ""
+msgstr "Gün ve saat, UTC olarak."
 
 #: src/components/history/export-day.tsx
 msgctxt "20AYuP"
 msgid "Who did it."
-msgstr ""
+msgstr "Kimin yaptığı."
 
 #. Over a column: a person's job at a school.
 #: src/components/history/export-day.tsx
@@ -6837,83 +6837,83 @@ msgstr "Rol"
 #: src/components/history/export-day.tsx
 msgctxt "HU5JEy"
 msgid "What they do at the school."
-msgstr ""
+msgstr "Bu kişinin okuldaki görevi."
 
 #. Over a column of “see” and “change”.
 #: src/components/history/export-day.tsx
 msgctxt "GtwDZw"
 msgid "Seen or changed"
-msgstr ""
+msgstr "Görüldü ya da değişti"
 
 #: src/components/history/export-day.tsx
 msgctxt "S2TvmA"
 msgid "“see” when they opened it, and “change” when they changed it."
-msgstr ""
+msgstr "Açıldıysa “see”, değiştirildiyse “change”."
 
 #. Over a column: a part of a school's records.
 #: src/components/history/export-day.tsx
 msgctxt "IGB_O9"
 msgid "Part"
-msgstr ""
+msgstr "Bölüm"
 
 #: src/components/history/export-day.tsx
 msgctxt "BC1LF7"
 msgid "Which part of the records it’s in."
-msgstr ""
+msgstr "Kayıtların hangi bölümünde olduğu."
 
 #. Over a column: what somebody did.
 #: src/components/history/export-day.tsx
 msgctxt "y9RWqI"
 msgid "What"
-msgstr ""
+msgstr "Ne"
 
 #: src/components/history/export-day.tsx
 msgctxt "SJvCCj"
 msgid "What they did, by its name in our system."
-msgstr ""
+msgstr "Ne yapıldığı, sistemimizdeki adıyla."
 
 #. Over a column: whom a change is about.
 #: src/components/history/export-day.tsx
 msgctxt "g5pX-a"
 msgid "About"
-msgstr ""
+msgstr "Kimin hakkında"
 
 #: src/components/history/export-day.tsx
 msgctxt "L06NCO"
 msgid "Whom it’s about, when it’s about somebody."
-msgstr ""
+msgstr "Biriyle ilgiliyse kiminle ilgili olduğu."
 
 #: src/components/history/export-day.tsx
 #: src/lib/workbook/report-columns.ts
 msgctxt "93cVn7"
 msgid "The class, as the school calls it."
-msgstr ""
+msgstr "Okulun verdiği adla sınıf."
 
 #: src/components/history/export-day.tsx
 msgctxt "QEL8fj"
 msgid "What was there. Empty when there was nothing."
-msgstr ""
+msgstr "Daha önce ne olduğu. Bir şey yoksa boş kalır."
 
 #. Over a column of newer values.
 #: src/components/history/export-day.tsx
 msgctxt "4X-U8o"
 msgid "After"
-msgstr ""
+msgstr "Sonra"
 
 #: src/components/history/export-day.tsx
 msgctxt "0bMjvf"
 msgid "What’s there since."
-msgstr ""
+msgstr "O zamandan beri ne olduğu."
 
 #: src/components/history/export-day.tsx
 msgctxt "djJp6c"
 msgid "History"
-msgstr ""
+msgstr "Geçmiş"
 
 #: src/components/history/export-day.tsx
 msgctxt "LpJYln"
 msgid "A row for each thing somebody opened or changed that day."
-msgstr ""
+msgstr "O gün açılan ya da değiştirilen her şey için bir satır."
 
 #: src/components/history/export-day.tsx
 msgctxt "r5enja"
@@ -7726,7 +7726,7 @@ msgstr "Yoklama indirildi"
 #: src/components/history/use-records-history-words.ts
 msgctxt "d8cjrt"
 msgid "Class report downloaded"
-msgstr ""
+msgstr "Sınıf raporu indirildi"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "wzNBTp"
@@ -7818,7 +7818,7 @@ msgstr "Sınavın cevap anahtarı bildirildi"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "LsJds-"
 msgid "Learning path"
-msgstr ""
+msgstr "Öğrenme yolu"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "B1O7Jx"
@@ -7828,7 +7828,7 @@ msgstr "Ders planı okundu"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "c9Hg_K"
 msgid "Lessons asked for"
-msgstr ""
+msgstr "Ders istendi"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "6e-zy9"
@@ -7838,7 +7838,7 @@ msgstr "Dosyadan hazırlanan dersler"
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "4h8ta6"
 msgid "Questions made"
-msgstr ""
+msgstr "Soru hazırlandı"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "WHL_RX"
@@ -8649,12 +8649,12 @@ msgstr "{date} ({minutes} dk.)"
 #: src/components/language/roster.tsx
 msgctxt "GuVMTX"
 msgid "A row for each student, and a column for each week."
-msgstr ""
+msgstr "Her öğrenci için bir satır, her hafta için bir sütun."
 
 #: src/components/language/roster.tsx
 msgctxt "dpxEG9"
 msgid "The minutes the student practiced in the week that began that day, and the class’s goal."
-msgstr ""
+msgstr "Öğrencinin o gün başlayan haftada kaç dakika çalıştığı ve sınıfın hedefi."
 
 #: src/components/language/roster.tsx
 msgctxt "G23ITM"
@@ -8900,24 +8900,24 @@ msgstr "Okunuyor…"
 #: src/components/library/make-questions.tsx
 msgctxt "yuB_Rq"
 msgid "There are plenty of questions on this already."
-msgstr ""
+msgstr "Bu konuda zaten yeterince soru var."
 
 #: src/components/library/make-questions.tsx
 msgctxt "0qNUoF"
 msgid "They didn’t pass our checks. You can ask for others."
-msgstr ""
+msgstr "Sorular kontrolümüzden geçmedi. Başkalarını isteyebilirsiniz."
 
 #. Three questions a teacher asked for are being written.
 #: src/components/library/make-questions.tsx
 msgctxt "7OCOjS"
 msgid "We’re making 3 questions. They’ll show up here in a few minutes."
-msgstr ""
+msgstr "3 soru hazırlıyoruz. Birkaç dakika içinde burada görünecek."
 
 #. [button] Has three questions written on a topic.
 #: src/components/library/make-questions.tsx
 msgctxt "fCyrpt"
 msgid "Make 3 questions"
-msgstr ""
+msgstr "3 soru hazırla"
 
 #: src/components/library/make-questions.tsx
 #: src/components/rounds/round-test.tsx
@@ -8930,7 +8930,7 @@ msgstr "Henüz soru yok"
 #: src/components/library/make-questions.tsx
 msgctxt "AcaZhs"
 msgid "Make 3 more"
-msgstr ""
+msgstr "3 soru daha hazırla"
 
 #. Offers a lesson on what somebody typed and nobody has yet.
 #: src/components/library/nothing-found.tsx
@@ -10393,7 +10393,7 @@ msgstr "Biri açtı bile"
 #: src/components/paths/change-path.tsx
 msgctxt "xJf4Qk"
 msgid "That’s as long as a path gets"
-msgstr ""
+msgstr "Bir yol en fazla bu kadar uzun olabilir"
 
 #: src/components/paths/change-path.tsx
 #: src/components/paths/paths-screen.tsx
@@ -10415,43 +10415,43 @@ msgstr "Bu yıl kapatıldı"
 #: src/components/paths/edit-path.tsx
 msgctxt "jCnGlZ"
 msgid "Add {title}"
-msgstr ""
+msgstr "Ekle: {title}"
 
 #. Takes an activity out of a learning path. {title} is its name.
 #: src/components/paths/edit-path.tsx
 msgctxt "3MIQEc"
 msgid "Take out {title}"
-msgstr ""
+msgstr "Çıkar: {title}"
 
 #. [heading] Activities a teacher could put on a student's learning path.
 #: src/components/paths/edit-path.tsx
 msgctxt "6oC2Id"
 msgid "Add an activity"
-msgstr ""
+msgstr "Etkinlik ekle"
 
 #. [heading] Other skills some students could work on in place of this one.
 #: src/components/paths/edit-path.tsx
 msgctxt "u19WNA"
 msgid "Work on something else"
-msgstr ""
+msgstr "Başka bir beceriye çalış"
 
 #. [button] Gives one student of a few a learning path apart from the others, to change by itself.
 #: src/components/paths/edit-path.tsx
 msgctxt "YPTr1w"
 msgid "Own path"
-msgstr ""
+msgstr "Kişisel yol"
 
 #. [button] Leaves a few students out of the learning paths a teacher is about to give.
 #: src/components/paths/edit-path.tsx
 msgctxt "VlpaIc"
 msgid "Don’t give this one"
-msgstr ""
+msgstr "Bunu verme"
 
 #. [button] Opens a learning path to change it. {goal} is the skill it's for.
 #: src/components/paths/paths-screen.tsx
 msgctxt "kBR_dP"
 msgid "Change {goal}"
-msgstr ""
+msgstr "Değiştir: {goal}"
 
 #: src/components/paths/paths-screen.tsx
 #: src/components/work/use-give-work.ts
@@ -10463,61 +10463,61 @@ msgstr "Seçtiğiniz biri artık sınıfta değil"
 #: src/components/paths/paths-screen.tsx
 msgctxt "hCFOG9"
 msgid "Something here isn’t there anymore. Look again."
-msgstr ""
+msgstr "Buradaki bir şey artık yok. Tekrar bakın."
 
 #. Learning paths were just given to some students of a class.
 #: src/components/paths/paths-screen.tsx
 msgctxt "7PHXIP"
 msgid "{count, plural, =0 {They already have a path} one {# student has a path} other {# students have a path}}"
-msgstr ""
+msgstr "{count, plural, =0 {Hepsinin zaten bir yolu var} one {# öğrencinin bir yolu var} other {# öğrencinin bir yolu var}}"
 
 #. No student of a class needs a learning path now.
 #: src/components/paths/paths-screen.tsx
 msgctxt "FtgtcK"
 msgid "Nobody needs a path now"
-msgstr ""
+msgstr "Şu anda kimseye öğrenme yolu gerekmiyor"
 
 #. [button] Gives some students of a class their learning paths.
 #: src/components/paths/paths-screen.tsx
 msgctxt "1W74YH"
 msgid "{count, plural, one {Give it to # student} other {Give them to # students}}"
-msgstr ""
+msgstr "{count, plural, one {# öğrenciye ver} other {# öğrenciye ver}}"
 
 #. [button] Gives the learning paths that have all of their activities, and leaves the others for later.
 #: src/components/paths/paths-screen.tsx
 msgctxt "WXddVB"
 msgid "{count, plural, one {Give the one that’s ready} other {Give the # that are ready}}"
-msgstr ""
+msgstr "{count, plural, one {Hazır olanı ver} other {Hazır olan # yolu ver}}"
 
 #. Activities nobody wrote wait until the school picks a plan.
 #: src/components/paths/paths-screen.tsx
 msgctxt "BezYJR"
 msgid "What isn’t made yet waits for your school’s plan"
-msgstr ""
+msgstr "Henüz hazırlanmayanlar okulunuzun paket seçmesini bekliyor"
 
 #. Some activities are being written. They show up by themselves.
 #: src/components/paths/paths-screen.tsx
 msgctxt "uJPBAV"
 msgid "Being made. It takes a few minutes."
-msgstr ""
+msgstr "Hazırlanıyor. Birkaç dakika sürer."
 
 #. [button] Has the lessons and questions some learning paths are missing written.
 #: src/components/paths/paths-screen.tsx
 msgctxt "EaN3ay"
 msgid "Make {count, plural, one {# activity} other {# activities}}"
-msgstr ""
+msgstr "{count, plural, one {# etkinlik} other {# etkinlik}} hazırla"
 
 #. Under an activity nobody has written. {kind} is a lesson or a practice.
 #: src/components/paths/stop-row.tsx
 msgctxt "pkaf5x"
 msgid "{kind}, not made yet"
-msgstr ""
+msgstr "{kind}, henüz hazırlanmadı"
 
 #. Under a lesson of a learning path.
 #: src/components/paths/stop-row.tsx
 msgctxt "aq1yg7"
 msgid "Lesson, {minutes, number} min"
-msgstr ""
+msgstr "Ders, {minutes, number} dk."
 
 #. [class-exercises] Under the practice about to be given.
 #: src/components/paths/stop-row.tsx
@@ -10530,7 +10530,7 @@ msgstr "Alıştırma, {count, plural, one {# soru} other {# soru}}"
 #: src/components/paths/student-path.tsx
 msgctxt "SNjPX1"
 msgid "{title}, {count, plural, one {question {questions}} other {questions {questions}}}"
-msgstr ""
+msgstr "{title}, {count, plural, one {soru: {questions}} other {sorular: {questions}}}"
 
 #. Over an empty box: who an adult is to a student, such as their grandmother. {name} is the student.
 #: src/components/people/add-adult.tsx
@@ -11123,7 +11123,7 @@ msgstr "Evde mesaj alan kimse yok"
 #: src/components/person/person-cover.tsx
 msgctxt "9eYFCr"
 msgid "See the path"
-msgstr ""
+msgstr "Yolu gör"
 
 #. [skill-level] A student got most of the last questions on a skill wrong.
 #: src/components/person/person-cover.tsx
@@ -11131,7 +11131,7 @@ msgstr ""
 #: src/lib/workbook/report-columns.ts
 msgctxt "p-u32v"
 msgid "Needs a hand"
-msgstr ""
+msgstr "Yardım gerekiyor"
 
 #. Records that a student is leaving the school, with their last day.
 #: src/components/person/person-menu.tsx
@@ -11650,17 +11650,17 @@ msgstr "Bu yaş için henüz yazmıyoruz."
 #: src/components/practice/heard-practice.tsx
 msgctxt "RDZVQL"
 msgid "Check"
-msgstr ""
+msgstr "Kontrol et"
 
 #: src/components/practice/heard-practice.tsx
 msgctxt "xmF49T"
 msgid "Correct!"
-msgstr ""
+msgstr "Doğru!"
 
 #: src/components/practice/heard-practice.tsx
 msgctxt "--l7ni"
 msgid "Not quite"
-msgstr ""
+msgstr "Doğru değil"
 
 #. Words several students misread.
 #: src/components/reading/class-reading.tsx
@@ -11798,7 +11798,7 @@ msgstr "Bu kapatıldı. Neden değişsin?"
 #: src/components/results/class-report-view.tsx
 msgctxt "lUU0r3"
 msgid "Their own paths"
-msgstr ""
+msgstr "Kişisel yollar"
 
 #. [school-learning] One of two parts of a class's report: what its students know. The other is “Use”.
 #. [school-learning] One of two pages of a school's results: what its students know. The other is “Use”.
@@ -11807,7 +11807,7 @@ msgstr ""
 #: src/lib/workbook/report-words.ts
 msgctxt "schoolLearning"
 msgid "Learning"
-msgstr ""
+msgstr "Öğrenme"
 
 #. [noun] One of two parts of a class's report: who did its work. The other is “Learning”.
 #. [noun] One of two pages of a school's results: how many students did some work. The other is “Learning”.
@@ -11816,19 +11816,19 @@ msgstr ""
 #: src/lib/workbook/report-words.ts
 msgctxt "yqpcOa"
 msgid "Use"
-msgstr ""
+msgstr "Katılım"
 
 #. Under how many students of a class did some of its work, such as “26 of 28”.
 #: src/components/results/class-report-view.tsx
 msgctxt "KjV4Fa"
 msgid "took part"
-msgstr ""
+msgstr "katıldı"
 
 #. Under how many things a class was given to do in a term. The number is above it.
 #: src/components/results/class-report-view.tsx
 msgctxt "K7P1iF"
 msgid "{count, plural, one {activity} other {activities}}"
-msgstr ""
+msgstr "{count, plural, one {etkinlik} other {etkinlik}}"
 
 #. Under “No results yet”, in a school that just began: where they come from.
 #: src/components/results/no-results.tsx
@@ -11935,13 +11935,13 @@ msgstr "Doğru cevaplar, {schools, plural, one {# okulda} other {# okulda}} {cou
 #: src/lib/workbook/report-columns.ts
 msgctxt "TBovrx"
 msgid "Month"
-msgstr ""
+msgstr "Ay"
 
 #. Over a grid of shares by grade and subject: how many students finished or handed in any work that month. {month} is a month's name.
 #: src/components/results/usage-view.tsx
 msgctxt "aL6LMS"
 msgid "Who did some work in {month}"
-msgstr ""
+msgstr "{month}: kimler etkinlik yaptı"
 
 #. A grade's result in a subject, and what it was the term before.
 #: src/components/results/use-change-text.ts
@@ -11953,7 +11953,7 @@ msgstr "{share}, önceki {before}"
 #: src/components/results/use-usage-words.ts
 msgctxt "T1IXKh"
 msgid "{count, number} per student"
-msgstr ""
+msgstr "öğrenci başına {count, number}"
 
 #. Over a bar with how children who are learning to write do it now, from marks to whole words.
 #: src/components/results/writing-points.tsx
@@ -13077,7 +13077,7 @@ msgstr "ders planı, ders plani, günlük plan, yıllık plan, plan, planla, der
 #: src/components/search/use-class-words.ts
 msgctxt "7w5m9l"
 msgid "class report, who did the work, participation, what they know, skills, progress, class results, download results"
-msgstr ""
+msgstr "sınıf raporu, sinif raporu, rapor, kim yaptı, ödev yapanlar, katılım, katilim, ne biliyorlar, beceriler, kazanımlar, gelişim, ilerleme, sınıf sonuçları, sınıf başarısı, sonuç indir, Excel"
 
 #. [search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -13279,7 +13279,7 @@ msgstr "kişiler, öğrenciler, ogrenciler, personel, öğretmenler, yeni öğre
 #: src/components/search/use-page-words.ts
 msgctxt "P1nFQc"
 msgid "results, performance, school average, statistics, charts, reports, compare grades, marks, participation, usage, who uses it"
-msgstr ""
+msgstr "sonuçlar, sonuclar, başarı, basari, okul ortalaması, ortalama, istatistik, istatistikler, grafik, grafikler, raporlar, sınıfları karşılaştır, notlar, katılım, kullanım, kim kullanıyor"
 
 #. [search-words] What people at a school type to find its settings. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -15626,7 +15626,7 @@ msgstr "Hepsi tamam"
 #: src/components/student-app/path-dots.tsx
 msgctxt "SH3B1k"
 msgid "{done, number} of {of, number} done"
-msgstr ""
+msgstr "{done, number} / {of, number} tamamlandı"
 
 #: src/components/student-app/pick-buddy-door.tsx
 msgctxt "DWD-Vm"
@@ -15696,20 +15696,20 @@ msgstr "Tümünü göster ({count, number})"
 #: src/components/student/skill-answers.tsx
 msgctxt "Dx_TZt"
 msgid "{work}, {day}"
-msgstr ""
+msgstr "{work}, {day}"
 
 #. How many of a few questions a student got right.
 #: src/components/student/skill-answers.tsx
 #: src/components/student/student-done.tsx
 msgctxt "YEAEgy"
 msgid "{right, number} of {of, number} right"
-msgstr ""
+msgstr "{right, number} / {of, number} doğru"
 
 #. [heading] The lessons, exercises and tests a student did, the newest first.
 #: src/components/student/student-done.tsx
 msgctxt "uPbA5F"
 msgid "What they did"
-msgstr ""
+msgstr "Yaptıkları"
 
 #: src/components/student/student-notes.tsx
 msgctxt "lTGyNy"
@@ -15726,14 +15726,14 @@ msgstr "Gözlem ekle"
 #: src/lib/workbook/report-columns.ts
 msgctxt "5KN7mH"
 msgid "Getting there"
-msgstr ""
+msgstr "Gelişiyor"
 
 #. [skill-level] A student got most of the last questions on a skill right.
 #: src/components/student/use-level-names.ts
 #: src/lib/workbook/report-columns.ts
 msgctxt "igwURz"
 msgid "Knows it"
-msgstr ""
+msgstr "Biliyor"
 
 #: src/components/teaching/teaching-field.tsx
 msgctxt "h2B9vl"
@@ -18507,12 +18507,12 @@ msgstr "Yardım isteyen ya da birinin endişelendiği öğrenciler."
 #: src/lib/records/file-words.ts
 msgctxt "ROFgXL"
 msgid "Phones and emails of students’ families and of staff."
-msgstr ""
+msgstr "Öğrenci ailelerinin ve personelin telefonları ve e-postaları."
 
 #: src/lib/records/file-words.ts
 msgctxt "6T4AeY"
 msgid "Which class each student is or was in, from which day to which."
-msgstr ""
+msgstr "Her öğrencinin hangi günden hangi güne kadar hangi sınıfta olduğu."
 
 #: src/lib/records/file-words.ts
 msgctxt "kRkpL9"
@@ -18522,7 +18522,7 @@ msgstr "Her öğrenciyi hangi yetişkinin görebildiği, okuldan alabildiği ve 
 #: src/lib/records/file-words.ts
 msgctxt "9ihylA"
 msgid "Times teachers offered to meet families, and who took them."
-msgstr ""
+msgstr "Öğretmenlerin ailelere sunduğu görüşme saatleri ve bunları kimin aldığı."
 
 #: src/lib/records/file-words.ts
 msgctxt "9HWxJR"
@@ -18537,22 +18537,22 @@ msgstr "Öğrenciler ve sağlıklarıyla ilgili gözlemler."
 #: src/lib/records/file-words.ts
 msgctxt "_y2jN9"
 msgid "Records nobody may delete yet, and why."
-msgstr ""
+msgstr "Henüz kimsenin silemeyeceği kayıtlar ve nedeni."
 
 #: src/lib/records/file-words.ts
 msgctxt "_CLGMZ"
 msgid "What each family said yes or no to."
-msgstr ""
+msgstr "Her ailenin neye evet, neye hayır dediği."
 
 #: src/lib/records/file-words.ts
 msgctxt "NJUyHa"
 msgid "Who changed or opened what, and when."
-msgstr ""
+msgstr "Kimin neyi ne zaman değiştirdiği ya da açtığı."
 
 #: src/lib/records/file-words.ts
 msgctxt "hxpmTA"
 msgid "Who asked to join the school."
-msgstr ""
+msgstr "Okula katılmak isteyenler."
 
 #: src/lib/records/file-words.ts
 msgctxt "0hVoH4"
@@ -18562,182 +18562,182 @@ msgstr "Öğretmenlerle ailelerin birbirine yazdıkları."
 #: src/lib/records/file-words.ts
 msgctxt "c1-S5K"
 msgid "Everybody at the school: students, their families and staff."
-msgstr ""
+msgstr "Okuldaki herkes: öğrenciler, aileleri ve personel."
 
 #: src/lib/records/file-words.ts
 msgctxt "bG1Jub"
 msgid "What each person does at the school, and where."
-msgstr ""
+msgstr "Herkesin okulda nerede, ne yaptığı."
 
 #: src/lib/records/file-words.ts
 msgctxt "4mrkWQ"
 msgid "Where each student is in a language course."
-msgstr ""
+msgstr "Her öğrencinin dil kursunda nerede olduğu."
 
 #: src/lib/records/file-words.ts
 msgctxt "uLzLqs"
 msgid "The emails students log in with."
-msgstr ""
+msgstr "Öğrencilerin giriş yaparken kullandığı e-postalar."
 
 #: src/lib/records/file-words.ts
 msgctxt "G8paD0"
 msgid "The words each student learned in another language."
-msgstr ""
+msgstr "Her öğrencinin başka bir dilde öğrendiği kelimeler."
 
 #: src/lib/records/file-words.ts
 msgctxt "JhBkhh"
 msgid "Days a student was away, and what the family said."
-msgstr ""
+msgstr "Öğrencinin gelmediği günler ve ailesinin söyledikleri."
 
 #: src/lib/records/file-words.ts
 msgctxt "Tcbqut"
 msgid "Each student who was away or late when attendance was taken."
-msgstr ""
+msgstr "Yoklamada gelmemiş ya da geç gelmiş görünen her öğrenci."
 
 #: src/lib/records/file-words.ts
 msgctxt "qjlAI9"
 msgid "Each time attendance was taken."
-msgstr ""
+msgstr "Alınan her yoklama."
 
 #: src/lib/records/file-words.ts
 msgctxt "lWFyhW"
 msgid "What each class had planned for a day, and what it did."
-msgstr ""
+msgstr "Her sınıfın bir gün için planladıkları ve yaptıkları."
 
 #: src/lib/records/file-words.ts
 msgctxt "iHyU1G"
 msgid "The subjects of each class."
-msgstr ""
+msgstr "Her sınıfın dersleri."
 
 #: src/lib/records/file-words.ts
 msgctxt "vdVYK7"
 msgid "What each grade was given for."
-msgstr ""
+msgstr "Her notun ne için verildiği."
 
 #: src/lib/records/file-words.ts
 msgctxt "J88SM7"
 msgid "The grades teachers wrote."
-msgstr ""
+msgstr "Öğretmenlerin girdiği notlar."
 
 #: src/lib/records/file-words.ts
 msgctxt "nwHYKF"
 msgid "The school’s classes."
-msgstr ""
+msgstr "Okulun sınıfları."
 
 #: src/lib/records/file-words.ts
 msgctxt "EVqpx-"
 msgid "The school’s years, with their terms and rules."
-msgstr ""
+msgstr "Okulun eğitim yılları, dönemleri ve kurallarıyla."
 
 #: src/lib/records/file-words.ts
 msgctxt "E2Uy9t"
 msgid "Each student’s result in each subject and term."
-msgstr ""
+msgstr "Her öğrencinin her ders ve dönemdeki sonucu."
 
 #: src/lib/records/file-words.ts
 msgctxt "F5uldJ"
 msgid "The courses staff took, and how long they spent."
-msgstr ""
+msgstr "Personelin aldığı eğitimler ve harcadığı süre."
 
 #: src/lib/records/file-words.ts
 msgctxt "EKjfhS"
 msgid "Everything classes were given: lessons, practice, tests and texts."
-msgstr ""
+msgstr "Sınıflara verilen her şey: dersler, alıştırmalar, sınavlar ve metinler."
 
 #: src/lib/records/file-words.ts
 msgctxt "HMmiL9"
 msgid "Lists of what to teach that the school made."
-msgstr ""
+msgstr "Okulun hazırladığı, ne öğretileceğini gösteren listeler."
 
 #: src/lib/records/file-words.ts
 msgctxt "TnQ2Nb"
 msgid "Which lesson teaches each topic."
-msgstr ""
+msgstr "Her konuyu hangi dersin öğrettiği."
 
 #: src/lib/records/file-words.ts
 msgctxt "kd2aEq"
 msgid "Which skills each topic has."
-msgstr ""
+msgstr "Her konudaki beceriler."
 
 #: src/lib/records/file-words.ts
 msgctxt "QczBAo"
 msgid "The topics in the school’s own lists."
-msgstr ""
+msgstr "Okulun kendi listelerindeki konular."
 
 #: src/lib/records/file-words.ts
 msgctxt "GoqdSj"
 msgid "Lessons made from a teacher’s own file."
-msgstr ""
+msgstr "Öğretmenin kendi dosyasından hazırlanan dersler."
 
 #: src/lib/records/file-words.ts
 msgctxt "N36QlU"
 msgid "Texts teachers chose for reading aloud."
-msgstr ""
+msgstr "Öğretmenlerin sesli okuma için seçtiği metinler."
 
 #: src/lib/records/file-words.ts
 msgctxt "xl1Z7P"
 msgid "Each grade and subject of a test many classes took."
-msgstr ""
+msgstr "Birçok sınıfın girdiği bir sınavdaki her sınıf düzeyi ve ders."
 
 #: src/lib/records/file-words.ts
 msgctxt "Y8J3IE"
 msgid "The name and the official codes of every skill in the other files."
-msgstr ""
+msgstr "Diğer dosyalardaki her becerinin adı ve resmî kodları."
 
 #: src/lib/records/file-words.ts
 msgctxt "4s5f4j"
 msgid "Class plans the school changed or wrote."
-msgstr ""
+msgstr "Okulun değiştirdiği ya da yazdığı ders planları."
 
 #: src/lib/records/file-words.ts
 msgctxt "XrSkFG"
 msgid "Tests many classes took at the same time."
-msgstr ""
+msgstr "Birçok sınıfın aynı anda girdiği sınavlar."
 
 #: src/lib/records/file-words.ts
 msgctxt "VyEvQo"
 msgid "Each answer a student gave, and whether it was right."
-msgstr ""
+msgstr "Öğrencinin verdiği her cevap ve doğru olup olmadığı."
 
 #: src/lib/records/file-words.ts
 msgctxt "o4_pkD"
 msgid "What each student did of what they were given."
-msgstr ""
+msgstr "Her öğrencinin, verilenlerden hangilerini yaptığı."
 
 #: src/lib/records/file-words.ts
 msgctxt "zI-6I6"
 msgid "Writing the school’s teachers prepared."
-msgstr ""
+msgstr "Okulun öğretmenlerinin hazırladığı yazma ödevleri."
 
 #. What a column of a file holds: the code that tells one row from the others.
 #: src/lib/records/file-words.ts
 msgctxt "6ki14w"
 msgid "Row code"
-msgstr ""
+msgstr "Satır kodu"
 
 #. What a column of a file holds: several things.
 #: src/lib/records/file-words.ts
 msgctxt "nOk9mh"
 msgid "List"
-msgstr ""
+msgstr "Liste"
 
 #. What a column of a file holds: a date and a time.
 #: src/lib/records/file-words.ts
 msgctxt "CFI52Z"
 msgid "Day and time (UTC)"
-msgstr ""
+msgstr "Gün ve saat (UTC)"
 
 #. What a column of a file holds: several facts together, written as JSON.
 #: src/lib/records/file-words.ts
 msgctxt "gn5xnQ"
 msgid "Details (JSON)"
-msgstr ""
+msgstr "Ayrıntılar (JSON)"
 
 #. [column-type] What a column of a file holds: words.
 #: src/lib/records/file-words.ts
 msgctxt "columnText"
 msgid "Text"
-msgstr ""
+msgstr "Metin"
 
 #. An absence with a reason the school took.
 #: src/lib/records/record-words.ts
@@ -18772,12 +18772,12 @@ msgstr "Notlarını, devamsızlıklarını, ödevlerini ve hakkındaki gözlemle
 #: src/lib/records/record-words.ts
 msgctxt "4I730h"
 msgid "Column"
-msgstr ""
+msgstr "Sütun"
 
 #: src/lib/records/record-words.ts
 msgctxt "gi6ScJ"
 msgid "Press a file to see its columns. A code in one file finds its row in another. What everyone shares, such as a lesson of ours, has a code and no file here."
-msgstr ""
+msgstr "Sütunlarını görmek için bir dosya seçin. Bir dosyadaki kod, başka bir dosyadaki satırını bulur. Bizim hazırladığımız bir ders gibi herkesin kullandığı şeylerin kodu vardır ama burada dosyası yoktur."
 
 #. Over the files a student handed in.
 #: src/lib/records/record-words.ts
@@ -18801,7 +18801,7 @@ msgstr "Sonuç"
 #: src/lib/records/record-words.ts
 msgctxt "jt9xIi"
 msgid "Finds its row in"
-msgstr ""
+msgstr "Satırının olduğu dosya"
 
 #: src/lib/records/record-words.ts
 msgctxt "gAYjnw"
@@ -18859,7 +18859,7 @@ msgstr "Ne için"
 #: src/lib/records/record-words.ts
 msgctxt "m0xd0R"
 msgid "What it holds"
-msgstr ""
+msgstr "İçeriği"
 
 #. [school-test] A test a teacher gives a class.
 #. [school-test] Questions a class answers, for a grade or not.
@@ -18888,369 +18888,369 @@ msgstr "Okulunuzu kimin yönettiğini kontrol edene kadar 200 kişiye e-posta g�
 #: src/lib/workbook/report-columns.ts
 msgctxt "ZmlNQ3"
 msgid "Activity"
-msgstr ""
+msgstr "Etkinlik"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wyy_yg"
 msgid "What the class was given to do, by its title."
-msgstr ""
+msgstr "Sınıfa verilen etkinliğin başlığı."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "umLMwD"
 msgid "The skill’s code in the official curriculum. Empty when it has none."
-msgstr ""
+msgstr "Becerinin resmî müfredattaki kodu. Kodu yoksa boş kalır."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "v7a5T-"
 msgid "The day it was given, or the day of a test."
-msgstr ""
+msgstr "Verildiği gün ya da sınavın günü."
 
 #. Over a column of kinds of activity.
 #: src/lib/workbook/report-columns.ts
 msgctxt "e5x8FT"
 msgid "Kind"
-msgstr ""
+msgstr "Tür"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "pCBQnp"
 msgid "What kind of activity it is, such as a lesson or a test."
-msgstr ""
+msgstr "Ders ya da sınav gibi, etkinliğin türü."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "1T-fZk"
 msgid "The month the work was finished in."
-msgstr ""
+msgstr "Etkinliğin tamamlandığı ay."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "jEl1-R"
 msgid "The school’s name."
-msgstr ""
+msgstr "Okulun adı."
 
 #. Over a column of skills students learn.
 #: src/lib/workbook/report-columns.ts
 msgctxt "GFhSwY"
 msgid "Skill"
-msgstr ""
+msgstr "Beceri"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "N_G-SZ"
 msgid "What students learn to do, in a few words."
-msgstr ""
+msgstr "Öğrencilerin ne yapmayı öğrendiği, birkaç kelimeyle."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wokX_z"
 msgid "The school subject."
-msgstr ""
+msgstr "Okuldaki ders."
 
 #. Over a column: how many students finished or handed in some work.
 #: src/lib/workbook/report-columns.ts
 msgctxt "_-lqvg"
 msgid "Students who did it"
-msgstr ""
+msgstr "Yapan öğrenciler"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "6gL7ai"
 msgid "How many students finished it or handed it in."
-msgstr ""
+msgstr "Kaç öğrencinin tamamladığı ya da teslim ettiği."
 
 #. Over a column: how many students finished or handed in any work that month.
 #: src/lib/workbook/report-columns.ts
 msgctxt "KWLlXA"
 msgid "Students who did some work"
-msgstr ""
+msgstr "Etkinlik yapan öğrenciler"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "R33LvX"
 msgid "How many students finished or handed in at least one activity that month."
-msgstr ""
+msgstr "O ay kaç öğrencinin en az bir etkinlik tamamladığı ya da teslim ettiği."
 
 #. Over a column: how many activities a student did on average.
 #: src/lib/workbook/report-columns.ts
 msgctxt "ipxawL"
 msgid "Activities per student"
-msgstr ""
+msgstr "Öğrenci başına etkinlik"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "AuT7If"
 msgid "The activities done, shared out among all the students enrolled."
-msgstr ""
+msgstr "Yapılan etkinliklerin kayıtlı bütün öğrencilere bölünmüş hâli."
 
 #. Over a column: how many students are in a class or a grade.
 #: src/lib/workbook/report-columns.ts
 msgctxt "rWzy4H"
 msgid "Students enrolled"
-msgstr ""
+msgstr "Kayıtlı öğrenciler"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "QgoPDb"
 msgid "How many students were in those classes that month."
-msgstr ""
+msgstr "O ay o sınıflarda kaç öğrenci olduğu."
 
 #. [work-done] Over a column of “Yes” and “No”.
 #: src/lib/workbook/report-columns.ts
 msgctxt "workDone"
 msgid "Done"
-msgstr ""
+msgstr "Yapıldı"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "366WgT"
 msgid "Whether the student finished it or handed it in."
-msgstr ""
+msgstr "Öğrencinin tamamlayıp tamamlamadığı ya da teslim edip etmediği."
 
 #. Over a column: how many students something was for.
 #: src/lib/workbook/report-columns.ts
 msgctxt "8sOawy"
 msgid "Students it was for"
-msgstr ""
+msgstr "Verilen öğrenciler"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "hZBx3d"
 msgid "How many students it was given to."
-msgstr ""
+msgstr "Kaç öğrenciye verildiği."
 
 #. Over a column: how many activities students finished in all.
 #: src/lib/workbook/report-columns.ts
 msgctxt "HyTPIh"
 msgid "Activities done"
-msgstr ""
+msgstr "Yapılan etkinlikler"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "OQhout"
 msgid "How many activities they finished in all. One that two students did counts twice."
-msgstr ""
+msgstr "Toplam kaç etkinlik tamamlandığı. İki öğrencinin yaptığı bir etkinlik iki kez sayılır."
 
 #. Over a column: what part of the students did some work.
 #: src/lib/workbook/report-columns.ts
 msgctxt "Vfz_EK"
 msgid "Took part"
-msgstr ""
+msgstr "Katılım"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "uTX6mC"
 msgid "What part of those students did it."
-msgstr ""
+msgstr "Bu öğrencilerin yüzde kaçının yaptığı."
 
 #. Over a column: how many questions a student answered.
 #: src/lib/workbook/report-columns.ts
 msgctxt "jVVPcv"
 msgid "Questions answered"
-msgstr ""
+msgstr "Cevaplanan sorular"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "BiE_7N"
 msgid "How many of its questions the student answered. Empty when it has none to mark."
-msgstr ""
+msgstr "Öğrencinin kaç soruyu cevapladığı. Değerlendirilecek soru yoksa boş kalır."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "JXTNL-"
 msgid "The average of the class’s closed grades, on the school’s own scale. Empty when grades are letters or words."
-msgstr ""
+msgstr "Sınıfın kapatılan notlarının ortalaması, okulun kendi not ölçeğiyle. Notlar harf ya da kelimeyse boş kalır."
 
 #. Over a column of average grades in the school term before.
 #: src/lib/workbook/report-columns.ts
 msgctxt "H5VHfG"
 msgid "Average grade, term before"
-msgstr ""
+msgstr "Not ortalaması, önceki dönem"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "vjx_Az"
 msgid "The same average in the term before."
-msgstr ""
+msgstr "Aynı ortalamanın önceki dönemdeki değeri."
 
 #. Over a column: by how many points a share rose or fell.
 #: src/lib/workbook/report-columns.ts
 msgctxt "k96M7T"
 msgid "Points up or down"
-msgstr ""
+msgstr "Puan artışı ya da düşüşü"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "eXqfNb"
 msgid "By how many points the right answers rose or fell since the test before, on the questions both asked, or since the three months before."
-msgstr ""
+msgstr "Doğru cevapların kaç puan arttığı ya da düştüğü: önceki sınava göre, ikisinde de sorulan sorularda, ya da önceki üç aya göre."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "szHWcV"
 msgid "How many students are getting there."
-msgstr ""
+msgstr "Kaç öğrencinin “Gelişiyor” seviyesinde olduğu."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "4JXqM5"
 msgid "How many students know it."
-msgstr ""
+msgstr "Kaç öğrencinin bildiği."
 
 #. Over a column: how many of a student's last answers are counted, four at most.
 #: src/lib/workbook/report-columns.ts
 msgctxt "c8n9G3"
 msgid "Last answers"
-msgstr ""
+msgstr "Son cevaplar"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "c5Bprx"
 msgid "How many of the student’s last answers on this skill the level comes from: four at most."
-msgstr ""
+msgstr "Seviyenin, öğrencinin bu becerideki son kaç cevabından çıktığı: en fazla dört."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "FcvgGo"
 msgid "The day of the student’s last answer on this skill."
-msgstr ""
+msgstr "Öğrencinin bu beceride en son cevap verdiği gün."
 
 #. Over a column: whether a student knows a skill.
 #: src/lib/workbook/report-columns.ts
 msgctxt "y1Qr81"
 msgid "Level"
-msgstr ""
+msgstr "Seviye"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "wwLmvb"
 msgid "Where the student stands on this skill. Empty after a single answer, which says nothing yet."
-msgstr ""
+msgstr "Öğrencinin bu beceride hangi seviyede olduğu. Tek cevaptan sonra boş kalır, çünkü o henüz bir şey göstermez."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "CHbClz"
 msgid "How many students need a hand with it."
-msgstr ""
+msgstr "Kaç öğrenciye yardım gerektiği."
 
 #. Over a column: how many questions a student got right.
 #: src/lib/workbook/report-columns.ts
 msgctxt "uHNAQj"
 msgid "Answered right"
-msgstr ""
+msgstr "Doğru cevaplananlar"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "K9C4Ja"
 msgid "How many of those the student got right."
-msgstr ""
+msgstr "Bunların kaçının doğru olduğu."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "BDsnlN"
 msgid "What part of the questions students got right the first time."
-msgstr ""
+msgstr "Soruların yüzde kaçının ilk seferde doğru cevaplandığı."
 
 #. Over a column: what part of their questions students got right in the school term before.
 #: src/lib/workbook/report-columns.ts
 msgctxt "uk_wmW"
 msgid "Right answers, term before"
-msgstr ""
+msgstr "Doğru cevaplar, önceki dönem"
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "jeU8wo"
 msgid "The same in the term before."
-msgstr ""
+msgstr "Önceki dönemdeki karşılığı."
 
 #: src/lib/workbook/report-columns.ts
 msgctxt "Ov45LT"
 msgid "How many students those numbers are from."
-msgstr ""
+msgstr "Bu sayıların kaç öğrenciden geldiği."
 
 #. The name of a spreadsheet's tab: a row for each student and each activity.
 #: src/lib/workbook/report-words.ts
 msgctxt "UmEsZF"
 msgid "Activities"
-msgstr ""
+msgstr "Etkinlikler"
 
 #. The name of the first tab of a spreadsheet, which explains the others.
 #: src/lib/workbook/report-words.ts
 #: src/lib/workbook/use-save-table.ts
 msgctxt "GurUtW"
 msgid "Read me"
-msgstr ""
+msgstr "Önce bunu okuyun"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "XCjtFB"
 msgid "A row for each student and each activity they were given."
-msgstr ""
+msgstr "Her öğrenci ve ona verilen her etkinlik için bir satır."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "4D60rD"
 msgid "A row for each skill the class was asked about: how many students stand where."
-msgstr ""
+msgstr "Sınıfa sorulan her beceri için bir satır: hangi seviyede kaç öğrenci var."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "D1B3MN"
 msgid "A row for each activity: how many students did it. It says nothing of how well."
-msgstr ""
+msgstr "Her etkinlik için bir satır: kaç öğrenci yaptı. Ne kadar iyi yaptıklarını göstermez."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "Q4c3xh"
 msgid "A row for each class and subject: how its questions and its grades went."
-msgstr ""
+msgstr "Her sınıf ve ders için bir satır: sorular ve notlar nasıl geçti."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "X27SvE"
 msgid "A row for each skill of each grade: how many students stand where."
-msgstr ""
+msgstr "Her sınıf düzeyinin her becerisi için bir satır: hangi seviyede kaç öğrenci var."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "qWHq55"
 msgid "A row for each student and each skill they were asked about."
-msgstr ""
+msgstr "Her öğrenci ve ona sorulan her beceri için bir satır."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "9WjekC"
 msgid "A row for each school, grade and subject: how many questions went right."
-msgstr ""
+msgstr "Her okul, sınıf düzeyi ve ders için bir satır: kaç soru doğru cevaplandı."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "VczxfD"
 msgid "The same for each skill the questions were about."
-msgstr ""
+msgstr "Soruların ölçtüğü her beceri için aynısı."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "JPbcgp"
 msgid "A row for each month, grade and subject: how many students did some work. It says nothing of how well."
-msgstr ""
+msgstr "Her ay, sınıf düzeyi ve ders için bir satır: kaç öğrenci etkinlik yaptı. Ne kadar iyi yaptıklarını göstermez."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "5PNhOQ"
 msgid "With fewer than five students a number would be about them, so it’s left empty. So is any number that would give theirs away."
-msgstr ""
+msgstr "Öğrenci sayısı beşten azsa bir sayı onları belli edebilir, bu yüzden boş bırakılır. Onların sayısını ele verecek her sayı da boş kalır."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "wOcbEk"
 msgid "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all of them have to agree."
-msgstr ""
+msgstr "Seviye, öğrencinin bir becerideki son dört cevabından çıkar. Her sorunun yalnızca ilk sorulduğu sefer sayılır: en az üç doğru “Biliyor”, en az üç yanlış “Yardım gerekiyor”, ikişer tane ise “Gelişiyor” demektir. Yalnızca iki ya da üç cevap varsa hepsinin aynı olması gerekir."
 
 #. In a downloaded spreadsheet. {day} is a date.
 #: src/lib/workbook/report-words.ts
 #: src/lib/workbook/use-save-table.ts
 msgctxt "6pmZhD"
 msgid "Made on {day}"
-msgstr ""
+msgstr "Hazırlandığı gün: {day}"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "AsmxZY"
 msgid "The numbers are from what students were asked in the last three months."
-msgstr ""
+msgstr "Sayılar, öğrencilere son üç ayda sorulan sorulardan geliyor."
 
 #. Which test a spreadsheet's numbers are from. {title} is its name.
 #: src/lib/workbook/report-words.ts
 msgctxt "pcFXPM"
 msgid "The numbers are from this test: {title}"
-msgstr ""
+msgstr "Sayılar şu sınavdan geliyor: {title}"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "A5c955"
 msgid "It names students. Only whoever teaches them or answers for the school’s records may read it."
-msgstr ""
+msgstr "Burada öğrencilerin adları var. Yalnızca onlara ders verenler ya da okulun kayıtlarından sorumlu olanlar okuyabilir."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "yCCQvw"
 msgid "It names nobody. It’s for whoever leads the school."
-msgstr ""
+msgstr "Burada kimsenin adı yok. Okulu yönetenler için."
 
 #: src/lib/workbook/report-words.ts
 msgctxt "6mwj6H"
 msgid "It names nobody. It’s for the town’s education office."
-msgstr ""
+msgstr "Burada kimsenin adı yok. İlçe eğitim müdürlüğü için."
 
 #. How many students of a class did at least one of its activities in a term.
 #: src/lib/workbook/report-words.ts
 msgctxt "S_W-nm"
 msgid "{done, number} of {of, number} students took part: they finished or handed in at least one activity."
-msgstr ""
+msgstr "{of, number} öğrenciden {done, number} tanesi katıldı: en az bir etkinlik tamamladı ya da teslim etti."
 
 #. Questions a teacher asks a whole class at once.
 #: src/lib/workbook/report-words.ts
 msgctxt "iV99ni"
 msgid "Asked in class"
-msgstr ""
+msgstr "Sınıfta sorulanlar"
