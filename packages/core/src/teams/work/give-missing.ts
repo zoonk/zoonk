@@ -199,6 +199,16 @@ function listFound(
   );
 }
 
+/** What they have that no message told them of, such as when the mail service refused it for days. */
+function listUntold({ people, plans }: Planned) {
+  const dropped = new Set(plans.flatMap(({ drop }) => drop));
+
+  return people
+    .filter(({ stays }) => stays.some(({ toDay }) => !toDay))
+    .flatMap(({ works }) => works)
+    .filter(({ doneOn, id, toldAt }) => !doneOn && !toldAt && !dropped.has(id));
+}
+
 /**
  * Giving, joining, moving, coming back, stopping and next year all end here, and asking twice changes
  * nothing. Whoever got something hears of it once, whoever gave it and whatever the write was for.
@@ -278,19 +288,30 @@ export async function giveMissing(
     tx,
   });
 
-  if (missing.length === 0 || !(await mayGive(tx, { closedAt, now, organizationId }))) {
+  const untold = listUntold(planned);
+  const isNothing = missing.length + untold.length === 0;
+
+  if (isNothing || !(await mayGive(tx, { closedAt, now, organizationId }))) {
     return;
   }
 
   const found = listFound(planned, { isComingIn, missing });
 
-  const works = await db
-    .insert(tables.teamsWorks)
-    .values(missing.map((work) => ({ ...work, toldAt: found.has(work) ? now : null })))
-    .onConflictDoNothing()
-    .returning();
+  const works =
+    missing.length === 0
+      ? []
+      : await db
+          .insert(tables.teamsWorks)
+          .values(missing.map((work) => ({ ...work, toldAt: found.has(work) ? now : null })))
+          .onConflictDoNothing()
+          .returning();
 
-  await oweGiven(tx, { now, organizationId, works: works.filter(({ toldAt }) => toldAt === null) });
+  await oweGiven(tx, {
+    now,
+    organizationId,
+    // The last of each person's names their message, and one being sent has an older one's name.
+    works: [...untold, ...works.filter(({ toldAt }) => toldAt === null)],
+  });
 }
 
 /** However many people, in one write. */

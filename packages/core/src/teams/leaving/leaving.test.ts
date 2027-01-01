@@ -13,13 +13,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listMyShown, takePracticeBack } from "../../practice/show-practice";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
+import { sendMessage } from "../_test-utils/send-message";
 import { signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { approvePeople, listWaitingPeople } from "../joining/answer-people";
 import { joinWithLink } from "../joining/ask-to-join";
 import { findDoor } from "../joining/find-door";
 import { makeJoinLink } from "../joining/join-links";
-import { listDueMessages, takeMessage } from "../messages/send-messages";
+import { listDueMessages } from "../messages/send-messages";
 import { bringBackPerson, takeOutPerson } from "../people/take-out";
 import { correctProof } from "../proof/correct-proof";
 import { readCertificate } from "../proof/read-certificate";
@@ -68,7 +69,7 @@ function giveCertificate(
 /** What they're written as they leave, of everything due by then. */
 async function readLeftMessages(world: TeamsWorld, now: Date) {
   const ids = await listDueMessages(now, world.organizationId);
-  const taken = await Promise.all(ids.map((id) => takeMessage({ id, now })));
+  const taken = await Promise.all(ids.map((id) => sendMessage({ id, now })));
   return taken.flatMap((message) => (message?.kind === "left" ? [message.facts] : []));
 }
 

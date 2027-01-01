@@ -25,6 +25,8 @@ type SendEmailParams = {
   textBody?: string;
   replyTo?: string;
   headers?: Record<string, string>;
+  /** Ours for this email, to find it by in their log. It doesn't keep a second one from leaving. */
+  reference?: string;
   sender?: keyof typeof SENDERS;
 };
 
@@ -42,7 +44,7 @@ export class MailerError extends Error {
 }
 
 export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Response>> {
-  const { to, subject, htmlBody, textBody, replyTo, headers, sender = "hello" } = params;
+  const { to, subject, htmlBody, textBody, replyTo, headers, reference, sender = "hello" } = params;
   const { address, apiKeyName } = SENDERS[sender];
   const apiKey = process.env[apiKeyName];
 
@@ -62,6 +64,7 @@ export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Res
         ...(textBody && { textbody: textBody }),
         ...(replyTo && { reply_to: [{ address: replyTo }] }),
         ...(headers && { mime_headers: headers }),
+        ...(reference && { client_reference: reference }),
         subject,
         to: [{ email_address: { address: to } }],
       }),

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, asc, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { ROWS_A_WRITE, inTurn } from "../../_utils/in-turn";
@@ -153,6 +153,12 @@ export async function oweMessages(
   );
 }
 
+/** Nobody reads what it says yet, so it can still say more. */
+export const WAITS = {
+  claimedAt: { isNull: true },
+  sentAt: { isNull: true },
+} satisfies Filter<"teamsMessages">;
+
 /**
  * One for each person, however much they got, and none while one waits to leave: what it says is read from what nobody
  * told them (`toldAt`) as it leaves. Call it with these people held.
@@ -172,7 +178,7 @@ export async function oweGiven(
       ? []
       : await systemDb(tx, organizationId).query.teamsMessages.findMany({
           columns: { personId: true },
-          where: { kind: "given", personId: { in: [...workOf.keys()] }, sentAt: { isNull: true } },
+          where: { ...WAITS, kind: "given", personId: { in: [...workOf.keys()] } },
         });
 
   const waits = new Set(waiting.map(({ personId }) => personId));

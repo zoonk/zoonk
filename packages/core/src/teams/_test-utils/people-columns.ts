@@ -22,6 +22,7 @@ export const PEOPLE_COLUMNS = {
   teamsMessages: {
     about: "internal",
     atAnyHour: "internal",
+    claimedAt: "internal",
     createdAt: "internal",
     day: "internal",
     id: "internal",
@@ -30,7 +31,9 @@ export const PEOPLE_COLUMNS = {
     notBefore: "internal",
     organizationId: "internal",
     personId: "internal",
+    refusedAt: "internal",
     sentAt: "internal",
+    unsureTries: "internal",
     updatedAt: "internal",
     words: "internal",
   },
