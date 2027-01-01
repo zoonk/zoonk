@@ -8,13 +8,15 @@ import { answerSchoolQuery } from "../ask/ask-school-question";
 import { loadOfficialCurricula } from "../curricula/official-curricula";
 import { findInLibrary } from "../library/find-in-library";
 import { getLibraryPage } from "../library/get-library";
+import { listSkillCodes } from "../library/skill-codes";
 import { writeExamQuestions } from "../seed/exam-questions";
 import { getGiveMenu } from "../work/get-to-give";
-import { changeTest } from "./draft-test";
+import { changeTest, draftTest } from "./draft-test";
 import { giveTest } from "./give-test";
 import { makeTestDraft, swapTestQuestion } from "./make-test";
 import { saveSheet } from "./save-sheet";
 import { seePile } from "./see-pile";
+import { seeStudentTest } from "./see-student-test";
 import { seeTest } from "./see-test";
 
 const EVA = ["Eva", "Prado"] as const;
@@ -163,6 +165,43 @@ describe("a test made from an official exam", () => {
 
     expect(saeb?.rows.reduce((sum, { of }) => sum + of, 0)).toBe(26);
     expect(bncc?.rows.reduce((sum, { of }) => sum + of, 0)).toBe(26);
+
+    // Eva's own result says it too, and so does the whole school's, where only the curriculum is known.
+    const own = await ready(
+      askSchool(seeStudentTest, { assignmentId, enrollmentId: school.enrollmentId(EVA) }),
+    );
+
+    const row = own?.rows.find(({ questionId }) => questionId === percent?.id);
+
+    expect(row?.codes.map(({ code }) => code)).toStrictEqual(["D28"]);
+
+    const skillId = percent?.skillId ?? "";
+    const followed = { framework: bncc?.framework ?? "", grades: ["9", "8", "7", "6", "5"] };
+    const codes = await listSkillCodes({ followed, skillIds: [skillId] });
+
+    expect(codes.get(skillId)).toMatchObject([{ code: "EF07MA02" }]);
+  });
+
+  it("names each skill of a class's first test by the curriculum's code", async () => {
+    const { questions } = await ready(
+      askSchool(seeTest, { assignmentId: await draft("9A", "saeb") }),
+    );
+
+    const { assignmentId } = await ready(
+      changeSchool(draftTest, {
+        asks: questions.slice(0, 6).flatMap(({ itemId }) => (itemId ? [{ itemId }] : [])),
+        classSubjectId: school.subjectId("9A", "math"),
+        isFirst: true,
+        title: "O que a turma já sabe",
+      }),
+    );
+
+    const { skills } = await ready(askSchool(seeTest, { assignmentId }));
+    const codes = skills.flatMap((skill) => skill.codes.map(({ code }) => code));
+
+    expect(skills.length).toBeGreaterThan(3);
+    expect(codes.length).toBeGreaterThanOrEqual(skills.length);
+    expect(codes.every((code) => /^EF0[1-9]MA\d\d$/u.test(code))).toBe(true);
   });
 
   it("finds an exam's code in the library, and opens the topics it asks about", async () => {

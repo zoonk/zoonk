@@ -1,3 +1,4 @@
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
@@ -6,6 +7,12 @@ import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
 import { nameCourses } from "../classes/name-courses";
+import {
+  findFollowedInPlace,
+  followedSchema,
+  listSkillCodes,
+  skillCodeSchema,
+} from "../library/skill-codes";
 import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
 import { pointSchema, toWritingPoints } from "./read-points";
@@ -19,6 +26,7 @@ const MOST_SKILLS = 40;
 const nameSchema = z.object({ key: z.string(), name: localizedSchema });
 
 const squareSchema = partSchema.extend({
+  followed: followedSchema,
   grade: nameSchema,
   languages: z.array(z.string()),
   /** By name: the schools a test was for that have this grade and subject, and where nobody took it. */
@@ -39,6 +47,7 @@ const squareSchema = partSchema.extend({
   /** The least known first, since that's what to teach again. */
   skills: z.array(
     partSchema.extend({
+      codes: z.array(skillCodeSchema),
       name: z.string(),
       /** Of a lesson that teaches it. */
       picture: lessonIconSchema,
@@ -107,10 +116,11 @@ export const seeTownSquare = defineSchoolList({
 
     const ids = toIdKey(seen.skills.map(({ skillId }) => skillId));
 
-    const [[subject = seen.subject], rows, pictures] = await Promise.all([
+    const [[subject = seen.subject], rows, pictures, codes] = await Promise.all([
       nameCourses([seen.subject]),
       getSkillNameRows(ids),
       listSkillPictures(ids),
+      listSkillCodes({ followed: seen.followed, skillIds: ids }),
     ]);
 
     const names = new Map(rows.map(({ id, name }) => [id, name]));
@@ -118,8 +128,10 @@ export const seeTownSquare = defineSchoolList({
     return {
       ...seen,
       skills: seen.skills.flatMap((skill) => {
-        const name = names.get(skill.skillId);
-        return name ? [{ ...skill, name, picture: pictures.get(skill.skillId) ?? null }] : [];
+        const { skillId } = skill;
+        const name = names.get(skillId);
+        const picture = pictures.get(skillId) ?? null;
+        return name ? [{ ...skill, codes: codes.get(skillId) ?? [], name, picture }] : [];
       }),
       subject,
     };
@@ -165,6 +177,12 @@ export const seeTownSquare = defineSchoolList({
 
     return {
       ...part,
+      followed: findFollowedInPlace({
+        day: getIsoDay({ now: reading.now, timeZone: read.town.timeZone }),
+        gradeKey,
+        rules: findPlace({ changes: read.town.settings.place, code: read.town.place }),
+        subjectKey,
+      }),
       grade,
       languages,
       notTaken:
@@ -185,7 +203,7 @@ export const seeTownSquare = defineSchoolList({
           const known = school ? toParts(rows).get(school.id) : toPart(rows);
 
           return skillId && known && known.share !== null
-            ? [{ ...known, name: "", picture: null, share: known.share, skillId }]
+            ? [{ ...known, codes: [], name: "", picture: null, share: known.share, skillId }]
             : [];
         })
         .toSorted((a, b) => a.share - b.share || a.skillId.localeCompare(b.skillId))

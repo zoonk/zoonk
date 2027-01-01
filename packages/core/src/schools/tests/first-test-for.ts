@@ -8,8 +8,8 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, notLeftOn } from "../access/school-day";
 import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
 import { toJson } from "../work/to-json";
-import { testTitleSchema } from "./draft-test";
 import { holdTest, toDraftContent } from "./hold-test";
+import { testTitleSchema } from "./test-change";
 import { type TestRules, readTestRules, sayWhichTest } from "./test-rules";
 
 /** What a class's first test in each subject is to somebody who joined after it. */

@@ -13,7 +13,6 @@ import { seeResults } from "../results/see-results";
 import { listMyWork } from "../student/list-my-work";
 import { seeAssignment, seeClassWork } from "../work/see-class-work";
 import { readYear } from "../years/saved-year";
-import { type TestChange } from "./draft-test";
 import { endTest } from "./end-test";
 import { giveMoreTime, giveTest } from "./give-test";
 import { keepTestOpen } from "./keep-open";
@@ -22,6 +21,7 @@ import { seeStudentTest } from "./see-student-test";
 import { seeTest } from "./see-test";
 import { shareTest } from "./share-test";
 import { answerTest, handInTest, startTest } from "./take-test";
+import { type TestChange } from "./test-change";
 
 const MONDAY = "2026-09-14";
 const WEDNESDAY = "2026-09-16";

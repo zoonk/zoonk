@@ -16,10 +16,11 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { FileTextIcon, ListIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useState } from "react";
+import { useOptimistic, useState } from "react";
 import { KindPicture } from "../look/picture";
 import { ThingHead } from "../look/thing-head";
-import { useAudienceWords } from "../work/use-audience";
+import { AudienceField } from "../work/audience-field";
+import { type Audience, useAudienceWords } from "../work/use-audience";
 import { DayField } from "./day-field";
 import { DraftBody } from "./draft-body";
 import { DraftTestMenu } from "./draft-test-menu";
@@ -93,7 +94,40 @@ function startWhen({
   return { day: picked?.day ?? usual, ends: "", lastDay: "", starts: "" };
 }
 
-/** Under its title: whom it's for when it isn't everybody, how long it is, and its last day. */
+/** Whom it's for, already answered: the whole class, until somebody is left out of it. */
+function TakersField({
+  assignmentId,
+  test: { canBeFor, className, isForAll, students },
+}: {
+  assignmentId: string;
+  test: Pick<TestPage, "canBeFor" | "className" | "isForAll" | "students">;
+}) {
+  const { change } = useChange(useTestReasons());
+  const saved = isForAll ? null : students.map(({ enrollmentId }) => enrollmentId);
+  const [audience, show] = useOptimistic<Audience>(saved);
+
+  return (
+    canBeFor && (
+      <AudienceField
+        audience={audience}
+        className="w-full"
+        given={{ className, isForAll: true, students: canBeFor }}
+        onPick={(picked) =>
+          change(
+            () =>
+              changeTestAction({
+                assignmentId,
+                change: { enrollmentIds: picked ?? [], kind: "students" },
+              }),
+            { show: () => show(picked) },
+          )
+        }
+      />
+    )
+  );
+}
+
+/** Under its title: whom it's for when that's settled and isn't everybody, how long it is, and its last day. */
 function useAbout() {
   const t = useExtracted();
   const format = useFormatter();
@@ -101,7 +135,17 @@ function useAbout() {
   const showDays = useTestDays();
   const locale = useAppLocale();
 
-  return ({ className, exam, isForAll, minutes, questions, round, students, today }: TestPage) => [
+  return ({
+    canBeFor,
+    className,
+    exam,
+    isForAll,
+    minutes,
+    questions,
+    round,
+    students,
+    today,
+  }: TestPage) => [
     round && className,
     round &&
       (round.lastDay < today
@@ -112,7 +156,7 @@ function useAbout() {
             values: { day: showPastDay({ day: round.lastDay, locale, today }) },
           })
         : showDays({ day: round.lastDay, opensOn: round.firstDay, today })),
-    !isForAll && format.list(students.map(({ name }) => name.full)),
+    !isForAll && !canBeFor && format.list(students.map(({ name }) => name.full)),
     questions.length > 0 && showLength({ of: exam?.questions, questions: questions.length }),
     minutes ? t("{minutes, number} min", { minutes }) : null,
   ];
@@ -229,6 +273,7 @@ export function TestDraft({
               today={test.firstDay}
               when={when}
             />
+            <TakersField assignmentId={assignmentId} test={test} />
           </div>
         )}
         <DraftBody

@@ -6,6 +6,8 @@ import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
+import { skillCodeSchema } from "../library/skill-codes";
+import { yearRulesSchema } from "../places/year-schema";
 import { WAITING_ANSWERS, findWorkState } from "../work/given-rows";
 import { countChoices } from "../work/question-choices";
 import { showQuestion } from "../work/show-question";
@@ -16,11 +18,16 @@ import { mayReadResults } from "./may-read-results";
 import { toTallied } from "./tallied-answer";
 import { listAsked, scoreStudent, tallyQuestion } from "./tally-test";
 import { readClock } from "./test-clock";
+import { codesFromSchema, findCodesFrom, nameCodes } from "./test-codes";
 
 const sheetRowSchema = z.object({
+  /** The official exam's own code it was picked for. */
+  askId: z.string().nullable(),
   /** The choice their bubble says, in the order their version shows. Null for a blank or for words. */
   choice: z.int().nullable(),
   choices: z.array(z.string().nullable()),
+  /** What it asks by an official list. */
+  codes: z.array(skillCodeSchema),
   /** What code or their teacher said of it. */
   isRight: z.boolean().nullable(),
   /** Its place on their own paper, from 1. */
@@ -36,6 +43,7 @@ const sheetRowSchema = z.object({
 });
 
 const studentSheetSchema = z.object({
+  codesFrom: codesFromSchema,
   /** A phone read it from paper, so a person can say it was read wrong. */
   isPaper: z.boolean(),
   name: shownNameSchema,
@@ -50,14 +58,22 @@ export type StudentSheet = z.output<typeof studentSheetSchema>;
 /** One student's test once it's over, in the order their own version asked it, for whoever holds the paper beside it. */
 export const seeStudentTest = defineSchoolRead({
   area: "work",
-  complete: async (sheet) =>
-    sheet && {
-      ...sheet,
-      rows: withSkillNames(
-        sheet.rows,
-        await getSkillNameRows(toIdKey(sheet.rows.map(({ skill }) => skill?.id))),
-      ),
-    },
+  complete: async (sheet) => {
+    if (!sheet) {
+      return null;
+    }
+
+    const { codesFrom: from, rows } = sheet;
+    const asked = rows.map(({ askId, skill }) => ({ askId, skillId: skill?.id ?? null }));
+
+    const [names, codes] = await Promise.all([
+      getSkillNameRows(toIdKey(asked.map(({ skillId }) => skillId))),
+      nameCodes({ asked, from }),
+    ]);
+
+    const coded = rows.map((row, place) => ({ ...row, codes: codes[place] ?? [] }));
+    return { ...sheet, rows: withSkillNames(coded, names) };
+  },
   input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
   name: "seeStudentTest",
   output: studentSheetSchema.nullable(),
@@ -102,6 +118,10 @@ export const seeStudentTest = defineSchoolRead({
     });
 
     return {
+      codesFrom: findCodesFrom({
+        rules: yearRulesSchema.parse(test.row.classSubject.schoolClass.year.rules),
+        test,
+      }),
       isPaper: work.answers.some(({ via }) => via === "sheet"),
       name: student.name,
       rows: asked.flatMap(({ choices, questionId }, place) => {
@@ -119,8 +139,10 @@ export const seeStudentTest = defineSchoolRead({
 
         return [
           {
+            askId: question.askId ?? null,
             choice: picked === null ? null : choices.indexOf(picked),
             choices: isChoice ? choices.map((index) => tally.choices[index]?.text ?? null) : [],
+            codes: [],
             isRight: isKnown ? answer.verdict === "right" : null,
             number: place + 1,
             outOf: question.points,

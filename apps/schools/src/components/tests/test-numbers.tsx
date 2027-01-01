@@ -2,8 +2,8 @@
 
 import { changeTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
-import { type TestChange } from "@zoonk/core/schools/tests/draft-test";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
+import { type TestChange } from "@zoonk/core/schools/tests/test-change";
 import { MOST_TRIES, MOST_VERSIONS } from "@zoonk/core/schools/tests/test-rules";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";

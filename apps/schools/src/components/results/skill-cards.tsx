@@ -4,11 +4,13 @@ import { getSubjectPicture } from "@/components/look/kind-stickers";
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useFormatShare } from "@zoonk/learn/_utils/percent";
+import { SkillCodes } from "../library/skill-codes";
 import { isLow } from "./low";
 
 export type SkillShare = {
   /** By how much it moved, as "+3". */
   change?: string;
+  codes: React.ComponentProps<typeof SkillCodes>["codes"];
   href?: string;
   id: string;
   /** Nobody needs help with it, so it opens nothing. */
@@ -30,7 +32,7 @@ export function SkillCards({
 
   return (
     <PictureCards data-slot="skill-cards">
-      {skills.map(({ change, href, id, isFine = false, name, picture, share }) => (
+      {skills.map(({ change, codes, href, id, isFine = false, name, picture, share }) => (
         <PictureCard
           ground={isLow(share) && !isFine ? "attention" : "neutral"}
           key={id}
@@ -38,6 +40,7 @@ export function SkillCards({
           picture={picture ?? getSubjectPicture({ subjectKey })}
           title={name}
         >
+          <SkillCodes className="justify-center" codes={codes} />
           <span className="text-foreground text-base font-semibold tabular-nums">
             {toShare(share)}
           </span>

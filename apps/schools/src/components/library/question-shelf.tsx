@@ -4,6 +4,7 @@ import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card
 import { useExtracted } from "next-intl";
 import { getSubjectPicture } from "../look/kind-stickers";
 import { PickInTitle } from "./pick-in-title";
+import { SkillCodes } from "./skill-codes";
 
 /** The questions there are for a grade in a subject, by topic. */
 export function QuestionShelfView({
@@ -45,13 +46,14 @@ export function QuestionShelfView({
         />
       </div>
       <PictureCards>
-        {items.map(({ id, picture, questions, title }) => (
+        {items.map(({ code, id, picture, questions, title }) => (
           <PictureCard
             key={id}
             open={{ href: getPiecePath({ gradeKey, itemId: id, piece: "questions" }) }}
             picture={picture ?? getSubjectPicture({ languages, subjectKey })}
             title={title}
           >
+            {code && <SkillCodes className="justify-center" codes={[{ code }]} />}
             {t({
               description: "[assessment-count] How many questions a test has.",
               id: "testQuestions",

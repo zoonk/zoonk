@@ -7,11 +7,12 @@ import { type Account, signInToSchool } from "../_test-utils/sign-in";
 import { ANA, DEE, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SeededAdult } from "../seed/write-school";
-import { type TestChange, changeTest } from "./draft-test";
+import { changeTest } from "./draft-test";
 import { giveTest } from "./give-test";
 import { copyOwnTest } from "./make-test";
 import { listOwnTests, seeTestToCopy } from "./own-tests";
 import { seeTest } from "./see-test";
+import { type TestChange } from "./test-change";
 
 const GRACE = ["Grace", "Lin"] as const;
 const OMAR = ["Omar", "Diaz"] as const;

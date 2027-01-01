@@ -3,15 +3,13 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { shaped } from "../access/shaped";
-import { shownNameSchema } from "../day/see-class";
-import { showShown, shownSchema } from "../marks/plan-sharing";
+import { showShown } from "../marks/plan-sharing";
 import { listCameAfter } from "../marks/settle-test";
 import { hasLessons } from "../plans/school-plan";
 import { fitsCard } from "../room/room-set";
 import { findSchoolPlace } from "../schools/school-place";
 import { listAskedItems } from "../work/class-place";
-import { WAITING_ANSWERS, WORK_STATES, findWorkState } from "../work/given-rows";
+import { WAITING_ANSWERS, findWorkState } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
@@ -19,9 +17,9 @@ import { isForCards } from "./for-cards";
 import { limitDraft, readTest } from "./hold-test";
 import { listAway } from "./list-away";
 import { mayReadResults } from "./may-read-results";
-import { roundDaysSchema, showRound, toDays } from "./show-days";
+import { showRound, toDays } from "./show-days";
 import { showFound } from "./show-found";
-import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
+import { fillSkillLists, findSkillLists } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
 import {
   type QuestionTally,
@@ -32,131 +30,10 @@ import {
   tallySkills,
   weighFirst,
 } from "./tally-test";
+import { findCodesFrom, nameCodes } from "./test-codes";
 import { findTestDays } from "./test-days";
-import { TEST_WAYS, madeFromExamSchema } from "./test-rules";
-import { listWhoTakes } from "./who-takes";
-
-const choiceTallySchema = z.object({
-  count: z.int(),
-  isRight: z.boolean(),
-  /** Null for true and false, whose words are the app's. */
-  text: z.string().nullable(),
-});
-
-const questionSchema = z.object({
-  /** Who left it with no answer. */
-  blanks: z.int(),
-  /** Empty for one answered in writing. */
-  choices: z.array(choiceTallySchema),
-  /** A card can answer it. */
-  fitsCard: z.boolean(),
-  /** When its key was found wrong and everyone got its points. */
-  fixedAt: z.iso.datetime().nullable(),
-  /** We found its key wrong once the term was closed: the right one, and whose score would move. */
-  found: z.object({ moves: z.array(z.string()), right: z.int().nullable() }).nullable(),
-  id: z.string(),
-  itemId: z.string().nullable(),
-  language: z.string(),
-  /** How many answered. */
-  of: z.int(),
-  right: z.int(),
-  skillId: z.string().nullable(),
-  /** What it's asked with, such as the text above it. */
-  support: shaped("QuestionSupport"),
-  text: z.string(),
-});
-
-const levelSchema = z.object({ level: z.enum(["empty", "full", "half"]), personId: z.string() });
-
-const skillSchema = z.object({
-  name: z.string(),
-  of: z.int(),
-  right: z.int(),
-  skillId: z.string(),
-  /** What each student who answered brings of it. */
-  students: z.array(levelSchema),
-});
-
-const testSchema = z.object({
-  askedItemIds: z.array(z.string()),
-  classId: z.string(),
-  className: z.string(),
-  classSubjectId: z.string(),
-  /** Null for any day. */
-  day: z.iso.date().nullable(),
-  /** The official exam it was drafted from. */
-  exam: madeFromExamSchema.nullable(),
-  /** The first day it could be: today, or when whoever takes it alone comes. */
-  firstDay: z.iso.date(),
-  /** The school has our lessons, and all that comes with them. */
-  hasLessons: z.boolean(),
-  isFirst: z.boolean(),
-  /** False for one that a few students take alone, such as somebody new. */
-  isForAll: z.boolean(),
-  isGiven: z.boolean(),
-  /** Whoever is asking gave it, so it's theirs to give another class. */
-  isMine: z.boolean(),
-  /** On screens, given and not closed yet, so somebody could still take it. */
-  isOpen: z.boolean(),
-  /** Whoever is asking reads no answer or score of it yet: it's still open, or other classes still have to sit it. */
-  keepsResults: z.boolean(),
-  languages: z.array(z.string()),
-  /** The last day of one that stays open after its first. Null for any other. */
-  lastDay: z.iso.date().nullable(),
-  /** The same results by official lists. When it was made from an exam, that exam's goes first. */
-  lists: z.array(skillListSchema),
-  mayChange: z.boolean(),
-  /** Whether this person may count what came in after a term closed. */
-  mayCountLate: z.boolean(),
-  /** On screens, with time left before its answers are out: a student may go on for longer. */
-  mayGiveTime: z.boolean(),
-  /** The same, for a later last day. */
-  mayKeepOpen: z.boolean(),
-  mayShare: z.boolean(),
-  minutes: z.int().nullable(),
-  missedId: z.string().nullable(),
-  /** The next day this subject has class for them. Today isn't: paper is printed ahead. */
-  nextDay: z.iso.date().nullable(),
-  offersCards: z.boolean(),
-  questions: z.array(questionSchema),
-  /**
-   * Set for a class's copy of a test many classes take: what it asks is its office's, and its teacher picks how and
-   * on which of these days.
-   */
-  round: roundDaysSchema.nullable(),
-  schoolId: z.string(),
-  /** When students and then families see what they got. Null until its teacher shares it. */
-  shown: shownSchema.nullable(),
-  /** By skill, for its questions. */
-  skillNames: z.record(z.string(), z.string()),
-  skills: z.array(skillSchema),
-  students: z.array(
-    z.object({
-      /** Their score came in after their term closed, so it isn't in it until somebody counts it. */
-      cameAfter: z.boolean(),
-      enrollmentId: z.string(),
-      fit: z.object({ isLarge: z.boolean(), isShort: z.boolean() }).nullable(),
-      name: shownNameSchema,
-      personId: z.string(),
-      /** Null before anything of theirs is here. */
-      score: z.object({ got: z.number(), of: z.number(), waiting: z.int() }).nullable(),
-      state: z.enum(WORK_STATES),
-      variant: z.string().nullable(),
-      wasAway: z.boolean(),
-      workId: z.string().nullable(),
-    }),
-  ),
-  timeZone: z.string(),
-  title: z.string(),
-  today: z.iso.date(),
-  tries: z.int(),
-  versions: z.int(),
-  way: z.enum(TEST_WAYS),
-  /** The youngest of the class, whom each question must suit. */
-  youngest: z.int().nullable(),
-});
-
-export type SeenTest = z.output<typeof testSchema>;
+import { testSchema } from "./test-schema";
+import { listWhoCanTake, listWhoTakes } from "./who-takes";
 
 /** One question with what each of its choices got. */
 function showTallied({
@@ -197,14 +74,26 @@ export const seeTest = defineSchoolRead({
       return null;
     }
 
-    const names = await getSkillNameRows(toIdKey(test.questions.map(({ skillId }) => skillId)));
+    const { codesFrom: from, isFirst, questions, skills } = test;
+    const asked = isFirst ? skills.map(({ skillId }) => ({ askId: null, skillId })) : [];
+
+    const [names, codes, lists] = await Promise.all([
+      getSkillNameRows(toIdKey(questions.map(({ skillId }) => skillId))),
+      nameCodes({ asked, from }),
+      fillSkillLists(test),
+    ]);
+
     const skillNames = Object.fromEntries(names.map(({ id, name }) => [id, name]));
 
     return {
       ...test,
-      lists: await fillSkillLists(test),
+      lists,
       skillNames,
-      skills: test.skills.map((skill) => ({ ...skill, name: skillNames[skill.skillId] ?? "" })),
+      skills: skills.map((skill, place) => ({
+        ...skill,
+        codes: codes[place] ?? [],
+        name: skillNames[skill.skillId] ?? "",
+      })),
     };
   },
   input: z.strictObject({ assignmentId: uuidSchema() }),
@@ -280,9 +169,11 @@ export const seeTest = defineSchoolRead({
       ...(await findTestDays({ db, given, row })),
       ...days,
       askedItemIds: isGiven ? [] : await listAskedItems({ classSubjectId, db }),
+      canBeFor: mayChange ? await listWhoCanTake({ db, now, school, test }) : null,
       classId,
       className: schoolClass.name,
       classSubjectId,
+      codesFrom: findCodesFrom({ rules: given.rules, test }),
       exam: rules.exam,
       hasLessons: hasLessons(school.plan),
       isFirst: rules.isFirst,
@@ -313,6 +204,7 @@ export const seeTest = defineSchoolRead({
         const ids = new Set(questions.flatMap((one) => (one.skillId === skillId ? [one.id] : [])));
 
         return {
+          codes: [],
           name: "",
           ...skill,
           skillId,

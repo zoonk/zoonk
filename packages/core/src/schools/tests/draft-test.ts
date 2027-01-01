@@ -5,45 +5,22 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { findSchoolPlace } from "../schools/school-place";
-import { type GivenQuestion } from "../work/assignment-content";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
-import { isOldEnough } from "../work/old-enough";
-import { type copyBankQuestions } from "../work/practice-questions";
 import { toJson } from "../work/to-json";
 import { holdDraftTest, pickWay, toDraftContent } from "./hold-test";
 import { refuseSecondDraft } from "./only-draft";
-import { toQuestion } from "./own-question";
-import { type LoadedQuestion, QUESTION_CHANGES, loadQuestionChange } from "./question-change";
+import { loadQuestionChange } from "./question-change";
+import { askSchema, loadAsks, refuseOurs, testSetupSchema, toGivenQuestions } from "./test-asks";
 import {
-  askSchema,
-  loadAsks,
-  refuseOurs,
-  testSetupSchema,
-  toGivenQuestions,
-  triesSchema,
-  versionsSchema,
-} from "./test-asks";
-import {
-  MOST_QUESTIONS,
-  TEST_WAYS,
-  type TestRules,
-  madeFromExamSchema,
-  sayWhichTest,
-} from "./test-rules";
-
-const MAX_TITLE = 120;
-
-export const testTitleSchema = z.string().trim().min(1).max(MAX_TITLE);
-
-type Copied = Awaited<ReturnType<typeof copyBankQuestions>>;
-
-export function refuseTooOld(copied: Copied, youngest: number | null) {
-  const isFine =
-    copied.length === 0 ||
-    (youngest !== null && copied.every(({ stage }) => isOldEnough({ age: youngest, stage })));
-
-  return isFine ? null : refuse("tooOldForThem");
-}
+  type Copied,
+  changeQuestions,
+  changeRules,
+  refuseChange,
+  refuseTooOld,
+  testChangeSchema,
+  testTitleSchema,
+} from "./test-change";
+import { MOST_QUESTIONS, type TestRules, madeFromExamSchema, sayWhichTest } from "./test-rules";
 
 function toLevels(copied: Copied): TestRules["levels"] {
   return Object.fromEntries(copied.map(({ level, question }) => [question.id, level]));
@@ -132,115 +109,10 @@ export const draftTest = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-const changeSchema = z.discriminatedUnion("kind", [
-  ...QUESTION_CHANGES,
-  z.strictObject({ kind: z.literal("title"), title: testTitleSchema }),
-  z.strictObject({ kind: z.literal("way"), way: z.enum(TEST_WAYS) }),
-  z.strictObject({ kind: z.literal("versions"), versions: versionsSchema }),
-  z.strictObject({ kind: z.literal("tries"), tries: triesSchema }),
-  z.strictObject({
-    enrollmentId: uuidSchema(),
-    isLarge: z.boolean(),
-    isShort: z.boolean(),
-    kind: z.literal("fit"),
-  }),
-]);
-
-type Change = z.output<typeof changeSchema>;
-export type TestChange = z.input<typeof changeSchema>;
-
-export function changeQuestions({
-  byId,
-  change,
-  copied,
-  language,
-  questions,
-  skill,
-}: {
-  /** Whoever is changing it. Null for an office's, which a school's copy never names. */
-  byId: string | null;
-  change: Change;
-  copied: Copied;
-  language: string;
-  skill: LoadedQuestion["skill"];
-  questions: readonly GivenQuestion[];
-}): GivenQuestion[] | null {
-  const asked = new Set(questions.flatMap(({ itemId }) => itemId ?? []));
-  // The same one pressed twice, or by two people, is asked once.
-  const fresh = copied.filter(({ question }) => !question.itemId || !asked.has(question.itemId));
-
-  switch (change.kind) {
-    case "add":
-      return [...questions, ...fresh.map(({ question }) => question)];
-    case "swap":
-      return questions.flatMap((one) =>
-        one.id === change.questionId && fresh.length > 0
-          ? fresh.map(({ question }) =>
-              // Another on the same skill stands for the same code of the exam.
-              one.askId && question.skillId === one.skillId
-                ? { ...question, askId: one.askId }
-                : question,
-            )
-          : [one],
-      );
-    case "drop":
-      return questions.filter(({ id }) => id !== change.questionId);
-    case "own":
-      return [
-        ...questions,
-        toQuestion({
-          byId,
-          language: skill?.language ?? language,
-          own: change.question,
-          skillId: skill?.id ?? null,
-        }),
-      ];
-    case "fit":
-    case "minutes":
-    case "title":
-    case "tries":
-    case "versions":
-    case "way":
-      return null;
-    default:
-      return change satisfies never;
-  }
-}
-
-function changeRules(rules: TestRules, change: Change): TestRules {
-  switch (change.kind) {
-    case "fit": {
-      const { enrollmentId, isLarge, isShort } = change;
-      const { [enrollmentId]: _before, ...others } = rules.fit;
-
-      return {
-        ...rules,
-        fit: isLarge || isShort ? { ...others, [enrollmentId]: { isLarge, isShort } } : others,
-      };
-    }
-    case "minutes":
-      return { ...rules, minutes: change.minutes };
-    case "tries":
-      return { ...rules, tries: change.tries };
-    case "versions":
-      return { ...rules, versions: change.versions };
-    case "way":
-      return { ...rules, way: change.way };
-    case "add":
-    case "drop":
-    case "own":
-    case "swap":
-    case "title":
-      return rules;
-    default:
-      return change satisfies never;
-  }
-}
-
 /** One thing about a test still being made. Refused with `given` once a student could have it. */
 export const changeTest = defineSchoolChange({
   area: "work",
-  input: z.strictObject({ assignmentId: uuidSchema(), change: changeSchema }),
+  input: z.strictObject({ assignmentId: uuidSchema(), change: testChangeSchema }),
   load: ({ change }) => loadQuestionChange(change),
   name: "changeTest",
   output: z.object({}),
@@ -252,21 +124,7 @@ export const changeTest = defineSchoolChange({
     const { content, row, rules } = await holdDraftTest({ db, school }, assignmentId);
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
 
-    if (rules.round && change.kind !== "fit" && change.kind !== "way") {
-      return refuse("officeKeeps");
-    }
-
-    if (change.kind === "add" || change.kind === "swap") {
-      if (copied.length === 0) {
-        return refuse("noQuestions");
-      }
-
-      refuseTooOld(copied, getYoungestInClass(given));
-    }
-
-    if (change.kind === "fit" && !given.enrollments.some(({ id }) => id === change.enrollmentId)) {
-      return refuse("notInClass");
-    }
+    refuseChange({ change, copied, given, rules });
 
     const { questions } = content;
     const [language = "en"] = given.rules.languages;
@@ -291,6 +149,7 @@ export const changeTest = defineSchoolChange({
             ),
             levels: { ...rules.levels, ...toLevels(copied) },
           } satisfies TestRules),
+          ...(change.kind === "students" && { enrollmentIds: change.enrollmentIds }),
           ...(change.kind === "title" && { title: change.title }),
         })
         .where(eq(tables.assignments.id, assignmentId))

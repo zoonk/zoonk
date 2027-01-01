@@ -1,6 +1,9 @@
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 
-type Needs = { name: string; of: number; personIds: string[]; skillId: string };
+type Needs = Pick<TestPage["skills"][number], "codes" | "name" | "skillId"> & {
+  of: number;
+  personIds: string[];
+};
 
 /**
  * The skill the class knows least, or the one asked for while somebody misses it, with who needs it. Null when everyone
@@ -15,6 +18,7 @@ export function findNeeds(skills: TestPage["skills"], askedId?: string | null): 
 
   return weakest
     ? {
+        codes: weakest.codes,
         name: weakest.name,
         of: weakest.students.length,
         personIds: weakest.students.flatMap(({ level, personId }) =>

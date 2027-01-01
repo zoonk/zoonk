@@ -7,7 +7,8 @@ import { type ClassTest, listClassTests } from "./class-tests";
 import { type TestToTake, seeTestToTake } from "./own-test";
 import { listOwnTests } from "./own-tests";
 import { type TestPile, seePile } from "./see-pile";
-import { type SeenTest, seeTest } from "./see-test";
+import { seeTest } from "./see-test";
+import { type SeenTest } from "./test-schema";
 
 export type TestPage = SeenTest;
 

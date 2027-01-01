@@ -153,14 +153,14 @@ export async function listItemsOfSkills({
 }: {
   framework: string;
   skillIds: string[];
-}): Promise<CodedSkills[]> {
+}): Promise<(CodedSkills & { gradeKeys: string[] })[]> {
   "use cache";
   cacheLife("catalog");
   cacheTag(CURRICULA_TAG, SCHOOL_LIBRARY_CACHE_TAG);
 
   const rows = await readSharedLibrary((db) =>
     db.query.curriculumItems.findMany({
-      columns: NAMED_ROW.columns,
+      columns: { ...NAMED_ROW.columns, gradeKeys: true },
       orderBy: { position: "asc" },
       where: {
         framework: { isExam: false, publisherId: framework },
@@ -171,8 +171,9 @@ export async function listItemsOfSkills({
     }),
   );
 
-  return rows.map(({ skills, ...row }) => ({
+  return rows.map(({ gradeKeys, skills, ...row }) => ({
     ...nameItem(row),
+    gradeKeys,
     skillIds: skills.map(({ skillId }) => skillId),
   }));
 }

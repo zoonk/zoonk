@@ -4,7 +4,7 @@ import { type ChangeAnswer, runChange } from "@/lib/run-change";
 import { askSchoolNow } from "@zoonk/core/schools/access/run-school-capability";
 import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
 import { countLateTest } from "@zoonk/core/schools/tests/count-late";
-import { type TestChange, changeTest, dropTest } from "@zoonk/core/schools/tests/draft-test";
+import { changeTest, dropTest } from "@zoonk/core/schools/tests/draft-test";
 import { endTest } from "@zoonk/core/schools/tests/end-test";
 import { draftFirstTest } from "@zoonk/core/schools/tests/first-test-for";
 import { fixKey } from "@zoonk/core/schools/tests/fix-key";
@@ -31,6 +31,7 @@ import { type StudentSheet, seeStudentTest } from "@zoonk/core/schools/tests/see
 import { shareTest, takeBackTest } from "@zoonk/core/schools/tests/share-test";
 import { swapSheets } from "@zoonk/core/schools/tests/swap-sheets";
 import { tellOffice } from "@zoonk/core/schools/tests/tell-office";
+import { type TestChange } from "@zoonk/core/schools/tests/test-change";
 import { writeQuestionForTest } from "@zoonk/core/schools/tests/write-question";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";

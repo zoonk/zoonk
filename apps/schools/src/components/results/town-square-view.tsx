@@ -55,8 +55,9 @@ export function TownSquareView({
     <>
       {skills.length > 0 && (
         <SkillCards
-          skills={skills.map(({ change, name, picture, share, skillId }) => ({
+          skills={skills.map(({ change, codes, name, picture, share, skillId }) => ({
             change: toChange(change),
+            codes,
             id: skillId,
             name,
             picture,

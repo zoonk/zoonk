@@ -12,6 +12,7 @@ import { ListGroup, ListRow } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { useExtracted } from "next-intl";
+import { SkillCodes } from "../library/skill-codes";
 import { isLow } from "./low";
 import { ShareBar } from "./share-row";
 import { SkillCards } from "./skill-cards";
@@ -137,12 +138,17 @@ function AskedSkills({
             </EnterLink>
           }
           ground="needed"
-          line={t({
-            description:
-              "[share] Of a skill: what part of its questions a grade got right, such as “45% right”.",
-            message: "{share} right",
-            values: { share: toShare(least.share) },
-          })}
+          line={
+            <>
+              <SkillCodes className="me-2" codes={least.codes} />
+              {t({
+                description:
+                  "[share] Of a skill: what part of its questions a grade got right, such as “45% right”.",
+                message: "{share} right",
+                values: { share: toShare(least.share) },
+              })}
+            </>
+          }
           picture={least.picture ?? getSubjectPicture({ subjectKey })}
           title={least.name}
         />
@@ -150,7 +156,8 @@ function AskedSkills({
       <SkillCards
         skills={skills
           .filter((one) => one !== least)
-          .map(({ isFine, name, picture, share, skillId }) => ({
+          .map(({ codes, isFine, name, picture, share, skillId }) => ({
+            codes,
             href: canSeeStudents ? toPath[skillId] : undefined,
             id: skillId,
             isFine: isFine ?? false,

@@ -136,6 +136,13 @@ function AnswerRow({
   );
 }
 
+/** One skill's questions can be for two codes of an exam. */
+function listCodes(rows: readonly Row[]): Row["codes"] {
+  return [
+    ...new Map(rows.flatMap(({ codes }) => codes.map((one) => [one.code, one] as const))).values(),
+  ];
+}
+
 /** Their points, then every row under the skill it asks, each with its number on the paper. */
 function SheetRows({
   assignmentId,
@@ -196,6 +203,7 @@ function SheetRows({
       {groupBySkill(sheet.rows).map(({ questions, skill }) => (
         <section className="flex flex-col gap-1 pt-2" key={skill?.id ?? ""}>
           <SkillHeading
+            codes={listCodes(questions)}
             outOf={questions.reduce((sum, { outOf }) => sum + outOf, 0)}
             points={questions.reduce((sum, { points }) => sum + (points ?? 0), 0)}
             skill={skill}

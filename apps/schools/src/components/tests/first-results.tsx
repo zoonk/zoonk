@@ -7,6 +7,7 @@ import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { SkillCodes } from "../library/skill-codes";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { findNeeds } from "./find-needs";
@@ -75,24 +76,32 @@ export function FirstResults({ test }: { test: TestPage }) {
               </EnterLink>
             }
             ground="needed"
-            line={t({
-              description:
-                "Under the skill a class brought least of from earlier years: how many still need it.",
-              message: "{need, number} of {of, number} still need it",
-              values: { need: needs.personIds.length, of: needs.of },
-            })}
+            line={
+              <>
+                <SkillCodes className="me-2" codes={needs.codes} />
+                {t({
+                  description:
+                    "Under the skill a class brought least of from earlier years: how many still need it.",
+                  message: "{need, number} of {of, number} still need it",
+                  values: { need: needs.personIds.length, of: needs.of },
+                })}
+              </>
+            }
             picture={getKindPicture("practice")}
             title={needs.name}
           />
         </CoverShelf>
       )}
       <ul className="divide-border/60 flex flex-col divide-y">
-        {others.map(({ name, skillId, students }) => (
+        {others.map(({ codes, name, skillId, students }) => (
           <li
             className="flex flex-col gap-2.5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8"
             key={skillId}
           >
-            <span className="min-w-0 leading-snug font-medium">{name}</span>
+            <span className="min-w-0 leading-snug font-medium">
+              <SkillCodes className="me-2" codes={codes} />
+              {name}
+            </span>
             <StudentDots students={students} />
           </li>
         ))}

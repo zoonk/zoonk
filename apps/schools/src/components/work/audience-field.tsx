@@ -19,7 +19,10 @@ import { PickStudents } from "../look/pick-students";
 import { ON_COVER_CLASS } from "../look/school-cover";
 import { type Audience, type GivenTo, useAudienceWords } from "./use-audience";
 
-type Student = GivenTo["students"][number];
+type Student = Pick<GivenTo["students"][number], "enrollmentId" | "name" | "personId">;
+
+/** A class, and everybody in it something could be for. */
+type Everybody = Pick<GivenTo, "className" | "isForAll"> & { students: readonly Student[] };
 
 const SHOWN = 3;
 const SMALL = 20;
@@ -47,7 +50,7 @@ function AudienceSheet({
   these,
 }: {
   audience: Audience;
-  given: GivenTo;
+  given: Everybody;
   onClose: () => void;
   onPick: (audience: Audience) => void;
   these: Audience;
@@ -113,15 +116,17 @@ function AudienceSheet({
 /** Whom it's for, already answered. A press opens the class, where a tap leaves somebody out. */
 export function AudienceField({
   audience,
+  className = ON_COVER_CLASS,
   given,
   onPick,
-  these,
+  these = null,
 }: {
   audience: Audience;
-  given: GivenTo;
+  className?: string;
+  given: Everybody;
   onPick: (audience: Audience) => void;
   /** The ones the teacher came here for. */
-  these: Audience;
+  these?: Audience;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const { nameField } = useAudienceWords(given);
@@ -131,7 +136,7 @@ export function AudienceField({
     <>
       <Button
         aria-haspopup="dialog"
-        className={ON_COVER_CLASS}
+        className={className}
         onClick={() => setIsOpen(true)}
         size="lg"
         variant="outline"

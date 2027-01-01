@@ -10,6 +10,12 @@ import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { byClassAndName } from "../classes/class-order";
 import { getFullName, getInitials } from "../day/shown-name";
+import {
+  findFollowedInPlace,
+  followedSchema,
+  listSkillCodes,
+  skillCodeSchema,
+} from "../library/skill-codes";
 import { findPlace } from "../places/find-place";
 import { type YearRules } from "../places/year-schema";
 import { listRunningTries } from "../tests/list-running-tries";
@@ -95,16 +101,34 @@ async function readStuck({
 /** What a grade was asked in one subject in a term, the least known first, since that's what to teach again. */
 export const seeResultSkills = defineSchoolRead({
   area: "results",
-  complete: async ({ skills, ...seen }) => {
+  complete: async ({ followed, skills, ...seen }) => {
     const ids = toIdKey(skills.map(({ skillId }) => skillId));
-    const [rows, pictures] = await Promise.all([getSkillNameRows(ids), listSkillPictures(ids)]);
+
+    const [rows, pictures, codes] = await Promise.all([
+      getSkillNameRows(ids),
+      listSkillPictures(ids),
+      listSkillCodes({ followed, skillIds: ids }),
+    ]);
+
     const names = new Map(rows.map(({ id, name }) => [id, name]));
 
     return {
       ...seen,
+      followed,
       skills: skills.flatMap((skill) => {
-        const name = names.get(skill.skillId);
-        return name ? [{ ...skill, name, picture: pictures.get(skill.skillId) ?? null }] : [];
+        const { skillId } = skill;
+        const name = names.get(skillId);
+
+        return name
+          ? [
+              {
+                ...skill,
+                codes: codes.get(skillId) ?? [],
+                name,
+                picture: pictures.get(skillId) ?? null,
+              },
+            ]
+          : [];
       }),
     };
   },
@@ -113,12 +137,14 @@ export const seeResultSkills = defineSchoolRead({
   output: z.object({
     /** Whether this person may also see who. */
     canSeeStudents: z.boolean(),
+    followed: followedSchema,
     /** What teachers closed there. Null while there's none, and where marks are words or levels. */
     marks: squareMarksSchema.nullable(),
     /** How they write, point by point. */
     points: z.array(pointSchema),
     skills: z.array(
       z.object({
+        codes: z.array(skillCodeSchema),
         /** Nobody got half of it wrong, so it has nobody to show. Null for whoever can't see who. */
         isFine: z.boolean().nullable(),
         name: z.string(),
@@ -182,6 +208,9 @@ export const seeResultSkills = defineSchoolRead({
 
     return {
       canSeeStudents,
+      followed:
+        year &&
+        findFollowedInPlace({ day: year.rules.starts, gradeKey, rules: year.rules, subjectKey }),
       marks:
         year && term
           ? await readSquareMarks({
@@ -197,6 +226,7 @@ export const seeResultSkills = defineSchoolRead({
         places: [findPlace({ changes: school.settings.place, code: school.place })],
       }),
       skills: shown.map(({ count, right, skillId, students }) => ({
+        codes: [],
         isFine: stuck && (stuck.get(skillId) ?? []).length === 0,
         name: "",
         picture: null,

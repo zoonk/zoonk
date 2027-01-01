@@ -10,9 +10,10 @@ import { readAnswerPair } from "../work/grade-question";
 import { copyBankQuestions } from "../work/practice-questions";
 import { seeToGive } from "../work/see-to-give";
 import { listCandidates } from "./list-candidates";
-import { type SeenTest, seeTest } from "./see-test";
+import { seeTest } from "./see-test";
 import { showAsked } from "./show-asked";
 import { QUESTIONS_AT_ONCE } from "./test-rules";
+import { type SeenTest } from "./test-schema";
 
 /** Most topics have no question yet, so a search looks further than it shows. */
 export const MOST_LOOKED_AT = 48;

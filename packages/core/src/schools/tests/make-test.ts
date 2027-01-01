@@ -16,7 +16,8 @@ import { MAKING_ONE } from "./only-draft";
 import { seeTestToCopy } from "./own-tests";
 import { pickAnother, pickFirstTest, pickTest } from "./pick-test";
 import { type QuestionBank, listAskableSkills, readQuestionBank } from "./question-bank";
-import { type SeenTest, seeTest } from "./see-test";
+import { seeTest } from "./see-test";
+import { type SeenTest } from "./test-schema";
 
 /** A test is on what was taught lately, and what a class did weeks ago is another's. */
 const RECENT_LESSONS = 12;
