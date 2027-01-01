@@ -1005,7 +1005,7 @@ msgstr "Schermata eliminata"
 #: src/preview/edit-screen.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
-msgstr ""
+msgstr "Modifica"
 
 #. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
 #: src/preview/preview-player.tsx

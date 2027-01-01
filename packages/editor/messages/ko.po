@@ -1005,7 +1005,7 @@ msgstr "화면을 삭제했어요"
 #: src/preview/edit-screen.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
-msgstr ""
+msgstr "수정"
 
 #. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
 #: src/preview/preview-player.tsx
