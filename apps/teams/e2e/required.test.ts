@@ -155,7 +155,7 @@ async function keepRecords(
           organizationId,
           personId: person.id,
           personName,
-          source: "inPerson",
+          source: cardId ? "inPerson" : "beforeZoonk",
           title,
           trainingId: training ? training.id : null,
         });
