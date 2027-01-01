@@ -4284,6 +4284,12 @@ msgctxt "BwmLVN"
 msgid "Saved lessons"
 msgstr "Lecciones guardadas"
 
+#. The box over a list of people.
+#: src/components/home/team-grid.tsx
+msgctxt "3mX6wB"
+msgid "Find somebody"
+msgstr "Buscar a alguien"
+
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
 #: src/components/home/team-grid.tsx
@@ -4293,12 +4299,6 @@ msgstr "Lecciones guardadas"
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "{count, number} más"
-
-#. The box over a list of people.
-#: src/components/home/team-grid.tsx
-msgctxt "3mX6wB"
-msgid "Find somebody"
-msgstr "Buscar a alguien"
 
 #. Under a course or a practice an AI made for a company. {tool} is that AI, such as Claude.
 #: src/components/home/use-course-items.tsx

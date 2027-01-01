@@ -4284,6 +4284,12 @@ msgctxt "BwmLVN"
 msgid "Saved lessons"
 msgstr "저장한 레슨"
 
+#. The box over a list of people.
+#: src/components/home/team-grid.tsx
+msgctxt "3mX6wB"
+msgid "Find somebody"
+msgstr "구성원 찾기"
+
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
 #: src/components/home/team-grid.tsx
@@ -4293,12 +4299,6 @@ msgstr "저장한 레슨"
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "{count, number}명 더"
-
-#. The box over a list of people.
-#: src/components/home/team-grid.tsx
-msgctxt "3mX6wB"
-msgid "Find somebody"
-msgstr "구성원 찾기"
 
 #. Under a course or a practice an AI made for a company. {tool} is that AI, such as Claude.
 #: src/components/home/use-course-items.tsx
