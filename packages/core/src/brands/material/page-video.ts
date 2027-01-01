@@ -3,6 +3,9 @@ import { readVideoAddress } from "@zoonk/utils/video-address";
 /** On a line of its own over the page's words, where only its HTML had it. */
 const LINE = /^\[Video\]\((?<address>https:\/\/[^\s)]{1,2000})\)$/mu;
 
+/** How a page starts whose video gives pictures of itself, which cost more to read than its words. */
+export const PICTURED_VIDEO = "[Video](https://player.mux.com/";
+
 /** A page's words with the video on it, which its own Markdown often leaves out. */
 export const writeVideo = (text: string, address: string | null): string =>
   address ? `[Video](${address})\n\n${text}` : text;
