@@ -9,7 +9,7 @@ import { retryBrandRequest } from "./get-brand-request";
 import { startBrandRequest } from "./start-brand-request";
 import { failRequest } from "./understand-request";
 
-const RESERVED = 120_000n;
+const RESERVED = 300_000n;
 
 async function ask({
   replacing,
