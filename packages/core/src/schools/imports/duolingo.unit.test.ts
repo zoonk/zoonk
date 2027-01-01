@@ -33,6 +33,27 @@ describe(readDuolingo, () => {
     expect(JSON.stringify(result)).not.toContain("discarded");
   });
 
+  it("keeps only possible weekly goals until a teacher chooses the report period", () => {
+    const rows = [
+      ["Full name", "Classroom", "Username", "Language", "Time Spent Learning"],
+      ["Lee", "Red", "account", "Spanish", "1h 0m"],
+      ["Dan", "Blue", "account", "French", ""],
+    ];
+
+    const result = readDuolingo([{ name: null, rows }], 0);
+
+    expect(result?.classes).toStrictEqual([
+      {
+        minutes: 20,
+        name: "Red",
+        suggestions: { month: 20, week: 30, year: 10 },
+        targetLanguage: "es",
+      },
+      { minutes: 20, name: "Blue", targetLanguage: "fr" },
+    ]);
+    expect(JSON.stringify(result)).not.toMatch(/account|1h 0m/u);
+  });
+
   it("asks for one language instead of guessing in a mixed class across files", () => {
     const sheets = ["Spanish", "French"].map((language) => ({
       name: null,

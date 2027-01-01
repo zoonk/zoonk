@@ -973,7 +973,7 @@ describe("moving a language class", () => {
       type: "text/csv",
     }));
 
-    const brought = await bringList({ schoolId, source: { files, weeks: 2 } });
+    const brought = await bringList({ schoolId, source: { files, weeks: 0 } });
 
     if (brought.status !== "ready") {
       throw new Error(brought.status);
@@ -983,7 +983,12 @@ describe("moving a language class", () => {
     const seen = await look(schoolId, importId);
 
     expect(seen.duolingo).toStrictEqual(
-      ["Blue", "Yellow"].map((name) => ({ minutes: 30, name, targetLanguage: "es" })),
+      ["Blue", "Yellow"].map((name) => ({
+        minutes: 20,
+        name,
+        suggestions: { week: 30, month: 20, year: 10 },
+        targetLanguage: "es",
+      })),
     );
 
     expect(seen.counts.students).toBe(2);
@@ -1000,6 +1005,7 @@ describe("moving a language class", () => {
     const saved = await changeSchool(saveImport, {
       importId,
       languages: { Blue: "es", Yellow: "es" },
+      period: "year",
       schoolId,
     });
 
@@ -1010,10 +1016,12 @@ describe("moving a language class", () => {
     );
 
     expect(subjects).toHaveLength(2);
+    const { savedClasses } = await look(schoolId, importId);
+    expect(savedClasses?.map(({ name }) => name)).toStrictEqual(["Blue", "Yellow"]);
 
     for (const subject of subjects) {
       expect(subject.grades).toMatchObject([
-        { language: { stage: "youngTeens", suggest: 30, to: "es" } },
+        { language: { stage: "youngTeens", suggest: 10, to: "es" } },
       ]);
     }
 

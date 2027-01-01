@@ -27,11 +27,13 @@ test("a teacher checks both class reports without showing accounts or XP", async
       })),
     );
 
-  await page.getByLabel("How many weeks do they cover?").fill("2");
-  await page.getByRole("button", { name: "Check the classes" }).click();
+  await page.getByLabel("The grade of Blue").selectOption("7");
+  await page.getByLabel("The grade of Yellow").selectOption("7");
 
-  await expect(page.getByRole("heading", { exact: true, name: "Blue" })).toBeVisible();
-  await expect(page.getByRole("heading", { exact: true, name: "Yellow" })).toBeVisible();
+  await expect(page.getByText("Blue", { exact: true })).toBeVisible();
+  await expect(page.getByText("Yellow", { exact: true })).toBeVisible();
   await expect(page.getByText("Nobody gets a message.")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/discardme|5352/u);
+  await page.getByRole("button", { name: "Add everyone" }).click();
+  await expect(page.getByRole("button", { name: "The whole year" })).toBeVisible();
 });

@@ -87,6 +87,7 @@ const importSchema = z.object({
   /** People the old system still listed after they left. */
   left: count,
   leftOut: z.array(z.string()),
+  savedClasses: z.array(z.object({ id: uuidSchema(), name: z.string() })).optional(),
   state: z.enum(["asking", "reading", "saved", "undone"]),
   undoUntil: z.string().nullable(),
   unreadPhones: z.array(z.string()),
@@ -140,6 +141,18 @@ export const seeImport = defineSchoolRead({
 
     const classNames = new Map(list.classes.map(({ key, name }) => [key, name]));
     const { savedAt, state } = row;
+    const made =
+      content.duolingo && state === "saved"
+        ? z.object({ classes: z.array(uuidSchema()) }).parse(row.made)
+        : null;
+
+    const savedClasses = made
+      ? await db.query.schoolClasses.findMany({
+          columns: { id: true, name: true },
+          where: { id: { in: made.classes } },
+          orderBy: { name: "asc" },
+        })
+      : undefined;
 
     return {
       classes: list.classes
@@ -178,6 +191,7 @@ export const seeImport = defineSchoolRead({
       keepsRecords: school.keepsRecords,
       left: list.left,
       leftOut: content.leftOut,
+      savedClasses,
       state,
       undoUntil: savedAt
         ? new Date(savedAt.getTime() + UNDO_DAYS * MS_PER_DAY).toISOString()
