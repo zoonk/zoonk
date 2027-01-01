@@ -172,6 +172,7 @@ private struct PlanWaitView: View {
         stepsWait
       }
     }
+    .onboardingColumn()
     .onAppear {
       if self.opened == nil { self.opened = wait }
     }
