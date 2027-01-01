@@ -93,8 +93,8 @@ async function runChecks(): Promise<boolean> {
     stdio: "inherit",
   });
 
-  const [code]: unknown[] = await once(child, "exit");
-  return code === 0;
+  const exit: unknown[] = await once(child, "exit");
+  return exit[0] === 0;
 }
 
 /** The content of every file that differs from the index, to tell what the fixes wrote. */

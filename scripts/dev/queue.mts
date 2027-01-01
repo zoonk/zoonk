@@ -264,6 +264,7 @@ export async function waitForTurn({
     recordQueueEvent({ at: new Date().toISOString(), command, deferred: github, waitedSec: 0 });
 
     release();
+
     stopForGitHub({
       reason: releaseFirst ? "a release goes first" : `${ahead} jobs ahead`,
       workflow: github,
