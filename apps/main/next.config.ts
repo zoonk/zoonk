@@ -7,6 +7,7 @@ import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
+import { MISSING_PAGE_REWRITE, PAGE_REDIRECTS, PAGE_REWRITES } from "./src/lib/page-routes";
 import exampleMapPictures from "./src/lib/public/examples/mind-maps/pictures.json" with { type: "json" };
 import { MARKDOWN_SITE } from "./src/lib/public/markdown-site";
 
@@ -55,7 +56,7 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   },
 ]);
 
-/** The proxy rewrites a course page in another app language to its copy route, which has no address of its own. */
+/** A course page in another app language is drawn by its copy route, which has no address of its own. */
 const copyRouteRedirects = localePrefixes.map((prefix) => ({
   destination: `${prefix}/b/:page*`,
   permanent: true,
@@ -144,10 +145,16 @@ const nextConfig: NextConfig = {
     ...oldShareCardRedirects,
     ...copyRouteRedirects,
     ...personRouteRedirects,
+    ...PAGE_REDIRECTS,
   ],
   rewrites: async () => {
     const { beforeFiles, ...rewrites } = await learner.nextConfig.rewrites();
-    return { ...rewrites, beforeFiles: [...beforeFiles, ...getMarkdownRewrites(MARKDOWN_SITE)] };
+
+    return {
+      ...rewrites,
+      beforeFiles: [...PAGE_REWRITES, ...beforeFiles, ...getMarkdownRewrites(MARKDOWN_SITE)],
+      fallback: [MISSING_PAGE_REWRITE],
+    };
   },
 };
 

@@ -130,8 +130,8 @@ export function getMarkdownHeaders(site: MarkdownSite): Headers {
 }
 
 /**
- * For `rewrites().beforeFiles` in `next.config.ts`. A site with languages has a proxy that names the
- * language before these are read.
+ * For `rewrites().beforeFiles` in `next.config.ts`. A site with languages names the one of an address
+ * without any before these are read.
  */
 export function getMarkdownRewrites(site: MarkdownSite): BeforeFiles {
   return [

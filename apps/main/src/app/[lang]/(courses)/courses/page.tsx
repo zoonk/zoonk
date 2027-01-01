@@ -1,6 +1,6 @@
 import { CatalogIndexPage } from "@/components/catalog-site/catalog-index";
 import { getCatalogTitle } from "@/lib/categories/category";
-import { getLocalizedUrl } from "@/lib/metadata/localized-url";
+import { getLanguageAlternates } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const [t, title] = await Promise.all([getExtracted(), getCatalogTitle(language)]);
 
   return {
-    alternates: { canonical: getLocalizedUrl({ href: "/courses", language }) },
+    alternates: getLanguageAlternates({ href: "/courses", language }),
     description: t(
       "Online courses to learn with AI: science, math, languages, exam prep and more. Pick one and get your own study plan, in short interactive lessons. Start free.",
     ),

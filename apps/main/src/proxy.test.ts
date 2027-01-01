@@ -1,5 +1,6 @@
 import { getSessionCookieName } from "@zoonk/auth/cookies";
-import { API_URL, getMainPageUrl } from "@zoonk/utils/url";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { API_URL } from "@zoonk/utils/url";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,178 +8,38 @@ import proxy, { config } from "./proxy";
 
 const oidcToken = `eyJhbGciOiJub25lIn0.${Buffer.from(JSON.stringify({ exp: 9_999_999_999 })).toString("base64url")}.test-signature`;
 
-describe("language in links", () => {
-  const headers = { "accept-language": "pt-BR", cookie: "ZOONK_LOCALE=de" };
+const SITE = "https://www.zoonk.com";
+const SESSION = `${getSessionCookieName({ secure: true })}=token`;
 
-  it("opens English legal links in English and leaves shared links to the reader", async () => {
-    const terms = getMainPageUrl({ locale: "en", path: "/terms#fair-use" });
-    const response = await proxy(new NextRequest(terms, { headers }));
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get("x-middleware-request-x-next-intl-locale")).toBe("en");
-
-    expect(response.headers.get("link")).toContain(
-      '<https://www.zoonk.com/terms>; rel="canonical"',
-    );
-
-    expect(response.headers.get("set-cookie")).toBeNull();
-    expect(response.headers.get("x-middleware-set-cookie")).toBeNull();
-
-    const shared = await proxy(new NextRequest("https://www.zoonk.com/plan-link/abc", { headers }));
-
-    expect(shared.headers.get("location")).toBe("https://www.zoonk.com/de/plan-link/abc");
-  });
-
-  it("keeps an explicit English home in English through the session redirect", async () => {
-    const response = await proxy(
-      new NextRequest("https://www.zoonk.com/en?goal=1", {
-        headers: {
-          ...headers,
-          cookie: `${headers.cookie}; ${getSessionCookieName({ secure: true })}=token`,
-        },
-      }),
-    );
-
-    expect(response.headers.get("location")).toBe("https://www.zoonk.com/en/learn?goal=1");
-  });
-});
-
-describe("catalog locale routing", () => {
-  it("applies the saved locale to an unprefixed catalog path", async () => {
-    const path = "/b/zoonk/c/computer-science";
-
-    const request = new NextRequest(`https://www.zoonk.com${path}?review=true`, {
-      headers: { "accept-language": "pt-BR", cookie: "ZOONK_LOCALE=de" },
-    });
-
-    const response = await proxy(request);
-
-    expect(response.status).toBe(307);
-
-    expect(response.headers.get("location")).toBe(`https://www.zoonk.com/de${path}?review=true`);
-
-    expect(response.headers.get("set-cookie")).toBeNull();
-    expect(response.headers.get("link")).toBeNull();
-  });
-
-  it("opens an explicit course locale without changing the saved one", async () => {
-    const response = await proxy(
-      new NextRequest("https://www.zoonk.com/pt/b/zoonk/c/ciencia-da-computacao-pt", {
-        headers: { "accept-language": "fr-FR", cookie: "ZOONK_LOCALE=de" },
-      }),
-    );
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get("x-middleware-request-x-next-intl-locale")).toBe("pt");
-    expect(response.headers.get("set-cookie")).toBeNull();
-    expect(response.headers.get("x-middleware-set-cookie")).toBeNull();
-    expect(response.headers.get("link")).toBeNull();
-  });
-});
-
-describe("pricing in the visitor's currency", () => {
-  it("serves the pricing page's variant in the currency of the visitor's country at /pricing", async () => {
-    const [brazil, germany, prefixed] = await Promise.all([
-      proxy(
-        new NextRequest("https://www.zoonk.com/pricing", {
-          headers: { "accept-language": "en-US", "x-vercel-ip-country": "BR" },
-        }),
-      ),
-      proxy(
-        new NextRequest("https://www.zoonk.com/pricing?ref=nav", {
-          headers: { "accept-language": "en-US", "x-vercel-ip-country": "DE" },
-        }),
-      ),
-      proxy(
-        new NextRequest("https://www.zoonk.com/pt/pricing", {
-          headers: { "accept-language": "pt-BR", "x-vercel-ip-country": "BR" },
-        }),
-      ),
-    ]);
-
-    expect(brazil.headers.get("x-middleware-rewrite")).toBe("https://www.zoonk.com/en/pricing/brl");
-
-    expect(germany.headers.get("x-middleware-rewrite")).toBe(
-      "https://www.zoonk.com/en/pricing/eur?ref=nav",
-    );
-
-    expect(prefixed.headers.get("x-middleware-rewrite")).toBe(
-      "https://www.zoonk.com/pt/pricing/brl",
-    );
-
-    expect(prefixed.headers.get("x-middleware-request-x-next-intl-locale")).toBe("pt");
-  });
-});
-
-describe("static pages set no cookies", () => {
-  const sessionCookie = `${getSessionCookieName({ secure: true })}=token`;
-
-  it.each(["/", "/pricing", "/courses/science", "/b/ai/c/computer-science"])(
-    "answers %s without Set-Cookie, for a visitor and for a session",
-    async (path) => {
-      const responses = await Promise.all(
-        [undefined, sessionCookie].map((cookie) =>
-          proxy(
-            new NextRequest(`https://www.zoonk.com${path}`, {
-              headers: {
-                "accept-language": "en-US",
-                "x-vercel-ip-country": "BR",
-                ...(cookie && { cookie }),
-              },
-            }),
-          ),
-        ),
-      );
-
-      for (const response of responses) {
-        expect(response.headers.get("set-cookie")).toBeNull();
-      }
-    },
-  );
-
-  it.each(["/pt/pricing", "/pt", "/fr/b/ai/c/computer-science"])(
-    "answers %s in another language than the saved one or the browser's without changing either",
-    async (path) => {
-      const [savedGerman, englishBrowser, sessionSavedSpanish] = await Promise.all([
-        proxy(
-          new NextRequest(`https://www.zoonk.com${path}`, {
-            headers: { "accept-language": "en-US", cookie: "ZOONK_LOCALE=es" },
-          }),
-        ),
-        proxy(
-          new NextRequest(`https://www.zoonk.com${path}`, {
-            headers: { "accept-language": "en-US" },
-          }),
-        ),
-        proxy(
-          new NextRequest(`https://www.zoonk.com${path}`, {
-            headers: { "accept-language": "en-US", cookie: `ZOONK_LOCALE=es; ${sessionCookie}` },
-          }),
-        ),
-      ]);
-
-      for (const response of [savedGerman, englishBrowser, sessionSavedSpanish]) {
-        expect(response.headers.get("set-cookie")).toBeNull();
-        expect(response.headers.get("x-middleware-set-cookie")).toBeNull();
-      }
-    },
-  );
-});
-
-describe("proxy matcher", () => {
-  it.each(["/", "/pt/courses"])("matches localized page path %s", (url) => {
-    expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
-  });
-
+describe("the proxy's matcher", () => {
   it.each([
-    "/api/auth/session",
-    "/auth/callback",
-    "/_next/static/chunks/app.js",
-    "/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/session",
-    "/.well-known/workflow/v1/flow",
-    "/images/course.webp",
-  ])("ignores non-localized path %s", (url) => {
+    "/",
+    "/pricing",
+    "/pt",
+    "/pt/learn",
+    "/b/ai/c/japanese/ch/kana",
+    "/api/auth/get-session",
+  ])("leaves %s to the CDN, which runs no code for it", (path) => {
+    const url = `${SITE}${path}`;
+
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
+  });
+});
+
+describe("somebody's page", () => {
+  it.each([
+    { opens: "/en/people/lena", path: "/@Lena" },
+    { cookie: SESSION, opens: "/en/readers/lena/skills/1", path: "/@lena/skills/1" },
+    ...SUPPORTED_LOCALES.map((language) => ({
+      opens: `/${language}/people/lena`,
+      path: `/${language}/@lena`,
+    })),
+  ])("opens $path from $opens", async ({ cookie = "", opens, path }) => {
+    const url = `${SITE}${path}`;
+    const response = await proxy(new NextRequest(url, { headers: { cookie } }));
+
+    expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(`${SITE}${opens}`);
   });
 });
 
