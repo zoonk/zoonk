@@ -15,7 +15,7 @@ import { getLibraryPage } from "../library/get-library";
 import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
 import { getPlan } from "./get-plan";
-import { getPlanList } from "./get-plan-list";
+import { getPlanList, listComingLessons } from "./get-plan-list";
 import { getWeek } from "./get-week";
 import { getNextClass } from "./next-class";
 import { planOwnVersion } from "./own-versions";
@@ -171,6 +171,9 @@ describe("a teacher's plans", () => {
     const at = { classSubjectId: other.classSubjectId, gradeKey: null, itemId };
 
     await signInTeacher();
+    const classId = school.classId("6A");
+    const coming = await listComingLessons({ classId });
+    expect(new Set(coming.map((lesson) => lesson.classId))).toStrictEqual(new Set([classId]));
     const versionId = await planOne();
     await changeWords(versionId, { goal: "Fold it in three", revision: 0 });
 

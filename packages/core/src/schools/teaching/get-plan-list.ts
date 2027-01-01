@@ -255,10 +255,12 @@ export type ComingLesson = Pick<
 };
 
 /** Each class's next day, first to last: what's planned on it, or what would come next. */
-export async function listComingLessons(): Promise<ComingLesson[]> {
+export async function listComingLessons({ classId }: { classId?: string } = {}): Promise<
+  ComingLesson[]
+> {
   "use cache: private";
 
-  const answer = await getTeachingAhead();
+  const answer = await getTeachingAhead({ classId });
 
   if (answer.status !== "ready") {
     return [];
