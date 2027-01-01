@@ -121,6 +121,15 @@ sealed interface Refusal {
     ) : Refusal
 }
 
+/** The limit that refused it, for the notice every limit shares; null when no limit did. */
+val Refusal.helpLimit: Limit?
+    get() =
+        when (this) {
+            is Refusal.Limit -> limit.reached
+            Refusal.SignUpRequired -> Limit.SignUpRequired
+            else -> null
+        }
+
 sealed interface WriteOutcome<out T> {
     data class Done<T>(
         val value: T,

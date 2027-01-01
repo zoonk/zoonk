@@ -162,14 +162,17 @@ export const onboardingPaths = {
   "/goals/{goalId}/onboarding/answers": {
     post: {
       description:
-        "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. An `examChoice` naming an option the goal's exam doesn't offer, such as one from the notice the goal read before research moved it to another, saves nothing, and the setup returned carries the exam's current `examChoices`. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
+        "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. An `examChoice` naming an option the goal's exam doesn't offer, such as one from the notice the goal read before research moved it to another, saves nothing, and the setup returned carries the exam's current `examChoices`. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal. Changing an exam's country or job again can start research the learner's allowance pays for: a refusal is `USAGE_LIMIT_REACHED` with `details.limit`, `SIGN_UP_REQUIRED` or `SLOW_DOWN`, and the earlier answer stays.",
       operationId: "answerOnboardingQuestion",
       requestBody: jsonBody(onboardingAnswerInputSchema),
       requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
         ...authenticatedResourceErrors,
         "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
+        "402": paymentRequiredResponse,
+        "403": guestRefusalResponse,
         "422": errorResponse("The answer cannot be applied to this goal"),
+        "429": tooManyRequestsResponse,
       },
       summary: "Answer an onboarding question",
     },
