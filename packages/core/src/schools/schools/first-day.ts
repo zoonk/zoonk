@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { isOldEnoughToGetIn } from "../access/lets-in";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readOpenAdmission } from "../alone/open-admission";
@@ -47,6 +48,8 @@ const firstDaySchema = z.object({
   needsPlan: z.enum(["plan", "tried", "trial"]).nullable(),
   /** The last list came in with first names only, and now the school may keep the rest of it. */
   needsRest: z.boolean(),
+  /** The one class whose cards a teacher alone may print, when it's just one. A class that's too young has none. */
+  loginClassId: z.string().nullable(),
   /** Nobody but the person who opened the school works here yet, and nobody was invited. */
   needsTeam: z.boolean(),
   /** Its class, when it has just one, whose own page says when it meets. */
@@ -190,6 +193,25 @@ async function readStudentLogins(about: {
   return state;
 }
 
+/** The class whose students may log in, when it's the only one of its year that may. */
+async function findLoginClassId(db: SchoolsDb, school: SchoolFacts): Promise<string | null> {
+  if (school.kind !== "solo") {
+    return null;
+  }
+
+  const classes = await db.query.schoolClasses.findMany({
+    columns: { gradeKeys: true, id: true },
+    orderBy: { id: "asc" },
+    where: { year: { state: "open" } },
+  });
+
+  const [only, ...others] = classes.filter(({ gradeKeys }) =>
+    isOldEnoughToGetIn({ gradeKeys, school }),
+  );
+
+  return only && others.length === 0 ? only.id : null;
+}
+
 /** What's still to do before a school runs by itself, each gone once it's done. */
 export const seeFirstDay = defineSchoolRead({
   area: "settings",
@@ -213,6 +235,7 @@ export const seeFirstDay = defineSchoolRead({
       hasNoTopics,
       firstClasses,
       studentLogins,
+      loginClassId,
     ] = await Promise.all([
       db.query.schools
         .findFirst({ columns: { confirmedAt: true }, where: { id: school.id } })
@@ -248,6 +271,7 @@ export const seeFirstDay = defineSchoolRead({
         where: { year: { state: "open" } },
       }),
       readStudentLogins({ db, now, school }),
+      findLoginClassId(db, school),
     ]);
 
     // Some schools never want hours, or a student logging in, and shouldn't read about it for good.
@@ -261,6 +285,7 @@ export const seeFirstDay = defineSchoolRead({
       ...readRecords({ agreements, school }),
       hasYear: newest !== undefined,
       isSolo,
+      loginClassId,
       isYearOver: newest !== undefined && newest.endsOn < today,
       needsCurriculum: (isNew || isSolo) && hasNoTopics,
       needsHelperFor,

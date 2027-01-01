@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askByLink, changeByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { listQuestions } from "../families/list-children";
+import { listQuestions } from "../families/list-questions";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { type FakeChannel, type Sent, makeFakeChannel } from "./_test-utils/fake-channel";
 import { translateSchoolMessage as translate } from "./_test-utils/fake-translator";

@@ -1,6 +1,5 @@
 "use client";
 
-import { Face } from "@/components/class/face";
 import { useRelationName } from "@/components/people/role-name";
 import {
   askForAdultAction,
@@ -21,6 +20,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
@@ -186,10 +186,10 @@ function WhoPicksUp({
     <PageSection>
       <PageSectionTitle>{t("Who can pick them up")}</PageSectionTitle>
       <ListGroup>
-        {adults.map(({ id, initials, isMe, mayPickUp, name, relation }) => (
+        {adults.map(({ id, isMe, mayPickUp, name, relation }) => (
           <ListRow className="items-center" key={id}>
             <ListRowLeading>
-              <Face initials={initials} />
+              <PersonFace isNamed person={{ id, name }} size={44} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>
@@ -272,14 +272,14 @@ export function FamilyDetails({
 
   return (
     <>
+      <WhoPicksUp family={family} onAdd={() => setAdding("adult")} personId={personId} />
+      <WhatWeKnow family={family} personId={personId} />
       <HowWeReachYou
         family={family}
         languages={languages}
         onAdd={() => setAdding("contact")}
         personId={personId}
       />
-      <WhoPicksUp family={family} onAdd={() => setAdding("adult")} personId={personId} />
-      <WhatWeKnow family={family} personId={personId} />
       {adding === "contact" && <AddContact onClose={() => setAdding(null)} personId={personId} />}
       {adding === "adult" && <AddAdult onClose={() => setAdding(null)} personId={personId} />}
     </>

@@ -5,6 +5,7 @@ import { useExtracted } from "next-intl";
 /** What whoever leads a school decides about all of it. */
 export function useLeaderHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
+  const calendar = t("School calendar");
   const talk = t("Weekly talk");
 
   const added = t("Schools added");
@@ -16,6 +17,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
 
   return {
     acceptTownAgreement: t("Agreement accepted"),
+    addSchoolDays: calendar,
     addToTalk: talk,
     addTownSchools: added,
     answerTown: town,
@@ -43,6 +45,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
       message: "Answer to the school",
     }),
     planTalk: talk,
+    removeSchoolDays: calendar,
     sayItHelped: talk,
     schoolLeftTown: t("School left"),
     schoolSaidNo: t("School said no"),
@@ -52,6 +55,11 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
       message: "Notice of absences",
     }),
     seeToTalk: talk,
+    setDayLength: calendar,
+    setHolidayDate: calendar,
+    setSchoolCycle: calendar,
+    setYearDates: calendar,
+    splitYear: calendar,
     takeInWhoAsked: t("Role given"),
     tickTalk: talk,
     townLetGo: t("Let go by the town"),

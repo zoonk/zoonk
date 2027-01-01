@@ -3,7 +3,14 @@ import { type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useExtracted } from "next-intl";
-import { getLessonPath } from "./lesson-path";
+import { PlanItButton } from "../plan/plan-it-button";
+
+function toPlan(
+  { classSubjectId, gradeKey, isOneOfSeveral, time }: ComingLesson,
+  { isWritten, itemId }: NonNullable<ComingLesson["lesson"]>,
+) {
+  return { classSubjectId, gradeKey: isOneOfSeveral ? gradeKey : null, isWritten, itemId, time };
+}
 
 /** The one button of a class that has begun: what's planned, planning it, or the class where there's nothing of ours. */
 export function StartClass({
@@ -31,7 +38,11 @@ export function StartClass({
     );
   }
 
-  return coming?.lesson && !plan ? <PlanIt coming={coming} /> : <OpenClass classId={classId} />;
+  return coming?.lesson && !plan ? (
+    <PlanItButton {...toPlan(coming, coming.lesson)} />
+  ) : (
+    <OpenClass classId={classId} />
+  );
 }
 
 function SeePlan({ planId }: { planId: string }) {
@@ -40,16 +51,6 @@ function SeePlan({ planId }: { planId: string }) {
   return (
     <EnterLink href={getPlanPath(planId)} size="lg">
       {t({ description: "[button] Opens the plan of a class.", message: "See the plan" })}
-    </EnterLink>
-  );
-}
-
-function PlanIt({ coming }: { coming: ComingLesson }) {
-  const t = useExtracted();
-
-  return (
-    <EnterLink href={getLessonPath(coming)} size="lg">
-      {t({ description: "[button] Plans the class this card is about.", message: "Plan it" })}
     </EnterLink>
   );
 }
@@ -72,5 +73,9 @@ export function GetReady({ coming }: { coming: ComingLesson }) {
     return <OpenClass classId={classId} />;
   }
 
-  return lesson.planId ? <SeePlan planId={lesson.planId} /> : <PlanIt coming={coming} />;
+  return lesson.planId ? (
+    <SeePlan planId={lesson.planId} />
+  ) : (
+    <PlanItButton {...toPlan(coming, lesson)} />
+  );
 }

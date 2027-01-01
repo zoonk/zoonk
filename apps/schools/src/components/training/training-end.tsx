@@ -51,7 +51,7 @@ function TrainingEnd({
     <LessonResult
       completion={completion}
       finished={end?.finished}
-      next={next?.title}
+      next={next}
       onRetry={onRetry}
       title={title}
     >

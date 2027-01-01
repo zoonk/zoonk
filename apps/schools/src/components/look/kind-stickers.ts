@@ -17,6 +17,7 @@ const KIND_STICKERS = {
   helpers: "handshake",
   home: "house",
   hours: "clock",
+  laptop: "laptop",
   late: "alarm clock",
   lesson: "book",
   library: "bookshelf",

@@ -275,9 +275,9 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     signOutOfSchool();
     await sayYesAsColleague({ code: null, link });
 
-    await expect(
-      sayYesAsColleague({ code: codeTo(address("rita")), link }),
-    ).resolves.toStrictEqual({ status: "yes" });
+    await expect(sayYesAsColleague({ code: codeTo(address("rita")), link })).resolves.toStrictEqual(
+      { status: "yes" },
+    );
 
     const { colleagueId, id } = await readAdmission(schoolId);
 

@@ -66,39 +66,43 @@ export function ScanScreen({ assignmentId, paper }: { assignmentId: string; pape
   }, [files, toRead]);
 
   return (
-    <div
-      className="bg-background flex h-dvh flex-col overflow-hidden landscape:flex-row"
-      data-slot="scan"
-    >
-      <div className="relative min-h-0 min-w-0 flex-1">
-        <CameraView
-          className="size-full"
-          label={t("The tests, through this device’s camera")}
-          onRetry={retry}
-          state={isOn ? state : "live"}
-          videoRef={videoRef}
-        >
-          {reading && <SheetOverlay layouts={paper.layouts} reading={reading} />}
-        </CameraView>
-        <SchoolLink
-          aria-label={t("Close")}
-          className={cn(
-            buttonVariants({ size: "icon-lg", variant: "ghost" }),
-            "absolute inset-s-3 top-[max(0.75rem,env(safe-area-inset-top))] rounded-full bg-black/55 text-white hover:bg-black/70 hover:text-white",
-          )}
-          href={getTestPath(assignmentId)}
-        >
-          <XIcon aria-hidden="true" />
-        </SchoolLink>
+    <>
+      <div
+        className="bg-background flex h-dvh flex-col overflow-hidden landscape:flex-row"
+        data-slot="scan"
+        // A question covers it, so the keyboard and a screen reader stay on the question.
+        inert={asked !== null || isLeaving}
+      >
+        <div className="relative min-h-0 min-w-0 flex-1">
+          <CameraView
+            className="size-full"
+            label={t("The tests, through this device’s camera")}
+            onRetry={retry}
+            state={isOn ? state : "live"}
+            videoRef={videoRef}
+          >
+            {reading && <SheetOverlay layouts={paper.layouts} reading={reading} />}
+          </CameraView>
+          <SchoolLink
+            aria-label={t("Close")}
+            className={cn(
+              buttonVariants({ size: "icon-lg", variant: "ghost" }),
+              "absolute inset-s-3 top-[max(0.75rem,env(safe-area-inset-top))] rounded-full bg-black/55 text-white hover:bg-black/70 hover:text-white",
+            )}
+            href={getTestPath(assignmentId)}
+          >
+            <XIcon aria-hidden="true" />
+          </SchoolLink>
+        </div>
+        <ScanPanel
+          assignmentId={assignmentId}
+          hasCamera={state === "asking" || state === "live"}
+          isReadingFile={isReadingFile}
+          onFiles={setFiles}
+          onLeave={missing.length > 0 ? () => setIsLeaving(true) : null}
+          pile={pile}
+        />
       </div>
-      <ScanPanel
-        assignmentId={assignmentId}
-        hasCamera={state === "asking" || state === "live"}
-        isReadingFile={isReadingFile}
-        onFiles={setFiles}
-        onLeave={missing.length > 0 ? () => setIsLeaving(true) : null}
-        pile={pile}
-      />
       <ScanAsks pile={pile} students={paper.students} />
       {isLeaving && !asked && (
         <PagesLeft
@@ -107,6 +111,6 @@ export function ScanScreen({ assignmentId, paper }: { assignmentId: string; pape
           onRead={() => setIsLeaving(false)}
         />
       )}
-    </div>
+    </>
   );
 }

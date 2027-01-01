@@ -36,6 +36,7 @@ const math: MyWork["subjects"][number] = {
   id: "math",
   isOpen: false,
   key: "math",
+  language: null,
   mayGoAhead: false,
   name: { en: "Math" },
   official: null,
@@ -319,5 +320,32 @@ describe(openCourse, () => {
     const opened = openCourse({ library, mine, subject });
 
     expect(opened?.open.map(({ id }) => id)).toStrictEqual(["1", "2", "3"]);
+  });
+
+  it("leaves a language to the language itself, and keeps what a teacher gave in it", () => {
+    const spanish = { ...math, courseId: "ratios", id: "spanish", key: "course:1", language: "es" };
+
+    const day = plan({
+      subjects: [math, spanish],
+      work: [
+        given("opened", {
+          classSubjectId: "spanish",
+          isGiven: false,
+          isStarted: true,
+          kind: "lesson",
+          lessonId: "1",
+          title: null,
+        }),
+      ],
+    });
+
+    expect(day.top).toBeNull();
+    expect(day.next.map(({ subject }) => subject.id)).toStrictEqual(["math"]);
+    expect(day.speaking).toMatchObject([{ courseId: "ratios", subject: { id: "spanish" } }]);
+
+    expect(
+      plan({ subjects: [math, spanish], work: [given("letter", { classSubjectId: "spanish" })] })
+        .top?.title,
+    ).toBe("letter");
   });
 });

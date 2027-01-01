@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 
 type Mark = { className: string; count: number; icon: typeof CheckIcon; label: string };
 
-/** Each answer is one mark, so the row is as long as what they did. */
+/** Each answer is one mark, so the row is as long as what they did. How many of each is for a screen reader. */
 export function AnswerMarks({ finished: { right, waiting, wrong } }: { finished: FinishedLesson }) {
   const t = useExtracted();
 
@@ -35,23 +35,22 @@ export function AnswerMarks({ finished: { right, waiting, wrong } }: { finished:
   ].filter((mark) => mark.count > 0);
 
   return (
-    <ul className="flex flex-col gap-5">
+    <ul className="flex flex-wrap justify-center gap-1.5">
       {marks.map(({ className, count, icon: Icon, label }) => (
-        <li className="flex flex-col gap-2" key={label}>
-          <span aria-hidden="true" className="flex flex-wrap gap-1.5">
-            {Array.from({ length: count }, (_, index) => (
-              <span
-                className={cn(
-                  "flex size-7 items-center justify-center rounded-full forced-color-adjust-none",
-                  className,
-                )}
-                key={index}
-              >
-                <Icon className="size-4 stroke-[2.5]" />
-              </span>
-            ))}
-          </span>
-          <span className="text-muted-foreground text-sm">{label}</span>
+        <li className="contents" key={label}>
+          <span className="sr-only">{label}</span>
+          {Array.from({ length: count }, (_, index) => (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex size-7 items-center justify-center rounded-full forced-color-adjust-none",
+                className,
+              )}
+              key={index}
+            >
+              <Icon className="size-4 stroke-[2.5]" />
+            </span>
+          ))}
         </li>
       ))}
     </ul>

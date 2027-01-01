@@ -1,31 +1,30 @@
 "use client";
 
 import { getAnotherTopicPath } from "@/lib/library-paths";
-import { planItemAction } from "@/lib/plan-actions";
-import { getPlanPath } from "@/lib/school-paths";
-import { useChange } from "@/lib/use-change";
 import { type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
-import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { getKindPicture, getSubjectPicture } from "../look/kind-stickers";
 import { ON_COVER_CLASS, SchoolCover } from "../look/school-cover";
 import { useTimeName } from "../plan/pick-time";
-import { usePlanReasons } from "../plan/use-plan-reasons";
+import { PlanItButton } from "../plan/plan-it-button";
 import { type PlanTrack } from "./pick-subject";
 
 /** The class's next empty time with the topic that comes next, a press from having its plan. */
 export function NextCover({
+  hasLessons,
   languages,
   next,
   time,
   today,
   track,
 }: {
+  /** Without our library there's nothing to write, only a topic to put on the calendar. */
+  hasLessons: boolean;
   /** The school's. */
   languages: readonly string[];
   /** Null where nothing of a curriculum comes next. */
@@ -35,14 +34,11 @@ export function NextCover({
   track: PlanTrack;
 }) {
   const t = useExtracted();
-  const router = useRouter();
   const nameTime = useTimeName(today);
-  const { change, pending } = useChange(usePlanReasons());
   const { classId, classSubjectId, isOneOfSeveral, subjectKey } = track;
   const gradeKey = isOneOfSeveral ? track.gradeKey : null;
   const at = time ? { day: time.day, slot: time.slot } : {};
   const another = getAnotherTopicPath({ classId, gradeKey, subjectId: classSubjectId, ...at });
-  const planIt = t({ description: "[button] Plans a class.", message: "Plan it" });
 
   const when =
     time &&
@@ -59,7 +55,7 @@ export function NextCover({
           actions={
             // oxlint-disable-next-line zoonk/main-action-in-bar -- On the page's cover.
             <EnterLink href={another} size="lg">
-              {planIt}
+              {t({ description: "[button] Plans a class.", message: "Plan it" })}
             </EnterLink>
           }
           line={when}
@@ -73,30 +69,21 @@ export function NextCover({
     );
   }
 
-  const { id: itemId, isWritten, picture, title } = next.item;
+  const { id: itemId, picture, title } = next.item;
+  const isWritten = next.item.isWritten || !hasLessons;
 
   return (
     <CoverShelf>
       <SchoolCover
         actions={
           <>
-            {/* oxlint-disable-next-line zoonk/main-action-in-bar -- On the page's cover. */}
-            <EnterButton
-              busy={pending}
-              onClick={() =>
-                change(() => planItemAction({ ...at, classSubjectId, gradeKey, itemId }), {
-                  onDone: ({ sessionId }) => router.push(getPlanPath(sessionId)),
-                })
-              }
-              size="lg"
-            >
-              {isWritten
-                ? planIt
-                : t({
-                    description: "[button] Has a topic's plan and lessons written.",
-                    message: "Make it for me",
-                  })}
-            </EnterButton>
+            <PlanItButton
+              classSubjectId={classSubjectId}
+              gradeKey={gradeKey}
+              isWritten={isWritten}
+              itemId={itemId}
+              time={time}
+            />
             <LearnLink
               className={cn(buttonVariants({ size: "lg", variant: "outline" }), ON_COVER_CLASS)}
               href={another}

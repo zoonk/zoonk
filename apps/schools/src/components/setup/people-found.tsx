@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageDoubt } from "@/components/language/language-doubt";
 import { answerImportAction, saveImportAction } from "@/lib/setup-actions";
 import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
@@ -215,6 +216,10 @@ function firstQuestion({
 
   if (doubts.emails) {
     return <EmailDoubt email={doubts.emails} onAnswer={shared.onAnswer} />;
+  }
+
+  if (doubts.language) {
+    return <LanguageDoubt onAnswer={shared.onAnswer} />;
   }
 
   const [one] = doubts.classes;

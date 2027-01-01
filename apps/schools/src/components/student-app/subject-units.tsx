@@ -8,8 +8,8 @@ import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { Doors } from "../look/doors";
-import { getSubjectPicture } from "../look/kind-stickers";
 import { ItemDoor } from "./item-door";
+import { getOwnSubjectPicture } from "./item-picture";
 
 type Shown = Pick<MySubjectPage, "languages" | "subject">;
 
@@ -27,7 +27,7 @@ function LessonAhead({
     <li className="flex min-w-0 flex-col items-center justify-center gap-3 px-3 py-4 text-center">
       <LessonPicture
         className="size-14 sm:size-16"
-        picture={picture ?? getSubjectPicture({ languages, subjectKey: subject.key })}
+        picture={picture ?? getOwnSubjectPicture({ languages, subject })}
         size={PICTURE_SIZE}
       />
       <span className="text-muted-foreground text-sm font-medium text-balance wrap-anywhere">

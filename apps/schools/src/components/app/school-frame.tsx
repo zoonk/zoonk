@@ -5,12 +5,14 @@ import { listTrainingCourses } from "@zoonk/core/courses/training-courses";
 import { getAlarms } from "@zoonk/core/schools/absences/get-absences";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Suspense } from "react";
 import { AlarmBar } from "../absences/alarm-bar";
 import { SchoolSearch } from "../search/school-search";
+import { isYoung } from "../student-app/student-ages";
 import { SideSearch } from "./find-anything";
 import { OwnSchoolOnly } from "./own-school-only";
 import { SchoolSideAccount } from "./school-account";
@@ -54,6 +56,7 @@ async function readOnlyClass(current: CurrentSchool | null): Promise<string | un
 async function getMenu(): Promise<SchoolMenu> {
   const [current, mine] = await Promise.all([getCurrentSchool(), getMySchools()]);
   const isStudent = mine?.kind === "student";
+  const me = isStudent ? await getMyName() : null;
   const hasFamily = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
 
   return {
@@ -63,6 +66,7 @@ async function getMenu(): Promise<SchoolMenu> {
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
     hasResults: current?.areas.results !== undefined,
     isStudent,
+    isYoung: isYoung(me?.age ?? null),
     kind: current?.school.kind,
     myMarks:
       isStudent && current && !current.school.hasLessons

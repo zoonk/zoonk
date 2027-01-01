@@ -87,7 +87,7 @@ function CodeStep({
   const shown = isTyping ? null : problem;
 
   return (
-    <StepPage title={t("What’s your code?")}>
+    <StepPage picture="loginCode" title={t("What’s your code?")}>
       <div aria-busy={isLooking} className="flex flex-col gap-3">
         <LetterCode
           autoFocus

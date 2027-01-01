@@ -10,7 +10,8 @@ import { readLanguageOf } from "../messages/read-message";
 import { listFamilies, writeMessage } from "../messages/write-message";
 import { cutIntoTimes } from "./meeting-times";
 
-const MOST_EVENINGS = 5;
+/** A week pressed hour by hour has a stretch or two on each day. */
+const MOST_EVENINGS = 15;
 const MAX_PLACE = 300;
 const MAX_NOTE = 500;
 const SHORTEST_MINUTES = 5;

@@ -66,7 +66,7 @@ function CardCamera({ onCard }: { onCard: (link: string) => void }) {
   }, [onCard, state, videoRef]);
 
   return (
-    <StepPage title={t("Show me your card")}>
+    <StepPage picture="loginCard" title={t("Show me your card")}>
       <CameraView
         className="mx-auto aspect-square w-full max-w-sm rounded-3xl"
         label={t("What the camera sees")}
@@ -79,7 +79,7 @@ function CardCamera({ onCard }: { onCard: (link: string) => void }) {
           className="pointer-events-none absolute inset-[18%] rounded-2xl border-4 border-white/90 shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]"
         />
       </CameraView>
-      <OtherWays showsCamera={false} showsCode />
+      <OtherWays showsCamera={false} showsCode showsEmail />
     </StepPage>
   );
 }

@@ -27,6 +27,8 @@ export type SchoolMenu = {
   /** Our team offers teachers a course in this language. */
   hasTraining?: boolean;
   isStudent?: boolean;
+  /** A child who doesn't read yet, whose Today is all there is. */
+  isYoung?: boolean;
   /** What a school is decides its menu: a teacher alone has no staff, and a town has schools. */
   kind?: MySchool["kind"];
   /** What a student's own marks are called here, where they have no lessons and so no subjects to find them in. */
@@ -60,7 +62,7 @@ function useStudentPlaces({
 
 /**
  * Four at most, the same on a computer and a phone. What isn't a tab is under the face on a phone. Whoever only pays has
- * the bill and nothing around it.
+ * the bill and nothing around it, and a child who doesn't read yet has their Today.
  */
 export function useSchoolPlaces({
   areas = NOWHERE,
@@ -68,6 +70,7 @@ export function useSchoolPlaces({
   hasMessages = false,
   hasResults = false,
   isStudent = false,
+  isYoung = false,
   kind = "school",
   myMarks,
   onlyClassId,
@@ -75,7 +78,7 @@ export function useSchoolPlaces({
   const t = useExtracted();
   const studentPlaces = useStudentPlaces({ hasLessons, isStudent, myMarks });
 
-  if (onlySeesMoney(areas)) {
+  if (isYoung || onlySeesMoney(areas)) {
     return [];
   }
 
@@ -169,13 +172,10 @@ export function SchoolSideNavigation({ byChild = NO_CHILD, ...menu }: MenuProps)
 }
 
 function TabPlaces({ menu, pathname }: { menu: SchoolMenu; pathname: string | null }) {
-  return (
-    <PlaceTabBar
-      label={useNavigationLabel()}
-      pathname={pathname}
-      places={useSchoolPlaces(menu).filter(({ tab }) => tab)}
-    />
-  );
+  const label = useNavigationLabel();
+  const places = useSchoolPlaces(menu).filter(({ tab }) => tab);
+
+  return places.length > 0 && <PlaceTabBar label={label} pathname={pathname} places={places} />;
 }
 
 export function SchoolTabBar({ byChild = NO_CHILD, ...menu }: MenuProps) {

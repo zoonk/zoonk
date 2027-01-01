@@ -132,7 +132,7 @@ export function CheckText({
             at > 0 && (
               <Button
                 aria-label={t({
-                  description: "[button] Goes back to the point before this one.",
+                  description: "Goes back to the point before this one.",
                   message: "Back",
                 })}
                 className={TASK_BACK_ACTION_CLASS}

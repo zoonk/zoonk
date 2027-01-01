@@ -6,12 +6,14 @@ import { getChildPath } from "@/lib/family-paths";
 import { useChange } from "@/lib/use-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { formatIsoDate, formatWeekdayName } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
@@ -41,13 +43,17 @@ function DayButton({
   onPress: () => void;
 }) {
   const locale = useAppLocale();
-  const date = parseIsoDay(day);
-  const show = (part: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, { ...part, timeZone: "UTC" }).format(date);
+  const format = useFormatNumber();
 
   return (
     <button
-      aria-label={show({ day: "numeric", month: "long", weekday: "long" })}
+      aria-label={formatIsoDate({
+        isoDate: day,
+        locale,
+        role: "sentence",
+        today: day,
+        weekday: true,
+      })}
       aria-pressed={isPicked}
       className={cn(
         "press focus-visible:ring-ring/50 flex min-w-0 flex-col items-center gap-0.5 rounded-xl py-3 outline-none focus-visible:ring-[3px]",
@@ -56,8 +62,12 @@ function DayButton({
       onClick={onPress}
       type="button"
     >
-      <span className="text-sm font-medium">{show({ weekday: "short" })}</span>
-      <span className="text-2xl font-semibold tabular-nums">{show({ day: "numeric" })}</span>
+      <span className="text-sm font-medium">
+        {formatWeekdayName({ locale, weekday: parseIsoDay(day).getUTCDay(), width: "short" })}
+      </span>
+      <span className="text-2xl font-semibold tabular-nums">
+        {format(parseIsoDay(day).getUTCDate())}
+      </span>
     </button>
   );
 }

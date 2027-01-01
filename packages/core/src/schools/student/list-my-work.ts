@@ -1,9 +1,11 @@
+import { type Filter } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, isOpenOnDay, keepYearNow, openOn } from "../access/school-day";
 import { AWAY_MEANINGS } from "../attendance/away";
+import { subjectGradesSchema } from "../classes/class-shape";
 import { nameCourses } from "../classes/name-courses";
 import { findCourseIds } from "../courses/find-course";
 import {
@@ -49,6 +51,8 @@ export const mySubjectSchema = followedCourseSchema.extend({
   /** A teacher has this class open right now. */
   isOpen: z.boolean(),
   key: z.string(),
+  /** The one they learn in it, at their own pace and never the class's. Null for any other subject. */
+  language: z.string().nullable(),
   mayGoAhead: z.boolean(),
   name: localizedSchema,
   /** What the class diary says was taught, by day. */
@@ -117,6 +121,18 @@ function listEvents({
   return calendar
     .filter(({ date }) => date >= from && date <= next && date <= last)
     .flatMap(({ date, events }) => events.map((title) => ({ day: date, title })));
+}
+
+/** What a grade learns to speak in a subject, when its course is a language. */
+function findOwnLanguage({
+  gradeKey,
+  subject,
+}: {
+  gradeKey: string;
+  subject: { grades: unknown };
+}): string | null {
+  const own = subjectGradesSchema.parse(subject.grades).find(({ grade }) => grade === gradeKey);
+  return own?.course && own.language ? own.language.to : null;
 }
 
 const NO_COURSE: FollowedCourse = { courseId: null, official: null };
@@ -287,6 +303,7 @@ export const listMyWork = defineSchoolList({
           id,
           isOpen: own.some(({ openUntil }) => openUntil !== null && openUntil > now),
           key: subjectKey,
+          language: isWithLessons ? findOwnLanguage({ gradeKey, subject }) : null,
           mayGoAhead: isWithLessons && mayGoAhead,
           name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
           // Another grade of the same class was taught something else.
@@ -354,12 +371,9 @@ export const listMyWork = defineSchoolList({
   },
 });
 
-function hiddenAssignments() {
+function hiddenAssignments(): Filter<"assignments"> {
   return {
-    OR: [
-      { kind: { in: ["test" as const, "writing" as const] } },
-      { kind: "lesson" as const, lessonId: { isNull: true } },
-    ],
+    OR: [{ kind: { in: ["test", "writing"] } }, { kind: "lesson", lessonId: { isNull: true } }],
     givenById: { isNull: true },
   };
 }
