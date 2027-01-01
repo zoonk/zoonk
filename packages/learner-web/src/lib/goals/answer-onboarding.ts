@@ -1,11 +1,13 @@
 "use client";
 
+import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import {
   type AnswerOutcome,
   type OnboardingAnswer,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
+import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getPageLanguage } from "../../i18n/page-language";
 import { sendFromBrowser } from "../api/browser-api";
 import { readRefusedLimit } from "../api/refused-limit";
@@ -16,8 +18,18 @@ import { readRefusedLimit } from "../api/refused-limit";
  */
 const ANSWER_DEADLINE_MS = 15_000;
 
+/** A Plus learner's used-up day is a 429 too, which a short break doesn't lift. */
+function isUsedUp(body: unknown): boolean {
+  const error = isJsonObject(body) ? body.error : null;
+  return getString(error, "code") === LESSON_PLAYER_ERROR_CODES.usageLimitReached;
+}
+
 /** Sending these again can't change the answer: they're refusals, not lost requests. */
-function isRefusal(status: number): boolean {
+function isRefusal({ body, status }: { body: unknown; status: number }): boolean {
+  if (isUsedUp(body)) {
+    return true;
+  }
+
   return (
     status >= httpStatus.badRequest &&
     status < httpStatus.internalError &&
@@ -74,7 +86,9 @@ export async function answerOnboarding({
     return { onboarding, onboardingMissions, status: "saved" };
   }
 
-  return isRefusal(response.status)
-    ? { limit: readRefusedLimit({ body, status: response.status }), status: "refused" }
+  const { status } = response;
+
+  return isRefusal({ body, status })
+    ? { limit: readRefusedLimit({ body, status }), status: "refused" }
     : { status: "failed" };
 }

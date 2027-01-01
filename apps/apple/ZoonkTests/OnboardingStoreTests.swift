@@ -148,6 +148,7 @@ final class OnboardingStoreTests: XCTestCase {
     let limits: [(HTTPResponse.Status, HelpLimit)] = [
       (.init(code: 402), .limitReached(period: .day, tier: .free)),
       (.forbidden, .limitReached(period: .total, tier: .guest)),
+      (.tooManyRequests, .limitReached(period: .day, tier: .plus)),
     ]
     let answer = try JSONDecoder().decode(
       OnboardingAnswer.self, from: Data(#"{"question":"target","target":"Analyst"}"#.utf8))
@@ -662,7 +663,7 @@ private struct RefusedAnswerTransport: ClientTransport {
     let limit =
       status == .forbidden
       ? #"{"period":"total","resource":"aiSpend","tier":"guest"}"#
-      : #"{"period":"day","resource":"aiSpend","tier":"free"}"#
+      : #"{"period":"day","resource":"aiSpend","tier":"\#(status.code == 402 ? "free" : "plus")"}"#
 
     return jsonResponse(
       #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"Limit","details":{"limit":\#(limit)}}}"#,

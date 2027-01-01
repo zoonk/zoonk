@@ -13,6 +13,13 @@ const answer = {
   tailor: false,
 } as const;
 
+function usedUp(tier: string) {
+  return {
+    code: "USAGE_LIMIT_REACHED",
+    details: { limit: { period: "day", resource: "aiSpend", tier } },
+  };
+}
+
 describe("saving an onboarding answer with a deadline", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -65,22 +72,41 @@ describe("saving an onboarding answer with a deadline", () => {
     );
   });
 
-  it("keeps the limit that refused an answer, since answering again can't pass it", async () => {
-    vi.resetModules();
-    const { answerOnboarding } = await import("./answer-onboarding");
+  it.each([
+    {
+      error: usedUp("free"),
+      outcome: {
+        limit: { period: "day", status: "limitReached", tier: "free" },
+        status: "refused",
+      },
+      status: 402,
+    },
+    {
+      error: usedUp("plus"),
+      outcome: {
+        limit: { period: "day", status: "limitReached", tier: "plus" },
+        status: "refused",
+      },
+      status: 429,
+    },
+    {
+      error: { code: "SLOW_DOWN", details: { retryAfterSeconds: 300 } },
+      outcome: { status: "failed" },
+      status: 429,
+    },
+  ])(
+    "refuses an answer only when sending it again can't work ($status $error.code)",
+    async ({ error, outcome, status }) => {
+      vi.resetModules();
+      const { answerOnboarding } = await import("./answer-onboarding");
 
-    getSession.mockResolvedValue({ data: { session: { token: "session" } } });
-    vi.stubGlobal("document", { documentElement: { lang: "en" } });
+      getSession.mockResolvedValue({ data: { session: { token: "session" } } });
+      vi.stubGlobal("document", { documentElement: { lang: "en" } });
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error }, { status })));
 
-    const limit = { period: "day", resource: "aiSpend", tier: "free" };
-    const error = { code: "USAGE_LIMIT_REACHED", details: { limit }, message: "Limit reached" };
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error }, { status: 402 })));
-
-    await expect(answerOnboarding(answer)).resolves.toStrictEqual({
-      limit: { period: "day", status: "limitReached", tier: "free" },
-      status: "refused",
-    });
-  });
+      await expect(answerOnboarding(answer)).resolves.toStrictEqual(outcome);
+    },
+  );
 
   it("treats a stalled error response body as a failed save that can be retried", async () => {
     vi.resetModules();

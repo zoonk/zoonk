@@ -558,6 +558,10 @@ struct OnboardingAPI: Sendable {
       throw Self.error(try response.body.json)
     case .forbidden(let response):
       throw Self.error(try response.body.json)
+    case .tooManyRequests(let response):
+      let refusal = Self.error(try response.body.json)
+      // After a short break the same answer can go out again; a used-up day refuses it.
+      throw refusal.helpLimit == nil ? OnboardingError.failed(.unavailable) : refusal
     case .unprocessableContent:
       throw OnboardingError.refused
     case .unauthorized:
