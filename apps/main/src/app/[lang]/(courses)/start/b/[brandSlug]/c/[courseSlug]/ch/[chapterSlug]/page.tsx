@@ -27,7 +27,7 @@ async function StartChapter({ params }: Pick<Props, "params">) {
 
 export default function StartChapterPage({ params }: Props) {
   return (
-    <Suspense fallback={<PublicPageSkeleton />}>
+    <Suspense fallback={<PublicPageSkeleton pathname="/courses" />}>
       <StartChapter params={params} />
     </Suspense>
   );

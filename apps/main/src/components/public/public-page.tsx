@@ -1,7 +1,6 @@
 import { AppBanner } from "@/components/marketing/app-download/app-banner";
 import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
 import { Field, type Tone } from "@zoonk/ui/components/poster-field";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { PUBLIC_CONTAINER_CLASS } from "./landing-styles";
@@ -70,28 +69,16 @@ export function PublicPage({
   );
 }
 
-export function PublicPageSkeleton() {
+/**
+ * A page while it's read: its real frame, and the color its words will stand on. Where they land
+ * depends on how long they are, so none is drawn.
+ */
+export function PublicPageSkeleton({ pathname }: { pathname?: string }) {
   return (
-    <div aria-hidden="true" className="st flex min-h-dvh flex-col" data-slot="public-page-skeleton">
-      <AppBanner className={PUBLIC_CONTAINER_CLASS} />
-      <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
-      <Field className="flex-1" tone="sky">
-        <div className="st-wrap flex h-(--st-header) items-center justify-between">
-          <Skeleton className="size-8 rounded-lg" />
-          <Skeleton className="h-9 w-20 rounded-lg" />
-        </div>
-
-        <div className="st-wrap st-shared-plan">
-          <div className="flex min-w-0 flex-col">
-            <Skeleton className="h-6 w-32" />
-            <Skeleton className="mt-5 h-16 w-full" />
-            <Skeleton className="mt-3 h-16 w-2/3" />
-            <Skeleton className="mt-8 h-6 w-full max-w-[480px]" />
-            <Skeleton className="mt-9 h-13 w-full rounded-xl sm:w-48" />
-          </div>
-          <Skeleton className="h-96 w-full rounded-3xl" />
-        </div>
-      </Field>
+    <div data-slot="public-page-skeleton">
+      <PublicPage className="flex min-h-dvh flex-col" hideStart pathname={pathname} tone="sky">
+        <Field className="flex-1" first tone="sky" />
+      </PublicPage>
     </div>
   );
 }

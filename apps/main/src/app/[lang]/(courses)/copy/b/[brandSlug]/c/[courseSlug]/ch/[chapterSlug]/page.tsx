@@ -8,7 +8,7 @@ export default function ChapterCopyPage(
   props: PageProps<"/[lang]/copy/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]">,
 ) {
   return (
-    <Suspense fallback={<PublicPageSkeleton />}>
+    <Suspense fallback={<PublicPageSkeleton pathname="/courses" />}>
       <ChapterPage {...props} />
     </Suspense>
   );

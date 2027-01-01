@@ -8,7 +8,7 @@ export default function LessonCopyPage(
   props: PageProps<"/[lang]/copy/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]">,
 ) {
   return (
-    <Suspense fallback={<PublicPageSkeleton />}>
+    <Suspense fallback={<PublicPageSkeleton pathname="/courses" />}>
       <LessonPage {...props} />
     </Suspense>
   );

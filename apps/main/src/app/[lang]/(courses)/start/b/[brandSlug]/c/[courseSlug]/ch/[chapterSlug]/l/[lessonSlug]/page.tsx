@@ -28,7 +28,7 @@ async function StartLesson({ params }: Pick<Props, "params">) {
 
 export default function StartLessonPage({ params }: Props) {
   return (
-    <Suspense fallback={<PublicPageSkeleton />}>
+    <Suspense fallback={<PublicPageSkeleton pathname="/courses" />}>
       <StartLesson params={params} />
     </Suspense>
   );
