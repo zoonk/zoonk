@@ -21,8 +21,8 @@ struct TownDay: View {
 
       Section {
         SchoolShelf(
-          things: things(of: day, needy.dropFirst()),
-          openAll: { router.open(TownSchoolsPage()) }
+          things: day.things(needy.dropFirst(), router, openURL),
+          openAll: { router.open(TownWaitingPage()) }
         ) {
           if let first = needy.first {
             SchoolToCall(school: first.school, need: first.need)
@@ -43,34 +43,6 @@ struct TownDay: View {
     } else if read.lastReadFailed {
       Section { PartNotRead(read: read).listBlock() }
     }
-  }
-
-  private func things(
-    of day: TownToday, _ others: some Collection<(school: TownSchool, need: SchoolNeed)>
-  ) -> [WaitingThing] {
-    let keys = day.keysToCheck.map { key in
-      WaitingThing(
-        id: key.roundTestId, art: .kind(.loginCode),
-        title: String(
-          localized: "Answer key to check", table: "Today",
-          comment:
-            "To whoever made a test: a teacher says the answer key of one of its questions is wrong."
-        ), line: key.about
-      ) {
-        openURL(WebAddress.school("results/rounds/\(key.roundId)/\(key.roundTestId)"))
-      }
-    }
-    let tests = day.tests.map { test in
-      WaitingThing(
-        id: test.roundId, art: .kind(.test), title: test.title, line: test.classesDone
-      ) { openURL(WebAddress.school("results/rounds/\(test.roundId)")) }
-    }
-    return keys + tests
-      + others.map { school, need in
-        WaitingThing(
-          id: school.id, art: .crest(school), title: school.name, line: need.words
-        ) { router.open(TownSchoolPage(schoolID: school.id, name: school.name)) }
-      }
   }
 }
 
@@ -205,6 +177,62 @@ private struct TownSchoolCards: View {
       }
       .buttonStyle(.plain)
     }
+  }
+}
+
+extension TownToday {
+  /// Answer keys and tests, then the schools that need their office.
+  @MainActor
+  fileprivate func things(
+    _ needy: some Collection<(school: TownSchool, need: SchoolNeed)>, _ router: SchoolRouter,
+    _ openURL: OpenURLAction
+  ) -> [WaitingThing] {
+    let keys = keysToCheck.map { key in
+      WaitingThing(
+        id: key.roundTestId, art: .kind(.loginCode),
+        title: String(
+          localized: "Answer key to check", table: "Today",
+          comment:
+            "To whoever made a test: a teacher says the answer key of one of its questions is wrong."
+        ), line: key.about
+      ) {
+        openURL(WebAddress.school("results/rounds/\(key.roundId)/\(key.roundTestId)"))
+      }
+    }
+    let given = tests.map { test in
+      WaitingThing(
+        id: test.roundId, art: .kind(.test), title: test.title, line: test.classesDone
+      ) { openURL(WebAddress.school("results/rounds/\(test.roundId)")) }
+    }
+    return keys + given
+      + needy.map { school, need in
+        WaitingThing(
+          id: school.id, art: .crest(school), title: school.name, line: need.words
+        ) { router.open(TownSchoolPage(schoolID: school.id, name: school.name)) }
+      }
+  }
+}
+
+/// All that waits for a town's office, in the order of its day.
+private struct TownWaitingPage: SchoolPage {
+  var failureScreen: FailureScreen { .today }
+  var screen: some View { TownWaitingScreen() }
+}
+
+private struct TownWaitingScreen: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @Environment(\.openURL) private var openURL
+
+  var body: some View {
+    let read = dependencies.today.town
+
+    WaitingList(
+      things: read.value.map { day in
+        day.things(day.needy(at: dependencies.clock.now), router, openURL)
+      }
+    )
+    .loads(read)
   }
 }
 

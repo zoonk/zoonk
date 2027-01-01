@@ -16,12 +16,12 @@ private struct AttendanceScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(\.dismiss) private var dismiss
   @State private var model: AttendanceModel
-
-  private let picksDay: Bool
+  /// Here, since another day's faces are a view of their own.
+  @State private var isPickingDay: Bool
 
   init(page: AttendancePage) {
     _model = State(initialValue: AttendanceModel(place: page.place))
-    picksDay = page.picksDay
+    _isPickingDay = State(initialValue: page.picksDay)
   }
 
   var body: some View {
@@ -35,7 +35,7 @@ private struct AttendanceScreen: View {
           RollView(
             base: RollBase(value, waiting: store.onDevice.first { $0.content.isOf(value) }),
             // With no signal only today is on the device.
-            isOffline: roll.lastReadFailed, picksDay: picksDay, model: model)
+            isOffline: roll.lastReadFailed, isPickingDay: $isPickingDay, model: model)
         case .failed, .empty:
           PageNotRead(roll)
         case .idle, .loading: PageLoading()
@@ -52,25 +52,18 @@ private struct RollView: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(\.dismiss) private var dismiss
   @Environment(\.stacksContent) private var isStacked
-  @State private var isPickingDay: Bool
   @State private var isSayingWhy = false
   @State private var isReadingCards = false
   private let faceWidth = FaceWidth()
 
   let base: RollBase
   let isOffline: Bool
+  @Binding var isPickingDay: Bool
   let model: AttendanceModel
 
   static let title = LocalizedStringResource(
     "Who’s away?", table: "Teacher", comment: "Over a class's faces, as a teacher takes attendance."
   )
-
-  init(base: RollBase, isOffline: Bool, picksDay: Bool, model: AttendanceModel) {
-    self.base = base
-    self.isOffline = isOffline
-    self.model = model
-    _isPickingDay = State(initialValue: picksDay && !isOffline)
-  }
 
   private var roll: Roll { base.roll }
   private var marks: RollMarks { model.marks(over: base) }
@@ -169,7 +162,7 @@ private struct RollView: View {
     .onChange(of: RollPlace(classID: roll.classID, day: roll.day, slot: roll.slot?.slot)) {
       model.forgetTaps()
     }
-    .presentsSheet(isPresented: $isPickingDay) {
+    .presentsSheet(isPresented: isOffline ? .constant(false) : $isPickingDay) {
       PickDaySheet(
         title: Text("Another day", tableName: "Teacher"), day: roll.day,
         days: roll.daysSoFar
@@ -275,8 +268,9 @@ private struct RollView: View {
   private func isOpen(_ slot: Roll.Slot) -> Binding<Bool> {
     Binding {
       slot.slot == roll.slot?.slot
-    } set: { _ in
-      model.open(day: roll.day, slot: slot.slot)
+    } set: { isPicked in
+      // A press on the one that's open changes nothing, or it would take every tap back.
+      if isPicked { model.open(day: roll.day, slot: slot.slot) }
     }
   }
 

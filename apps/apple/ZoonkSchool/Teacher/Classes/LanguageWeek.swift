@@ -302,7 +302,7 @@ private struct LanguageStudentScreen: View {
                 "Start \(student.name.short) somewhere else", tableName: "Teacher",
                 comment: "[button] Moves a student to another part of a language course.")
             } icon: {
-              Image(systemName: "mappin.and.ellipse")
+              Image(systemName: "mappin")
             }
           }
         }
@@ -430,7 +430,12 @@ private struct PracticeDays: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: PlanDate.weekdayName(day.date)))
-        .accessibilityValue(Text(verbatim: LanguageWords.minutes(day.seconds / 60)))
+        .accessibilityValue(
+          day.seconds > 0 && day.seconds < 60
+            ? Text(
+              "less than one minute", tableName: "Teacher",
+              comment: "VoiceOver: how long a student practiced on one day.")
+            : Text(verbatim: LanguageWords.minutes(day.seconds / 60)))
       }
     }
     .frame(maxWidth: 384)

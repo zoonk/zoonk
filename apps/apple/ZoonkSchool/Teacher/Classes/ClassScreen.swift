@@ -324,7 +324,10 @@ private struct SeenClassPage: View {
             label: String(
               localized: "\(toCheck) to check", table: "Today",
               comment: "How much of what students handed in waits for their teacher to read it."))
-        ) { router.open(ClassWorkPage(classID: seen.id, className: seen.name)) }
+        ) {
+          router.open(
+            ClassWorkPage(classID: seen.id, className: seen.name, subjectID: subjectID))
+        }
       }
       if teaches, seen.may.askRoom {
         Door(
@@ -342,7 +345,7 @@ private struct SeenClassPage: View {
           String(
             localized: "classPlan", defaultValue: "Plan", table: "Teacher",
             comment: "[noun] What a class is going to be taught."), kind: .plan, isOnWeb: true
-        ) { openURL(seen.address("plan")) }
+        ) { openURL(seen.address("plan", query: subjectID.map { ["subject": $0] } ?? [:])) }
       }
       if seen.may.seeMarks {
         let graded = seen.subjects.filter(\.maySeeMarks)
