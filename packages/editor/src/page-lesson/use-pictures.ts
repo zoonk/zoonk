@@ -45,7 +45,12 @@ export function usePictures({
   async function send(place: string, { clip, file }: Picked): Promise<void> {
     picked.current.set(place, { clip, file });
     setPlace(place, { preview: null, problem: null });
+    const isReplaced = () => picked.current.get(place)?.file !== file;
     const read = await readPicture(file);
+
+    if (isReplaced()) {
+      return;
+    }
 
     if (!read) {
       setPlace(place, { preview: null, problem: "unreadable" });
@@ -65,7 +70,7 @@ export function usePictures({
 
     const { data } = await safeAsync(() => attach({ clip, id: preview.id, still: read.file }));
 
-    if (picked.current.get(place)?.file !== file) {
+    if (isReplaced()) {
       return;
     }
 
