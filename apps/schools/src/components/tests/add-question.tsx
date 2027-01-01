@@ -21,39 +21,69 @@ import { useTestReasons } from "./use-test-reasons";
 const PAUSE_MS = 250;
 
 /** The official codes with questions for this class, as somebody types one or a few words of its topic. */
-function useTopics(findTopics: TestMaking["findTopics"]) {
+function useTopics({
+  findTopics,
+  onEntered,
+}: {
+  findTopics: TestMaking["findTopics"];
+  /** Enter was pressed, on the first topic of the words that are there. */
+  onEntered: (topic: FoundTopic) => void;
+}) {
   const [typed, setTyped] = useState("");
-  const [topics, setTopics] = useState<FoundTopic[] | null>(null);
+  const [found, setFound] = useState<{ topics: FoundTopic[]; words: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef("");
+  const isEntered = useRef(false);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  const look = (words: string) =>
+    startTransition(async () => {
+      const { data } = await safeAsync(() => findTopics(words));
+
+      if (latest.current !== words) {
+        return;
+      }
+
+      const topics = data?.status === "ready" ? data.data : [];
+      const [first] = topics;
+
+      if (isEntered.current && first) {
+        onEntered(first);
+      } else {
+        setFound({ topics, words });
+      }
+    });
 
   const type = (next: string) => {
     const words = next.trim();
     setTyped(next);
     latest.current = words;
+    isEntered.current = false;
     clearTimeout(timer.current);
 
-    if (!words) {
-      setTopics(null);
-      return;
+    if (words) {
+      timer.current = setTimeout(() => look(words), PAUSE_MS);
+    } else {
+      setFound(null);
     }
-
-    timer.current = setTimeout(() => {
-      startTransition(async () => {
-        const { data } = await safeAsync(() => findTopics(words));
-
-        // What's listed answers the words that are there, never the ones before them.
-        if (latest.current === words) {
-          setTopics(data?.status === "ready" ? data.data : []);
-        }
-      });
-    }, PAUSE_MS);
   };
 
-  return { isPending, topics, type, typed };
+  // What's listed may still answer the words before these, so then the first of these opens once it's here.
+  const isCurrent = found?.words === typed.trim();
+
+  const enter = () => {
+    const first = isCurrent ? found?.topics[0] : undefined;
+
+    if (first) {
+      onEntered(first);
+    } else {
+      isEntered.current = true;
+    }
+  };
+
+  return { enter, isCurrent, isPending, topics: found?.topics ?? null, type, typed };
 }
 
 function AddFromBank({
@@ -103,7 +133,6 @@ export function AddQuestion({
 /** From the bank with a press, or a new one of their own. */
 function FindQuestion({ isHeard, making, onClose }: Adding & { isHeard: boolean }) {
   const t = useExtracted();
-  const { isPending, topics, type, typed } = useTopics(making.findTopics);
   const [topic, setTopic] = useState<FoundTopic | null>(null);
   const [isOwn, setIsOwn] = useState(false);
 
@@ -121,6 +150,17 @@ function FindQuestion({ isHeard, making, onClose }: Adding & { isHeard: boolean 
 
   useEffect(() => start(), []);
 
+  const { enter, isCurrent, isPending, topics, type, typed } = useTopics({
+    findTopics: making.findTopics,
+    onEntered: (first) => open(first),
+  });
+
+  const open = (next: FoundTopic | null) => {
+    type("");
+    setTopic(next);
+    void load(next ? { itemId: next.id } : {});
+  };
+
   if (isOwn) {
     return (
       <OwnQuestionSheet
@@ -131,12 +171,6 @@ function FindQuestion({ isHeard, making, onClose }: Adding & { isHeard: boolean 
       />
     );
   }
-
-  const open = (next: FoundTopic | null) => {
-    type("");
-    setTopic(next);
-    void load(next ? { itemId: next.id } : {});
-  };
 
   return (
     <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
@@ -165,12 +199,17 @@ function FindQuestion({ isHeard, making, onClose }: Adding & { isHeard: boolean 
           <LibraryField
             isPending={isPending}
             label={t("Type a code or a topic")}
-            onEnter={() => topics?.[0] && open(topics[0])}
+            onEnter={enter}
             onType={type}
             typed={typed}
           />
           {topics ? (
-            <FoundTopics onPick={open} topics={topics} />
+            <div
+              aria-busy={!isCurrent}
+              className="aria-busy:pointer-events-none aria-busy:opacity-60"
+            >
+              <FoundTopics onPick={open} topics={topics} />
+            </div>
           ) : (
             <>
               {topic && <PickedTopic onClose={() => open(null)} topic={topic} />}

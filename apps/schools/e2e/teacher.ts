@@ -180,17 +180,20 @@ export async function checkHandedIn(
 /** A teacher whose class has math every day at 7:30, from a curriculum with a class ready for its first topic. */
 export async function signInMathTeacher({
   isWriting = false,
+  question,
   ...input
 }: {
   baseURL: string | undefined;
   context: BrowserContext;
   /** The curriculum is about writing, and its first topic has something to write too. */
   isWriting?: boolean;
+  /** What the bank asks about the first topic. */
+  question?: string;
   students?: number;
 }) {
   const [schoolClass, written] = await Promise.all([
     signInTeacher(input),
-    runInCore("write-curriculum.ts", { isWriting }),
+    runInCore("write-curriculum.ts", { isWriting, question }),
   ]);
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core's own script wrote it.
@@ -205,5 +208,5 @@ export async function signInMathTeacher({
     })),
   });
 
-  return { ...schoolClass, itemId: first };
+  return { ...schoolClass, curriculum, itemId: first };
 }
