@@ -1,7 +1,7 @@
 "use client";
 
 import { markAppEntry } from "@zoonk/learn/shell/app-history";
-import { useSelectedLayoutSegments } from "next/navigation";
+import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";
 import { usePathname } from "../i18n/navigation";
 
@@ -10,13 +10,14 @@ const APP_SECTIONS = new Set(["(settings)", "(stats)", "(catalog)", "(onboarding
 
 function MarkAppEntry() {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const section = useSelectedLayoutSegments().find((segment) => APP_SECTIONS.has(segment));
 
   // In the commit that writes the page's history entry, so no tap finds the entry unmarked.
   useLayoutEffect(() => {
     markAppEntry(section);
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Each page is a new history entry to mark.
-  }, [pathname, section]);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Each page, and each view of one, is a new history entry to mark.
+  }, [pathname, search, section]);
 
   return null;
 }
