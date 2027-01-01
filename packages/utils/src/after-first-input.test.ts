@@ -38,6 +38,7 @@ describe("after the first input", () => {
     const firstInput = wait();
 
     dispatch("pointerdown", false);
+    dispatch("pointermove", true);
 
     await expect(settled(firstInput)).resolves.toBe("pending");
     expect(hadFirstInput()).toBe(false);

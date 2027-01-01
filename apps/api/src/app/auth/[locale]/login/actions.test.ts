@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { createLoginState } from "@zoonk/core/auth/ott-state";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
@@ -45,9 +48,10 @@ function browserHeaders() {
   });
 }
 
-function requestCode(email: string) {
+function requestCode(email: string, redirectTo = "") {
   const formData = new FormData();
   formData.set("email", email);
+  formData.set("redirectTo", redirectTo);
 
   return sendVerificationOTPAction({ status: "idle" }, formData);
 }
@@ -64,6 +68,28 @@ describe(sendVerificationOTPAction, () => {
     await expect(requestCode(email)).resolves.toStrictEqual({ email, status: "rateLimited" });
     expect(sendVerificationOTP).toHaveBeenCalledTimes(3);
     expect(redirect).toHaveBeenCalledTimes(3);
+  });
+
+  it("emails no code for a login its app can't finish anymore, and offers that app's login again", async () => {
+    vi.mocked(headers).mockResolvedValue(browserHeaders() as Awaited<ReturnType<typeof headers>>);
+
+    const email = `web-code-${randomUUID()}@example.test`;
+    const callback = (state: string) => `${MAIN_URL}/auth/callback?next=%2Fplan&state=${state}`;
+
+    vi.useFakeTimers({ now: Date.now() - MS_PER_HOUR, toFake: ["Date"] });
+    const old = callback(createLoginState());
+    vi.useRealTimers();
+
+    const expired = { newLoginUrl: `${MAIN_URL}/login?next=%2Fplan`, status: "idle" };
+
+    await expect(requestCode(email, old)).resolves.toStrictEqual(expired);
+    await expect(requestCode(email, callback("a".repeat(64)))).resolves.toStrictEqual(expired);
+    expect(sendVerificationOTP).not.toHaveBeenCalled();
+
+    await requestCode(email, callback(createLoginState()));
+
+    expect(sendVerificationOTP).toHaveBeenCalledOnce();
+    expect(redirect).toHaveBeenCalledOnce();
   });
 
   it("asks for a valid address when Better Auth rejects one", async () => {

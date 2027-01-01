@@ -10,11 +10,14 @@ import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getAppProtocol } from "@zoonk/utils/origin";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getOtpHref } from "../../_utils/auth-redirect";
+import { getOtpHref, isExpiredLogin } from "../../_utils/auth-redirect";
 import { saveCodeEmail } from "../../_utils/code-email";
+import { getNewLoginUrl } from "../../_utils/return-app";
 
 export type VerificationOTPState = {
   email?: string;
+  /** Set when this login expired, so no code was sent. */
+  newLoginUrl?: string;
   status: "idle" | "invalidEmail" | "disposableEmail" | "rateLimited" | "error";
 };
 
@@ -69,6 +72,11 @@ export async function sendVerificationOTPAction(
   const email = parseFormField(formData, "email");
   const requestHeaders = await headers();
   const locale = getSupportedLocaleFromLanguage(parseFormField(formData, "locale") ?? "");
+  const redirectTo = parseFormField(formData, "redirectTo");
+
+  if (redirectTo && isExpiredLogin(redirectTo)) {
+    return { newLoginUrl: getNewLoginUrl(redirectTo), status: "idle" };
+  }
 
   if (!email) {
     return { status: "invalidEmail" };
@@ -87,5 +95,5 @@ export async function sendVerificationOTPAction(
   }
 
   const codeId = await saveCodeEmail(email);
-  redirect(getOtpHref({ codeId, locale, redirectTo: parseFormField(formData, "redirectTo") }));
+  redirect(getOtpHref({ codeId, locale, redirectTo }));
 }

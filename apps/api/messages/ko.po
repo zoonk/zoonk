@@ -149,6 +149,18 @@ msgid "Too many tries. Try again in a minute."
 msgstr "시도 횟수가 너무 많아요. 1분 후에 다시 시도해 보세요."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
+#: src/app/auth/[locale]/login/login-screen.tsx
+msgctxt "B04QDm"
+msgid "Logging in took too long. Try again."
+msgstr "로그인에 시간이 너무 오래 걸렸어요. 다시 시도해 보세요."
+
+#: src/app/auth/[locale]/login/email-login-form.tsx
+#: src/app/auth/[locale]/login/failed/try-again-link.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
+#: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "sy-pv5"
 msgid "Email"
 msgstr "이메일"
@@ -178,21 +190,11 @@ msgctxt "Br0wvT"
 msgid "Something went wrong on our side. Nothing you did is lost."
 msgstr "저희 쪽에서 문제가 생겼어요. 지금까지 하신 내용은 사라지지 않았어요."
 
-#: src/app/auth/[locale]/login/failed/try-again-link.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "다시 시도"
-
 #. A small mark on one of the login buttons: the one this person logged in with last time.
 #: src/app/auth/[locale]/login/last-used.tsx
 msgctxt "iQhFxR"
 msgid "Last used"
 msgstr "마지막 사용"
-
-#: src/app/auth/[locale]/login/login-screen.tsx
-msgctxt "B04QDm"
-msgid "Logging in took too long. Try again."
-msgstr "로그인에 시간이 너무 오래 걸렸어요. 다시 시도해 보세요."
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "4wpUNc"

@@ -149,6 +149,18 @@ msgid "Too many tries. Try again in a minute."
 msgstr "試せる回数の上限に達しました。1分後にもう一度お試しください。"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
+#: src/app/auth/[locale]/login/login-screen.tsx
+msgctxt "B04QDm"
+msgid "Logging in took too long. Try again."
+msgstr "ログインに時間がかかりすぎました。もう一度お試しください。"
+
+#: src/app/auth/[locale]/login/email-login-form.tsx
+#: src/app/auth/[locale]/login/failed/try-again-link.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "もう一度試す"
+
+#: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "sy-pv5"
 msgid "Email"
 msgstr "メールアドレス"
@@ -178,21 +190,11 @@ msgctxt "Br0wvT"
 msgid "Something went wrong on our side. Nothing you did is lost."
 msgstr "こちらで問題が発生しました。これまでの内容は失われていません。"
 
-#: src/app/auth/[locale]/login/failed/try-again-link.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "もう一度試す"
-
 #. A small mark on one of the login buttons: the one this person logged in with last time.
 #: src/app/auth/[locale]/login/last-used.tsx
 msgctxt "iQhFxR"
 msgid "Last used"
 msgstr "前回使用"
-
-#: src/app/auth/[locale]/login/login-screen.tsx
-msgctxt "B04QDm"
-msgid "Logging in took too long. Try again."
-msgstr "ログインに時間がかかりすぎました。もう一度お試しください。"
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "4wpUNc"

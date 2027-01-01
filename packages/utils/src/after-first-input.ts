@@ -1,19 +1,13 @@
 // `click` too: VoiceOver on older Safari activates a control with only a click.
-const INPUT_EVENTS = [
-  "click",
-  "keydown",
-  "pointerdown",
-  "pointermove",
-  "touchstart",
-  "wheel",
-] as const;
+const INPUT_EVENTS = ["click", "keydown", "pointerdown", "touchstart", "wheel"] as const;
 
 let firstInput: Promise<void> | null = null;
 let hadInput = false;
 
 /**
- * Resolves on the first key, tap, click, pointer move or wheel turn the browser reports as the person's
- * own (`isTrusted`), so automated visits that load a page and leave are never counted.
+ * Resolves on the first key, tap, click or wheel turn the browser reports as the person's own
+ * (`isTrusted`), so a visit that does nothing on the page is never counted. A pointer that only moves
+ * doesn't count: the person hasn't done anything yet.
  */
 export function afterFirstInput(): Promise<void> {
   firstInput ??= new Promise((resolve) => {

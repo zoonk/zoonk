@@ -2,7 +2,9 @@
 
 import { AuthField, AuthForm, AuthStatus, AuthSubmit } from "@/components/auth-form";
 import { LoginEmailInput, LoginEmailLabel } from "@/components/login";
+import { EnterLink } from "@zoonk/ui/components/enter-button";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { parseFormField } from "@zoonk/utils/form";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
@@ -46,6 +48,17 @@ export function EmailLoginForm({ locale }: { locale: SupportedLocale }) {
     invalidEmail: t("Enter a valid email address."),
     rateLimited: t("Too many tries. Try again in a minute."),
   }[state.status];
+
+  if (state.newLoginUrl) {
+    return (
+      <>
+        <AuthStatus className="text-center">{t("Logging in took too long. Try again.")}</AuthStatus>
+        <EnterLink className="w-full" href={state.newLoginUrl} link={DocumentLink}>
+          {t("Try again")}
+        </EnterLink>
+      </>
+    );
+  }
 
   return (
     // The server checks the address and says what's wrong in the form's own line, in the app's

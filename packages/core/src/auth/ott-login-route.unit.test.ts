@@ -62,7 +62,7 @@ describe(startOneTimeTokenLogin, () => {
     );
 
     expect(callbackUrl.searchParams.get("next")).toBe("/pt/learn");
-    expect(state).toMatch(/^[\da-f]{64}$/u);
+    expect(state).toMatch(/^[\da-f]+-[\da-f]{64}$/u);
     expect(cookie).toContain(`${getLoginStateCookieName(state ?? "")}=${state};`);
     expect(cookie).toContain("Path=/;");
     expect(cookie).toContain("HttpOnly");

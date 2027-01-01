@@ -1,4 +1,5 @@
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
+import { canLoginStateFinish } from "@zoonk/core/auth/ott-state";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { isCorsAllowedOrigin } from "@zoonk/utils/origin";
 
@@ -50,6 +51,16 @@ export function getOtpHref({ codeId, locale, redirectTo }: AuthPageTarget & { co
   }
 
   return `/auth/${locale}/otp?${params.toString()}` as const;
+}
+
+/** Whether an app started this login too long ago for its callback to accept it. */
+export function isExpiredLogin(redirectTo: string | null): boolean {
+  if (!redirectTo || !URL.canParse(redirectTo)) {
+    return false;
+  }
+
+  const { pathname, searchParams } = new URL(redirectTo);
+  return pathname === "/auth/callback" && !canLoginStateFinish(searchParams.get("state"));
 }
 
 /** The page a sign-in ends on, for whoever goes back to it before signing in. Null outside our apps. */
