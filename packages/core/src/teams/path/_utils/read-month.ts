@@ -7,6 +7,7 @@ import { type PersonLook } from "../../people/person-look-contract";
 import { readDrawnPerson } from "../../pictures/drawn-person";
 import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../../pictures/read-pictures";
 import { type PathThing } from "../path-contract";
+import { byPlan } from "../path-parts";
 import { type Who, findPlaces } from "./find-who";
 import { IN_A_MONTH } from "./in-a-month";
 import { addWorkingDays } from "./month-days";
@@ -31,17 +32,6 @@ export type Month = {
 };
 
 type Placed = Pick<MonthItem, "at" | "day" | "doneOn" | "dueOn"> & { index: number };
-
-function byPlan(a: Placed, b: Placed): number {
-  const hour = ({ at }: Placed) => at ?? "24:00";
-
-  return (
-    Number(a.dueOn) - Number(b.dueOn) ||
-    a.day - b.day ||
-    hour(a).localeCompare(hour(b)) ||
-    a.index - b.index
-  );
-}
 
 /** What's done as it was done, then the rest as planned, so a road is done up to one place. */
 function sortItems<Item extends Placed>(items: readonly Item[]): Item[] {

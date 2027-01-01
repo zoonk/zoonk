@@ -71,6 +71,7 @@ function KeptTrainings({
     <ListGroup>
       {kept.map((one) => {
         const { id, isLoose, title } = one;
+        const [missing, records] = [countMissing(one), countRecords(one)];
 
         return (
           <PictureRow
@@ -90,7 +91,11 @@ function KeptTrainings({
           >
             <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
               <KeptMeter kept={one} />
-              {[countRecords(one), countMissing(one)].filter(Boolean).join(", ")}
+              <span>
+                {records}
+                {records && missing && ", "}
+                {missing && <span className="text-foreground">{missing}</span>}
+              </span>
             </span>
           </PictureRow>
         );

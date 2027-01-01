@@ -19,7 +19,7 @@ import { personLookSchema } from "../people/person-look-contract";
 import { finishWork } from "../work/finish-work";
 import { type Who, findPlaces } from "./_utils/find-who";
 import { addWorkingDays } from "./_utils/month-days";
-import { compareHours } from "./path-parts";
+import { byPlan } from "./path-parts";
 
 const MOST_ROWS = 200;
 
@@ -38,10 +38,6 @@ export type ForNewPerson = {
 };
 
 type Row = ForNewPerson & { isDone: boolean; waits: boolean };
-
-function byDayThenHour(a: ForNewPerson, b: ForNewPerson): number {
-  return Number(a.dueOn) - Number(b.dueOn) || compareHours(a.at, b.at);
-}
 
 async function readRows(client: SystemDb, where: Filter<"teamsWorks">): Promise<Row[]> {
   const works = await client.query.teamsWorks.findMany({
@@ -68,7 +64,9 @@ async function readRows(client: SystemDb, where: Filter<"teamsWorks">): Promise<
       ? [
           {
             at: thing.at,
+            day: thing.day,
             dueOn,
+            index: given.index,
             isBefore: thing.day === 0,
             isDone: doneOn !== null,
             kind: thing.kind,
@@ -98,8 +96,8 @@ async function readRows(client: SystemDb, where: Filter<"teamsWorks">): Promise<
       : [];
 
   return rows
-    .toSorted(byDayThenHour)
-    .map((row) => ({
+    .toSorted(byPlan)
+    .map(({ day: _day, index: _index, ...row }) => ({
       ...row,
       waits:
         row.kind === "say" &&

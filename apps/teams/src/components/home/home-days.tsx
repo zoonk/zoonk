@@ -66,12 +66,44 @@ function Learned({ count, people }: NonNullable<Seen["learned"]>) {
   );
 }
 
+/** Who starts on a day comes first, then the courses it's for. */
+function Held({
+  company,
+  held: { courses, more, starts },
+}: {
+  company: string;
+  held: Seen["now"];
+}) {
+  const t = useExtracted();
+
+  return (
+    <>
+      {starts.map((person) => (
+        <DayThing
+          art={<PersonFace isNamed person={toFacePerson(person)} size={FACE_SIZE} />}
+          key={person.id}
+          open={{ href: getPersonPath(company, person.id) }}
+          title={t({
+            description: "Somebody's first day at a company. {name} is their first name.",
+            message: "{name} starts",
+            values: { name: getFirstName(person.name) },
+          })}
+        />
+      ))}
+      {courses.map((course) => (
+        <CourseDay company={company} course={course} key={course.id} />
+      ))}
+      <More company={company} count={more} />
+    </>
+  );
+}
+
 /** Today, then the next days that hold something. Nothing at all where no day does. */
 export function HomeDays({ company, days, learned, now, today }: Seen & { company: string }) {
   const t = useExtracted();
   const toDay = useDayWords(today);
 
-  if (days.length === 0 && now.courses.length === 0 && !learned) {
+  if (days.length === 0 && now.courses.length === 0 && now.starts.length === 0 && !learned) {
     return null;
   }
 
@@ -79,29 +111,11 @@ export function HomeDays({ company, days, learned, now, today }: Seen & { compan
     <DaysAhead>
       <DayAhead day={t("Today")} isToday>
         {learned && <Learned {...learned} />}
-        {now.courses.map((course) => (
-          <CourseDay company={company} course={course} key={course.id} />
-        ))}
-        <More company={company} count={now.more} />
+        <Held company={company} held={now} />
       </DayAhead>
-      {days.map(({ courses, day, more, starts }) => (
+      {days.map(({ day, ...held }) => (
         <DayAhead day={toDay(day)} key={toIsoDay(day)}>
-          {courses.map((course) => (
-            <CourseDay company={company} course={course} key={course.id} />
-          ))}
-          {starts.map((person) => (
-            <DayThing
-              art={<PersonFace isNamed person={toFacePerson(person)} size={FACE_SIZE} />}
-              key={person.id}
-              open={{ href: getPersonPath(company, person.id) }}
-              title={t({
-                description: "Somebody's first day at a company. {name} is their first name.",
-                message: "{name} starts",
-                values: { name: getFirstName(person.name) },
-              })}
-            />
-          ))}
-          <More company={company} count={more} />
+          <Held company={company} held={held} />
         </DayAhead>
       ))}
     </DaysAhead>

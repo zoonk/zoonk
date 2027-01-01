@@ -51,7 +51,7 @@ describe("the days ahead of whoever runs a company", () => {
       get(world, { capability: seeProgress, sent: { trainingId } }),
     ]);
 
-    expect(now).toStrictEqual({ courses: [], more: 0 });
+    expect(now).toStrictEqual({ courses: [], more: 0, starts: [] });
     expect(days.map(({ day }) => toIsoDay(day))).toStrictEqual([toIsoDay(addDays(today, 3))]);
 
     expect(days[0]?.courses).toMatchObject([
@@ -75,6 +75,24 @@ describe("the days ahead of whoever runs a company", () => {
     await expect(get(world, { capability: seeDaysAhead })).resolves.toMatchObject({
       days: [],
       now: { courses: [] },
+    });
+  });
+
+  it("names whoever starts today under today, and the next one on their day", async () => {
+    const { today, world } = await makeEmptyWorld();
+    const { nina, noah } = world.people;
+
+    const startOn = (personId: string, firstDay: Date) =>
+      world.db
+        .update(tables.teamsPeople)
+        .set({ firstDay })
+        .where(eq(tables.teamsPeople.id, personId));
+
+    await Promise.all([startOn(nina.id, today), startOn(noah.id, addDays(today, 3))]);
+
+    await expect(get(world, { capability: seeDaysAhead })).resolves.toMatchObject({
+      days: [{ day: addDays(today, 3), starts: [{ name: "Noah Fischer" }] }],
+      now: { starts: [{ name: "Nina Park" }] },
     });
   });
 

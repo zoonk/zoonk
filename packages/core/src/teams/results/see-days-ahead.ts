@@ -35,6 +35,13 @@ const courseSchema = z.object({
 
 type Course = z.output<typeof courseSchema>;
 
+const heldSchema = z.object({
+  courses: z.array(courseSchema),
+  /** What the day holds beyond these. */
+  more: z.int(),
+  starts: z.array(shownPersonSchema),
+});
+
 const openOn = (today: Date) =>
   ({
     doneOn: { isNull: true },
@@ -115,19 +122,11 @@ export const seeDaysAhead = defineTeamsRead({
   needs: "runs",
   output: z.object({
     /** The next ones that hold something, today left out. */
-    days: z.array(
-      z.object({
-        courses: z.array(courseSchema),
-        day: z.date(),
-        /** What the day holds beyond these. */
-        more: z.int(),
-        starts: z.array(shownPersonSchema),
-      }),
-    ),
+    days: z.array(heldSchema.extend({ day: z.date() })),
     /** How many learned something in the last seven days. Null for fewer than five people. */
     learned: z.object({ count: z.int(), people: z.int() }).nullable(),
     /** For today, or for a day that passed while somebody still has it. */
-    now: z.object({ courses: z.array(courseSchema), more: z.int() }),
+    now: heldSchema,
     today: z.date(),
   }),
   reach: "people",
@@ -141,7 +140,7 @@ export const seeDaysAhead = defineTeamsRead({
         orderBy: (row) => [asc(row.firstDay), asc(row.name)],
         where: {
           approvedAt: { isNotNull: true },
-          firstDay: { gt: today },
+          firstDay: { gte: today },
           leftOn: { isNull: true },
         },
       }),
@@ -161,46 +160,54 @@ export const seeDaysAhead = defineTeamsRead({
     const isNow = new Set(nowIds);
     const ahead = [...nextOf].filter(([id]) => !isNow.has(id));
 
+    const pickFor = (time: number, ids: readonly string[]) => {
+      const whoStarts = soon.filter(({ firstDay }) => firstDay?.getTime() === time);
+      const starts = whoStarts.slice(0, MOST_A_DAY);
+      const shownIds = ids.slice(0, MOST_A_DAY - starts.length);
+
+      return {
+        ids: shownIds,
+        more: whoStarts.length + ids.length - starts.length - shownIds.length,
+        starts: starts.map(({ id, name }) => ({ id, name })),
+      };
+    };
+
+    const held = pickFor(today.getTime(), nowIds);
+
     const days = [
       ...new Set([
         ...ahead.map(([, day]) => day.getTime()),
         ...soon.flatMap(({ firstDay }) => firstDay?.getTime() ?? []),
       ]),
     ]
+      .filter((time) => time > today.getTime())
       .toSorted((a, b) => a - b)
       .slice(0, DAYS_SHOWN)
-      .map((time) => {
-        const ids = ahead.flatMap(([id, day]) => (day.getTime() === time ? [id] : []));
-        const starts = soon.filter(({ firstDay }) => firstDay?.getTime() === time);
-        const shownIds = ids.slice(0, MOST_A_DAY);
+      .map((time) => ({
+        day: new Date(time),
+        ...pickFor(
+          time,
+          ahead.flatMap(([id, day]) => (day.getTime() === time ? [id] : [])),
+        ),
+      }));
 
-        return {
-          day: new Date(time),
-          ids: shownIds,
-          more: Math.max(0, ids.length + starts.length - MOST_A_DAY),
-          starts: starts
-            .slice(0, MOST_A_DAY - shownIds.length)
-            .map(({ id, name }) => ({ id, name })),
-        };
-      });
-
-    const shownNow = nowIds.slice(0, MOST_A_DAY);
+    const all = [held, ...days];
 
     const [courses, lookOf] = await Promise.all([
-      readCourses(db, { ids: [...shownNow, ...days.flatMap(({ ids }) => ids)], today }),
-      db.findLooks(days.flatMap(({ starts }) => starts.map(({ id }) => id))),
+      readCourses(db, { ids: all.flatMap(({ ids }) => ids), today }),
+      db.findLooks(all.flatMap(({ starts }) => starts.map(({ id }) => id))),
     ]);
 
-    const listCourses = (ids: readonly string[]) => ids.flatMap((id) => courses.get(id) ?? []);
+    const show = ({ ids, more, starts }: ReturnType<typeof pickFor>) => ({
+      courses: ids.flatMap((id) => courses.get(id) ?? []),
+      more,
+      starts: starts.map((person) => ({ ...person, look: lookOf(person.id) })),
+    });
 
     return {
-      days: days.map(({ ids, starts, ...day }) => ({
-        ...day,
-        courses: listCourses(ids),
-        starts: starts.map((person) => ({ ...person, look: lookOf(person.id) })),
-      })),
+      days: days.map(({ day, ...picked }) => ({ day, ...show(picked) })),
       learned: people >= LEAST_PEOPLE && count > 0 ? { count, people } : null,
-      now: { courses: listCourses(shownNow), more: nowIds.length - shownNow.length },
+      now: show(held),
       today,
     };
   },
