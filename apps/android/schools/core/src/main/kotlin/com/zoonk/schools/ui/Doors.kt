@@ -146,7 +146,7 @@ fun MoreCard(
 
 @Composable
 fun Door(
-    title: String,
+    title: String?,
     kind: PictureKind = PictureKind.Lesson,
     line: String? = null,
     picture: LessonIcon? = null,
@@ -178,6 +178,7 @@ fun Door(
             .background(if (picked) colors.tertiary.copy(alpha = 0.14f) else colors.surfaceContainerHigh.copy(alpha = 0.7f))
             .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
             .semantics(mergeDescendants = true) { spoken?.let { stateDescription = it } },
+        contentAlignment = if (title == null && line == null) Alignment.Center else Alignment.TopStart,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 20.dp),
@@ -186,8 +187,8 @@ fun Door(
             Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
                 if (art == null) KindPicture(kind, picture = picture, unwritten = unwritten) else art(72.dp)
             }
-            Spacer(Modifier.height(20.dp))
-            WholeWordsText(title, MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+            if (title != null || line != null) Spacer(Modifier.height(20.dp))
+            if (title != null) WholeWordsText(title, MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
             line?.let {
                 Text(
                     it,
@@ -213,6 +214,35 @@ fun Door(
     }
 }
 
+fun isClassNameCut(name: String): Boolean = classMark(name) != name.filterNot { it.isWhitespace() }
+
+@Composable
+fun ClassCard(
+    name: String,
+    about: String?,
+    line: String?,
+    state: CircleState,
+    crest: ShownSchool? = null,
+    onOpen: () -> Unit,
+) {
+    val cut = isClassNameCut(name)
+    Door(
+        if (cut) name else about,
+        line = line,
+        art = {
+            ClassCircle(
+                name,
+                size = it,
+                isNamed = cut,
+                plainColor = MaterialTheme.colorScheme.surface,
+                state = state,
+                crest = crest,
+            )
+        },
+        onClick = onOpen,
+    )
+}
+
 data class WaitingThing(
     val title: String,
     val kind: PictureKind = PictureKind.Lesson,
@@ -220,6 +250,7 @@ data class WaitingThing(
     val picture: LessonIcon? = null,
     val art: (@Composable (Dp) -> Unit)? = null,
     val crest: ShownSchool? = null,
+    val classState: CircleState? = null,
     val open: () -> Unit,
 )
 
@@ -246,7 +277,11 @@ fun WaitingCards(
         if (cards) {
             Doors {
                 for (thing in shown) {
-                    Door(thing.title, line = thing.line, art = { thing.Art(it) }, onClick = thing.open)
+                    if (thing.classState != null) {
+                        ClassCard(thing.title, null, thing.line, thing.classState, thing.crest, thing.open)
+                    } else {
+                        Door(thing.title, line = thing.line, art = { thing.Art(it) }, onClick = thing.open)
+                    }
                 }
             }
         } else {
@@ -257,6 +292,10 @@ fun WaitingCards(
 
 @Composable
 private fun WaitingThing.Art(size: Dp) {
+    if (classState != null) {
+        ClassCircle(title, size = size, state = classState, crest = crest, isNamed = true)
+        return
+    }
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         val drawing = art
         if (drawing == null) KindPicture(kind, size, picture = picture) else drawing(size)

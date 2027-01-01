@@ -120,7 +120,12 @@ private fun Week.done(fallback: String): String {
 private fun LocalDate.label() = formatDate(toJavaLocalDate(), currentLocale(), DateStyle.Day, toJavaLocalDate())
 
 @Composable
-internal fun LanguageCover(subject: String, title: String, store: ClassesStore, navigator: SchoolNavigator) {
+internal fun LanguageCover(
+    subject: String,
+    title: String,
+    store: ClassesStore,
+    navigator: SchoolNavigator,
+) {
     val read = remember(subject) { store.weeks(subject) }
     val shown by read.collectShown()
     val report = shown.value ?: return
@@ -131,7 +136,11 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
     var edit by rememberSaveable(subject) { mutableStateOf(false) }
     val asked = week.students.filter { it.target > 0 }
     val open = { navigator.open(LanguageWeekPage(subject, title)) }
-    fun save(number: Int, chosen: List<UUID> = emptyList()) {
+
+    fun save(
+        number: Int,
+        chosen: List<UUID> = emptyList(),
+    ) {
         model.ask(SetWeeklyMinutesInput(classSubjectId = UUID.fromString(subject), enrollmentIds = chosen, minutes = number.toLong()))
     }
     VisitOf(model.visit)
@@ -161,18 +170,31 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
                 } else {
                     stringResource(R.string.school_language_current)
                 },
-            art = if (asked.isEmpty()) null else { size ->
-                GoalRing(asked.count { it.minutes >= it.target }.toFloat() / asked.size, size = size) {
-                    KindPicture(PictureKind.Minutes, size * 0.72f)
-                }
-            },
+            art =
+                if (asked.isEmpty()) {
+                    null
+                } else {
+                    { size ->
+                        GoalRing(asked.count { it.minutes >= it.target }.toFloat() / asked.size, size = size) {
+                            KindPicture(PictureKind.Minutes, size * 0.72f)
+                        }
+                    }
+                },
             chip = { if (report.canTeach) OutlinedButton({ edit = true }) { Text(weekly) } },
         ) { CoverButton(stringResource(R.string.school_class_week), onClick = open) }
     }
     if (edit && report.canTeach) {
         val field = rememberTextFieldState((amount.takeIf { it > 0 } ?: 20).toString())
         val all = week.students.map { it.enrollmentId.toString() }
-        var picked by rememberSaveable { mutableStateOf(rule?.enrollmentIds.orEmpty().map { it.toString() }.ifEmpty { all }) }
+        var picked by rememberSaveable {
+            mutableStateOf(
+                rule
+                    ?.enrollmentIds
+                    .orEmpty()
+                    .map { it.toString() }
+                    .ifEmpty { all },
+            )
+        }
         val value = field.text.toString().toIntOrNull()
         TitledSheet(
             stringResource(R.string.school_language_week),
@@ -214,9 +236,15 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
                         val id = person.enrollmentId.toString()
                         val selected = id in picked
                         FaceTile(
-                            person.name.initials, person.name.short, person.name.full, "", selected,
-                            if (selected) FaceTone.Solid else FaceTone.Plain, !model.saving,
-                            { picked = if (selected) picked - id else picked + id }, personId = person.personId.toString(),
+                            person.name.initials,
+                            person.name.short,
+                            person.name.full,
+                            "",
+                            selected,
+                            if (selected) FaceTone.Solid else FaceTone.Plain,
+                            !model.saving,
+                            { picked = if (selected) picked - id else picked + id },
+                            personId = person.personId.toString(),
                         )
                     }
                 }
@@ -239,11 +267,17 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
             }
             if (report.starts > week.from) Text(stringResource(R.string.school_language_from, report.starts.label()))
         }
-    } else if (model.failed) Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
+    } else if (model.failed) {
+        Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
+    }
 }
 
 @Composable
-private fun Amounts(minutes: Int?, enabled: Boolean = true, pick: (Int) -> Unit) {
+private fun Amounts(
+    minutes: Int?,
+    enabled: Boolean = true,
+    pick: (Int) -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (value in listOf(10, 20, 30)) {
@@ -273,28 +307,39 @@ private fun Amounts(minutes: Int?, enabled: Boolean = true, pick: (Int) -> Unit)
 }
 
 @Composable
-internal fun LanguageWeek(page: LanguageWeekPage, store: ClassesStore, navigator: SchoolNavigator) {
+internal fun LanguageWeek(
+    page: LanguageWeekPage,
+    store: ClassesStore,
+    navigator: SchoolNavigator,
+) {
     val resource = remember(page.subject) { store.weeks(page.subject) }
     val state by resource.collectShown()
     var editing by rememberSaveable(page) { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var failed by rememberSaveable { mutableStateOf(false) }
-    val export = state.value?.takeIf { page.person == null && it.canExport }?.let { rememberDownload(it) { error -> failed = error } }
     val weeks = state.value
-    val student = weeks?.weeks?.find { it.from.toString() == page.week }?.students?.find { it.personId.toString() == page.person }
-    val placement = if (student != null && weeks.canTeach) {
-        val request = SeeLanguageStudentInput(
-            classSubjectId = UUID.fromString(page.subject),
-            personId = student.personId,
-            courseId = weeks.courseId,
-        )
-        remember(request) { store.placement(request) }
-    } else null
+    val export = if (page.person == null && weeks?.canExport == true) rememberDownload(weeks) { failed = it } else null
+    val selected = weeks?.weeks?.find { it.from.toString() == page.week }
+    val student = selected?.students?.find { it.personId.toString() == page.person }
+    val placement =
+        if (student != null && weeks.canTeach) {
+            val request =
+                SeeLanguageStudentInput(
+                    classSubjectId = UUID.fromString(page.subject),
+                    personId = student.personId,
+                    courseId = weeks.courseId,
+                )
+            remember(request) { store.placement(request) }
+        } else {
+            null
+        }
     val progress = placement?.collectShown()?.value
     val place = progress?.value
     ResourcePage(
         if (page.person == null) page.title else stringResource(R.string.school_language_week),
-        resource, state, onBack = { navigator.back() },
+        resource,
+        state,
+        onBack = { navigator.back() },
         actions = {
             if (export != null || (!editing && !place?.chapters.isNullOrEmpty())) {
                 Box {
@@ -338,12 +383,20 @@ internal fun LanguageWeek(page: LanguageWeekPage, store: ClassesStore, navigator
                     },
                     line = week.done(stringResource(R.string.school_language_none)),
                     readout = {
-                        if (report.weeks.size > 1) Row {
-                            IconButton({ index++ }, enabled = index < report.weeks.lastIndex) {
-                                Icon(painterResource(ZoonkR.drawable.ic_chevron_left), stringResource(R.string.school_meetings_previous))
-                            }
-                            IconButton({ index-- }, enabled = index > 0) {
-                                Icon(painterResource(ZoonkR.drawable.ic_chevron_right), stringResource(R.string.school_meetings_next))
+                        if (report.weeks.size > 1) {
+                            Row {
+                                IconButton({ index++ }, enabled = index < report.weeks.lastIndex) {
+                                    Icon(
+                                        painterResource(ZoonkR.drawable.ic_chevron_left),
+                                        stringResource(R.string.school_meetings_previous),
+                                    )
+                                }
+                                IconButton({ index-- }, enabled = index > 0) {
+                                    Icon(
+                                        painterResource(ZoonkR.drawable.ic_chevron_right),
+                                        stringResource(R.string.school_meetings_next),
+                                    )
+                                }
                             }
                         }
                     },
@@ -351,12 +404,26 @@ internal fun LanguageWeek(page: LanguageWeekPage, store: ClassesStore, navigator
                 if (week.students.isEmpty()) {
                     SchoolCover(stringResource(R.string.school_class_no_students), PictureKind.LoginCard, ground = CoverGround.Calm)
                 }
+                val students =
+                    week.students.sortedBy {
+                        when {
+                            it.target == 0L -> 2
+                            it.minutes < it.target -> 0
+                            else -> 1
+                        }
+                    }
                 FaceGrid {
-                    for (one in week.students.sortedBy { if (it.target == 0L) 2 else if (it.minutes < it.target) 0 else 1 }) {
+                    for (one in students) {
                         val id = one.personId.toString()
                         val minutes = stringResource(R.string.school_today_minutes, one.minutes)
-                        val total = if (one.target > 0) stringResource(R.string.school_language_of, one.minutes, one.target) else minutes
-                        FaceResult(id, one.name.initials, one.name.short, listOf(one.name.full, total).joinToString(), minutes, one.share) {
+                        val total =
+                            if (one.target > 0) {
+                                stringResource(R.string.school_language_of, one.minutes, one.target)
+                            } else {
+                                minutes
+                            }
+                        val description = listOf(one.name.full, total).joinToString()
+                        FaceResult(id, one.name.initials, one.name.short, description, minutes, one.share) {
                             navigator.open(page.copy(person = id, week = week.from.toString()))
                         }
                     }
@@ -415,32 +482,50 @@ private fun StudentWeek(
         TextButton(close, Modifier.fillMaxWidth(), enabled = !model.saving) { Text(stringResource(android.R.string.cancel)) }
     } else {
         val current = week == report.weeks.firstOrNull()
-        val total = when {
-            current && student.target > 0 -> pluralStringResource(
-                R.plurals.school_language_week_target,
-                student.target.toInt(),
-                student.minutes,
-                student.target,
-            )
-            current -> pluralStringResource(R.plurals.school_language_week_time, student.minutes.toInt(), student.minutes)
-            student.target > 0 -> pluralStringResource(
-                R.plurals.school_language_past_target,
-                student.target.toInt(),
-                student.minutes,
-                student.target,
-                week.from.label(),
-            )
-            else -> pluralStringResource(R.plurals.school_language_past_time, student.minutes.toInt(), student.minutes, week.from.label())
-        }
+        val minutes = student.minutes
+        val total =
+            when {
+                current && student.target > 0 -> {
+                    pluralStringResource(
+                        R.plurals.school_language_week_target,
+                        student.target.toInt(),
+                        student.minutes,
+                        student.target,
+                    )
+                }
+
+                current -> {
+                    pluralStringResource(R.plurals.school_language_week_time, minutes.toInt(), minutes)
+                }
+
+                student.target > 0 -> {
+                    pluralStringResource(
+                        R.plurals.school_language_past_target,
+                        student.target.toInt(),
+                        student.minutes,
+                        student.target,
+                        week.from.label(),
+                    )
+                }
+
+                else -> {
+                    pluralStringResource(R.plurals.school_language_past_time, minutes.toInt(), minutes, week.from.label())
+                }
+            }
         SchoolCover(
             at?.title ?: stringResource(R.string.school_language_practice),
             PictureKind.Practice,
             line = total,
             ground = CoverGround.Language,
             art = { ProgressFace(student.personId.toString(), student.name.initials, student.share, it) },
-            actions = model.undo?.let { previous ->
-                { CoverButton(stringResource(R.string.school_family_undo), enabled = !model.saving) { model.move(previous, back = true) } }
-            },
+            actions =
+                model.undo?.let { previous ->
+                    {
+                        CoverButton(stringResource(R.string.school_family_undo), enabled = !model.saving) {
+                            model.move(previous, back = true)
+                        }
+                    }
+                },
         )
         PracticeDays(student)
     }
@@ -462,9 +547,11 @@ private fun PracticeDays(student: Learner) {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (day.seconds > 0) Text(minutes, style = MaterialTheme.typography.labelMedium)
-                val color = if (day.seconds > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceContainerHighest
+                val colors = MaterialTheme.colorScheme
+                val color = if (day.seconds > 0) colors.onSurface else colors.surfaceContainerHighest
                 Box(
-                    Modifier.fillMaxWidth(0.67f)
+                    Modifier
+                        .fillMaxWidth(0.67f)
                         .height(maxOf(4.dp, 72.dp * (day.seconds.toFloat() / most)))
                         .background(color, MaterialTheme.shapes.small),
                 )
@@ -475,40 +562,55 @@ private fun PracticeDays(student: Learner) {
 }
 
 @Composable
-private fun rememberDownload(report: SeeLanguageWeeksOutput, onFailure: (Boolean) -> Unit): () -> Unit {
+private fun rememberDownload(
+    report: SeeLanguageWeeksOutput,
+    onFailure: (Boolean) -> Unit,
+): () -> Unit {
     val weeks = report.weeks.asReversed()
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
     val heading = stringResource(R.string.school_language_student)
     val titles = weeks.map { "${it.from} (${stringResource(R.string.school_today_minutes, it.minutes)})" }
-    val download = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { file ->
-        if (file == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val failed = withContext(Dispatchers.IO) {
-                try {
-                    val stream = resolver.openOutputStream(file) ?: return@withContext true
-                    stream.bufferedWriter().use { out ->
-                        fun row(cells: List<String>) {
-                            out.appendLine(cells.joinToString(",") { cell ->
-                                val value = if (cell.trimStart().firstOrNull() in listOf<Char?>('=', '+', '-', '@')) "'$cell" else cell
-                                "\"" + value.replace("\"", "\"\"") + "\""
-                            })
-                        }
-                        row(listOf(heading) + titles)
-                        val people = report.weeks.flatMap { it.students }.distinctBy { it.personId }
-                        for (person in people) {
-                            row(listOf(person.name.full) + weeks.map { week ->
-                                week.students.find { it.personId == person.personId }?.minutes?.toString().orEmpty()
-                            })
+    val download =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { file ->
+            if (file == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                val failed =
+                    withContext(Dispatchers.IO) {
+                        try {
+                            val stream = resolver.openOutputStream(file) ?: return@withContext true
+                            stream.bufferedWriter().use { out ->
+                                fun row(cells: List<String>) {
+                                    out.appendLine(
+                                        cells.joinToString(",") { cell ->
+                                            val first = cell.trimStart().firstOrNull()
+                                            val value = if (first in listOf<Char?>('=', '+', '-', '@')) "'$cell" else cell
+                                            "\"" + value.replace("\"", "\"\"") + "\""
+                                        },
+                                    )
+                                }
+                                row(listOf(heading) + titles)
+                                val people = report.weeks.flatMap { it.students }.distinctBy { it.personId }
+                                for (person in people) {
+                                    row(
+                                        listOf(person.name.full) +
+                                            weeks.map { week ->
+                                                week.students
+                                                    .find { it.personId == person.personId }
+                                                    ?.minutes
+                                                    ?.toString()
+                                                    .orEmpty()
+                                            },
+                                    )
+                                }
+                            }
+                            false
+                        } catch (_: IOException) {
+                            true
                         }
                     }
-                    false
-                } catch (_: IOException) {
-                    true
-                }
+                onFailure(failed)
             }
-            onFailure(failed)
         }
-    }
     return { download.launch("minutes.csv") }
 }

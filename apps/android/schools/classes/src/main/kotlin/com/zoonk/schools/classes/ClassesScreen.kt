@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,22 +36,21 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListClassesOutput
 import com.zoonk.schools.api.models.SchoolAreaAction
 import com.zoonk.schools.app.SchoolsContainer
-import com.zoonk.schools.data.at
 import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.today.end
 import com.zoonk.schools.today.start
 import com.zoonk.schools.ui.CircleState
-import com.zoonk.schools.ui.ClassCircle
+import com.zoonk.schools.ui.ClassCard
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
-import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
-import com.zoonk.schools.ui.classMark
+import com.zoonk.schools.ui.isClassNameCut
+import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.showClockTime
@@ -116,10 +114,11 @@ private fun Classes(
             app.today.teacher
                 .collectShown()
                 .value.value
-                ?.at(now)
         } else {
             null
         }
+    val schedule = remember(day) { day?.meetings.orEmpty().groupBy { it.classId } }
+    val taught = remember(day) { day?.classes.orEmpty().associateBy { it.classId } }
     PageColumn(gap = 28.dp) {
         PageTitleRow(stringResource(R.string.school_place_classes)) {
             if (add && list.classes.isNotEmpty()) {
@@ -142,18 +141,28 @@ private fun Classes(
                 group.name?.let { SectionHeader(it) }
                 Doors {
                     for (row in group.rows) {
-                        val meetings = day?.meetings.orEmpty().filter { it.classId == row.classId }
+                        val meetings = schedule[row.classId].orEmpty()
                         val on =
                             meetings.firstOrNull { meeting ->
                                 val start = meeting.start
                                 val end = meeting.end
                                 start != null && end != null && start <= now && now < end
                             }
-                        val next = on ?: meetings.find { it.day == row.next?.day && it.starts == row.next.starts }
-                        ClassCard(
+                        val next = meetings.find { it.day == row.next?.day && it.starts == row.next.starts }
+                        val upcoming = day?.next?.takeIf { it.classId == row.classId && it.day == row.next?.day }
+                        val topic = next?.plans?.firstOrNull()?.title ?: upcoming?.plans?.firstOrNull()?.title
+                        val own = taught[row.classId]
+                        val subject =
+                            own
+                                ?.subjects
+                                ?.firstOrNull()
+                                ?.takeIf { own.next != null || own.subjects.size == 1 }
+                                ?.subjectName
+                                ?.readName(locale.language, list.languages)
+                        ListedClass(
                             row,
                             list.today?.toJavaLocalDate(),
-                            next?.plans?.firstOrNull()?.title,
+                            row.teachers ?: topic ?: subject,
                             on != null,
                         ) { onOpen(ClassPage(row.classId, row.name)) }
                     }
@@ -164,14 +173,13 @@ private fun Classes(
 }
 
 @Composable
-private fun ClassCard(
+private fun ListedClass(
     row: ClassRow,
     today: LocalDate?,
-    topic: String?,
+    about: String?,
     on: Boolean,
     onOpen: () -> Unit,
 ) {
-    val cut = classMark(row.name) != row.name.filterNot { it.isWhitespace() }
     val next =
         when {
             on -> {
@@ -194,19 +202,11 @@ private fun ClassCard(
                 ).labelCased(currentLocale())
             }
         }
-    val title = if (cut) row.name else topic ?: row.about ?: row.name
-    Door(
-        title,
-        line = next ?: row.about?.takeIf { it != title },
-        art = {
-            ClassCircle(
-                row.name,
-                size = it,
-                isNamed = title == row.name,
-                plainColor = MaterialTheme.colorScheme.surface,
-                state = if (on) CircleState.Now else CircleState.Plain,
-            )
-        },
-        onClick = onOpen,
+    ClassCard(
+        row.name,
+        about,
+        line = next ?: row.teachers?.takeIf { isClassNameCut(row.name) },
+        state = if (on) CircleState.Now else CircleState.Plain,
+        onOpen = onOpen,
     )
 }

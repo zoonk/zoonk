@@ -153,8 +153,11 @@ internal fun ClassStudents(
                 },
             ) {
                 if (seen.subjects.any { it.id == subjectId && it.mayGiveWork }) {
-                    CoverButton(stringResource(R.string.school_class_practice)) {
-                        web("classes/${seen.id}/give?for=${group.personIds.joinToString(",")}&skill=${group.skillId}&subject=$subjectId")
+                    val action = if (group.hasPractice) R.string.school_class_practice else R.string.school_class_teach_again
+                    CoverButton(stringResource(action)) {
+                        val path = if (group.hasPractice) "give" else "plan/skill"
+                        val ids = group.personIds.joinToString(",")
+                        web("classes/${seen.id}/$path?subject=$subjectId&skill=${group.skillId}&for=$ids")
                     }
                 } else if (seen.may.askRoom) {
                     CoverButton(stringResource(R.string.school_class_practice_together)) {

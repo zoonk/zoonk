@@ -90,6 +90,8 @@
     <string name="school_class_grades">Grades</string>
     <string name="school_class_papers">Papers</string>
     <string name="school_class_nothing_given">Nothing given yet</string>
+    <string name="school_class_teach_again">Teach it again</string>
+    <string name="school_student_ask_email">Ask the office to add an email</string>
     <string name="school_class_practice">Find them practice</string>
     <plurals name="school_class_need_count">
         <item quantity="one">%1$d needs a hand</item>

@@ -142,9 +142,7 @@ internal fun StudentScreen(
             val web = rememberOpenSchoolPage()
             val canReach = areas?.get("contacts") == SchoolAreaAction.CHANGE
             val addAdult: (@Composable () -> Unit)? =
-                if (areas?.get("people") == SchoolAreaAction.CHANGE &&
-                    areas["custody"] == SchoolAreaAction.CHANGE
-                ) {
+                if (canReach) {
                     { CoverButton(stringResource(R.string.school_student_add_adult)) { web("people/$id/family?ask=add") } }
                 } else {
                     null
@@ -205,28 +203,22 @@ internal fun StudentScreen(
                             subject.toLearn.isNotEmpty() && group?.subjects.orEmpty().any { it.key == subject.key && it.mayGiveWork }
                         }
                     if (student.hears?.isEmpty() == true) {
-                        if (may.seeFamily && canReach) {
-                            val family = app.classes.family(id)
-                            Loaded(family) { adults ->
-                                if (adults.isEmpty()) {
-                                    NoAdult(addAdult)
-                                } else {
-                                    SchoolCover(
-                                        stringResource(R.string.school_student_unreached),
-                                        PictureKind.Message,
-                                        ground = CoverGround.Needed,
-                                    ) {
-                                        CoverButton(stringResource(R.string.school_student_choose_contacts)) { web("people/$id/family") }
-                                    }
-                                }
+                        if (student.hasAdults == false) {
+                            NoAdult(addAdult)
+                        } else if (canReach) {
+                            SchoolCover(
+                                stringResource(R.string.school_student_unreached),
+                                PictureKind.Message,
+                                ground = CoverGround.Needed,
+                            ) {
+                                CoverButton(stringResource(R.string.school_student_choose_contacts)) { web("people/$id/family") }
                             }
-                            WhatDidNotLoad(listOf(family))
                         } else {
                             SchoolCover(
                                 stringResource(R.string.school_student_unreached),
                                 PictureKind.Message,
                                 ground = CoverGround.Needed,
-                                line = stringResource(R.string.school_student_ask_adult),
+                                line = stringResource(R.string.school_student_ask_email),
                             )
                         }
                     } else if (group != null && next != null) {
