@@ -17,7 +17,7 @@ import {
   type GradeStudent,
   findToAsk,
   hasOnlyComments,
-  isGraded,
+  isTermTyped,
 } from "./sheet-view";
 
 const FEW = 2;
@@ -69,7 +69,7 @@ export function GradesBar({
   const href = getReportsPath({ classId, subjectId: classSubjectId, termKey: term.key });
 
   const isReportTime =
-    hasOnlyComments(grades) || (term.isEnding && isGraded({ columns, students, term }));
+    hasOnlyComments(grades) || (term.isEnding && isTermTyped({ columns, students, term }));
 
   const reports =
     isReportTime && !toAsk ? (

@@ -49,7 +49,7 @@ function CurriculumField({
       >
         <NativeSelectOption value={THE_YEARS}>
           {t({
-            description: "A class that follows the curriculum its whole school does.",
+            description: "[curriculum] A class that follows the curriculum its whole school does.",
             message: "The school’s",
           })}
         </NativeSelectOption>

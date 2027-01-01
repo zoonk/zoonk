@@ -27,7 +27,11 @@ export function DeviceStep({
         <Door
           kind="school"
           open={{ onClick: () => !isEntering && onPicked(true) }}
-          title={t("The school’s")}
+          title={t({
+            description: "[device] Whose device it is, beside “Mine”: one the school lends.",
+            id: "schoolsDevice",
+            message: "The school’s",
+          })}
         >
           {t("You’re logged out tonight")}
         </Door>

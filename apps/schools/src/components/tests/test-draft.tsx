@@ -18,6 +18,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { KindPicture } from "../look/picture";
 import { ThingHead } from "../look/thing-head";
+import { useAudienceWords } from "../work/use-audience";
 import { DayField } from "./day-field";
 import { DraftBody } from "./draft-body";
 import { DraftTestMenu } from "./draft-test-menu";
@@ -165,17 +166,8 @@ export function TestDraft({
       },
     });
 
-  const giveWords = isForAll
-    ? t({
-        description: "[button] Gives work to a class. {name} is the class, such as 6A.",
-        message: "Give it to {name}",
-        values: { name: className },
-      })
-    : t({
-        description: "[button] Gives work to one student. {name} is their first name.",
-        message: "Give it to {name}",
-        values: { name: students[0]?.name.short ?? "" },
-      });
+  const { nameGiving } = useAudienceWords({ className, isForAll: true, students });
+  const giving = nameGiving(isForAll ? null : students.map(({ enrollmentId }) => enrollmentId));
 
   return (
     <PlaceChildPage
@@ -214,7 +206,7 @@ export function TestDraft({
                       message: "{count, plural, one {Print # test} other {Print # tests}}",
                       values: { count: students.length },
                     })
-                  : giveWords}
+                  : giving.button}
               </EnterButton>
             </BottomBarActions>
           </BottomBar>

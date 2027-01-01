@@ -73,8 +73,8 @@ export function OwnWorkSheet({
       <TextField
         autoComplete="off"
         label={t({
-          description:
-            "[profile-or-buddy-name] Over the field with what a piece of work is called.",
+          description: "[item-name] Over the field with what a piece of work is called.",
+          id: "itemName",
           message: "Name",
         })}
         maxLength={MAX_TITLE}

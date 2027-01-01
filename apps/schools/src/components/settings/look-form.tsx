@@ -33,7 +33,8 @@ export function LookForm({ look, schoolId }: { look: Look; schoolId: string }) {
       <Field>
         <FieldLabel htmlFor={nameId}>
           {t({
-            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            description: "[item-name] What a school, a class, a subject or a role is called.",
+            id: "itemName",
             message: "Name",
           })}
         </FieldLabel>

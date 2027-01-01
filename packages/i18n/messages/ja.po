@@ -1596,6 +1596,10 @@ msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "ファイルを選択"
 
+msgctxt "UbeduV"
+msgid "The school’s"
+msgstr "学校と同じ"
+
 #. A unit's number and its level range
 msgctxt "UdphXu"
 msgid "Unit {arg1} · {arg2}"

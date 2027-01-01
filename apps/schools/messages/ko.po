@@ -1109,20 +1109,14 @@ msgstr "읽을 수업 계획안"
 
 #. Plans and the class diary.
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
+#: src/app/[lang]/(app)/plans/page.tsx
 #: src/components/ask/use-answer-words.ts
+#: src/components/library/own-library.tsx
 #: src/components/roles/use-area-names.ts
+#: src/components/search/use-page-tasks.ts
 msgctxt "700XB0"
 msgid "Lesson plans"
 msgstr "수업 계획안"
-
-#. Over the two plans a school can pay for.
-#: src/app/[lang]/(app)/plans/page.tsx
-#: src/components/library/own-library.tsx
-#: src/components/search/use-page-tasks.ts
-#: src/components/settings/plan-offers.tsx
-msgctxt "Q5CLtp"
-msgid "Plans"
-msgstr "요금제"
 
 #. On a button. Opens the classes, to plan one.
 #. Over the classes a group can go to next year.
@@ -4276,24 +4270,18 @@ msgctxt "aEBTxy"
 msgid "{count, plural, one {# other} other {# others}}"
 msgstr "{count, plural, other {그 외 #명}}"
 
-#. [profile-or-buddy-name] What a person, a class or a role is called.
-#. [profile-or-buddy-name] Where a student writes their name.
-#. [profile-or-buddy-name] Over the field with what a piece of work is called.
+#. [item-name] What a school, a class, a subject or a role is called.
+#. [item-name] Over the field with what a piece of work is called.
 #: src/components/classes/add-subject.tsx
 #: src/components/classes/class-facts.tsx
 #: src/components/classes/class-sheets.tsx
 #: src/components/grading/bring-curriculum.tsx
-#: src/components/history/history-search.tsx
 #: src/components/marks/column-sheets.tsx
-#: src/components/people/person-facts.tsx
-#: src/components/plan/sheet-pages.tsx
-#: src/components/roles/give-role.tsx
 #: src/components/roles/new-role.tsx
 #: src/components/settings/look-form.tsx
 #: src/components/setup/start-forms.tsx
-#: src/components/tests/print-test.tsx
 #: src/components/work/own-work-fields.tsx
-msgctxt "HAlOn1"
+msgctxt "itemName"
 msgid "Name"
 msgstr "이름"
 
@@ -4550,9 +4538,8 @@ msgctxt "0vPBRg"
 msgid "{teacher} has {name} at that time too"
 msgstr "{teacher} 선생님은 그 시간에 {name} 수업도 있어요"
 
-#. A class that follows the curriculum its whole school does.
+#. [curriculum] A class that follows the curriculum its whole school does.
 #: src/components/classes/subject-sheet.tsx
-#: src/components/enter/device-step.tsx
 msgctxt "qVrDuQ"
 msgid "The school’s"
 msgstr "학교와 같게"
@@ -5239,6 +5226,12 @@ msgctxt "hODR4O"
 msgid "You stay logged in for a month"
 msgstr "한 달 동안 로그인되어 있어요"
 
+#. [device] Whose device it is, beside “Mine”: one the school lends.
+#: src/components/enter/device-step.tsx
+msgctxt "schoolsDevice"
+msgid "The school’s"
+msgstr "학교 것"
+
 #: src/components/enter/device-step.tsx
 msgctxt "t-j-dn"
 msgid "You’re logged out tonight"
@@ -5828,12 +5821,11 @@ msgctxt "lJ_bVe"
 msgid "As it was written"
 msgstr "원문"
 
-#. [button] Under a question a family just answered: opens the other one they were asked.
+#. [from-school] On a button, under a question a family just answered: opens the other one they were asked.
 #: src/components/family/message-view.tsx
-#: src/components/room/room-screen.tsx
-msgctxt "vdq4Hg"
+msgctxt "nextFromSchool"
 msgid "Next question"
-msgstr "다음 문제"
+msgstr "다음 질문"
 
 #. On a button. A class stops having minutes to practice each week.
 #. Nothing more is sent to this phone or email.
@@ -6464,6 +6456,7 @@ msgid "Which subject is it for?"
 msgstr "어느 과목인가요?"
 
 #: src/components/grading/sheet-columns.tsx
+#: src/components/teaching/teaching-field.tsx
 msgctxt "Aquzh6"
 msgid "Pick a subject"
 msgstr "과목 고르기"
@@ -6592,6 +6585,18 @@ msgstr "자동"
 msgctxt "kzuRNh"
 msgid "Search by who did it or whom it’s about"
 msgstr "한 사람이나 대상 이름으로 검색"
+
+#. [profile-or-buddy-name] What a person is called.
+#. [profile-or-buddy-name] What a person, a class or a role is called.
+#. [profile-or-buddy-name] Where a student writes their name.
+#: src/components/history/history-search.tsx
+#: src/components/people/person-facts.tsx
+#: src/components/plan/sheet-pages.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/tests/print-test.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "이름"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "5_259A"
@@ -9536,9 +9541,7 @@ msgid "Add an answer"
 msgstr "답변 추가"
 
 #. What a message to families asks back.
-#. In a list with nothing picked yet.
 #: src/components/messages/new-message.tsx
-#: src/components/teaching/teaching-field.tsx
 msgctxt "uC6AEf"
 msgid "Pick one"
 msgstr "하나 고르기"
@@ -11793,6 +11796,12 @@ msgctxt "3OFCu0"
 msgid "Show everyone the answer"
 msgstr "모두에게 정답 보여 주기"
 
+#. [quiz] On a button. Goes to the next question a whole class answers.
+#: src/components/room/use-show-answer.ts
+msgctxt "vdq4Hg"
+msgid "Next question"
+msgstr "다음 문제"
+
 #. A student has answered. {name} is the student.
 #: src/components/room/who-answered.tsx
 msgctxt "O0bF7h"
@@ -13236,6 +13245,12 @@ msgstr "카드로 결제"
 msgctxt "zt3oNl"
 msgid "{count, plural, one {For your {amount} student} other {For your {amount} students}}"
 msgstr "{count, plural, other {학생 {amount}명 기준}}"
+
+#. Over the two plans a school can pay for.
+#: src/components/settings/plan-offers.tsx
+msgctxt "Q5CLtp"
+msgid "Plans"
+msgstr "요금제"
 
 #. Under the prices, during a trial: paying now still leaves the trial whole.
 #: src/components/settings/plan-offers.tsx
@@ -15417,15 +15432,6 @@ msgctxt "QA9dU4"
 msgid "Its last day was {day}"
 msgstr "마지막 날: {day}"
 
-#. [button] Gives work to a class. {name} is the class, such as 6A.
-#. [button] Gives work to one student. {name} is their first name.
-#. [button] Gives work. {name} is a class, such as 6A, or one student.
-#: src/components/tests/test-draft.tsx
-#: src/components/work/use-audience.ts
-msgctxt "PR2IV_"
-msgid "Give it to {name}"
-msgstr "{name}에게 내기"
-
 #. [button] Gives a test to a class and prints one for each student.
 #: src/components/tests/test-draft.tsx
 msgctxt "V5kEl6"
@@ -17129,11 +17135,29 @@ msgctxt "cm2vmj"
 msgid "{names} and {more, number} more"
 msgstr "{names} 외 {more, number}명"
 
-#. Said once after a teacher gave work. {name} is a class, such as 6A, or one student.
+#. [class] On a button. Gives work to a class. {name} is the class, such as 6A.
+#: src/components/work/use-audience.ts
+msgctxt "PR2IV_"
+msgid "Give it to {name}"
+msgstr "{name}에 내기"
+
+#. [class] Said once after a teacher gave work to a class. {name} is the class, such as 6A.
 #: src/components/work/use-audience.ts
 msgctxt "KT_g4N"
 msgid "Given to {name}"
-msgstr "{name}에게 냈어요"
+msgstr "{name}에 냈어요"
+
+#. [student] On a button. Gives work to one student. {name} is their first name.
+#: src/components/work/use-audience.ts
+msgctxt "giveToStudent"
+msgid "Give it to {name}"
+msgstr "{name} 학생에게 내기"
+
+#. [student] Said once after a teacher gave work to one student. {name} is their first name.
+#: src/components/work/use-audience.ts
+msgctxt "givenToStudent"
+msgid "Given to {name}"
+msgstr "{name} 학생에게 냈어요"
 
 #: src/components/work/use-audience.ts
 msgctxt "qmfW_h"
