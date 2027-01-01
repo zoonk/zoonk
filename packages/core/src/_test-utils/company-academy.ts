@@ -16,7 +16,7 @@ export async function companyAcademy({
   const add = async (
     lesson: Pick<
       Parameters<typeof pageCourseFixture>[0],
-      "hiddenAt" | "position" | "title" | "topicId"
+      "hiddenAt" | "lessons" | "position" | "title" | "topicId"
     >,
   ) => {
     const { course } = await pageCourseFixture({
@@ -29,12 +29,13 @@ export async function companyAcademy({
     return course;
   };
 
-  const [lead, hidden, last, other] = await Promise.all([
+  const [lead, hidden, last, other, outline] = await Promise.all([
     add({ position: 0, title: "Ask for a deposit", topicId: first.id }),
     add({ hiddenAt: new Date(), position: 1, title: "Raise your price", topicId: first.id }),
     add({ position: 2, title: "Say no kindly", topicId: first.id }),
     add({ position: 3, title: "Close the month", topicId: second.id }),
+    add({ lessons: 2, position: null, title: "Chase a late payer", topicId: null }),
   ]);
 
-  return { courses: { hidden, last, lead, other }, topics: { first, second } };
+  return { courses: { hidden, last, lead, other, outline }, topics: { first, second } };
 }
