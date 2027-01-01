@@ -2,13 +2,14 @@ import { z } from "zod";
 import { getTeamSlug, vercel } from "./api.mts";
 import { getBuildEnv, requiredEnv } from "./config.mts";
 import { assertPullRequestOpen, getAppUrl, waitForDeployment } from "./deployment.mts";
+import { getPreviewApps } from "./preview-apps.mts";
 import { assertBlogReleasePostsLive } from "./release-posts.mts";
 
 export async function deployBlog(target: "preview" | "production"): Promise<void> {
   await (target === "preview" ? assertPullRequestOpen() : assertBlogReleasePostsLive());
 
   const env =
-    target === "preview" && process.env.PREVIEW_DATABASE_APPS === "true"
+    target === "preview" && getPreviewApps().includes("api")
       ? {
           NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET"),
           NEXT_PUBLIC_API_URL: getAppUrl({ app: "api", target, teamSlug: await getTeamSlug() }),

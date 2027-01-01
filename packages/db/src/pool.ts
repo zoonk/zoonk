@@ -7,10 +7,14 @@ const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
 
 /**
- * `attachDatabasePool` keeps a function billed while pg's idle timer runs. This spans the usual gap
+ * `attachDatabasePool` keeps a function billed until pg closes its idle connections. Someone signed
+ * in, or a guest partway through a lesson, is likely back within seconds, so this spans the usual gap
  * between lesson requests, and is shorter than a poll's.
  */
-const IDLE_TIMEOUT_MS = 2000;
+const WARM_MS = 2500;
+
+/** Everyone else reads a page once, as crawlers do: this spans only the work between its own queries. */
+const IDLE_TIMEOUT_MS = 25;
 
 /**
  * `next build` prerenders on many workers, each with its own pool: at 10 connections each, their
@@ -167,6 +171,25 @@ export function createDatabasePool(connectionString: string | undefined) {
     types: rawTypes,
   });
 
+  let warmUntil = 0;
+
+  // Read as each connection goes idle, by pg for its timer and then by `attachDatabasePool` for how
+  // long to stay open. One deadline that only moves later keeps every timer inside the last wait, so
+  // no function is paused with a connection still open.
+  Object.defineProperty(pool.options, "idleTimeoutMillis", {
+    get: () => Math.max(IDLE_TIMEOUT_MS, warmUntil - performance.now()),
+  });
+
+  const keepWarm = () => {
+    warmUntil = performance.now() + WARM_MS;
+
+    // A connection that's idle already, as the session's own read leaves it, closes by the deadline it
+    // found. Taking it and giving it back finds this one.
+    if (pool.idleCount > 0) {
+      pool.connect((_error, client) => client?.release());
+    }
+  };
+
   // A connection the server dropped while idle. pg has already let go of it, and without a listener the
   // error would end the process.
   pool.on("error", (error) => {
@@ -177,5 +200,5 @@ export function createDatabasePool(connectionString: string | undefined) {
     logQueries(pool, process.env.ZOONK_QUERY_LOG);
   }
 
-  return pool;
+  return Object.assign(pool, { keepWarm });
 }

@@ -10,7 +10,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../_components/question-actions";
-import { QuestionLead } from "../_components/question-title";
+import { QuestionLead } from "../_components/question-lead";
 import { AnswersSaveError } from "../_components/save-error";
 import { type AnswerSender } from "../mistakes/drill/drill-types";
 import { QuestionInputs, drawsOwnTitle } from "../session/question-block/question-view";

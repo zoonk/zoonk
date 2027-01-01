@@ -2,7 +2,7 @@ import { type ChildProcessByStdio, spawn } from "node:child_process";
 import { once } from "node:events";
 import { type Readable } from "node:stream";
 import { afterEach, expect, test } from "vitest";
-import { getStopWithLauncherEnvironment } from "./process.mts";
+import { getLocalServerEnvironment } from "./process.mts";
 
 const SPAWNING_TEST_TIMEOUT_MS = 30_000;
 const AFTER_FIRST_LAUNCHER_CHECK_MS = 2500;
@@ -49,7 +49,7 @@ test(
     const service = startNode({
       environment: {
         ...process.env,
-        ...getStopWithLauncherEnvironment({
+        ...getLocalServerEnvironment({
           environment: process.env,
           launcherPids: [process.pid, Number(runner.pid)],
         }),

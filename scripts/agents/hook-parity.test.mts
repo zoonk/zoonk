@@ -13,6 +13,8 @@ const TOOLS = [
   "mcp__t3-code__delegate_task",
   "mcp__t3-code__pull_request_create",
   "mcp__github__create_issue",
+  "mcp__claude_ai_Vercel__create_deployment",
+  "mcp__codex_apps__vercel_create_sandboxes_v4",
 ];
 
 type HookGroup = { hooks?: unknown; matcher?: string };
@@ -45,6 +47,16 @@ test.each([
 ])("checks public text before %s", (tool) => {
   for (const config of [".claude/settings.json", ".codex/hooks.json"]) {
     expect(guardsFor(config, "PreToolUse", tool)).toContain("guard-command.mts");
+  }
+});
+
+test("both refuse a connector's Vercel deployments and sandboxes", () => {
+  for (const config of [".claude/settings.json", ".codex/hooks.json"]) {
+    for (const tool of ["create_deployment", "create_sandboxes_v4"]) {
+      expect(guardsFor(config, "PreToolUse", `mcp__claude_ai_Vercel__${tool}`)).toContain(
+        "guard-command.mts",
+      );
+    }
   }
 });
 
