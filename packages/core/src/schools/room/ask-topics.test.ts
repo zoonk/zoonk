@@ -18,7 +18,7 @@ describe("asking a class nobody gave a course", () => {
     const school = await makeTestSchool({ staff: [toMathTeacher(teacher.email)] });
     const { curriculum, itemIds } = await makeCurriculum({ items: 3 });
     const classSubjectId = await followCurriculum(school, { curriculum });
-    const [first = "", second = "", third = ""] = itemIds;
+    const [first = "", second = ""] = itemIds;
 
     await signInToSchool(teacher);
     const open = () => ready(getRoom({ classId: school.classId("6A"), classSubjectId }));
@@ -36,11 +36,8 @@ describe("asking a class nobody gave a course", () => {
         .returning(),
     );
 
-    // With no question yet about any of them, each is a lesson to have written.
-    await expect(open()).resolves.toMatchObject({
-      set: null,
-      topics: [{ id: second }, { id: third }, { id: first }],
-    });
+    // With no question yet about any of them, a lesson about the one it's at is what comes first.
+    await expect(open()).resolves.toMatchObject({ set: null, topic: { id: second } });
 
     await changeSharedLibrary((db) =>
       db
@@ -51,7 +48,7 @@ describe("asking a class nobody gave a course", () => {
 
     await expect(open()).resolves.toMatchObject({
       set: { questions: expect.any(Array) as unknown[], skillId: school.skillId },
-      topics: [],
+      topic: null,
     });
   });
 });

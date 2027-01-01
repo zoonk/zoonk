@@ -6,6 +6,14 @@ export function getChildPath(personId: string) {
 /** Which of a family's children is away or late. */
 export const AWAY_PATH = "/children/away";
 
+/** Which of a family's children they write to the school about. */
+export const WRITE_PATH = "/children/write";
+
+/** Whom at the school a family writes to about one child. */
+export function getWritePath(personId: string) {
+  return `${getChildPath(personId)}/write` as const;
+}
+
 /** Says ahead that one child won't come, or comes later. */
 export function getAwayPath(personId: string) {
   return `${getChildPath(personId)}/away` as const;

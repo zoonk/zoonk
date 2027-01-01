@@ -32,7 +32,7 @@ const MOST_COMING = 4;
 const CLASS_DAYS = 5;
 
 const childSchema = z.object({
-  /** The next days with classes, today's first when it has some. */
+  /** The next days with classes they may still be away on: today's first, until they're at school or it's over. */
   classDays: z.array(z.iso.date()),
   className: z.string().nullable(),
   coming: z.array(comingSchema),
@@ -321,13 +321,16 @@ export const listChildren = defineSchoolList({
             today,
           });
 
-        const classDays = calendar
-          .filter((one) => one.date >= today && hasClasses(one))
-          .slice(0, CLASS_DAYS)
-          .map(({ date: day }) => day);
+        const nextDays = calendar.flatMap((one) =>
+          one.date >= today && hasClasses(one) ? [one.date] : [],
+        );
+
+        const isTodaySettled = isOver || seen.state === "here" || seen.state === "late";
 
         children.push({
-          classDays,
+          classDays: nextDays
+            .filter((day) => day !== today || !isTodaySettled)
+            .slice(0, CLASS_DAYS),
           className: schoolClass.name,
           coming: [...listSchoolDays({ calendar, last, today }), ...work]
             .toSorted((a, b) => comesOn(a, today).localeCompare(comesOn(b, today)))
@@ -337,7 +340,7 @@ export const listChildren = defineSchoolList({
           initials: getInitials(person),
           languages: rules.languages,
           name: person.calledName ?? person.givenName,
-          nextClassDay: classDays[0] ?? null,
+          nextClassDay: nextDays[0] ?? null,
           saidAway: readSaidAway({ days: saidAway, isCounted: seen.state === "away", today }),
           schoolId,
           today: {

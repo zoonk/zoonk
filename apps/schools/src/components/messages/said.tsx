@@ -12,7 +12,7 @@ import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Message, MessageContent } from "@zoonk/ui/components/message";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getTextDirection } from "@zoonk/utils/text-direction";
-import { ClockIcon, LanguagesIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, ClockIcon, LanguagesIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { TheirFiles } from "./their-file";
@@ -97,7 +97,11 @@ function Answered({
       <MessageContent className="gap-1.5">
         {picked && (
           <Bubble align={align} variant={variant}>
-            <BubbleContent className="text-base">{picked}</BubbleContent>
+            <BubbleContent className="flex items-start gap-2 text-base">
+              {/* An answer somebody pressed, and not words they typed. */}
+              <CheckIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
+              {picked}
+            </BubbleContent>
           </Bubble>
         )}
         {papers.length > 0 && (

@@ -1,9 +1,12 @@
-import { type SeenClassKeys } from "@/components/keys/class-keys-screen";
+import { type seeClassKeys } from "@zoonk/core/schools/keys/class-keys";
 import { showCode } from "@zoonk/core/schools/keys/key-code";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type CardToPrint } from "@zoonk/print/print-cards";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
 import { useExtracted } from "next-intl";
+import { type z } from "zod";
+
+export type SeenClassKeys = z.output<typeof seeClassKeys.output>;
 
 /** As somebody types it. */
 const STUDENT_ADDRESS = `${new URL(SCHOOLS_URL).host}/student`;

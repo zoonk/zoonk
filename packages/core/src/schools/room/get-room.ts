@@ -30,7 +30,6 @@ const CARD_FORMATS = ["multipleChoice", "trueFalse"] as const;
 const MOST_SKILLS = 4;
 const RECENT_LESSONS = 6;
 const NEXT_LESSONS = 3;
-const MOST_TOPICS = 3;
 
 type Seen = z.output<typeof roomViewSchema>;
 
@@ -53,8 +52,8 @@ const roomToAskSchema = roomViewSchema
       })
       .nullable(),
     skills: z.array(z.object({ id: z.string(), name: z.string(), picture: lessonIconSchema })),
-    /** With nothing to ask or show yet, the official topics it's at, each to have a lesson written about. */
-    topics: z.array(z.object({ id: z.string(), picture: lessonIconSchema, title: z.string() })),
+    /** With nothing to ask or show yet, the official topic it's at, to have a lesson written about. */
+    topic: z.object({ id: z.string(), picture: lessonIconSchema, title: z.string() }).nullable(),
   })
   .meta({ id: "RoomToAsk" });
 export type RoomToAsk = z.output<typeof roomToAskSchema>;
@@ -216,7 +215,7 @@ export async function getTestRoom(assignmentId: string): Promise<SchoolAnswer<Ro
             title,
           },
           skills: [],
-          topics: [],
+          topic: null,
         },
         status: "ready",
       };
@@ -282,7 +281,7 @@ export async function getRoom({
         return title ? [{ id, picture: pictures.get(id) ?? null, title }] : [];
       });
 
-      const isEmpty = set === null && lessons.length === 0;
+      const [topic] = set === null && lessons.length === 0 ? topics : [];
 
       return {
         data: {
@@ -290,9 +289,7 @@ export async function getRoom({
           lessons,
           set,
           skills,
-          topics: isEmpty
-            ? topics.slice(0, MOST_TOPICS).map(({ id, picture, title }) => ({ id, picture, title }))
-            : [],
+          topic: topic ? { id: topic.id, picture: topic.picture, title: topic.title } : null,
         },
         status: "ready",
       };

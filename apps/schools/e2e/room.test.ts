@@ -76,12 +76,12 @@ test("a teacher can inspect both kinds of work before sending", async ({
 
   const [student] = enrollments;
   await page.goto(`/classes/${classId}/give?lesson=${lessonId}&for=${student?.personId}`);
-  await page.getByRole("button", { name: /^By |^Any day$/u }).click();
+  await page.getByRole("button", { name: /^By |^Due any day$/u }).click();
   await page.getByRole("radio", { name: "Any day" }).click();
   await page.getByRole("link", { name: /^On their own, /u }).click();
   await page.getByRole("link", { name: "Leave" }).click();
 
-  await expect(page.getByRole("button", { name: "Any day" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Due any day" })).toBeVisible();
 
   await page.getByRole("button", { name: "Give it to Student 1" }).click();
 

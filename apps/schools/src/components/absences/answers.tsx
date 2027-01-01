@@ -151,7 +151,6 @@ export function Answers({
         {(isAlarm || !isPast) && (
           <PictureCard
             chevron={false}
-            ground="attention"
             open={say("unknown", false)}
             picture={getKindPicture("unknown")}
             title={t({

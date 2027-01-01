@@ -1,6 +1,6 @@
 "use client";
 
-import { useRelationName } from "@/components/people/role-name";
+import { TalkName, isOurRelation } from "@/components/messages/talk-name";
 import { getStudentPath } from "@/lib/school-paths";
 import { type seeClassFamilies } from "@zoonk/core/schools/invitations/class-families";
 import {
@@ -41,18 +41,19 @@ export function AdultRow({
   /** What this one alone needs. */
   children?: React.ReactNode;
 }) {
-  const nameRelation = useRelationName();
+  const isOurs = isOurRelation(relation);
 
   return (
     <ListRow className="items-center">
       <PersonFace isNamed person={{ id: personId, name }} />
       <ListRowContent className="py-2.5">
         <LearnLink className="text-sm font-medium wrap-break-word" href={getStudentPath(personId)}>
-          {name}
+          {isOurs ? <TalkName aboutChildren={names} name={name} relation={relation} /> : name}
         </LearnLink>
-        <ListRowDescription>
-          {[names.join(", "), nameRelation(relation)].join(" · ")}
-        </ListRowDescription>
+        {!isOurs && (
+          <ListRowDescription>{[relation, names.join(", ")].join(" · ")}</ListRowDescription>
+        )}
+        {isOurs && names.length > 1 && <ListRowDescription>{names.join(", ")}</ListRowDescription>}
       </ListRowContent>
       {children}
     </ListRow>

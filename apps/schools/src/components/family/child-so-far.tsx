@@ -47,7 +47,9 @@ export function ChildSoFar({
     <>
       {days && (
         <PageSection>
-          <PageSectionTitle>{t("Days at school")}</PageSectionTitle>
+          <PageSectionTitle>
+            {t({ description: "Opens the days a student was away or late.", message: "Days away" })}
+          </PageSectionTitle>
           {days}
         </PageSection>
       )}

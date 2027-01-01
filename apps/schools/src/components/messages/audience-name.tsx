@@ -1,7 +1,7 @@
 import { type MessageAudience } from "@zoonk/core/schools/messages/message-audience";
 import { useExtracted } from "next-intl";
 
-/** "All of 7B", "15 in 7B", or everyone. */
+/** "All of 7B", "15 families in 7B", or everyone. */
 export function AudienceName({
   audience: { className, count, isAll },
 }: {
@@ -24,7 +24,7 @@ export function AudienceName({
       })
     : t({
         description: "A message went to the families of some students of one class, such as 7B.",
-        message: "{count, number} in {name}",
+        message: "{count, plural, one {# family in {name}} other {# families in {name}}}",
         values: { count, name: className },
       });
 }

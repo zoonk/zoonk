@@ -74,7 +74,7 @@ export function useSayDue() {
 
   return ({ dueOn, today }: { dueOn: string | null; today: string }) => {
     if (!dueOn) {
-      return t("Any day");
+      return t({ description: "Work its students can hand in any day.", message: "Due any day" });
     }
 
     return dueOn < today

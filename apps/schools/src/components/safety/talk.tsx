@@ -10,7 +10,9 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { getKindPicture } from "../look/kind-stickers";
 import { KindPicture } from "../look/picture";
+import { QuestionPage } from "../look/question-page";
 import { type OwnStudent } from "../student-app/own-student";
 import { isAdult } from "../student-app/student-ages";
 import { type Talk as TalkView } from "./read-talk";
@@ -102,6 +104,13 @@ function AskOne({
   const [hasFailed, setHasFailed] = useState(false);
   const [isAsking, startAsking] = useTransition();
 
+  const askWords = t({
+    description:
+      "[button] A student asks an adult at school to come and talk. {name} is the adult.",
+    message: "Ask {name} to come",
+    values: { name: helper.shortName },
+  });
+
   const ask = () =>
     startAsking(async () => {
       const { data } = await safeAsync(() => askForPersonAction(helper.personId));
@@ -127,20 +136,13 @@ function AskOne({
                 <KindPicture className="size-11" kind="askAdult" size={44} />
               </span>
             )}
-            <span className="text-balance whitespace-normal">
-              {t({
-                description:
-                  "[button] A student asks an adult at school to come and talk. {name} is the adult.",
-                message: "Ask {name} to come",
-                values: { name: helper.shortName },
-              })}
-            </span>
+            <span className="text-balance whitespace-normal">{askWords}</span>
           </EnterButton>
         </BottomBar>
       }
       top={onBack ? <TaskClose onPress={onBack} /> : LEAVE}
     >
-      <OneHelper helper={helper} />
+      <OneHelper heard={askWords} helper={helper} />
     </StepFrame>
   );
 }
@@ -185,15 +187,17 @@ export function Talk({ first, student }: { first: TalkView; student: OwnStudent 
   }
 
   return (
-    <StepFrame top={LEAVE} wide>
-      <h1 className="sr-only">
-        {t({
-          description:
-            "Read aloud over the adults a student may ask for: the page has only their faces.",
-          message: "Who do you want to talk to?",
-        })}
-      </h1>
+    <QuestionPage
+      picture={getKindPicture("askAdult")}
+      title={t({
+        description:
+          "Asks a student which of two adults at school should come. Their faces are under it.",
+        message: "Who do you want to talk to?",
+      })}
+      top={LEAVE}
+      wide
+    >
       <PickHelper helpers={helpers} onPick={setPicked} />
-    </StepFrame>
+    </QuestionPage>
   );
 }
