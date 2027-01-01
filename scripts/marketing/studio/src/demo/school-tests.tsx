@@ -70,7 +70,8 @@ export function TestResults() {
           mayCountLate: false,
           mayGiveTime: false,
           mayKeepOpen: false,
-          mayShare: true,
+          // Its button would stand over the one this picture is about.
+          mayShare: false,
           minutes: null,
           missedId: "missed",
           nextDay: null,
