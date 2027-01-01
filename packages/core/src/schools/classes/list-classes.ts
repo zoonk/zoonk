@@ -57,9 +57,10 @@ export const listClasses = defineSchoolList({
   area: "classes",
   complete: async (listed) => ({
     ...listed,
-    titles: await readCourseTitles(
-      listed.classes.flatMap(({ subjects }) => subjects.map(({ key }) => key)),
-    ),
+    titles: await readCourseTitles({
+      languages: listed.languages,
+      subjectKeys: listed.classes.flatMap(({ subjects }) => subjects.map(({ key }) => key)),
+    }),
   }),
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema(), yearId: uuidSchema().optional() }),
