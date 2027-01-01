@@ -649,15 +649,20 @@
   }
 }
 
+/* The app's own two cards, at the size a page's words have. */
+.teams-sees {
+  zoom: 1.25;
+
+  @media (width < 64rem) {
+    zoom: 1.1;
+  }
+}
+
 /* A law's lessons, large enough to be what the page is about. */
 .teams-law-lessons {
   & ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: 32px;
-  }
-
-  & [data-slot="course-art"] {
-    background: var(--st-surface);
   }
 }
 

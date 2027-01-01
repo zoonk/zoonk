@@ -103,14 +103,16 @@ function WhoSeesWhat() {
   return (
     <Field tone="paper">
       <div className="st-wrap st-room">
-        <SeesCards
-          words={{
-            onlyYou: person,
-            onlyYouTitle: t("Only the person sees"),
-            they: company,
-            theyTitle: t("The company sees"),
-          }}
-        />
+        <div className="teams-sees">
+          <SeesCards
+            words={{
+              onlyYou: person,
+              onlyYouTitle: t("Only the person sees"),
+              they: company,
+              theyTitle: t("The company sees"),
+            }}
+          />
+        </div>
       </div>
     </Field>
   );
