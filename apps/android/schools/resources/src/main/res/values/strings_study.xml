@@ -38,7 +38,7 @@
     <string name="school_study_start">Start</string>
     <!-- Goes on with work already begun. -->
     <string name="school_study_continue">Continue</string>
-    <string name="school_study_not_there_yet">Your class isn’t there yet</string>
+    <string name="school_study_not_there_yet">Comes later</string>
     <!-- [navigation-action] The lesson a student does next. -->
     <string name="school_study_next">Next</string>
     <string name="school_nothing_yet">Nothing here yet</string>
@@ -181,5 +181,10 @@
     <!-- Where a country's sign language translator would be. -->
     <string name="school_signing_failed">It didn’t open. Check the connection and try again.</string>
     <!-- On a subject's page, over the work its teacher gave outside the course. -->
-    <string name="school_subject_from_teacher">From your teacher</string>
+    <string name="school_subject_your_work">Your work</string>
+    <string name="school_subject_earlier">Earlier</string>
+    <plurals name="school_subject_progress">
+        <item quantity="one">%1$d of %2$d done</item>
+        <item quantity="other">%1$d of %2$d done</item>
+    </plurals>
 </resources>

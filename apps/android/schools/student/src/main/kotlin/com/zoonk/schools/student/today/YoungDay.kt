@@ -71,11 +71,11 @@ internal fun AtFlag(size: Dp) {
 
 @Composable
 internal fun YoungDay(
-    day: OpenMyDayOutput,
+    overview: OpenMyDayOutput,
     opener: ItemOpener,
 ) {
     val choices =
-        with(day) {
+        with(overview.day) {
             val items = listOfNotNull(top) + catchUp.orEmpty().flatMap { it.items } + due + next + replies + tests
             (
                 items.map {
@@ -84,7 +84,7 @@ internal fun YoungDay(
                         it.title,
                         it,
                     )
-                } + events.map { Choice("${it.day}-${it.title}", it.title) }
+                } + overview.events.map { Choice("${it.day}-${it.title}", it.title) }
             ).distinctBy { it.key }.take(4)
         }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
@@ -112,7 +112,7 @@ internal fun YoungDay(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                if (choice == null) AtFlag(240.dp) else choice.Art(212.dp, day.languages)
+                if (choice == null) AtFlag(240.dp) else choice.Art(212.dp, overview.languages)
                 IconButton({ voice.say(title, locale) }, Modifier.align(Alignment.TopEnd).padding(8.dp)) {
                     Icon(painterResource(ZoonkR.drawable.ic_volume_up), stringResource(R.string.school_read_hear, title))
                 }
@@ -139,7 +139,7 @@ internal fun YoungDay(
                             voice.say(other.title, locale)
                         }.semantics { contentDescription = other.title },
                     Alignment.Center,
-                ) { other.Art(52.dp, day.languages) }
+                ) { other.Art(52.dp, overview.languages) }
             }
         }
     }

@@ -44,6 +44,7 @@ import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import com.zoonk.android.R as ZoonkR
+import com.zoonk.schools.api.models.StudentDay as Day
 
 @Composable
 fun ColumnScope.StudentDay(
@@ -51,25 +52,47 @@ fun ColumnScope.StudentDay(
     app: SchoolsContainer,
     navigator: SchoolNavigator,
 ) {
-    val opener = rememberItemOpener(app, navigator)
-    val here = LocalPeopleHere.current
     val age =
-        here.current
+        LocalPeopleHere.current.current
             ?.who
             ?.age
-            ?.toInt()
-    val older = age == null || age >= 13
-    val language = day.speaking.firstOrNull()?.takeIf { day.top == null }
+    val plan = day.day
+    val language = plan.speaking.firstOrNull()?.takeIf { plan.top == null }
     if (age != null && age <= 7) {
-        if (language != null && day.catchUp == null) {
-            LanguageCover(language.subject.id, language.courseId, app, navigator)
+        if (language != null && plan.catchUp == null) {
+            LanguageCover(
+                language.subject.id,
+                language.courseId,
+                app,
+                navigator,
+                language.subject.name.readName(currentLocale().language, day.languages),
+            )
         } else {
-            YoungDay(day, opener)
+            YoungDay(day, rememberItemOpener(app, navigator))
         }
         return
     }
+    DayNow(plan, day.languages, day.today.dayNow(), app, navigator, overview = day)
+    day.goal?.let { ClassGoalLine(it.share.toFloat(), buddies = age != null && age < 13, quiet = true) }
+}
+
+@Composable
+internal fun ColumnScope.DayNow(
+    day: Day,
+    languages: List<String>,
+    today: LocalDate,
+    app: SchoolsContainer,
+    navigator: SchoolNavigator,
+    overview: OpenMyDayOutput? = null,
+    hasBegun: Boolean = true,
+    after: (@Composable () -> Unit)? = null,
+) {
+    val here = LocalPeopleHere.current
+    val age = here.current?.who?.age
+    val older = age == null || age >= 13
+    val opener = rememberItemOpener(app, navigator)
+    val language = day.speaking.firstOrNull()?.takeIf { day.top == null }
     val first = day.top ?: day.next.firstOrNull()?.takeIf { language == null }
-    val today = day.dayNow()
     val locale = currentLocale()
     val due: @Composable (DayItem) -> String? = { item ->
         item.dueOn
@@ -81,13 +104,13 @@ fun ColumnScope.StudentDay(
     val days = day.catchUp?.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
     val wrote = stringResource(R.string.school_today_from_teacher)
     val cards = mutableListOf<@Composable () -> Unit>()
-    if (!older && here.hasLessons && ownBuddy() == null) cards.add { PickBuddyCard(app) }
+    if (overview != null && !older && here.hasLessons && ownBuddy() == null) cards.add { PickBuddyCard(app) }
     if (days != null && (first != null || language != null)) {
         cards.add { Door(missed, PictureKind.Missed, line = days) { navigator.open(CatchUpPage) } }
     }
-    day.replies.forEach { item -> cards.add { ItemDoor(item, day.languages, opener, wrote, letter = true) } }
+    day.replies.forEach { item -> cards.add { ItemDoor(item, languages, opener, wrote, letter = true) } }
     day.due.forEach { item ->
-        cards.add { ItemDoor(item, day.languages, opener, if (item.hasWords) wrote else due(item), letter = item.hasWords) }
+        cards.add { ItemDoor(item, languages, opener, if (item.hasWords) wrote else due(item), letter = item.hasWords) }
     }
     day.tests.forEach { item ->
         cards.add {
@@ -97,30 +120,36 @@ fun ColumnScope.StudentDay(
                     item.isMissed -> stringResource(R.string.school_today_with_teacher)
                     else -> due(item)
                 }
-            ItemDoor(item, day.languages, opener, line)
+            ItemDoor(item, languages, opener, line)
         }
     }
-    day.events.forEach { event ->
+    overview?.events?.forEach { event ->
         cards.add { Door(event.title, PictureKind.Plan, line = showNearDay(event.day.toJavaLocalDate(), today).labelCased(locale)) }
     }
     day.speaking.drop(if (language == null) 0 else 1).forEach {
-        val name = it.subject.name.readName(locale.language, day.languages)
+        val name = it.subject.name.readName(locale.language, languages)
         cards.add { Door(name, PictureKind.Talk) { navigator.open(SubjectPage(it.subject.id, name)) } }
     }
-    day.next.filter { it.key != first?.key }.forEach { item -> cards.add { ItemDoor(item, day.languages, opener) } }
+    day.next.filter { it.key != first?.key }.forEach { item -> cards.add { ItemDoor(item, languages, opener) } }
 
     when {
         first != null -> {
             SchoolCover(
                 first.title,
                 PictureKind.Lesson,
-                line = factsLine(first.subject.name.readName(locale.language, day.languages), due(first)),
-                art = { first.Picture(it, day.languages) },
+                line = factsLine(if (overview != null) first.subject.name.readName(locale.language, languages) else null, due(first)),
+                art = { first.Picture(it, languages) },
             ) { StartButton(first, opener, Modifier.fillMaxWidth()) }
         }
 
         language != null -> {
-            LanguageCover(language.subject.id, language.courseId, app, navigator)
+            LanguageCover(
+                language.subject.id,
+                language.courseId,
+                app,
+                navigator,
+                if (overview == null) null else language.subject.name.readName(locale.language, languages),
+            )
         }
 
         days != null -> {
@@ -129,7 +158,7 @@ fun ColumnScope.StudentDay(
             }
         }
 
-        here.hasLessons -> {
+        hasBegun && here.hasLessons -> {
             SchoolCover(
                 stringResource(R.string.school_today_all_done),
                 PictureKind.Goal,
@@ -142,12 +171,12 @@ fun ColumnScope.StudentDay(
             )
         }
 
-        cards.isEmpty() -> {
+        hasBegun && cards.isEmpty() -> {
             SchoolCover(stringResource(R.string.school_today_nothing_coming), PictureKind.Nothing)
         }
     }
     var expanded by rememberSaveable { mutableStateOf(false) }
-    if (cards.isNotEmpty()) {
+    if (cards.isNotEmpty() || after != null) {
         Doors {
             if (!expanded && cards.size > 4) {
                 cards.take(3).forEach { it() }
@@ -157,7 +186,7 @@ fun ColumnScope.StudentDay(
             } else {
                 cards.forEach { it() }
             }
+            after?.invoke()
         }
     }
-    day.goal?.let { ClassGoalLine(it.share.toFloat(), buddies = !older, quiet = true) }
 }

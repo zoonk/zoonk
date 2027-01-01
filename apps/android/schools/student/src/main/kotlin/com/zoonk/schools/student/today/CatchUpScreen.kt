@@ -41,24 +41,24 @@ internal fun CatchUpScreen(
         stringResource(R.string.school_today_away),
         app.today.student,
         navigator = navigator,
-        bottomBar = { day ->
-            day.catchUp.orEmpty().firstNotNullOfOrNull { it.items.firstOrNull() }?.let { first ->
+        bottomBar = { overview ->
+            overview.day.catchUp.orEmpty().firstNotNullOfOrNull { it.items.firstOrNull() }?.let { first ->
                 { TaskActions { main -> StartButton(first, opener, main) } }
             }
         },
-    ) { day ->
-        val days = day.catchUp.orEmpty()
+    ) { overview ->
+        val days = overview.day.catchUp.orEmpty()
         if (days.isEmpty()) AllDone(stringResource(R.string.school_today_back_with_class))
-        val today = day.dayNow()
+        val today = overview.today.dayNow()
         days.forEach { missed ->
             SectionHeader(formatDate(LocalDate.parse(missed.day), currentLocale(), DateStyle.Weekday, today))
-            missed.classes.forEach { MissedClassRow(it, day.languages, app) }
+            missed.classes.forEach { MissedClassRow(it, overview.languages, app) }
             if (missed.items.isNotEmpty()) {
                 Doors {
                     missed.items.forEach { item ->
                         ItemDoor(
                             item,
-                            day.languages,
+                            overview.languages,
                             opener,
                             item.minutes?.let { stringResource(R.string.school_today_minutes, it.toInt()) },
                         )

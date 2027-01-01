@@ -55,6 +55,7 @@ internal fun LanguageCover(
     courseId: String,
     app: SchoolsContainer,
     navigator: SchoolNavigator,
+    subjectName: String?,
 ) {
     val course = remember(classSubjectId, courseId) { SeeMyLanguageInput(UUID.fromString(classSubjectId), UUID.fromString(courseId)) }
     val model = viewModel(key = "$classSubjectId/$courseId") { LanguageModel(app.students, course) }
@@ -70,7 +71,7 @@ internal fun LanguageCover(
         when {
             question != null -> Placement(question, model, seen.targetLanguage, app)
             review != null -> Words(language, review, model)
-            else -> NextLesson(language, seen, model)
+            else -> NextLesson(language, subjectName, seen, model)
         }
     }
 }
@@ -78,6 +79,7 @@ internal fun LanguageCover(
 @Composable
 private fun NextLesson(
     language: String,
+    subjectName: String?,
     seen: SeeMyLanguageOutput,
     model: LanguageModel,
 ) {
@@ -87,7 +89,7 @@ private fun NextLesson(
     SchoolCover(
         if (check) stringResource(R.string.school_language_where) else lesson?.title ?: stringResource(R.string.school_language_coming),
         PictureKind.Talk,
-        line = language,
+        line = subjectName,
         picture = lesson?.picture,
         ground = CoverGround.Language,
         chip = {

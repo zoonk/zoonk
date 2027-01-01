@@ -3,8 +3,6 @@ package com.zoonk.schools.student.subjects
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +31,7 @@ import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.readName
 import kotlinx.coroutines.launch
@@ -63,7 +62,7 @@ fun SubjectsScreen(
                     val language = currentLocale().language
                     var expanded by rememberSaveable { mutableStateOf(false) }
                     if (mine.subjects.isEmpty() && earned.isEmpty() && shared == null) {
-                        Text(stringResource(R.string.school_nothing_yet), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        SchoolCover(stringResource(R.string.school_nothing_yet), PictureKind.Nothing)
                     }
                     Doors {
                         mine.subjects.forEach { subject ->
