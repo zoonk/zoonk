@@ -60,6 +60,9 @@ export type Draft = {
   whoeverJoins: boolean;
 };
 
+/** Whom somebody picked already, before the sheet opened. */
+export type PickedTo = Pick<Draft, "everyone" | "groupIds" | "people">;
+
 /** How many people one link for a group chat lets in. Whoever runs the company still says yes to each. */
 export const LINK_PEOPLE = 200;
 

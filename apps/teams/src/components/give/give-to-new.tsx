@@ -1,52 +1,22 @@
 "use client";
 
-import { countOnPlan } from "@/components/billing/count-on-plan";
-import { StartPaying } from "@/components/billing/start-paying";
-import { useAddedPrice, useTeamPrice } from "@/components/billing/use-price";
+import { type PeopleList } from "@/components/people/list-questions";
 import { useChange } from "@/components/use-change";
-import { type Offer } from "@/lib/billing";
-import { getGivePath } from "@/lib/give-paths";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
-import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { bringPeopleAction } from "./give-actions";
+import { bringNewAction } from "./give-actions";
 import { GiveFooter } from "./give-footer";
 import { GiveLink } from "./give-link";
 import { type FormProps, LinkButton } from "./give-parts";
 import { GiveWhen } from "./give-when";
-import { type Thing } from "./giving";
 import { type NewName, NewNames, listWritten, toNewName } from "./new-names";
 import { PickLawGroup } from "./pick-law-group";
 import { toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
+import { useNewPrice } from "./use-new-price";
+import { usePlanFirst } from "./use-plan-first";
 import { useTerms } from "./use-terms";
-
-/** What they add to the bill, or what all of them cost where there's no plan yet. Null with a contract. */
-function usePrice(offer: Offer | null, people: number): string | null {
-  const t = useExtracted();
-  const added = useAddedPrice(offer, people);
-  const whole = useTeamPrice(offer, people + 1);
-
-  if (offer?.isPaying === false) {
-    return people > 0 ? whole : null;
-  }
-
-  return added === null
-    ? null
-    : t({
-        description:
-          "Beside a button that gives a course to people who aren't at the company yet: what they add to its bill. {price} is a price, such as $10.",
-        message: "{price} more a month",
-        values: { price: added },
-      });
-}
-
-/** Where they come back to from paying. A language has no page of its own here, so its bill opens. */
-function toPage(thing: Thing, personIds: readonly string[]): string | undefined {
-  return thing.kind === "training" || thing.kind === "situation"
-    ? getGivePath(thing, personIds)
-    : undefined;
-}
+import { WhoTheyAre } from "./who-they-are";
 
 /** For a company with nobody else in it: whoever it's for comes in with it. */
 export function GiveToNew({ choices, company, from, onBack, onDone, today, what }: FormProps) {
@@ -54,13 +24,12 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
   const [names, setNames] = useState<NewName[]>(() => [toNewName()]);
   const [draft, setDraft] = useDraft({ from, what });
   const bringing = useChange();
+  /** What was typed, when it asks who somebody is. */
+  const [asked, setAsked] = useState<PeopleList | null>(null);
 
   const offer = choices?.offer ?? null;
-  const needsPlan = offer?.isPaying === false;
-  const [isPaying, setIsPaying] = useState(false);
-  const [brought, setBrought] = useState<readonly string[]>([]);
 
-  const { giveIt, link, pending, sendToChat } = useGiveIt({
+  const { giveIt, isLinking, link, pending, sendToChat } = useGiveIt({
     arriving: 0,
     company,
     onDone,
@@ -69,7 +38,8 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
   });
 
   const written = listWritten(names);
-  const price = usePrice(offer, written.length);
+  const price = useNewPrice(offer, written.length);
+  const { plan, planFirst } = usePlanFirst({ added: written.length, company, offer, thing });
 
   const { askFirst, giving, lawDueIn, left, question, toldOn, when } = useTerms({
     choices,
@@ -81,29 +51,41 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
     what,
   });
 
+  // With no plan they wait, and come in the moment it starts.
+  const giveThem = (personIds: string[]) => {
+    const to = { groupIds: [], kind: "some" as const, personIds };
+    planFirst(() => giveIt({ ...giving, to, whoeverJoins: false }), to);
+  };
+
   const bringThem = () =>
     bringing.change(
       () =>
-        bringPeopleAction({ company, people: written.map(({ email, name }) => ({ email, name })) }),
+        bringNewAction({ company, people: written.map(({ email, name }) => ({ email, name })) }),
       {
-        // With no plan they wait, and come in the moment it starts.
-        onReady: ({ personIds }) => {
-          if (needsPlan) {
-            setBrought(personIds);
-            setIsPaying(true);
-          } else {
-            giveIt({
-              ...giving,
-              to: { groupIds: [], kind: "some", personIds },
-              whoeverJoins: false,
-            });
-          }
-        },
+        onReady: (brought) =>
+          "list" in brought ? setAsked(brought.list) : giveThem(brought.personIds),
       },
     );
 
   if (link) {
     return <GiveLink offer={offer} path={link} what={what} />;
+  }
+
+  if (asked) {
+    return (
+      <>
+        <WhoTheyAre
+          company={company}
+          isGiving={pending}
+          list={asked}
+          offer={offer}
+          onBack={() => setAsked(null)}
+          onBrought={giveThem}
+          onRead={setAsked}
+        />
+        {plan}
+      </>
+    );
   }
 
   return (
@@ -126,8 +108,8 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
           withDaysIn={false}
         />
         <LinkButton
-          busy={pending}
-          onClick={() => askFirst(() => (needsPlan ? setIsPaying(true) : sendToChat(giving)))}
+          busy={isLinking}
+          onClick={() => askFirst(() => planFirst(() => sendToChat(giving)))}
         />
       </DrawerContent>
       <GiveFooter
@@ -149,16 +131,7 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
         whoeverJoins={false}
       />
       {question}
-      {offer && (
-        <StartPaying
-          company={company}
-          offer={offer}
-          onOpenChange={setIsPaying}
-          open={isPaying}
-          page={toPage(thing, brought)}
-          people={countOnPlan(offer, written.length)}
-        />
-      )}
+      {plan}
     </>
   );
 }

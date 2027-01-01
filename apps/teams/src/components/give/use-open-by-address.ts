@@ -2,15 +2,11 @@
 
 import { GIVE_PARAM, TO_PARAM } from "@/lib/give-paths";
 import { PAID_PARAM } from "@zoonk/core/teams/money/billing-paths";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-export type AskedByAddress = { hasPaid: boolean; personIds: string[] };
-
-function readIds(sent: string | null): string[] {
-  return (sent ?? "").split(",").flatMap((id) => uuidSchema().safeParse(id).data ?? []);
-}
+/** `to`: whoever they had picked, as `getGivePath` says it. */
+export type AskedByAddress = { hasPaid: boolean; to: string[] };
 
 /** Opens the sheet for whoever came to its page to give it, once: loading the page again only shows the page. */
 export function useOpenByAddress(open: (asked: AskedByAddress) => void, isOn: boolean): void {
@@ -24,7 +20,12 @@ export function useOpenByAddress(open: (asked: AskedByAddress) => void, isOn: bo
     }
 
     hasOpened.current = true;
-    open({ hasPaid: search.has(PAID_PARAM), personIds: readIds(search.get(TO_PARAM)) });
+
+    open({
+      hasPaid: search.has(PAID_PARAM),
+      to: (search.get(TO_PARAM) ?? "").split(",").filter(Boolean),
+    });
+
     globalThis.history.replaceState(null, "", path);
   });
 }

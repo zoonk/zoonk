@@ -5,7 +5,7 @@ import { useState } from "react";
 import {
   type Draft,
   type GiveFrom,
-  type PickedPerson,
+  type PickedTo,
   type What,
   type When,
   toDueWhen,
@@ -31,11 +31,11 @@ export function getFirstWhen({
 /** Only whoever runs training gives to everybody. Somebody picked by name has no days counted from their first one. */
 export function useDraft({
   from: { group, people },
-  picked = [],
+  picked = null,
   what: { law, minutes, thing },
 }: {
   from: GiveFrom;
-  picked?: readonly PickedPerson[];
+  picked?: PickedTo | null;
   what: What;
 }) {
   const mine = useCompany()?.current;
@@ -46,17 +46,18 @@ export function useDraft({
     everyone:
       !group &&
       !people &&
-      picked.length === 0 &&
+      !picked &&
       lawGroup?.isEveryone === true &&
       mine !== undefined &&
       runsCompany(mine),
     groupIds: [],
     lawGroup: lawGroup?.id,
-    people: picked,
+    people: [],
     showOne: false,
     ticked: {},
     when: getFirstWhen({ dueIn: people ? null : lawGroup?.dueIn, minutes, thing }),
     whoeverJoins: true,
+    ...picked,
   }));
 }
 

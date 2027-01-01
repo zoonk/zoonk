@@ -8,7 +8,7 @@ import { getLessonEditorActions } from "@/lib/lesson-editor-actions";
 import { getEditedLesson } from "@/lib/my-lessons";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { missing, readyOrMissing } from "@/lib/ready-or-missing";
-import { getDraftPath } from "@/lib/training-paths";
+import { getCoursePath } from "@/lib/training-paths";
 import { BeingWritten } from "@zoonk/editor/lesson/being-written";
 import { LessonEditor } from "@zoonk/editor/lesson/lesson-editor";
 import { TryLesson } from "@zoonk/editor/preview/try-lesson";
@@ -52,7 +52,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
   const { company, cost, lesson, organizationId, subscribed, training, trainingId } =
     await readLesson({ params });
 
-  const draftPath = getDraftPath({ company, trainingId });
+  const draftPath = getCoursePath({ company, trainingId });
   const hasScreens = lesson.screens.length > 0;
 
   const edition = training.editions.find(({ lessons }) =>

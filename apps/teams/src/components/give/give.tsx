@@ -13,6 +13,7 @@ import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type GiveChoices, openGiveAction } from "./give-actions";
@@ -78,13 +79,9 @@ export function Give({
 
 type Reading = ReturnType<typeof readChoices>;
 
-async function readChoices(
-  company: string,
-  personIds: readonly string[],
-): Promise<GiveChoices | null> {
-  const { data: answer } = await safeAsync(() =>
-    openGiveAction({ company, personIds: [...personIds] }),
-  );
+async function readChoices(company: string, to: readonly string[]): Promise<GiveChoices | null> {
+  const personIds = to.filter((id) => uuidSchema().safeParse(id).success);
+  const { data: answer } = await safeAsync(() => openGiveAction({ company, personIds }));
 
   return answer?.status === "ready" ? answer.data : null;
 }
@@ -95,7 +92,7 @@ export function useGive({ from, ...given }: Given) {
   const openOn = ({
     hasPaid = false,
     made = null,
-    personIds = [],
+    to = [],
   }: Partial<AskedByAddress> & { made?: NamedThing | null }) =>
     show(
       <GiveSheet
@@ -103,8 +100,8 @@ export function useGive({ from, ...given }: Given) {
         from={from}
         hasPaid={hasPaid}
         made={made}
-        personIds={personIds}
-        reading={readChoices(given.company, personIds)}
+        reading={readChoices(given.company, to)}
+        to={to}
       />,
     );
 
@@ -117,17 +114,17 @@ function GiveSheet({
   hasPaid,
   made,
   onGiven,
-  personIds,
   reading,
+  to,
   today,
 }: Given & {
   /** They come back from paying, which may not be saved yet. */
   hasPaid: boolean;
   /** What `from.take` made. */
   made: NamedThing | null;
-  /** Whom they picked before they left to pay. */
-  personIds: readonly string[];
   reading: Reading;
+  /** Whom they picked before they left to pay. */
+  to: readonly string[];
 }) {
   const { isOpen, read: choices, setIsOpen, setRead: setChoices } = useSheetReading(reading);
   const [picked, setPicked] = useState<NamedThing | null>(made);
@@ -156,7 +153,7 @@ function GiveSheet({
           {hasPaid && (
             <AfterPaying
               choices={choices}
-              onRead={() => void readChoices(company, personIds).then(setChoices)}
+              onRead={() => void readChoices(company, to).then(setChoices)}
               company={company}
             />
           )}
@@ -170,6 +167,7 @@ function GiveSheet({
                 setIsOpen(false);
                 onGiven?.();
               }}
+              to={to}
               today={today}
               what={what}
             />

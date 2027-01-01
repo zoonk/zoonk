@@ -13,13 +13,24 @@ import { useFormStatus } from "react-dom";
 
 const MOST_WORDS = 500;
 
-export function NeedFieldInput(props: { defaultValue?: string; id: string; placeholder: string }) {
+export function NeedFieldInput({
+  isLarge,
+  ...props
+}: {
+  defaultValue?: string;
+  id: string;
+  isLarge: boolean;
+  placeholder: string;
+}) {
   const kept = useKeptTyping(props);
 
   return (
     <input
       autoComplete="off"
-      className="placeholder:text-muted-foreground h-11 w-full min-w-0 flex-1 bg-transparent text-ellipsis outline-none"
+      className={cn(
+        "placeholder:text-muted-foreground w-full min-w-0 bg-transparent text-ellipsis outline-none @xl/need:flex-1",
+        isLarge ? "h-11 flex-1" : "h-8 @xl/need:h-11",
+      )}
       enterKeyHint="go"
       maxLength={MOST_WORDS}
       name="need"

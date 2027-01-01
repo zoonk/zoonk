@@ -22,6 +22,11 @@ export async function writeDrawnLesson({
   key: string;
   lessonId: string;
 }): Promise<void> {
+  // Two sample companies can have the same course, whose lessons are the same rows.
+  if ((await db.$count(tables.steps, eq(tables.steps.lessonId, lessonId))) > 0) {
+    return;
+  }
+
   const { brief, made, parts, program, words } = readDrawnLesson(key);
 
   if (!made) {

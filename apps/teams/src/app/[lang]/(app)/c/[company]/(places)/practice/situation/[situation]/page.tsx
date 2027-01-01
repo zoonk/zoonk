@@ -10,7 +10,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getSituationPage, getTeamPractice, getWhoPracticed } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
 import { missing } from "@/lib/ready-or-missing";
-import { getDraftPath } from "@/lib/training-paths";
+import { getCoursePath } from "@/lib/training-paths";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
@@ -74,7 +74,7 @@ async function Situation({ params, searchParams }: Props) {
       }
       back={
         course
-          ? { href: getDraftPath({ company, trainingId: course.id }), label: course.title }
+          ? { href: getCoursePath({ company, trainingId: course.id }), label: course.title }
           : {
               href: getCompanyPath(company, "/practice"),
               label: t({

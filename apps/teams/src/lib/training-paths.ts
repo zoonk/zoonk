@@ -11,10 +11,6 @@ export function getCoursePath({ company, trainingId }: OfTraining): string {
   return getCompanyPath(company, `/courses/${trainingId}`);
 }
 
-export function getDraftPath({ company, trainingId }: OfTraining): string {
-  return getCoursePath({ company, trainingId });
-}
-
 export function getDocumentPath({
   company,
   documentId,
@@ -42,10 +38,6 @@ export function getDocumentFilePath({
   documentId: string;
 }): string {
   return `/api/documents/${company}/${documentId}`;
-}
-
-export function getStillRightPath({ company, trainingId }: OfTraining): string {
-  return getCoursePath({ company, trainingId });
 }
 
 export function getStillRightLessonPath({

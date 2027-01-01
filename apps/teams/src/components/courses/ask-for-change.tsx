@@ -2,7 +2,7 @@
 
 import { useChange } from "@/components/use-change";
 import { changeInWordsAction } from "@/lib/actions/training-actions";
-import { getDraftPath } from "@/lib/training-paths";
+import { getCoursePath } from "@/lib/training-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
@@ -79,7 +79,7 @@ export function AskForChangeSheet({
         save(() => changeInWordsAction(company, { lessonId, trainingId, words }), {
           onReady: () => {
             if (opensCourse) {
-              push(getDraftPath({ company, trainingId }));
+              push(getCoursePath({ company, trainingId }));
             }
           },
           refusals,

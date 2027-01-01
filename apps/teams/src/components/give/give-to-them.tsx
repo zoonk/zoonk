@@ -16,7 +16,7 @@ import {
   type Draft,
   type GiveFrom,
   type NamedThing,
-  type PickedPerson,
+  type PickedTo,
   getDueIn,
   hasTargets,
   mayBeJoined,
@@ -24,6 +24,7 @@ import {
 import { PickLawGroup } from "./pick-law-group";
 import { getFirstWhen, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
+import { usePlanFirst } from "./use-plan-first";
 import { countArriving, countPeople, countWaiting, knowsDay, usePreview } from "./use-preview";
 import { useTerms } from "./use-terms";
 
@@ -125,13 +126,13 @@ export function GiveToThem({
   picked,
   today,
   what,
-}: FormProps & { picked: readonly PickedPerson[] }) {
+}: FormProps & { picked: PickedTo | null }) {
   const { law, minutes, thing } = what;
   const [draft, setDraft] = useDraft({ from, picked, what });
   const { isRead, preview, read } = usePreview({ company, draft, from, thing });
   const arriving = countArriving(preview, { from, whoeverJoins: draft.whoeverJoins });
 
-  const { giveByLink, giveIt, link, pending } = useGiveIt({
+  const { giveByLink, giveIt, isLinking, link, pending } = useGiveIt({
     arriving,
     company,
     onDone,
@@ -153,6 +154,8 @@ export function GiveToThem({
 
   const lawGroup = law?.groups.find(({ id }) => id === draft.lawGroup);
   const targets = choices?.targets ?? null;
+  const offer = choices?.offer ?? null;
+  const { plan, planFirst } = usePlanFirst({ company, offer, thing });
 
   const update = (next: Partial<Draft>) => {
     const changed = { ...draft, ...next };
@@ -167,7 +170,7 @@ export function GiveToThem({
   };
 
   if (link) {
-    return <GiveLink offer={choices?.offer ?? null} path={link} what={what} />;
+    return <GiveLink offer={offer} path={link} what={what} />;
   }
 
   return (
@@ -213,7 +216,10 @@ export function GiveToThem({
           isUndecided={lawGroup?.isUndecided === true}
           linkButton={
             canLink({ draft, from }) && (
-              <LinkButton busy={pending} onClick={() => askFirst(() => giveByLink(giving))} />
+              <LinkButton
+                busy={isLinking}
+                onClick={() => askFirst(() => planFirst(() => giveByLink(giving), giving.to))}
+              />
             )
           }
           onChange={update}
@@ -227,13 +233,16 @@ export function GiveToThem({
         left={left}
         onBack={onBack}
         // What was just written may be in a language some of them don't read.
-        onGive={() => (left > 0 ? askFirst(() => read(draft)) : giveIt(giving))}
+        onGive={() =>
+          left > 0 ? askFirst(() => read(draft)) : planFirst(() => giveIt(giving), giving.to)
+        }
         pending={pending}
         people={countPeople(preview) + arriving}
         preview={preview}
         whoeverJoins={giving.whoeverJoins}
       />
       {question}
+      {plan}
     </>
   );
 }

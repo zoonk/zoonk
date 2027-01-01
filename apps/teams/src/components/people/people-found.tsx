@@ -23,10 +23,10 @@ function useAddWords({
   ...choices
 }: { list: PeopleList } & Pick<
   ReturnType<typeof useListChoices>,
-  "changing" | "coming" | "left" | "out"
+  "changing" | "coming" | "left" | "out" | "same"
 >): string {
   const t = useExtracted();
-  const { changing, coming, left, out } = choices;
+  const { changing, coming, left, out, same } = choices;
   const { isFirst, needEmail } = list;
   const isNewAlone = changing.length + left.size === 0;
   const isCounted = coming.length > 0 && (isFirst ? out.size + needEmail.length > 0 : isNewAlone);
@@ -37,6 +37,10 @@ function useAddWords({
       message: "{count, plural, one {Add # person} other {Add # people}}",
       values: { count: coming.length },
     });
+  }
+
+  if (same.length > 0 && coming.length + changing.length + left.size === 0) {
+    return t({ description: "[button] Leaves a finished screen.", message: "Done" });
   }
 
   return isFirst ? t("Add everyone") : t("Update everyone");

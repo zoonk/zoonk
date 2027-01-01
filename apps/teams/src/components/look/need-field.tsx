@@ -16,7 +16,6 @@ export function NeedField({
   id,
   label,
   placeholder,
-  shortLabel,
   size = "line",
 }: {
   /** What its paperclip takes, sent as `files`. Left out, it has none. */
@@ -30,8 +29,6 @@ export function NeedField({
   label: string;
   /** How the sentence could end. */
   placeholder: string;
-  /** For a phone, where the whole start leaves no room to type. */
-  shortLabel?: string;
   size?: "large" | "line";
 }) {
   const isLarge = size === "large";
@@ -57,21 +54,24 @@ export function NeedField({
       >
         <div
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-1.5 text-base @xl/need:text-lg",
-            isLarge && "basis-full text-lg @xl/need:basis-0 @xl/need:text-xl",
+            "flex min-w-0 flex-1 @xl/need:items-center @xl/need:gap-1.5",
+            isLarge
+              ? "basis-full text-lg @xl/need:basis-0 @xl/need:text-xl"
+              : "flex-col text-base @xl/need:flex-row @xl/need:text-lg",
           )}
         >
-          <label className={isLarge ? "sr-only" : "shrink-0 font-medium"} htmlFor={id}>
-            {shortLabel ? (
-              <>
-                <span className="@xl/need:hidden">{shortLabel}</span>
-                <span className="hidden @xl/need:inline">{label}</span>
-              </>
-            ) : (
-              label
-            )}
+          <label
+            className={isLarge ? "sr-only" : "shrink-0 text-sm font-medium @xl/need:text-lg"}
+            htmlFor={id}
+          >
+            {label}
           </label>
-          <NeedFieldInput defaultValue={defaultValue} id={id} placeholder={placeholder} />
+          <NeedFieldInput
+            defaultValue={defaultValue}
+            id={id}
+            isLarge={isLarge}
+            placeholder={placeholder}
+          />
         </div>
         {accept && <NeedFieldFiles accept={accept} isLarge={isLarge} />}
         <NeedFieldSubmit isLarge={isLarge} isPosted={isPosted} />
