@@ -22,8 +22,8 @@ export async function MarkedSubjects({
       current={current}
       label={t("Subjects")}
       subjects={subjects.map(({ id, key, name }) => ({
-        id,
         href: toPath(id),
+        id,
         name: readName({ language, languages, name }),
         picture: <SubjectPicture languages={languages} subjectKey={key} />,
       }))}

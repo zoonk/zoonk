@@ -18,6 +18,7 @@ export default async function DaysPage({ searchParams }: PageProps<"/[lang]/sett
   const t = await getExtracted();
   const title = t("Days without class");
   const label = t({ description: "The months a school teaches in.", message: "Year" });
+
   return (
     <Suspense
       fallback={
@@ -30,6 +31,7 @@ export default async function DaysPage({ searchParams }: PageProps<"/[lang]/sett
         {async ({ areas, school }) => {
           const shown = await readShownYear({ schoolId: school.id, searchParams });
           const year = shown?.year;
+
           return (
             <SettingsPage
               back={{ href: year ? `/settings/year?year=${year.id}` : "/settings/year", label }}

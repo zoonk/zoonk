@@ -1,7 +1,7 @@
 "use client";
 
 import { getKindPicture } from "@/components/look/kind-stickers";
-import { SchoolCover, ON_COVER_CLASS } from "@/components/look/school-cover";
+import { ON_COVER_CLASS, SchoolCover } from "@/components/look/school-cover";
 import { getPapersPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { closeYearAction, dropDraftAction, openYearAction } from "@/lib/year-actions";
@@ -40,6 +40,20 @@ import { type YearView } from "./year-view";
 
 type Year = Pick<YearView, "ends" | "id" | "name" | "openClasses" | "starts" | "state">;
 
+function OpenClasses({ openClasses }: Pick<Year, "openClasses">) {
+  return (
+    <ListGroup>
+      {openClasses.map(({ id: classId, name: className }) => (
+        <ListRowLink href={`${getPapersPath(classId)}?show=print`} key={classId}>
+          <ListRowContent>
+            <ListRowTitle>{className}</ListRowTitle>
+          </ListRowContent>
+        </ListRowLink>
+      ))}
+    </ListGroup>
+  );
+}
+
 function CloseYear({ year: { id, name, openClasses } }: { year: Year }) {
   const t = useExtracted();
   const { change, pending } = useChange();
@@ -69,15 +83,7 @@ function CloseYear({ year: { id, name, openClasses } }: { year: Year }) {
               </DrawerTitle>
             </SheetHeader>
             <DrawerContent className="pt-2">
-              <ListGroup>
-                {openClasses.map(({ id: classId, name: className }) => (
-                  <ListRowLink href={`${getPapersPath(classId)}?show=print`} key={classId}>
-                    <ListRowContent>
-                      <ListRowTitle>{className}</ListRowTitle>
-                    </ListRowContent>
-                  </ListRowLink>
-                ))}
-              </ListGroup>
+              <OpenClasses openClasses={openClasses} />
             </DrawerContent>
             <DrawerFooter>
               <Button
@@ -185,11 +191,13 @@ export function YearStep({
   }
 
   const over = canClose && year.state === "open" && year.ends < today;
+
   if (!over && !canPrepare) {
     return null;
   }
 
   const firstYear = year.starts.split("-", 1)[0];
+
   const next =
     firstYear === year.ends.split("-", 1)[0]
       ? t("Get {year} ready", { year: String(Number(firstYear) + 1) })
@@ -206,9 +214,9 @@ export function YearStep({
             {canPrepare && (
               <LearnLink
                 className={buttonVariants({
+                  className: over ? ON_COVER_CLASS : undefined,
                   size: "lg",
                   variant: over ? "outline" : "default",
-                  className: over ? ON_COVER_CLASS : undefined,
                 })}
                 href={`/settings/year/next?from=${year.id}`}
               >

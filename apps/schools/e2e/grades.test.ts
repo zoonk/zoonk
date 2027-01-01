@@ -228,7 +228,9 @@ test("closing grades and looking at the sharing time both keep results private",
   await page.goto(`/classes/${classId}/reports?term=1`);
   const dialog = page.getByRole("dialog");
   await page.getByRole("button", { name: "Close without grades" }).click();
+
   await expect(dialog.getByText(/There are no grades/u)).toBeVisible();
+
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await page.getByRole("link", { name: "Enter grades" }).click();
   await addColumn(page, "Quiz");
