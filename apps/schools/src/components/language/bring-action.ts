@@ -22,5 +22,5 @@ export async function bringLanguagesAction(schoolId: Unchecked<string>, form: Fo
     })),
   );
 
-  return bringList({ schoolId, source: { files, weeks: 0 } });
+  return bringList({ schoolId, source: { files } });
 }

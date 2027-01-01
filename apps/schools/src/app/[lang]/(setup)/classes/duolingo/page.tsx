@@ -1,12 +1,12 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { BringLanguages } from "@/components/language/bring-languages";
+import { AskToBring, BringLanguages } from "@/components/language/bring-languages";
 import { CheckLanguages } from "@/components/language/check-languages";
 import { languageOptions } from "@/components/language/language-options";
 import { StepPage } from "@/components/setup/step-page";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getImport } from "@zoonk/core/schools/imports/get-import";
+import { getImport, getWhoBrings } from "@zoonk/core/schools/imports/get-import";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -27,16 +27,23 @@ async function MoveClasses({ searchParams }: Pick<Props, "searchParams">) {
     return <SignInGate next="/classes/duolingo" />;
   }
 
-  const { school } = current;
-  const importId = typeof list === "string" && isUuid(list) ? list : null;
-  const seen = importId ? readyOrMissing(await getImport({ importId, schoolId: school.id })) : null;
+  const { areas, school } = current;
 
-  if (list && !seen?.duolingo) {
-    notFound();
+  if (areas.people !== "change") {
+    const names = await getWhoBrings({ schoolId: school.id });
+    return <AskToBring names={readyOrMissing(names)} school={school} />;
   }
 
-  return importId && seen ? (
+  if (!list) {
+    return <BringLanguages school={school} />;
+  }
+
+  const importId = isUuid(list) ? list : notFound();
+  const seen = readyOrMissing(await getImport({ importId, schoolId: school.id }));
+
+  return seen?.duolingo ? (
     <CheckLanguages
+      duolingo={seen.duolingo}
       key={importId}
       languages={await languageOptions()}
       school={school}
@@ -44,7 +51,7 @@ async function MoveClasses({ searchParams }: Pick<Props, "searchParams">) {
       seen={seen}
     />
   ) : (
-    <BringLanguages school={school} />
+    notFound()
   );
 }
 

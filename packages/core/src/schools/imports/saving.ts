@@ -3,8 +3,8 @@ import { type AdultLanguages } from "../../library/courses/load-language-path";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { type Place } from "../places/find-place";
-import { type ImportedLanguage } from "./duolingo";
-import { type UnderstoodList } from "./understand-list";
+import { type PickedLanguage } from "./list-contract";
+import { type UnderstoodList } from "./settle-people";
 
 /** The ids of every row the import made, which is what undoing it takes back. */
 export type MadeRows = {
@@ -22,12 +22,8 @@ export type Saving = {
   /** The areas whoever brings the list may change. What they may not is left out of what is saved. */
   can: { contacts: boolean; custody: boolean; roles: boolean };
   db: SchoolsDb;
-  duolingo?: {
-    classes: ImportedLanguage[];
-    languages: Record<string, string>;
-    loaded: AdultLanguages;
-    now: Date;
-  };
+  /** What each class of Duolingo's reports learns, by its name. Null for one that comes without a language. */
+  duolingo?: { languages: Record<string, PickedLanguage | null>; loaded: AdultLanguages };
   keepsRecords: boolean;
   list: UnderstoodList;
   now: Date;

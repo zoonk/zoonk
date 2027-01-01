@@ -13,7 +13,7 @@ import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { toPicture } from "./lesson-picture";
 import { SchoolApp } from "./school-app";
-import { CLASS_ID, toId, toShownName, useCast } from "./school-data";
+import { CLASS_ID, toId, toShownName, useCast, useSchoolPlace } from "./school-data";
 import { StudentScreen } from "./school-student";
 
 const MONDAY = "2027-03-08";
@@ -26,6 +26,8 @@ const MINUTES = [
 ];
 
 const SO_FAR = 12;
+/** What every one of the classes from Duolingo is. */
+const GRADE = "7";
 
 const FROM_ENGLISH = ["es", "fr", "de"] as const;
 const FROM_ELSEWHERE = ["en", "es", "fr", "de"] as const;
@@ -48,7 +50,10 @@ function useMainLanguage() {
 /** What came back from Duolingo's reports: each class with its students and its language. */
 export function DuolingoClasses() {
   const { look } = useCast();
+  const { place } = useSchoolPlace();
+  const userLanguage = useAppLocale();
   const languages = useTaught();
+  const grades = place.stages.flatMap((stage) => stage.grades);
   const [first, second, third] = languages;
 
   const classes = [
@@ -65,6 +70,22 @@ export function DuolingoClasses() {
   return (
     <SchoolProviders>
       <CheckLanguages
+        duolingo={{
+          classes: classes.map(({ code, name, students }) => ({
+            gradeKeys: [GRADE],
+            isHere: false,
+            isLearning: false,
+            key: name,
+            language: code,
+            mayLearn: true,
+            name,
+            newStudents: students,
+            students,
+          })),
+          hasLanguages: true,
+          readers: [],
+          teaches: userLanguage,
+        }}
         importId={toId(1)}
         languages={languages}
         school={{ ...look, id: toId(1) }}
@@ -82,12 +103,8 @@ export function DuolingoClasses() {
             samePerson: [],
             sharedName: null,
           },
-          duolingo: classes.map(({ code, name }) => ({
-            minutes: TARGET,
-            name,
-            targetLanguage: code,
-          })),
-          grades: [],
+          duolingo: null,
+          grades: grades.map(({ key, name }) => ({ key, mayLearn: true, name })),
           keepsRecords: true,
           left: 0,
           leftOut: [],
@@ -129,6 +146,7 @@ export function LanguageWeek() {
           classId: CLASS_ID,
           courseId: toId(2),
           language: code,
+          own: [],
           rule: { enrollmentIds: [], from: MONDAY, minutes: TARGET },
           starts: MONDAY,
           weeks,

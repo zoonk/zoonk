@@ -40,6 +40,9 @@ export type ListStaff = ListPerson & {
   teaches: ListTeaching[];
 };
 
+/** What a class learns, and what its students read at home where that's the language their school teaches in. */
+export type PickedLanguage = { reads?: string; to: string };
+
 export type ListClass = { gradeKeys: string[]; key: string; name: string; shift: string | null };
 
 export type RowProblem = "birthDate" | "letter" | "name" | "short";
