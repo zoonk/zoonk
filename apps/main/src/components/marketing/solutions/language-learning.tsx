@@ -1,23 +1,28 @@
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { FadingPaper, TilesPaper, WordListPaper } from "@zoonk/learn/how-it-works/papers";
+import { WordReturns } from "@zoonk/learn/how-it-works/words-picture";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Say, Scene, back } from "@zoonk/ui/components/poster";
+import { PaperSheet, Scene, placeStyle } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
+import { CostSection } from "../cost-section";
 import { HeroGoal } from "../hero-goal";
-import { getFreeQuestion } from "../pages/shared-questions";
-import { Cast, Piece, Prop } from "../poster-art";
+import { getSwitchQuestion } from "../pages/shared-questions";
+import { Cast, Piece } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
+import { getUsualWords } from "../usual-words";
 
 /** "Hello" in the language the page's example learner is learning, never in the page's own. */
 const HELLO = { en: "Hello!", es: "¡Hola!" } as const;
 
 async function getLanguageLearningQuestions(): Promise<SolutionContent["questions"]> {
-  const [t, freeQuestion] = await Promise.all([getExtracted("marketing"), getFreeQuestion()]);
+  const [t, switchQuestion] = await Promise.all([getExtracted("marketing"), getSwitchQuestion()]);
 
   return [
+    switchQuestion,
     {
       answer: t(
         "No. You can type in any conversation, and you choose what your plan practices: listening, speaking, writing and new words.",
@@ -32,7 +37,6 @@ async function getLanguageLearningQuestions(): Promise<SolutionContent["question
       id: "level",
       question: t("I’m not a beginner. Do I start from zero?"),
     },
-    freeQuestion,
   ];
 }
 
@@ -105,20 +109,22 @@ async function LanguageHero() {
 
 /** Will lessons fit my reason, will I ever speak, can I write it, and I'm not a beginner. */
 export async function getLanguageLearningSolution(): Promise<SolutionContent> {
-  const [t, goals, questions] = await Promise.all([
+  const [t, goals, questions, usual] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getLanguageLearningQuestions(),
+    getUsualWords(),
   ]);
 
   return {
-    also: ["mistake-review", "study-reminders", "certificates", "spaced-review"],
+    also: ["writing-feedback", "mistake-review", "study-reminders", "certificates"],
     closing: t.rich({
       description:
         "The Language learning page's last question, over the box where a visitor types their goal. <em> marks the part on its own line.",
       message: "Who will you <em>talk to first?</em>",
       values: { em },
     }),
+    cost: (side) => <CostSection {...side} />,
     description: t(
       "Tell Zoonk why you’re learning a language. It builds a plan around the situations you’ll be in, with conversation practice out loud, pronunciation and reviews timed before you forget. Start free.",
     ),
@@ -127,97 +133,81 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
     ideas: [
       {
         feature: "short-lessons",
-        headline: t.rich({
-          description:
-            "On the Language learning page, over a lesson set in a taxi. <em> marks the part on its own line.",
-          message: "Lessons set <em>where you’ll be.</em>",
-          values: { em },
-        }),
+        headline: usual.conversation,
         lead: t(
           "Tell us why you’re learning. Lessons put you there: the taxi, the market, the landlord.",
         ),
         scene: (
-          <Scene height={900} phone={740}>
+          <Scene height={740} phone={470}>
+            <PaperSheet at={[-20, 90, 380, -6]} phone={[4, 20, 250, -6]}>
+              <WordListPaper />
+            </PaperSheet>
             <Piece
               alt={t("A taxi driver asks where to go, and you build the reply from word tiles.")}
-              at={[180, 50, 360, 3]}
+              at={[170, 230, 420, 3]}
+              cut={330}
               layer={3}
               name="lessonDialogue"
-              phone={[55, 30, 300, 2]}
+              phone={[84, 130, 290, 3]}
             />
-            <Cast at={[-60, 380, 260, -6]} layer={4} name="zu-wow" phone={[-14, 300, 130, -6]} />
           </Scene>
         ),
         tone: "sky",
       },
       {
         feature: "conversation-practice",
-        headline: t.rich({
-          description:
-            "On the Language learning page, over a practice call and its review. <em> marks the part on its own line.",
-          message: "Say it out loud <em>before the real one.</em>",
-          values: { em },
-        }),
+        headline: usual.talk,
         lead: t(
           "Call a character and talk it through. Then see what went well, and what to say next time.",
         ),
         scene: (
-          <Scene height={930} phone={662}>
+          <Scene height={900} phone={640}>
+            <PaperSheet at={[250, 60, 370, 7]} phone={[130, 14, 250, 7]}>
+              <TilesPaper />
+            </PaperSheet>
             <Piece
               alt={t("A practice call about to start, with who you’ll talk to and why.")}
-              at={[-20, 90, 360, -5]}
+              at={[-20, 150, 350, -5]}
+              layer={3}
               name="callIntro"
-              phone={[4, 30, 260, -4]}
+              phone={[4, 76, 250, -4]}
             />
-            <Cast at={[340, 130, 210, 8]} layer={1} name="zu-cheer" phone={[248, 60, 135, 8]} />
             <Piece
               alt={t("After a practice call: what the learner said, and a better way to say it.")}
-              at={[90, 420, 440, 2]}
-              layer={3}
+              at={[130, 440, 440, 2]}
+              layer={4}
               name="callFeedback"
-              phone={[40, 272, 340, 2]}
+              phone={[44, 282, 336, 2]}
             />
           </Scene>
         ),
         tone: "blue",
       },
       {
-        feature: "writing-feedback",
-        headline: t.rich({
-          description:
-            "On the Language learning page, over feedback on a sentence the learner wrote. <em> marks the part on its own line.",
-          message: "Write it. <em>See what to fix.</em>",
-          values: { em },
-        }),
-        lead: t("One thing to improve at a time, with an example of how."),
+        feature: "spaced-review",
+        headline: usual.words,
+        lead: t(
+          "Each word comes back right before you’d forget it, and less often once you know it.",
+        ),
         scene: (
-          <Scene height={720} phone={440}>
-            <Piece
-              alt={t(
-                "A sentence in the language being learned, with one thing to improve and an example.",
-              )}
-              at={[140, 140, 460, -3]}
-              name="writingTarget"
-              phone={[30, 30, 330, -3]}
-            />
-            <Prop
-              at={[-50, 390, 230, -10]}
-              layer={4}
-              name="creative-writing"
-              phone={[250, 270, 130, 10]}
-            />
+          <Scene height={700} phone={430}>
+            <PaperSheet at={[-10, 90, 420, -6]} phone={[4, 20, 270, -6]}>
+              <FadingPaper />
+            </PaperSheet>
+            <div
+              aria-hidden="true"
+              className="st-piece"
+              style={placeStyle({ at: [140, 320, 460, 3], layer: 3, phone: [60, 178, 314, 3] })}
+            >
+              <WordReturns className="p-[5%]" />
+            </div>
           </Scene>
         ),
         tone: "peach",
       },
       {
         feature: "skip-what-you-know",
-        headline: t.rich({
-          description:
-            "On the Language learning page, over the learner's level. <em> marks the part on its own line.",
-          message: "Start at <em>your level.</em>",
-          values: { em },
-        }),
+        headline: usual.zero,
         lead: t("A short test finds what you already know, and your plan skips it."),
         scene: (
           <Scene height={740} phone={480}>
@@ -234,16 +224,6 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
       },
     ],
     mood: "cheer",
-    problem: (
-      <Say>
-        {t.rich({
-          description:
-            "The Language learning page's problem, then what Zoonk does about it. <back> marks the first part, drawn lighter.",
-          message: "<back>You know the words.</back> Then someone answers back.",
-          values: { back },
-        })}
-      </Say>
-    ),
     questions,
     title: t("Language learning for real conversations | Zoonk"),
   };

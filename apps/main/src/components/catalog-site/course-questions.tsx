@@ -4,7 +4,7 @@ import {
   getAiLessonsQuestion,
   getFreeQuestion,
   getListeningQuestion,
-  getMockScoreQuestion,
+  getSwitchQuestion,
 } from "@/components/marketing/pages/shared-questions";
 import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { getExtracted } from "next-intl/server";
@@ -48,22 +48,18 @@ async function getQuestions({ kind }: { kind: CourseKind }): Promise<MarketingQu
   };
 
   if (kind === "exam") {
-    return [await getMockScoreQuestion(), length, aiLessons];
+    return [await getSwitchQuestion(), length, aiLessons];
   }
 
   if (kind === "language") {
     return [
+      await getSwitchQuestion(),
       {
         answer: t(
           "At your level. A short test finds what you already know, and your plan skips the lessons below it.",
         ),
         id: "level",
         question: t("I already know some of the language. Where do I start?"),
-      },
-      {
-        answer: t("Talk out loud with a character before you have the conversation for real."),
-        id: "speaking",
-        question: t("Can I practice speaking first?"),
       },
       length,
     ];

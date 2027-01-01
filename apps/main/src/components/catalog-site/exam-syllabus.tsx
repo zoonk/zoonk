@@ -199,6 +199,7 @@ function SyllabusJob({ exam, job }: { exam: ExamPage; job: ExamPageJob }) {
             ...job,
             board: exam.board ? null : job.board,
             examDate: exam.examDate ? null : job.examDate,
+            pay: exam.pay ? null : job.pay,
           }}
         />
         <SyllabusParts parts={job.parts} />

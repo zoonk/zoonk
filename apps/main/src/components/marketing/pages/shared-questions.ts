@@ -55,3 +55,20 @@ export async function getFreeQuestion(): Promise<MarketingQuestion> {
     question: t("Is it free?"),
   };
 }
+
+/** A visitor who already pays for a course or an app doesn't have to choose. */
+export async function getSwitchQuestion(): Promise<MarketingQuestion> {
+  const t = await getExtracted("marketing");
+
+  return {
+    answer: t(
+      "No. A video course or a question bank can stay. Zoonk tells you what to do next, has you practice it and brings back what you got wrong.",
+    ),
+    id: "switch",
+    question: t("Do I have to drop my course or app?"),
+  };
+}
+
+export async function getHomeQuestions(): Promise<MarketingQuestion[]> {
+  return Promise.all([getSwitchQuestion(), getAiLessonsQuestion(), getFreeQuestion()]);
+}

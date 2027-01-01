@@ -1,5 +1,6 @@
 import { getSolutionHref } from "@/lib/public/marketing-pages";
-import { CoursesPaper, DaysPaper, NoticePaper, TabPaper } from "@zoonk/learn/how-it-works/papers";
+import { CoursesPaper, TabPaper } from "@zoonk/learn/how-it-works/course-papers";
+import { DaysPaper, NoticePaper } from "@zoonk/learn/how-it-works/papers";
 import { PaperSheet, PosterWall } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
@@ -20,7 +21,7 @@ export async function ProblemsSection() {
   return (
     <Field aria-labelledby={PROBLEMS_TITLE_ID} tone="paper">
       <div className="st-wrap st-room">
-        <Headline className="st-problems-title" id={PROBLEMS_TITLE_ID}>
+        <Headline className="st-wall-title" id={PROBLEMS_TITLE_ID}>
           {t.rich({
             description:
               "The home page, over the four problems Zoonk solves: an exam, a language, a new job, a new skill. <em> marks the part on its own line.",
@@ -107,7 +108,12 @@ export async function ProblemsSection() {
             <PaperSheet at={[-24, 296, 330, 6]} phone={[-22, 238, 220, 6]}>
               <TabPaper />
             </PaperSheet>
-            <Piece at={[206, 318, 354, -3]} layer={3} name="lessonWaves" phone={[96, 258, 242, -3]} />
+            <Piece
+              at={[206, 318, 354, -3]}
+              layer={3}
+              name="lessonWaves"
+              phone={[96, 258, 242, -3]}
+            />
           </Poster>
         </PosterWall>
       </div>

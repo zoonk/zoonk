@@ -2,6 +2,7 @@ import { type ExampleSet } from "../example-set";
 
 export const de: ExampleSet = {
   career: { goal: "Data Analyst werden", topics: ["JOINs in SQL", "Python für die Datenanalyse"] },
+  currency: "eur",
   exam: {
     goal: "fürs Abitur lernen",
     label: "Abitur",

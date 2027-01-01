@@ -4,6 +4,7 @@ const WRITING_GOAL = "英検2級に合格する";
 
 export const ja: ExampleSet = {
   career: { goal: "データアナリストになる", topics: ["SQLのJOIN", "データ分析のためのPython"] },
+  currency: "jpy",
   exam: {
     goal: "共通テストに備える",
     label: "共通テスト",

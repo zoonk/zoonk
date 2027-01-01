@@ -33,6 +33,14 @@
   }
 }
 
+/* The exam's heaviest subjects, drawn in `em` like the paper they lie on. */
+.st-worth {
+  color: var(--st-ink);
+  font-size: calc(var(--w) * var(--u) / 23);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
 .st-jobs {
   display: grid;
   gap: 10px;

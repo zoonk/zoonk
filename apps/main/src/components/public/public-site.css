@@ -3,6 +3,7 @@
 @import "@zoonk/ui/styles/site-frame.css";
 @import "@zoonk/ui/styles/site-footer.css";
 @import "@zoonk/ui/styles/site-pages.css";
+@import "@zoonk/ui/styles/site-plans.css";
 @import "./public-site.sources.css";
 
 /*
@@ -705,6 +706,164 @@
     & .st-headline {
       --size: 44;
     }
+  }
+}
+
+.st-wall-title {
+  margin-bottom: calc(44 * var(--u));
+
+  @media (width < 64rem) {
+    margin-bottom: calc(28 * var(--u));
+  }
+}
+
+/* A job's pay as squares worth a month of Plus each, over the one that is Plus. */
+.st-pay {
+  display: flex;
+  flex-direction: column;
+  gap: calc(30 * var(--u));
+  padding: calc(38 * var(--u));
+  color: var(--st-ink);
+  font-size: calc(24 * var(--u));
+  line-height: 1.3;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+
+  & > p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 calc(10 * var(--u));
+
+    & > span {
+      color: var(--st-muted);
+      font-weight: 500;
+    }
+  }
+
+  & > p:first-child {
+    & > b {
+      flex: 1 0 100%;
+      font-weight: 600;
+      color: var(--st-muted);
+    }
+
+    & > strong {
+      font-size: calc(78 * var(--u));
+      line-height: 1.1;
+      font-weight: 730;
+      letter-spacing: -0.065em;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  & > p:last-child {
+    & > i {
+      align-self: center;
+      width: calc(22 * var(--u));
+      aspect-ratio: 1;
+      border-radius: 20%;
+      background: var(--st-accent);
+    }
+
+    & > b,
+    & > strong {
+      font-weight: 700;
+    }
+  }
+
+  & > svg {
+    width: 100%;
+    fill: color-mix(in oklch, var(--st-ink) 13%, transparent);
+
+    & > [data-plus] {
+      fill: var(--st-accent);
+    }
+  }
+
+  @media (width < 64rem) {
+    gap: calc(20 * var(--u));
+    padding: calc(24 * var(--u));
+    font-size: calc(17 * var(--u));
+
+    & > p:first-child > strong {
+      font-size: calc(50 * var(--u));
+    }
+
+    & > p:last-child > i {
+      width: calc(17 * var(--u));
+    }
+  }
+}
+
+/* The one app beside a folder of them: its icon, its price and the same jobs, in our color. */
+.st-one {
+  display: flex;
+  flex-direction: column;
+  padding: calc(30 * var(--u));
+  color: var(--st-ink);
+
+  & .st-price {
+    --price: calc(92 * var(--u));
+    margin-top: calc(22 * var(--u));
+
+    &[data-long] {
+      --price: calc(60 * var(--u));
+    }
+
+    @media (width < 64rem) {
+      --price: calc(64 * var(--u));
+      margin-top: calc(14 * var(--u));
+
+      &[data-long] {
+        --price: calc(42 * var(--u));
+      }
+    }
+  }
+
+  @media (width < 64rem) {
+    padding: calc(20 * var(--u));
+  }
+}
+
+.st-one-app {
+  display: grid;
+  place-items: center;
+  width: calc(92 * var(--u));
+  aspect-ratio: 1;
+  border-radius: 24%;
+  background: linear-gradient(145deg, #133bf1, #2156ff 50%, #3573f3);
+  color: #fff;
+  --background: #2050fb;
+
+  & svg {
+    width: 62%;
+  }
+
+  @media (width < 64rem) {
+    width: calc(64 * var(--u));
+  }
+}
+
+.st-one-jobs {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: calc(8 * var(--u));
+  margin-top: calc(26 * var(--u));
+  padding-top: calc(22 * var(--u));
+  border-top: 1px solid var(--st-line);
+  color: var(--st-accent);
+
+  & svg {
+    width: 100%;
+    height: auto;
+    stroke-width: 2.1;
+  }
+
+  @media (width < 64rem) {
+    margin-top: calc(16 * var(--u));
+    padding-top: calc(14 * var(--u));
+    gap: calc(6 * var(--u));
   }
 }
 

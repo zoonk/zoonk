@@ -9,6 +9,7 @@ import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getCourseStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -19,7 +20,7 @@ import { type ExamJobStart } from "./exam-job-starts";
 
 const NO_JOBS: readonly ExamJobStart[] = [];
 
-function JobLink({ courseId, job: { day, name } }: { courseId: string; job: ExamJobStart }) {
+function JobLink({ courseId, job: { day, name, pay } }: { courseId: string; job: ExamJobStart }) {
   return (
     <Link
       className="st-cstart-go st-job-go"
@@ -28,7 +29,11 @@ function JobLink({ courseId, job: { day, name } }: { courseId: string; job: Exam
     >
       <span>
         {name}
-        {day && <small>{day}</small>}
+        {(day ?? pay) && (
+          <small>
+            <FactSegments facts={[pay, day]} />
+          </small>
+        )}
       </span>
       <ChevronRightIcon aria-hidden="true" />
     </Link>

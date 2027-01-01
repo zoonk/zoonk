@@ -14,46 +14,11 @@ import { FreePlanAction, getFreePlanItems } from "./free-plan";
 import { PlanSummary, keepNumbersWithWords } from "./plan-includes";
 import { getPlusBenefits } from "./plus-benefits";
 import { PLUS_CTA_CLASS } from "./plus-cta";
-import { BillingSwitch, PlusAction, PlusPrices, type PriceWords } from "./plus-plan";
+import { BillingSwitch, PlusAction, PlusPrices } from "./plus-plan";
+import { Price } from "./price";
 import { getPlanSummaries } from "./pricing-words";
 
 const BILLING_SWITCH = "pricing-billing";
-
-/** A price as long as "119,000" is set smaller, so it stays on the card's one line. */
-const LONG_PRICE = 6;
-
-/** A formatted amount split around its number, so the currency sign can sit small beside it. */
-function splitPrice(text: string) {
-  const match =
-    /^(?<before>\D*?)\s*(?<number>\d[\d.,\s\u00A0\u202F']*\d|\d)\s*(?<after>\D*)$/u.exec(text);
-
-  return {
-    after: match?.groups?.after ?? "",
-    before: match?.groups?.before ?? "",
-    number: match?.groups?.number ?? text,
-  };
-}
-
-function Price({ amount, note, per }: PriceWords) {
-  const { after, before, number } = splitPrice(amount);
-
-  return (
-    <p className="st-price" data-long={number.length >= LONG_PRICE || undefined}>
-      <span className="sr-only">{amount}</span>
-      <span aria-hidden="true" className="st-price-amount">
-        {before && <i>{before}</i>}
-        <b>{number}</b>
-        {after && <i>{after}</i>}
-      </span>
-      {per && (
-        <span className="st-price-per">
-          {per}
-          {note && <span className="block">{note}</span>}
-        </span>
-      )}
-    </p>
-  );
-}
 
 function Includes({ items, summary }: { items: { id: string; text: string }[]; summary: string }) {
   return (

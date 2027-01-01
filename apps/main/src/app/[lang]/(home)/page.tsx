@@ -1,10 +1,14 @@
+import { AfterSection } from "@/components/marketing/after-section";
 import { AppBanner } from "@/components/marketing/app-download/app-banner";
+import { CostSection } from "@/components/marketing/cost-section";
 import { HeroGoal } from "@/components/marketing/hero-goal";
 import { PlaySection } from "@/components/marketing/home-play";
 import { HomeHeroPieces } from "@/components/marketing/home-posters";
 import { ProblemsSection } from "@/components/marketing/home-problems";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
+import { MarketingQuestions } from "@/components/marketing/marketing-questions";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
+import { getHomeQuestions } from "@/components/marketing/pages/shared-questions";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PublicBand } from "@/components/public/public-footer";
 import { SheetWaysIn } from "@/components/public/public-header";
@@ -56,7 +60,11 @@ export async function generateMetadata(): Promise<Metadata> {
  * Anyone with a session opens Learn instead (`proxy.ts`).
  */
 export default async function HomePage() {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const [t, goals, questions] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getHomeQuestions(),
+  ]);
 
   const example = goals["language-learning"];
 
@@ -93,10 +101,15 @@ export default async function HomePage() {
           foot={375}
           height={940}
           id={TITLE_ID}
+          lead={t({
+            description:
+              "The home page, under its headline: the four problems Zoonk solves, in everyday words. Never a promise that somebody will pass or get the job.",
+            message: "To pass an exam, speak a language, change jobs or learn something new.",
+          })}
           title={t.rich({
             description:
               "The home page's headline: what a visitor does, then what they get. <em> marks the part on its own line. Portuguese says “objetivo” for goal.",
-            message: "Type a goal. <em>Get a study plan.</em>",
+            message: "Name your goal. <em>Do the next lesson.</em>",
             values: { em },
           })}
           tone="blue"
@@ -105,6 +118,9 @@ export default async function HomePage() {
         </CenterHero>
         <ProblemsSection />
         <PlaySection />
+        <AfterSection />
+        <CostSection />
+        <MarketingQuestions questions={questions} />
       </main>
 
       <PublicBand

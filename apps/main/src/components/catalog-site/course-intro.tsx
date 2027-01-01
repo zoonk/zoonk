@@ -1,4 +1,5 @@
 import { Cast } from "@/components/marketing/poster-art";
+import { getUsualWords } from "@/components/marketing/usual-words";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { parseCourseLandingPageContent } from "@zoonk/core/courses/course-landing-page";
 import { FactSegments } from "@zoonk/ui/components/fact-segments";
@@ -25,6 +26,12 @@ export async function ExamTitle({ name }: { name: string }) {
     message: "Get ready for the <em>{exam}</em>",
     values: { em, exam: name },
   });
+}
+
+/** Over a course's first lessons: how its usual alternative opens, then how this one does. */
+export async function FirstLessonsTitle({ kind }: { kind: CourseKind }) {
+  const usual = await getUsualWords();
+  return kind === "language" ? usual.conversation : usual.watch;
 }
 
 /** What they can do after it and who it's for, as the course says them; nothing when it doesn't. */
