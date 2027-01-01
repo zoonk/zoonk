@@ -12,7 +12,6 @@ import {
   getResults,
   getStuckStudents,
 } from "@zoonk/core/schools/results/get-results";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -82,24 +81,7 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
         />
       }
     >
-      <StuckStudents
-        action={(className) => {
-          const href = practice.get(className);
-
-          return (
-            href && (
-              <EnterLink className="self-start" href={href} size="lg">
-                {t({
-                  description:
-                    "[button] Opens the practice there is on one skill, for the students of a class who need it.",
-                  message: "Find them practice",
-                })}
-              </EnterLink>
-            )
-          );
-        }}
-        students={students}
-      />
+      <StuckStudents practice={practice} students={students} />
     </PlaceChildPage>
   );
 }

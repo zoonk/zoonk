@@ -11,7 +11,6 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { type TownTests } from "@zoonk/core/schools/rounds/town-tests";
 import { type TownSchool } from "@zoonk/core/schools/town/get-town";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
-import { coverSize } from "@zoonk/learn/_components/cover-size";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -22,8 +21,6 @@ import { CrestArt } from "./school-cards";
 import { useSchoolNeed } from "./use-school-need";
 
 export type LeaderToCall = { name: string; phone: string; phoneShown: string | null };
-
-const CREST_SIZE = coverSize({ phone: 6, wide: 8 });
 
 /** The school that needs a call before the others, with who runs it and their number where the town has it. */
 function SchoolToCall({
@@ -57,7 +54,7 @@ function SchoolToCall({
         )
       }
       art={
-        <span className="block" style={{ height: CREST_SIZE, width: CREST_SIZE }}>
+        <span className="block size-24 @min-[32rem]/cover:size-32">
           <SchoolCrest className="size-full text-4xl" school={school} />
         </span>
       }

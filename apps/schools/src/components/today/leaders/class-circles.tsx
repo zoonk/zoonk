@@ -22,7 +22,7 @@ const MANY = 24;
 const SIZE = { few: 60, many: 48 } as const;
 
 /** What a class's circle says, for whoever runs the school. On a day without classes it says nothing. */
-export function getCircleState({
+function getCircleState({
   isToday,
   now,
   schoolClass: { came, unexplained, untaken },

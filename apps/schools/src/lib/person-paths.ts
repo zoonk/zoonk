@@ -1,5 +1,5 @@
 /** What a person's page opens, each its own page. */
-export const PERSON_PARTS = [
+const PERSON_PARTS = [
   "ai",
   "class",
   "contacts",

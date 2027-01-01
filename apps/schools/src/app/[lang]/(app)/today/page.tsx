@@ -5,16 +5,13 @@ import { FamilyAwayBar, FamilyAwayLink, FamilyDay } from "@/components/family/fa
 import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
 import { StudentToday } from "@/components/student-app/student-today";
 import { ColleagueToday } from "@/components/today/colleague-today";
-import { FirstDay, hasFirstDay } from "@/components/today/first-day";
-import { ClassCircles } from "@/components/today/leaders/class-circles";
+import { hasFirstDay } from "@/components/today/first-day";
 import { LeaderToday } from "@/components/today/leaders/leader-today";
 import { leadsSchool } from "@/components/today/leaders/leads-school";
-import { MySteps } from "@/components/today/my-steps";
 import { NewDay } from "@/components/today/new-day";
 import { readOwnDay } from "@/components/today/read-own-day";
-import { TeacherDay } from "@/components/today/teacher-day";
-import { TestsLeft } from "@/components/today/tests-left";
-import { AddSchoolsLink, TownDay, readTown } from "@/components/town/town-day";
+import { TeacherToday } from "@/components/today/teacher-today";
+import { AddSchoolsLink, readTown } from "@/components/town/town-day";
 import { canAddSchools, onlySeesMoney } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
@@ -166,57 +163,6 @@ async function PlanToday({ schoolId }: { schoolId: string }) {
   return contract.status === "ready" ? (
     <ContractView bill={bill} contract={contract.data} schoolId={schoolId} />
   ) : null;
-}
-
-type OwnDay = NonNullable<Awaited<ReturnType<typeof readOwnDay>>>;
-
-/** A teacher's day, with what they also do for the school or its town under it. */
-function TeacherToday({
-  current,
-  day,
-  firstDay,
-  own,
-  steps,
-  testsLeft,
-  town,
-}: Pick<OwnDay, "day" | "own" | "steps"> & {
-  current: CurrentSchool;
-  firstDay: OwnDay["facts"];
-  testsLeft: Awaited<ReturnType<typeof readTestsLeft>>;
-  town: Awaited<ReturnType<typeof readTown>>;
-}) {
-  // Their own class, or whoever waits, has the page's one button.
-  const isBusy =
-    own.today.hasClasses ||
-    own.schools.some(({ absent, families }) => absent.count > 0 || families.count > 0);
-
-  const hasDay = day !== null && day.classes.length > 0;
-
-  const hasMore = [
-    firstDay !== null && !own.today.hasClasses,
-    hasDay,
-    steps.length > 0,
-    testsLeft !== null,
-    town !== null,
-  ].includes(true);
-
-  // Someone who teaches has their day first: a class is on now, and the rest can wait.
-  return (
-    <div className="flex flex-col gap-10">
-      <LeftSchool />
-      {/* What's kept shows at once, and what never is joins it a moment later. */}
-      <Suspense fallback={<TeacherDay hasMore {...own} counts={null} stuck={null} />}>
-        <TeacherDay hasMore={hasMore} {...own} />
-      </Suspense>
-      {town && <TownDay {...town} />}
-      <MySteps steps={steps} />
-      {/* The first step of a new school is the page's one button, and once somebody waits it can wait too. */}
-      {testsLeft && isBusy && <TestsLeft {...testsLeft} />}
-      {firstDay && <FirstDay facts={firstDay} isBusy={isBusy} schoolId={current.school.id} />}
-      {testsLeft && !isBusy && <TestsLeft {...testsLeft} />}
-      {day && <ClassCircles day={day} mayTake={current.areas.attendance === "change"} />}
-    </div>
-  );
 }
 
 async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchools>> }) {

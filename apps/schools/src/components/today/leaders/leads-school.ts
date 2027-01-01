@@ -1,5 +1,5 @@
 import { type CurrentSchool } from "@/lib/current-school";
-import { type SeenToday } from "@zoonk/core/schools/day/see-today";
+import { type Today } from "@zoonk/core/schools/day/list-today";
 
 /** Whoever works at a school with no class of their own: who runs it, its office, its counselor. */
 export function leadsSchool({
@@ -7,7 +7,7 @@ export function leadsSchool({
   today: { hasClasses },
 }: {
   current: Pick<CurrentSchool, "school">;
-  today: Pick<SeenToday, "hasClasses">;
+  today: Pick<Today, "hasClasses">;
 }): boolean {
   return school.kind === "school" && !hasClasses;
 }

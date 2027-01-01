@@ -21,12 +21,11 @@ import { type MyStep } from "../my-steps";
 import { useNow } from "../use-now";
 import { type PrivateCount } from "../use-private-counts";
 import { type WaitingSchool } from "../use-waiting-lines";
+import { WAITING_PATH } from "../waiting-path";
 import { ClassCircles } from "./class-circles";
 import { type LeaderThing } from "./draw-thing";
 import { useLeaderThings } from "./use-leader-things";
 import { type FamilyRequest } from "./use-request-words";
-
-export const WAITING_PATH = "/today/waiting";
 
 export type LeaderFacts = {
   /** Children of the school that's open nobody has heard from, the most urgent first. */

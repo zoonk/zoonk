@@ -31,7 +31,7 @@ function Reach({ leader: { email, name, phone } }: { leader: Leader }) {
   return (
     <span className="flex flex-wrap gap-2">
       {phone && (
-        <a className={buttonVariants({ size: "lg" })} href={`tel:${phone}`}>
+        <a className={buttonVariants()} href={`tel:${phone}`}>
           <PhoneIcon aria-hidden="true" data-icon="inline-start" />
           {t({
             description: "[phone] Opens the phone's own dialer on a principal's number.",
@@ -44,7 +44,7 @@ function Reach({ leader: { email, name, phone } }: { leader: Leader }) {
       {email && (
         <a
           aria-label={t("Email {name}", { name })}
-          className={buttonVariants({ size: "lg", variant: phone ? "outline" : "default" })}
+          className={buttonVariants({ variant: phone ? "outline" : "default" })}
           href={`mailto:${email}`}
         >
           <MailIcon aria-hidden="true" data-icon="inline-start" />

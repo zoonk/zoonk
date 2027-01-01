@@ -7,8 +7,8 @@ import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { TermSelect } from "../marks/term-select";
-import { ResultsGrid } from "./results-grid";
 import { NoResults } from "./no-results";
+import { ResultsGrid } from "./results-grid";
 import { getResultsPath, getSquarePath } from "./results-path";
 import { useComparedText, useShareWords } from "./use-change-text";
 
