@@ -116,6 +116,9 @@ final class BrandsStoreTests: XCTestCase {
 
     let single = await open("freio")
     XCTAssertEqual(single, .lesson)
+    await store.lesson(at: CompanyLessonPlace(brandSlug: "bikes", courseSlug: "freio")).load()
+    let left = await open("freio")
+    XCTAssertEqual(left, .gone)
 
     let gone = await open("nothing")
     XCTAssertEqual(gone, .gone)

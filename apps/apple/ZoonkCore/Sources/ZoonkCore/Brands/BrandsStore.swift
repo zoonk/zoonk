@@ -160,7 +160,10 @@ public final class BrandsStore {
     let read = course(slug: slug, brandSlug: brandSlug)
 
     if let course = held(course: slug, brandSlug: brandSlug) ?? read.value {
-      return course.isCourse ? .course(course) : .lesson
+      if course.isCourse { return .course(course) }
+      // The profile can still list a lesson that left, and opening it again would only lead back here.
+      let single = lesson(at: CompanyLessonPlace(brandSlug: brandSlug, courseSlug: slug))
+      return single.state == .failed(.notFound) ? .gone : .lesson
     }
 
     if read.state == .failed(.notFound) { return .gone }
