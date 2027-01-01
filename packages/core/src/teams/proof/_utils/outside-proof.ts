@@ -9,6 +9,7 @@ import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contr
 import { getClock } from "../../../requirements/clocks";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
+import { findEveryRow } from "../../people/_utils/every-row";
 import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
 import { findLaw, findLawEnd, toPersonReader, toPlace } from "../../required/law-reader";
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
@@ -91,8 +92,8 @@ export async function addOutsideProofs(
   const db = systemDb(tx, organizationId);
 
   // Before anything is read, or two lists added at once both miss what the other one adds.
-  const saidOf = [...new Set(said.map(({ personId }) => personId))];
-  await lockPeople(tx, { organizationId, personIds: saidOf });
+  const saidOf = said.map(({ personId }) => personId);
+  await lockPeople(tx, { organizationId, personIds: await findEveryRow(db, saidOf) });
 
   const proofs = source === "beforeZoonk" ? await dropKnown(db, said) : said;
 
@@ -224,17 +225,18 @@ export async function addOutsideProofs(
   const soon = addDays(today, ROUND_AHEAD_DAYS);
 
   await Promise.all(
-    trainings.map(({ id }) => {
+    trainings.map(async ({ id }) => {
       const covered = rows
         .filter(
           ({ trainingId, validUntil }) => trainingId === id && (!validUntil || validUntil > soon),
         )
         .map(({ personId }) => personId);
 
-      return dropUnbegun(db, { personIds: covered, trainingId: id });
+      await dropUnbegun(db, { personIds: await findEveryRow(db, covered), trainingId: id });
     }),
   );
 
-  await giveMissing(tx, { now, organizationId, personIds: rows.map(({ personId }) => personId) });
+  const given = rows.map(({ personId }) => personId);
+  await giveMissing(tx, { now, organizationId, personIds: await findEveryRow(db, given) });
   return rows.length;
 }
