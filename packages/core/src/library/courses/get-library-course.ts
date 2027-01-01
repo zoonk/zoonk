@@ -10,13 +10,11 @@ import {
   filterVisibleLibraryRows,
 } from "../_utils/library-visibility";
 import { getDefaultLessonMinutes } from "../lessons/lesson-minutes";
-import { isLessonWritten } from "../lessons/written-lesson";
 
 const LEVEL_ORDER = Object.values(CourseLevel);
 
 const outlineLessonSelect = {
   columns: {
-    contentStatus: true,
     description: true,
     estimatedMinutes: true,
     homeChapterId: true,
@@ -68,18 +66,15 @@ async function toOutlineChapter(placement: CachedPlacement, visibleRows: Visible
   const { lessons, ...chapter } = placement.chapter;
 
   const visibleLessons = await visibleRows(
-    lessons.map(
-      ({ lesson: { contentStatus, identityKey, targetLanguage, ...lesson }, position }) => ({
-        ...lesson,
-        estimatedMinutes: getDefaultLessonMinutes({
-          estimatedMinutes: lesson.estimatedMinutes,
-          identityKey,
-          targetLanguage,
-        }),
-        isWritten: isLessonWritten({ contentStatus }),
-        position,
+    lessons.map(({ lesson: { identityKey, targetLanguage, ...lesson }, position }) => ({
+      ...lesson,
+      estimatedMinutes: getDefaultLessonMinutes({
+        estimatedMinutes: lesson.estimatedMinutes,
+        identityKey,
+        targetLanguage,
       }),
-    ),
+      position,
+    })),
     "lesson",
   );
 

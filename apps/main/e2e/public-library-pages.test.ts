@@ -160,15 +160,11 @@ async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; p
   return { asked, runId };
 }
 
-/**
- * Library pages skip the build's instant check, since they hold no loading boundary. Under
- * `instant()` nothing the server renders at the tap arrives, so the page must come whole from its
- * link's prefetch.
- */
+/** Under `instant()` nothing the server renders at the tap arrives, so the page must come whole from its link's prefetch. */
 test.describe("a tap inside the public Library", () => {
   test("shows a lesson from its link's prefetch on its chapter's page", async ({ page }) => {
     const { chapterPath, id, lessonPath, written } = await createLibraryCourse();
-    const prefetched = waitForStaticPagePrefetch(page, lessonPath);
+    const prefetched = waitForFullPrefetch(page, lessonPath);
 
     await page.goto(chapterPath);
 
@@ -187,7 +183,7 @@ test.describe("a tap inside the public Library", () => {
 
   test("shows a chapter from its link's prefetch on its course's page", async ({ page }) => {
     const { chapter, chapterPath, coursePath, written } = await createLibraryCourse();
-    const prefetched = waitForStaticPagePrefetch(page, chapterPath);
+    const prefetched = waitForFullPrefetch(page, chapterPath);
 
     await page.goto(coursePath);
 
@@ -253,14 +249,14 @@ test.describe("public Library lesson page", () => {
   test("starts a lesson that isn't written yet only on a tap, and plays it once written", async ({
     page,
   }) => {
-    const { chapterPath, unwritten, unwrittenPath } = await createLibraryCourse();
+    const { id, unwritten, unwrittenPath } = await createLibraryCourse();
     const { asked, runId } = await writeLessonWhenFollowed({ lessonId: unwritten.id, page });
 
-    await page.goto(chapterPath);
-    await page.getByRole("main").getByRole("link", { name: unwritten.title }).first().click();
+    await page.goto(unwrittenPath);
 
-    await expect(page).toHaveURL(`/start${unwrittenPath}`);
-    await expect(page.getByRole("heading", { level: 1, name: unwritten.title })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: `How do electrons fill the shells ${id}` }),
+    ).toBeVisible();
 
     const start = page.getByRole("button", { name: "Start the lesson" });
 
@@ -345,63 +341,127 @@ test.describe("public Library lesson page", () => {
   });
 });
 
-test.describe("a Library lesson's two addresses", () => {
-  test("send only from the public one to the start one, for now and never for good", async ({
-    page,
+const CRAWLER = "Mozilla/5.0 (compatible; GPTBot/1.4; +https://openai.com/gptbot)";
+
+/** What a page says and tells search engines, whichever version of it this is. */
+function readPage(page: Page) {
+  return page.evaluate(() => ({
+    head: {
+      canonical: document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
+      heading: document.querySelector("h1")?.textContent,
+      jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map(
+        (script) => JSON.parse(script.textContent) as unknown,
+      ),
+      language: document.documentElement.lang,
+      tags: Object.fromEntries(
+        ["description", "robots", "og:image", "og:title", "twitter:card"].map((name) => [
+          name,
+          document.querySelector<HTMLMetaElement>(`meta[name="${name}"], meta[property="${name}"]`)
+            ?.content,
+        ]),
+      ),
+      title: document.title,
+    },
+    links: [...document.querySelectorAll("a")].map((link) => new URL(link.href).pathname),
+    words: document.body.innerText,
+  }));
+}
+
+test.describe("a Library page for a reader that runs no scripts", () => {
+  for (const kind of ["chapter", "written lesson", "lesson nobody has asked for yet"] as const) {
+    test(`has the words, links and head a person's page has, for a ${kind}`, async ({
+      page,
+      request,
+    }) => {
+      const { chapter, chapterPath, coursePath, id, lessonPath, unwritten, unwrittenPath } =
+        await createLibraryCourse();
+
+      const { links, path, words } = {
+        chapter: {
+          links: [coursePath, lessonPath, unwrittenPath],
+          path: chapterPath,
+          words: [chapter.description, `Explain why atoms are stable ${id}`, unwritten.title],
+        },
+        "lesson nobody has asked for yet": {
+          links: [coursePath, chapterPath],
+          path: unwrittenPath,
+          words: [unwritten.title, unwritten.description],
+        },
+        "written lesson": {
+          links: [coursePath, chapterPath, unwrittenPath],
+          path: lessonPath,
+          words: [
+            "Does the electron circle the nucleus like Earth circles the Sun?",
+            "No, it's more like a cloud",
+            `The planet picture can't work ${id}`,
+          ],
+        },
+      }[kind];
+
+      await page.goto(path);
+
+      await expect(page.getByText(words[0] ?? "").first()).toBeVisible();
+
+      const forPeople = await readPage(page);
+
+      const response = await request.get(path, { headers: { "user-agent": CRAWLER } });
+      const html = await response.text();
+
+      expect(html).not.toMatch(/<script(?! type="application\/ld\+json")/u);
+
+      await page.setContent(html);
+      const forCrawlers = await readPage(page);
+
+      expect(forCrawlers.head).toStrictEqual(forPeople.head);
+
+      for (const version of [forPeople, forCrawlers]) {
+        expect(version.links).toStrictEqual(expect.arrayContaining(links));
+        expect(words.filter((word) => !version.words.includes(word))).toStrictEqual([]);
+      }
+    });
+  }
+
+  test("answers with the status of a page that's gone, moved or asked for at the wrong address", async ({
     request,
   }) => {
-    const { lessonPath, unwrittenPath, written } = await createLibraryCourse();
-    const response = await request.get(unwrittenPath, { maxRedirects: 0 });
+    const { chapterPath, coursePath, lessonPath } = await createLibraryCourse();
 
-    expect(response.status()).toBe(307);
+    const ask = async (path: string) => {
+      const response = await request.get(path, {
+        headers: { "user-agent": CRAWLER },
+        maxRedirects: 0,
+      });
 
-    expect(new URL(response.headers().location ?? "", "http://x").pathname).toBe(
-      `/en/start${unwrittenPath}`,
-    );
+      const { location } = response.headers();
+      return [response.status(), location ? new URL(location, "http://x").pathname : null];
+    };
 
-    // The stored public page can be older than the start one, so sending back could go on forever.
-    await page.goto(`/start${lessonPath}`);
-
-    await expect(page.getByRole("heading", { level: 1, name: written.title })).toBeVisible();
-    await expect(page).toHaveURL(`/start${lessonPath}`);
+    await expect(ask(`${coursePath}-gone/ch/waves`)).resolves.toStrictEqual([404, null]);
+    await expect(ask(`${coursePath}/ch/gone`)).resolves.toStrictEqual([308, coursePath]);
+    await expect(ask(`${chapterPath}/l/gone`)).resolves.toStrictEqual([308, coursePath]);
+    await expect(ask(`/crawler${lessonPath}`)).resolves.toStrictEqual([308, lessonPath]);
   });
 
-  test("keep crawlers out of a lesson nobody has asked for yet", async ({ request }) => {
-    const { unwrittenPath } = await createLibraryCourse();
+  test("keeps a lesson's words from adding markup", async ({ request }) => {
+    const { chapterPath, id, unwritten, unwrittenPath } = await createLibraryCourse();
+    const title = `</title><script>alert(1)</script>"><img src=x ${id}`;
+    await db.update(tables.lessons).set({ title }).where(eq(tables.lessons.id, unwritten.id));
 
-    const [robots, start] = await Promise.all([
-      request.get("/robots.txt"),
-      request.get(`/start${unwrittenPath}`),
-    ]);
+    const pages = await Promise.all(
+      [unwrittenPath, chapterPath].map(async (path) => {
+        const response = await request.get(path, { headers: { "user-agent": CRAWLER } });
+        return response.text();
+      }),
+    );
 
-    const rules = await robots.text();
-
-    expect(rules).toContain("Disallow: /start/\n");
-    expect(rules).toContain("Disallow: /pt/start/\n");
-    expect(await start.text()).toMatch(/<meta name="robots" content="noindex, nofollow"/u);
+    for (const html of pages) {
+      expect(html).toContain("&lt;script&gt;alert(1)");
+      expect(html).not.toMatch(/<script>|<img/u);
+    }
   });
 });
 
 test.describe("public Library chapter and course pages", () => {
-  test("lets search engines list a chapter whose lessons nobody has asked for yet", async ({
-    request,
-  }) => {
-    const { chapter, chapterPath, unwritten, written } = await createLibraryCourse();
-
-    await db
-      .update(tables.lessons)
-      .set({ contentStatus: "pending" })
-      .where(eq(tables.lessons.id, written.id));
-
-    const response = await request.get(chapterPath, { maxRedirects: 0 });
-    const html = await response.text();
-
-    expect(response.status()).toBe(200);
-    expect(html).toContain(chapter.title);
-    expect(html).toContain(unwritten.title);
-    expect(html).toMatch(/<meta name="robots" content="index, follow"/u);
-  });
-
   test("keeps a course's description inside its structured data, where it can't add markup", async ({
     request,
   }) => {

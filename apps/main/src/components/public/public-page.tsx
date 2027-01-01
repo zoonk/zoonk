@@ -70,14 +70,21 @@ export function PublicPage({
 }
 
 /**
- * A page while it's read: its real frame, and the color its words will stand on. Where they land
- * depends on how long they are, so none is drawn.
+ * A page while it's read: its real frame, and the color its words will stand on, or paper when only
+ * the read can tell it, since one color turning into another is a flash. Where the words land depends
+ * on how long they are, so none is drawn.
  */
-export function PublicPageSkeleton({ pathname }: { pathname?: string }) {
+export function PublicPageSkeleton({
+  pathname,
+  tone = "paper",
+}: {
+  pathname?: string;
+  tone?: Tone;
+}) {
   return (
     <div data-slot="public-page-skeleton">
-      <PublicPage className="flex min-h-dvh flex-col" hideStart pathname={pathname} tone="sky">
-        <Field className="flex-1" first tone="sky" />
+      <PublicPage className="flex min-h-dvh flex-col" hideStart pathname={pathname} tone={tone}>
+        <Field className="flex-1" first tone={tone} />
       </PublicPage>
     </div>
   );

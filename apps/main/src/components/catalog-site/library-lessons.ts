@@ -1,6 +1,6 @@
 import "server-only";
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
-import { getLessonHref, getOpenHref } from "@/lib/public/public-hrefs";
+import { getLessonHref } from "@/lib/public/public-hrefs";
 import { listExamPageLessons } from "@zoonk/core/exams/page/get-exam-page";
 import { findLessonPlay } from "@zoonk/core/library/instruments/lesson-play";
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
@@ -11,7 +11,7 @@ import {
 
 type OutlineLesson = Pick<
   LibraryOutline["levels"][number]["chapters"][number]["lessons"][number],
-  "estimatedMinutes" | "id" | "isWritten" | "slug" | "title"
+  "estimatedMinutes" | "id" | "slug" | "title"
 >;
 
 /** A lesson's own first words, which are all a page draws of it: its opening screen, or its line. */
@@ -22,7 +22,7 @@ export type LessonPicture = {
 };
 
 export type ShownLesson = {
-  href: ReturnType<typeof getOpenHref>;
+  href: ReturnType<typeof getLessonHref>;
   id: string;
   minutes: number;
   number: number;
@@ -75,10 +75,7 @@ export async function readShownLessons({
 }): Promise<ShownLesson[]> {
   return withPictures(
     placements.map(({ chapter, lesson, number }) => ({
-      href: getOpenHref({
-        href: getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug }),
-        isWritten: lesson.isWritten,
-      }),
+      href: getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug }),
       id: lesson.id,
       minutes: lesson.estimatedMinutes,
       number,
@@ -95,10 +92,7 @@ export async function readExamLessons(
 
   return withPictures(
     lessons.map(({ slug, ...lesson }, index) => ({
-      href: getOpenHref({
-        href: getLessonHref({ ...lesson, lessonSlug: slug }),
-        isWritten: lesson.isWritten,
-      }),
+      href: getLessonHref({ ...lesson, lessonSlug: slug }),
       id: lesson.id,
       minutes: lesson.minutes,
       number: index + 1,

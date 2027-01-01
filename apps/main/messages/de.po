@@ -938,6 +938,7 @@ msgstr "{left, number} von {total, number} übrig"
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/route.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "Lektionen"
@@ -1428,11 +1429,14 @@ msgstr "Lektion starten"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/route.ts
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/route.ts
 msgctxt "tL5vvE"
 msgid "What you’ll learn"
 msgstr "Was du lernst"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/route.ts
 msgctxt "DybWe7"
 msgid "Lessons in {chapter}"
 msgstr "Lektionen in {chapter}"
@@ -1466,6 +1470,11 @@ msgctxt "e4TQpo"
 msgid "{minutes, plural, one {# minute. No account needed.} other {# minutes. No account needed.}}"
 msgstr "{minutes, plural, one {# Minute. Kein Konto nötig.} other {# Minuten. Kein Konto nötig.}}"
 
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-metadata.ts
+msgctxt "DcXGUl"
+msgid "{chapter}: {course} course"
+msgstr "{chapter}: Kurs {course}"
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "marketing.F07KQT"
 msgid "{minutes, plural, one {After this minute} other {After these # minutes}}"
@@ -1496,11 +1505,6 @@ msgstr "Wenn du startest, erstellen wir die Lektionen für dieses Kapitel."
 msgctxt "marketing.Ws0AiC"
 msgid "Lessons in <em>this chapter.</em>"
 msgstr "Lektionen in <em>diesem Kapitel.</em>"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/page.tsx
-msgctxt "DcXGUl"
-msgid "{chapter}: {course} course"
-msgstr "{chapter}: Kurs {course}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/edition-notice.tsx
 msgctxt "mHs85k"

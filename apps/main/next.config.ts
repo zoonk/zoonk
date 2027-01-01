@@ -61,12 +61,14 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   },
 ]);
 
-/** A course page in another app language is drawn by its copy route, which has no address of its own. */
-const copyRouteRedirects = localePrefixes.map((prefix) => ({
-  destination: `${prefix}/b/:page*`,
-  permanent: true,
-  source: `${prefix}/copy/b/:page*`,
-}));
+/** A course page's rewrites lead to one of these, which have no address of their own. */
+const courseRouteRedirects = localePrefixes.flatMap((prefix) =>
+  ["copy", "crawler"].map((route) => ({
+    destination: `${prefix}/b/:page*`,
+    permanent: true,
+    source: `${prefix}/${route}/b/:page*`,
+  })),
+);
 
 /** `/@name` is rewritten to one of these, which have no address of their own. */
 const personRouteRedirects = localePrefixes.flatMap((prefix) =>
@@ -148,7 +150,7 @@ const nextConfig: NextConfig = {
     ...oldStartRedirects,
     ...movedPageRedirects,
     ...oldShareCardRedirects,
-    ...copyRouteRedirects,
+    ...courseRouteRedirects,
     ...personRouteRedirects,
     ...PAGE_REDIRECTS,
   ],

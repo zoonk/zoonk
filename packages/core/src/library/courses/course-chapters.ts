@@ -6,7 +6,6 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../cache/tags";
 import { canViewLibraryRow } from "../_utils/library-visibility";
 import { getDefaultLessonMinutes } from "../lessons/lesson-minutes";
-import { isLessonWritten } from "../lessons/written-lesson";
 import { findOutlineChapter } from "../routes/find-outline-route";
 import { getLibraryCourse } from "./get-library-course";
 
@@ -16,7 +15,6 @@ const PUBLIC = { visibility: "public" } as const;
 
 /** What a link to a lesson shows, and what its minutes are worked out from. */
 export const LESSON_LINK_COLUMNS = {
-  contentStatus: true,
   estimatedMinutes: true,
   id: true,
   identityKey: true,
@@ -137,7 +135,16 @@ async function getCachedPublicChapters({
                   columns: {},
                   orderBy: { position: "asc" },
                   where: { chapter: { slug: chapterSlug }, lesson: PUBLIC },
-                  with: { lesson: { columns: { ...LESSON_LINK_COLUMNS, homeChapterId: true } } },
+                  with: {
+                    lesson: {
+                      columns: {
+                        ...LESSON_LINK_COLUMNS,
+                        contentStatus: true,
+                        description: true,
+                        homeChapterId: true,
+                      },
+                    },
+                  },
                 },
               },
             },
@@ -194,7 +201,7 @@ export async function getPublicCourseChapter({
             identityKey,
             targetLanguage,
           }),
-          isWritten: isLessonWritten({ contentStatus }),
+          isWritten: contentStatus === "completed",
         }),
       ),
     },

@@ -237,7 +237,7 @@ export default function PlanLinkPage(props: Props) {
   return (
     <>
       <SafariBannerTag />
-      <Suspense fallback={<PublicPageSkeleton />}>
+      <Suspense fallback={<PublicPageSkeleton tone="sky" />}>
         <PlanLinkBody {...props} />
       </Suspense>
     </>

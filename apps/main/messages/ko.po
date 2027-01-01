@@ -938,6 +938,7 @@ msgstr "전체 {total, number}개 중 {left, number}개 남음"
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/route.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "레슨"
@@ -1428,11 +1429,14 @@ msgstr "레슨 시작하기"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/route.ts
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/route.ts
 msgctxt "tL5vvE"
 msgid "What you’ll learn"
 msgstr "배울 내용"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/route.ts
 msgctxt "DybWe7"
 msgid "Lessons in {chapter}"
 msgstr "{chapter}의 레슨"
@@ -1466,6 +1470,11 @@ msgctxt "e4TQpo"
 msgid "{minutes, plural, one {# minute. No account needed.} other {# minutes. No account needed.}}"
 msgstr "{minutes, plural, other {#분. 계정이 필요 없어요.}}"
 
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-metadata.ts
+msgctxt "DcXGUl"
+msgid "{chapter}: {course} course"
+msgstr "{chapter}: {course} 코스"
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "marketing.F07KQT"
 msgid "{minutes, plural, one {After this minute} other {After these # minutes}}"
@@ -1496,11 +1505,6 @@ msgstr "시작하면 이 챕터의 레슨이 만들어져요."
 msgctxt "marketing.Ws0AiC"
 msgid "Lessons in <em>this chapter.</em>"
 msgstr "이 챕터의 <em>레슨 모아 보기.</em>"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/page.tsx
-msgctxt "DcXGUl"
-msgid "{chapter}: {course} course"
-msgstr "{chapter}: {course} 코스"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/edition-notice.tsx
 msgctxt "mHs85k"

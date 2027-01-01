@@ -14,7 +14,7 @@ import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { type LibraryLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { getLessonUrls } from "@/lib/public/public-canonical";
-import { getChapterHref, getLessonHref, getOpenHref } from "@/lib/public/public-hrefs";
+import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels, getTotalDurationLabel } from "@/lib/public/public-labels";
 import { type PublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
@@ -121,13 +121,7 @@ export async function LibraryLessonPage({
   const [t, levelLabels, urls, duration] = await Promise.all([
     getExtracted(),
     getLevelLabels({ audience: course.audience }),
-    getLessonUrls({
-      ...params,
-      chapterSlug: chapter.slug,
-      language: course.language,
-      lessonId: lesson.id,
-      lessonSlug: lesson.slug,
-    }),
+    getLessonUrls({ params, route }),
     getTotalDurationLabel(route.lesson.estimatedMinutes),
   ]);
 
@@ -157,26 +151,17 @@ export async function LibraryLessonPage({
         />
       }
       ownStart
-      pathname={getOpenHref({ href: opening.origin, isWritten: lesson.isWritten })}
+      pathname={opening.origin}
       tone="sky"
     >
       <PublicViewTracker contentId={lesson.id} page="lesson" />
 
       <LessonJsonLd
-        breadcrumbs={[
-          { name: course.title, url: urls.course },
-          { name: chapter.title, url: urls.chapter },
-          { name: lesson.title, url: urls.current },
-        ]}
-        lesson={{
-          course: { name: course.title, url: urls.course },
-          description: lesson.description,
-          language: course.language,
-          level: levelLabels[chapter.level],
-          name: lesson.title,
-          teaches: ideas,
-          url: urls.canonical,
-        }}
+        ideas={ideas}
+        lesson={lesson}
+        levelLabels={levelLabels}
+        route={route}
+        urls={urls}
       />
 
       <CatalogHero

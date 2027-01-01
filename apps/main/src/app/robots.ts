@@ -22,8 +22,8 @@ function inEveryLanguage(path: string): string[] {
 
 /**
  * Search engines only find the sitemap pages robots.txt names. The lesson player stays out of
- * crawls: public lesson pages hold the indexable part. What starts something (a course, a lesson
- * nobody has asked for yet) is `noindex` and renders on every visit, so crawlers are told to skip it.
+ * crawls: public lesson pages hold the indexable part. A course's start page is `noindex` and
+ * renders on every visit, so crawlers that follow its links anyway are told to skip it.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const courses = await Promise.all(
@@ -34,7 +34,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
 
   const disallow = [
     "/auth/",
-    ...["/learn/", "/login", "/start/"].flatMap((path) => inEveryLanguage(path)),
+    ...["/learn/", "/login", "/start/course/"].flatMap((path) => inEveryLanguage(path)),
     ...variants.disallow,
   ];
 

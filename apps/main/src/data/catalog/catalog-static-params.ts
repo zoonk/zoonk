@@ -1,7 +1,6 @@
 import "server-only";
 import { listPublicBrands } from "@zoonk/core/brands/directory/list-brands";
 import { listCoursesPage } from "@zoonk/core/courses/list-courses";
-import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import UNLISTED_ROUTE from "./catalog-placeholder.json";
 
 /** Every other page is written on its first request and kept, so the build stays short as the catalog grows. */
@@ -12,25 +11,7 @@ async function getPrerenderedCourses(lang: string) {
 
   return courses.map((course) => ({
     brandSlug: course.organization.slug,
-    courseId: course.id,
     courseSlug: course.slug,
-  }));
-}
-
-async function getPrerenderedOutlines(lang: string) {
-  const courses = await getPrerenderedCourses(lang);
-
-  const outlines = await Promise.all(
-    courses.map(async (course) => ({
-      course,
-      outline: await getLibraryCourse({ courseId: course.courseId }),
-    })),
-  );
-
-  return outlines.map(({ course, outline }) => ({
-    brandSlug: course.brandSlug,
-    chapters: outline?.levels.flatMap((band) => band.chapters) ?? [],
-    courseSlug: course.courseSlug,
   }));
 }
 
@@ -90,36 +71,4 @@ export function getPersonSkillStaticParams() {
 /** No card is drawn at build: one placeholder makes Next keep each course's card from its first request. */
 export function getCourseShareCardStaticParams() {
   return [{ brandSlug: UNLISTED_ROUTE.brandSlug, courseSlug: UNLISTED_ROUTE.courseSlug }];
-}
-
-export async function getChapterStaticParams(lang: string) {
-  const outlines = await getPrerenderedOutlines(lang);
-
-  return orUnlisted(
-    outlines.flatMap(({ brandSlug, chapters, courseSlug }) => {
-      const [chapter] = chapters;
-      return chapter ? [{ brandSlug, chapterSlug: chapter.slug, courseSlug }] : [];
-    }),
-    {
-      brandSlug: UNLISTED_ROUTE.brandSlug,
-      chapterSlug: UNLISTED_ROUTE.chapterSlug,
-      courseSlug: UNLISTED_ROUTE.courseSlug,
-    },
-  );
-}
-
-export async function getLessonStaticParams(lang: string) {
-  const outlines = await getPrerenderedOutlines(lang);
-
-  return orUnlisted(
-    outlines.flatMap(({ brandSlug, chapters, courseSlug }) => {
-      const chapter = chapters.find((item) => item.lessons.some(({ isWritten }) => isWritten));
-      const lesson = chapter?.lessons.find((item) => item.isWritten);
-
-      return chapter && lesson
-        ? [{ brandSlug, chapterSlug: chapter.slug, courseSlug, lessonSlug: lesson.slug }]
-        : [];
-    }),
-    UNLISTED_ROUTE,
-  );
 }
