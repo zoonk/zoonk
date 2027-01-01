@@ -1,4 +1,9 @@
-import { ANGRY_CUSTOMER, HARD_FEEDBACK, PracticeArt } from "@/components/home/practice-art";
+import {
+  ANGRY_CUSTOMER,
+  HARD_FEEDBACK,
+  PracticeArt,
+  TOO_EXPENSIVE,
+} from "@/components/home/practice-art";
 import { NeedField } from "@/components/look/need-field";
 import { StepPage } from "@/components/steps/step-page";
 import { NEED_PARAM } from "@/lib/site-paths";
@@ -30,6 +35,15 @@ export async function AskNeed({ need }: { need: string }) {
         description:
           "Something a team needs, ending “Our team needs …” and going on from it. Keep the words “hard feedback” together.",
         message: "to give hard feedback",
+      }),
+    },
+    {
+      art: <PracticeArt size="88cqw" who={TOO_EXPENSIVE} />,
+      ground: "conversation" as const,
+      words: t({
+        description:
+          "Something a team needs, ending “Our team needs …” and going on from it. Keep the words “no to discounts” together.",
+        message: "to say no to discounts",
       }),
     },
     {
