@@ -15,7 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
 import { brandTopics } from "./brands";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import {
   contentAudience,
   contentStage,
@@ -29,7 +29,6 @@ import { exams } from "./sources";
 export const courses = pgTable(
   "courses",
   {
-    ...unused({ examBlueprintId: uuid("exam_blueprint_id") }),
     /** Its company took it out. It leaves every list at once, and the plans people started keep it. */
     archivedAt: timestamp("archived_at", { precision: 3 }),
     audience: contentAudience(),
@@ -200,8 +199,7 @@ export const courses = pgTable(
     uniqueIndex("courses_user_id_slug_key").on(t.userId, t.slug),
     check(
       "courses_exam_page_has_exam",
-      // The release this replaces still makes pages by their notice while the new one goes live.
-      sql`CASE WHEN format = 'exam'::"CourseFormat" THEN exam_id IS NOT NULL OR listed_as_id IS NOT NULL OR exam_blueprint_id IS NOT NULL ELSE exam_id IS NULL AND exam_blueprint_id IS NULL END`,
+      sql`CASE WHEN format = 'exam'::"CourseFormat" THEN exam_id IS NOT NULL OR listed_as_id IS NOT NULL ELSE exam_id IS NULL END`,
     ),
     check(
       "courses_team_teaches_no_language",

@@ -32,8 +32,7 @@ const CONTENT_TABLES = [
 
 export type ContentTable = (typeof CONTENT_TABLES)[number];
 
-export const CATALOG_ORGANIZATIONS =
-  "SELECT id FROM organizations WHERE slug = 'ai' OR kind = 'brand'";
+const CATALOG_ORGANIZATIONS = "SELECT id FROM organizations WHERE slug = 'ai' OR kind = 'brand'";
 
 /** Private rows belong to one learner's goal: they never leave the source or get replaced here. */
 export const PUBLIC_ROWS = "visibility = 'public' AND owner_id IS NULL";
@@ -47,6 +46,10 @@ const SEEDED_ROWS = "uuid_extract_version(id) = 8";
 export const NOT_SEEDED = `NOT (${SEEDED_ROWS})`;
 
 export const CATALOG_ROWS = `${PUBLIC_ROWS} AND ${NOT_SEEDED}`;
+
+/** An exam's page can't be stored without its exam, which the sync doesn't copy. */
+export const CATALOG_COURSES = `organization_id IN (${CATALOG_ORGANIZATIONS})
+        AND user_id IS NULL AND visibility = 'public' AND format <> 'exam' AND ${NOT_SEEDED}`;
 
 /**
  * Questions made from a learner's private upload, for a private exam or for a company's team are

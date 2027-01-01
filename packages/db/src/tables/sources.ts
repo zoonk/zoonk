@@ -17,7 +17,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { courses } from "./courses";
 import {
   contentReviewStatus,
@@ -260,7 +260,6 @@ export type Exam = typeof exams.$inferSelect;
 export const examBlueprints = pgTable(
   "exam_blueprints",
   {
-    ...unused({ country: varchar({ length: 2 }), identityKey: text("identity_key"), name: text() }),
     board: text(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     edition: jsonb(),
