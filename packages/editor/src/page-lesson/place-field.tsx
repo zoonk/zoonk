@@ -115,7 +115,7 @@ export function PlaceField({
           )
         }
       />
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
         <NativeSelect
           aria-label={t({
             description: "Picks what a step of a lesson draws: a button, a field and so on.",
