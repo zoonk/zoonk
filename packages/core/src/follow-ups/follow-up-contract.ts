@@ -115,6 +115,8 @@ export const followUpSchema = z.discriminatedUnion("kind", [
       audience: z.enum(["general", "practitioner"]).optional(),
       goalId: uuidSchema(),
       otherChanges: z.literal(true).optional(),
+      /** Set by a write the learner didn't ask for, so no try of it takes from their allowance. */
+      unasked: z.literal(true).optional(),
     }),
     kind: z.literal("rebuildGoalCurriculum"),
   }),

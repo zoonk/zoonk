@@ -5,6 +5,7 @@ import { DetailField, DetailFields } from "@/components/detail-field";
 import { Link } from "@/components/link";
 import { type AdminItem } from "@/data/items/get-item";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
+import { examName } from "@/lib/exam-name";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
 
@@ -67,8 +68,8 @@ export async function ItemDetails({ item }: { item: AdminItem }) {
         <DetailField label="Field">{item.field ?? "General"}</DetailField>
         <DetailField label="Exam">
           {item.examBlueprint ? (
-            <Link className={LINK_CLASS} href={`/exams/${item.examBlueprint.id}`}>
-              {item.examBlueprint.name}
+            <Link className={LINK_CLASS} href={`/exams/jobs/${item.examBlueprint.id}`}>
+              {examName(item.examBlueprint)}
             </Link>
           ) : null}
         </DetailField>

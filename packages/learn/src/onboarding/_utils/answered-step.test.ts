@@ -21,9 +21,14 @@ import {
   retryAnswers,
   saveAnswer,
 } from "./answered-step";
+import { readStepsAgain } from "./opened-steps";
 
 function viewWith(steps: OnboardingStep[], goalId = "goal"): OnboardingView {
-  return { goal: { id: goalId, language: "en" }, required: [], steps } as unknown as OnboardingView;
+  return {
+    goal: { details: {}, id: goalId, language: "en" },
+    required: [],
+    steps,
+  } as unknown as OnboardingView;
 }
 
 function start(steps: OnboardingStep[]): FlowState {
@@ -332,5 +337,22 @@ describe(getShownCountry, () => {
     const skipped = answer(goBack(saved), { country: null, question: "contentCountry" });
 
     expect(getShownCountry(goBack(skipped)).picked).toBeNull();
+  });
+});
+
+describe(readStepsAgain, () => {
+  const lastRead = viewWith(["watch"]);
+
+  it("keeps an answer on its way when the setup was finished elsewhere, so a failed save can go again", () => {
+    const sending = markSending({ id: 1, state: answer(start(["watch"]), SKIP) });
+    const state = readStepsAgain({ lastRead, state: sending, view: viewWith(["plan"]) });
+
+    expect(findAnswerToSend(retryAnswers(failAnswer(state)).queue)?.input).toStrictEqual(SKIP);
+  });
+
+  it("leaves a question kept on screen once the setup was finished elsewhere", () => {
+    const state = readStepsAgain({ lastRead, state: start(["watch"]), view: viewWith(["plan"]) });
+
+    expect(state.current).toBe("plan");
   });
 });

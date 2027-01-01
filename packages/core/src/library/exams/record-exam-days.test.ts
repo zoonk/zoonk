@@ -152,7 +152,7 @@ describe("an exam whose notice's sitting passed", () => {
 
   it("is looked up for its page before anyone studies for it, for whichever edition is next", async () => {
     const [withPage, without] = await Promise.all([passedExam(), passedExam()]);
-    await courseFixture({ examBlueprintId: withPage.id, format: "exam", isPublished: true });
+    await courseFixture({ examId: withPage.examId, format: "exam", isPublished: true });
 
     await expect(findExamDaysLookup({ examBlueprintId: withPage.id })).resolves.toMatchObject({
       year: null,

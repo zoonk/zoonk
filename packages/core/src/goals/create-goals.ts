@@ -23,7 +23,11 @@ import { assertTargetDates, withPlannableDate } from "../plans/target-date-range
 import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
 import { type OnboardingFirstLesson } from "../view-models/onboarding/onboarding-contract";
 import { type CardPlace } from "./_utils/card-goal";
-import { type CourseGoalOrigin, createGoal } from "./_utils/create-goal-records";
+import {
+  type CourseGoalOrigin,
+  type ExamPageOrigin,
+  createGoal,
+} from "./_utils/create-goal-records";
 import { hasValidReferences } from "./_utils/goal-references";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { type GoalReading } from "./goal-breadth";
@@ -38,7 +42,7 @@ import { readGoalOpening } from "./read-goal-opening";
 
 type CreateOrigin = {
   courseStart?: CourseGoalOrigin;
-  examPageId?: string;
+  examPage?: ExamPageOrigin;
   keptReading?: GoalReading;
   sourcePlanId?: string;
 };
@@ -153,7 +157,7 @@ export function createPathGoals(
   requested: GoalCreateInput,
   origin:
     | { courseStart: CourseGoalOrigin }
-    | { examPageId: string }
+    | { examPage: ExamPageOrigin }
     | { keptReading: GoalReading; sourcePlanId: string },
 ): Promise<CourseGoalCreateResult>;
 export async function createPathGoals(requested: GoalCreateInput, origin: CreateOrigin = {}) {
@@ -188,7 +192,7 @@ async function startInstrumentDrafts(goals: readonly GoalDraft[]): Promise<Start
 
 async function saveGoals({
   input,
-  origin: { courseStart, examPageId, keptReading, sourcePlanId },
+  origin: { courseStart, examPage, keptReading, sourcePlanId },
   viewer,
 }: {
   input: GoalCreateInput;
@@ -229,7 +233,7 @@ async function saveGoals({
           card: readCardPlace({ draft, index }),
           courseStart: courseStart ?? instrumentStart,
           draft,
-          examPageId,
+          examPage,
           id,
           input,
           keptReading,
@@ -248,7 +252,7 @@ async function saveGoals({
         }
 
         if (decision.status === "existing") {
-          return courseStart || examPageId || sourcePlanId
+          return courseStart || examPage || sourcePlanId
             ? { ...state, existingId: decision.goalId }
             : {
                 ...state,

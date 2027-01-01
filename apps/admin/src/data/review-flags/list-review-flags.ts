@@ -1,4 +1,5 @@
 import "server-only";
+import { NAMED_EXAM } from "@/data/exams/_utils/named-exam";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { OPEN_REVIEW_FLAG } from "@zoonk/core/library/review-flags/open-review-flag";
 import { asc, db, desc, matching, tables } from "@zoonk/db";
@@ -20,7 +21,7 @@ export async function listOpenReviewFlags() {
       lesson: { columns: { id: true, title: true } },
       notice: {
         with: {
-          examBlueprint: { columns: { id: true, name: true } },
+          examBlueprint: NAMED_EXAM,
           source: { columns: { id: true, title: true, url: true } },
         },
       },

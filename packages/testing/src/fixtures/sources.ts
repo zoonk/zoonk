@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  type Exam,
   type ExamBlueprint,
   type GoalSource,
   type LearnerSource,
@@ -11,6 +12,7 @@ import {
   sql,
   tables,
 } from "@zoonk/db";
+import { normalizeIdentityText, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 
 export async function sourceFixture(attrs?: FixtureAttrs<Source, "reusePolicy" | "structure">) {
@@ -80,22 +82,79 @@ export const TWO_AREA_MOCK_STRUCTURE = {
   })),
 };
 
-export async function examBlueprintFixture(
-  attrs?: FixtureAttrs<ExamBlueprint, "edition" | "structure" | "topicFrequency">,
-) {
-  return db
+/** An exam with no reading of its notice yet; the one already stored under `identityKey` when there is. */
+export async function examFixture(attrs?: FixtureAttrs<Exam>) {
+  const identityKey = attrs?.identityKey ?? `test-exam-${randomUUID()}`;
+
+  await db
+    .insert(tables.exams)
+    .values({ country: "BR", language: "en", name: "Test Exam", ...attrs, identityKey })
+    .onConflictDoNothing();
+
+  return foundRow(await db.query.exams.findFirst({ where: { identityKey } }));
+}
+
+/** A new exam under its real key, and what of it a notice is read for, as a run that saves one says. */
+export async function examIdentityFixture({
+  board = null,
+  country = "BR",
+  language = "pt",
+  name = `Concurso ${randomUUID()}`,
+  ownerId = null,
+  role = null,
+}: Partial<Pick<Exam, "country" | "language" | "name" | "ownerId">> &
+  Partial<Pick<ExamBlueprint, "board" | "role">> = {}) {
+  const key = `${country}:${normalizeIdentityText(name)}`;
+
+  const exam = await examFixture({
+    country,
+    identityKey: scopeIdentityKey({ key, ownerId }),
+    language,
+    name,
+    ownerId,
+    visibility: ownerId ? "private" : "public",
+  });
+
+  return { board, country, examId: exam.id, language, name, ownerId, role };
+}
+
+/**
+ * A reading of an exam's notice, as core loads it: with its exam's name, country and key. Two with
+ * one `identityKey` are of one exam, such as its jobs or its notice in two languages.
+ */
+export async function examBlueprintFixture({
+  country,
+  examId,
+  identityKey,
+  name,
+  ...attrs
+}: FixtureAttrs<ExamBlueprint, "edition" | "structure" | "topicFrequency"> &
+  Partial<Pick<Exam, "country" | "identityKey" | "name">> = {}) {
+  const exam = examId
+    ? foundRow(await db.query.exams.findFirst({ where: { id: examId } }))
+    : await examFixture({
+        language: attrs.language ?? "en",
+        ownerId: attrs.ownerId ?? null,
+        visibility: attrs.visibility ?? "public",
+        ...(country && { country }),
+        ...(identityKey && { identityKey }),
+        ...(name && { name }),
+      });
+
+  const reading = await db
     .insert(tables.examBlueprints)
     .values({
-      country: "BR",
-      identityKey: `test-exam-${randomUUID()}`,
+      examId: exam.id,
       language: "en",
-      name: "Test Exam",
+      roleKey: normalizeIdentityText(attrs.role ?? ""),
       structure: { formats: ["multipleChoice"], subjects: [{ name: "Test subject", weight: 1 }] },
       ...fixtureProvenance(),
       ...attrs,
     })
     .returning()
     .then(foundRow);
+
+  return { ...reading, country: exam.country, identityKey: exam.identityKey, name: exam.name };
 }
 
 /** With `goalId`, the goal reads the source too, as the learner's material or research's find. */

@@ -5,7 +5,7 @@ import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/b
 import { type UsageDecision } from "../../entitlements/contract";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { findCountryExamId } from "../../library/exams/exam-country";
+import { type ExamEntry } from "../../library/exams/exam-entries";
 import { type InstrumentId } from "../../library/instruments/play-contract";
 import { deferFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { fromIsoDate } from "../../plans/path/plan-date";
@@ -20,10 +20,11 @@ import { findAutomatedTestPlanId } from "./automated-test-plan";
 import { type CardPlace, findCardGoal } from "./card-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
-import { saveMetadataInTransaction } from "./goal-metadata";
 import { findActiveGoalId } from "./goal-view";
 import { linkMaterial } from "./link-material";
+import { resolveNewGoalExam } from "./new-goal-exam";
 import { newPathSettings } from "./new-plan-settings";
+import { pauseGoal } from "./pause-goal";
 import { findPayingCompany } from "./paying-company";
 import { resolveReadyOpening } from "./ready-opening";
 import { setActiveGoal } from "./set-active-goal";
@@ -38,6 +39,9 @@ export type CourseGoalOrigin = {
   instrument?: InstrumentId;
   sourceCourseId?: string;
 };
+
+/** The exam whose page the goal starts from, and the job, phase or paper whose button was tapped. */
+export type ExamPageOrigin = { entry: ExamEntry | null; examId: string };
 
 /** What the goal started from: a card, what someone asked a company, or the goal it replaces. */
 function toOriginColumns({
@@ -67,8 +71,7 @@ type GoalRecord = {
   courseStart?: CourseGoalOrigin;
   draft: GoalDraft;
   examName?: string;
-  /** The exam's page the goal starts from. */
-  examPageId?: string;
+  examPage?: ExamPageOrigin;
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
@@ -118,6 +121,7 @@ export async function insertGoalRecords(
     courseStart,
     draft,
     examName,
+    examPage,
     hasMaterial = false,
     id,
     input,
@@ -148,10 +152,10 @@ export async function insertGoalRecords(
     keptReading,
   });
 
-  const examBlueprintId = await findCountryExamId(tx, {
+  const { examBlueprintId, examId } = await resolveNewGoalExam(tx, {
+    ...reading,
     contentCountry: country.contentCountry,
-    examBlueprintId: draft.examBlueprintId,
-    kind: draft.kind,
+    examPage,
   });
 
   const start = {
@@ -186,6 +190,7 @@ export async function insertGoalRecords(
       audienceChoice,
       displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
       examBlueprintId,
+      examId,
       id,
       organizationId,
       ...toOriginColumns({ card, companyRequest, replacesGoal }),
@@ -205,32 +210,10 @@ export async function insertGoalRecords(
 
   await tx
     .insert(tables.plans)
-    .values({ goalId: id, settings: newPathSettings({ examSubjects, kind: draft.kind }) });
-}
-
-async function pauseGoal(
-  tx: TransactionClient,
-  {
-    goalId,
-    organizationId,
-    userId,
-  }: { goalId: string; organizationId: string | null; userId: string },
-): Promise<boolean> {
-  const goal = await tx.query.goals.findFirst({
-    where: {
-      id: goalId,
-      kind: { ne: "explain" },
-      ...(organizationId && { organizationId }),
-      status: "active",
-      userId,
-    },
-  });
-
-  if (goal) {
-    await saveMetadataInTransaction(tx, { goal, input: { status: "paused" }, userId });
-  }
-
-  return Boolean(goal);
+    .values({
+      goalId: id,
+      settings: newPathSettings({ examPage, examSubjects, kind: draft.kind }),
+    });
 }
 
 type CreateGoalResult =

@@ -362,23 +362,3 @@ export function goBack(state: FlowState): FlowState {
     queue: queue.failed && queue.waitingOn !== null ? { ...queue, waitingOn: null } : queue,
   };
 }
-
-export const QUESTION_STEPS = [
-  "contentCountry",
-  "reason",
-  "target",
-  "targetDate",
-  "examChoice",
-  "level",
-] as const;
-
-const STEP_SCREENS = new Set<string>([...QUESTION_STEPS, "buddy", "placement"]);
-
-function isStepScreen(step: unknown): step is OnboardingStep {
-  return typeof step === "string" && STEP_SCREENS.has(step);
-}
-
-export function getAnsweredScreens(view: OnboardingView): OnboardingStep[] {
-  const answered = view.goal.details.answered;
-  return Array.isArray(answered) ? answered.filter((step) => isStepScreen(step)) : [];
-}

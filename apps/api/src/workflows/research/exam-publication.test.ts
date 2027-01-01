@@ -263,9 +263,9 @@ describe(publishWithExamWords, () => {
       .values({ examBlueprintId: exam.id, language: "en", wordedAt: tick, words: EGE_WORDS });
 
     await db
-      .update(tables.examBlueprints)
+      .update(tables.exams)
       .set({ name: "Новый экзамен", updatedAt: tick })
-      .where(eq(tables.examBlueprints.id, exam.id));
+      .where(eq(tables.exams.id, exam.examId));
 
     await expect(listOwedExamWords(null)).resolves.toContainEqual({
       examBlueprintId: exam.id,

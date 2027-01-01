@@ -1,5 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { buildRoleKey } from "../library/exams/exam-identity";
 import { EGE_PHYSICS, EGE_PHYSICS_SHARED_PAPER } from "./ege-physics-exam";
 
 const MATH = "Mathematical Methods";
@@ -71,16 +72,32 @@ export async function writeForeignExamPlan({
     );
   }
 
+  const { name, ...paper } = EGE_PHYSICS;
+
+  const { id: examId } = foundRow(
+    await db
+      .insert(tables.exams)
+      .values({
+        country: "RU",
+        identityKey: `private:${userId}:persona-ege-physics-${goalId}`,
+        language: paper.language,
+        name,
+        ownerId: userId,
+        visibility: "private",
+      })
+      .returning({ id: tables.exams.id }),
+  );
+
   const exam = foundRow(
     await db
       .insert(tables.examBlueprints)
       .values({
-        ...EGE_PHYSICS,
-        country: "RU",
-        identityKey: `persona-ege-physics-${goalId}`,
+        ...paper,
+        examId,
         model: "zoonk/hand-written",
         ownerId: userId,
         promptVersion: "seed-v2",
+        roleKey: buildRoleKey(paper.role),
         runId: "seed-v2",
         structure: { ...EGE_PHYSICS.structure, ...EGE_PHYSICS_SHARED_PAPER },
       })

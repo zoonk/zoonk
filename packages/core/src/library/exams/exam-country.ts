@@ -1,6 +1,7 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient } from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
+import { type ExamReading, toExamReading } from "./exam-reading";
 
 /**
  * Exams run by different countries can share a name and teach different syllabuses, so an exam
@@ -10,7 +11,7 @@ export function isOtherCountryExam({
   blueprint,
   goal,
 }: {
-  blueprint: Pick<ExamBlueprint, "country" | "ownerId">;
+  blueprint: Pick<ExamReading, "country" | "ownerId">;
   goal: Pick<Goal, "contentCountry" | "kind">;
 }): boolean {
   return (
@@ -35,12 +36,15 @@ export async function findCountryExamId(
     return null;
   }
 
-  const blueprint = await tx.query.examBlueprints.findFirst({
-    columns: { country: true, ownerId: true },
+  const reading = await tx.query.examBlueprints.findFirst({
+    columns: { ownerId: true },
     where: { id: examBlueprintId },
+    with: { exam: { columns: { country: true } } },
   });
 
-  const isOther = blueprint && isOtherCountryExam({ blueprint, goal: { contentCountry, kind } });
+  const isOther =
+    reading &&
+    isOtherCountryExam({ blueprint: toExamReading(reading), goal: { contentCountry, kind } });
 
   return isOther ? null : examBlueprintId;
 }

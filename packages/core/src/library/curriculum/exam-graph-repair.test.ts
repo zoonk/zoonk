@@ -36,10 +36,7 @@ async function writtenGraph(country?: string) {
   ]);
 
   if (country) {
-    await db
-      .update(tables.examBlueprints)
-      .set({ country })
-      .where(eq(tables.examBlueprints.id, blueprint.id));
+    await db.update(tables.exams).set({ country }).where(eq(tables.exams.id, blueprint.examId));
   }
 
   const [reading, math, extra] = await Promise.all([
