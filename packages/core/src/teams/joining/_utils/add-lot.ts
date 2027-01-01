@@ -9,31 +9,13 @@ import { oweMessages } from "../../messages/owe-message";
 import { readToday } from "../../people/_utils/read-today";
 import { LET_IN, endStays, openStays } from "../../people/stays";
 import { type PersonChange, type PlannedPerson } from "../list/find-change";
+import { findTaken } from "./find-taken";
 import { inviteNewEmails } from "./invite-new-email";
 import { type Agreed, type Made, personFieldsSchema } from "./list-contract";
 import { addLeads, addToTeams, moveTo } from "./list-teams";
 import { savePeople } from "./save-people";
 
 type Lot = { agreed: Agreed; listId: string; made: Made; now: Date; organizationId: string };
-
-type Ids = { email?: string | null; number?: string | null };
-
-/** Somebody may have joined with an email or a number since the list was agreed to, and it's theirs now. */
-async function findTaken(db: SystemDb, people: readonly Ids[]) {
-  const emails = people.flatMap(({ email }) => (email ? [email] : []));
-  const numbers = people.flatMap(({ number }) => (number ? [number] : []));
-
-  const others = await db.query.teamsPeople.findMany({
-    columns: { email: true, id: true, number: true },
-    where: {
-      OR: [{ email: { in: [...emails] } }, { number: { in: [...numbers] } }],
-      leftOn: { isNull: true },
-    },
-  });
-
-  return (key: "email" | "number", value: string | null | undefined, id?: string) =>
-    Boolean(value) && others.some((other) => other[key] === value && other.id !== id);
-}
 
 async function addPeople(
   tx: TransactionClient,
