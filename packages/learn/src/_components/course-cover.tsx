@@ -40,6 +40,7 @@ export function CourseArt({
   className,
   ground = "neutral",
   isDraft = false,
+  loading,
   photo,
   picture,
   style,
@@ -50,6 +51,7 @@ export function CourseArt({
   ground?: Ground;
   /** A line drawing with no color, until it's ready. */
   isDraft?: boolean;
+  loading?: "lazy";
   /** One somebody added, in the sticker's place. */
   photo?: string | null;
   picture: LessonIcon | null;
@@ -82,6 +84,7 @@ export function CourseArt({
           <LessonPicture
             className="text-muted-foreground size-full"
             drawn={isDraft}
+            loading={loading}
             picture={picture}
             size={PICTURE_SIZE}
           />

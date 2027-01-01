@@ -123,7 +123,7 @@ type LawSectionAbout =
 export type LawSection = { about: LawSectionAbout; cards: LawCard[] };
 
 /** Those for everybody before those that start at a number, then those ordered of a few, and last what we couldn't read. */
-function rankCard({ basis, who }: LawCard): number {
+export function rankCard({ basis, who }: LawCard): number {
   if (basis === "law") {
     return Number(who.line !== undefined);
   }

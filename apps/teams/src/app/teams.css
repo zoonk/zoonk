@@ -48,6 +48,7 @@
 
 /* Both cards end on one line: the button on one, the month on the other. */
 .teams-plans {
+  align-items: stretch;
   width: 100%;
 
   & > div {
@@ -101,115 +102,512 @@
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px 32px;
-  font-size: 16px;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
+  gap: calc(24 * var(--u));
 
-  & li {
+  & > li {
     display: flex;
-    gap: 12px;
-  }
-
-  & svg {
-    width: 20px;
-    height: 20px;
-    margin-top: 1px;
-    flex-shrink: 0;
-    color: var(--st-accent);
-    stroke-width: 2.75;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 28px 24px;
+    border-radius: calc(30 * var(--u));
+    background: var(--st-surface);
+    color: var(--st-ink);
+    box-shadow: var(--st-lift);
+    font-size: 18px;
+    line-height: 23px;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    text-align: center;
+    text-wrap: balance;
   }
 
   @media (width < 64rem) {
-    grid-template-columns: minmax(0, 1fr);
-    font-size: 17px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    & > li {
+      gap: 10px;
+      padding: 18px 12px;
+      border-radius: 24px;
+      font-size: 16px;
+      line-height: 20px;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+
+      & > img {
+        width: 84px;
+        height: 84px;
+      }
+    }
   }
 }
 
-.teams-shelves {
-  display: flex;
-  flex-direction: column;
-  gap: calc(88 * var(--u));
+/* ================= what's drawn on a poster ================= */
+/* The product's own pieces, as they are on paper. */
+.teams-lying {
+  --background: var(--st-surface);
+  --muted-foreground: var(--st-muted);
+  container-type: inline-size;
+  color: var(--st-ink);
+}
 
-  & section {
-    display: grid;
-    grid-template-columns: 5fr 7fr;
-    align-items: start;
-    column-gap: 24px;
-  }
-
-  & li {
-    color: var(--st-ink);
-    letter-spacing: -0.025em;
-  }
-
-  & .teams-shelf-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-    gap: calc(20 * var(--u));
-
-    & li {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: calc(236 * var(--u));
-      padding: calc(28 * var(--u));
-      border-radius: 28px;
-      background: var(--st-fill);
-      font-size: max(17px, calc(21 * var(--u)));
-      line-height: 1.2;
-      font-weight: 620;
-      text-wrap: balance;
-      overflow-wrap: anywhere;
-      hyphens: auto;
-    }
-  }
-
-  & .teams-shelf-ideas {
-    border-top: 2px solid var(--st-line);
-
-    & li {
-      padding-block: 18px;
-      border-bottom: 2px solid var(--st-line);
-      font-size: 19px;
-      line-height: 26px;
-      font-weight: 600;
-      text-wrap: pretty;
-    }
+.teams-cover {
+  & > [data-slot="course-art"] {
+    border-radius: 0;
   }
 
   & [data-slot="language-flag"] {
-    align-self: flex-end;
-    width: calc(80 * var(--u));
-    height: auto;
+    width: 40%;
+  }
+
+  & > div {
+    padding: 5cqw 6cqw 6cqw;
+  }
+
+  & b {
+    display: block;
+    font-size: 7.4cqw;
+    line-height: 1.15;
+    font-weight: 660;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  & p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3cqw;
+    margin-top: 3cqw;
+    color: var(--st-muted);
+    font-size: 5cqw;
+    line-height: 1.3;
+    font-weight: 540;
+  }
+}
+
+.teams-chip {
+  position: absolute;
+  top: 5cqw;
+  left: 5cqw;
+  height: auto;
+  padding: 1.6cqw 3.4cqw;
+  border-radius: 2.5cqw;
+  font-size: 5cqw;
+  line-height: 1.3;
+  font-weight: 620;
+}
+
+/* No card: the face is its own shape. */
+.teams-face {
+  overflow: visible;
+  border-radius: 50%;
+}
+
+.teams-faces {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14 * var(--u)) calc(18 * var(--u));
+  border-radius: 999px;
+}
+
+/* Squares somebody counts from across a page. */
+.teams-meter {
+  & > [aria-hidden] {
+    gap: 2cqw;
+  }
+
+  & > [aria-hidden] > span {
+    width: 5.4cqw;
+    height: 5.4cqw;
+    border-radius: 1.2cqw;
+  }
+}
+
+/* What somebody says, and its tail past the edge. */
+.teams-bubble {
+  overflow: visible;
+  border-radius: calc(26 * var(--u));
+
+  & > p {
+    max-width: none;
+    padding: 6cqw 7cqw;
+    border-radius: inherit;
+    font-size: 7.4cqw;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  & > p > span {
+    bottom: -2.5cqw;
+    width: 6cqw;
+    height: 6cqw;
+  }
+}
+
+.teams-answer {
+  border-radius: calc(26 * var(--u)) calc(26 * var(--u)) calc(6 * var(--u));
+  background: #144af2;
+  color: #fff;
+
+  & > p {
+    padding: 6cqw 7cqw;
+    font-size: 7.4cqw;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+  }
+}
+
+/* On a poster of the same blue it turns to paper. */
+.st-field[data-tone="blue"] .teams-answer {
+  background: var(--st-surface);
+  color: var(--st-ink);
+}
+
+/* A page of somebody's document, as large as a cover. */
+.teams-page > [aria-hidden],
+.teams-page > :has(> [aria-hidden]) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  padding: 13cqw 12cqw;
+  gap: 6.2cqw;
+  border-radius: inherit;
+  box-shadow: none;
+
+  & > [aria-hidden] > span {
+    height: 3cqw;
+  }
+
+  & > [aria-hidden] > .bg-warning\/60 {
+    height: 8cqw;
+    border-radius: 1.5cqw;
+  }
+
+  & > [aria-hidden] > :last-child {
+    display: none;
+  }
+}
+
+.teams-wall > ul {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 6cqw 0;
+  padding: 7cqw;
+}
+
+.teams-wrong {
+  padding: calc(24 * var(--u));
+
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: 4cqw;
+  }
+
+  & b {
+    font-size: 7cqw;
+    line-height: 1.2;
+    font-weight: 660;
+    letter-spacing: -0.03em;
+  }
+
+  & > p {
+    display: flex;
+    gap: 3cqw;
+    margin-top: 5cqw;
+    padding: 4.5cqw;
+    border-radius: 4.5cqw;
+    background: var(--st-fill);
+    font-size: 6.6cqw;
+    line-height: 1.3;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+
+  & > * > svg {
+    width: 6cqw;
+    height: 6cqw;
+    flex-shrink: 0;
+    margin-top: 0.6cqw;
+    color: var(--st-muted);
+    stroke-width: 3;
+  }
+}
+
+.teams-law-scene {
+  position: relative;
+  display: grid;
+  padding-block: calc(40 * var(--u)) calc(110 * var(--u));
+
+  & > .st-card:last-child {
+    position: absolute;
+    right: calc(-10 * var(--u));
+    bottom: calc(10 * var(--u));
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: calc(24 * var(--u)) calc(28 * var(--u));
+    border-radius: calc(26 * var(--u));
+    background: var(--st-surface);
+    color: var(--st-ink);
+    box-shadow: var(--st-lift);
+    rotate: 5deg;
+
+    & > b {
+      font-size: calc(44 * var(--u));
+      line-height: 1;
+      font-weight: 730;
+      letter-spacing: -0.05em;
+    }
+
+    & .teams-meter > [aria-hidden] {
+      gap: 6px;
+    }
+
+    & .teams-meter > [aria-hidden] > span {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
   }
 
   @media (width < 64rem) {
-    gap: 56px;
+    padding: 24px var(--st-margin) calc(var(--st-shoulder) + 112px);
 
-    & section {
-      display: block;
-    }
+    & > .st-card:last-child {
+      right: 24px;
+      bottom: calc(var(--st-shoulder) + 24px);
+      padding: 16px 20px;
+      border-radius: 20px;
 
-    & ul {
-      margin-top: 24px;
-    }
-
-    & .teams-shelf-cards {
-      gap: 12px;
-
-      & li {
-        min-height: calc(172 * var(--u));
-        padding: 20px;
-        font-size: 17px;
+      & > b {
+        font-size: 32px;
       }
     }
+  }
+}
 
-    & .teams-shelf-ideas li {
-      padding-block: 14px;
-      font-size: 17px;
-      line-height: 24px;
+.teams-first-day {
+  padding-top: calc(110 * var(--u));
+
+  @media (width < 64rem) {
+    padding-block: calc(72 * var(--u)) calc(var(--st-shoulder) + 40px);
+  }
+}
+
+/* On a laptop it hangs over the next poster's edge. */
+.teams-month {
+  --background: var(--st-surface);
+  position: relative;
+  z-index: 3;
+  margin-top: calc(56 * var(--u));
+  margin-bottom: calc(-30 * var(--u));
+  padding: calc(48 * var(--u)) calc(24 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  & > div {
+    zoom: 1.3;
+  }
+
+  @media (width < 64rem) {
+    margin-block: 32px 0;
+    padding: 24px;
+    border-radius: 28px;
+    text-align: start;
+
+    & > div {
+      zoom: 1.15;
+    }
+  }
+}
+
+/* The way back to the moment, as a button on the poster. */
+.teams-again {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #144af2;
+  color: #fff;
+
+  & > svg {
+    width: 50cqw;
+    height: 50cqw;
+    stroke-width: 2.5;
+  }
+}
+
+/* ================= the people to practice with ================= */
+.teams-people-wall {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(20 * var(--u));
+  margin-top: calc(48 * var(--u));
+
+  & > li {
+    display: grid;
+    container-type: inline-size;
+  }
+
+  & a {
+    --background: var(--st-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 22px 18px;
+    border-radius: 28px;
+    color: var(--st-ink);
+    text-align: center;
+    outline: none;
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 3px var(--st-paper),
+        0 0 0 6px var(--st-accent);
+    }
+  }
+
+  & [data-slot="practice-bubble"] {
+    display: grid;
+    align-content: center;
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    padding: 14px 16px;
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 620;
+    letter-spacing: -0.025em;
+  }
+
+  & [data-slot="person-face"] {
+    transition: scale 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  @media (hover: hover) {
+    & a:hover [data-slot="person-face"] {
+      scale: 1.05;
+    }
+  }
+
+  & a > span:last-child {
+    color: var(--st-muted);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 560;
+  }
+
+  @media (width < 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+
+    & a {
+      gap: 16px;
+      padding: 14px 12px;
+      border-radius: 22px;
+    }
+
+    & [data-slot="practice-bubble"] {
+      padding: 12px;
+      font-size: 15px;
+      line-height: 19px;
+    }
+  }
+}
+
+/* ================= the courses' shelves ================= */
+.teams-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: calc(64 * var(--u));
+
+  & ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: calc(20 * var(--u));
+    margin-top: calc(24 * var(--u));
+  }
+
+  & a {
+    display: block;
+    border-radius: 16px;
+    outline: none;
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 4px var(--st-paper),
+        0 0 0 7px var(--st-accent);
+    }
+  }
+
+  & [data-slot="course-art"] {
+    transition: translate 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  @media (hover: hover) {
+    & a:hover > [data-slot="course-art"] {
+      translate: 0 -4px;
+    }
+  }
+
+  & b {
+    display: block;
+    margin-top: 12px;
+    color: var(--st-ink);
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 620;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  @media (width < 64rem) {
+    gap: 40px;
+
+    /* A shelf is one row on a phone, which scrolls past the column's margins. */
+    & ul {
+      display: flex;
+      gap: 12px;
+      margin-inline: calc(50% - 50vw);
+      margin-top: 16px;
+      padding-inline: calc(50vw - 50%);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    & li {
+      flex: none;
+      width: 42%;
+    }
+
+    & b {
+      font-size: 15px;
+      line-height: 19px;
     }
   }
 }
@@ -382,77 +780,416 @@
   }
 }
 
-.teams-laws {
-  display: flex;
-  flex-direction: column;
-  gap: calc(88 * var(--u));
+/* Where somebody is and what their people do, each a card to press, then the laws on it. */
+[data-slot="law-finder"] {
+  & .st-center-hero {
+    padding-top: calc(48 * var(--u));
 
-  & .teams-laws-reach {
-    max-width: 44ch;
-    font-size: 19px;
-    line-height: 28px;
-    text-wrap: pretty;
-  }
+    & > .st-headline {
+      --fit: 0.84;
 
-  & section {
-    display: grid;
-    grid-template-columns: 5fr 7fr;
-    align-items: start;
-    column-gap: 24px;
-  }
+      &:lang(de) {
+        --fit: 0.72;
+      }
 
-  & ul {
-    border-top: 2px solid var(--st-line);
-  }
+      @media (width < 64rem) {
+        --fit: 0.9;
+      }
+    }
 
-  & li {
-    border-bottom: 2px solid var(--st-line);
-  }
+    & > .st-lead {
+      margin-top: 16px;
+      text-wrap: balance;
 
-  & a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    padding-block: 18px;
-    color: var(--st-ink);
-    font-size: 19px;
-    line-height: 26px;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    text-wrap: pretty;
-    outline: none;
-
-    &:hover > span,
-    &:focus-visible > span {
-      text-decoration: underline;
-      text-underline-offset: 4px;
+      @media (width >= 64rem) {
+        max-width: none;
+      }
     }
   }
+}
 
-  & small {
-    flex-shrink: 0;
-    color: var(--st-muted);
+.teams-finder-places {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin-top: calc(28 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 24px;
+  }
+}
+
+.teams-finder-place,
+.teams-finder-region,
+.teams-finder-tile {
+  position: relative;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+
+  &:has(:focus-visible) {
+    box-shadow:
+      0 0 0 2px var(--st-paper),
+      0 0 0 5px var(--st-accent);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--st-fill);
+    }
+  }
+}
+
+.teams-finder-place,
+.teams-finder-region {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  text-align: start;
+
+  @media (width < 64rem) {
+    min-height: 56px;
+    padding-inline: 12px;
+    gap: 10px;
     font-size: 15px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+  }
+}
+
+.teams-finder-place {
+  & [data-slot="language-flag"] {
+    width: 36px;
+    height: auto;
+  }
+
+  & span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
+.teams-finder-region {
+  & svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--st-accent);
+    pointer-events: none;
+  }
+
+  & svg:last-child {
+    width: 16px;
+    height: 16px;
+    color: var(--st-muted);
+  }
+
+  /* The whole card opens it. */
+  & select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding-inline: 48px 36px;
+    border-radius: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: max(16px, 1em);
+    letter-spacing: inherit;
+    text-overflow: ellipsis;
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+  }
+
+  & svg:last-child {
+    margin-inline-start: auto;
   }
 
   @media (width < 64rem) {
-    gap: 56px;
+    grid-column: 1 / -1;
+  }
+}
 
-    & section {
-      display: block;
+.teams-finder-place:has(:checked),
+.teams-finder-tile:has(:checked) {
+  box-shadow: inset 0 0 0 3px var(--st-ink);
+
+  &:has(:focus-visible) {
+    box-shadow:
+      inset 0 0 0 3px var(--st-ink),
+      0 0 0 2px var(--st-paper),
+      0 0 0 5px var(--st-accent);
+  }
+
+  @media (forced-colors: active) {
+    outline: 3px solid Highlight;
+  }
+}
+
+.teams-finder-work {
+  min-width: 0;
+  margin-top: calc(22 * var(--u));
+  padding-bottom: calc(var(--st-shoulder) + 32px);
+
+  & > p {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  & > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 22px;
+    padding-bottom: 0;
+
+    /* Two rows that scroll sideways, past the column's margins. */
+    & > div {
+      grid-template-columns: none;
+      grid-template-rows: repeat(2, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: 106px;
+      gap: 8px;
+      margin-inline: calc(50% - 50vw);
+      padding: 4px calc(50vw - 50%);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+  }
+}
+
+.teams-finder-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 108px;
+  padding: 12px 5px 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 15px;
+
+  & span {
+    margin-block: auto;
+    max-width: 100%;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
+.teams-laws {
+  padding-top: calc(80 * var(--u));
+
+  & section + section {
+    margin-top: calc(72 * var(--u));
+  }
+
+  & > .st-note {
+    margin-top: 32px;
+  }
+}
+
+.teams-found {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 100%;
+    min-height: 112px;
+    padding: 16px 20px 16px 18px;
+    border-radius: 24px;
+    background: var(--st-fill);
+    color: var(--st-ink);
+    outline: none;
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 2px var(--st-paper),
+        0 0 0 4px var(--st-accent);
     }
 
-    & ul {
-      margin-top: 24px;
+    @media (hover: hover) {
+      &:hover {
+        background: var(--st-fill2);
+      }
     }
+  }
+
+  & a > span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  & b {
+    font-size: 18px;
+    line-height: 23px;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  & small {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--st-muted);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+
+    &:empty {
+      display: none;
+    }
+
+    & > span::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  & small svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  @media (width < 80rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (width < 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 20px;
 
     & a {
-      padding-block: 14px;
+      min-height: 92px;
+      padding: 12px 16px 12px 14px;
+      border-radius: 20px;
+    }
+
+    & a > img {
+      width: 60px;
+      height: 60px;
+    }
+
+    & b {
       font-size: 17px;
-      line-height: 24px;
+      line-height: 21px;
+    }
+  }
+}
+
+.teams-law-hero {
+  display: grid;
+
+  @media (width < 64rem) {
+    padding-inline: var(--st-margin);
+    padding-bottom: calc(var(--st-shoulder) + 40px);
+  }
+}
+
+/* A law's picture over its four facts. The picture hangs over the card's top edge. */
+.teams-law-four {
+  justify-self: center;
+  width: min(calc(440 * var(--u)), 100%);
+  margin-top: calc(90 * var(--u));
+  padding: calc(36 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  & > img {
+    width: calc(230 * var(--u));
+    height: calc(230 * var(--u));
+    margin: calc(-130 * var(--u)) auto calc(28 * var(--u));
+    rotate: 4deg;
+  }
+
+  & > h3 {
+    margin-bottom: 20px;
+    font-size: max(21px, calc(28 * var(--u)));
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  & > p {
+    margin-bottom: 16px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--st-muted);
+  }
+
+  & dl {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  & dl > div {
+    display: flex;
+    gap: 14px;
+  }
+
+  & svg {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    color: var(--st-accent);
+  }
+
+  & dd {
+    min-width: 0;
+    font-size: 18px;
+    line-height: 25px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  @media (width < 64rem) {
+    margin: 100px auto 0;
+    padding: 24px;
+    border-radius: 28px;
+
+    & > img {
+      width: 168px;
+      height: 168px;
+      margin: -84px auto 20px;
     }
   }
 }

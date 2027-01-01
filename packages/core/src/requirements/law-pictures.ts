@@ -73,6 +73,8 @@ const LAW_PICTURES = {
   yearlyTraining: "calendar",
 } as const satisfies Record<Subject, string>;
 
-export function getLawPicture({ subject }: Pick<Requirement, "subject">): string {
+export function getLawPicture({
+  subject,
+}: Pick<Requirement, "subject">): (typeof LAW_PICTURES)[Subject] {
   return LAW_PICTURES[subject];
 }

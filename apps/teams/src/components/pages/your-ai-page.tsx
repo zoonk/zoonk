@@ -1,4 +1,4 @@
-import { Piece } from "@/components/pieces";
+import { ApprovedScene, AskedScene } from "@/components/scene/own-ai-scenes";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { DOCS_PATH } from "@/lib/site-paths";
@@ -7,7 +7,6 @@ import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
-import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { ChevronRightIcon } from "lucide-react";
@@ -84,19 +83,7 @@ function ApproveIdea() {
         message:
           "Your AI can write and suggest. It can’t publish, give a course to anyone or see a name until one of you says so.",
       })}
-      scene={
-        <Scene height={820} phone={560}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A course an AI wrote, read whole and waiting for a yes.",
-            })}
-            at={[120, 50, 350, 4]}
-            name="approve"
-            phone={[72, 16, 250, 4]}
-          />
-        </Scene>
-      }
+      scene={<ApprovedScene />}
       tone="peach"
     />
   );
@@ -110,21 +97,7 @@ export function YourAiPage({ currency }: { currency: BillCurrency }) {
     <SitePage currency={currency} path="/your-ai" tone="blue">
       <SplitHero
         clip
-        scene={
-          <Scene height={780} phone={470}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "Asking an AI assistant for a course.",
-              })}
-              at={[150, 50, 380, 4]}
-              cut={620}
-              eager
-              name="ownAi"
-              phone={[70, 20, 250, 4]}
-            />
-          </Scene>
-        }
+        scene={<AskedScene />}
         title={t.rich({
           description:
             "On the page about using your own AI: a company asks for a course from Claude, ChatGPT or another assistant it already has. <em> marks the part on its own line.",
