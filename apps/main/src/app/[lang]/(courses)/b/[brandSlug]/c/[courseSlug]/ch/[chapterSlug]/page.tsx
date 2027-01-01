@@ -1,5 +1,6 @@
+import { CatalogPageSkeleton } from "@/components/catalog-site/catalog-hero";
+import { CourseSceneSkeleton } from "@/components/catalog-site/course-scene";
 import { PublicNotFound } from "@/components/public/public-not-found";
-import { PublicPageSkeleton } from "@/components/public/public-page";
 import { resolveChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import {
   NotFoundPage,
@@ -49,10 +50,20 @@ async function Chapter({ params }: Pick<Props, "params">) {
   return <LibraryChapterPage params={routeParams} route={route} />;
 }
 
+function ChapterPageSkeleton() {
+  return (
+    <CatalogPageSkeleton
+      crumbs={["w-36", "w-20"]}
+      fit="medium"
+      scene={<CourseSceneSkeleton cast="zu-happy" />}
+    />
+  );
+}
+
 /** Drawn on each visit: there are too many chapters and lessons for one to be opened twice between releases. */
 export default function ChapterPage({ params }: Props) {
   return (
-    <Suspense fallback={<PublicPageSkeleton pathname="/courses" />}>
+    <Suspense fallback={<ChapterPageSkeleton />}>
       <Chapter params={params} />
     </Suspense>
   );

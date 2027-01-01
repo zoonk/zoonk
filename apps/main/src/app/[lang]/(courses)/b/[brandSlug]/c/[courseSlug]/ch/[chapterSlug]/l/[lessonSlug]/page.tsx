@@ -1,5 +1,6 @@
+import { CatalogPageSkeleton } from "@/components/catalog-site/catalog-hero";
+import { LessonSceneSkeleton } from "@/components/catalog-site/lesson-scene";
 import { PublicNotFound } from "@/components/public/public-not-found";
-import { PublicPageSkeleton } from "@/components/public/public-page";
 import { resolveLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import {
@@ -54,10 +55,21 @@ async function Lesson({ params }: Pick<Props, "params">) {
   return <LibraryLessonPage lesson={lesson} locale={locale} params={routeParams} route={route} />;
 }
 
+function LessonPageSkeleton() {
+  return (
+    <CatalogPageSkeleton
+      crumbs={["w-36", "w-64"]}
+      fit="medium"
+      scene={<LessonSceneSkeleton />}
+      tone="sky"
+    />
+  );
+}
+
 /** Drawn on each visit, as a chapter is. */
 export default function LessonPage({ params }: Props) {
   return (
-    <Suspense fallback={<PublicPageSkeleton pathname="/courses" tone="sky" />}>
+    <Suspense fallback={<LessonPageSkeleton />}>
       <Lesson params={params} />
     </Suspense>
   );

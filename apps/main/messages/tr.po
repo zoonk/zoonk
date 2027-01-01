@@ -2390,6 +2390,12 @@ msgctxt "ILuHAq"
 msgid "A study plan"
 msgstr "Çalışma planı"
 
+#. Over the title of a study plan someone else shared with the reader.
+#: src/app/[lang]/plan-link/[planId]/page.tsx
+msgctxt "cEWf-F"
+msgid "Shared plan"
+msgstr "Paylaşılan plan"
+
 #. Heading over the list of a shared study plan's parts. “it” is the plan.
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "fzONfN"
@@ -2400,12 +2406,6 @@ msgstr "Planda neler var"
 msgctxt "3F537J"
 msgid "You get your own plan for the same goal. It starts from what you already know."
 msgstr "Aynı hedef için kendi planın olur. Plan, zaten bildiklerinden başlar."
-
-#. Over the title of a study plan someone else shared with the reader.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "cEWf-F"
-msgid "Shared plan"
-msgstr "Paylaşılan plan"
 
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "B86AAq"

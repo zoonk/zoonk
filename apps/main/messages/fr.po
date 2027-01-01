@@ -2390,6 +2390,12 @@ msgctxt "ILuHAq"
 msgid "A study plan"
 msgstr "Un plan d’étude"
 
+#. Over the title of a study plan someone else shared with the reader.
+#: src/app/[lang]/plan-link/[planId]/page.tsx
+msgctxt "cEWf-F"
+msgid "Shared plan"
+msgstr "Plan partagé"
+
 #. Heading over the list of a shared study plan's parts. “it” is the plan.
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "fzONfN"
@@ -2400,12 +2406,6 @@ msgstr "Contenu du plan"
 msgctxt "3F537J"
 msgid "You get your own plan for the same goal. It starts from what you already know."
 msgstr "Tu auras ton propre plan pour le même objectif. Il part de ce que tu connais déjà."
-
-#. Over the title of a study plan someone else shared with the reader.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "cEWf-F"
-msgid "Shared plan"
-msgstr "Plan partagé"
 
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "B86AAq"

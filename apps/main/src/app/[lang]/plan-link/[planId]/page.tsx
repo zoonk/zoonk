@@ -3,6 +3,7 @@ import { PageStartMark } from "@/components/public/page-start";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
 import { getStartControlClassName } from "@/components/public/public-start";
+import { FieldSkeleton, WordsSkeleton } from "@/components/public/words-skeleton";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
@@ -102,15 +103,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function PlanField({ children }: { children: React.ReactNode }) {
+function PlanField({
+  children,
+  ...props
+}: Pick<React.ComponentProps<typeof Field>, "aria-labelledby" | "children" | "className">) {
   return (
-    <Field aria-labelledby="plan-link-title" first tone="sky">
+    <Field first tone="sky" {...props}>
       <div className="st-wrap st-shared-plan">{children}</div>
     </Field>
   );
 }
 
-async function PlanTopics({ stages }: { stages: PathLinkOutline["stages"] }) {
+async function PlanLabel() {
+  const t = await getExtracted();
+
+  return (
+    <Eyebrow icon={<UsersIcon aria-hidden="true" />}>
+      {t({
+        description: "Over the title of a study plan someone else shared with the reader.",
+        message: "Shared plan",
+      })}
+    </Eyebrow>
+  );
+}
+
+async function PlanTopics({ children }: { children: React.ReactNode }) {
   const t = await getExtracted();
 
   return (
@@ -123,9 +140,7 @@ async function PlanTopics({ stages }: { stages: PathLinkOutline["stages"] }) {
           })}
         </h2>
 
-        <ClientMessagesProvider scope="learn">
-          <SharedPlanPath stages={stages} />
-        </ClientMessagesProvider>
+        {children}
       </section>
     </div>
   );
@@ -162,14 +177,9 @@ async function PlanLinkBody({ params }: Props) {
       rootClassName="max-sm:pb-[calc(--spacing(15)+1px+max(--spacing(4),env(safe-area-inset-bottom)))]"
     >
       <PlanLinkTracker planId={planId} />
-      <PlanField>
+      <PlanField aria-labelledby="plan-link-title">
         <div className="min-w-0">
-          <Eyebrow icon={<UsersIcon aria-hidden="true" />}>
-            {t({
-              description: "Over the title of a study plan someone else shared with the reader.",
-              message: "Shared plan",
-            })}
-          </Eyebrow>
+          <PlanLabel />
 
           <Headline as="h1" className="mt-5" id="plan-link-title">
             {title}
@@ -227,9 +237,53 @@ async function PlanLinkBody({ params }: Props) {
           )}
         </div>
 
-        <PlanTopics stages={outline.stages} />
+        <PlanTopics>
+          <ClientMessagesProvider scope="learn">
+            <SharedPlanPath stages={outline.stages} />
+          </ClientMessagesProvider>
+        </PlanTopics>
       </PlanField>
     </PublicPage>
+  );
+}
+
+function PlanLinkSkeleton() {
+  return (
+    <PublicPageSkeleton tone="sky">
+      <PlanField className="flex-1">
+        <div className="min-w-0">
+          <PlanLabel />
+          <Headline as="p" className="mt-5">
+            <WordsSkeleton lines={["w-[82%]"]} />
+          </Headline>
+          <p className="text-readout sm:text-readout-public mt-6">
+            <WordsSkeleton lines={["w-60"]} />
+          </p>
+          <p className="st-lead">
+            <WordsSkeleton lines={["w-[94%]", "w-[58%]"]} phoneLines={["w-[88%]"]} />
+          </p>
+          <p className="st-lead">
+            <WordsSkeleton lines={["w-[90%]", "w-[95%]", "w-[48%]"]} phoneLines={["w-[86%]"]} />
+          </p>
+          <div className="mt-7 flex max-w-sm flex-col sm:mt-9">
+            <PlanLinkStartBar>
+              <FieldSkeleton className="h-11 w-full rounded-xl" />
+            </PlanLinkStartBar>
+          </div>
+        </div>
+
+        <PlanTopics>
+          {["w-3/5", "w-1/2", "w-2/3", "w-2/5", "w-3/4", "w-5/12"].map((line) => (
+            <div className="flex h-11 items-center gap-4" key={line}>
+              <FieldSkeleton className="size-9 rounded-full" />
+              <span className="flex-1">
+                <WordsSkeleton lines={[line]} />
+              </span>
+            </div>
+          ))}
+        </PlanTopics>
+      </PlanField>
+    </PublicPageSkeleton>
   );
 }
 
@@ -237,7 +291,7 @@ export default function PlanLinkPage(props: Props) {
   return (
     <>
       <SafariBannerTag />
-      <Suspense fallback={<PublicPageSkeleton tone="sky" />}>
+      <Suspense fallback={<PlanLinkSkeleton />}>
         <PlanLinkBody {...props} />
       </Suspense>
     </>

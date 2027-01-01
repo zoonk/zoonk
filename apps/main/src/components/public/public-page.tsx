@@ -1,6 +1,6 @@
 import { AppBanner } from "@/components/marketing/app-download/app-banner";
 import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
-import { Field, type Tone } from "@zoonk/ui/components/poster-field";
+import { type Tone } from "@zoonk/ui/components/poster-field";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { PUBLIC_CONTAINER_CLASS } from "./landing-styles";
@@ -69,22 +69,20 @@ export function PublicPage({
   );
 }
 
-/**
- * A page while it's read: its real frame, and the color its words will stand on, or paper when only
- * the read can tell it, since one color turning into another is a flash. Where the words land depends
- * on how long they are, so none is drawn.
- */
+/** A page while it's read: its real frame, around its first screen's own placeholder. */
 export function PublicPageSkeleton({
+  children,
   pathname,
-  tone = "paper",
+  tone,
 }: {
+  children: ReactNode;
   pathname?: string;
-  tone?: Tone;
+  tone: Tone;
 }) {
   return (
     <div data-slot="public-page-skeleton">
       <PublicPage className="flex min-h-dvh flex-col" hideStart pathname={pathname} tone={tone}>
-        <Field className="flex-1" first tone={tone} />
+        {children}
       </PublicPage>
     </div>
   );
