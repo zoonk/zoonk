@@ -8,17 +8,42 @@ import { type getRoles } from "@/lib/reads";
 import { useRoleWords } from "@/lib/role-words";
 import {
   ListGroup,
-  ListRow,
   ListRowContent,
+  ListRowIcon,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
+import {
+  AtSignIcon,
+  ClipboardListIcon,
+  GlobeIcon,
+  KeyRoundIcon,
+  PencilIcon,
+  UsersIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ROLES_PATH } from "./settings-places";
+import { ValueRow } from "./value-row";
 
 const FACE = 32;
+
+const ICONS = {
+  leads: UsersIcon,
+  owns: KeyRoundIcon,
+  runs: ClipboardListIcon,
+  writes: PencilIcon,
+} as const;
+
+function RoleIcon({ role }: { role: keyof typeof ICONS }) {
+  const Icon = ICONS[role];
+
+  return (
+    <ListRowIcon>
+      <Icon aria-hidden="true" />
+    </ListRowIcon>
+  );
+}
 
 export function RoleRows({
   company,
@@ -43,6 +68,7 @@ export function RoleRows({
             href={getCompanyPath(company, `${ROLES_PATH}/${role}`)}
             key={role}
           >
+            <RoleIcon role={role} />
             <ListRowContent>
               <ListRowTitle>{words[role].name}</ListRowTitle>
             </ListRowContent>
@@ -57,25 +83,24 @@ export function RoleRows({
         ))}
       </ListGroup>
       <ListGroup>
-        <ListRowLink href={getCompanyPath(company, OWN_COURSES_PATH)}>
-          <ListRowContent>
-            <ListRowTitle>{whoTitle}</ListRowTitle>
-          </ListRowContent>
-          <ListRowTrailing>{whoWords[whoLearnsAlone]}</ListRowTrailing>
-        </ListRowLink>
+        <ValueRow
+          icon={GlobeIcon}
+          name={whoTitle}
+          open={{ href: getCompanyPath(company, OWN_COURSES_PATH) }}
+        >
+          {whoWords[whoLearnsAlone]}
+        </ValueRow>
         {emailDomain && (
-          <ListRow>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({
-                  description:
-                    "Setting: whoever has an email of the company's own domain can ask to join, and somebody says yes. {domain} is it, such as finchhome.com.",
-                  message: "Anybody at {domain} can ask to join",
-                  values: { domain: emailDomain },
-                })}
-              </ListRowTitle>
-            </ListRowContent>
-          </ListRow>
+          <ValueRow
+            icon={AtSignIcon}
+            name={t({
+              description:
+                "Setting: whoever has an email of the company's own domain can ask to join, and somebody says yes. Beside it is the domain, such as finchhome.com.",
+              message: "Can ask to join",
+            })}
+          >
+            {emailDomain}
+          </ValueRow>
         )}
       </ListGroup>
     </>

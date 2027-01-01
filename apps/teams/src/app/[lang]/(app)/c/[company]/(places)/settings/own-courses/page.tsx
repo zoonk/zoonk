@@ -41,19 +41,19 @@ export default async function OwnCoursesPage({ params }: Props) {
         ]);
 
         return (
-          <>
-            <FreshVisit>
-              <WhoForm company={address} groups={groups} who={who} />
-            </FreshVisit>
-            <p className="text-muted-foreground text-sm">
-              {t({
+          <FreshVisit>
+            <WhoForm
+              company={address}
+              groups={groups}
+              price={t({
                 description:
                   "On the setting of who may learn any subject at a company. {price} is a price, such as $0.60.",
                 message: "A new lesson costs about {price}, once.",
                 values: { price: formatPrice(lessonCents, currency, locale) },
               })}
-            </p>
-          </>
+              who={who}
+            />
+          </FreshVisit>
         );
       }}
       title={await getTitle()}

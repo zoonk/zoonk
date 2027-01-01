@@ -23,6 +23,7 @@ import {
 import { CircleXIcon, CreditCardIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ValueRow } from "../settings/value-row";
 import { useOpenPage, useSave } from "./use-action-press";
 
 type CardPlan = Extract<Bill["plan"], { kind: "card" }>;
@@ -35,14 +36,11 @@ function CancelPlan({ company, endsAt }: { company: string; endsAt: Date }) {
 
   return (
     <>
-      <ListRowButton onClick={() => setOpen(true)}>
-        <ListRowIcon>
-          <CircleXIcon />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle>{t("Cancel the plan")}</ListRowTitle>
-        </ListRowContent>
-      </ListRowButton>
+      <ValueRow
+        icon={CircleXIcon}
+        name={t("Cancel the plan")}
+        open={{ onClick: () => setOpen(true) }}
+      />
       <AlertDialog onOpenChange={setOpen} open={open}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -84,14 +82,11 @@ export function PlanActions({ company, plan }: { company: string; plan: CardPlan
 
   return (
     <ListGroup>
-      <ListRowButton aria-busy={card.pending || undefined} onClick={card.press}>
-        <ListRowIcon>
-          <CreditCardIcon />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle>{t("Card and billing details")}</ListRowTitle>
-        </ListRowContent>
-      </ListRowButton>
+      <ValueRow
+        icon={CreditCardIcon}
+        name={t("Card and billing details")}
+        open={{ onClick: card.press, pending: card.pending }}
+      />
       {plan.isTheirsToKeep && (
         <ListRowButton
           aria-busy={pending || undefined}

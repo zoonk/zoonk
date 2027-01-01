@@ -2,12 +2,14 @@
 
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { CoverFrame } from "@zoonk/learn/_components/cover-frame";
+import { coverSize, coverSquare } from "@zoonk/learn/_components/cover-size";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { FACE_SHARE } from "./item-parts";
 import { QueueContext } from "./queue-context";
 import { type QueueItem } from "./queue-item";
 
@@ -52,32 +54,51 @@ function Card({ item, onPick }: { item: QueueItem; onPick: () => void }) {
   );
 }
 
-/** The rest of them in the last card, each small: a press puts them all on the page. */
+/** Overlapped as a team's faces are, so three of them fit where a phone's row has one picture. */
+const REST_SIZE = coverSquare({ phone: 1.3, wide: 4.4 });
+const REST_OVERLAP = `calc(${coverSize({ phone: 1.3, wide: 4.4 })} * -0.44)`;
+const MOST_REST = 3;
+
+/** One of them on a small ground of its own: a sticker keeps clear of its edge, and a face fills it. */
+function RestPicture({
+  isFirst,
+  item: { art, picture = null, state },
+}: {
+  isFirst: boolean;
+  item: QueueItem;
+}) {
+  return (
+    <span
+      className="bg-surface-3 ring-background @container-size relative grid shrink-0 place-items-center overflow-hidden rounded-full ring-2"
+      style={{ ...REST_SIZE, marginInlineStart: isFirst ? undefined : REST_OVERLAP }}
+    >
+      {art ? (
+        // A face is drawn for a card's picture, which leaves room around it.
+        <span className="grid size-full place-items-center" style={{ scale: 1 / FACE_SHARE }}>
+          {art}
+        </span>
+      ) : (
+        <LessonPicture
+          className="text-muted-foreground size-[62%]"
+          drawn={state === "waiting"}
+          picture={picture}
+          size={PICTURE_SIZE}
+        />
+      )}
+    </span>
+  );
+}
+
+/** The rest of them in the last card: a press puts them all on the page. */
 function MoreCard({ items, onOpen }: { items: readonly QueueItem[]; onOpen: () => void }) {
   const t = useExtracted();
 
   return (
     <PictureCard
       art={
-        <span
-          className="flex size-full flex-wrap content-center items-center justify-center"
-          style={{ gap: "8cqw" }}
-        >
-          {items.slice(0, MOST_CARDS).map(({ art, key, picture = null, state }) => (
-            <span
-              className="@container-size grid aspect-square place-items-center"
-              key={key}
-              style={{ width: "46cqw" }}
-            >
-              {art ?? (
-                <LessonPicture
-                  className="text-muted-foreground size-full"
-                  drawn={state === "waiting"}
-                  picture={picture}
-                  size={PICTURE_SIZE}
-                />
-              )}
-            </span>
+        <span className="flex">
+          {items.slice(0, MOST_REST).map((item, index) => (
+            <RestPicture isFirst={index === 0} item={item} key={item.key} />
           ))}
         </span>
       }

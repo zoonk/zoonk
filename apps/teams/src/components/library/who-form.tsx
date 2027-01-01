@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useChange } from "@/components/use-change";
 import { changeWhoLearnsAloneAction } from "@/lib/actions/library-actions";
 import {
@@ -16,6 +17,7 @@ import { useId, useState } from "react";
 import { useWhoTitle, useWhoWords } from "./who-words";
 
 type Who = "everyone" | "nobody" | "someGroups";
+type Chosen = { groupIds: readonly string[]; who: Who };
 type Group = { hasOwnCourses: boolean; id: string; name: string };
 
 const CHOICES = ["everyone", "someGroups", "nobody"] as const satisfies readonly Who[];
@@ -60,10 +62,13 @@ function TeamChoice({
 export function WhoForm({
   company,
   groups,
+  price,
   who: saved,
 }: {
   company: string;
   groups: readonly Group[];
+  /** What a lesson somebody starts costs, in words. */
+  price: string;
   who: Who;
 }) {
   const t = useExtracted();
@@ -76,12 +81,29 @@ export function WhoForm({
     groups.filter(({ hasOwnCourses }) => hasOwnCourses).map((group) => group.id),
   );
 
-  const save = (next: Who, groupIds: readonly string[]) => {
-    if (next === "someGroups" && groupIds.length === 0) {
-      return;
-    }
+  const [asking, setAsking] = useState<Chosen | null>(null);
+  const [inUse, setInUse] = useState(saved);
 
-    change(() => changeWhoLearnsAloneAction(company, { groupIds: [...groupIds], who: next }));
+  const save = ({ groupIds, who: next }: Chosen) => {
+    setWho(next);
+    setPicked(groupIds);
+
+    if (next !== "someGroups" || groupIds.length > 0) {
+      setInUse(next);
+      change(() => changeWhoLearnsAloneAction(company, { groupIds: [...groupIds], who: next }));
+    }
+  };
+
+  const choose = (chosen: Chosen) => {
+    const isForMore =
+      (chosen.who === "everyone" && inUse !== "everyone") ||
+      (chosen.who === "someGroups" && inUse === "nobody" && chosen.groupIds.length > 0);
+
+    if (isForMore) {
+      setAsking(chosen);
+    } else {
+      save(chosen);
+    }
   };
 
   const choices = groups.length > 0 ? CHOICES : CHOICES.filter((choice) => choice !== "someGroups");
@@ -95,8 +117,7 @@ export function WhoForm({
           const next = CHOICES.find((choice) => choice === value);
 
           if (next) {
-            setWho(next);
-            save(next, picked);
+            choose({ groupIds: picked, who: next });
           }
         }}
         value={who}
@@ -118,18 +139,35 @@ export function WhoForm({
                 isPicked={picked.includes(group.id)}
                 key={group.id}
                 name={group.name}
-                onPick={(isPicked) => {
-                  const next = isPicked
-                    ? [...picked, group.id]
-                    : picked.filter((other) => other !== group.id);
-
-                  setPicked(next);
-                  save(who, next);
-                }}
+                onPick={(isPicked) =>
+                  choose({
+                    groupIds: isPicked
+                      ? [...picked, group.id]
+                      : picked.filter((other) => other !== group.id),
+                    who,
+                  })
+                }
               />
             ))}
           </ListGroup>
         </PageSection>
+      )}
+      {asking && (
+        <ConfirmDialog
+          action={t({
+            description: "A button. Lets people at a company learn any subject they pick.",
+            message: "Let them",
+          })}
+          busy={false}
+          description={price}
+          onClose={() => setAsking(null)}
+          onConfirm={() => {
+            setAsking(null);
+            save(asking);
+          }}
+          title={title}
+          variant="default"
+        />
       )}
     </>
   );

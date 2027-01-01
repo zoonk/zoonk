@@ -6,18 +6,15 @@ import { PersonBar, PersonToSettle } from "@/components/practice/person-check";
 import { PersonMenu } from "@/components/practice/person-menu";
 import { PersonScript } from "@/components/practice/person-script";
 import { GoalsToReach } from "@/components/practice/practice-parts";
+import { ReadScript } from "@/components/practice/read-script";
 import { WhoTried } from "@/components/practice/who-tried";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getSituationPage, getTeamPractice, getWhoPracticed } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
-import { getSituationPagePath } from "@/lib/practice-paths";
 import { missing } from "@/lib/ready-or-missing";
 import { getCoursePath } from "@/lib/training-paths";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { ScrollTextIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -37,8 +34,8 @@ async function readCourse({ params, searchParams }: Props) {
 }
 
 /**
- * Who it is, who had it and what to aim for, with the script a press away. Until somebody says it's ready, the script is
- * the page: whoever says so has to read it. Whoever only leads people finds who had it, and giving it.
+ * Who it is, who had it and what to aim for, with the script a press away. Until somebody says it's ready, it's what they
+ * have to check is true of their company. Whoever only leads people finds who had it, and giving it.
  */
 async function Situation({ params, searchParams }: Props) {
   const { company, situation: situationId } = await params;
@@ -100,23 +97,11 @@ async function Situation({ params, searchParams }: Props) {
       header={situation !== null && <PersonToSettle company={company} situation={situation} />}
     >
       {situation && !situation.isTested ? (
-        <PersonScript company={company} situation={situation} />
+        <PersonScript company={company} isShort situation={situation} />
       ) : (
         <PersonColumns>
           <PersonCard {...shown}>
-            {situation && (
-              <LearnLink
-                className={buttonVariants({ variant: "outline" })}
-                href={`${getSituationPagePath({ company, situationId })}/edit`}
-              >
-                <ScrollTextIcon aria-hidden="true" />
-                {t({
-                  description:
-                    "A button under an invented person people practice with. Opens everything written about them, such as what they want and what they don't say, where it's changed too.",
-                  message: "Read the script",
-                })}
-              </LearnLink>
-            )}
+            {situation && <ReadScript company={company} situationId={situationId} />}
           </PersonCard>
           <PersonFacts>
             {people && <WhoTried company={company} {...people} />}

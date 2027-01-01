@@ -1,18 +1,14 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { CloseCompany, ClosedCompany } from "@/components/data/closing";
 import { KeptRows, TakeRows } from "@/components/data/data-rows";
+import { KeptRow } from "@/components/data/kept-row";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { HISTORY_PATH } from "@/components/settings/settings-places";
+import { ValueRow } from "@/components/settings/value-row";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getClosing } from "@/lib/reads";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { HistoryIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -31,22 +27,23 @@ async function YourData({ company: { address, name, role } }: { company: MyCompa
   return (
     <div className="flex flex-col gap-10">
       <PageSection>
-        <PageSectionTitle>{t("Take it with you, any day")}</PageSectionTitle>
+        <PageSectionTitle>
+          {t({
+            description: "Title over a company's own files, each ready to download.",
+            message: "Download",
+          })}
+        </PageSectionTitle>
         <TakeRows company={address} />
       </PageSection>
-      <PageSection>
-        <PageSectionTitle>{t("How long we keep it")}</PageSectionTitle>
-        <KeptRows />
-      </PageSection>
       <ListGroup>
-        <ListRowLink href={getCompanyPath(address, HISTORY_PATH)}>
-          <ListRowIcon>
-            <HistoryIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{t("Change history")}</ListRowTitle>
-          </ListRowContent>
-        </ListRowLink>
+        <KeptRow>
+          <KeptRows />
+        </KeptRow>
+        <ValueRow
+          icon={HistoryIcon}
+          name={t("Change history")}
+          open={{ href: getCompanyPath(address, HISTORY_PATH) }}
+        />
       </ListGroup>
       {role === "owns" &&
         (closedAt ? (

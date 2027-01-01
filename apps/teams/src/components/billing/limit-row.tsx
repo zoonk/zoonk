@@ -3,14 +3,6 @@
 import { setLimitAction } from "@/lib/billing-actions";
 import { parseWrittenNumber } from "@zoonk/core/library/sources/written-numbers";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  ListRowButton,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
@@ -22,9 +14,10 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { cn } from "@zoonk/ui/lib/utils";
-import { GaugeIcon } from "lucide-react";
+import { GaugeIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { ValueRow } from "../settings/value-row";
 import { useSave } from "./use-action-press";
 import { useMoney } from "./use-money";
 
@@ -131,26 +124,21 @@ export function LimitRow({ isFull = false, ...limit }: Limit & { isFull?: boolea
 
   return (
     <>
-      <ListRowButton onClick={() => setOpen(true)}>
-        <ListRowIcon>
-          <GaugeIcon className={cn(isFull && "text-warning")} />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle>{t("Monthly limit")}</ListRowTitle>
-          {isFull && (
-            <ListRowDescription>
-              {t({
-                description:
-                  "Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.",
-                message: "Full. New content and practice wait for next month.",
-              })}
-            </ListRowDescription>
-          )}
-        </ListRowContent>
-        <ListRowTrailing className={limit.limitCents === null ? "font-sans" : undefined}>
-          {shown}
-        </ListRowTrailing>
-      </ListRowButton>
+      <ValueRow
+        className={cn(isFull && "text-warning-text", limit.limitCents === null && "font-sans")}
+        icon={isFull ? TriangleAlertIcon : GaugeIcon}
+        name={t("Monthly limit")}
+        open={{ onClick: () => setOpen(true) }}
+      >
+        {isFull
+          ? t({
+              description:
+                "Beside “Monthly limit”, once a company's AI cost as much this month as it lets it cost. {limit} is that amount, such as $50.",
+              message: "{limit}, full",
+              values: { limit: shown },
+            })
+          : shown}
+      </ValueRow>
       <Drawer onOpenChange={setOpen} open={open}>
         <DrawerPopup>
           <DrawerHeader closeLabel={t("Close")}>

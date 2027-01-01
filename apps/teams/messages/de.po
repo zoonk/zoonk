@@ -346,12 +346,6 @@ msgctxt "iTlJvL"
 msgid "The other person"
 msgstr "Die andere Person"
 
-#. A button under an invented person people practice with. Opens everything written about them, such as what they want and what they don't say, where it's changed too.
-#: src/app/[lang]/(app)/c/[company]/(places)/practice/situation/[situation]/page.tsx
-msgctxt "s7bi4c"
-msgid "Read the script"
-msgstr ""
-
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/to-me/[shown]/page.tsx
 msgctxt "hzV7O-"
 msgid "Shown to you"
@@ -457,15 +451,13 @@ msgctxt "ZTyMjO"
 msgid "Your data"
 msgstr "Deine Daten"
 
+#. Title over a company's own files, each ready to download.
+#. A button on a company's bill, which opens it as a page to download.
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/data/page.tsx
-msgctxt "VJ_ZsF"
-msgid "Take it with you, any day"
-msgstr "Jederzeit zum Mitnehmen"
-
-#: src/app/[lang]/(app)/c/[company]/(places)/settings/data/page.tsx
-msgctxt "U4lRTP"
-msgid "How long we keep it"
-msgstr "Wie lange wir sie aufbewahren"
+#: src/components/billing/bill-files.tsx
+msgctxt "5q3qC0"
+msgid "Download"
+msgstr "Herunterladen"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/data/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/history/page.tsx
@@ -1112,8 +1104,10 @@ msgctxt "fMuVVO"
 msgid "{count, plural, one {# day after they start} other {# days after they start}}"
 msgstr "{count, plural, one {# Tag nach dem Start} other {# Tage nach dem Start}}"
 
+#. On a contract, beside a price for all of them.
 #. A button. Marks every person of a list.
 #: src/components/approve/for-whom.tsx
+#: src/components/billing/plan-notice.tsx
 #: src/components/people/listed-people.tsx
 msgctxt "9pxiR4"
 msgid "Everybody"
@@ -1210,35 +1204,29 @@ msgctxt "Cz6q2W"
 msgid "A change"
 msgstr "Eine Änderung"
 
+#. Beside how much of our AI a company used, of what it may use before it pays its first bill. Pressing it writes to us.
+#: src/components/billing/ai-ceiling.tsx
+msgctxt "d5jNeC"
+msgid "AI until your first bill is paid"
+msgstr ""
+
+#. How much of an amount of money is used, such as “$12 of $20”.
+#: src/components/billing/ai-ceiling.tsx
+msgctxt "jDgmNG"
+msgid "{used} of {ceiling}"
+msgstr ""
+
 #. A company used all the AI we let it use before it pays its first bill. {day} is a day, such as January 8, 2027.
 #: src/components/billing/ai-ceiling.tsx
 msgctxt "lQoNwv"
 msgid "AI is paused until your first bill is paid, on {day}."
 msgstr "Die KI ist pausiert, bis deine erste Rechnung am {day} bezahlt wird."
 
-#. On what a company's AI costs, before it paid any bill. Both are amounts of money.
-#: src/components/billing/ai-ceiling.tsx
-msgctxt "0bddMJ"
-msgid "{used} of the {ceiling} of AI you can use until your first bill is paid."
-msgstr "{used} von {ceiling} für KI, die du nutzen kannst, bis deine erste Rechnung bezahlt ist."
-
-#. Under “Help inside a lesson”. {price} is a very small amount, such as $0.01.
-#: src/components/billing/ai-lines.tsx
-msgctxt "RUjR4B"
-msgid "Less than {price} each"
-msgstr "Jeweils weniger als {price}"
-
 #. [pay-bill] A button on a company's bill whose card was refused. It opens Stripe's page.
 #: src/components/billing/bill-files.tsx
 msgctxt "payBill"
 msgid "Pay"
 msgstr "Bezahlen"
-
-#. A button on a company's bill, which opens it as a page to download.
-#: src/components/billing/bill-files.tsx
-msgctxt "5q3qC0"
-msgid "Download"
-msgstr "Herunterladen"
 
 #: src/components/billing/bill-files.tsx
 #: src/components/own-ai/connect-own-ai.tsx
@@ -1257,29 +1245,23 @@ msgctxt "r-n44p"
 msgid "New content and practice"
 msgstr "Neue Inhalte und Übungen"
 
-#. Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.
-#: src/components/billing/bill-lines.tsx
-msgctxt "PqFTe8"
-msgid "{price} each, by the day"
-msgstr "Je {price}, taggenau berechnet"
-
-#. On a list of a company's bills, under one whose card was refused. Its own page pays it.
+#. On a list of a company's bills, beside one whose card was refused. Its own page pays it.
 #: src/components/billing/bill-lines.tsx
 msgctxt "qhM4-p"
 msgid "Not paid"
 msgstr "Nicht bezahlt"
+
+#. On a list of a company's bills: money we received for a plan that hasn't started. {day} is the day it came, such as Jan 5, and {start} the plan's first day, such as Feb 1.
+#: src/components/billing/bill-lines.tsx
+msgctxt "btiW2w"
+msgid "Paid {day}, from {start}"
+msgstr ""
 
 #. On a list of a company's bills: money we received. {day} is a day, such as Jan 5.
 #: src/components/billing/bill-lines.tsx
 msgctxt "MDgaGB"
 msgid "Paid {day}"
 msgstr "Bezahlt am {day}"
-
-#. Under “Paid Jan 5” on a list of a company's bills: the plan it paid for hasn't started. {day} is its first day, such as Feb 1.
-#: src/components/billing/bill-lines.tsx
-msgctxt "bm8RfN"
-msgid "For the plan from {day}"
-msgstr "Für den Tarif ab dem {day}"
 
 #: src/components/billing/confirming-payment.tsx
 msgctxt "eDAmJR"
@@ -1341,11 +1323,11 @@ msgctxt "450Fty"
 msgid "None"
 msgstr "Keines"
 
-#. Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.
+#. Beside “Monthly limit”, once a company's AI cost as much this month as it lets it cost. {limit} is that amount, such as $50.
 #: src/components/billing/limit-row.tsx
-msgctxt "mqGTDw"
-msgid "Full. New content and practice wait for next month."
-msgstr "Ausgeschöpft. Neue Inhalte und Übungen gibt es erst nächsten Monat wieder."
+msgctxt "66CL79"
+msgid "{limit}, full"
+msgstr ""
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"
@@ -1369,23 +1351,23 @@ msgctxt "UA5qaX"
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# Tag} other {# Tage}}"
 
-#. Under what a company pays for its people. {price} is for one person who's there on all the days of the bill.
+#. On a bill, beside a price: what one person costs who's there on all of its days. {days} is how many, such as “31 days”.
 #: src/components/billing/one-bill.tsx
-msgctxt "mHx5A1"
-msgid "{price} each for {count, plural, one {# day} other {# days}}"
-msgstr "{price} pro Person für {count, plural, one {# Tag} other {# Tage}}"
+msgctxt "fBnRBx"
+msgid "One person, {days}"
+msgstr ""
 
-#. On a list of past bills. {days} are days a company's card had failed, which nobody pays for, such as Feb 7 – Feb 9.
+#. On a bill, beside days a company's card had failed, such as Feb 7 – Feb 9. Nobody pays for them.
 #: src/components/billing/one-bill.tsx
-msgctxt "91Xwni"
-msgid "Except {days}"
-msgstr "Außer {days}"
+msgctxt "rvPrq0"
+msgid "Days you didn’t pay for"
+msgstr ""
 
-#. On what a company pays for its people: nobody pays for a day only one person was there.
+#. On a bill, beside how many days: nobody pays for a day only one person was at the company.
 #: src/components/billing/one-bill.tsx
-msgctxt "kktASH"
-msgid "{count, plural, one {# day with one person alone is free} other {# days with one person alone are free}}"
-msgstr "{count, plural, one {# Tag mit nur einer Person ist kostenlos} other {# Tage mit nur einer Person sind kostenlos}}"
+msgctxt "aN3Fbw"
+msgid "One person alone, free"
+msgstr ""
 
 #. The last row of what each person came to on a past bill: people the company doesn't keep anymore, or days that changed later. The bill itself never changes.
 #: src/components/billing/one-bill.tsx
@@ -1424,83 +1406,87 @@ msgctxt "XqiYpY"
 msgid "Keep the plan"
 msgstr "Tarif behalten"
 
-#. On a company's bill. {day} is a day, such as January 8, 2027.
+#. Under “The last payment didn’t go through”. {day} is a day, such as January 8, 2027.
 #: src/components/billing/plan-notice.tsx
-msgctxt "9Jvgsm"
-msgid "The last payment didn’t go through. Update your card by {day}."
-msgstr "Die letzte Zahlung hat nicht geklappt. Aktualisiere deine Karte bis zum {day}."
+msgctxt "rIcHVy"
+msgid "Update your card by {day}."
+msgstr ""
 
-#. On a company's bill, once its card failed for a week.
+#. Under “The last payment didn’t go through”, once a company's card failed for a week.
 #: src/components/billing/plan-notice.tsx
-msgctxt "-rQ8gn"
-msgid "The last payment didn’t go through. Update your card to start again. Nobody is charged until then."
-msgstr "Die letzte Zahlung ist fehlgeschlagen. Aktualisiere deine Karte, um wieder loszulegen. Bis dahin wird niemandem etwas berechnet."
+msgctxt "6Mg3BL"
+msgid "Nobody is charged until you update your card."
+msgstr ""
+
+#: src/components/billing/plan-notice.tsx
+msgctxt "zoXPDz"
+msgid "The last payment didn’t go through"
+msgstr ""
 
 #: src/components/billing/plan-notice.tsx
 msgctxt "RZQsiO"
 msgid "Update card"
 msgstr "Karte aktualisieren"
 
-#. On a company's bill: what it agreed on for after its plan. {day} is a day, such as January 20, 2027.
-#: src/components/billing/plan-notice.tsx
-msgctxt "ZLEMRv"
-msgid "Free from {day}"
-msgstr "Kostenlos ab {day}"
-
-#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5.
-#: src/components/billing/plan-notice.tsx
-msgctxt "CsfJB2"
-msgid "From {day}, {price} for each person, each month"
-msgstr "Ab {day} {price} pro Person und Monat"
-
-#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5,000.
-#: src/components/billing/plan-notice.tsx
-msgctxt "pZTpEE"
-msgid "From {day}, {price} for everybody"
-msgstr "Ab {day} {price} für alle zusammen"
-
-#: src/components/billing/plan-notice.tsx
-#: src/components/give/give-link.tsx
-msgctxt "pJEzFF"
-msgid "{price} for each person, each month"
-msgstr "{price} pro Person und Monat"
-
+#. A price for a whole company. {price} is an amount, such as $5,000.
 #: src/components/billing/plan-notice.tsx
 msgctxt "rlYqIm"
 msgid "{price} for everybody"
 msgstr "{price} für alle"
 
-#. On a contract. The price includes AI up to {price} in each month.
+#. A price for each person in a company, a month. {price} is such as $5.
 #: src/components/billing/plan-notice.tsx
-msgctxt "NNCGwG"
-msgid "AI included, up to {price} a month"
-msgstr "KI inklusive, bis zu {price} pro Monat"
+msgctxt "IGF2Zg"
+msgid "{price} a person, a month"
+msgstr ""
 
-#. A link that works until a day.
+#. [starts-on] Beside what a company's plan costs after the one it has now. {day} is the first day of it, such as January 20, 2027.
+#. [starts-on] A label on something a company has to do by law, when the law asks it from a day still ahead. {day} is a date, such as Feb 18.
 #: src/components/billing/plan-notice.tsx
-#: src/components/required/inspector-links.tsx
-msgctxt "AoZ6rD"
-msgid "Until {day}"
-msgstr "Bis {day}"
+#: src/components/required/duties.tsx
+msgctxt "nupghw"
+msgid "From {day}"
+msgstr "Ab {day}"
 
+#. Beside the day a company's next plan starts: its price.
+#. Beside “Lessons already written”, where other rows have a price.
 #: src/components/billing/plan-notice.tsx
-msgctxt "AEFCf3"
-msgid "Your plan ends on {day}."
-msgstr "Dein Tarif endet am {day}."
+#: src/components/billing/practice-rows.tsx
+msgctxt "tf1lIh"
+msgid "Free"
+msgstr ""
 
-#. Under a switch that's off, for somebody who isn't the company's owner: turning it on costs money.
+#. On a contract, beside a price: it's for each person, each month.
+#: src/components/billing/plan-notice.tsx
+msgctxt "qLwgdl"
+msgid "Each person, each month"
+msgstr ""
+
+#. On a contract, beside an amount: how much of our AI its price includes in each month.
+#: src/components/billing/plan-notice.tsx
+msgctxt "67Y17k"
+msgid "AI included, each month"
+msgstr ""
+
+#. Beside the last day of a company's plan.
+#: src/components/billing/plan-notice.tsx
+msgctxt "04xGLE"
+msgid "Ends"
+msgstr ""
+
+#. Said to somebody who isn't the company's owner and presses a switch that's off: turning it on costs money.
 #: src/components/billing/practice-rows.tsx
 msgctxt "7WCdnc"
 msgid "Only an owner can turn it on"
 msgstr "Nur Inhaber des Kontos können das einschalten"
 
-#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#. A button. Turns on practice by phone, by chat or help in a lesson.
 #: src/components/billing/practice-rows.tsx
-msgctxt "hhSy6y"
-msgid "{price} a lesson, once"
-msgstr "{price} pro Lektion, einmalig"
+msgctxt "2Oo53q"
+msgid "Turn it on"
+msgstr ""
 
-#. Under “Practice by phone”. {price} already says it's an estimate, such as About $0.45.
+#. What practicing by phone costs. {price} already says it's an estimate, such as About $0.45.
 #: src/components/billing/practice-rows.tsx
 msgctxt "KtBsUY"
 msgid "{price} for {minutes, plural, one {# minute} other {# minutes}}"
@@ -1511,6 +1497,23 @@ msgstr "{price} für {minutes, plural, one {# Minute} other {# Minuten}}"
 msgctxt "4yC5G3"
 msgid "{price} each"
 msgstr "{price} pro Chat"
+
+#. Under “Help inside a lesson”. {price} is a very small amount, such as $0.01.
+#: src/components/billing/practice-rows.tsx
+msgctxt "RUjR4B"
+msgid "Less than {price} each"
+msgstr "Jeweils weniger als {price}"
+
+#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#: src/components/billing/practice-rows.tsx
+msgctxt "hhSy6y"
+msgid "{price} a lesson, once"
+msgstr "{price} pro Lektion, einmalig"
+
+#: src/components/billing/practice-rows.tsx
+msgctxt "1pgUQT"
+msgid "Lessons already written"
+msgstr "Bereits erstellte Lektionen"
 
 #: src/components/billing/start-paying.tsx
 msgctxt "dfi7aH"
@@ -1527,16 +1530,6 @@ msgstr "{count, plural, one {# Person} other {# Personen}}, je {price}"
 msgctxt "XBHcpj"
 msgid "What else you pay for"
 msgstr "Wofür du sonst noch zahlst"
-
-#: src/components/billing/start-paying.tsx
-msgctxt "1pgUQT"
-msgid "Lessons already written"
-msgstr "Bereits erstellte Lektionen"
-
-#: src/components/billing/start-paying.tsx
-msgctxt "TK3Q2T"
-msgid "Nothing, required courses included"
-msgstr "Nichts, auch nicht für Pflichtkurse"
 
 #. On the payment page, right above the button. The page itself says the plan is free, so this says what's charged. {price} is for one person.
 #: src/components/billing/start-paying.tsx
@@ -1597,11 +1590,17 @@ msgctxt "gbJ97U"
 msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month. New lessons and practice cost extra."
 msgstr "{count, plural, one {# Person} other {# Personen}}, dich mitgezählt: {price} im Monat. Neue Lektionen und Übungen kosten extra."
 
-#. On a company's Plan and bills page, for somebody who works there and isn't its owner. The names of whoever to ask are under it.
+#. On a company's Plan and bills page, for somebody who works there and isn't its owner.
 #: src/components/billing/who-sees-bills.tsx
-msgctxt "rnjIbH"
-msgid "{count, plural, one {Only the owner sees what your company pays. Ask them:} other {Only the owners see what your company pays. Ask one of them:}}"
-msgstr "{count, plural, one {Nur der Inhaber des Kontos sieht, was dein Unternehmen zahlt. Wende dich an:} other {Nur die Inhaber des Kontos sehen, was dein Unternehmen zahlt. Wende dich an eine dieser Personen:}}"
+msgctxt "Ca7VCB"
+msgid "Only an owner sees what your company pays."
+msgstr ""
+
+#. On a company's Plan and bills page, for somebody who can't see it. {names} are its owners, such as “Victor” or “Victor or Ana”.
+#: src/components/billing/who-sees-bills.tsx
+msgctxt "tADCy4"
+msgid "Ask {names}"
+msgstr ""
 
 #. Under a certificate somebody sent: whoever runs training hasn't looked at it yet.
 #: src/components/certificates/certificate-shelf.tsx
@@ -3198,20 +3197,9 @@ msgid "Open it again"
 msgstr "Wieder öffnen"
 
 #: src/components/data/data-rows.tsx
-msgctxt "IWvl-O"
-msgid "Every lesson, word for word"
-msgstr "Jede Lektion, Wort für Wort"
-
-#: src/components/data/data-rows.tsx
 msgctxt "uL_7iJ"
 msgid "People and what they finished"
 msgstr "Personen und was sie abgeschlossen haben"
-
-#: src/components/data/data-rows.tsx
-#: src/components/data/proof-files.tsx
-msgctxt "AU9gyx"
-msgid "A spreadsheet"
-msgstr "Eine Tabelle"
 
 #: src/components/data/data-rows.tsx
 #: src/components/data/proof-files.tsx
@@ -3247,17 +3235,21 @@ msgctxt "ViL853"
 msgid "Never kept"
 msgstr "Wird nie gespeichert"
 
+#: src/components/data/kept-row.tsx
+msgctxt "U4lRTP"
+msgid "How long we keep it"
+msgstr "Wie lange wir sie aufbewahren"
+
 #. Under a company's proof of training, which downloads as a file that opens in any browser.
 #: src/components/data/proof-files.tsx
 msgctxt "sTsxhJ"
 msgid "A page for each person"
 msgstr "Eine Seite pro Person"
 
-#. Under a company's proof of training: the two kinds of file it downloads as.
 #: src/components/data/proof-files.tsx
-msgctxt "PTotAi"
-msgid "A page for each person, or a spreadsheet"
-msgstr "Eine Seite pro Person oder eine Tabelle"
+msgctxt "AU9gyx"
+msgid "A spreadsheet"
+msgstr "Eine Tabelle"
 
 #. The answer so far to a question about a group of people, such as “Is anybody under 18?”.
 #. Who at a company may do something.
@@ -3319,6 +3311,11 @@ msgstr "Zurück"
 msgctxt "GQDmoR"
 msgid "It works for 7 days. You say yes to each name before they come in."
 msgstr "Der Link gilt 7 Tage. Du bestätigst jeden Namen, bevor jemand dazukommt."
+
+#: src/components/give/give-link.tsx
+msgctxt "pJEzFF"
+msgid "{price} for each person, each month"
+msgstr "{price} pro Person und Monat"
 
 #: src/components/give/give-link.tsx
 #: src/components/own-ai/connect-own-ai.tsx
@@ -5887,6 +5884,12 @@ msgctxt "NZ2-gI"
 msgid "Which teams"
 msgstr "Welche Teams"
 
+#. A button. Lets people at a company learn any subject they pick.
+#: src/components/library/who-form.tsx
+msgctxt "fRFLRe"
+msgid "Let them"
+msgstr ""
+
 #. Who at a company may do something.
 #: src/components/library/who-words.ts
 msgctxt "3GMGGZ"
@@ -6051,16 +6054,16 @@ msgctxt "RyGJGo"
 msgid "Somebody answered it already."
 msgstr "Jemand hat schon geantwortet."
 
+#. Said as somebody copies the address that connects an AI, such as ChatGPT, to their company: what to do with it there.
+#: src/components/own-ai/connect-own-ai.tsx
+msgctxt "_JpQ2B"
+msgid "Add a connector with it in your AI"
+msgstr ""
+
 #: src/components/own-ai/connect-own-ai.tsx
 msgctxt "Jzg3Gt"
 msgid "ChatGPT, Grok, Muse and others"
 msgstr "ChatGPT, Grok, Muse und andere"
-
-#. How to connect an AI: its settings for connections ask for an address, which the button beside this copies.
-#: src/components/own-ai/connect-own-ai.tsx
-msgctxt "8bSLt6"
-msgid "Add a connector with this address"
-msgstr "Füge einen Connector mit dieser Adresse hinzu"
 
 #. A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.
 #: src/components/own-ai/connect-own-ai.tsx
@@ -6076,11 +6079,6 @@ msgctxt "p556q3"
 msgid "Copied"
 msgstr "Kopiert"
 
-#: src/components/own-ai/own-ai-settings.tsx
-msgctxt "vaUklq"
-msgid "One of you approves each one."
-msgstr "Jeder Vorschlag wird von einer Person aus eurem Team genehmigt."
-
 #. A switch: a company's own AI, such as Claude, may suggest courses and who gets them.
 #: src/components/own-ai/own-ai-settings.tsx
 msgctxt "47-aPm"
@@ -6092,16 +6090,22 @@ msgctxt "1tXosh"
 msgid "This takes a passkey. Add one to your Zoonk account first."
 msgstr "Dafür brauchst du einen Passkey. Füge zuerst einen zu deinem Zoonk-Konto hinzu."
 
-#: src/components/own-ai/own-ai-settings.tsx
-msgctxt "HrqBB7"
-msgid "The names reach whoever makes that AI."
-msgstr "Die Namen gehen an den Anbieter dieser KI."
-
 #. A switch: a company's own AI, such as Claude, is told who somebody is.
 #: src/components/own-ai/own-ai-settings.tsx
 msgctxt "DmptWi"
 msgid "It can see people’s names"
 msgstr "Sie kann die Namen der Personen sehen"
+
+#. A button. Lets a company's own AI see its people's names.
+#: src/components/own-ai/own-ai-settings.tsx
+msgctxt "6kzD2f"
+msgid "Show the names"
+msgstr ""
+
+#: src/components/own-ai/own-ai-settings.tsx
+msgctxt "HrqBB7"
+msgid "The names reach whoever makes that AI."
+msgstr "Die Namen gehen an den Anbieter dieser KI."
 
 #. The page about courses on any subject, in search results.
 #: src/components/pages/courses-page.tsx
@@ -8995,6 +8999,12 @@ msgctxt "0SXGLs"
 msgid "{name} looks glad"
 msgstr "{name} sieht erfreut aus"
 
+#. A button under an invented person people practice with. Opens everything written about them, such as what they want and what they don't say, where it's changed too.
+#: src/components/practice/read-script.tsx
+msgctxt "s7bi4c"
+msgid "Read the script"
+msgstr ""
+
 #. Starts the sentence somebody finishes with the conversation their team should practice.
 #: src/components/practice/ready-field.tsx
 msgctxt "m2TWn-"
@@ -9747,12 +9757,6 @@ msgctxt "MCn9kk"
 msgid "Not done yet"
 msgstr "Noch nicht erledigt"
 
-#. [starts-on] A label on something a company has to do by law, when the law asks it from a day still ahead. {day} is a date, such as Feb 18.
-#: src/components/required/duties.tsx
-msgctxt "nupghw"
-msgid "From {day}"
-msgstr "Ab {day}"
-
 #. A switch over a list of who took which training, before printing it. On, everything kept of each record comes with it, and the lessons word for word.
 #: src/components/required/everything-switch.tsx
 msgctxt "tQSVyN"
@@ -9951,6 +9955,12 @@ msgstr "Er zeigt bis {day} nur diese Nachweise und sonst nichts. Wer ihn öffnet
 msgctxt "zXYcAr"
 msgid "Copy the link"
 msgstr "Link kopieren"
+
+#. A link that works until a day.
+#: src/components/required/inspector-links.tsx
+msgctxt "AoZ6rD"
+msgid "Until {day}"
+msgstr "Bis {day}"
 
 #. A link that doesn't work anymore.
 #: src/components/required/inspector-links.tsx
@@ -11528,11 +11538,11 @@ msgctxt "u3HDMR"
 msgid "Nobody yet"
 msgstr "Noch niemand"
 
-#. Setting: whoever has an email of the company's own domain can ask to join, and somebody says yes. {domain} is it, such as finchhome.com.
+#. Setting: whoever has an email of the company's own domain can ask to join, and somebody says yes. Beside it is the domain, such as finchhome.com.
 #: src/components/settings/role-rows.tsx
-msgctxt "OUkX5t"
-msgid "Anybody at {domain} can ask to join"
-msgstr "Alle mit einer E-Mail-Adresse von {domain} können den Beitritt anfragen"
+msgctxt "lB5lfO"
+msgid "Can ask to join"
+msgstr ""
 
 #: src/components/shelves.tsx
 msgctxt "-mUgUX"

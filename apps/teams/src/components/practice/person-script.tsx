@@ -6,6 +6,7 @@ import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PersonCard, PersonColumns, PersonFacts } from "./person-card";
+import { ReadScript } from "./read-script";
 import { ScriptHead } from "./script-head";
 import { ScriptSheet } from "./script-sheet";
 import { saveSituationAction } from "./situation-actions";
@@ -117,46 +118,75 @@ function SecretCards({
   );
 }
 
+/** What somebody has to check before people get it: what's true of their company, what was found wrong, and a change. */
+function isToCheck({ fields, key, problem }: ScriptPart, { inUse, page, test }: Situation) {
+  return (
+    key === "offer" ||
+    key === "goals" ||
+    (problem !== undefined && test?.problems.includes(problem)) ||
+    (inUse !== null && fields.some((field) => field.read(inUse) !== field.read(page)))
+  );
+}
+
 /**
  * The script of somebody to practice with: they say the first line, and a card beside them holds each other thing.
- * It's read and changed in one place, where pressing a part opens it. What a test found wrong is amber.
+ * It's read and changed in one place, where pressing a part opens it. What a test found wrong is amber. `isShort` is
+ * for the yes before people get it, with the rest of their character a press away.
  */
-export function PersonScript({ company, situation }: { company: string; situation: Situation }) {
+export function PersonScript({
+  company,
+  isShort = false,
+  situation,
+}: {
+  company: string;
+  isShort?: boolean;
+  situation: Situation;
+}) {
   const [opened, setOpened] = useState<ScriptPart | null>(null);
   const { channels, id: situationId, page } = situation;
   const { parts, says, secrets, secretTitle, story } = useScript(page);
+
+  const isShown = (part: ScriptPart) => !isShort || isToCheck(part, situation);
 
   return (
     <PersonColumns>
       <PersonCard
         isSmall
-        onSays={() => setOpened(says)}
+        onSays={isShort ? undefined : () => setOpened(says)}
         person={page.person}
         says={page.opening}
         starts={page.starts}
       >
         <StillHave part={says} situation={situation} />
-        <button
-          className={cn(PRESSED_CLASS, "flex min-h-11 max-w-xs items-center text-center")}
-          onClick={() => setOpened(story)}
-          type="button"
-        >
-          <PartWords part={story} situation={situation} />
-        </button>
+        {isShort ? (
+          <ReadScript company={company} situationId={situationId} />
+        ) : (
+          <button
+            className={cn(PRESSED_CLASS, "flex min-h-11 max-w-xs items-center text-center")}
+            onClick={() => setOpened(story)}
+            type="button"
+          >
+            <PartWords part={story} situation={situation} />
+          </button>
+        )}
       </PersonCard>
       <PersonFacts>
         <div className="flex flex-col gap-4">
           <div className="grid gap-4" style={CARDS}>
-            {parts.map((part) => (
-              <ScriptCard key={part.key} onOpen={setOpened} part={part} situation={situation} />
-            ))}
+            {parts
+              .filter((part) => isShown(part))
+              .map((part) => (
+                <ScriptCard key={part.key} onOpen={setOpened} part={part} situation={situation} />
+              ))}
           </div>
-          <SecretCards
-            onOpen={setOpened}
-            secrets={secrets}
-            situation={situation}
-            title={secretTitle}
-          />
+          {secrets.some((part) => isShown(part)) && (
+            <SecretCards
+              onOpen={setOpened}
+              secrets={secrets}
+              situation={situation}
+              title={secretTitle}
+            />
+          )}
         </div>
       </PersonFacts>
       {opened && (

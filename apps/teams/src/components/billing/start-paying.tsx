@@ -5,14 +5,7 @@ import { type Offer } from "@/lib/billing";
 import { askOwnerAction, openCheckoutAction } from "@/lib/billing-actions";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import {
@@ -27,11 +20,10 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
-import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { LimitRow } from "./limit-row";
-import { NewContentRow, PracticeRows } from "./practice-rows";
+import { PriceRows } from "./practice-rows";
 import { useOpenPage, useSave } from "./use-action-press";
 import { useMoney } from "./use-money";
 
@@ -59,17 +51,7 @@ export function OfferLines({ company, offer, people }: Paying) {
       <section className="flex flex-col gap-2">
         <h3 className="text-sm font-semibold">{t("What else you pay for")}</h3>
         <ListGroup>
-          <ListRow className="items-center">
-            <ListRowIcon>
-              <CheckIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{t("Lessons already written")}</ListRowTitle>
-              <ListRowDescription>{t("Nothing, required courses included")}</ListRowDescription>
-            </ListRowContent>
-          </ListRow>
-          <NewContentRow currency={currency} />
-          <PracticeRows canTurnOn company={company} currency={currency} on={offer.on} />
+          <PriceRows currency={currency} />
           <LimitRow
             canRaise
             company={company}
