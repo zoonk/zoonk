@@ -7,10 +7,11 @@ import { give } from "@zoonk/core/teams/giving/give";
 import { listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { listTargets, previewGiving } from "@zoonk/core/teams/giving/preview-giving";
 import { sendToChat } from "@zoonk/core/teams/giving/send-to-chat";
-import { addPeopleFromList, readPeopleFrom } from "@zoonk/core/teams/joining/import-people";
+import { applyPeopleList } from "@zoonk/core/teams/joining/apply-people-list";
+import { addAndNamePeople, bringAndNamePeople } from "@zoonk/core/teams/joining/import-people";
 import { makeJoinLink } from "@zoonk/core/teams/joining/join-links";
+import { readPeopleList } from "@zoonk/core/teams/joining/people-list";
 import { seeOffer } from "@zoonk/core/teams/money/see-offer";
-import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { seeWritingCost } from "@zoonk/core/teams/trainings/see-writing-cost";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
@@ -105,45 +106,23 @@ const newNamesSchema = z.object({
   people: z.array(z.object({ email: z.string(), name: z.string() })).min(1),
 });
 
-/** Brings in whoever a company's first course is for, and says who they are there. */
-export async function bringPeopleAction(
-  sent: Unchecked<z.input<typeof newNamesSchema>>,
-): Promise<TeamsAnswer<{ personIds: string[] }>> {
+/** Brings in whoever is typed where a course is given, and says who they are there, or asks. */
+export async function bringNewAction(sent: Unchecked<z.input<typeof newNamesSchema>>) {
   const { data } = newNamesSchema.safeParse(sent);
+  return data ? bringAndNamePeople(data) : INVALID;
+}
 
-  if (!data) {
-    return INVALID;
-  }
+const answeredSchema = sentTo(applyPeopleList);
 
-  const { company } = data;
+/** The same once somebody answered who each of them is. */
+export async function bringAnsweredAction(sent: Unchecked<z.input<typeof answeredSchema>>) {
+  const { data } = answeredSchema.safeParse(sent);
+  return data ? addAndNamePeople({ company: data.company, ...data.input }) : INVALID;
+}
 
-  const people = data.people.map(({ email, name }) => ({
-    email,
-    name: name.replaceAll(/[\s,]+/gu, " ").trim(),
-  }));
+const listSchema = sentTo(readPeopleList);
 
-  const text = people.map(({ email, name }) => `${name}, ${email}`);
-  const list = await readPeopleFrom({ company, list: { fileName: null, text: text.join("\n") } });
-
-  if (list.status !== "ready") {
-    return list;
-  }
-
-  const added = await addPeopleFromList({ answers: {}, company, left: [], listId: list.data.id });
-
-  if (added.status !== "ready") {
-    return added;
-  }
-
-  const there = await readTeams(listPeople, { company, input: {} });
-  const names = new Set(people.map(({ name }) => name));
-
-  return there.status === "ready"
-    ? {
-        data: {
-          personIds: there.data.people.flatMap(({ id, name }) => (names.has(name) ? [id] : [])),
-        },
-        status: "ready",
-      }
-    : there;
+export async function readNewAction(sent: Unchecked<z.input<typeof listSchema>>) {
+  const { data } = listSchema.safeParse(sent);
+  return data ? readTeams(readPeopleList, data) : INVALID;
 }

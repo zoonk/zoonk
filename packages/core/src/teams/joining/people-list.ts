@@ -2,7 +2,7 @@ import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
-import { refuse } from "../access/teams-answer";
+import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
 import {
   droppedListInput,
@@ -123,6 +123,40 @@ export const readPeopleList = defineTeamsRead({
       fileName: list.fileName,
       id: listId,
     };
+  },
+  tool: false,
+});
+
+/** Who the people of a list are at the company, once all of them are in. */
+export const readListed = defineTeamsRead({
+  input: z.strictObject({ listId: uuidSchema() }),
+  name: "readListed",
+  needs: "runs",
+  output: z.object({ personIds: z.array(uuidSchema()) }),
+  reach: "people",
+  run: async ({ db }, { listId }) => {
+    const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "people" } });
+    const agreed = agreedSchema.safeParse(list?.rows);
+
+    if (!agreed.success) {
+      return notThere();
+    }
+
+    const { add, there } = agreed.data;
+
+    const added = await db.query.teamsPeople.findMany({
+      columns: { id: true },
+      where: {
+        approvedAt: { isNotNull: true },
+        email: { in: add.map(({ email }) => email) },
+        leftOn: { isNull: true },
+      },
+    });
+
+    // Somebody given less than what was pressed would never hear of it.
+    return added.length < add.length
+      ? refuse("stillAdding")
+      : { personIds: [...there, ...added.map(({ id }) => id)] };
   },
   tool: false,
 });

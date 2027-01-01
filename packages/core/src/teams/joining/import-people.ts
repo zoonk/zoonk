@@ -2,13 +2,14 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
+import { type z } from "zod";
 import { findCompanyId } from "../access/find-company";
 import { askTeams, changeTeams, readTeams } from "../access/run-teams-capability";
 import { type TeamsAnswer } from "../access/teams-answer";
 import { applyPeopleList } from "./apply-people-list";
 import { type SentList, readSentRows } from "./list/read-sent-rows";
 import { movePeople } from "./move-people";
-import { listPeopleLists, readPeopleList, startPeopleList } from "./people-list";
+import { listPeopleLists, readListed, readPeopleList, startPeopleList } from "./people-list";
 import { undoPeopleList } from "./undo-people-list";
 
 /** The file itself isn't kept. */
@@ -106,12 +107,59 @@ export async function bringPeople({
     return list;
   }
 
-  if (list.data.added.length !== people.length) {
+  const { added: coming, namesakes } = list.data;
+
+  if (coming.length !== people.length || namesakes.length > 0) {
     return { data: { asks: true, id: listId }, status: "ready" };
   }
 
   const added = await addPeopleFromList({ answers: {}, company, left: [], listId });
   return added.status === "ready" ? { data: { asks: false, id: listId }, status: "ready" } : added;
+}
+
+type PeopleList = z.output<typeof readPeopleList.output>;
+
+/** Who was brought in, or the list when it asks who somebody is and nobody is in yet. */
+type Brought = { list: PeopleList } | { personIds: string[] };
+
+/** Adds a list and says who its people are, for whoever gives them something next. */
+export async function addAndNamePeople({
+  company,
+  ...input
+}: Parameters<typeof addPeopleFromList>[0]): Promise<TeamsAnswer<{ personIds: string[] }>> {
+  const added = await addPeopleFromList({ company, ...input });
+
+  return added.status === "ready"
+    ? readTeams(readListed, { company, input: { listId: input.listId } })
+    : added;
+}
+
+/** `bringPeople`, for somebody who gives them something in the same press. */
+export async function bringAndNamePeople(
+  asked: Parameters<typeof bringPeople>[0],
+): Promise<TeamsAnswer<Brought>> {
+  const { company } = asked;
+  const brought = await bringPeople(asked);
+
+  if (brought.status !== "ready") {
+    return brought;
+  }
+
+  const { asks, id: listId } = brought.data;
+
+  if (!asks) {
+    return readTeams(readListed, { company, input: { listId } });
+  }
+
+  const list = await readTeams(readPeopleList, { company, input: { listId } });
+
+  if (list.status === "ready" && list.data.needEmail.length + list.data.namesakes.length > 0) {
+    return { data: { list: list.data }, status: "ready" };
+  }
+
+  return list.status === "ready"
+    ? addAndNamePeople({ answers: {}, company, left: [], listId })
+    : list;
 }
 
 export async function undoPeopleFromList({ company, listId }: { company: string; listId: string }) {

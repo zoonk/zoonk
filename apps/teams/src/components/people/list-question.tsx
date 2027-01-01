@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { EmailCard, GoneCard, type PeopleList, SameTeamCard } from "./list-questions";
+import {
+  EmailCard,
+  GoneCard,
+  type PeopleList,
+  SamePersonCard,
+  SameTeamCard,
+} from "./list-questions";
 import { type useListChoices } from "./use-list-choices";
 import { WhoIsGone } from "./who-is-gone";
 
@@ -12,10 +18,13 @@ export function useListQuestion({
   choices,
   company,
   list: { id: listId, missing, needEmail, teamDoubts },
+  onSaved,
 }: {
   choices: Choices;
   company: string;
   list: PeopleList;
+  /** Where no page reads the list again by itself. */
+  onSaved?: () => void;
 }): React.ReactNode {
   const [leftOut, setLeftOut] = useState<ReadonlySet<number>>(new Set());
   const [isGoneSaid, setIsGoneSaid] = useState(false);
@@ -41,6 +50,18 @@ export function useListQuestion({
     );
   }
 
+  const { namesake } = choices;
+
+  if (namesake) {
+    return (
+      <SamePersonCard
+        key={namesake.id}
+        namesake={namesake}
+        onAnswer={(isSame) => choices.answer(namesake.id, isSame)}
+      />
+    );
+  }
+
   if (person) {
     return (
       <EmailCard
@@ -51,6 +72,7 @@ export function useListQuestion({
         more={noEmail.length - 1}
         onLeaveAll={() => setLeftOut(new Set(needEmail.map(({ row }) => row)))}
         onLeaveOut={() => setLeftOut(new Set([...leftOut, person.row]))}
+        onSaved={onSaved}
         person={person}
       />
     );
