@@ -90,8 +90,10 @@ async function ClassPlan(props: Props) {
     readClassPlan(props),
   ]);
 
+  const gradeKey = typeof query.grade === "string" ? query.grade : null;
+  const subjectId = readId(query.subject);
   if (seen.status === "signedOut") {
-    return <SignInGate next={getClassPlanPath(classId)} />;
+    return <SignInGate next={getClassPlanPath(classId, { gradeKey, subjectId })} />;
   }
 
   const { hasLessons, languages, may, name, schoolId, taught } = readyOrMissing(seen);
@@ -101,8 +103,11 @@ async function ClassPlan(props: Props) {
   }
 
   const plans = readyOrMissing(planned);
-  const gradeKey = typeof query.grade === "string" ? query.grade : null;
-  const track = pickTrack({ gradeKey, plans, subjectId: readId(query.subject) });
+  const track = pickTrack({ gradeKey, plans, subjectId });
+  const at = {
+    gradeKey: track?.isOneOfSeveral ? track.gradeKey : null,
+    subjectId: track?.classSubjectId ?? subjectId,
+  };
 
   const ofTrack = <Item extends { track: Parameters<typeof isSameTrack>[0] }>(
     list: readonly Item[],
@@ -120,8 +125,8 @@ async function ClassPlan(props: Props) {
 
   return (
     <PlaceChildPage
-      actions={<ClassPlanMenu classId={classId} />}
-      back={{ href: getClassPath(classId), label: name }}
+      actions={<ClassPlanMenu classId={classId} {...at} />}
+      back={{ href: getClassPath(classId, at.subjectId, at.gradeKey), label: name }}
       title={t({
         description: "[noun] What a class is going to be taught.",
         id: "classPlan",
@@ -170,7 +175,7 @@ async function ClassPlan(props: Props) {
         />
       )}
       {!track && (
-        <NothingPlanned href={getClassPath(classId)}>
+        <NothingPlanned href={getClassPath(classId, at.subjectId, at.gradeKey)}>
           {t({ description: "[button] Opens the class's own page.", message: "Open the class" })}
         </NothingPlanned>
       )}

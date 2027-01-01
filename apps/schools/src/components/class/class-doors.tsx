@@ -15,6 +15,7 @@ import { StudentStack } from "../look/student-stack";
 
 /** Everything somebody does with a class, each its own page, always in this order and only what's theirs. */
 export function ClassDoors({
+  gradeKey,
   isLearningToWrite,
   marks,
   seen: { hasLessons, id: classId, may, students, subjects, taught },
@@ -22,6 +23,7 @@ export function ClassDoors({
   subjectId,
   toCheck,
 }: {
+  gradeKey?: string | null;
   isLearningToWrite: boolean;
   /** What the school calls them. Null where it gives none. */
   marks: string | null;
@@ -82,7 +84,7 @@ export function ClassDoors({
             value: toCheck,
           }}
           kind="theirWork"
-          open={{ href: getClassWorkPath(classId) }}
+          open={{ href: getClassWorkPath(classId, subjectId, gradeKey) }}
           title={
             hasLessons
               ? t({
@@ -116,7 +118,7 @@ export function ClassDoors({
       {may.plan && (
         <Door
           kind="plan"
-          open={{ href: getClassPlanPath(classId) }}
+          open={{ href: getClassPlanPath(classId, { gradeKey, subjectId }) }}
           title={t({
             description: "[noun] What a class is going to be taught.",
             id: "classPlan",

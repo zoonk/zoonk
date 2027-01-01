@@ -31,8 +31,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getTitle() };
 }
 
-async function Days({ params }: Props) {
-  const [t, { classId: asked }] = await Promise.all([getExtracted(), params]);
+async function Days({ params, searchParams }: Props) {
+  const [t, { classId: asked }, query] = await Promise.all([getExtracted(), params, searchParams]);
+  const at = {
+    gradeKey: typeof query.grade === "string" ? query.grade : null,
+    subjectId: readId(query.subject),
+  };
   const classId = readId(asked) ?? notFound();
 
   const [seen, answer, boards] = await Promise.all([
@@ -42,7 +46,7 @@ async function Days({ params }: Props) {
   ]);
 
   if (seen.status === "signedOut") {
-    return <SignInGate next={getClassDaysPath(classId)} />;
+    return <SignInGate next={getClassDaysPath(classId, at)} />;
   }
 
   const { languages, may, name, schoolId } = readyOrMissing(seen);
@@ -76,7 +80,7 @@ async function Days({ params }: Props) {
         )
       }
       back={{
-        href: getClassPlanPath(classId),
+        href: getClassPlanPath(classId, at),
         label: t({
           description: "[noun] What a class is going to be taught.",
           id: "classPlan",
