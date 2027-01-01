@@ -7,6 +7,7 @@ import { startPaying } from "../_test-utils/paying-team";
 import { readHolds } from "../_test-utils/teams-courses";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { requestNaming } from "../writing/request-writing";
+import { changeBrief } from "./brief";
 import { BY_HAND } from "./find-teachable-course";
 import { seeTraining } from "./see-training";
 import { writeWhatFailed } from "./write-again";
@@ -126,6 +127,44 @@ describe("a course whose lessons are named", () => {
     await expect(write(world, { lessonIds: [first], trainingId })).resolves.toMatchObject({
       data: { lessons: 1 },
     });
+  });
+
+  it("isn't written by trying again on a page from before its lessons had names", async () => {
+    const { lessonIds, trainingId, world } = await namedCourse();
+    const again = { as: "writer" as const, capability: writeWhatFailed, sent: { trainingId } };
+
+    await expect(ask(world, again)).resolves.toMatchObject({ data: { lessons: 0 } });
+    await expect(readHolds(world.organizationId)).resolves.toStrictEqual([]);
+
+    await expect(see(world, trainingId)).resolves.toMatchObject({
+      data: { about: { cents: expect.any(Number) }, stage: "named" },
+    });
+
+    // The press that says how much still writes what they pick.
+    await expect(
+      write(world, { lessonIds: lessonIds.slice(0, 1), trainingId }),
+    ).resolves.toMatchObject({ data: { lessons: 1 } });
+  });
+
+  it("waits for a yes to its price when its company began to pay after a free try", async () => {
+    const world = await makeTeamsWorld();
+    await startPaying(world);
+    const course = await ownCourse(world);
+    const { organizationId } = world;
+    const { trainingId } = course;
+
+    // As a free course is left when we couldn't name its lessons.
+    await db.transaction((tx) =>
+      changeBrief(tx, {
+        change: () => ({ askedToWrite: new Date(0).toISOString() }),
+        organizationId,
+        trainingId,
+      }),
+    );
+
+    await askForNames(world, course);
+
+    await expect(see(world, trainingId)).resolves.toMatchObject({ data: { stage: "named" } });
   });
 
   it("takes no lesson of another course", async () => {

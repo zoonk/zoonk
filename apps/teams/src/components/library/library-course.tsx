@@ -33,6 +33,11 @@ import { findPicture } from "./find-picture";
 type Seen = z.output<typeof seeLibraryCourse.output>;
 type Chapter = Seen["chapters"][number];
 
+/** What somebody came to take, by the name they saw it under. */
+export type PickedChapters = { chapterIds: readonly string[]; title: string };
+
+type Part = { chapters: readonly Chapter[]; title: string };
+
 type InCompany = {
   company: string;
   cost: WritingCost;
@@ -40,6 +45,15 @@ type InCompany = {
   mayGive: boolean;
   seen: Seen;
 };
+
+/** Null when none of them is there anymore. */
+function findPart(
+  chapters: readonly Chapter[],
+  { chapterIds, title }: PickedChapters,
+): Part | null {
+  const picked = chapterIds.flatMap((id) => chapters.find((chapter) => chapter.id === id) ?? []);
+  return picked.length > 0 ? { chapters: picked, title } : null;
+}
 
 /** Null when they're all written. */
 function useToWrite(chapters: readonly Chapter[], cost: WritingCost): string | null {
@@ -52,21 +66,21 @@ function useToWrite(chapters: readonly Chapter[], cost: WritingCost): string | n
   return count > 0 ? toPrice(count, { asTheyGo: chapters.length > 1 }) : null;
 }
 
-/** Gives the whole course, or one chapter of it. It's the company's own from then on. */
+/** Gives the whole course, or a part of it. It's the company's own from then on. */
 function TakeIt({
-  chapter,
   company,
   cost,
   mayGive,
+  part,
   seen: { chapters, course, today },
-}: InCompany & { chapter?: Chapter }) {
+}: InCompany & { part?: Part }) {
   const t = useExtracted();
   const router = useRouter();
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
-  const given = chapter ? [chapter] : chapters;
+  const given = part?.chapters ?? chapters;
   const price = useToWrite(given, cost);
-  const title = chapter?.title ?? course.title;
+  const title = part?.title ?? course.title;
 
   const minutes = given
     .flatMap(({ lessons }) => lessons)
@@ -76,7 +90,7 @@ function TakeIt({
     change(
       () =>
         takeLibraryAction(company, {
-          chapterIds: chapter && [chapter.id],
+          chapterIds: part?.chapters.map(({ id }) => id),
           courseId: course.id,
           title,
         }),
@@ -117,28 +131,26 @@ function TakeIt({
   );
 }
 
-function ChapterSheet({
-  chapter,
-  onClose,
-  ...shown
-}: InCompany & { chapter: Chapter; onClose: () => void }) {
-  const price = useToWrite([chapter], shown.cost);
+function PartSheet({ onClose, part, ...shown }: InCompany & { onClose: () => void; part: Part }) {
+  const price = useToWrite(part.chapters, shown.cost);
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>
       <DrawerPopup>
         <SheetHeader>
-          <DrawerTitle>{chapter.title}</DrawerTitle>
+          <DrawerTitle>{part.title}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="pt-2">
           <ListGroup>
-            {chapter.lessons.map(({ id, picture, title }) => (
-              <PictureRow key={id} picture={picture} title={title} />
-            ))}
+            {part.chapters
+              .flatMap(({ lessons }) => lessons)
+              .map(({ id, picture, title }) => (
+                <PictureRow key={id} picture={picture} title={title} />
+              ))}
           </ListGroup>
         </DrawerContent>
         <DrawerFooter note={price && <p className="text-muted-foreground text-sm">{price}</p>}>
-          <TakeIt chapter={chapter} {...shown} />
+          <TakeIt part={part} {...shown} />
         </DrawerFooter>
       </DrawerPopup>
     </Drawer>
@@ -146,13 +158,16 @@ function ChapterSheet({
 }
 
 /** One of Zoonk's: its lessons, or its chapters when it has some, each of which can be given alone. */
-export function LibraryCourse({ opensOn, ...shown }: InCompany & { opensOn: string | null }) {
+export function LibraryCourse({
+  opensOn,
+  ...shown
+}: InCompany & { opensOn: PickedChapters | null }) {
   const t = useExtracted();
   const { cost, seen } = shown;
   const { chapters } = seen;
-  const [openId, setOpenId] = useState(opensOn);
+  const [picked, setPicked] = useState(opensOn);
   const price = useToWrite(chapters, cost);
-  const open = chapters.find(({ id }) => id === openId);
+  const part = picked && findPart(chapters, picked);
   const [first] = chapters;
 
   return (
@@ -163,7 +178,9 @@ export function LibraryCourse({ opensOn, ...shown }: InCompany & { opensOn: stri
             {chapters.map((chapter) => (
               <PictureCard
                 key={chapter.id}
-                open={{ onClick: () => setOpenId(chapter.id) }}
+                open={{
+                  onClick: () => setPicked({ chapterIds: [chapter.id], title: chapter.title }),
+                }}
                 picture={findPicture(chapter)}
                 title={chapter.title}
               >
@@ -183,8 +200,8 @@ export function LibraryCourse({ opensOn, ...shown }: InCompany & { opensOn: stri
           </PictureCards>
         </LessonsSection>
       )}
-      {open && chapters.length > 1 && (
-        <ChapterSheet chapter={open} onClose={() => setOpenId(null)} {...shown} />
+      {part && chapters.length > 1 && (
+        <PartSheet onClose={() => setPicked(null)} part={part} {...shown} />
       )}
       <BottomBar note={price}>
         <BottomBarActions>

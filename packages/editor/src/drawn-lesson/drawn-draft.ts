@@ -6,16 +6,25 @@ import { z } from "zod";
 
 const editSchema = z.object({ text: z.string(), was: z.string() });
 
+const draftLessonSchema = z.object({
+  screens: z.array(z.array(z.object({ at: z.string(), text: z.string() }))),
+  version: z.int(),
+});
+
+export type DraftLesson = z.infer<typeof draftLessonSchema>;
+
 /** What somebody changed and hasn't published, each with what it said when they did. */
 export const drawnDraftSchema = z.object({
   dropped: z.array(z.string()),
+  /** The lesson they changed, which says what each place in it was. Null before the first change. */
+  from: draftLessonSchema.nullable(),
   onPicture: z.record(z.string(), z.string()),
   said: z.record(z.string(), editSchema),
 });
 
 export type DrawnDraft = z.infer<typeof drawnDraftSchema>;
 
-export const NO_DRAFT: DrawnDraft = { dropped: [], onPicture: {}, said: {} };
+export const NO_DRAFT: DrawnDraft = { dropped: [], from: null, onPicture: {}, said: {} };
 
 function listAllLines({ map, screens }: DrawnDetail): DrawnLine[] {
   return [...screens.flatMap(({ lines }) => lines), ...map];
@@ -48,25 +57,6 @@ export function toggleDropped(draft: DrawnDraft, drop: string): DrawnDraft {
   return {
     ...draft,
     dropped: dropped.includes(drop) ? dropped.filter((one) => one !== drop) : [...dropped, drop],
-  };
-}
-
-/** Of the draft, what still has a place in the lesson as it is now. */
-export function readDraft(draft: DrawnDraft, detail: DrawnDetail): DrawnDraft {
-  const lines = new Map(listAllLines(detail).map((line) => [line.at, line.text]));
-  const words = new Set(listBookWords(detail.drawing));
-  const drops = new Set(detail.screens.flatMap(({ drop }) => drop ?? []));
-
-  return {
-    dropped: draft.dropped.filter((drop) => drops.has(drop)),
-    onPicture: Object.fromEntries(
-      Object.entries(draft.onPicture).filter(([now]) => words.has(now)),
-    ),
-    said: Object.fromEntries(
-      Object.entries(draft.said).filter(
-        ([at, { text }]) => lines.has(at) && lines.get(at) !== text,
-      ),
-    ),
   };
 }
 

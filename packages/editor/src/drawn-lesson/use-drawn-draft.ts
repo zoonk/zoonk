@@ -2,15 +2,15 @@
 
 import { type DrawnDetail } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { deviceStorage } from "@zoonk/learn/_utils/device-storage";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   type DrawnDraft,
   NO_DRAFT,
   drawnDraftSchema,
   findProblems,
   isDraftEmpty,
-  readDraft,
 } from "./drawn-draft";
+import { moveDraft, toDraftLesson } from "./move-draft";
 
 function toStorageKey(lessonId: string): string {
   return `drawn-lesson-draft:${lessonId}`;
@@ -20,6 +20,14 @@ function toStorageKey(lessonId: string): string {
 export function readKeptDrawnDraft(lessonId: string): DrawnDraft | null {
   const kept = drawnDraftSchema.safeParse(deviceStorage.getJson(toStorageKey(lessonId)));
   return kept.success ? kept.data : null;
+}
+
+function keepDraft(lessonId: string, draft: DrawnDraft): void {
+  if (isDraftEmpty(draft)) {
+    deviceStorage.remove(toStorageKey(lessonId));
+  } else {
+    deviceStorage.set(toStorageKey(lessonId), JSON.stringify(draft));
+  }
 }
 
 export function useDrawnDraft({
@@ -32,23 +40,35 @@ export function useDrawnDraft({
   started: DrawnDraft;
 }) {
   const [typed, setTyped] = useState(started);
-  const draft = readDraft(typed, detail);
+  const [lost, setLost] = useState(0);
+  const moved = moveDraft(typed, detail);
+  const { draft } = moved;
+
+  // Somebody published since. What's left of the draft is on the lesson as it is now, and is kept as that.
+  if (draft !== typed) {
+    setTyped(draft);
+    setLost(lost + moved.lost);
+  }
+
+  useEffect(() => {
+    if (typed !== started) {
+      keepDraft(lessonId, typed);
+    }
+  }, [lessonId, started, typed]);
 
   function update(change: (draft: DrawnDraft) => DrawnDraft) {
-    const next = change(draft);
-    setTyped(next);
-
-    if (isDraftEmpty(next)) {
-      deviceStorage.remove(toStorageKey(lessonId));
-    } else {
-      deviceStorage.set(toStorageKey(lessonId), JSON.stringify(next));
-    }
+    setTyped({ ...change(draft), from: toDraftLesson(detail) });
   }
 
   return {
-    clear: () => update(() => NO_DRAFT),
+    clear: () => {
+      setTyped({ ...NO_DRAFT });
+      setLost(0);
+    },
     draft,
     isChanged: !isDraftEmpty(draft),
+    /** How many of their changes had no place left after somebody else's. */
+    lost,
     problems: findProblems(draft, detail),
     update,
   };
