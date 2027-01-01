@@ -61,8 +61,6 @@ test("a law's course is written once a company gives it, lesson by lesson, and t
     sheet.getByText("It isn’t written yet. People get it as soon as it is."),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Next, 1 question" }).click();
-  await sheet.getByRole("button", { name: "Later" }).click();
   await page.getByRole("button", { name: /^Give to \d/u }).click();
 
   // Each lesson is there by name, on its way, and nobody has it yet.

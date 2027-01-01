@@ -12,6 +12,7 @@ import { type OurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PresentationIcon } from "lucide-react";
@@ -221,6 +222,7 @@ export function RequirementView({
   shown: ShownPeople;
 }) {
   const { company, required, runs } = given;
+  const t = useExtracted();
   const { rules } = required;
   const locale = useAppLocale();
   const found = required.cardId ? findLawCard(required.cardId) : null;
@@ -228,7 +230,10 @@ export function RequirementView({
   const rows = usePartRows(card, required);
   const obstacle = runs ? findObstacle({ card, locale, required, rows }) : null;
   const recordsHere = !isRecorded(required);
-  const unwritten = ours?.course === "written" ? null : ours;
+  // It's whole a moment before whoever waited has it, and the page goes on until they do.
+  const unwritten =
+    ours && (ours.course !== "written" || (ours.isGoing && required.all === 0)) ? ours : null;
+
   const isWaiting = obstacle?.kind === "language" && obstacle.reader.state === "onItsWay";
 
   const main = (
@@ -254,6 +259,14 @@ export function RequirementView({
           mayTryAgain={runs}
           trainingId={required.id}
         />
+      )}
+      {ours?.isGoing && (
+        <>
+          <p className="sr-only" role="status">
+            {t("Getting ready…")}
+          </p>
+          <RefreshUntilReady again={t("Check again")} />
+        </>
       )}
       <TrainingPeople shown={shown} {...given} />
       {hasPart(required, { recordsHere, rows, runs }) && (

@@ -7,7 +7,6 @@ import {
   PictureCards,
   type PictureState,
 } from "@zoonk/learn/_components/picture-card";
-import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
@@ -62,14 +61,6 @@ export function LawCourse({
           />
         ))}
       </PictureCards>
-      {course === "writing" && (
-        <>
-          <p className="sr-only" role="status">
-            {t("Getting ready…")}
-          </p>
-          <RefreshUntilReady again={t("Check again")} />
-        </>
-      )}
     </PageSection>
   );
 }

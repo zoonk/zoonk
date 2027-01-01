@@ -220,6 +220,11 @@ describe("a law's course nobody wrote yet", () => {
     await setLesson(last.id, { contentStatus: "completed" });
     await runLaw(foundRow((await listLawJobs(CARD))[0]));
 
+    await expect(readOurCourse({ cardId: CARD, locale: "pt" })).resolves.toMatchObject({
+      course: "written",
+      isGoing: false,
+    });
+
     await expect(listWorks(company, nina.id)).resolves.toHaveLength(1);
     await expect(countTold(world)).resolves.toBe(EVERYBODY);
   });

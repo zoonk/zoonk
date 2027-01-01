@@ -25,6 +25,8 @@ export type OurCourse = {
   /** `waiting`: no company gave it yet, or what was asked for failed. */
   course: "waiting" | "writing" | "written";
   hasFailed: boolean;
+  /** Our run is at work: writing one of its languages, or giving a whole one to whoever waits. */
+  isGoing: boolean;
   lessons: OurLesson[];
 };
 
@@ -71,10 +73,10 @@ export async function readOurCourse(
   const states = await getLessonGenerationStates(lessonIds, tx);
   const pictureOf = await readLessonPictures(lessonIds);
   const brief = readBrief(training.brief);
-  const isWriting = !isWhole && editions.some(({ courseId }) => isGoing(brief, courseId));
+  const isAtWork = training.editions.some(({ courseId }) => isGoing(brief, courseId));
 
   const isBegun = [...states.values()].some(({ status }) => status !== "notStarted");
-  const hasFailed = !isWhole && !isWriting && isBegun;
+  const hasFailed = !isWhole && !isAtWork && isBegun;
 
   const lessons = (made?.lessons ?? []).map(({ id, isWritten, minutes, title }, place) => {
     const said = named?.lessons[place];
@@ -90,8 +92,8 @@ export async function readOurCourse(
   });
 
   if (isWhole) {
-    return { course: "written", hasFailed, lessons };
+    return { course: "written", hasFailed, isGoing: isAtWork, lessons };
   }
 
-  return { course: isWriting ? "writing" : "waiting", hasFailed, lessons };
+  return { course: isAtWork ? "writing" : "waiting", hasFailed, isGoing: isAtWork, lessons };
 }
