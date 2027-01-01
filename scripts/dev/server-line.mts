@@ -1,90 +1,137 @@
-import { totalmem } from "node:os";
-import { readProcesses } from "./load-machine.mts";
+import { isHeldByRelease, queueDirectory, serverDirectory } from "./lines.mts";
+import { readFootprints, readProcesses } from "./load-machine.mts";
 import { type ProcessSample } from "./load-sample.mts";
-import { isReleaseFirst, queueDirectory } from "./queue.mts";
-import { watchRoom } from "./room.mts";
-import { type Place, getNeighbors, joinLine } from "./ticket-line.mts";
-
-const GIGABYTE = 1024 ** 3;
-// Leaves more than half of the memory to builds, devices and agents.
-const GIGABYTES_PER_STACK = 10;
-const CHECK_MS = 60_000;
-const QUIET_CPU_MS = 3000;
-const QUIET_CHECKS = 10;
-
-const mostStacks =
-  Number(process.env.ZOONK_QUEUE_STACKS) ||
-  Math.max(1, Math.floor(totalmem() / GIGABYTE / GIGABYTES_PER_STACK));
+import { memoryFor, watchRoom } from "./room.mts";
+import {
+  type Place,
+  type Ticket,
+  getNeighbors,
+  joinLine,
+  labelOf,
+  readLine,
+} from "./ticket-line.mts";
 
 /** These start however full the machine is, so work never stops behind somebody else's build. */
-const alwaysStacks = Math.min(2, mostStacks);
+const ALWAYS = 2;
+// What a stack's servers come to hold: a dev server keeps every page it compiled.
+const DEVELOPMENT_GB = 6;
+const PRODUCTION_GB = 1;
 
-/** The CPU time used so far by a process and everything it started. */
-function readTreeCpuMs(processes: ProcessSample[], root: number): number {
+const CHECK_MS = 60_000;
+const UNUSED_CHECKS = 10;
+const UNUSED_CPU_MS = 1000;
+
+const sizeOf = (ticket: Ticket) => labelOf(ticket) ?? DEVELOPMENT_GB;
+
+/** Adds up `valueOf` for a process and everything it started. */
+function sumTree({
+  processes,
+  root,
+  valueOf,
+}: {
+  processes: ProcessSample[];
+  root: number;
+  valueOf: (process: ProcessSample) => number;
+}): number {
   const children = Map.groupBy(processes, ({ ppid }) => ppid);
 
   const sum = (pid: number): number =>
-    (children.get(pid) ?? []).reduce((total, child) => total + child.cpuMs + sum(child.pid), 0);
+    (children.get(pid) ?? []).reduce((total, child) => total + valueOf(child) + sum(child.pid), 0);
 
   return sum(root);
 }
 
+/** What the running stacks will still take: they start small and grow as their pages are opened. */
+export function readStacksGrowthGb(): number {
+  const stacks = readLine(serverDirectory).filter(({ startedAt }) => startedAt);
+
+  if (stacks.length === 0) {
+    return 0;
+  }
+
+  const footprints = readFootprints();
+  const processes = readProcesses() ?? [];
+
+  return stacks.reduce((total, stack) => {
+    const heldGb = sumTree({
+      processes,
+      root: stack.pid,
+      valueOf: ({ pid }) => footprints?.get(pid) ?? 0,
+    });
+
+    return total + Math.max(0, sizeOf(stack) - heldGb);
+  }, 0);
+}
+
 type ServerPlace = {
+  environment: { ZOONK_QUEUE_SERVER_PLACE: string };
   leave: () => void;
   /**
-   * Calls `onStepAside` once nobody has used this stack for ten minutes while another one waits. Start
+   * Calls `onUnused` once this stack has done nothing for ten minutes while another one waits. Start
    * it once the stack serves: one waiting for its build looks unused.
    */
-  watch: (onStepAside: () => void) => void;
+  watch: (onUnused: () => void) => void;
 };
 
 /**
  * Servers have a line of their own because they never finish: in the line for heavy jobs, a few open
- * stacks would keep every build waiting. A stack started inside a queued job, or for a release, counts
- * but never waits: it already holds a turn that others wait for.
+ * stacks would keep every build waiting. One started inside a queued job, or for a release, counts but
+ * never waits, since others wait for the turn it already holds. Returns nothing when its launcher
+ * holds the place, as `pr:prove` does; pass that launcher's `environment` on for it.
  */
-export async function waitForServerPlace(): Promise<ServerPlace | undefined> {
-  if (process.env.CI) {
+export async function waitForServerPlace({
+  production = false,
+}: { production?: boolean } = {}): Promise<ServerPlace | undefined> {
+  if (process.env.CI || process.env.ZOONK_QUEUE_SERVER_PLACE) {
     return undefined;
   }
 
+  const gigabytes = production ? PRODUCTION_GB : DEVELOPMENT_GB;
   const goesFirst = Boolean(process.env.ZOONK_QUEUE_TICKET);
-  const line = joinLine({ directory: `${queueDirectory}-servers` });
+  const line = joinLine({ directory: serverDirectory, label: String(gigabytes) });
+  const fits = watchRoom(gigabytes);
   const leave = () => line.leave();
-  const fits = watchRoom(Infinity);
   process.once("exit", leave);
 
   function canStart(place: Place): boolean {
-    if (goesFirst || isReleaseFirst()) {
+    if (goesFirst || isHeldByRelease()) {
       return goesFirst;
     }
 
-    const neighbors = getNeighbors({ always: alwaysStacks, place });
+    const neighbors = getNeighbors({ always: ALWAYS, place });
 
-    const running = neighbors.map(({ startedAt }) => ({
-      startedAt: startedAt || Date.now(),
-      usualSeconds: Infinity,
-    }));
+    const jobs = readLine(queueDirectory).flatMap((job) =>
+      job.startedAt
+        ? [{ gigabytes: memoryFor(labelOf(job) ?? Infinity), startedAt: job.startedAt }]
+        : [],
+    );
 
-    return neighbors.length < alwaysStacks || (neighbors.length < mostStacks && fits(running));
+    const goBefore = neighbors
+      .filter(({ startedAt }) => !startedAt)
+      .map((stack) => ({ gigabytes: sizeOf(stack), startedAt: Date.now() }));
+
+    return (
+      neighbors.length < ALWAYS ||
+      fits({ growthGb: readStacksGrowthGb, running: [...jobs, ...goBefore] })
+    );
   }
 
-  if (!goesFirst && (isReleaseFirst() || (line.getAhead()?.length ?? 0) >= alwaysStacks)) {
+  if (isHeldByRelease()) {
+    process.stderr.write("Waiting: a release goes first on this machine.\n");
+  } else if (!goesFirst && (line.getAhead()?.length ?? 0) >= ALWAYS) {
     process.stderr.write(
-      isReleaseFirst()
-        ? "Waiting: a release goes first on this machine.\n"
-        : `Waiting for room: at most ${mostStacks} server stacks run at once, fewer while memory is short. This one starts when another stops or ten minutes after nobody uses one.\n`,
+      "Starting once the machine has memory for these servers. If that takes long, another stack makes room when it stops, or after ten minutes without use.\n",
     );
   }
 
   await line.waitSeconds(canStart);
 
-  function watch(onStepAside: () => void): void {
+  function watch(onUnused: () => void): void {
     if (goesFirst) {
       return;
     }
 
-    const state = { cpuMs: 0, quiet: 0 };
+    const readings: number[] = [];
 
     const timer = setInterval(() => {
       const processes = readProcesses();
@@ -93,18 +140,23 @@ export async function waitForServerPlace(): Promise<ServerPlace | undefined> {
         return;
       }
 
-      const cpuMs = readTreeCpuMs(processes, process.pid);
-      state.quiet = Math.abs(cpuMs - state.cpuMs) < QUIET_CPU_MS ? state.quiet + 1 : 0;
-      state.cpuMs = cpuMs;
+      readings.push(sumTree({ processes, root: process.pid, valueOf: ({ cpuMs }) => cpuMs }));
+      const [before, now] = [readings.at(-1 - UNUSED_CHECKS), readings.at(-1)];
 
-      if (state.quiet >= QUIET_CHECKS && line.isSomeoneWaiting()) {
+      if (
+        before !== undefined &&
+        now !== undefined &&
+        Math.abs(now - before) < UNUSED_CPU_MS &&
+        !isHeldByRelease() &&
+        line.isSomeoneWaiting()
+      ) {
         clearInterval(timer);
-        onStepAside();
+        onUnused();
       }
     }, CHECK_MS);
 
     timer.unref();
   }
 
-  return { leave, watch };
+  return { environment: { ZOONK_QUEUE_SERVER_PLACE: line.ticket }, leave, watch };
 }

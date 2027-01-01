@@ -1,9 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { availableParallelism, homedir, totalmem } from "node:os";
-import { basename, dirname, join } from "node:path";
-import { MS_PER_HOUR, MS_PER_WEEK } from "../../packages/utils/src/date.ts";
+import { basename, join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { isJsonObject } from "../../packages/utils/src/json.ts";
+import { isHeldByRelease, queueDirectory } from "./lines.mts";
 import { type QueueRecord, readQueueRecords, usualSeconds } from "./load-queue.mts";
 import {
   applyCommandExit,
@@ -11,8 +13,9 @@ import {
   getTypedLaunch,
   runForegroundCommand,
 } from "./process.mts";
-import { type Job, watchRoom } from "./room.mts";
-import { type Place, type Ticket, getNeighbors, joinLine } from "./ticket-line.mts";
+import { type Job, memoryFor, watchRoom } from "./room.mts";
+import { readStacksGrowthGb } from "./server-line.mts";
+import { type Place, type Ticket, getNeighbors, joinLine, labelOf } from "./ticket-line.mts";
 
 const GIGABYTE = 1024 ** 3;
 // EX_TEMPFAIL: the job didn't run, and can run later or elsewhere.
@@ -30,18 +33,7 @@ const ROUND = 10;
 // What a command without a history counts as: longer than three jobs in four.
 const UNKNOWN_JOB_SECONDS = 120;
 const STEPS_BACK_FOR_SECONDS = 1200;
-
-const defaultDirectory = join(homedir(), ".cache", "zoonk", "queue");
-export const queueDirectory = process.env.ZOONK_QUEUE_DIR ?? defaultDirectory;
-
-export const releaseMark = join(dirname(queueDirectory), "release-first");
-const RELEASE_HOURS = 3;
-
-/** `pnpm release:first` leaves the mark. It expires, so a release that stops halfway holds nobody up for good. */
-export function isReleaseFirst(): boolean {
-  const mark = statSync(releaseMark, { throwIfNoEntry: false });
-  return mark !== undefined && Date.now() - mark.mtimeMs < RELEASE_HOURS * MS_PER_HOUR;
-}
+const RELEASE_POLL_MS = 2000;
 
 const logDirectory =
   process.env.ZOONK_QUEUE_LOG_DIR ??
@@ -94,7 +86,7 @@ function recordQueueEvent(event: QueueRecord): void {
 }
 
 /** How long a ticket's command usually takes, which ends its name. */
-const secondsOf = ({ name }: Ticket) => Number(name.split("-")[2] ?? Infinity);
+const secondsOf = (ticket: Ticket) => labelOf(ticket) ?? Infinity;
 
 const roundTenth = (value: number) => Math.round(value * ROUND) / ROUND;
 
@@ -182,20 +174,27 @@ function letsShorterJobPass({
  * the turn's `environment` to the job's processes, so a queued step inside it starts at once instead of
  * waiting behind it. The turn lasts until `release` or until this process exits.
  *
+ * `holdsDevice` is for a job that took a simulator or an emulator's place already: a release may wait
+ * for that device, so the job finishes instead of waiting for the release.
+ *
  * A whole suite that GitHub's `github` workflow also runs doesn't wait: on a busy machine, waiting
  * for a turn usually takes longer than GitHub's whole run, so it stops and says how to run it there.
  */
 export async function waitForTurn({
   command = process.env.npm_lifecycle_event ?? basename(process.argv[1] ?? "turn"),
   github,
-}: { command?: string; github?: string } = {}): Promise<QueueTurn | undefined> {
+  holdsDevice = false,
+}: { command?: string; github?: string; holdsDevice?: boolean } = {}): Promise<
+  QueueTurn | undefined
+> {
   if (process.env.CI || process.env.ZOONK_QUEUE_TICKET) {
     return undefined;
   }
 
   const expected = expectedSeconds(command);
   const line = joinLine({ directory: queueDirectory, label: String(expected) });
-  const fits = watchRoom(expected);
+  const isHeld = () => !holdsDevice && isHeldByRelease();
+  const fits = watchRoom(memoryFor(expected));
 
   const state: { beside: number; grantedAt?: number; released: boolean; waited: number } = {
     beside: 0,
@@ -217,8 +216,8 @@ export async function waitForTurn({
     }
 
     return {
+      gigabytes: memoryFor(secondsOf(ticket)),
       startedAt: startedAt || seenAt.get(name) || Date.now(),
-      usualSeconds: secondsOf(ticket),
     };
   }
 
@@ -227,9 +226,13 @@ export async function waitForTurn({
     state.beside = neighbors.filter(({ startedAt }) => startedAt !== false).length;
 
     return (
-      !isReleaseFirst() &&
+      !isHeld() &&
       (neighbors.length < queueSlots ||
-        (neighbors.length < mostJobs && fits(neighbors.map((ticket) => toJob(ticket)))))
+        (neighbors.length < mostJobs &&
+          fits({
+            growthGb: readStacksGrowthGb,
+            running: neighbors.map((ticket) => toJob(ticket)),
+          })))
     );
   }
 
@@ -256,7 +259,7 @@ export async function waitForTurn({
   process.once("exit", release);
   const ahead = line.getAhead()?.length ?? 0;
 
-  const releaseFirst = isReleaseFirst();
+  const releaseFirst = isHeld();
 
   if (github && (releaseFirst || ahead >= queueSlots)) {
     recordQueueEvent({ at: new Date().toISOString(), command, deferred: github, waitedSec: 0 });
@@ -286,6 +289,20 @@ export async function waitForTurn({
     environment: { ZOONK_QUEUE_CORES: String(queueJobCores), ZOONK_QUEUE_TICKET: line.ticket },
     release,
   };
+}
+
+/** Before taking a simulator or an emulator's place, so nobody keeps one from a release while held back by it. */
+export async function waitForRelease(): Promise<void> {
+  if (!isHeldByRelease()) {
+    return;
+  }
+
+  process.stderr.write("Waiting: a release goes first on this machine.\n");
+
+  while (isHeldByRelease()) {
+    // oxlint-disable-next-line no-await-in-loop -- polls until the release is done
+    await sleep(RELEASE_POLL_MS);
+  }
 }
 
 /** Whether pnpm appended arguments to the script that started this, such as a file to test. */

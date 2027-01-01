@@ -22,9 +22,15 @@ const WAITING = "waiting";
 export type Ticket = {
   createdAt: number;
   name: string;
+  pid: number;
   /** When its job started, false while it waits. A checkout older than this doesn't say. */
   startedAt?: number | false;
 };
+
+/** The number that ends a ticket's name, where its line keeps one. */
+export function labelOf({ name }: Ticket): number | undefined {
+  return Number(name.split("-")[2]) || undefined;
+}
 
 export type Place = { ahead: Ticket[]; behind: Ticket[] };
 
@@ -55,11 +61,12 @@ function readLiveTicket({
     return undefined;
   }
 
-  return { createdAt: stats.birthtimeMs, name, startedAt: readStart(path) };
+  return { createdAt: stats.birthtimeMs, name, pid, startedAt: readStart(path) };
 }
 
 /** Ordered by when each ticket appeared, so a job joins the line the moment others can see it. */
-function getLiveTickets(directory: string): Ticket[] {
+export function readLine(directory: string): Ticket[] {
+  mkdirSync(directory, { recursive: true });
   const now = Date.now();
   const names = readdirSync(directory);
   const live = names.flatMap((name) => readLiveTicket({ directory, name, now }) ?? []);
@@ -134,7 +141,7 @@ export function joinLine({ directory, label }: { directory: string; label?: stri
 
   function getPlace(): Place | undefined {
     writeTicket();
-    const tickets = getLiveTickets(directory);
+    const tickets = readLine(directory);
     const position = tickets.findIndex(({ name }) => name === state.ticket);
 
     return position === -1

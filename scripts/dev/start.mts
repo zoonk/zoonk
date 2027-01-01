@@ -184,7 +184,7 @@ process.stdout.write(
   })}\n`,
 );
 
-const place = await waitForServerPlace();
+const place = await waitForServerPlace({ production: productionMode });
 
 if (startedApps.some((name) => readsDatabase(join(currentDirectory, "apps", name)))) {
   await updateDevelopmentDatabase(realpathSync(currentDirectory));

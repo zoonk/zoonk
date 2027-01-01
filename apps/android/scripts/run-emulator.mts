@@ -1,5 +1,5 @@
 import path from "node:path";
-import { waitForTurn } from "../../../scripts/dev/queue.mts";
+import { waitForRelease, waitForTurn } from "../../../scripts/dev/queue.mts";
 import { androidDeviceClaims } from "./android-device-claims.mts";
 import {
   type AndroidToolchain,
@@ -142,11 +142,12 @@ async function startNewEmulator({
   headless: boolean;
   toolchain: AndroidToolchain;
 }): Promise<string> {
+  await waitForRelease();
   const bootSlot = await claimEmulatorBootSlot(toolchain);
   let turn: Awaited<ReturnType<typeof waitForTurn>> | undefined;
 
   try {
-    turn = await waitForTurn();
+    turn = await waitForTurn({ holdsDevice: true });
     process.stdout.write(`Starting ${avdName}${headless ? " (headless, read-only)" : ""}...\n`);
 
     const { serial } = await spawnEmulator({

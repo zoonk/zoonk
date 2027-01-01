@@ -1,6 +1,6 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { releaseMark } from "./queue.mts";
+import { releaseMark } from "./lines.mts";
 
 if (process.argv.includes("--done")) {
   rmSync(releaseMark, { force: true });
