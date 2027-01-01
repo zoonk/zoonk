@@ -3,7 +3,7 @@
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useChange } from "@/components/use-change";
 import { changeLawCourseAction } from "@/lib/actions/required-actions";
-import { getDraftPath } from "@/lib/training-paths";
+import { getCoursePath } from "@/lib/training-paths";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -22,7 +22,7 @@ export function useChangeCourse({
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const { change, pending } = useChange();
-  const draft = getDraftPath({ company, trainingId });
+  const draft = getCoursePath({ company, trainingId });
 
   const label = t({
     description: "A menu item. Opens a course so the company can edit its lessons.",

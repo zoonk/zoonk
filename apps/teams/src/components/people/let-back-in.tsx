@@ -18,26 +18,12 @@ export function LetBackIn({
   const { bringBack, pending } = useBringBack(company);
 
   return (
-    <Button
-      aria-label={
-        size === "sm"
-          ? t({
-              description:
-                "Names the button “Let back in”. {name} is somebody who left the company.",
-              message: "Let back in: {name}",
-              values: { name: person.name },
-            })
-          : undefined
-      }
-      busy={pending}
-      onClick={() => bringBack(person)}
-      size={size}
-      variant="outline"
-    >
+    <Button busy={pending} onClick={() => bringBack(person)} size={size} variant="outline">
       {t({
         description: "A button. Puts somebody who left a company back in it.",
         message: "Let back in",
       })}
+      {size === "sm" && <span className="sr-only"> {person.name}</span>}
     </Button>
   );
 }
