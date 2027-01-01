@@ -1,6 +1,9 @@
 package com.zoonk.schools.student.subjects
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -8,7 +11,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -17,10 +26,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.recode
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.MarkStatus
-import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.DayItem
 import com.zoonk.schools.api.models.OpenMySubjectOutputOthersInner
@@ -30,12 +36,14 @@ import com.zoonk.schools.data.StudentStore
 import com.zoonk.schools.navigation.CertificatePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.SubjectPage
+import com.zoonk.schools.student.language.LanguageCover
 import com.zoonk.schools.student.study.ReadPage
-import com.zoonk.schools.student.work.ItemOpener
-import com.zoonk.schools.student.work.ItemRow
+import com.zoonk.schools.student.work.ItemDoor
 import com.zoonk.schools.student.work.rememberItemOpener
-import com.zoonk.schools.ui.DayRows
-import com.zoonk.schools.ui.DaySection
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SubjectPicture
 import kotlinx.coroutines.launch
 import java.util.UUID
 import com.zoonk.android.R as ZoonkR
@@ -54,63 +62,47 @@ internal fun SubjectScreen(
         navigator = navigator,
     ) { subject ->
         subject.finishedCourseId?.let { OwnCertificate(page.classSubjectId, it, app, navigator) }
+        subject.speakingCourseId?.let { LanguageCover(page.classSubjectId, it.toString(), app, navigator) }
         subject.units.forEach { unit ->
-            DaySection(unit.title, unit.lessons) { LessonRow(it, opener) }
+            if (unit.lessons.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SectionHeader(unit.title)
+                    Doors {
+                        unit.lessons.forEach { lesson ->
+                            val item = lesson.item
+                            if (item == null) {
+                                val ahead = stringResource(R.string.school_study_not_there_yet)
+                                Column(Modifier.padding(12.dp).semantics(mergeDescendants = true) { stateDescription = ahead }, Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
+                                    SubjectPicture(subject.subject.key, 56.dp, subject.languages, lesson.picture)
+                                    Text(lesson.title, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                                        style = MaterialTheme.typography.titleSmall)
+                                }
+                            } else {
+                                ItemDoor(
+                                    item.copy(title = lesson.title, picture = lesson.picture ?: item.picture),
+                                    subject.languages,
+                                    opener,
+                                    line = if (lesson.state == OpenMySubjectOutputUnitsInnerLessonsInner.State.NEXT) stringResource(R.string.school_study_next) else null,
+                                    done = lesson.state == OpenMySubjectOutputUnitsInnerLessonsInner.State.DONE,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
-        DaySection(stringResource(R.string.school_subject_from_teacher), subject.others) { OtherRow(it, opener) }
+        if (subject.others.isNotEmpty()) {
+            SectionHeader(stringResource(R.string.school_subject_from_teacher))
+            Doors {
+                subject.others.forEach { other ->
+                    val item = remember(other) { other.recode<OpenMySubjectOutputOthersInner, DayItem>() }
+                    ItemDoor(item, subject.languages, opener,
+                        line = if (other.isAgain) stringResource(R.string.school_today_try_again) else null,
+                        done = other.isDone && !other.isAgain)
+                }
+            }
+        }
     }
-}
-
-@Composable
-private fun LessonRow(
-    lesson: OpenMySubjectOutputUnitsInnerLessonsInner,
-    opener: ItemOpener,
-) {
-    val item = lesson.item
-    if (item == null) {
-        ListRow(
-            headline = { Text(lesson.title, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-            leading = { StatusMark(MarkStatus.Todo, contentDescription = stringResource(R.string.school_study_not_there_yet)) },
-        )
-        return
-    }
-    ItemRow(item.copy(title = lesson.title), opener, mark = { StateMark(lesson.state) })
-}
-
-@Composable
-private fun StateMark(state: OpenMySubjectOutputUnitsInnerLessonsInner.State) =
-    when (state) {
-        OpenMySubjectOutputUnitsInnerLessonsInner.State.DONE -> {
-            Finished()
-        }
-
-        OpenMySubjectOutputUnitsInnerLessonsInner.State.NEXT -> {
-            StatusMark(
-                MarkStatus.Next,
-                contentDescription = stringResource(R.string.school_study_next),
-            )
-        }
-
-        else -> {
-            StatusMark(MarkStatus.Todo)
-        }
-    }
-
-@Composable
-private fun Finished() = StatusMark(MarkStatus.Done, contentDescription = stringResource(R.string.school_study_finished))
-
-@Composable
-private fun OtherRow(
-    other: OpenMySubjectOutputOthersInner,
-    opener: ItemOpener,
-) {
-    val item = remember(other) { other.recode<OpenMySubjectOutputOthersInner, DayItem>() }
-    ItemRow(
-        item,
-        opener,
-        end = if (other.isAgain) stringResource(R.string.school_today_try_again) else null,
-        mark = { if (other.isDone) Finished() else StatusMark(MarkStatus.Todo) },
-    )
 }
 
 internal class OwnCertificateViewModel(
@@ -153,12 +145,7 @@ private fun ColumnScope.OwnCertificate(
     VisitOf(model.visit)
     ActOn(model.taken) { navigator.open(CertificatePage(it)) }
     ActOn(model.failed) { app.snackbars.show(ZoonkR.string.suggestion_save_failed) }
-    DayRows(listOf(courseId)) {
-        ListRow(
-            headline = { Text(stringResource(R.string.school_certificate_yours)) },
-            onClick = { model.open(classSubjectId, it) },
-            busy = model.isOpening,
-            leading = { MarkIcon(ZoonkR.drawable.ic_workspace_premium) },
-        )
+    Doors {
+        Door(stringResource(R.string.school_certificate_yours), PictureKind.ReportCard) { model.open(classSubjectId, courseId) }
     }
 }

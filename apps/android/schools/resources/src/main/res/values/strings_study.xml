@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="school_grades_term">Term</string>
     <string name="school_talk_somebody">Talk to somebody</string>
     <!-- Where a student asks for a person at school to talk to, with no reason asked. -->
     <string name="school_talk_title">Need to talk?</string>
@@ -34,7 +35,6 @@
     <!-- Goes on with work already begun. -->
     <string name="school_study_continue">Continue</string>
     <string name="school_study_not_there_yet">Your class isn’t there yet</string>
-    <!-- A lesson or a test the student has finished. -->
     <string name="school_study_finished">Finished</string>
     <!-- [navigation-action] The lesson a student does next. -->
     <string name="school_study_next">Next</string>
@@ -103,9 +103,9 @@
     <string name="school_work_check_page">Read it through and fix what the photo got wrong</string>
     <!-- [button] A student wrote on paper and takes a photo of the page. -->
     <string name="school_work_photo_of_page">Photo of my page</string>
-    <string name="school_work_add_photo">Add a photo</string>
-    <string name="school_work_add_file">Add a file</string>
-    <string name="school_work_record">Record your voice</string>
+    <string name="school_work_add_photo">Photo</string>
+    <string name="school_work_add_file">File</string>
+    <string name="school_work_record">Voice</string>
     <string name="school_work_stop">Stop recording</string>
     <string name="school_microphone_off">The microphone is off for this app</string>
     <!-- Something a student handed in or a family sent, by its number. -->
@@ -131,7 +131,6 @@
     <string name="school_marks_tests">Tests</string>
     <!-- What a test came to: %1$s points of %2$s, such as 8 of 10. -->
     <string name="school_marks_points">%1$s of %2$s</string>
-    <!-- Opens a test a student took, with why each answer is right. -->
     <string name="school_marks_see_why">See why</string>
     <!-- On a young student's page, in place of how their year ended, when they repeat the grade or have more to do. -->
     <string name="school_marks_teacher_will_talk">Your teacher will talk to you</string>

@@ -34,7 +34,6 @@
     <!-- Opens the day of a whole school, for whoever runs it. -->
     <string name="school_today_whole_school">The whole school</string>
     <string name="school_today_away">What you missed</string>
-    <!-- [open-action] Opens what waits for someone. -->
     <string name="school_today_open_missed">Open</string>
     <!-- On a student's Today when nothing is left to do. -->
     <string name="school_today_all_done">All done</string>

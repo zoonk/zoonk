@@ -1,6 +1,9 @@
 package com.zoonk.schools.student.work
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.zoonk.schools.api.models.AssignmentKind
 import com.zoonk.schools.api.models.DayItem
@@ -40,7 +43,10 @@ internal fun ItemDoor(
     Door(
         item.title,
         line = line,
-        art = { item.Picture(it, languages, letter) },
+        art = {
+            if (opener.isOpening(item)) CircularProgressIndicator(Modifier.size(it / 2))
+            else item.Picture(it, languages, letter)
+        },
         done = done,
         onClick = if (item.isOpen) ({ opener.open(item) }) else null,
     )

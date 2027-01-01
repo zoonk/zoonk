@@ -7,8 +7,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SubjectGlyph
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -18,15 +19,15 @@ import com.zoonk.schools.api.models.MissedClass
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.study.ReadPage
-import com.zoonk.schools.student.work.ItemRow
+import com.zoonk.schools.student.work.ItemDoor
 import com.zoonk.schools.student.work.StartButton
 import com.zoonk.schools.student.work.rememberItemOpener
 import com.zoonk.schools.ui.AllDone
 import com.zoonk.schools.ui.BoardTiles
-import com.zoonk.schools.ui.DaySection
+import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.PhotoTile
+import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.readName
-import com.zoonk.schools.ui.schoolSubject
 import java.time.LocalDate
 
 /** What the class did on each day they weren't here, in order. What they've done since is gone from it. */
@@ -50,12 +51,20 @@ internal fun CatchUpScreen(
         if (days.isEmpty()) AllDone(stringResource(R.string.school_today_back_with_class))
         val today = day.dayNow()
         days.forEach { missed ->
-            val rows: List<@Composable () -> Unit> =
-                missed.classes.map<_, @Composable () -> Unit> { { MissedClassRow(it, day.languages, app) } } +
-                    missed.items.map { item ->
-                        { ItemRow(item, opener, end = item.minutes?.let { stringResource(R.string.school_today_minutes, it.toInt()) }) }
+            SectionHeader(formatDate(LocalDate.parse(missed.day), currentLocale(), DateStyle.Weekday, today))
+            missed.classes.forEach { MissedClassRow(it, day.languages, app) }
+            if (missed.items.isNotEmpty()) {
+                Doors {
+                    missed.items.forEach { item ->
+                        ItemDoor(
+                            item,
+                            day.languages,
+                            opener,
+                            item.minutes?.let { stringResource(R.string.school_today_minutes, it.toInt()) },
+                        )
                     }
-            DaySection(formatDate(LocalDate.parse(missed.day), currentLocale(), DateStyle.Weekday, today), rows) { it() }
+                }
+            }
         }
     }
 }
@@ -81,7 +90,7 @@ private fun MissedClassRow(
     }
     ListRow(
         headline = { Text(words) },
-        leading = { SubjectGlyph(schoolSubject(missed.subject.key)) },
+        leading = { SubjectPicture(missed.subject.key, 48.dp, languages) },
         footer = photos.takeIf { missed.photos.isNotEmpty() },
     )
 }

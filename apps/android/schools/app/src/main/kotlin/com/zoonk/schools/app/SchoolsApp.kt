@@ -199,7 +199,7 @@ private fun PersonApp(
         val isStudent = signedIn.person.kind == WhoAmIOutput.Kind.STUDENT
         val age = signedIn.person.who.age
         val isYoung = isStudent && age != null && age <= 7
-        val hasBuddy = isStudent && signedIn.here.hasLessons && (age == null || age < 18)
+        val hasBuddy = isStudent && signedIn.here.hasLessons && (age != null && age < 18)
         val bar =
             remember(app, signedIn, leaving, navigator) {
                 TabRootBar(
