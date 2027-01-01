@@ -1,10 +1,16 @@
 import "server-only";
-import { tables } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { workInSchool } from "../access/work-in-school";
+import { toInstant } from "../day/school-time";
+import { buildCalendar } from "../places/calendar";
 import { findPlace } from "../places/find-place";
 import { startUniversity } from "../places/university";
+import { yearRulesSchema } from "../places/year-schema";
+import { listDueDays } from "../work/due-days";
+import { toJson } from "../work/to-json";
 import { price, runningYear } from "./seed-customers";
-import { seededId, seededPersonId } from "./seeded-ids";
+import { seededClassId, seededId, seededPersonId, seededSubjectId } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
 
 const PLACE = "US";
@@ -99,9 +105,11 @@ export const LARKFIELD: SeededSchool = {
   year: 2026,
 };
 
-/** The email each student logs in with: their first name, like everybody else's. */
+/** The email each student logs in with is their first name, like everybody else's. One class has a problem set to hand in. */
 export async function seedUniversity(): Promise<void> {
-  const { classes, key } = LARKFIELD;
+  const { classes, key, timeZone } = LARKFIELD;
+  const inClass = "Calculus 1, A";
+  const classId = seededClassId(key, inClass);
 
   await workInSchool(seededId(key, "school"), async ({ db }) => {
     await db
@@ -115,6 +123,33 @@ export async function seedUniversity(): Promise<void> {
           })),
         ),
       )
+      .onConflictDoNothing();
+
+    const { year } = await db.query.schoolClasses
+      .findFirst({ where: { id: classId }, with: { year: true } })
+      .then(foundRow);
+
+    const [day = ""] = listDueDays({
+      calendar: buildCalendar({ grade: "university", rules: yearRulesSchema.parse(year.rules) }),
+      today: getIsoDay({ now: new Date(), timeZone }),
+    });
+
+    await db
+      .insert(tables.assignments)
+      .values({
+        classId,
+        classSubjectId: seededSubjectId(key, { name: inClass, subject: CALCULUS }),
+        content: toJson({
+          accepts: ["photo", "file", "text"],
+          prompt:
+            "A ladder slides down a wall, a balloon fills up and a shadow gets longer. Work out how fast each one changes, and show every step. A photo of your paper is fine.",
+        }),
+        dueAt: toInstant({ day, time: "23:59", timeZone }),
+        givenById: seededPersonId(key, ["Olive", "Hart"]),
+        id: seededId(key, "assignment", "related rates"),
+        kind: "file",
+        title: "Related rates",
+      })
       .onConflictDoNothing();
   });
 }
