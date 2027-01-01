@@ -4,12 +4,13 @@ import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.BrandTopic
 import com.zoonk.api.models.CompanyCourse
+import com.zoonk.api.models.CompanyCourseChapter
+import com.zoonk.api.models.CompanyCourseLesson
 import com.zoonk.api.models.LessonCover
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Locale
 import java.util.UUID
-import com.zoonk.api.models.LanguageLevelTestResultResultNextLesson as CourseLesson
 
 class FindCoursesTest {
     private val lumen = BrandCourseProduct(id("Lumen"), "Lumen", "lumen")
@@ -18,8 +19,7 @@ class FindCoursesTest {
     private val languages = BrandTopic(id("languages"), "Languages")
 
     private val notes = course("Why you blank on what you studied", "Rereading makes notes feel familiar to you.", topic = exams)
-    private val taxi =
-        lesson("Catch what the taxi driver just said", listOf("Hear the fare", "Ask for a receipt"), languages, "Read the **meter**.")
+    private val taxi = lesson("Catch what the taxi driver just said", "Read the **meter** and ask for a receipt.", languages)
     private val price =
         course("Set your price without copying a competitor", "Your competitor’s price covers their rent, not yours.", topic = business)
     private val plan = course("Turn your goal into a plan", "Leave out what you know.")
@@ -54,6 +54,17 @@ class FindCoursesTest {
         assertEquals(listOf(taxi), index.find("rece or taxi"))
         assertEquals(listOf(price), index.find("compet"))
         assertEquals(emptyList<PageEntry>(), index.find("fix my bicycle"))
+    }
+
+    @Test
+    fun aLessonInsideACourseIsFoundByWhatItSaysAndByItsCourse() {
+        val hall = companyCourse("Light a hall", listOf("Pick a bulb", "Hang the lamp"))
+        val entries = companyEntries(listOf(hall), mapOf(id("Hang the lamp") to "Turn the **breaker** off."))
+        val hallIndex = CourseIndex(entries, emptyList(), Locale.ENGLISH)
+
+        assertEquals(listOf("Hang the lamp"), hallIndex.find("breaker").map { it.title })
+        assertEquals("Light a hall", hallIndex.find("hall").first().title)
+        assertEquals(3, hallIndex.find("hall").size)
     }
 
     @Test
@@ -141,23 +152,25 @@ class FindCoursesTest {
 
     private fun lesson(
         title: String,
-        lessons: List<String>,
+        said: String,
         topic: BrandTopic,
-        words: String = "",
-    ) = PageEntry.Lesson(
-        CompanyCourse(
-            cover = LessonCover(icon = null, picture = null),
-            id = id(title),
-            kind = CompanyCourse.Kind.HOW_TO,
-            language = "en",
-            lessons = lessons.map { CourseLesson(id(it), it) },
-            minutes = 2,
-            product = lumen,
-            slug = title,
-            title = title,
-            topicId = topic.id,
-            words = words,
-        ),
+    ) = companyEntries(listOf(companyCourse(title, listOf(title), topic)), mapOf(id(title) to said)).single()
+
+    private fun companyCourse(
+        title: String,
+        lessons: List<String>,
+        topic: BrandTopic? = null,
+    ) = CompanyCourse(
+        chapters = listOf(CompanyCourseChapter(id("$title, chapter"), lessons.map { CompanyCourseLesson(id(it), it, it) }, title)),
+        cover = LessonCover(icon = null, picture = null),
+        id = id("$title, course"),
+        kind = CompanyCourse.Kind.HOW_TO,
+        language = "en",
+        line = null,
+        product = lumen,
+        slug = title,
+        title = title,
+        topicId = topic?.id,
     )
 
     private fun id(name: String): UUID = UUID.nameUUIDFromBytes(name.toByteArray())

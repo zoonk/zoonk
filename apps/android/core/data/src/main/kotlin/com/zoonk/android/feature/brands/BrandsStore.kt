@@ -19,6 +19,7 @@ import com.zoonk.api.models.BrandProduct
 import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.CompanyAskInput
+import com.zoonk.api.models.CompanyCourse
 import com.zoonk.api.models.CompanyLesson
 import com.zoonk.api.models.FollowedBrand
 import com.zoonk.api.models.FollowedProduct
@@ -43,6 +44,12 @@ interface BrandsApi {
 
     /** The lesson at an address on a company's page, in [PageLessonAddress.language] when it's written in it. */
     suspend fun lesson(address: PageLessonAddress): CompanyLesson
+
+    /** The course at an address on a company's page, or a lesson by itself. */
+    suspend fun course(course: CourseInLanguage): CompanyCourse
+
+    /** What the screens of each lesson on a company's page say, by the lesson's id. */
+    suspend fun lessonWords(brand: BrandInLanguage): Map<UUID, String>
 
     /** Adds what happened in a lesson on a company's page to its counts. The company sees who finished only if they agreed to it. */
     suspend fun countVisit(
@@ -130,6 +137,12 @@ data class ProductInLanguage(
     val language: String,
 )
 
+data class CourseInLanguage(
+    val brandSlug: String,
+    val slug: String,
+    val language: String,
+)
+
 data class JobInLanguage(
     val job: BrandJob,
     val language: String,
@@ -198,6 +211,13 @@ class BrandsStore(
 
     val lesson: KeyedResources<PageLessonAddress, PageLesson> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, address -> api.lesson(address).toPageLesson() }
+
+    val course: KeyedResources<CourseInLanguage, CompanyCourse> =
+        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, course -> api.course(course) }
+
+    /** Many times a page's titles, so it's read once someone searches. */
+    val lessonWords: KeyedResources<BrandInLanguage, Map<UUID, String>> =
+        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE, isEmpty = { it.isEmpty() }) { _, brand -> api.lessonWords(brand) }
 
     val product: KeyedResources<ProductInLanguage, BrandProduct> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, product -> api.product(product) }

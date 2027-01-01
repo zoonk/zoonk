@@ -4,6 +4,7 @@ import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.BrandTopic
 import com.zoonk.api.models.CompanyCourse
+import com.zoonk.api.models.CompanyCourseLesson
 import java.text.BreakIterator
 import java.text.Normalizer
 import java.util.Locale
@@ -26,15 +27,17 @@ internal sealed interface PageEntry {
 
     val said: String
 
-    data class Lesson(
-        val lesson: CompanyCourse,
+    /** The company's own: a course, a lesson by itself or, with a [lesson], one inside the course. */
+    data class Company(
+        val course: CompanyCourse,
+        val lesson: CompanyCourseLesson? = null,
+        override val said: String = "",
     ) : PageEntry {
-        override val id get() = lesson.id
-        override val title get() = lesson.title
-        override val topicId get() = lesson.topicId
-        override val product get() = lesson.product
-        override val about get() = lesson.lessons.map { it.title }
-        override val said get() = lesson.words
+        override val id get() = lesson?.id ?: course.id
+        override val title get() = lesson?.title ?: course.title
+        override val topicId get() = course.topicId
+        override val product get() = course.product
+        override val about get() = listOf(if (lesson == null) course.line.orEmpty() else course.title)
     }
 
     data class Course(
@@ -49,6 +52,20 @@ internal sealed interface PageEntry {
     }
 }
 
+/** What someone looks through: each course, each lesson in one, and each lesson by itself, with the [words] its screens say. */
+internal fun companyEntries(
+    courses: List<CompanyCourse>,
+    words: Map<UUID, String>,
+): List<PageEntry.Company> =
+    courses.flatMap { course ->
+        val lessons = course.lessons
+        if (course.isCourse) {
+            listOf(PageEntry.Company(course)) + lessons.map { PageEntry.Company(course, it, words[it.id].orEmpty()) }
+        } else {
+            listOf(PageEntry.Company(course, said = words[lessons.first().id].orEmpty()))
+        }
+    }
+
 internal data class CourseTopic(
     val id: UUID,
     val name: String,
@@ -56,13 +73,16 @@ internal data class CourseTopic(
 )
 
 /** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
-internal const val ENTRIES_WITH_FINDER = 8
+internal const val COURSES_WITH_TOPICS = 8
+
+/** Lessons inside a course aren't on the page to be read through, so it takes more of them before someone looks for one. */
+internal const val LESSONS_WITH_FINDER = 20
 
 internal fun courseTopics(
     entries: List<PageEntry>,
     topics: List<BrandTopic>,
 ): List<CourseTopic> {
-    if (entries.size < ENTRIES_WITH_FINDER) return emptyList()
+    if (entries.size < COURSES_WITH_TOPICS) return emptyList()
     val taken = mutableSetOf<String>()
     return topics.filter { topic -> entries.any { it.topicId == topic.id } }.map { topic ->
         val base = slugOf(topic.name).ifEmpty { topic.id.toString() }

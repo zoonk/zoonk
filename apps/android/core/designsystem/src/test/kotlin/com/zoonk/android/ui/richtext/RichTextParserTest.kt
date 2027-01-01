@@ -6,6 +6,7 @@ import com.zoonk.android.ui.richtext.SegmentKind.DisplayMath
 import com.zoonk.android.ui.richtext.SegmentKind.Math
 import com.zoonk.android.ui.richtext.SegmentKind.Text
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 private fun text(value: String) = RichSegment(Text, value)
@@ -269,6 +270,20 @@ class RichTextParserTest {
             ),
             markRichBlocks(blocks, "prints hi"),
         )
+    }
+
+    @Test
+    fun setsWordsBesideOneRunOfCodeAndTables() {
+        val figures = "```bash\nls\n```\n\n| It says | Do this |\n| --- | --- |\n| No | Wait |"
+
+        assertEquals(WordsAndFigures("Run it.", figures, after = ""), splitAtFigures("Run it.\n\n$figures"))
+        assertEquals(
+            WordsAndFigures("Run it.", figures, after = "Once is enough."),
+            splitAtFigures("Run it.\n\n$figures\n\nOnce is enough."),
+        )
+        assertNull(splitAtFigures(figures))
+        assertNull(splitAtFigures("Run it.\n\n$figures\n\nThen this.\n\n$figures"))
+        assertNull(splitAtFigures("Only words."))
     }
 
     @Test

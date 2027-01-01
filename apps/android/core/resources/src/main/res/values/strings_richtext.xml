@@ -2,6 +2,10 @@
 <resources>
     <!-- Name of a block of program code in a lesson or a question, read by screen readers. -->
     <string name="richtext_code">Code</string>
+    <!-- The button on a block of program code, which copies the code. -->
+    <string name="richtext_code_copy">Copy</string>
+    <!-- The button on a block of program code, right after it copied the code. -->
+    <string name="richtext_code_copied">Copied</string>
     <!-- Read by screen readers for a line of a program: its number, then its code as written. -->
     <string name="richtext_code_line">Line %1$d: %2$s</string>
     <!-- Read by screen readers for an indented line of a program: its number, how far it's indented (such as “4 spaces”), then its code as written. -->

@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,8 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.BrandCoursePicture
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.FramedPicture
+import com.zoonk.android.ui.components.MeterPart
+import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.ProductPictureBox
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -54,11 +57,11 @@ import com.zoonk.api.models.LessonCover
 import java.util.UUID
 
 internal fun CompanyCourse.route(brandSlug: String): AppRoute =
-    if (isSeries) AppRoute.BrandSeries(brandSlug, slug) else AppRoute.CompanyLesson(brandSlug, slug)
+    if (isCourse) AppRoute.CompanyCourse(brandSlug, slug) else AppRoute.CompanyLesson(brandSlug, slug)
 
 internal fun PageEntry.route(brandSlug: String): AppRoute =
     when (this) {
-        is PageEntry.Lesson -> lesson.route(brandSlug)
+        is PageEntry.Company -> lesson?.let { AppRoute.CompanyLesson(brandSlug, course.slug, it.slug) } ?: course.route(brandSlug)
         is PageEntry.Course -> AppRoute.CatalogCourse(id.toString())
     }
 
@@ -75,7 +78,7 @@ private val ICON_AMONG_PHOTOS = 28.dp
 /** Over and under a title beside an icon, so its row is as tall as a touch needs. */
 private val ICON_ROW_ROOM = 4.dp
 
-private val PageEntry.hasPhoto get() = this !is PageEntry.Lesson || lesson.cover.picture != null
+private val PageEntry.hasPhoto get() = this !is PageEntry.Company || course.cover.picture != null
 
 internal fun LazyGridScope.entryRows(
     id: String,
@@ -84,18 +87,18 @@ internal fun LazyGridScope.entryRows(
     namesProduct: Boolean = false,
 ) {
     val hasPhotos = entries.any { it.hasPhoto }
-    items(entries, key = { "$id/${it.id}" }, span = { GridItemSpan(maxLineSpan) }, contentType = { "entry" }) { entry ->
+    items(entries, key = { "$id/${it.id}" }, contentType = { "entry" }) { entry ->
         when (entry) {
-            is PageEntry.Lesson -> {
-                val lesson = entry.lesson
+            is PageEntry.Company -> {
+                val lessons = entry.lesson?.let(::listOf) ?: entry.course.lessons
                 TitleRow(
-                    lesson.title,
-                    lesson.facts(namesProduct),
+                    entry.title,
+                    entry.facts(lessons.size, namesProduct),
                     hasPhotos,
                     onClick = { look.onOpen(entry) },
-                    language = lesson.language,
-                    isFinished = lesson.lessons.all { it.id in look.finished },
-                ) { LessonCoverPicture(lesson.cover, PHOTO, if (hasPhotos) ICON_AMONG_PHOTOS else ICON, hasPhotos) }
+                    language = entry.course.language,
+                    isFinished = lessons.all { it.id in look.finished },
+                ) { LessonCoverPicture(entry.course.cover, PHOTO, if (hasPhotos) ICON_AMONG_PHOTOS else ICON, hasPhotos) }
             }
 
             is PageEntry.Course -> {
@@ -108,6 +111,70 @@ internal fun LazyGridScope.entryRows(
             }
         }
     }
+}
+
+/** As many whole titles side by side as fit (main's `COLUMNS_CLASS`). */
+internal fun titleColumns(width: Dp): Int =
+    when {
+        width < 768.dp -> 1
+        width < 1280.dp -> 2
+        else -> 3
+    }
+
+internal fun LazyGridScope.courseRows(
+    id: String,
+    courses: List<PageEntry.Company>,
+    look: RowLook,
+) = items(courses, key = { "$id/${it.id}" }, contentType = { "course" }) { entry ->
+    CourseRow(entry.course, look.finished, onClick = { look.onOpen(entry) })
+}
+
+/** Main's `CompanyCourseRow`: a course is a bigger thing than a lesson, so its row says what someone has by the end of it. */
+@Composable
+private fun CourseRow(
+    course: CompanyCourse,
+    finished: Set<UUID>,
+    onClick: () -> Unit,
+) {
+    val progress = remember(course, finished) { CourseProgress(course, finished) }
+    val languages = LocaleList(course.language)
+    val style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium, localeList = languages)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Row(
+        Modifier.opens(onClick).fillMaxWidth().padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(Modifier.heightIn(min = with(LocalDensity.current) { style.lineHeight.toDp() }), contentAlignment = Alignment.Center) {
+            LessonCoverPicture(course.cover, PHOTO, ICON)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(course.title, style = style)
+            course.line?.let { Text(it, color = muted, style = MaterialTheme.typography.bodyLarge.copy(localeList = languages)) }
+            Row(
+                Modifier.heightIn(min = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(lessonCount(progress.lessons.size), color = muted, style = MaterialTheme.zoonkType.data)
+                if (progress.next == null) {
+                    FinishedMark()
+                } else if (progress.isStarted) {
+                    CourseMeter(progress, Modifier.widthIn(max = 112.dp))
+                }
+            }
+        }
+    }
+}
+
+/** A course's parts, each filled as far as someone is in it. TalkBack skips it: the words beside it say the same. */
+@Composable
+internal fun CourseMeter(
+    progress: CourseProgress,
+    modifier: Modifier = Modifier,
+) {
+    val done = MaterialTheme.colorScheme.tertiary
+    MeterParts(progress.parts.map { MeterPart(MeterPart.Fill.Solid(done, it)) }, modifier)
 }
 
 /**
@@ -142,12 +209,16 @@ private fun TitleRow(
 }
 
 @Composable
-private fun CompanyCourse.facts(namesProduct: Boolean): String? {
+private fun PageEntry.Company.facts(
+    lessons: Int,
+    namesProduct: Boolean,
+): String? {
     val locale = currentLocale()
     return factsLine(
         product.name.takeIf { namesProduct },
-        if (isSeries) lessonCount(lessons.size) else null,
-        if (language == locale.language) null else languageName(language, locale),
+        course.title.takeIf { lesson != null },
+        if (lessons > 1) lessonCount(lessons) else null,
+        if (course.language == locale.language) null else languageName(course.language, locale),
     ).ifEmpty { null }
 }
 

@@ -42,6 +42,8 @@ sealed interface RichBlock {
     data class Code(
         val code: String,
         val language: String?,
+        val marked: List<IntRange> = emptyList(),
+        val title: String? = null,
     ) : RichBlock
 }
 
@@ -303,7 +305,7 @@ private fun readBlockAt(
     lines: List<String>,
     index: Int,
 ): Pair<RichBlock, Int>? {
-    readCodeFence(lines, index)?.let { return RichBlock.Code(it.code, it.language) to it.end }
+    readCodeFence(lines, index)?.let { return RichBlock.Code(it.code, it.language, it.marked, it.title) to it.end }
 
     val read = readMarkdownTable(lines, index) ?: return null
     val (align, header, rows) = read.table
@@ -328,6 +330,36 @@ private fun readBlocks(
 }
 
 fun parseRichBlocks(text: String): List<RichBlock> = readBlocks(text.split(LINE_END), 0)
+
+data class WordsAndFigures(
+    val words: String,
+    val figures: String,
+    val after: String,
+)
+
+/** The line after the code and tables that start on this one, one right after the other. */
+private fun findFiguresEnd(
+    lines: List<String>,
+    index: Int,
+): Int {
+    val next = (index until lines.size).firstOrNull { lines[it].isNotBlank() } ?: return index
+    val (_, end) = readBlockAt(lines, next) ?: return index
+    return findFiguresEnd(lines, end)
+}
+
+/**
+ * A text with one run of code and tables, as what they are and the words before and after them, for a wide screen to set side by
+ * side. Null for any other text.
+ */
+fun splitAtFigures(text: String): WordsAndFigures? {
+    val lines = text.split(LINE_END)
+    val start = lines.indices.firstOrNull { readBlockAt(lines, it) != null } ?: return null
+    val words = lines.take(start).joinToString("\n").trim()
+    val end = findFiguresEnd(lines, start)
+    val after = lines.drop(end).joinToString("\n").trim()
+    val isSplitAgain = parseRichBlocks(after).any { it is RichBlock.Code || it is RichBlock.Table }
+    return if (words.isEmpty() || isSplitAgain) null else WordsAndFigures(words, lines.subList(start, end).joinToString("\n"), after)
+}
 
 private val SPACE_SEGMENT = RichSegment(SegmentKind.Text, " ")
 

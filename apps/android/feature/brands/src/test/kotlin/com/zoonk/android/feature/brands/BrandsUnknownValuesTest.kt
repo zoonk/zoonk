@@ -65,7 +65,7 @@ class BrandsUnknownValuesTest {
     private fun shownLessons(lesson: CompanyCourse) =
         shown.of {
             LazyVerticalGrid(GridCells.Fixed(1)) {
-                productLessons(listOf(PageEntry.Lesson(lesson)), RowLook(color = null, finished = emptySet(), onOpen = {})) {}
+                productLessons(listOf(PageEntry.Company(lesson)), RowLook(color = null, finished = emptySet(), onOpen = {})) {}
             }
         }
 }

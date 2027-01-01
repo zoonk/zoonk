@@ -29,7 +29,13 @@ class LiveBrandsApi(
     ) = perform { anonymous.getBrand(slug, language) }
 
     override suspend fun lesson(address: PageLessonAddress) =
-        perform { anonymous.getCompanyLesson(address.brandSlug, address.courseSlug, address.place.toLong(), address.language) }
+        perform { anonymous.getCompanyLesson(address.brandSlug, address.courseSlug, address.language, address.lessonSlug) }
+
+    override suspend fun course(course: CourseInLanguage) =
+        perform { anonymous.getCompanyCourse(course.brandSlug, course.slug, course.language) }.course
+
+    override suspend fun lessonWords(brand: BrandInLanguage) =
+        perform { anonymous.listCompanyLessonWords(brand.slug, brand.language) }.lessons.associate { it.id to it.words }
 
     override suspend fun countVisit(
         session: AuthenticatedSession?,

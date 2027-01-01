@@ -153,6 +153,7 @@ internal fun TeachingText(
                 style = textStyle,
                 underline = underline.takeIf { at == underlined },
                 marksTerms = marksTerms,
+                canCopy = true,
             )
         }
     val heading = @Composable { modifier: Modifier -> if (title != null) TeachingTitle(title, modifier) }

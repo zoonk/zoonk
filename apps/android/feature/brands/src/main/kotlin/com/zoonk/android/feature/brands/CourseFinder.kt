@@ -22,25 +22,34 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.api.models.BrandCourse
-import com.zoonk.api.models.BrandTopic
-import com.zoonk.api.models.CompanyCourse
+import com.zoonk.api.models.BrandProfile
+import java.util.UUID
 
 @Stable
 internal class CourseFinder(
-    val entries: List<PageEntry>,
+    private val entries: List<PageEntry>,
+    /** What the page shows with nothing asked: a course stands for the lessons in it. */
+    val listed: List<PageEntry>,
     val topics: List<CourseTopic>,
     private val index: CourseIndex,
     val typed: TextFieldState,
     private val picked: () -> String?,
     private val onPick: (String?) -> Unit,
+    /** Someone went to the field, which wants what every lesson says. */
+    val onSearch: () -> Unit,
+    /** Nothing more is coming to look in, so what isn't found isn't here. */
+    val isRead: Boolean,
 ) {
-    val isLong get() = entries.size >= ENTRIES_WITH_FINDER
+    val isLong get() = listed.size >= COURSES_WITH_TOPICS || entries.size >= LESSONS_WITH_FINDER
 
     val words by derivedStateOf { typed.text.trim().toString() }
 
@@ -52,7 +61,7 @@ internal class CourseFinder(
         val open = topic
         when {
             words.isNotEmpty() -> index.find(words)
-            open != null -> entries.filter { it.topicId == open.id }
+            open != null -> listed.filter { it.topicId == open.id }
             else -> null
         }
     }
@@ -66,19 +75,43 @@ internal class CourseFinder(
 /** [opensOn] is the last part of a topic's address, from the link that opened the page. */
 @Composable
 internal fun rememberCourseFinder(
-    lessons: List<CompanyCourse>,
-    courses: List<BrandCourse>,
-    topics: List<BrandTopic> = emptyList(),
-    opensOn: String? = null,
+    brand: BrandProfile,
+    app: AppContainer,
+    opensOn: String?,
 ): CourseFinder {
     val locale = currentLocale()
     val typed = rememberTextFieldState()
-    val entries = remember(lessons, courses) { lessons.map(PageEntry::Lesson) + courses.map(PageEntry::Course) }
-    val named = remember(entries, topics) { courseTopics(entries, topics) }
+    var isSearching by rememberSaveable { mutableStateOf(false) }
+    // Titles find what they can until these are here.
+    val read = if (isSearching && brand.isClaimed) lessonWords(brand.slug, app) else null
+    val words = read?.value.orEmpty()
+    val isRead = !brand.isClaimed || (read != null && read != LoadState.Idle && read != LoadState.Loading)
+    val entries = remember(brand, words) { companyEntries(brand.companyCourses, words) + brand.allCourses.map(PageEntry::Course) }
+    val listed = remember(entries) { entries.filter { it !is PageEntry.Company || it.lesson == null } }
+    val named = remember(listed, brand) { courseTopics(listed, brand.topics) }
     var picked by rememberSaveable(opensOn) { mutableStateOf(named.find { it.slug == opensOn }?.id?.toString()) }
-    return remember(entries, named, locale) {
-        CourseFinder(entries, named, CourseIndex(entries, topics, locale), typed, { picked }) { picked = it }
+    return remember(entries, named, locale, isRead) {
+        CourseFinder(
+            entries,
+            listed,
+            named,
+            CourseIndex(entries, brand.topics, locale),
+            typed,
+            { picked },
+            onPick = { picked = it },
+            onSearch = { isSearching = true },
+            isRead,
+        )
     }
+}
+
+@Composable
+private fun lessonWords(
+    brandSlug: String,
+    app: AppContainer,
+): LoadState<Map<UUID, String>> {
+    val words by app.brands.lessonWords[BrandInLanguage(brandSlug, currentLocale().language)].collectShown()
+    return words
 }
 
 @Composable
@@ -88,7 +121,7 @@ internal fun CourseFinderBar(
 ) {
     val field: @Composable (Modifier) -> Unit = {
         val question = stringResource(R.string.brands_finder)
-        SearchField(finder.typed, label = question, placeholder = question, it)
+        SearchField(finder.typed, label = question, placeholder = question, it, onFocus = finder.onSearch)
     }
 
     if (width >= FIELD_BESIDE_TOPICS) {

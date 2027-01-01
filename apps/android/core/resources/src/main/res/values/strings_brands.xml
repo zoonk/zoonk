@@ -56,13 +56,16 @@
     <string name="brands_own_site">Go to its own site</string>
 
     <string name="brands_finder">What do you want to do?</string>
-    <string name="brands_lessons">Lessons</string>
     <!-- On the page of a company or a product nobody has made a lesson about yet. -->
     <string name="brands_lessons_empty">No lessons yet</string>
     <!-- Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company. -->
     <string name="brands_lesson_not_found">No lesson on this yet.</string>
     <string name="brands_lesson_finished">Finished</string>
-    <!-- The second button at the end of a company's lesson, which opens the one after it. %1$s is that lesson's title. -->
+    <!-- [start-button] Button that starts a learning activity. -->
+    <string name="brands_course_start">Start</string>
+    <!-- The button of a course someone finished, which plays it from its first lesson. -->
+    <string name="brands_course_start_again">Start again</string>
+    <!-- The button at the end of a company's lesson, which opens the one after it. %1$s is that lesson's title. -->
     <string name="brands_lesson_next">Next: %1$s</string>
     <!-- The second button at the end of a company's last lesson, which goes back to its page. %1$s is its name. -->
     <string name="brands_lesson_more_from">More from %1$s</string>

@@ -64,6 +64,9 @@ private val StepImage.ratio: Float
         return if (wide > 0 && tall > 0) wide.toFloat() / tall else PictureShape.Landscape.ratio
     }
 
+/** The part of it a screen shows, as its width over its height. */
+fun StepImage.shownRatio(content: ExplanationStepContent?): Float = (content?.pictureFrame ?: PictureArea.Whole).ratioIn(ratio)
+
 @Composable
 fun ProductPicture(
     image: StepImage,
@@ -74,7 +77,7 @@ fun ProductPicture(
     val frame = content?.pictureFrame ?: PictureArea.Whole
     var failed by remember(image.url) { mutableStateOf(false) }
 
-    ProductPictureBox(frame.ratioIn(image.ratio), modifier) {
+    ProductPictureBox(image.shownRatio(content), modifier) {
         FramedPicture(image.url, image.alt.takeUnless { failed }, frame, Modifier.fillMaxSize()) { failed = true }
         if (failed) {
             Text(
