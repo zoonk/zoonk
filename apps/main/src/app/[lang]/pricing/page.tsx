@@ -5,7 +5,7 @@ export const ensureStatic = "navigation";
 
 export const generateMetadata = () => getPricingPageMetadata();
 
-/** The pricing page in the default currency; the proxy serves other countries their variant. */
+/** The pricing page in the default currency; `page-routes.ts` serves other countries their variant. */
 export default function Pricing() {
   return <PricingPage currency={DEFAULT_CURRENCY} />;
 }

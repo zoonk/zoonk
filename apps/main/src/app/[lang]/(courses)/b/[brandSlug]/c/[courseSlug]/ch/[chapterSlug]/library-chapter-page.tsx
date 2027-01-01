@@ -16,10 +16,8 @@ import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { StartFreeNote } from "@/components/public/start-free-note";
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
-import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getChapterUrls } from "@/lib/public/public-canonical";
-import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
-import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
+import { getChapterHref } from "@/lib/public/public-hrefs";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
@@ -28,6 +26,7 @@ import { em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
+import { chapterJsonLd } from "./chapter-json-ld";
 
 type Params = { brandSlug: string; courseSlug: string };
 
@@ -77,12 +76,7 @@ export async function LibraryChapterPage({
   const [t, tMarketing, urls, lessons] = await Promise.all([
     getExtracted(),
     getExtracted("marketing"),
-    getChapterUrls({
-      ...params,
-      chapterId: chapter.id,
-      chapterSlug: chapter.slug,
-      language: course.language,
-    }),
+    getChapterUrls({ params, route }),
     readShownLessons({ params, placements: placeLessons(chapter) }),
   ]);
 
@@ -110,29 +104,7 @@ export async function LibraryChapterPage({
     >
       <PublicViewTracker contentId={chapter.id} page="chapter" />
 
-      <JsonLd
-        items={[
-          itemListJsonLd({
-            items: chapter.lessons.map((lesson) => ({
-              name: lesson.title,
-              url: getLocalizedUrl({
-                href: getLessonHref({
-                  ...params,
-                  chapterSlug: chapter.slug,
-                  lessonSlug: lesson.slug,
-                }),
-                language: course.language,
-              }),
-            })),
-            name: chapter.title,
-            url: urls.canonical,
-          }),
-          breadcrumbJsonLd([
-            { name: course.title, url: urls.course },
-            { name: chapter.title, url: urls.current },
-          ]),
-        ]}
-      />
+      <JsonLd items={chapterJsonLd({ params, route, urls })} />
 
       <CatalogHero
         crumbs={[

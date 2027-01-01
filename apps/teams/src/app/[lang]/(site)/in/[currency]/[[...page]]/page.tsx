@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return page ? page.getMetadata(page.currency) : getNotFoundMetadata();
 }
 
-/** What the proxy serves at a page's own address to a visitor who'd pay in another currency than the default. */
+/** What `page-routes.ts` serves at a page's own address to a visitor who'd pay in another currency than the default. */
 export default async function PageInCurrency({ params }: Props) {
   const page = await readParams({ params });
 

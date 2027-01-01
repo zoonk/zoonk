@@ -6,7 +6,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../../_components/question-actions";
-import { QuestionLead } from "../../_components/question-title";
+import { QuestionLead } from "../../_components/question-lead";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
 import {

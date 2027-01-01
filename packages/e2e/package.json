@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./addresses": "./src/addresses.ts",
     "./base.config": "./src/base.config.ts",
     "./counted-visits": "./src/counted-visits.ts",
     "./e2e-data": "./src/e2e-data.ts",

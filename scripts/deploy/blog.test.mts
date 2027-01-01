@@ -15,6 +15,7 @@ beforeEach(() => {
   vi.stubEnv("DEPLOY_SHA", "pushed-sha");
   vi.stubEnv("DEPLOY_REF", "main");
   vi.stubEnv("PR_NUMBER", "42");
+  vi.stubEnv("PREVIEW_APPS", "blog");
   vi.stubEnv("GITHUB_STEP_SUMMARY", "");
 });
 
@@ -86,7 +87,7 @@ describe(deployBlog, () => {
   });
 
   it("sends signups only to the API of the same PR, without giving the blog a database", async () => {
-    vi.stubEnv("PREVIEW_DATABASE_APPS", "true");
+    vi.stubEnv("PREVIEW_APPS", "api, main, blog");
     vi.stubEnv("NEWSLETTER_SIGNUP_SECRET", "run-secret");
     const submissions = intercept({ readyState: "READY" });
     await deployBlog("preview");

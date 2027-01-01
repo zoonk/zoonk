@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Log in to continue") };
 }
 
-/** A company's page for a browser with no session, at that page's own address: `proxy.ts` answers with this one. */
+/** A company's page for a browser with no session, at that page's own address: `page-routes.ts` answers with this one. */
 export default function SignedOutPage() {
   return <SignInGate />;
 }
