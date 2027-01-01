@@ -69,7 +69,7 @@ export function OpenBoard({
                 {t("The big screen needs the internet. Your questions don’t.")}
               </p>
             ) : (
-              <TheirScreen address={`${globalThis.location.host}/board`} code={code} />
+              <TheirScreen code={code} />
             )}
             {onHere && (
               <Button
