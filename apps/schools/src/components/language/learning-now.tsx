@@ -1,40 +1,117 @@
 "use client";
+
+import { Door, Doors } from "@/components/look/doors";
+import { SchoolCover } from "@/components/look/school-cover";
 import { useChange } from "@/lib/use-change";
 import { type seeLanguageStudent } from "@zoonk/core/schools/language/placement";
-import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
+import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
+import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { formatIsoDate } from "@zoonk/utils/date-format";
+import { MapPinIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { moveLanguageAction } from "./actions";
+import { type WeekStudent, weeklyShare } from "./week";
 
 type Place = z.output<typeof seeLanguageStudent.output>;
+
+const BAR_HEIGHT_PERCENT = 75;
+
+function PracticeDays({ days }: Pick<WeekStudent, "days">) {
+  const locale = useAppLocale();
+  const t = useExtracted();
+  const most = Math.max(60, ...days.map((day) => day.seconds));
+
+  return (
+    <ol className="flex w-full max-w-sm items-end gap-2">
+      {days.map(({ date, seconds }) => {
+        const weekday = formatIsoDate({ isoDate: date, locale, role: "weekday", today: date });
+        const minutes = String(Math.floor(seconds / 60));
+
+        return (
+          <li key={date} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+            <span className="sr-only">{t("{weekday}, {minutes} min", { minutes, weekday })}</span>
+            <span className="flex w-full items-end justify-center" aria-hidden="true">
+              {seconds > 0 ? (
+                <span className="flex h-24 w-full flex-col items-center justify-end gap-1">
+                  <span className="text-xs font-medium tabular-nums">
+                    {seconds < 60 ? t("<1") : minutes}
+                  </span>
+                  <span
+                    className="bg-primary min-h-1 w-2/3 rounded-md"
+                    style={{ height: `${(seconds / most) * BAR_HEIGHT_PERCENT}%` }}
+                  />
+                </span>
+              ) : (
+                <span className="bg-muted h-1 w-2/3 rounded-md" />
+              )}
+            </span>
+            <span aria-hidden="true" className="text-muted-foreground text-xs">
+              {weekday.slice(0, 1)}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function WeekLine({ student: { minutes, target }, from }: { student: WeekStudent; from?: string }) {
+  const t = useExtracted();
+  const format = useFormatIsoDate();
+  const values = { minutes: String(minutes), target: String(target) };
+
+  if (from) {
+    const date = format(from);
+
+    return target
+      ? t("{minutes} of {target} minutes the week of {date}", { ...values, date })
+      : t("{minutes} minutes the week of {date}", { date, minutes: values.minutes });
+  }
+
+  return target
+    ? t("{minutes} of {target} minutes this week", values)
+    : t("{minutes} minutes this week", { minutes: values.minutes });
+}
 
 export function LearningNow({
   classSubjectId,
   courseId,
-  personId,
   place,
-  name,
+  student,
   canTeach,
+  from,
 }: {
   classSubjectId: string;
   courseId: string;
-  personId: string;
-  place: Place;
-  name: string;
+  place: Place | null;
+  student: WeekStudent;
   canTeach: boolean;
+  from?: string;
 }) {
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
   const [edit, setEdit] = useState(false);
   const [previous, setPrevious] = useState<string | null>();
-  const current = place.chapters.find((one) => one.id === place.chapterId);
+  const { personId, name } = student;
+  const current = place?.chapters.find((one) => one.id === place.chapterId);
+  const path = `/classes/language/${classSubjectId}`;
+  const title = t("Start {name} somewhere else", { name: name.short });
 
   function move(chapterId: string | null, undo = false) {
+    if (pending) {
+      return;
+    }
+
     change(() => moveLanguageAction({ chapterId, classSubjectId, courseId, personId }), {
       onDone: ({ before }) => {
         setPrevious(undo ? undefined : before);
@@ -45,37 +122,65 @@ export function LearningNow({
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-muted-foreground text-sm">{t("Learning now")}</h2>
-      {current && <p className="text-xl font-semibold">{current.title}</p>}
-      {canTeach && (
-        <Button variant="outline" onClick={() => setEdit(!edit)}>
-          {edit ? t("Cancel") : t("Start {name} somewhere else", { name })}
-        </Button>
+    <PlaceChildPage
+      back={{ href: from ? `${path}?week=${from}` : path, label: t("Minutes a week") }}
+      title={edit ? title : name.full}
+      actions={
+        canTeach &&
+        place &&
+        !edit && (
+          <TaskHeaderMenu>
+            <DropdownMenuItem onClick={() => setEdit(true)}>
+              <MapPinIcon aria-hidden="true" />
+              {title}
+            </DropdownMenuItem>
+          </TaskHeaderMenu>
+        )
+      }
+    >
+      {edit && place ? (
+        <>
+          <Doors>
+            {place.chapters.map(({ id, picture, title: chapter }) => (
+              <Door
+                key={id}
+                isPicked={id === current?.id}
+                picture={picture}
+                title={chapter}
+                open={{ onClick: () => move(id) }}
+              />
+            ))}
+          </Doors>
+          <Button variant="ghost" onClick={() => setEdit(false)}>
+            {t("Cancel")}
+          </Button>
+        </>
+      ) : (
+        <>
+          <CoverShelf>
+            <SchoolCover
+              ground="language"
+              title={current?.title ?? t("Practice")}
+              line={<WeekLine student={student} from={from} />}
+              art={
+                <PersonFace
+                  size={108}
+                  person={{ id: personId, name: name.full }}
+                  share={weeklyShare(student)}
+                />
+              }
+              actions={
+                previous !== undefined && (
+                  <Button busy={pending} onClick={() => move(previous, true)}>
+                    {t("Undo")}
+                  </Button>
+                )
+              }
+            />
+          </CoverShelf>
+          <PracticeDays days={student.days} />
+        </>
       )}
-      {edit &&
-        place.chapters.map(({ id, picture, title }) => (
-          <button
-            key={id}
-            type="button"
-            disabled={pending}
-            onClick={() => move(id)}
-            className="bg-muted/60 hover:bg-muted flex items-center gap-3 rounded-xl p-3 text-start font-medium"
-          >
-            {picture && <LessonPicture picture={picture} size={64} className="size-16" />}
-            <span className="grow">{title}</span>
-            {current?.id === id ? (
-              <CheckIcon aria-hidden="true" />
-            ) : (
-              <ChevronRightIcon aria-hidden="true" />
-            )}
-          </button>
-        ))}
-      {previous !== undefined && (
-        <Button busy={pending} onClick={() => move(previous, true)}>
-          {t("Undo")}
-        </Button>
-      )}
-    </section>
+    </PlaceChildPage>
   );
 }

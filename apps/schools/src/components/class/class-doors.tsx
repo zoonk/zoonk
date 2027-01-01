@@ -41,7 +41,9 @@ export function ClassDoors({
   return (
     <Doors>
       <Door
-        art={<StudentStack students={students} />}
+        {...(hasStudents
+          ? { art: <StudentStack students={students} /> }
+          : { kind: "loginCard" as const })}
         count={{
           label: t({
             description: "Said by a screen reader: how many students are stuck on something.",

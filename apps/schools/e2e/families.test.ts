@@ -15,7 +15,7 @@ import {
 import { signInNewPerson } from "./account";
 import { setTypedCode, toLinkPath, writeFamilyMessage } from "./family";
 import { makeSchool } from "./school";
-import { openEveryDay } from "./teacher";
+import { openEveryDay, signInTeacher } from "./teacher";
 
 const AVA = ["Ava", "Moss"] as const;
 const MAYA = ["Maya", "Moss"] as const;
@@ -203,6 +203,40 @@ test("a family's page shows their child, a question of the school's, and what th
   );
 
   expect(answer).toMatchObject({ choice: "yes" });
+});
+
+test("a message sent by mistake is taken back from the page that comes after it", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
+  const { personId } = foundRow(schoolClass.enrollments[0]);
+  const { schoolId } = schoolClass;
+
+  await asSchool(schoolId, async (db) => {
+    const adult = await db
+      .insert(tables.schoolPeople)
+      .values({ givenName: "Maya", searchName: "maya" })
+      .returning({ id: tables.schoolPeople.id })
+      .then(foundRow);
+
+    await db
+      .insert(tables.guardians)
+      .values({ adultId: adult.id, childId: personId, getsMessages: true, relation: "mother" });
+
+    await db
+      .insert(tables.contacts)
+      .values({ address: `${uniqueTag()}@example.com`, channel: "email", personId: adult.id });
+  });
+
+  await page.goto(`/messages/new?class=${schoolClass.classId}`);
+  await page.getByRole("textbox", { name: "Your message" }).fill("The trip is on Friday.");
+  await page.getByRole("button", { name: "Send to 1 family" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+
+  await expect(page).toHaveURL(/\/messages$/u);
+  await expect(asSchool(schoolId, (db) => db.$count(tables.schoolMessages))).resolves.toBe(0);
 });
 
 test("a mother says ahead that her child won't come, sees which day the school heard, and takes it back", async ({

@@ -1,13 +1,12 @@
 import "server-only";
 import { getLessonSkillRows, toIdKey } from "../../library/_utils/shared-rows";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
-import { askSchool } from "../access/run-school-capability";
 import { getClassLearning } from "../day/get-class-learning";
 import { listItemLessons, listItemSkills } from "../library/item-lessons";
 import { getGiveMenu } from "./get-to-give";
-import { STAGES, getOldest, isOldEnough } from "./old-enough";
+import { STAGES, isOldEnough } from "./old-enough";
 import { type Guess, type TaughtTopic, pickGuesses } from "./pick-guess";
-import { seeToGive } from "./see-to-give";
+import { readAgedRoom } from "./read-aged-room";
 
 /** What we have on a topic: its lessons, and the skills of those before what else its official words ask. */
 async function readTopic(itemId: string): Promise<TaughtTopic> {
@@ -29,18 +28,17 @@ async function readTopic(itemId: string): Promise<TaughtTopic> {
 export async function getGuesses({ classSubjectId }: { classSubjectId: string }): Promise<Guess[]> {
   "use cache: private";
 
-  const [answer, menu, learning] = await Promise.all([
-    askSchool(seeToGive, { classSubjectId }),
+  const [aged, menu, learning] = await Promise.all([
+    readAgedRoom({ classSubjectId }),
     getGiveMenu({ classSubjectId }),
     getClassLearning({ classSubjectId }),
   ]);
 
-  const room = answer.status === "ready" ? answer.data : null;
-  const age = room?.hasLessons ? getOldest(room) : null;
-
-  if (!room || age === null) {
+  if (!aged) {
     return [];
   }
+
+  const { age, room } = aged;
 
   const taught = await Promise.all(room.justTaughtIds.map((id) => readTopic(id)));
   const groups = learning?.groups ?? [];

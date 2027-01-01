@@ -1,20 +1,20 @@
 "use client";
 
 import { getClassWorkPath, getShowLessonPath } from "@/lib/school-paths";
-import { takeBackWork } from "@/lib/work/take-back-work";
+import { takeBackWork } from "@/lib/undo";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { FileTextIcon, MonitorIcon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { PlainSheet } from "../app/plain-sheet";
 import { TextFirst } from "../writing/text-first";
 
 /** What was asked of the class, as it reads it. */
@@ -29,21 +29,16 @@ function TaskSheet({
   task: Pick<NamedAssignment, "prompt" | "texts" | "title">;
 }) {
   return (
-    <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup opensOnField={false}>
-        <SheetHeader>
-          <DrawerTitle>{title}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="flex flex-col gap-4 pt-1">
-          {(prompt || readAloud) && (
-            <p className="leading-7 wrap-anywhere whitespace-pre-line">{prompt || readAloud}</p>
-          )}
-          {texts.map((text) => (
-            <TextFirst key={text.title} linksToSource text={text} />
-          ))}
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
+    <PlainSheet onClose={onClose} title={title}>
+      <DrawerContent className="flex flex-col gap-4 pt-1">
+        {(prompt || readAloud) && (
+          <p className="leading-7 wrap-anywhere whitespace-pre-line">{prompt || readAloud}</p>
+        )}
+        {texts.map((text) => (
+          <TextFirst key={text.title} linksToSource text={text} />
+        ))}
+      </DrawerContent>
+    </PlainSheet>
   );
 }
 

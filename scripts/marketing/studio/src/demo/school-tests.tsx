@@ -170,6 +170,7 @@ export function OfficialExams() {
             hadFirstTest: true,
             hasCourse: true,
             hasLessons: true,
+            hasTaught: true,
             languages: [language],
             lastDay: TODAY,
             lessons: [],

@@ -7,10 +7,12 @@ import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items"
 import { toMathTeacher } from "../_test-utils/math-teacher";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { makeTestSchool, ready } from "../_test-utils/test-school";
-import { changeSchool } from "../access/run-school-capability";
+import { askSchool, changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
+import { makeTestDraft } from "../tests/make-test";
+import { seeTest } from "../tests/see-test";
 import { getGuesses } from "./get-guesses";
-import { getToGive } from "./get-to-give";
+import { getGiveMenu, getToGive } from "./get-to-give";
 import { giveWork } from "./give-work";
 
 /** A class of math that finished a topic with questions about it, `daysAgo`, and its teacher signed in. */
@@ -75,6 +77,25 @@ describe("what giving a class something opens on", () => {
     );
 
     await expect(getGuesses({ classSubjectId })).resolves.toStrictEqual([]);
+  });
+
+  it("has a test on it too, for a class that only ever had it from its teacher", async () => {
+    forbidAi();
+    const { classSubjectId, skillId } = await teachTopic({ daysAgo: 0 });
+
+    await expect(ready(getGiveMenu({ classSubjectId }))).resolves.toMatchObject({
+      hasTaught: true,
+    });
+
+    const { assignmentId } = await ready(
+      makeTestDraft({ classSubjectId, isFirst: false, title: "Math test" }),
+    );
+
+    const test = await ready(askSchool(seeTest, { assignmentId }));
+
+    expect(new Set(test?.questions.map((question) => question.skillId))).toStrictEqual(
+      new Set([skillId]),
+    );
   });
 
   it("forgets what was taught weeks ago", async () => {

@@ -63,7 +63,7 @@ async function Own(current: CurrentSchool) {
   return isEmpty ? (
     <CoverShelf>
       <SchoolCover
-        actions={classes.length > 0 && <NewTest classes={classes} isMain />}
+        actions={classes.length > 0 && <NewTest classes={classes} variant="default" />}
         picture={getKindPicture("plan")}
         title={t({
           description: "Where a teacher's own plans, tests and lessons are, before the first one.",

@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Start() {
   const answer = await getClassTests();
-  // With none yet, it's on the cover.
+  // With no test yet, starting one is the page.
   return (
     answer.status === "ready" &&
     answer.data.tests.length > 0 && <NewTest classes={answer.data.classes} />
@@ -36,7 +36,7 @@ async function Tests() {
   ) : (
     <CoverShelf>
       <SchoolCover
-        actions={classes.length > 0 && <NewTest classes={classes} isMain />}
+        actions={classes.length > 0 && <NewTest classes={classes} variant="default" />}
         picture={getKindPicture("test")}
         title={t("No tests yet")}
       />

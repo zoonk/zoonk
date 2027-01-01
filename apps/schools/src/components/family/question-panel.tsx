@@ -53,8 +53,8 @@ export function QuestionPanel({
   school,
   writtenIn = language,
 }: {
-  /** Who asks, in words: "Grace Lin, Ava's teacher". */
-  asker: string;
+  /** Who asks, in words: "Grace Lin, Ava's teacher". Left out on a page that's already under their name. */
+  asker?: string;
   /** Its answers, and what else can be done about it. */
   children?: React.ReactNode;
   fetchRecording?: () => Promise<Blob | null>;
@@ -72,6 +72,14 @@ export function QuestionPanel({
   /** What the sender's words are in, when nobody could translate them. */
   writtenIn?: string;
 }) {
+  const readAloud = (
+    <ReadAloudButton
+      fetchRecording={fetchRecording}
+      language={writtenIn}
+      lines={[asker ?? "", question, more ?? "", ...heard]}
+    />
+  );
+
   return (
     <section
       className={cn(
@@ -80,43 +88,46 @@ export function QuestionPanel({
       )}
       data-slot="question-panel"
     >
-      <div className="flex items-center gap-3">
-        {from ? (
-          <PersonFace isNamed person={from} size={40} />
-        ) : (
-          <CompanyMark
-            className="size-10"
-            color={school?.color}
-            logo={school?.crestUrl}
-            name={school?.name ?? ""}
-          />
-        )}
-        <span className="min-w-0 flex-1 text-base leading-snug font-medium wrap-anywhere">
-          {asker}
-        </span>
-        <ReadAloudButton
-          fetchRecording={fetchRecording}
-          language={writtenIn}
-          lines={[asker, question, more ?? "", ...heard]}
-        />
-      </div>
-      <div className="flex max-w-3xl flex-col gap-3">
-        <Heading
-          className="text-2xl leading-tight font-semibold tracking-tight text-pretty wrap-anywhere whitespace-pre-line sm:text-4xl"
-          dir={getTextDirection(language)}
-          lang={language}
-        >
-          {question}
-        </Heading>
-        {more && (
-          <p
-            className="text-lg leading-relaxed wrap-anywhere whitespace-pre-line"
-            dir={getTextDirection(writtenIn)}
-            lang={writtenIn}
+      {asker !== undefined && (
+        <div className="flex items-center gap-3">
+          {from ? (
+            <PersonFace isNamed person={from} size={40} />
+          ) : (
+            <CompanyMark
+              className="size-10"
+              color={school?.color}
+              logo={school?.crestUrl}
+              name={school?.name ?? ""}
+            />
+          )}
+          <span className="min-w-0 flex-1 text-base leading-snug font-medium wrap-anywhere">
+            {asker}
+          </span>
+          {readAloud}
+        </div>
+      )}
+      <div
+        className={cn("flex items-start justify-between gap-3", asker !== undefined && "contents")}
+      >
+        <div className="flex max-w-3xl min-w-0 flex-col gap-3">
+          <Heading
+            className="text-2xl leading-tight font-semibold tracking-tight text-pretty wrap-anywhere whitespace-pre-line sm:text-4xl"
+            dir={getTextDirection(language)}
+            lang={language}
           >
-            {more}
-          </p>
-        )}
+            {question}
+          </Heading>
+          {more && (
+            <p
+              className="text-lg leading-relaxed wrap-anywhere whitespace-pre-line"
+              dir={getTextDirection(writtenIn)}
+              lang={writtenIn}
+            >
+              {more}
+            </p>
+          )}
+        </div>
+        {asker === undefined && readAloud}
       </div>
       {children}
     </section>

@@ -45,9 +45,10 @@ function TallyRow({
 export function QuestionTally({ question }: { question: Question }) {
   const t = useExtracted();
   const choiceText = useChoiceText();
-  const { choices, language, of, right } = question;
-  const blanks = of - choices.reduce((sum, { count }) => sum + count, 0);
-  const most = Math.max(1, blanks, ...choices.map(({ count }) => count));
+  const { blanks, choices, language, of, right } = question;
+  // On paper, somebody can fill in two circles and mean both.
+  const both = of - blanks - choices.reduce((sum, { count }) => sum + count, 0);
+  const most = Math.max(1, blanks, both, ...choices.map(({ count }) => count));
 
   if (choices.length === 0) {
     return (
@@ -81,6 +82,16 @@ export function QuestionTally({ question }: { question: Question }) {
           </TallyRow>
         );
       })}
+      {both > 0 && (
+        <TallyRow count={both} isRight={false} most={most}>
+          <span className="text-muted-foreground">
+            {t({
+              description: "Students who marked two answers to one question on a paper test.",
+              message: "Two answers",
+            })}
+          </span>
+        </TallyRow>
+      )}
       {blanks > 0 && (
         <TallyRow count={blanks} isRight={false} most={most}>
           <span className="text-muted-foreground">

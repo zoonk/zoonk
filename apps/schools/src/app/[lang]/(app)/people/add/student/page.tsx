@@ -2,6 +2,7 @@ import { SchoolOnly } from "@/components/app/school-only";
 import { WaitingPage } from "@/components/app/waiting-page";
 import { AddStudent } from "@/components/school/add-student";
 import { type CurrentSchool } from "@/lib/current-school";
+import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassChoices } from "@zoonk/core/schools/people/get-people";
 import { type Metadata } from "next";
@@ -13,16 +14,32 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Add a student") };
 }
 
-async function Add({ school }: Pick<CurrentSchool, "school">) {
-  const classes = readyOrMissing(await getClassChoices({ schoolId: school.id }));
-  return <AddStudent classes={classes} key={school.id} school={school} />;
+type Props = PageProps<"/[lang]/people/add/student">;
+
+async function Add({
+  school,
+  searchParams,
+}: Pick<CurrentSchool, "school"> & Pick<Props, "searchParams">) {
+  const [answer, query] = await Promise.all([
+    getClassChoices({ schoolId: school.id }),
+    searchParams,
+  ]);
+
+  return (
+    <AddStudent
+      classes={readyOrMissing(answer)}
+      key={school.id}
+      school={school}
+      startsIn={readId(query.class)}
+    />
+  );
 }
 
-export default function AddStudentPage() {
+export default function AddStudentPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<WaitingPage from="today" />}>
       <SchoolOnly can={({ people }) => people === "change"} next="/people/add/student">
-        {({ school }) => <Add school={school} />}
+        {({ school }) => <Add school={school} searchParams={searchParams} />}
       </SchoolOnly>
     </Suspense>
   );

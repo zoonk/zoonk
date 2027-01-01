@@ -20,6 +20,7 @@ import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { CircleDashedIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { SubjectPicture } from "../look/picture";
 import { type GivePath, listGivePaths } from "./list-give-paths";
 
 /** One skill they don't know yet, which opens practice on it for whoever may give it. */
@@ -84,7 +85,10 @@ export async function StudentLearning({
   return subjects.map(({ key, known, met, name, toLearn }) => (
     <PageSection key={key}>
       <PageSectionHeader>
-        <PageSectionTitle>{readName({ language, languages, name })}</PageSectionTitle>
+        <PageSectionTitle className="flex items-center gap-3">
+          <SubjectPicture className="size-9 shrink-0" languages={languages} subjectKey={key} />
+          {readName({ language, languages, name })}
+        </PageSectionTitle>
         <PageSectionDetail className="flex items-center gap-1.5 font-sans">
           {known === met && <DoneMark className="size-3.5" />}
           {t({

@@ -4,15 +4,16 @@ import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { FaceWords } from "../look/face-words";
 import { StudentTest } from "./student-test";
 
 type Student = TestPage["students"][number];
 
-/** What one of them got, or why nothing of theirs is here. */
-function useDetail({ isFirst, way }: Pick<TestPage, "isFirst" | "way">) {
+/** Why a student has no points to show. Undefined when nothing needs saying. */
+function useWhy(way: TestPage["way"]) {
   const t = useExtracted();
 
-  return ({ cameAfter, score, state, wasAway }: Student) => {
+  return ({ cameAfter, state, wasAway }: Student) => {
     if (cameAfter) {
       return t({
         description: "Under a student whose test came in after the term's grades closed.",
@@ -27,18 +28,10 @@ function useDetail({ isFirst, way }: Pick<TestPage, "isFirst" | "way">) {
       });
     }
 
-    if (state === "started" && way === "paper") {
-      return t({
-        description: "Not every page of a student's paper test was read yet.",
-        message: "A page left",
-      });
-    }
-
-    return score && !isFirst
+    return state === "started" && way === "paper"
       ? t({
-          description: "A student's points in a test, of how many there were.",
-          message: "{got, number}/{of, number}",
-          values: { got: score.got, of: score.of },
+          description: "Not every page of a student's paper test was read yet.",
+          message: "A page left",
         })
       : undefined;
   };
@@ -56,7 +49,17 @@ export function TestStudents({
   assignmentId: string;
 }) {
   const t = useExtracted();
-  const sayMore = useDetail({ isFirst, way });
+  const sayWhy = useWhy(way);
+
+  const sayScore = ({ score }: Student) =>
+    score && !isFirst
+      ? t({
+          description: "A student's points in a test, of how many there were.",
+          message: "{got, number}/{of, number}",
+          values: { got: score.got, of: score.of },
+        })
+      : undefined;
+
   const [openId, setOpenId] = useState<string | null>(null);
   const open = students.find(({ enrollmentId }) => enrollmentId === openId);
 
@@ -75,10 +78,11 @@ export function TestStudents({
       <FaceWall aria-label={t("Students")} className="max-lg:justify-between">
         {students.map((student) => {
           const { enrollmentId, name, personId, score } = student;
+          const why = sayWhy(student);
 
           return (
             <FaceWallPerson
-              detail={sayMore(student)}
+              detail={why ? <FaceWords>{why}</FaceWords> : sayScore(student)}
               dot={
                 score && score.waiting > 0
                   ? t({

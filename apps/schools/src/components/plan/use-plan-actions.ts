@@ -8,11 +8,11 @@ import {
   planItemAction,
   planOwnVersionAction,
   removePlanAction,
-  savePlansAction,
   sendPlansAction,
   undoPlanAction,
 } from "@/lib/plan-actions";
 import { getPlanPath } from "@/lib/school-paths";
+import { undo } from "@/lib/undo";
 import { useChange } from "@/lib/use-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
@@ -57,12 +57,13 @@ export function usePlanActions({ back, next, page: { item, newer, own }, seen }:
           showSuccessToast(t("Taken off the calendar"), {
             label: t("Undo"),
             onClick: () =>
-              change(() =>
-                savePlansAction({
-                  classSubjectId,
-                  gradeKey,
-                  plans: [{ day, itemId, planId, slot }],
-                }),
+              change(
+                async () =>
+                  (await undo("savePlans", {
+                    classSubjectId,
+                    gradeKey,
+                    plans: [{ day, itemId, planId, slot }],
+                  })) ?? { status: "failed" },
               ),
           });
 

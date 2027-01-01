@@ -4,7 +4,7 @@ import { SubjectPicture } from "@/components/look/picture";
 import { type Results } from "@zoonk/core/schools/results/see-results";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PenLineIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { isLow } from "./low";
 
 export type GridCell = {
@@ -29,6 +29,8 @@ const NONE = "–";
 
 /** One grade in one subject. What's low is the one thing with a color, and with no test it's a dash. */
 function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
+  const t = useExtracted();
+
   if (!cell || (cell.share === null && !cell.isWriting)) {
     return (
       <span
@@ -55,7 +57,13 @@ function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
       href={href}
     >
       {isWriting ? (
-        <PenLineIcon aria-hidden="true" className="text-muted-foreground size-5" />
+        <span className="text-muted-foreground max-w-full truncate text-xs font-medium sm:text-sm">
+          {t({
+            description:
+              "In the results of one grade in a language, where nobody answered a question and students wrote texts. Opens how they write.",
+            message: "Writing",
+          })}
+        </span>
       ) : (
         <span className="text-lg font-semibold tracking-tight tabular-nums sm:text-2xl">
           {value}

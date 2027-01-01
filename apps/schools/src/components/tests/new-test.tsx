@@ -21,11 +21,11 @@ import { useTestReasons } from "./use-test-reasons";
 /** Starts a test of one of their classes, from what was taught in it. Somebody with several says which. */
 export function NewTest({
   classes,
-  isMain = false,
+  variant = "outline",
 }: {
   classes: readonly ClassToTest[];
-  /** On a cover, where it's the one thing to do. */
-  isMain?: boolean;
+  /** "default" where it's the one thing to do. */
+  variant?: "default" | "outline";
 }) {
   const t = useExtracted();
   const router = useRouter();
@@ -50,8 +50,6 @@ export function NewTest({
         }),
       { onDone: ({ assignmentId }) => router.push(getTestPath(assignmentId)) },
     );
-
-  const variant = isMain ? "default" : "outline";
 
   const inside = (
     <>

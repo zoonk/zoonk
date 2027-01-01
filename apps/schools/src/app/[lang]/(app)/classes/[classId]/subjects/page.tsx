@@ -46,7 +46,16 @@ async function Subjects({ params }: Params) {
   const teachers = readyOrMissing(staff).teachers.map((teacher) => toPerson(teacher));
 
   return (
-    <PlaceChildPage back={{ href: getClassSetupPath(classId), label: name }} title={t("Subjects")}>
+    <PlaceChildPage
+      back={{
+        href: getClassSetupPath(classId),
+        label: t({
+          description: "Opens what a class is set up with.",
+          message: "Change the class",
+        }),
+      }}
+      title={t("Subjects")}
+    >
       {!schoolClass.isAlone && <ClassTeacher schoolClass={schoolClass} teachers={teachers} />}
       <SubjectCards schoolClass={schoolClass} teachers={teachers} />
     </PlaceChildPage>
