@@ -4,6 +4,7 @@ import ZoonkSchoolsAPI
 typealias MessageRecipients = ZoonkSchoolsAPI.Components.Schemas.SeeRecipientsOutput
 typealias SentMessage = ZoonkSchoolsAPI.Components.Schemas.SeeSentMessageOutput
 typealias OfferedMeetings = ZoonkSchoolsAPI.Components.Schemas.ListMyMeetingsOutput
+typealias OfferedMeeting = ZoonkSchoolsAPI.Components.Schemas.ListMyMeetingsOutputPayload
 typealias MeetingsToOffer = ZoonkSchoolsAPI.Components.Schemas.OfferMeetingsInput
 typealias WireAsks = ZoonkSchoolsAPI.Components.Schemas.MessageAsks
 

@@ -9,27 +9,24 @@ struct MessageDraftTests {
   private let cy = MessageDraft.Student(
     id: "cy", name: "Cy", adults: ["Lu", "Max"], languages: ["en", "es"])
 
-  @Test func itStartsWithTheFewestItCouldBeFor() {
-    let away = recipients(away: ["cy", "gone"])
-    let one = written(to: away, about: "ana").message(to: away)
+  @Test func itsForTheOneFamilyOrTheClassThatWasPicked() {
+    let all = recipients(away: ["cy", "gone"])
+    let one = written(about: "ana").message(to: all)
     #expect(one?.studentIDs == ["ana"])
     #expect(one?.isTalk == true)
 
-    #expect(written(to: away).message(to: away)?.studentIDs == ["cy"])
-
-    let nobody = recipients(away: nil)
-    #expect(written(to: nobody).message(to: nobody) == nil)
+    let everyone = written().message(to: all)
+    #expect(everyone != nil)
+    #expect(everyone?.studentIDs == nil)
   }
 
   @Test func aMessageNobodyWouldGetDoesntLeave() {
-    let onlyBo = recipients(away: ["bo"])
-    #expect(written(to: onlyBo).who == .picked)
-    #expect(written(to: onlyBo, about: "bo").message(to: onlyBo) == nil)
+    #expect(written(about: "bo").message(to: recipients(away: nil)) == nil)
   }
 
   @Test func onlyWhoeverIsPickedGetsItUntilItsForEveryone() {
     let away = recipients(away: ["bo"])
-    var draft = written(to: away, about: "ana")
+    var draft = written(about: "ana")
     draft.pick(["bo", "cy"])
     #expect(draft.message(to: away)?.studentIDs == ["bo", "cy"])
     #expect(draft.message(to: away)?.isTalk == false)
@@ -41,7 +38,8 @@ struct MessageDraftTests {
 
   /// A child marked away came in while the message was open: the button says "1 away today" now.
   @Test func aFamilyWhoseChildCameInDoesntHearTheyreAway() {
-    let draft = written(to: recipients(away: ["ana", "bo"]))
+    var draft = written()
+    draft.who = .group("away")
     #expect(draft.message(to: recipients(away: ["ana"]))?.studentIDs == ["ana"])
 
     let everyoneCame = recipients(away: nil)
@@ -50,13 +48,13 @@ struct MessageDraftTests {
   }
 
   @Test func aGroupThatCameWhileItWasOpenCanBeWrittenTo() {
-    var draft = written(to: recipients(away: nil))
+    var draft = written()
     draft.who = .group("away")
     #expect(draft.message(to: recipients(away: ["cy"]))?.studentIDs == ["cy"])
   }
 
   @Test func aChoiceNeedsTwoAnswersAndEveryMessageItsWords() {
-    var draft = MessageDraft(to: nil)
+    var draft = MessageDraft()
     #expect(draft.message(to: nil) == nil)
     draft.words = " \n"
     #expect(draft.message(to: nil) == nil)
@@ -73,10 +71,8 @@ struct MessageDraftTests {
     .init(students: [ana, bo, cy], groups: away.map { [.init(id: "away", studentIDs: $0)] } ?? [])
   }
 
-  private func written(
-    to recipients: MessageDraft.Recipients, about studentID: String? = nil
-  ) -> MessageDraft {
-    var draft = MessageDraft(to: recipients, about: studentID)
+  private func written(about studentID: String? = nil) -> MessageDraft {
+    var draft = MessageDraft(about: studentID)
     draft.words = "Hello"
     return draft
   }

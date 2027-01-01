@@ -25,16 +25,16 @@ struct MessagesScreen: View {
           }
         }
       case .empty:
-        StateMessage {
-          Label {
-            Text("No messages yet", tableName: "Messages")
-          } icon: {
-            Image(systemName: "bubble")
+        PlacePage(.messages, action: { StartWriting() }) {
+          Section {
+            SchoolShelf {
+              SchoolCover(
+                .kind(.message), title: String(localized: "No messages yet", table: "Messages"),
+                ground: .calm)
+            }
+            .listBlock()
           }
         }
-        .bottomBar { StartWriting() }
-        .lonePage()
-        .barTitleAfterHero(title)
       case .failed: PageNotRead(store.talks).barTitleAfterHero(title)
       case .idle, .loading: PageLoading().barTitleAfterHero(title)
       }
@@ -102,16 +102,9 @@ private struct TalkRow: View {
   }
 
   private var title: Text {
-    let name = talk.audience.map { audience($0.value1) } ?? talk.name ?? school?.name ?? ""
-    var words = AttributedString(name)
-
-    if !about.isEmpty {
-      var after = AttributedString(" · \(about.formatted(.list(type: .and).locale(.appLanguage)))")
-      after.foregroundColor = Color.mutedForeground
-      words += after
-    }
-
-    return Text(words)
+    if let audience = talk.audience { return Text(verbatim: self.audience(audience.value1)) }
+    guard let name = talk.name else { return Text(verbatim: school?.name ?? "") }
+    return Text(verbatim: talkName(name, relation: talk.relation, of: about.first))
   }
 
   /// "All of 7B", "15 in 7B", or everyone.
@@ -132,24 +125,53 @@ private struct TalkRow: View {
   }
 }
 
-/// The other person, a group for a message to many, or the school when it wrote itself.
+/// Who somebody is to a child comes before what they wrote: "Jill Moss, Ava’s mother". `relation` is nil
+/// for somebody who works at the school.
+func talkName(_ name: String, relation: String?, of child: String?) -> String {
+  guard let child else { return name }
+
+  return switch relation {
+  case "aunt":
+    String(localized: "\(name), \(child)’s aunt", table: "Messages", comment: whoTheyAre)
+  case "father":
+    String(localized: "\(name), \(child)’s father", table: "Messages", comment: whoTheyAre)
+  case "grandfather":
+    String(localized: "\(name), \(child)’s grandfather", table: "Messages", comment: whoTheyAre)
+  case "grandmother":
+    String(localized: "\(name), \(child)’s grandmother", table: "Messages", comment: whoTheyAre)
+  case "guardian":
+    String(localized: "\(name), \(child)’s guardian", table: "Messages", comment: whoTheyAre)
+  case "mother":
+    String(localized: "\(name), \(child)’s mother", table: "Messages", comment: whoTheyAre)
+  case "uncle":
+    String(localized: "\(name), \(child)’s uncle", table: "Messages", comment: whoTheyAre)
+  default:
+    String(
+      localized: "\(name), about \(child)", table: "Messages",
+      comment: "Who a conversation is with, somebody at the school, and the student it's about.")
+  }
+}
+
+private let whoTheyAre: StaticString =
+  "Who a conversation is with: an adult, and who they are to a student."
+
+extension ListedTalk {
+  /// "Jill Moss, Ava’s mother".
+  var who: String { talkName(name ?? "", relation: relation, of: children.first) }
+}
+
+/// The other person, a class for a message to many, or the school when it wrote itself.
 private struct Who: View {
   let talk: ListedTalk
   let school: SchoolHere?
 
-  @ScaledMetric(relativeTo: .body) private var size = 40.0
-
   var body: some View {
-    if let initials = talk.initials {
-      Face(initials: initials, size: 40)
-    } else if talk.audience != nil {
-      Image(systemName: "person.2")
-        .foregroundStyle(Color(.foreground))
-        .frame(width: size, height: size)
-        .background(.muted, in: .circle)
-        .accessibilityHidden(true)
+    if let name = talk.name, let id = talk.withId {
+      PersonFace(person: FacePerson(id: id, name: name), size: 48)
+    } else if let className = talk.audience?.value1.className {
+      ClassCircle(name: className, isNamed: true, size: 48)
     } else if let school {
-      SchoolCrest(school, size: 40)
+      SchoolCrest(school, size: 48)
     }
   }
 }

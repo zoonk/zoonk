@@ -88,7 +88,10 @@ private struct OffersTakingBack: ViewModifier {
   }
 }
 
+/// What was said, how many said what, whom it never reached, and every family as a face.
 private struct SentPage: View {
+  @Environment(SchoolRouter.self) private var router
+
   let sent: SentMessage
 
   var body: some View {
@@ -97,16 +100,12 @@ private struct SentPage: View {
 
     ZoonkList {
       Section {
-        PageHeader(sent.title).listBlock()
-      }
-
-      Section {
-        VStack(alignment: .leading, spacing: 12) {
-          Text(verbatim: sent.words)
-            .typeStyle(.message)
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.muted, in: .rect(cornerRadius: Radius.xl))
+        ThingHead(
+          sent.title,
+          art: sent.audience?.value1.className.map { .circle(ClassCircle(name: $0, isNamed: true)) }
+        )
+        VStack(alignment: .leading, spacing: 16) {
+          Text(verbatim: sent.words).typeStyle(.verdictAnswer.weight(.medium))
           if sent.languages.count > 1 {
             LanguagesFact(languages: sent.languages).typeStyle(.body)
           }
@@ -114,9 +113,7 @@ private struct SentPage: View {
         .listBlock()
       }
 
-      if !sent.choices.isEmpty || sent.kind == "file" || sent.kind == "tells" {
-        Section { VStack(spacing: 16) { counts }.listBlock() }
-      }
+      Section { counts(reached).listBlock() }
 
       // Whom it didn't get to comes first: somebody has to tell them another way.
       if !lost.isEmpty || !sent.withoutAdult.isEmpty {
@@ -137,103 +134,89 @@ private struct SentPage: View {
 
       if !reached.isEmpty {
         Section {
-          ForEach(reached, id: \.deliveryId) { FamilyLine(family: $0, choices: sent.choices) }
-        } header: {
-          SectionTitle(Text("Families", tableName: "Teacher"))
+          FaceWall(
+            people: reached.enumerated()
+              // Whoever hasn't answered first, then whoever hasn't opened it.
+              .sorted { ($0.element.order, $0.offset) < ($1.element.order, $1.offset) }
+              .map { face($0.element) }
+          )
+          .listBlock()
+        }
+
+        let papers = reached.filter { $0.answer?.value1.papers.isEmpty == false }
+        if !papers.isEmpty {
+          Section {
+            ForEach(papers, id: \.deliveryId) { family in
+              ListRow(family.children.asList, valuePart: .declared) {
+                EmptyView()
+              } trailing: {
+                TheirFiles(
+                  deliveryID: family.deliveryId, papers: family.answer?.value1.papers ?? [])
+              }
+            }
+          }
         }
       }
     }
   }
 
-  /// Each answer and how many gave it, or how many read what asks for nothing.
   private func anotherWay(_ count: Int) -> Text {
     Text(
       "Tell them another way (\(count))", tableName: "Teacher",
       comment: "Families a message couldn't get to, so the school calls or writes on paper.")
   }
 
-  @ViewBuilder private var counts: some View {
-    let families = sent.families
+  /// A check once they answered or read it, and what they said under the name.
+  private func face(_ family: SentMessage.FamiliesPayloadPayload) -> FaceWall.Person {
+    let student = family.students.first
+    let name = family.children.asList
+    let picked = sent.choices.first { $0.key == family.answer?.value1.choice }?.label
+    let wrote = String(
+      localized: "Wrote back", table: "Teacher",
+      comment: "Under a family that answered a teacher's message with words.")
 
-    ForEach(sent.choices, id: \.key) { choice in
-      AnswerCount(
-        label: Text(verbatim: choice.label),
-        count: families.count { $0.answer?.value1.choice == choice.key }, of: families.count)
-    }
-
-    switch sent.kind {
-    case "file":
-      AnswerCount(
-        label: Text("Sent a file", tableName: "Teacher"),
-        count: families.count { $0.answer?.value1.choice == "file" }, of: families.count)
-    case "tells":
-      AnswerCount(
-        label: Text(
-          "Read", tableName: "Teacher", comment: "[message-read] A family opened a message."),
-        count: families.count { !$0.isLost && $0.isOpened }, of: families.count)
-    default: EmptyView()
-    }
-  }
-}
-
-private struct AnswerCount: View {
-  let label: Text
-  let count: Int
-  let of: Int
-
-  var body: some View {
-    VStack(spacing: 8) {
-      HStack(spacing: 16) {
-        label
-          .typeStyle(.rowTitle)
-          .frame(maxWidth: .infinity, alignment: .leading)
-        Text(count, format: .number).typeStyle(.data)
-      }
-      Meter(value: Double(count), total: Double(max(of, 1)), fill: Color(.foreground))
-        .accessibilityHidden(true)
-    }
-    .accessibilityElement(children: .combine)
-  }
-}
-
-/// What a family wrote opens their talk, and each paper they sent opens by itself.
-private struct FamilyLine: View {
-  @Environment(SchoolRouter.self) private var router
-
-  let family: SentMessage.FamiliesPayloadPayload
-  let choices: [AnswerChoice]
-
-  private var papers: [String] { family.answer?.value1.papers ?? [] }
-
-  var body: some View {
-    if family.hasWritten, papers.isEmpty {
-      Button {
-        router.open(TalkPage(deliveryID: family.deliveryId))
-      } label: {
-        row.disclosureChevron()
-      }
-      .tint(.primary)
-    } else {
-      row
-    }
+    return FaceWall.Person(
+      id: student?.id ?? family.deliveryId,
+      name: ShownName(
+        full: name, initials: FacePerson.initials(of: student?.name ?? name), kept: name,
+        short: name), isDone: family.answer != nil || family.isOpened,
+      detail: picked ?? (family.hasWritten ? wrote : nil),
+      open: family.hasWritten
+        ? { router.open(TalkPage(deliveryID: family.deliveryId)) } : nil)
   }
 
-  private var row: some View {
-    ListRow(
-      family.children.asList, description: Text(verbatim: family.name), valuePart: .declared
-    ) {
-      Face(initials: family.initials)
-    } trailing: {
-      if !papers.isEmpty {
-        TheirFiles(deliveryID: family.deliveryId, papers: papers)
-      } else if let picked = choices.first(where: { $0.key == family.answer?.value1.choice }) {
-        DayDetail(words: picked.label)
-      } else if family.isOpened {
-        Image(systemName: "checkmark")
-          .foregroundStyle(Color(.success))
-          .accessibilityLabel(
-            Text("Read", tableName: "Teacher", comment: "[message-read] A family opened a message.")
-          )
+  /// How many gave each answer, or read what asks for nothing, as large as the answer is small.
+  private func counts(_ reached: [SentMessage.FamiliesPayloadPayload]) -> some View {
+    func tally(_ key: String) -> Int {
+      sent.families.count { $0.answer?.value1.choice == key }
+    }
+
+    let notYet = Text(
+      "Not yet", tableName: "Teacher", comment: "How many families haven't answered a message.")
+    let asked =
+      sent.choices.map { (label: Text(verbatim: $0.label), count: tally($0.key)) }
+      + (sent.kind == "file"
+        ? [(label: Text("Sent a file", tableName: "Teacher"), count: tally("file"))] : [])
+    let read = reached.count(where: \.isOpened)
+    let all =
+      asked.isEmpty
+      ? [
+        (
+          label: Text(
+            "Read", tableName: "Teacher", comment: "[message-read] A family opened a message."),
+          count: read
+        ), (label: notYet, count: reached.count - read),
+      ] : asked + [(label: notYet, count: reached.count - asked.reduce(0) { $0 + $1.count })]
+
+    return FlowLayout(spacing: 32, alignment: .top, rowSpacing: 16) {
+      ForEach(all.indices, id: \.self) { index in
+        VStack(alignment: .leading, spacing: 2) {
+          BigQuantity(all[index].count.formatted(), style: .pageTitle)
+          all[index].label.typeStyle(.body).foregroundStyle(.mutedForeground)
+        }
+        .frame(maxWidth: 160, alignment: .leading)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
       }
     }
   }
@@ -241,6 +224,9 @@ private struct FamilyLine: View {
 
 extension SentMessage.FamiliesPayloadPayload {
   fileprivate var isLost: Bool { state == .unreached || state == .stopped }
+
+  /// Whoever hasn't answered, then whoever hasn't opened it.
+  fileprivate var order: Int { (answer == nil ? 0 : 2) + (isOpened ? 1 : 0) }
 }
 
 extension SentMessage {

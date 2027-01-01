@@ -65,7 +65,13 @@ private struct TalkView: View {
       ZoonkList {
         Section {
           TitleBlock {
-            PageHeader(title)
+            ThingHead(
+              talk.other.map {
+                talkName(
+                  $0.name, relation: $0.relation,
+                  of: talk.children.first?.name.split(separator: " ").first.map(String.init))
+              } ?? title,
+              art: talk.other.map { .faces([FacePerson(id: $0.id, initials: $0.initials)]) })
           } about: {
             About(
               talk: talk, school: sessions.current?.who.schools.first { $0.id == talk.schoolId })

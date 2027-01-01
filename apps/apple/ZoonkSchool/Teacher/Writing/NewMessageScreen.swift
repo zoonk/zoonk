@@ -90,7 +90,8 @@ private struct NobodyToWrite: View {
   }
 }
 
-/// It starts with the fewest it could be for, and the whole class is one tap away.
+/// Who gets it, and how many, stand over the box and on the button, so a note about one child's pencils
+/// never goes to 26 families.
 private struct Writing: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
@@ -113,9 +114,7 @@ private struct Writing: View {
   init(page: NewMessagePage, recipients: MessageRecipients?) {
     self.page = page
     self.recipients = recipients
-    _draft = State(
-      initialValue: MessageDraft(
-        to: recipients.map(MessageDraft.Recipients.init), about: page.personID))
+    _draft = State(initialValue: MessageDraft(about: page.personID))
   }
 
   var body: some View {
@@ -135,48 +134,46 @@ private struct Writing: View {
       }
 
       if let recipients, student == nil {
-        Section {
-          ChipChoices(title: Text("Who needs this?", tableName: "Teacher")) {
-            ForEach(recipients.groups, id: \.id) { group in
-              chip(Text(verbatim: Self.words(for: group)), draft.who == .group(group.id)) {
-                draft.who = .group(group.id)
-              }
-            }
-            chip(
-              Text(
-                "Pick students", tableName: "Teacher",
-                comment: "Picks one or a few students whose families get a message."),
-              draft.who == .picked
-            ) { isPicking = true }
-            chip(
-              Text(
-                "All of \(recipients.className)", tableName: "Teacher",
-                comment:
-                  "A message goes to every family of one class. The variable is the class, such as 7B."
-              ), draft.who == .everyone
-            ) { draft.who = .everyone }
-          }
-          .listBlock()
-        }
+        Section { whoFor(recipients, draft.chosen(from: .init(recipients))).listBlock() }
       }
 
       Section {
         VStack(alignment: .leading, spacing: 12) {
           WritingField(
-            text: $draft.words, limit: MessageDraft.mostLetters, prompt: words, minHeight: 132,
+            text: $draft.words, limit: MessageDraft.mostLetters, prompt: words, minHeight: 160,
             startsFocused: true)
-          Text("The school keeps these messages.", tableName: "Teacher")
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+          Group {
+            if isToOne(to) {
+              Text("The school keeps these messages.", tableName: "Teacher")
+            } else {
+              Text(
+                "\(Text("Each family answers only you.", tableName: "Teacher", comment: "Under a message to many families, for a teacher used to group chats: no family sees another's answer.")) \(Text("The school keeps these messages.", tableName: "Teacher"))"
+              )
+            }
+          }
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
         }
         .listBlock()
       }
 
       Section {
         VStack(alignment: .leading, spacing: 20) {
-          ChipChoices(title: Text("What do you need back?", tableName: "Teacher")) {
+          ChipChoices(
+            title: Text(
+              "What do they answer?", tableName: "Teacher",
+              comment: "Over what a message to families asks back, such as yes or no.")
+          ) {
             ForEach(MessageDraft.Asks.allCases, id: \.self) { asks in
-              chip(Text(asks.words), draft.asks == asks) { draft.asks = asks }
+              ToggleChip(isOn: draft.asks == asks, kind: .one) {
+                draft.asks = asks
+              } label: {
+                Label {
+                  Text(asks.words)
+                } icon: {
+                  Image(systemName: asks.symbol)
+                }
+              }
             }
           }
           if draft.asks == .choice { AnswerFields(answers: $draft.answers) }
@@ -185,8 +182,7 @@ private struct Writing: View {
       }
 
       if let to {
-        Delivery(
-          people: draft.chosen(from: to), isPicked: draft.who == .picked && student == nil)
+        Delivery(people: draft.chosen(from: to))
       }
     }
     .barTitleAfterHero(title)
@@ -194,19 +190,82 @@ private struct Writing: View {
       BusyButton(isBusy: sending.running != nil) {
         if let message { send(message) }
       } label: {
-        Text("Send", tableName: "Teacher")
+        sendWords(to)
       }
       .buttonStyle(.mainAction)
       .disabled(message == nil)
     }
     .presentsSheet(isPresented: $isPicking) {
-      PickStudents(students: to?.students ?? [], picked: draft.pickedIDs) { draft.pick($0) }
+      if let recipients { WhoseFamilies(recipients: recipients, draft: $draft) }
     }
     .onVisitEnd { sending.leave() }
   }
 
-  private func chip(_ words: Text, _ isOn: Bool, pick: @escaping () -> Void) -> some View {
-    ToggleChip(isOn: isOn, kind: .one, action: pick) { words }
+  private func isToOne(_ to: MessageDraft.Recipients?) -> Bool {
+    student != nil || to.map { draft.chosen(from: $0).count == 1 } == true
+  }
+
+  private func sendWords(_ to: MessageDraft.Recipients?) -> Text {
+    if let student {
+      let first = student.name.split(separator: " ").first.map(String.init) ?? student.name
+      return Text(
+        "Send to \(first)’s family", tableName: "Teacher",
+        comment: "[button] Sends a message to one student's family.")
+    }
+
+    return to.map { to in
+      Text(
+        "Send to \(draft.chosen(from: to).count(where: \.isReached)) families",
+        tableName: "Teacher", comment: "[button] Sends a message to so many families.")
+    }
+      ?? Text(
+        "Send to the whole school", tableName: "Teacher",
+        comment: "[button] Sends a message to every family of a school.")
+  }
+
+  /// Who gets it. A press changes it.
+  private func whoFor(
+    _ recipients: MessageRecipients, _ people: [MessageDraft.Student]
+  ) -> some View {
+    Button {
+      isPicking = true
+    } label: {
+      HStack(spacing: 12) {
+        ClassCircle(name: recipients.className, isNamed: true, isOnCard: true, size: 44)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(
+            "\(people.count(where: \.isReached)) families", tableName: "Teacher",
+            comment: "How many families a message goes to."
+          )
+          .typeStyle(.sectionTitle)
+          Group {
+            if draft.who == .everyone {
+              Text(
+                "All of \(recipients.className)", tableName: "Teacher",
+                comment:
+                  "A message goes to every family of one class. The variable is the class, such as 7B."
+              )
+            } else {
+              Text(verbatim: people.map(\.name).asList)
+            }
+          }
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+          .lineLimit(2)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        FaceStack(
+          people: people.prefix(3).map { FacePerson(id: $0.id, name: $0.name) }, size: 32)
+      }
+      .disclosureSelect()
+      .padding(.horizontal, 16)
+      .padding(.vertical, 12)
+      .background(
+        Color.muted.opacity(0.7), in: .rect(cornerRadius: Radius.xl, style: .continuous))
+    }
+    .buttonStyle(.press)
+    .accessibilityElement(children: .combine)
   }
 
   private func send(_ message: MessageDraft.Message) {
@@ -243,6 +302,132 @@ private struct Writing: View {
       LocalizedStringResource("That didn’t get through. Try again.", table: "Teacher")
     }
   }
+}
+
+extension MessageDraft.Asks {
+  fileprivate var symbol: String {
+    switch self {
+    case .nothing: "checkmark"
+    case .yesNo: "hand.thumbsup"
+    case .signature: "signature"
+    case .file: "camera"
+    case .choice: "list.bullet"
+    }
+  }
+
+  fileprivate var words: LocalizedStringResource {
+    switch self {
+    case .nothing:
+      LocalizedStringResource(
+        "Nothing", table: "Teacher", comment: "What a message to families asks back.")
+    case .yesNo:
+      LocalizedStringResource(
+        "Yes or no", table: "Teacher", comment: "What a message to families asks back.")
+    case .signature:
+      LocalizedStringResource(
+        "Their OK, signed", table: "Teacher", comment: "What a message to families asks back.")
+    case .file:
+      LocalizedStringResource(
+        "A photo or file", table: "Teacher", comment: "What a message to families asks back.")
+    case .choice:
+      LocalizedStringResource(
+        "Pick one", table: "Teacher", comment: "What a message to families asks back.")
+    }
+  }
+}
+
+/// Everybody, a group the class's own records suggest, or the ones pressed. It keeps whom it was for
+/// until the teacher confirms somebody else.
+private struct WhoseFamilies: View {
+  @Environment(\.dismiss) private var dismiss
+  @State private var who: MessageDraft.Who
+  @State private var picked: Set<String>
+  private let faceWidth = FaceWidth()
+
+  let recipients: MessageRecipients
+  @Binding var draft: MessageDraft
+
+  init(recipients: MessageRecipients, draft: Binding<MessageDraft>) {
+    self.recipients = recipients
+    _draft = draft
+    _who = State(initialValue: draft.wrappedValue.who)
+    _picked = State(initialValue: draft.wrappedValue.pickedIDs)
+  }
+
+  private var chosen: Set<String> {
+    switch who {
+    case .everyone: Set(recipients.students.map(\.personId))
+    case .picked: picked
+    case .group(let id): Set(recipients.groups.first { $0.id == id }?.personIds ?? [])
+    }
+  }
+
+  var body: some View {
+    let chosen = chosen
+
+    DetailsSheet(
+      title: Text(
+        "Whose families?", tableName: "Teacher",
+        comment: "Over a class's students, to pick whose families get a message.")
+    ) {
+      Section {
+        FlowLayout(spacing: 8) {
+          chip(
+            Text(
+              "All \(recipients.students.count)", tableName: "Teacher",
+              comment:
+                "A message goes to every family of one class. The variable is how many students."),
+            .everyone)
+          ForEach(recipients.groups, id: \.id) { group in
+            chip(Text(verbatim: Self.words(for: group)), .group(group.id))
+          }
+        }
+        .listBlock()
+      }
+      Section {
+        FaceGrid(faceWidth: faceWidth.value) {
+          ForEach(recipients.students, id: \.personId) { student in
+            let isOn = chosen.contains(student.personId)
+            FaceTile(
+              id: student.personId, name: Self.shown(student.name), tone: isOn ? .solid : .plain,
+              isOn: isOn
+            ) { press(student.personId) }
+          }
+        }
+        .listBlock()
+      }
+    } footer: {
+      Button {
+        if who == .picked { draft.pick(picked) } else { draft.who = who }
+        dismiss()
+      } label: {
+        Text(
+          "Done", tableName: "Teacher",
+          comment: "[button] Ends what a person was doing and closes it.")
+      }
+      .buttonStyle(.mainAction)
+      .disabled(chosen.isEmpty)
+    }
+  }
+
+  private func chip(_ words: Text, _ whom: MessageDraft.Who) -> some View {
+    ToggleChip(isOn: who == whom, kind: .one) {
+      who = whom
+    } label: {
+      words
+    }
+  }
+
+  /// From everybody, the first press starts over with that one: it's shorter than taking out all the
+  /// others.
+  private func press(_ id: String) {
+    picked = (who == .everyone ? [] : chosen).symmetricDifference([id])
+    who = .picked
+  }
+
+  private static func shown(_ name: String) -> ShownName {
+    ShownName(full: name, initials: FacePerson.initials(of: name), kept: name, short: name)
+  }
 
   /// What they have in common, such as "3 without “Chapter 2”".
   private static func words(for group: MessageRecipients.GroupsPayloadPayload) -> String {
@@ -266,67 +451,6 @@ private struct Writing: View {
         comment:
           "Students whose family didn't answer an earlier message, as people to write to. The second variable is what it said."
       )
-    }
-  }
-}
-
-extension MessageDraft.Asks {
-  fileprivate var words: LocalizedStringResource {
-    switch self {
-    case .nothing:
-      LocalizedStringResource(
-        "Nothing", table: "Teacher", comment: "What a message to families asks back.")
-    case .yesNo:
-      LocalizedStringResource(
-        "Yes or no", table: "Teacher", comment: "What a message to families asks back.")
-    case .signature:
-      LocalizedStringResource(
-        "Their OK, signed", table: "Teacher", comment: "What a message to families asks back.")
-    case .file:
-      LocalizedStringResource(
-        "A photo or file", table: "Teacher", comment: "What a message to families asks back.")
-    case .choice:
-      LocalizedStringResource(
-        "Pick one", table: "Teacher", comment: "What a message to families asks back.")
-    }
-  }
-}
-
-/// Keeps whom it was for until the teacher confirms somebody else.
-private struct PickStudents: View {
-  @Environment(\.dismiss) private var dismiss
-  @State private var picked: Set<String>
-
-  let students: [MessageDraft.Student]
-  let pick: (Set<String>) -> Void
-
-  init(
-    students: [MessageDraft.Student], picked: Set<String>, pick: @escaping (Set<String>) -> Void
-  ) {
-    self.students = students
-    self.pick = pick
-    _picked = State(initialValue: picked)
-  }
-
-  var body: some View {
-    DetailsSheet(title: Text("Students", tableName: "Teacher")) {
-      FlowLayout(spacing: 8) {
-        ForEach(students) { student in
-          ToggleChip(Text(verbatim: student.name), isOn: picked.contains(student.id)) {
-            picked.formSymmetricDifference([student.id])
-          }
-        }
-      }
-      .listBlock()
-    } footer: {
-      Button {
-        pick(picked)
-        dismiss()
-      } label: {
-        Text("Save", tableName: "Teacher")
-      }
-      .buttonStyle(.mainAction)
-      .disabled(picked.isEmpty)
     }
   }
 }
@@ -359,30 +483,37 @@ private struct AnswerFields: View {
   }
 }
 
-/// Whom it goes to by name, in how many languages, and whose family wouldn't get it.
+/// In how many languages it goes, and whose family wouldn't get it.
 private struct Delivery: View {
+  /// Past these, how many is enough: a teacher can't read a class of names under a box.
+  private static let mostNames = 4
+
   let people: [MessageDraft.Student]
-  let isPicked: Bool
 
   var body: some View {
     var seen: Set<String> = []
     let languages = people.flatMap(\.languages).filter { seen.insert($0).inserted }
     let unreached = people.filter { !$0.isReached }
-    let isNamed = isPicked && !people.isEmpty
 
-    if isNamed || languages.count > 1 || !unreached.isEmpty {
+    if languages.count > 1 || !unreached.isEmpty {
       Section {
         VStack(alignment: .leading, spacing: 12) {
-          if isNamed { Text(verbatim: people.map(\.name).asList) }
-
           if languages.count > 1 { LanguagesFact(languages: languages) }
 
           if !unreached.isEmpty {
             FactLine(symbol: "exclamationmark.triangle", color: .warning) {
-              Text(
-                "Nobody gets messages for \(unreached.map(\.name).asList)",
-                tableName: "Teacher",
-                comment: "The names of students with no adult who gets messages.")
+              if unreached.count > Self.mostNames {
+                Text(
+                  "Nobody gets messages for \(unreached.count) students", tableName: "Teacher",
+                  comment:
+                    "How many of a class's students have no adult who gets messages, before one is sent."
+                )
+              } else {
+                Text(
+                  "Nobody gets messages for \(unreached.map(\.name).asList)",
+                  tableName: "Teacher",
+                  comment: "The names of students with no adult who gets messages.")
+              }
             }
           }
         }

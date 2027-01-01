@@ -79,19 +79,11 @@ public struct MessageDraft: Hashable, Sendable {
   /// What a family picks one of, as typed.
   public var answers = ["", ""]
 
-  /// It starts with the fewest it could be for: one student, the first group the records suggest that
-  /// somebody would get it in, or nobody yet. `recipients` is nil for every family of a school.
-  public init(to recipients: Recipients?, about studentID: String? = nil) {
-    if let studentID {
-      pickedIDs = [studentID]
-      who = .picked
-    } else if let recipients {
-      let reached = Set(recipients.students.filter(\.isReached).map(\.id))
-      let first = recipients.groups.first { !reached.isDisjoint(with: $0.studentIDs) }
-      who = first.map { .group($0.id) } ?? .picked
-    } else {
-      who = .everyone
-    }
+  /// It's for one student's family, or for the whole class or school that was picked until somebody
+  /// says otherwise.
+  public init(about studentID: String? = nil) {
+    if let studentID { pickedIDs = [studentID] }
+    who = studentID == nil ? .everyone : .picked
   }
 
   public mutating func pick(_ ids: Set<String>) {
