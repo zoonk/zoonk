@@ -15,7 +15,7 @@ import { useExtracted } from "next-intl";
 import { isLow } from "./low";
 import { ShareBar } from "./share-row";
 import { SkillCards } from "./skill-cards";
-import { StuckStudents } from "./student-tiles";
+import { StuckStudents } from "./stuck-students";
 import { useComparedText, useResultText } from "./use-change-text";
 import { WritingPoints } from "./writing-points";
 
