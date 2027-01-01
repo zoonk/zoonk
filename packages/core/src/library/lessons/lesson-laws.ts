@@ -4,6 +4,7 @@ import { getLanguageCountry } from "@zoonk/utils/countries";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { loadCompanySources } from "../../brands/problems/_utils/company-sources";
 import { findAnsweringCompany } from "../../brands/problems/company-pages";
+import { readLawLessonBrief } from "../../teams/required/_utils/law-lesson-brief";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { toPrivateTo } from "../private-to";
@@ -55,6 +56,8 @@ function skipsLawResearch(lesson: LessonToCheck): boolean {
   return (
     lesson.targetLanguage !== null ||
     isSecondTakeIdentityKey(lesson.identityKey) ||
+    // Its law's card says which texts it stands on, in their own words.
+    readLawLessonBrief(lesson) !== null ||
     Boolean(lesson.homeChapter?.homeCourse?.productId)
   );
 }

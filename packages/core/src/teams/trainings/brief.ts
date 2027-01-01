@@ -32,6 +32,8 @@ const briefSchema = z.object({
    */
   asOf: z.record(z.string(), z.iso.datetime()).default({}),
   aside: z.array(z.string()).default([]),
+  /** Of a law's course of ours: each time today that somebody's ask had one of its languages written. */
+  asked: z.array(z.object({ at: z.iso.datetime(), courseId: uuidSchema() })).default([]),
   /** When somebody said to write its lessons. Null while they're only named, which is on us. */
   askedToWrite: z.iso.datetime().nullable().default(null),
   /** Nothing else of the company's is read for this course. */

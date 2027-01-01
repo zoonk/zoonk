@@ -63,6 +63,14 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     lessons: z.array(heldLessonSchema).min(1),
     requestId: uuidSchema(),
   }),
+  /** A law's course, on us: each of these languages, the one it's made in first, then whoever waited gets it. */
+  z.object({
+    courseIds: z.array(uuidSchema()),
+    job: z.literal("writeLaw"),
+    organizationId: uuidSchema(),
+    requestId: uuidSchema(),
+    trainingId: uuidSchema(),
+  }),
 ]);
 
 export type TeamsJob = z.infer<typeof teamsJobSchema>;
@@ -76,6 +84,11 @@ export function getTeamsJobTurn(job: TeamsJob): string | null {
   // Giving something and giving it a new day share their turns.
   if (job.job === "giveToAll") {
     return `${job.job}:${job.assignmentId}`;
+  }
+
+  // A second language is said from the first one, which another company may have asked for just before.
+  if (job.job === "writeLaw") {
+    return `${job.job}:${job.trainingId}`;
   }
 
   return job.job === "finishWaiting" || job.job === "movePeople" || job.job === "sendMessages"
@@ -99,6 +112,7 @@ export function getTeamsJobKey(job: TeamsJob): string {
     case "checkCourse":
     case "nameCourse":
     case "writeLanguage":
+    case "writeLaw":
     case "writeLessons":
     case "writeWords":
       return `${job.job}:${job.requestId}`;

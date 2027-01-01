@@ -1,4 +1,5 @@
 import { type HeldLesson, type TeamsJob } from "@zoonk/core/teams/jobs";
+import { type ContentAnalytics } from "../_shared/content-analytics";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
@@ -14,11 +15,16 @@ import {
   settleLibraryEditionsStep,
 } from "./steps/writing-steps";
 
+type Writing = { again?: string | null; analytics?: ContentAnalytics };
+
 /**
  * The hold goes with the run, which settles it. When somebody else's run is already writing the lesson, that one pays
  * and this hold is given back whole.
  */
-async function writeLesson({ holdId, lessonId }: HeldLesson, again: string | null): Promise<void> {
+async function writeLesson(
+  { holdId, lessonId }: HeldLesson,
+  { again, analytics }: Writing,
+): Promise<void> {
   try {
     const earlier = again
       ? await deliverCourseContent(openDraftLessonStep({ lessonId, run: again }))
@@ -32,7 +38,7 @@ async function writeLesson({ holdId, lessonId }: HeldLesson, again: string | nul
       await waitForRun(
         await startOnce(
           lessonContentWorkflow,
-          [{ lessonId, payer: { holdId }, wait: "later" }],
+          [{ analytics, lessonId, payer: { holdId }, wait: "later" }],
           getLessonContentHookToken(lessonId),
         ),
       );
@@ -51,11 +57,11 @@ async function writeLesson({ holdId, lessonId }: HeldLesson, again: string | nul
 /** All at once: whoever reads the course before saying yes waits for the last one. */
 export async function writeLessons(
   lessons: readonly HeldLesson[],
-  { again = null }: { again?: string | null } = {},
+  writing: Writing = {},
 ): Promise<void> {
   await settle(
     "teamsLessons",
-    lessons.map((lesson) => writeLesson(lesson, again)),
+    lessons.map((lesson) => writeLesson(lesson, writing)),
   );
 }
 

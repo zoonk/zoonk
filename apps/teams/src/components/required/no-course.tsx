@@ -8,13 +8,6 @@ export function useNoCourseLabel(): (taught: Exclude<WayTaught, "here">) => stri
   const t = useExtracted();
 
   return (taught) => {
-    if (taught === "soon") {
-      return t({
-        description: "Beside a course on a law that we're still writing.",
-        message: "Soon",
-      });
-    }
-
     if (taught === "noCourse") {
       return t({
         description: "Beside a training a law asks for that Zoonk has no course on.",
@@ -45,18 +38,6 @@ export function NoCourseNote({ taught }: { taught: WayTaught }) {
           description: "On the page of a training a law asks for that Zoonk has no course on.",
           message:
             "We don’t have this course yet. When your people take it somewhere else, record who and when, and we’ll keep the dates.",
-        })}
-      </p>
-    );
-  }
-
-  if (taught === "soon") {
-    return (
-      <p className="text-muted-foreground max-w-prose text-sm">
-        {t({
-          description: "On the page of a course on a law that we haven't finished writing.",
-          message:
-            "We’re still writing this course. If your people take it another way, record who and when, and we’ll keep the dates.",
         })}
       </p>
     );

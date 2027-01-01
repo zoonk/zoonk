@@ -8,6 +8,7 @@ import { nameCourse } from "./name-course";
 import { sendDueMessages } from "./send-due-messages";
 import { testSituation } from "./test-situation";
 import { writeLanguage } from "./write-language";
+import { writeLaw } from "./write-law";
 import { writeAskedLessons } from "./write-lessons";
 import { writeWords } from "./write-words";
 
@@ -38,6 +39,8 @@ export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
       return nameCourse(job);
     case "writeLanguage":
       return writeLanguage(job);
+    case "writeLaw":
+      return writeLaw(job);
     case "writeLessons":
       return writeAskedLessons(job);
     case "writeWords":

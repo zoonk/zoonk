@@ -2,7 +2,7 @@ import { type SeenTraining } from "@/components/courses/seen-training";
 import { LawLeavesOut } from "@/components/laws/law-leaves-out";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
+import { readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
@@ -24,9 +24,7 @@ export async function OurCourse({
   const card = found && readCardIn(found, rules.place);
   const isTaughtHere = taught === "here";
 
-  const lessons = isTaughtHere
-    ? await listOurLessons({ cardId, locale: await getAppLocale() })
-    : null;
+  const ours = isTaughtHere ? await readOurCourse({ cardId, locale: await getAppLocale() }) : null;
 
   return (
     card && (
@@ -42,7 +40,7 @@ export async function OurCourse({
           card={card}
           company={company}
           isTaughtHere={isTaughtHere}
-          lessons={lessons}
+          lessons={ours?.lessons ?? null}
           place={rules.place}
         />
         <NoCourseNote taught={taught} />

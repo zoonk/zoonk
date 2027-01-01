@@ -2,6 +2,7 @@ import "server-only";
 import { asc, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { type TeamLesson, findTwin } from "../languages/language-pair";
+import { readLawLessonBrief } from "../required/_utils/law-lesson-brief";
 import { readWaitedLessonId } from "../writing/waiting-lessons";
 import { readLessonTexts } from "./points/lesson-text";
 
@@ -39,10 +40,12 @@ async function readFirstLanguage(
 }
 
 /**
- * The rules it was given to teach, and in another language, the lesson it repeats. Null for any lesson that
+ * The rules it was given to teach, what the law says where it's one of ours on a law, and in another language, the lesson it repeats. Null for any lesson that
  * isn't a team's.
  */
-export async function readTeamLessonBrief(lesson: TeamLesson): Promise<string | null> {
+export async function readTeamLessonBrief(
+  lesson: TeamLesson & { language: string },
+): Promise<string | null> {
   const { homeChapter, identityKey, organizationId, ownerId } = lesson;
 
   if (!organizationId || ownerId || !homeChapter?.homeCourse) {
@@ -59,6 +62,7 @@ export async function readTeamLessonBrief(lesson: TeamLesson): Promise<string | 
   const rules = [...said, ...(twin?.lost ?? [])];
 
   const parts = [
+    readLawLessonBrief(lesson)?.brief,
     rules.length > 0 && [RULES, ...rules].join("\n"),
     gone.length > 0 && [GONE, ...gone].join("\n"),
     twin && [SAME_LESSON, twin.text].join("\n"),

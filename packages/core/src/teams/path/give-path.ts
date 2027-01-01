@@ -15,6 +15,7 @@ import { oweMessage } from "../messages/owe-message";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { giveMissing } from "../work/give-missing";
+import { askForLaws } from "../writing/ask-for-law";
 import { checkThings } from "./_utils/check-things";
 import { readRows } from "./_utils/month-rows";
 import {
@@ -25,7 +26,7 @@ import {
   readGivings,
   saveRows,
 } from "./_utils/path-givings";
-import { isPicked } from "./path-contract";
+import { isPicked, listLearned } from "./path-contract";
 
 const MAX_GROUPS = 200;
 
@@ -148,7 +149,7 @@ export const givePath = defineTeamsChange({
   output: z.object({ pathId: uuidSchema() }),
   reach: "people",
   run: async ({ actor, db: people, now, tx }, { pathId, to: asked }) => {
-    const { organizationId, personId: givenById } = actor;
+    const { organizationId, personId: givenById, userId } = actor;
     const path = await findPath(people, pathId);
 
     await checkTargets({ actor, db: people }, toTargets(asked));
@@ -195,6 +196,8 @@ export const givePath = defineTeamsChange({
     } else {
       await prepareWhoIsComing(tx, { now, organizationId, to, today });
     }
+
+    await askForLaws(tx, { now, organizationId, trainingIds: listLearned(picked), userId });
 
     return {
       aboutId: pathId,

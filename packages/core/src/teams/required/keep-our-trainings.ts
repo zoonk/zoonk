@@ -1,15 +1,20 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
+import { startFollowUps } from "../../follow-ups/follow-up-starter";
+import { recordFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
+import { getContentCountryScope } from "../../library/content-country";
 import { withSlugs } from "../../library/instruments/save-rows";
 import { lawCourses } from "../../requirements/course-hours";
 import { type Requirement } from "../../requirements/requirement-contract";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
+import { lockLawCourses } from "../writing/law-courses";
 import { getMark } from "./_utils/get-mark";
 import {
   type LawLesson,
@@ -30,6 +35,13 @@ function named(title: string) {
 
 function getVersion({ changes = [] }: Requirement): number {
   return 1 + changes.filter(({ inLessons }) => inLessons).length;
+}
+
+/** A law of several countries has each of its languages as its own country speaks it. */
+function getCountry({ places }: Requirement, language: string): string | null {
+  const countries = new Set(places.map(({ country }) => country));
+  const [country] = countries;
+  return countries.size === 1 ? getContentCountryScope({ country, language }) : null;
 }
 
 type Outline = { card: Requirement; language: SupportedLocale; organizationId: string };
@@ -90,6 +102,7 @@ async function saveOutline(
         ...FROM_CARD,
         ...home,
         ...named(title),
+        country: getCountry(card, language),
         generatedAt: new Date(),
         isPublished: false,
         outlineStatus: "completed",
@@ -252,10 +265,11 @@ async function findWritten(tx: TransactionClient, client: SystemDb) {
 }
 
 /**
- * A law's course is offered to companies from the day every lesson of one of its languages is written, and never
- * before.
+ * Nobody opens a law's course before every lesson of one of its languages is written. It answers the ones it opened,
+ * for whoever gives them to the people who wait (`listWhoGivesLaw`).
  */
-async function openWritten(tx: TransactionClient, organizationId: string): Promise<number> {
+async function openWritten(tx: TransactionClient, organizationId: string): Promise<string[]> {
+  await lockLawCourses(tx, organizationId);
   const client = systemDb(tx, organizationId);
   const written = await findWritten(tx, client);
 
@@ -279,15 +293,48 @@ async function openWritten(tx: TransactionClient, organizationId: string): Promi
       }),
     );
 
-  return written.length;
+  return [...new Set(written.map(({ trainingId }) => trainingId))];
 }
 
-/** Two batches at once each look after both are saved, so the last one sees all. */
-export async function openWrittenTrainings(): Promise<void> {
+/** Internal workflow bridge. */
+export async function openWrittenLaws(organizationId: string): Promise<void> {
+  await db.transaction((tx) => openWritten(tx, organizationId));
+}
+
+/**
+ * Once our staff sent lessons. Two batches at once each look after both are saved, so the last one sees all. With
+ * nothing left to write, the job only gives it to whoever waited.
+ */
+export async function openSentTrainings(userId: string): Promise<void> {
   const organizationId = await findOurCompany();
 
-  if (organizationId) {
-    await db.transaction((tx) => openWritten(tx, organizationId));
+  if (!organizationId) {
+    return;
+  }
+
+  const opened = await db.transaction(async (tx) => {
+    const trainingIds = await openWritten(tx, organizationId);
+
+    await recordFollowUps({
+      db: tx,
+      followUps: trainingIds.map((trainingId) => ({
+        input: {
+          courseIds: [],
+          job: "writeLaw",
+          organizationId,
+          requestId: randomUUID(),
+          trainingId,
+        },
+        kind: "teams",
+      })),
+      userId,
+    });
+
+    return trainingIds;
+  });
+
+  if (opened.length > 0) {
+    await startFollowUps(userId);
   }
 }
 
@@ -315,5 +362,5 @@ export async function keepOurTrainings({
   }, Promise.resolve(0));
 
   const opened = await db.transaction((tx) => openWritten(tx, organizationId));
-  return { opened, outlined };
+  return { opened: opened.length, outlined };
 }

@@ -172,8 +172,8 @@ export function GiveNotes({
         <Note icon={PenLineIcon}>
           {t({
             description:
-              "Under who gets a course: nobody can take it before its first lessons are written, which has just begun.",
-            message: "Its first lessons are being written. People get it once they’re there.",
+              "Under who gets a course that isn't written yet: giving it starts that, and nobody can take it before.",
+            message: "It isn’t written yet. People get it as soon as it is.",
           })}
         </Note>
       )}

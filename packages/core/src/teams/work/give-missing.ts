@@ -226,7 +226,9 @@ export async function giveMissing(
   const missing = await withoutWaiting(db, {
     missing: plans.flatMap(({ create }) => create),
     now,
+    organizationId,
     people: people.map(({ id, language }) => ({ id, language: language ?? languages[0] ?? null })),
+    tx,
   });
 
   return missing.length > 0 && (await mayGive(tx, { closedAt, now, organizationId }))

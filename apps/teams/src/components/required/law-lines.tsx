@@ -5,7 +5,7 @@ import { getLawLessonPath, getRequirementPath } from "@/lib/required-paths";
 import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type Place } from "@zoonk/core/requirements/where";
-import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
+import { type OurLesson } from "@zoonk/core/teams/required/read-our-course";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -183,7 +183,7 @@ export function LawLines({
   card: LawCard;
   company: string;
   isTaughtHere?: boolean;
-  /** Null while we're writing them. */
+  /** None of them opens before the whole course is there. */
   lessons: readonly OurLesson[] | null;
   /** Where it's read for, whose own name no line says again. */
   place?: Place;

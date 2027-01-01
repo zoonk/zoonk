@@ -8,6 +8,7 @@ import { getRequirementPath } from "@/lib/required-paths";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
+import { type OurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -18,6 +19,7 @@ import { useExtracted } from "next-intl";
 import { findObstacle } from "./find-obstacle";
 import { GiveLaw } from "./give-law";
 import { hasPart, listWaiting } from "./has-part";
+import { LawCourse } from "./law-course";
 import { LawFour } from "./law-four";
 import { NoCourseNote, useNoCourseLabel } from "./no-course";
 import { ObstacleCard } from "./obstacle";
@@ -190,12 +192,15 @@ function MainAction({
 export function RequirementView({
   color,
   cost,
+  ours,
   shown,
   ...given
 }: Shown & {
   color: string | null;
   /** What writing costs, only while something isn't in a language some of them read. */
   cost: WritingCost | null;
+  /** Our course on its law, once it's given. */
+  ours: OurCourse | null;
   /** Which of its people, where they're too many for one page. */
   shown: ShownPeople;
 }) {
@@ -219,6 +224,9 @@ export function RequirementView({
           obstacle={obstacle}
           required={{ id: required.id, part: required.part }}
         />
+      )}
+      {ours && ours.course !== "written" && (
+        <LawCourse company={company} course={ours} mayTryAgain={runs} trainingId={required.id} />
       )}
       <TrainingPeople shown={shown} {...given} />
       {hasPart(required, { recordsHere, rows, runs }) && (

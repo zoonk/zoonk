@@ -10,6 +10,7 @@ import { type Ticked, saySaidGroups, tickedSchema } from "../required/_utils/sai
 import { getEdition } from "../trainings/get-edition";
 import { findGivingProblem, isCatalogCourse } from "../trainings/whats-left";
 import { lockPeople } from "../work/_utils/lock-people";
+import { askForLaws } from "../writing/ask-for-law";
 import {
   type GivenThing,
   type GivenTo,
@@ -213,6 +214,11 @@ export const give = defineTeamsChange({
     }
 
     const given = await giveOut(tx, { assignmentId: assignment.id, now, organizationId, userId });
+
+    // After its people are held, as whatever gives to somebody waits for a course that's being written.
+    if (made && what.kind === "training") {
+      await askForLaws(tx, { now, organizationId, trainingIds: [what.trainingId], userId });
+    }
 
     const after: HistoryFields = {
       by: toHistoryBy(by),

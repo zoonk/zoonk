@@ -111,3 +111,8 @@ export function isPicked(thing: PathThing): boolean {
 
   return thing.kind !== "practice" || thing.situationId !== null;
 }
+
+/** The courses among these, one somebody hasn't picked yet left out. */
+export function listLearned(things: readonly PathThing[]): string[] {
+  return things.flatMap((thing) => (thing.kind === "learn" ? (thing.trainingId ?? []) : []));
+}

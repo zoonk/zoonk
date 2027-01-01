@@ -1,4 +1,5 @@
 import { sleep } from "workflow";
+import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { closeWorkStep, holdNamedLessonsStep } from "./steps/writing-steps";
 import { writeLessons } from "./write-lessons";
@@ -7,10 +8,13 @@ import { writeLessons } from "./write-lessons";
 const ROOM_WAIT = "6h";
 const MAX_ROOM_WAITS = 140;
 
-type Named = Omit<Parameters<typeof holdNamedLessonsStep>[0], "isFirst">;
+type Named = Omit<Parameters<typeof holdNamedLessonsStep>[0], "isFirst"> & {
+  analytics?: ContentAnalytics;
+};
 
 /** False when nothing of it was left to write once room came: somebody else did, or put the course away. */
 export async function writeNamedLessons({
+  analytics,
   beside,
   courseId,
   payer,
@@ -29,7 +33,7 @@ export async function writeNamedLessons({
         requestId,
       });
 
-      await writeLessons(held);
+      await writeLessons(held, { analytics });
       return { isOver: !isFirst && held.length === 0, waiting };
     },
     times: MAX_ROOM_WAITS,

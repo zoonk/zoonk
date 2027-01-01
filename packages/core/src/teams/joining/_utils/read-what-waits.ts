@@ -32,7 +32,6 @@ export async function readWhatWaits(
 
   const inPerson = await findTaughtInPerson(client, {
     trainingIds: everything.flatMap(({ trainingId }) => trainingId ?? []),
-    tx,
   });
 
   // A class waits for whoever teaches it.
@@ -60,6 +59,11 @@ export async function readWhatWaits(
   return waiting.flatMap(({ kind, situationId, trainingId }): Waiting[] => {
     const training = kind === "training" && trainings.find(({ id }) => id === trainingId);
     const situation = kind === "situation" && situations.find(({ id }) => id === situationId);
+
+    // One of ours that's still being written is theirs once it's there.
+    if (training && editionOf.get(training.id)?.isReady === false) {
+      return [];
+    }
 
     if (training) {
       return [

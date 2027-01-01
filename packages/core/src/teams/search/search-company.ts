@@ -1,8 +1,8 @@
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import "server-only";
+import { type WayTaught } from "../../requirements/course-hours";
 import { readOwn } from "../access/run-own-capability";
 import { readTeams } from "../access/run-teams-capability";
-import { type WayHere } from "../required/_utils/way-taught";
 import { pickFew } from "./search-contract";
 import { searchMade } from "./search-made";
 import { searchOwn } from "./search-own";
@@ -29,7 +29,7 @@ export type CompanySearch = {
     cardId: string | null;
     id: string | null;
     /** Null once it's on the list. */
-    taught: WayHere | null;
+    taught: WayTaught | null;
     title: string;
   })[];
 };

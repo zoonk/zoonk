@@ -16,12 +16,14 @@ import { type TeachableCourse, findTeachableCourses } from "./find-teachable-cou
 export type Edition = Pick<TeamsEdition, "chapterIds" | "courseId" | "id" | "language"> & {
   /** Whose rows hold it: ours for a law's course the company didn't change. */
   organizationId: string;
+  /** False for a law's course of ours that isn't whole yet: its lessons are only names, and none of them opens. */
+  isReady: boolean;
   title: string | null;
 } & Pick<TeachableCourse, "chapters" | "isCatalog" | "lessons">;
 
 type Asked = { language: string | null; trainingId: string };
 
-type Holder = { editions: TeamsEdition[]; organizationId: string };
+type Holder = { editions: TeamsEdition[]; isOurs: boolean; organizationId: string };
 
 const NONE: TeamsEdition[] = [];
 
@@ -46,18 +48,20 @@ async function findOurs(tx: TransactionClient, cardIds: string[]): Promise<Map<s
 
   const client = systemDb(tx, organizationId);
 
-  const written = await client.query.teamsTrainings.findMany({
-    where: { cardId: { in: [...cardIds] }, state: "ready" },
+  const trainings = await client.query.teamsTrainings.findMany({
+    where: { cardId: { in: [...cardIds] }, state: { ne: "retired" } },
   });
 
   const editions = await listEditions(
     client,
-    written.map(({ id }) => id),
+    trainings.map(({ id }) => id),
   );
 
   return new Map(
-    written.flatMap(({ cardId, id }) =>
-      cardId ? [[cardId, { editions: editions.get(id) ?? NONE, organizationId }]] : [],
+    trainings.flatMap(({ cardId, id }) =>
+      cardId
+        ? [[cardId, { editions: editions.get(id) ?? NONE, isOurs: true, organizationId }]]
+        : [],
     ),
   );
 }
@@ -93,19 +97,25 @@ async function findHolders(
   return new Map(
     trainings.flatMap(({ cardId, id }) => {
       const own = editions.get(id);
-      const holder = own ? { editions: own, organizationId } : cardId && ours.get(cardId);
+
+      const holder = own
+        ? { editions: own, isOurs: false, organizationId }
+        : cardId && ours.get(cardId);
+
       return holder ? [[id, holder]] : [];
     }),
   );
 }
 
+/** One of ours that nobody asked for yet, or that's being written, has its name and its lessons' already. */
 function pickEdition(
-  { editions }: Holder,
+  { editions, isOurs }: Holder,
   { language, main }: { language: string | null; main?: string },
 ): TeamsEdition | undefined {
   const ready = editions.filter(({ readyAt }) => readyAt !== null);
-  const inLanguage = (wanted?: string | null) => ready.find((one) => one.language === wanted);
-  return inLanguage(language) ?? inLanguage(main) ?? ready[0];
+  const shown = ready.length === 0 && isOurs ? editions : ready;
+  const inLanguage = (wanted?: string | null) => shown.find((one) => one.language === wanted);
+  return inLanguage(language) ?? inLanguage(main) ?? shown[0];
 }
 
 type AskedOf = { asked: readonly Asked[]; organizationId: string };
@@ -180,6 +190,7 @@ export async function getEditions(
 
   return picked.map((one) => {
     const course = one && courseOf.get(one);
+    const isReady = one !== null && one.edition.readyAt !== null;
 
     return course
       ? {
@@ -188,8 +199,11 @@ export async function getEditions(
           courseId: one.edition.courseId,
           id: one.edition.id,
           isCatalog: course.isCatalog,
+          isReady,
           language: one.edition.language,
-          lessons: course.lessons,
+          lessons: isReady
+            ? course.lessons
+            : course.lessons.map((lesson) => ({ ...lesson, isSetAside: false, isWritten: false })),
           organizationId: one.organizationId,
           title: one.edition.language === main ? null : course.title,
         }
@@ -199,7 +213,7 @@ export async function getEditions(
 
 /**
  * In their language once every lesson of it is written, else in the company's main one, else in the first
- * there was. Null when none is ready. It says nothing of whether they may take it, which is their work's or
+ * there was. Null when none is ready, unless it's one of ours (`isReady`). It says nothing of whether they may take it, which is their work's or
  * the open training's to say.
  */
 export async function getEdition(

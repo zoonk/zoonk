@@ -7,7 +7,6 @@ import { findSetAside } from "../../lessons/_utils/set-aside";
 import { findPlaces } from "../../path/_utils/find-who";
 import { getCompanyDay } from "../../required/_utils/today";
 import { findLaw, toPersonReader, toPlace } from "../../required/law-reader";
-import { findOurTrainings } from "../../required/our-trainings";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 import { isFirstClass } from "./first-class";
 import { type FinishedWork, isTaughtInPerson, listNeeds } from "./list-needs";
@@ -62,17 +61,6 @@ export async function addTheirs(
     }),
     findPlaces(client, works),
   ]);
-
-  const hasParts = new Set(parts.map(({ workId }) => workId));
-
-  // Nobody began a course that isn't written, so only a law's that nobody opened yet is looked for.
-  const unopened = works.flatMap(({ id, training }) =>
-    training?.cardId && training.editions.length === 0 && !hasParts.has(id)
-      ? [training.cardId]
-      : [],
-  );
-
-  const ours = unopened.length > 0 ? await findOurTrainings(tx, unopened) : null;
 
   const setAside = await findSetAside(
     tx,
@@ -130,9 +118,6 @@ export async function addTheirs(
       { doneOn: work.doneOn ?? today, lawGroup: groupOf(work), trainingId: work.trainingId },
       recordsOf(work),
     ),
-    isWritten:
-      !unopened.includes(work.training?.cardId ?? "") ||
-      Boolean(ours?.has(work.training?.cardId ?? "")),
     lawGroup: groupOf(work),
     parts: parts.filter(
       ({ doneAt, lessonId, workId }) =>
@@ -174,7 +159,7 @@ export function findLastDay({
 }
 
 export function listWorkNeeds(
-  { card, channels, company, isFirstTime, isWritten, parts, reader, work }: OpenWork,
+  { card, channels, company, isFirstTime, parts, reader, work }: OpenWork,
   { isTicked = false, saved = {} }: { isTicked?: boolean; saved?: Partial<FinishedWork> } = {},
 ): WorkNeed[] {
   return listNeeds({
@@ -185,7 +170,6 @@ export function listWorkNeeds(
     hasEditions: Boolean(work.training?.editions.length),
     isFirstTime,
     isTicked,
-    isWritten,
     parts,
     reader,
     training: work.training,
@@ -193,20 +177,12 @@ export function listWorkNeeds(
   });
 }
 
-export function isClassOnly({
-  card,
-  channels,
-  company,
-  isWritten,
-  reader,
-  work,
-}: OpenWork): boolean {
+export function isClassOnly({ card, channels, company, reader, work }: OpenWork): boolean {
   return isTaughtInPerson({
     card,
     channels,
     company,
     hasEditions: Boolean(work.training?.editions.length),
-    isWritten,
     reader,
     training: work.training,
   });

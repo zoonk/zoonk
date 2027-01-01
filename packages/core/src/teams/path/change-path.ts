@@ -8,6 +8,7 @@ import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
+import { askForLaws } from "../writing/ask-for-law";
 import { checkThings, checkWho } from "./_utils/check-things";
 import { readRows } from "./_utils/month-rows";
 import {
@@ -24,6 +25,7 @@ import {
   type PathThing,
   type SavedRow,
   isPicked,
+  listLearned,
   pathThingSchema,
   pathTitleSchema,
 } from "./path-contract";
@@ -121,7 +123,8 @@ async function changeRow(
     now,
     organizationId,
     path,
-  }: { change: RowChange; now: Date; organizationId: string; path: TeamsPath },
+    userId,
+  }: { change: RowChange; now: Date; organizationId: string; path: TeamsPath; userId: string },
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
   const { id: pathId } = path;
@@ -174,6 +177,10 @@ async function changeRow(
   }
 
   await bringUpToDate(tx, { now, organizationId, personIds });
+
+  if (row && missing.length > 0) {
+    await askForLaws(tx, { now, organizationId, trainingIds: listLearned([row.thing]), userId });
+  }
 }
 
 /**
@@ -186,7 +193,7 @@ export const changePath = defineTeamsChange({
   needs: "writes",
   output: z.object({ pathId: uuidSchema() }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, now, tx }, { change, pathId }) => {
+  run: async ({ actor: { organizationId, userId }, db, now, tx }, { change, pathId }) => {
     const path = await db.query.teamsPaths.findFirst({ where: { id: pathId } });
 
     if (!path) {
@@ -237,7 +244,7 @@ export const changePath = defineTeamsChange({
       }
     }
 
-    await changeRow(tx, { change, now, organizationId, path });
+    await changeRow(tx, { change, now, organizationId, path, userId });
     return changed;
   },
   tool: false,

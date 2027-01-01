@@ -2,7 +2,6 @@ import { type Question } from "@/components/questions";
 import { readWords } from "@/lib/read-words";
 import {
   countCourseMinutes,
-  findLawCourse,
   getWayTaught,
   listLongerHours,
 } from "@zoonk/core/requirements/course-hours";
@@ -25,7 +24,7 @@ import { type ToldClaim } from "./use-told";
 export type OfLaw = {
   card: LawCard;
   view: LawView;
-  /** Ours, once every lesson is written in the page's language. */
+  /** Ours, written or not. */
   course: Requirement | null;
 };
 
@@ -49,19 +48,12 @@ function useWithoutCourse(card: LawCard, place: Place): string {
     });
   }
 
-  return findLawCourse(card)
-    ? t({
-        description:
-          "Answers “What does it have to cover?”, over the list, for a training whose course we haven't finished writing.",
-        message:
-          "Our course on it isn’t ready yet. Give it another way for now, record who took it and when, and we keep the dates.",
-      })
-    : t({
-        description:
-          "Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has.",
-        message:
-          "We don’t have a course that long. Give it another way, record who took it and when, and we keep the dates.",
-      });
+  return t({
+    description:
+      "Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has.",
+    message:
+      "We don’t have a course that long. Give it another way, record who took it and when, and we keep the dates.",
+  });
 }
 
 function useCourseQuestions({ card, course, view }: OfLaw): Question[] {

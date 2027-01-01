@@ -22,7 +22,7 @@ import { getLawsTitle } from "@/lib/required-words";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
+import { readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -48,13 +48,13 @@ async function readLaw({ params, searchParams }: Props) {
   const place = readPlaceParam(query);
   const law = await getLaw(address, card.id, place);
 
-  const lessons = law.taught === "here" ? await listOurLessons({ cardId: card.id, locale }) : null;
+  const ours = law.taught === "here" ? await readOurCourse({ cardId: card.id, locale }) : null;
 
   return {
     address,
     card: readCardIn(card, law.rules.place),
     law,
-    lessons,
+    lessons: ours?.lessons ?? null,
     locale,
     place: place ?? null,
     query,
@@ -95,7 +95,7 @@ async function ReadyLaw(props: Props) {
           askIds={askIds}
           card={card}
           company={address}
-          isTaughtHere={taught === "here" || taught === "soon"}
+          isTaughtHere={taught === "here"}
           lessons={lessons}
           place={rules.place}
         />

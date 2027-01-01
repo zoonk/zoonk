@@ -19,14 +19,18 @@ export function listLongerHours(card: Requirement) {
     .filter(({ minutes }) => typeof minutes === "number" && minutes > ours);
 }
 
-/** `elsewhere`: the law sets more hours than our course fills, so we'd be giving them one that never counts. */
+/**
+ * `here`: by a course of ours, written or not: the first company that gives it has it written. `elsewhere`: the law
+ * sets more hours than our course fills, so we'd be giving them one that never counts.
+ */
 export const WAYS_TAUGHT = ["elsewhere", "here", "inPerson", "noCourse"] as const;
+export type WayTaught = (typeof WAYS_TAUGHT)[number];
 
 /**
- * `noCourse`: a screen could teach it, and we haven't written it. One whose schedule nobody was asked for is `here`
+ * `noCourse`: a screen could teach it, and we have no course on it. One whose schedule nobody was asked for is `here`
  * when our course fills any of them. Once they were asked and don't know, it may be the one that takes longer.
  */
-export function getWayTaught(card: LawCard, reader: LawReader): (typeof WAYS_TAUGHT)[number] {
+export function getWayTaught(card: LawCard, reader: LawReader): WayTaught {
   if (!hasLessons(card)) {
     return card.asks.some(({ by }) => by === "lesson") ? "noCourse" : "inPerson";
   }

@@ -4,16 +4,16 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type Clock, getClock } from "../../requirements/clocks";
+import { getWayTaught } from "../../requirements/course-hours";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readPictures } from "../pictures/read-pictures";
 import { listLoose, looseSchema } from "../proof/loose-records";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay } from "./_utils/today";
-import { getWayHere, wayHereSchema } from "./_utils/way-taught";
+import { wayTaughtSchema } from "./_utils/way-taught";
 import { listCardChanges } from "./law-changes";
 import { findLaw } from "./law-reader";
 import { roundSchema } from "./often";
-import { findOurTrainings } from "./our-trainings";
 
 const daySchema = z.iso.date();
 
@@ -31,7 +31,7 @@ const rowSchema = roundSchema.extend({
     .describe("The nearest day somebody has to take it by, or it stops being good for somebody"),
   picture: lessonIconSchema.nullable(),
   recorded: z.int().nonnegative().describe("People with a record of it, good or not anymore"),
-  taught: wayHereSchema,
+  taught: wayTaughtSchema,
   title: z.string(),
 });
 
@@ -82,7 +82,7 @@ export const listRequired = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }) => {
-    const [company, trainings, ours, loose] = await Promise.all([
+    const [company, trainings, loose] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findMany({
         orderBy: (row) => [asc(row.createdAt), asc(row.id)],
@@ -95,7 +95,6 @@ export const listRequired = defineTeamsRead({
           },
         },
       }),
-      findOurTrainings(),
       listLoose(db),
     ]);
 
@@ -124,7 +123,7 @@ export const listRequired = defineTeamsRead({
         nextOn: findNextDay(covers),
         picture: pictureOf(training),
         recorded,
-        taught: law ? getWayHere(law.card, { ours, reader: law.reader }) : ("here" as const),
+        taught: law ? getWayTaught(law.card, law.reader) : ("here" as const),
         title,
       };
     });

@@ -25,7 +25,7 @@ import { rulesSchema } from "./_utils/rules-schema";
 import { readSaidGroups, saidGroupsSchema } from "./_utils/said-groups";
 import { isOnScreen, takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
-import { wayHereSchema } from "./_utils/way-taught";
+import { wayTaughtSchema } from "./_utils/way-taught";
 import { WHATS_LEFT, type WhatsLeft } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
@@ -109,11 +109,9 @@ function readOfLaw(
   const { card, reader } = law;
 
   return {
-    ...readLaw(card, { ours, reader }),
+    ...readLaw(card, reader),
     changesOn: listCardChanges(law, today)[0]?.since ?? null,
-    classFields: listClassFields(law, {
-      isOnScreen: isOnScreen({ law: { ...law, ours }, training }),
-    }),
+    classFields: listClassFields(law, { isOnScreen: isOnScreen({ law, training }) }),
     languages: [...(ours.get(card.id)?.languages ?? [])],
     lawGiving: getLawGiving(card, reader),
     missingNeeds: listMissingNeeds(card, training),
@@ -179,7 +177,7 @@ export const readRequired = defineTeamsRead({
     saidGroups: saidGroupsSchema,
     selfId: uuidSchema().nullable(),
     takesClass: z.boolean(),
-    taught: wayHereSchema,
+    taught: wayTaughtSchema,
     title: z.string(),
     today: z.date(),
     untaughtIds: z.array(z.string()),
@@ -304,8 +302,7 @@ export const readRequired = defineTeamsRead({
       remind: { ...remind, dueOn: remind.dueOn && toIsoDay(remind.dueOn) },
       saidGroups,
       selfId: runs ? null : actor.personId,
-      takesClass:
-        training.state === "ready" && takesClass({ law: law && { ...law, ours }, training }),
+      takesClass: training.state === "ready" && takesClass({ law, training }),
       title: training.title,
       today,
       words: runs ? gap : null,

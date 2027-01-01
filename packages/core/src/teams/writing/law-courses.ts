@@ -1,0 +1,154 @@
+import "server-only";
+import { type Filter, type TransactionClient, foundRow } from "@zoonk/db";
+import { lockCourseHome } from "@zoonk/db/course-home";
+import { isTaughtHere } from "../../requirements/course-hours";
+import { type SystemDb, systemDb } from "../access/system-db";
+import { findOurCompany } from "../our-company";
+import { findLaw } from "../required/law-reader";
+import { isGoing, readBrief } from "../trainings/brief";
+import { EDITIONS_IN_ORDER } from "../trainings/in-order";
+
+/** A law's course the company takes as we wrote it. Its own copy has editions, and it writes those. */
+export const TAKEN_AS_IT_IS = {
+  cardId: { isNotNull: true },
+  editions: false,
+  state: { ne: "retired" },
+} satisfies Filter<"teamsTrainings">;
+
+/** Which of these courses are ours, by their law. One this place's law wants more hours for isn't. */
+async function listOurs(
+  db: SystemDb,
+  trainingIds: readonly string[],
+): Promise<{ cardOf: ReadonlyMap<string, string>; languages: readonly string[] }> {
+  const [company, trainings] = await Promise.all([
+    db.query.teamsCompanies.findFirst().then(foundRow),
+    db.query.teamsTrainings.findMany({
+      where: { ...TAKEN_AS_IT_IS, id: { in: [...trainingIds] } },
+    }),
+  ]);
+
+  const laws = trainings.flatMap((training): [string, string][] => {
+    const law = findLaw(company, training);
+    return law && isTaughtHere(law.card, law.reader) ? [[training.id, law.card.id]] : [];
+  });
+
+  return { cardOf: new Map(laws), languages: company.languages };
+}
+
+function findByLaw(
+  tx: TransactionClient,
+  { cardIds, ourId }: { cardIds: string[]; ourId: string },
+) {
+  return systemDb(tx, ourId).query.teamsTrainings.findMany({
+    orderBy: { id: "asc" },
+    where: { cardId: { in: cardIds }, state: { ne: "retired" } },
+    with: { editions: EDITIONS_IN_ORDER },
+  });
+}
+
+export type LawCourse = Awaited<ReturnType<typeof findByLaw>>[number];
+
+function isWholeIn({ editions }: LawCourse, languages: readonly string[]): boolean {
+  return pickEditions(editions, languages).every(({ readyAt }) => readyAt !== null);
+}
+
+/** The company's languages that the course has, in the company's order. With none of them, the one it's made in. */
+export function pickEditions<Edition extends { language: string }>(
+  editions: readonly Edition[],
+  languages: readonly string[],
+): Edition[] {
+  const theirs = languages.flatMap(
+    (language) => editions.find((edition) => edition.language === language) ?? [],
+  );
+
+  return theirs.length > 0 ? theirs : editions.slice(0, 1);
+}
+
+/**
+ * What a course becoming whole and somebody being given it have to agree on: whichever is second sees the first, so
+ * nobody is left waiting for a course that's there. One lock for all of ours, taken after a company's people.
+ */
+export function lockLawCourses(tx: TransactionClient, ourId: string): Promise<void> {
+  return lockCourseHome({ homeId: ourId, transaction: tx });
+}
+
+/** Under `lockLawCourses` while any of them has a language to write, which is once in the life of each. */
+export async function holdLawCourses(
+  tx: TransactionClient,
+  { organizationId, trainingIds }: { organizationId: string; trainingIds: readonly string[] },
+): Promise<{ courseOf: ReadonlyMap<string, LawCourse>; languages: readonly string[] } | null> {
+  const { cardOf, languages } =
+    trainingIds.length > 0
+      ? await listOurs(systemDb(tx, organizationId), trainingIds)
+      : { cardOf: new Map<string, string>(), languages: [] };
+
+  const ourId = cardOf.size > 0 ? await findOurCompany(tx) : null;
+
+  if (!ourId) {
+    return null;
+  }
+
+  const asked = { cardIds: [...new Set(cardOf.values())], ourId };
+  const seen = await findByLaw(tx, asked);
+  const isWritten = seen.every((course) => isWholeIn(course, languages));
+
+  if (!isWritten) {
+    await lockLawCourses(tx, ourId);
+  }
+
+  const courses = isWritten ? seen : await findByLaw(tx, asked);
+  const byCard = new Map(courses.map((course) => [course.cardId, course]));
+
+  return {
+    courseOf: new Map(
+      [...cardOf].flatMap(([trainingId, cardId]): [string, LawCourse][] => {
+        const course = byCard.get(cardId);
+        return course ? [[trainingId, course]] : [];
+      }),
+    ),
+    languages,
+  };
+}
+
+/** Nobody gets one before it's whole, and whoever reads a language that's being written waits for that one. */
+export function readLawWait({ brief, editions }: LawCourse): {
+  isReady: boolean;
+  onTheirWay: ReadonlySet<string>;
+} {
+  const going = readBrief(brief);
+
+  return {
+    isReady: editions.some(({ readyAt }) => readyAt !== null),
+    onTheirWay: new Set(
+      editions.flatMap(({ courseId, language, readyAt }) =>
+        readyAt === null && isGoing(going, courseId) ? [language] : [],
+      ),
+    ),
+  };
+}
+
+/** For a page about something somebody may give: false only for a course on a law that isn't all there. */
+export async function isLawWhole(
+  tx: TransactionClient,
+  {
+    organizationId,
+    what,
+  }: { organizationId: string; what: { kind: string; trainingId?: string | null } },
+): Promise<boolean> {
+  const { cardOf } = await listOurs(
+    systemDb(tx, organizationId),
+    what.trainingId ? [what.trainingId] : [],
+  );
+
+  const cardIds = [...cardOf.values()];
+  const ourId = cardIds.length > 0 ? await findOurCompany(tx) : null;
+  const courses = ourId ? await findByLaw(tx, { cardIds, ourId }) : [];
+  return courses.every((course) => readLawWait(course).isReady);
+}
+
+/** Whether somebody's ask for our course on this law is being written now, in any of its languages. */
+export async function isLawGoing(tx: TransactionClient, cardId: string | null): Promise<boolean> {
+  const ourId = cardId ? await findOurCompany(tx) : null;
+  const [course] = cardId && ourId ? await findByLaw(tx, { cardIds: [cardId], ourId }) : [];
+  return course !== undefined && readLawWait(course).onTheirWay.size > 0;
+}

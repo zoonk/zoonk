@@ -13,7 +13,7 @@ export const seeLessonToCome = defineOwnRead({
   input: z.strictObject({ givenId: uuidSchema(), lessonId: uuidSchema() }),
   name: "seeLessonToCome",
   output: z.object({
-    /** Their press has one of Zoonk's written. A company's own, its test included, is for whoever runs its courses. */
+    /** Their press has one of Zoonk's written, and a law's whole course. A company's own, its test included, is for whoever runs its courses. */
     canAsk: z.boolean(),
     courseTitle: z.string(),
     description: z.string(),
@@ -33,22 +33,24 @@ export const seeLessonToCome = defineOwnRead({
       return notThere();
     }
 
+    const { isCatalog, isReady, lesson } = opened;
+
     const [{ description }, state, going] = await Promise.all([
       db.query.lessons
         .findFirst({ columns: { description: true }, where: { id: lessonId } })
         .then(foundRow),
       getLessonGenerationState(lessonId),
-      findGoing(db, { lessonIds: [lessonId], now, organizationId }),
+      findGoing(db, { course: opened, lessonIds: [lessonId], now, organizationId }),
     ]);
 
     return {
-      canAsk: opened.isCatalog && !opened.lesson.isCheck,
+      canAsk: !isReady || (isCatalog && !lesson.isCheck),
       courseTitle: opened.title,
       description,
       isFailed: state?.status === "failed",
       isGoing: going.has(lessonId),
-      isWritten: opened.lesson.version !== null,
-      title: opened.lesson.title,
+      isWritten: lesson.version !== null,
+      title: lesson.title,
     };
   },
 });

@@ -59,7 +59,9 @@ async function isInTheirCourse(
     ].map((asked) => getEdition({ ...asked, organizationId })),
   );
 
-  return opened.some((edition) => edition?.lessons.some(({ id }) => lessonIds.includes(id)));
+  return opened.some(
+    (edition) => edition?.isReady && edition.lessons.some(({ id }) => lessonIds.includes(id)),
+  );
 }
 
 const seeLessonFile = defineOwnRead({
