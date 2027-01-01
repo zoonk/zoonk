@@ -47,27 +47,41 @@ func examPayWords(_ pay: ExamPage.Pay?) -> String? {
   }
 }
 
-/// Main's `ExamFacts`: what its job pays, when the exam is and who runs it, each only when the
-/// official notice says so.
+/// Main's `ExamFacts`: what it's for, what that pays, when the exam is and who runs it, each only
+/// when the official notice says so. With no day ahead, the year beside who runs it says which
+/// edition all of it is from.
 struct ExamFacts: View {
-  let board: String?
   let day: String?
+  let job: String?
+  let organizer: String?
   let pay: String?
 
   init(exam: ExamPage) {
-    board = exam.board
     day = examDayWords(exam.examDate, expected: exam.examDateExpected)
+    job = exam.onlyJob?.name
+    organizer = Self.organizer(exam.board, year: exam.year, day: day)
     pay = examPayWords(exam.pay)
   }
 
   /// What only this job's notice says: the page already says what every job shares.
   init(job: ExamPage.Job, of exam: ExamPage) {
-    board = exam.board == nil ? job.board : nil
     day = exam.examDate == nil ? examDayWords(job.examDate, expected: job.examDateExpected) : nil
+    self.job = nil
+    organizer = exam.board == nil ? Self.organizer(job.board, year: job.year, day: day) : nil
     pay = exam.pay == nil ? examPayWords(job.pay) : nil
   }
 
+  private static func organizer(_ board: String?, year: Int?, day: String?) -> String? {
+    board.map { board in
+      [board, day == nil ? year.map(String.init) : nil].compactMap(\.self).joined(separator: " · ")
+    }
+  }
+
   var body: some View {
+    if let job {
+      ExamFact(symbol: "briefcase", value: job)
+    }
+
     if let pay {
       ExamFact(symbol: "banknote", value: pay)
     }
@@ -81,13 +95,13 @@ struct ExamFacts: View {
         value: day)
     }
 
-    if let board {
+    if let organizer {
       ExamFact(
         symbol: "building.columns",
         label: Text(
           "Run by", tableName: "Courses",
           comment: "Before the name of the organization that runs an exam."),
-        value: board)
+        value: organizer)
     }
   }
 }

@@ -82,8 +82,7 @@ fun CourseScreen(
                 state.value
                     ?.course
                     ?.exam
-                    ?.jobs
-                    ?.singleOrNull()
+                    ?.onlyJob
                     ?.name,
         ),
         report,
@@ -261,11 +260,17 @@ private fun CourseHero(
         val country = course.contentCountry?.let { stringResource(R.string.country_content_value, it.name) }
         val exam = course.exam
         if (exam != null) {
-            val day = examDay(exam.examDate, exam.examDateExpected)
-            val pay = examPay(exam.pay)
-            if (pay != null || day != null || exam.board != null) {
+            val words =
+                ExamFactWords(
+                    job = exam.onlyJob?.name,
+                    pay = examPay(exam.pay),
+                    day = examDay(exam.examDate, exam.examDateExpected),
+                    board = exam.board,
+                    year = exam.year,
+                )
+            if (!words.isEmpty) {
                 Spacer(Modifier.size(16.dp))
-                ExamFacts(pay, day, exam.board)
+                ExamFacts(words)
             }
         } else if (professionals || country != null) {
             Spacer(Modifier.size(8.dp))

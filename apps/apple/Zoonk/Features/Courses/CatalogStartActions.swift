@@ -12,7 +12,8 @@ struct CatalogStartActions: View {
   let courseID: String
   /// The chapter a chapter page starts the plan from; nil for the whole course.
   var chapterID: String?
-  /// The exam this course is the page of, whose jobs each start from a button of their own.
+  /// The exam this course is the page of, whose jobs each start from a button of their own when it
+  /// has a few.
   var exam: ExamPage?
 
   /// The learner's goals that follow this course: one, or one for each of an exam's jobs they take.
@@ -109,7 +110,7 @@ struct CatalogStartActions: View {
     if let goal {
       continueButton(goal)
     } else {
-      StartCourseButton(courseID: courseID, chapterID: chapterID)
+      StartCourseButton(courseID: courseID, chapterID: chapterID, job: exam?.onlyJob?.name)
         .buttonStyle(planStyle)
         .pageStart()
     }

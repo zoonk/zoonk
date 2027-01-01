@@ -45,8 +45,9 @@ function JobLink({ courseId, job: { day, name, pay } }: { courseId: string; job:
  * A course's start: "Start course" opens the course's start (a few questions, then the plan).
  * Opening that page creates nothing, so a crawler or a prefetch spends nothing; `nofollow` keeps
  * crawlers on the indexed pages. A learner whose plan follows the course gets "Continue your plan".
- * `chapterId` starts the plan from that chapter. An exam's `jobs` each start from a button of their
- * own, and the page's other starts ask which when there are several.
+ * `chapterId` starts the plan from that chapter. Several of an exam's `jobs` each start from a button
+ * of their own, and the page's other starts ask which. A single one needs no choosing, so its button
+ * says what it does.
  */
 export async function CourseStart({
   chapterId,
@@ -71,7 +72,7 @@ export async function CourseStart({
       <PageStartMark />
       {floating && <PageStartDestination href={href} label={t("Start course")} />}
 
-      {only ? (
+      {others.length > 0 ? (
         <CourseJobSwitch
           continueLink={continueLink}
           courseId={courseId}

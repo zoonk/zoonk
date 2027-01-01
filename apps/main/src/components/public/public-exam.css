@@ -130,6 +130,11 @@
   & > .st-chapter-count {
     flex: none;
   }
+
+  /* Beside rows that open, one that doesn't keeps their arrow's room, so every count ends on one edge. */
+  .st-outline:has(.st-topic-fold) & > .st-chapter-count:last-child {
+    margin-inline-end: 34px;
+  }
 }
 
 .st-topic-name {

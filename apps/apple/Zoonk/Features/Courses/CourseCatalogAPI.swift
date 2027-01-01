@@ -315,11 +315,11 @@ private func makeExamPage(_ payload: Components.Schemas.ExamPage) -> ExamPage {
         board: job.board, examDate: job.examDate, examDateExpected: job.examDateExpected,
         id: job.id, name: job.name, noticeURL: job.noticeUrl.flatMap(URL.init(string:)),
         parts: job.parts.map(makeExamPagePart), pay: job.pay.flatMap { makeExamPay($0.value1) },
-        questions: job.questions, worth: job.worth.map(ExamPage.SubjectWorth.init))
+        questions: job.questions, worth: job.worth.map(ExamPage.SubjectWorth.init), year: job.year)
     },
     noticeURL: payload.noticeUrl.flatMap(URL.init(string:)),
     parts: payload.parts.map(makeExamPagePart), pay: payload.pay.flatMap { makeExamPay($0.value1) },
-    worth: payload.worth.map(ExamPage.SubjectWorth.init))
+    worth: payload.worth.map(ExamPage.SubjectWorth.init), year: payload.year)
 }
 
 extension ExamPage.SubjectWorth {

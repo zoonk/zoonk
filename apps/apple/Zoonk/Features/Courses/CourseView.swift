@@ -69,8 +69,7 @@ private struct CourseLandingList: View {
     .pageGoalSwitch()
     .pinnedStart {
       StartCourseButton(
-        courseID: detail.course.id, chapterID: nil,
-        job: detail.course.exam.flatMap { $0.jobs.count == 1 ? $0.jobs.first?.name : nil })
+        courseID: detail.course.id, chapterID: nil, job: detail.course.exam?.onlyJob?.name)
     }
   }
 

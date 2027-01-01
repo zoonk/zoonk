@@ -175,6 +175,7 @@ function readEntry({
     pay: getEntryPay({ pick, reading }),
     questions: countEntryQuestions({ edition, parts: pageParts, structure }),
     worth: listSubjectWorth(structure),
+    year: edition.year,
   };
 }
 
@@ -263,5 +264,6 @@ export function toExamPage({
     ),
     pay: getSharedObject(jobs.map(({ pay }) => pay)),
     worth: getSharedObject(jobs.map(({ worth }) => worth)) ?? [],
+    year: getShared(jobs.map(({ year }) => year)),
   };
 }

@@ -71,6 +71,13 @@ const noticeFields = {
         "What the notice says the job pays before taxes someone who starts in it; null when it doesn't say, when the exam fills no job, and until the notice was checked for it",
     }),
   worth: examWorthSchema,
+  year: z
+    .int()
+    .nullable()
+    .meta({
+      description:
+        "The year of the edition the notice is for, which says how old its pay and its subjects are; null when it doesn't say",
+    }),
 };
 
 const examPageJobSchema = z
@@ -101,7 +108,7 @@ export const examPageSchema = z
     jobs: z
       .array(examPageJobSchema)
       .meta({
-        description: `The jobs, phases or papers the exam is taken for, each with what its own notice says: up to ${MAX_JOB_STARTS} each start from a button of their own, and with more one start asks which. Beside them, the page's other fields say what all of them share, or null, and \`parts\` lists every one's under its name. Empty when the exam is one`,
+        description: `The jobs, phases or papers the exam is taken for, each with what its own notice says: two to ${MAX_JOB_STARTS} each start from a button of their own, the exam's one start is for a single one, and with more it asks which. Beside them, the page's other fields say what all of them share, or null, and \`parts\` lists every one's under its name. Empty when the exam is one`,
       }),
   })
   .meta({ id: "ExamPage" });

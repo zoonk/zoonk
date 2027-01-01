@@ -271,7 +271,7 @@ internal fun StartActions(
             ) {
                 val start: () -> Unit = {
                     if (goal == null) {
-                        navigator.open(AppRoute.CourseStart(courseId = courseId, chapterId = chapterId))
+                        navigator.open(AppRoute.CourseStart(courseId, chapterId = chapterId, job = exam?.onlyJob?.name))
                     } else {
                         continuePlan(goal)
                     }

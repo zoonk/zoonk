@@ -19,10 +19,12 @@ public struct ExamPage: Codable, Equatable, Sendable {
   /// What the subjects count, the most first, which is where a plan starts; empty when the notice
   /// doesn't say it of every one, or when they all count the same.
   public let worth: [SubjectWorth]
+  /// The year of the edition all of it is from; nil when the notice doesn't say.
+  public let year: Int?
 
   public init(
     board: String?, examDate: String?, examDateExpected: Bool, jobs: [Job] = [], noticeURL: URL?,
-    parts: [Part], pay: Pay? = nil, worth: [SubjectWorth] = []
+    parts: [Part], pay: Pay? = nil, worth: [SubjectWorth] = [], year: Int? = nil
   ) {
     self.board = board
     self.examDate = examDate
@@ -32,6 +34,7 @@ public struct ExamPage: Codable, Equatable, Sendable {
     self.parts = parts
     self.pay = pay
     self.worth = worth
+    self.year = year
   }
 
   /// What its subjects count, or those of the first of its jobs, phases or papers that says it.
@@ -42,9 +45,15 @@ public struct ExamPage: Codable, Equatable, Sendable {
   /// Main's `MAX_JOB_STARTS`: more of them would push the page's own words off the first screen.
   private static let mostJobStarts = 4
 
-  /// The jobs that each start from a button of their own; none when one start asks which.
+  /// The jobs that each start from a button of their own. None for a single one, which needs no
+  /// choosing, or for so many that one start asks which.
   public var jobStarts: [Job] {
-    jobs.count <= Self.mostJobStarts ? jobs : []
+    (2...Self.mostJobStarts).contains(jobs.count) ? jobs : []
+  }
+
+  /// The one job, phase or paper the exam is taken for; nil when it has several, or is one itself.
+  public var onlyJob: Job? {
+    jobs.count == 1 ? jobs.first : nil
   }
 
   /// One of the exam's jobs, phases or papers, with what its own notice says.
@@ -62,11 +71,12 @@ public struct ExamPage: Codable, Equatable, Sendable {
     /// How many questions its notice says it has in all.
     public let questions: Int?
     public let worth: [SubjectWorth]
+    public let year: Int?
 
     public init(
       board: String?, examDate: String?, examDateExpected: Bool, id: String, name: String,
       noticeURL: URL?, parts: [Part], pay: Pay? = nil, questions: Int?,
-      worth: [SubjectWorth] = []
+      worth: [SubjectWorth] = [], year: Int? = nil
     ) {
       self.board = board
       self.id = id
@@ -78,6 +88,7 @@ public struct ExamPage: Codable, Equatable, Sendable {
       self.pay = pay
       self.questions = questions
       self.worth = worth
+      self.year = year
     }
   }
 

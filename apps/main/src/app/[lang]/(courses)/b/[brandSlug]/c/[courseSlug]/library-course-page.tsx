@@ -15,7 +15,7 @@ import { CourseQuestions } from "@/components/catalog-site/course-questions";
 import { CourseScene } from "@/components/catalog-site/course-scene";
 import { CourseKindSection } from "@/components/catalog-site/course-scenes";
 import { getCourseTone } from "@/components/catalog-site/course-tone";
-import { ExamFacts } from "@/components/catalog-site/exam-facts";
+import { ExamPageFacts } from "@/components/catalog-site/exam-facts";
 import { readExamJobStarts } from "@/components/catalog-site/exam-job-starts";
 import { ExamOrder } from "@/components/catalog-site/exam-order";
 import { ExamSyllabus } from "@/components/catalog-site/exam-syllabus";
@@ -165,7 +165,7 @@ export async function LibraryCoursePage({
           title={kind === "exam" && <ExamTitle name={course.title} />}
           tone={tone}
         >
-          {exam ? <ExamFacts exam={exam} /> : <CourseFacts course={course} outline={outline} />}
+          {exam ? <ExamPageFacts exam={exam} /> : <CourseFacts course={course} outline={outline} />}
           <CourseStart courseId={course.id} jobs={jobs} />
           <p className="st-note st-cstart-note">
             <StartFreeNote />
@@ -173,13 +173,14 @@ export async function LibraryCoursePage({
         </CatalogHero>
 
         {exam && <ExamOrder exam={exam} tone={tone} />}
+        {pay && <PaySection exam={course.title} pay={pay} tone="blue" />}
         <LessonRail label={t("Lessons")} lessons={rail} title={<FirstLessonsTitle kind={kind} />} />
         <CourseKindSection instrument={course.instrument} kind={kind} />
         {kind !== "exam" && <CourseFit course={course} kind={kind} />}
         <AfterSection
           course={{ lessons: rail.map(({ title }) => title), speaks: kind === "language" }}
         />
-        {pay ? <PaySection exam={course.title} pay={pay} /> : <CostSection tone="blue" />}
+        {!pay && <CostSection tone="blue" />}
         {exam && <ExamSyllabus description={getOwnDescription(course)} exam={exam} />}
         {kind !== "exam" && (
           <CourseOutlineSection

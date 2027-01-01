@@ -39,6 +39,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatMoney
 import com.zoonk.android.ui.format.formattingLocale
@@ -57,8 +58,14 @@ import kotlinx.datetime.toJavaLocalDate
 /** Main's `MAX_JOB_STARTS`: more of them would push the page's own words off the first screen. */
 private const val MAX_JOB_STARTS = 4
 
-/** The jobs, phases or papers that each start from a card of their own; none when one start asks which. */
-internal val ExamPage.jobStarts: List<ExamPageJob> get() = if (jobs.size <= MAX_JOB_STARTS) jobs else emptyList()
+/**
+ * The jobs, phases or papers that each start from a card of their own. None for a single one, which needs no choosing, or
+ * for so many that one start asks which.
+ */
+internal val ExamPage.jobStarts: List<ExamPageJob> get() = if (jobs.size in 2..MAX_JOB_STARTS) jobs else emptyList()
+
+/** The one job, phase or paper the exam is taken for; null when it has several, or is one itself. */
+internal val ExamPage.onlyJob: ExamPageJob? get() = jobs.singleOrNull()
 
 /** An exam's next day in words, as its notice says it; null when no document names one. */
 @Composable
@@ -89,17 +96,27 @@ internal fun examPay(pay: ExamPay?): String? {
     )
 }
 
-/** Main's `ExamFacts`: what its job pays, when the exam is and who runs it, each only when the official notice says so. */
-@Composable
-internal fun ExamFacts(
-    pay: String?,
-    day: String?,
-    board: String?,
+/** What an exam's page, or one of its jobs, says of it; nothing shows when its notice says none of it. */
+internal class ExamFactWords(
+    val job: String?,
+    val pay: String?,
+    val day: String?,
+    val board: String?,
+    year: Long?,
 ) {
+    /** With no day ahead, the year beside who runs it says which edition all of it is from. */
+    val organizer = board?.let { factsLine(it, year?.toString().takeIf { day == null }) }
+    val isEmpty = listOfNotNull(job, pay, day, organizer).isEmpty()
+}
+
+/** Main's `ExamFacts`: what it's for, what that pays, when the exam is and who runs it, each only when the official notice says so. */
+@Composable
+internal fun ExamFacts(words: ExamFactWords) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        pay?.let { ExamFact(R.drawable.ic_payments, label = null, it) }
-        day?.let { ExamFact(R.drawable.ic_calendar_month, stringResource(R.string.catalog_exam_date), it) }
-        board?.let { ExamFact(R.drawable.ic_account_balance, stringResource(R.string.catalog_exam_board), it) }
+        words.job?.let { ExamFact(R.drawable.ic_work, label = null, it) }
+        words.pay?.let { ExamFact(R.drawable.ic_payments, label = null, it) }
+        words.day?.let { ExamFact(R.drawable.ic_calendar_month, stringResource(R.string.catalog_exam_date), it) }
+        words.organizer?.let { ExamFact(R.drawable.ic_account_balance, stringResource(R.string.catalog_exam_board), it) }
     }
 }
 
@@ -210,13 +227,17 @@ private fun SyllabusJob(
             Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, top = 8.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
-            val day = if (exam.examDate == null) examDay(job.examDate, job.examDateExpected) else null
-            val board = job.board.takeIf { exam.board == null }
             val noticeUrl = job.noticeUrl.takeIf { exam.noticeUrl == null }
+            val words =
+                ExamFactWords(
+                    job = null,
+                    pay = examPay(job.pay.takeIf { exam.pay == null }),
+                    day = if (exam.examDate == null) examDay(job.examDate, job.examDateExpected) else null,
+                    board = job.board.takeIf { exam.board == null },
+                    year = job.year,
+                )
 
-            val pay = examPay(job.pay.takeIf { exam.pay == null })
-
-            if (pay != null || day != null || board != null) ExamFacts(pay, day, board)
+            if (!words.isEmpty) ExamFacts(words)
             job.parts.forEachIndexed { index, part -> SyllabusPart(part, "$key:$index", disclosures) }
             noticeUrl?.let { OfficialGuide(it) }
         }
