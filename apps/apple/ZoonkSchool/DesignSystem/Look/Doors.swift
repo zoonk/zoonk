@@ -39,6 +39,12 @@ struct Door: View {
     let label: String
   }
 
+  /// A few things to do one after another, each a dot.
+  struct Steps {
+    let done: Int
+    let of: Int
+  }
+
   let title: String
   let art: Art
   /// One small thing under its name.
@@ -57,6 +63,7 @@ struct Door: View {
   /// Its page is the web's, in the browser.
   var isOnWeb = false
   var progress: Progress?
+  var steps: Steps?
   /// Nil can't be opened.
   let open: (() -> Void)?
 
@@ -66,7 +73,8 @@ struct Door: View {
     _ title: String, art: Art, line: String? = nil, warnsInLine: Bool = false,
     count: Count? = nil, isLocked: Bool = false, isPicked: Bool = false, isDone: Bool = false,
     isWritten: Bool = true, isBusy: Bool = false,
-    isOnWeb: Bool = false, progress: Progress? = nil, open: (() -> Void)?
+    isOnWeb: Bool = false, progress: Progress? = nil, steps: Steps? = nil,
+    open: (() -> Void)?
   ) {
     self.title = title
     self.art = art
@@ -80,6 +88,7 @@ struct Door: View {
     self.isBusy = isBusy
     self.isOnWeb = isOnWeb
     self.progress = progress
+    self.steps = steps
     self.open = open
   }
 
@@ -141,6 +150,8 @@ struct Door: View {
       Image(systemName: "lock").typeStyle(.rowTitle).foregroundStyle(.mutedForeground)
     } else if isPicked || isDone {
       DoneMark().typeStyle(.rowTitle)
+    } else if let steps {
+      PathDots(done: steps.done, of: steps.of)
     } else if let begun {
       ShareRing(share: begun.share, size: 20)
     } else if let count, count.value > 0 {
@@ -161,7 +172,8 @@ struct Door: View {
           localized: "Done", table: "Look",
           comment: "[completion-status] Said after the name of what's finished.")
       } else {
-        begun?.label ?? count.flatMap { $0.value > 0 ? $0.label : nil }
+        steps.map { PathDots.words(done: $0.done, of: $0.of) } ?? begun?.label
+          ?? count.flatMap { $0.value > 0 ? $0.label : nil }
       }
     return [title, line, mark].compactMap(\.self).joined(separator: ", ")
   }

@@ -1,0 +1,121 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Give them to %lld students": {
+      "comment": "[button] Gives some students of a class their learning paths.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "Give it to %lld student"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "Give them to %lld students"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Make %lld activities": {
+      "comment": "[button] Has the lessons and questions some learning paths are missing written.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "Make %lld activity"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "Make %lld activities"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld students have a path": {
+      "comment": "Learning paths were just given to some students of a class.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "%lld student has a path"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "%lld students have a path"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Need a hand with %lld skills": {
+      "comment": "Under the names of some students of a class: how many skills they need help with.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "Need a hand with %lld skill"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "Need a hand with %lld skills"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Practice, %lld questions": {
+      "comment": "[class-exercises] Under the practice about to be given.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "Practice, %lld question"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "new",
+                  "value": "Practice, %lld questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

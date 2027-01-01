@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// What was done, and the subject's next lesson or, after its last, the course's certificate.
+/// What was done, and what follows it: the next one on the student's own path, the subject's next lesson
+/// or, after its last, the course's certificate.
 struct SchoolLessonEnd: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
   @State private var opening = OneChange()
 
+  let assignmentID: String
   let title: String
   /// For a child who doesn't read yet, whose buttons are marks to the end.
   let isHeard: Bool
@@ -14,6 +16,16 @@ struct SchoolLessonEnd: View {
   let close: () -> Void
 
   private var certificate: EarnedCertificate? { completion.summary?.certificate }
+  private var onPath: NextOnPath { dependencies.student.nextOnPath[assignmentID].value ?? .offPath }
+
+  /// What the buttons lead to, by its name and picture.
+  private var following: (title: String, picture: WirePicture?, kind: PictureKind)? {
+    switch onPath {
+    case .stop(let stop): (stop.title, stop.picture, stop.kind.picture)
+    case .over: nil
+    case .offPath: completion.summary?.next.map { ($0.title, $0.picture, .lesson) }
+    }
+  }
 
   var body: some View {
     Group {
@@ -33,9 +45,9 @@ struct SchoolLessonEnd: View {
             .padding(.top, 8)
           }
         } foot: {
-          if let next = completion.summary?.next {
+          if let next = following {
             HStack(spacing: 12) {
-              ArtView(art: .topic(next.picture, kind: .lesson), side: 48)
+              ArtView(art: .topic(next.picture, kind: next.kind), side: 48)
               Text(withSigns: next.title).typeStyle(.rowTitle)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -81,7 +93,16 @@ struct SchoolLessonEnd: View {
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
-      } else if let next = completion.summary?.next {
+      } else if case .stop(let next) = onPath {
+        doneBeside
+        Button {
+          router.openNext(next)
+        } label: {
+          label(NextLabel.words, mark: "arrow.right")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      } else if onPath == .offPath, let next = completion.summary?.next {
         doneBeside
         BusyButton(isBusy: opening.running != nil) {
           open(next)

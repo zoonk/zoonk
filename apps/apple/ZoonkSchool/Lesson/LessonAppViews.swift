@@ -5,6 +5,7 @@ import SwiftUI
 struct LessonAppViews {
   let store: LessonPlayerStore
   let signing: SigningChoice
+  let assignmentID: String
 
   /// An answer in the student's own words, which their teacher reads next.
   nonisolated static var waitingVerdict: LessonVerdict? {
@@ -41,7 +42,7 @@ struct LessonAppViews {
     finish: @escaping () -> Void, close: @escaping () -> Void
   ) -> some View {
     SchoolLessonEnd(
-      title: store.lesson?.title ?? "",
+      assignmentID: assignmentID, title: store.lesson?.title ?? "",
       isHeard: store.lesson?.steps.contains(where: \.isHeard) == true, completion: completion,
       finish: finish, close: close)
   }

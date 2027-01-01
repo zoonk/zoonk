@@ -47,6 +47,7 @@ struct ItemDoor: View {
     Door(
       title ?? item.title, art: .item(item, languages: languages),
       line: line, isDone: isDone, isBusy: opener.isOpening(item),
+      steps: item.path.map { .init(done: $0.done, of: $0.of) },
       open: item.isOpen
         ? {
           guard !opener.isOpening(item) else { return }

@@ -38,6 +38,7 @@ private struct StudentScreen: View {
       }
     }
     .barTitleAfterHero(page.name)
+    .saysWhatWasDone()
     .taskOptions(
       // Only where somebody gets it. Without that, the page says what's missing.
       isShown: school?.areas["messages"] == .change && person?.student.hears?.isEmpty == false
@@ -79,10 +80,11 @@ private struct StudentDoors: View {
     let schoolClass = student.classes.first
     let days = may.seeAttendance ? store.days[page.personID] : nil
     let knows = may.seeLearning ? store.knows[page.personID] : nil
+    let work = may.seeLearning ? dependencies.teacher.paths.work[page.personID] : nil
     let seen = schoolClass.flatMap { one in
       school?.areas["work"] == nil ? nil : store.classes[one.id]
     }
-    let reads: [(any CachedResource)?] = [days, knows, seen]
+    let reads: [(any CachedResource)?] = [days, knows, work, seen]
     let isHomeSilent = student.hears?.isEmpty == true
     let changesContacts = school?.areas["contacts"] == .change
 
@@ -103,15 +105,10 @@ private struct StudentDoors: View {
 
       if isHomeSilent, changesContacts {
         Section { nobodyHears(hasAdults: student.hasAdults == true).listBlock() }
-      } else if let schoolClass, seen?.value?.may.giveWork == true,
-        let subject = knows?.value?.subjects.first(where: { !$0.toLearn.isEmpty }),
-        let skill = subject.toLearn.first
+      } else if let work = work?.value, let classID = work.classID,
+        let need = knows?.value?.need(beside: work.paths)
       {
-        let give = seen?.value?.practice(skill.id, in: subject.key, for: page.personID)
-        Section {
-          practice(skill, page: give ?? WebAddress.school("classes/\(schoolClass.id)/give"))
-            .listBlock()
-        }
+        Section { needsHand(need, classID: classID).listBlock() }
       }
 
       Section {
@@ -198,34 +195,26 @@ private struct StudentDoors: View {
     }
   }
 
-  private func practice(
-    _ skill: StudentLearning.SubjectsPayloadPayload.ToLearnPayloadPayload, page: URL
-  ) -> some View {
+  private func needsHand(_ need: StudentLearning.Need, classID: String) -> some View {
     SchoolShelf {
       SchoolCover(
-        .kind(.practice), title: skill.name,
-        line: String(
-          localized: "Still learning", table: "Teacher",
-          comment: "Over the name of a skill a student doesn't know yet."), ground: .needed
+        .topic(need.skill.picture, kind: .practice), title: need.skill.name,
+        line: LevelMark.name(of: need.skill.level), ground: .needed
       ) {
-        WebPageButton(
-          words: Text(
-            "Find practice for \(person.givenName)", tableName: "Teacher",
-            comment: "[button] Opens the practice there is for a student on one skill."),
-          page: page
-        )
+        Button {
+          router.open(
+            PathsPage(
+              paths: PathsFor(
+                classID: classID, classSubjectID: need.classSubjectID, personIDs: [page.personID],
+                skillID: need.skill.id)))
+        } label: {
+          Text(
+            "See the path", tableName: "Paths",
+            comment: "[button] Opens the learning path a student could be given, to look at first.")
+        }
         .buttonStyle(.mainAction)
       }
     }
-  }
-}
-
-extension SeenClass {
-  /// Where practice on one skill starts for one student, in the subject it's of.
-  fileprivate func practice(_ skillID: String, in subjectKey: String, for personID: String) -> URL {
-    subjects.first { $0.key == subjectKey }.map {
-      address("give", query: ["for": personID, "skill": skillID, "subject": $0.id])
-    } ?? address("give", query: ["for": personID, "skill": skillID])
   }
 }
 
@@ -335,19 +324,7 @@ private struct StudentPartScreen: View {
             .besideTitle()
           }
         }
-      case .work:
-        let road = store.roads[page.personID]
-        StudentPartList(
-          read: store.knows[page.personID], title: page.part.title, others: [person, road]
-        ) { learning in
-          if learning.subjects.isEmpty, road.value == nil {
-            NoWork(classID: person.value?.student.classes.first?.id, personID: page.personID)
-          }
-          Knows(
-            learning: learning, classID: person.value?.student.classes.first?.id,
-            personID: page.personID)
-          if let road = road.value { WritingRoadView(road: road) }
-        }
+      case .work: StudentWorkPart(personID: page.personID, person: person)
       }
     }
     .barTitleAfterHero(String(localized: page.part.title))
@@ -356,7 +333,7 @@ private struct StudentPartScreen: View {
 }
 
 /// One read under its name. What else the page needs never holds it back.
-private struct StudentPartList<Value: Equatable & Sendable, Content: View, Action: View>: View {
+struct StudentPartList<Value: Equatable & Sendable, Content: View, Action: View>: View {
   let read: Resource<Value>
   let title: LocalizedStringResource
   var others: [any CachedResource] = []
@@ -386,104 +363,6 @@ extension StudentPartList where Action == EmptyView {
     @ViewBuilder content: @escaping (Value) -> Content
   ) {
     self.init(read: read, title: title, others: others, content: content) { _ in EmptyView() }
-  }
-}
-
-/// Nobody can say how they do yet. Whoever may gives them something from here.
-private struct NoWork: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-
-  let classID: String?
-  let personID: String
-
-  var body: some View {
-    let seen = classID.flatMap { dependencies.teacher.classes.classes[$0].value }
-
-    Section {
-      SchoolShelf {
-        SchoolCover(
-          .kind(.theirWork),
-          title: String(
-            localized: "No work yet", table: "Teacher",
-            comment:
-              "A student hasn't answered anything yet, so nobody can say how they do."),
-          ground: .unwritten
-        ) {
-          if let seen, seen.may.giveWork, seen.hasLessons {
-            WebPageButton(
-              words: Text(GiveWork.words(true)),
-              page: seen.address("give", query: ["for": personID])
-            )
-            .buttonStyle(.mainAction)
-          }
-        }
-      }
-      .listBlock()
-    }
-  }
-}
-
-/// By subject, how many of the skills they met they know, and the ones they don't know yet by name.
-private struct Knows: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-
-  let learning: StudentLearning
-  let classID: String?
-  let personID: String
-
-  var body: some View {
-    let seen = classID.flatMap { dependencies.teacher.classes.classes[$0].value }
-
-    ForEach(learning.subjects, id: \.key) { subject in
-      Section {
-        FirstRows(subject.toLearn, id: \.id) { skill in
-          if let seen, seen.may.giveWork {
-            Link(destination: seen.practice(skill.id, in: subject.key, for: personID)) {
-              row(skill.name, isGiven: true)
-            }
-            .foregroundStyle(.primary)
-          } else {
-            row(skill.name, isGiven: false)
-          }
-        }
-      } header: {
-        HStack(spacing: 12) {
-          ArtView(art: .subject(subject.key, languages: learning.languages), side: 36)
-          SectionTitle(
-            Text(
-              verbatim: SchoolSubject.name(
-                subject.name.additionalProperties, in: learning.languages))
-          ) {
-            HStack(spacing: 6) {
-              if subject.known == subject.met { DoneMark() }
-              Text(
-                "Knows \(subject.known) of \(subject.met) skills", tableName: "Teacher",
-                comment: "How many of the skills a student met in one subject they know now.")
-            }
-            .typeStyle(.meta)
-          }
-        }
-      }
-    }
-  }
-
-  private func row(_ skill: String, isGiven: Bool) -> some View {
-    ListRow(Text(withSigns: skill), titleStyle: .body, valuePart: .declared) {
-      RowSymbol("circle.dashed")
-    } trailing: {
-      if isGiven {
-        HStack(spacing: 8) {
-          Text("Give practice", tableName: "Teacher").typeStyle(.meta)
-          OutsideMark()
-        }
-        .foregroundStyle(.mutedForeground)
-      }
-    }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(
-      Text(
-        "\(Text("Still learning:", tableName: "Teacher", comment: "Before the name of a skill a student doesn't know yet.")) \(Text(withSigns: skill))"
-      ))
   }
 }
 

@@ -24,23 +24,28 @@ struct FirstRows<Item, Row: View>: View {
 
   let items: [Item]
   let id: KeyPath<Item, String>
+  let most: Int
   @ViewBuilder let row: (Item) -> Row
 
-  init(_ items: [Item], id: KeyPath<Item, String>, @ViewBuilder row: @escaping (Item) -> Row) {
+  init(
+    _ items: [Item], id: KeyPath<Item, String>, most: Int = mostFirstRows,
+    @ViewBuilder row: @escaping (Item) -> Row
+  ) {
     self.items = items
     self.id = id
+    self.most = most
     self.row = row
   }
 
   var body: some View {
-    let isCut = !showsAll && items.count > mostFirstRows + 1
+    let isCut = !showsAll && items.count > most + 1
 
-    ForEach(isCut ? Array(items.prefix(mostFirstRows)) : items, id: id) { row($0) }
+    ForEach(isCut ? Array(items.prefix(most)) : items, id: id) { row($0) }
     if isCut {
       Button {
         showsAll = true
       } label: {
-        Text(verbatim: MoreDoor.words(items.count - mostFirstRows))
+        Text(verbatim: MoreDoor.words(items.count - most))
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
           .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

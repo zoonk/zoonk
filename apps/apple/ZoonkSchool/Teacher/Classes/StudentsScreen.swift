@@ -1,7 +1,7 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// Everybody in a class, and who's stuck on what.
+/// Everybody in a class, who needs a hand and how far along their path everybody else is.
 struct StudentsPage: SchoolPage {
   let classID: String
 
@@ -25,6 +25,7 @@ private struct StudentsScreen: View {
       }
     }
     .barTitleAfterHero(String(localized: "Students", table: "Teacher"))
+    .saysWhatWasDone()
     .loads(read)
   }
 }
@@ -40,8 +41,18 @@ private struct SeenStudents: View {
     let learned = (seen.may.seeLearning ? seen.subjects.filter(\.hasWork) : []).map {
       (subjectID: $0.id, read: dependencies.teacher.classes.learning[$0.id])
     }
-    let failed = learned.first { if case .failed = $0.read.state { true } else { false } }
-    let groups = groups(in: learned.map { ($0.subjectID, $0.read.value) })
+    let paths =
+      seen.hasLessons && seen.may.seeLearning ? dependencies.teacher.paths.shares[seen.id] : nil
+    let reads = [paths as (any CachedResource)?].compactMap(\.self) + learned.map(\.read)
+    let failed: (any CachedResource)? =
+      if case .failed = paths?.state { paths } else {
+        learned.first { if case .failed = $0.read.state { true } else { false } }?.read
+      }
+    let needs = paths?.value?.needs ?? []
+    let covers = StudentCovers(
+      students: seen.students.map(\.personId), needs: needs.map(\.personIds),
+      groups: groups(in: learned.map { ($0.subjectID, $0.read.value) }),
+      mayGive: seen.may.giveWork, isOneMistake: { $0.group.choice != nil })
 
     ZoonkList {
       Section { PageHeader(LocalizedStringResource("Students", table: "Teacher")) }
@@ -49,18 +60,44 @@ private struct SeenStudents: View {
       if seen.students.isEmpty {
         Section { nobody.listBlock() }
       } else {
-        if let failed { Section { PartNotRead(read: failed.read).listBlock() } }
-        if !groups.isEmpty { Section { StuckCover(seen: seen, groups: groups).listBlock() } }
-        Section { FaceWall(people: seen.students.map(face)).listBlock() }
+        if let failed { Section { PartNotRead(read: failed).listBlock() } }
+        if covers.count > 0 {
+          Section { StudentsCover(seen: seen, covers: covers, needs: needs).listBlock() }
+        }
+        Section {
+          FaceWall(
+            people: seen.students.map { student in
+              face(student, path: paths?.value?.paths.first { $0.personId == student.personId })
+            }
+          )
+          .listBlock()
+        }
       }
     }
-    .loads(learned.map(\.read), refreshable: false)
+    .loads(reads, refreshable: false)
   }
 
-  private func face(_ student: SeenClass.StudentsPayloadPayload) -> FaceWall.Person {
+  /// Its ring is how far along their path they are, and an amber dot somebody who did all of it and still
+  /// needs a hand.
+  private func face(
+    _ student: SeenClass.StudentsPayloadPayload, path: SchoolSchemas.StudentPathShare?
+  ) -> FaceWall.Person {
     FaceWall.Person(
       id: student.personId, name: ShownName(student.name),
-      notes: TileNotes(alerts: student.alerts, number: isNumbered ? student.number : nil)
+      share: path.map { Double($0.done) / Double(max($0.of, 1)) }, keepsRing: true,
+      hasDot: path?.stillNeeds == true, dotTone: .needed,
+      notes: TileNotes(alerts: student.alerts, number: isNumbered ? student.number : nil),
+      said: path.map { path in
+        [
+          PathDots.words(done: path.done, of: path.of),
+          path.stillNeeds
+            ? String(
+              localized: "still needs a hand", table: "Paths",
+              comment:
+                "Said by a screen reader of a student who finished a learning path and still can't do what it was for."
+            ) : nil,
+        ].compactMap(\.self).joined(separator: ", ")
+      }
     ) { router.open(StudentPage(personID: student.personId, name: student.name.full)) }
   }
 
@@ -110,48 +147,92 @@ private struct StuckGroup {
   let skill: String
 }
 
-/// Who's stuck on the same thing, one group at a time. Going to the next does nothing about this one.
-private struct StuckCover: View {
-  private static let mostNamed = 4
+/// Who needs something from their teacher, one thing at a time: the students with no path yet first, then
+/// each mistake several made alike. Going to the next does nothing about this one.
+private struct StudentsCover: View {
+  private static let mostNamed = (needs: 3, stuck: 4)
 
   @Environment(SchoolRouter.self) private var router
   @State private var index = 0
 
   let seen: SeenClass
-  let groups: [StuckGroup]
+  let covers: StudentCovers<StuckGroup>
+  let needs: [SchoolSchemas.ClassNeed]
 
   var body: some View {
-    let current = index < groups.count ? index : 0
-    let one = groups[current]
-    let ids = Set(one.group.personIds)
-    let stuck = seen.students.filter { ids.contains($0.personId) }
+    let current = index < covers.count ? index : 0
+    let hasNeeds = !covers.needAHand.isEmpty
 
     SchoolShelf {
-      SchoolCover(
-        .faces(
-          stuck.prefix(3).map { FacePerson(id: $0.personId, initials: $0.name.initials) }),
-        title: names(stuck.map(\.name.short)),
-        line: String(
-          localized: "Stuck on: \(one.skill)", table: "Teacher",
-          comment:
-            "What some students of a class can't do yet. The variable is the skill's name."),
-        ground: .needed
-      ) {
-        help(one)
-      } chip: {
-        if groups.count > 1 {
-          Pager(current: current + 1, of: groups.count) { index = (current + 1) % groups.count }
-        }
+      if hasNeeds, current == 0 {
+        needCover(pager(current))
+      } else {
+        stuckCover(covers.groups[current - (hasNeeds ? 1 : 0)], pager(current))
       }
-      .openingLine(
-        one.group.choice.map { choice in
-          { router.show(sheet: StuckAnswerPage(choice: choice)) }
-        })
     }
   }
 
-  private func names(_ all: [String]) -> String {
-    let more = all.count - Self.mostNamed
+  private func pager(_ current: Int) -> Pager {
+    Pager(current: current + 1, of: covers.count) { index = (current + 1) % covers.count }
+  }
+
+  private func students(_ ids: [String]) -> [SeenClass.StudentsPayloadPayload] {
+    let ids = Set(ids)
+    return seen.students.filter { ids.contains($0.personId) }
+  }
+
+  private func faces(_ students: [SeenClass.StudentsPayloadPayload]) -> Art {
+    .faces(students.prefix(3).map { FacePerson(id: $0.personId, initials: $0.name.initials) })
+  }
+
+  private func needCover(_ pager: Pager) -> some View {
+    let who = students(covers.needAHand)
+
+    return SchoolCover(
+      faces(who), title: names(who.map(\.name.short), most: Self.mostNamed.needs),
+      line: String(
+        localized: "Need a hand with \(needs.count) skills", table: "Paths",
+        comment: "Under the names of some students of a class: how many skills they need help with."
+      ), ground: .needed
+    ) {
+      Button {
+        router.open(PathsPage(paths: PathsFor(classID: seen.id)))
+      } label: {
+        Text(
+          "See the paths", tableName: "Paths",
+          comment:
+            "[button] Opens the learning paths some students could be given, to look at first."
+        )
+      }
+      .buttonStyle(.mainAction)
+    } chip: {
+      pager
+    }
+    .openingLine { router.show(sheet: NeedsPage(classID: seen.id, needs: needs)) }
+  }
+
+  private func stuckCover(_ one: StuckGroup, _ pager: Pager) -> some View {
+    let stuck = students(one.group.personIds)
+
+    return SchoolCover(
+      faces(stuck), title: names(stuck.map(\.name.short), most: Self.mostNamed.stuck),
+      line: String(
+        localized: "Stuck on: \(one.skill)", table: "Teacher",
+        comment: "What some students of a class can't do yet. The variable is the skill's name."),
+      ground: .needed
+    ) {
+      help(one)
+    } chip: {
+      pager
+    }
+    .openingLine(
+      one.group.choice.map { choice in
+        { router.show(sheet: StuckAnswerPage(choice: choice)) }
+      })
+  }
+
+  private func names(_ all: [String], most: Int) -> String {
+    let more = all.count - most
     let rest =
       more > 0
       ? [
@@ -159,23 +240,16 @@ private struct StuckCover: View {
           localized: "\(more) others", table: "Teacher",
           comment: "Ends a list of a few names, such as “Isaac, Kira and 2 others”.")
       ] : []
-    return (all.prefix(Self.mostNamed) + rest).formatted(.list(type: .and).locale(.appLanguage))
+    return (all.prefix(most) + rest).formatted(.list(type: .and).locale(.appLanguage))
   }
 
-  /// Opens what helps. It gives nothing by itself.
+  /// Opens what helps a mistake several made. It gives nothing by itself.
   @ViewBuilder private func help(_ one: StuckGroup) -> some View {
     if seen.mayGiveWork(in: one.subjectID) {
-      let hasPractice = one.group.hasPractice
       WebPageButton(
-        words: hasPractice
-          ? Text(
-            "Find them practice", tableName: "Teacher",
-            comment:
-              "[button] Opens practice that would help a few students, for their teacher to choose from."
-          )
-          : Text("Teach it again", tableName: "Teacher"),
+        words: Text("Teach it again", tableName: "Teacher"),
         page: seen.address(
-          hasPractice ? "give" : "plan/skill",
+          "plan/skill",
           query: [
             "for": one.group.personIds.joined(separator: ","), "skill": one.group.skillId,
             "subject": one.subjectID,
@@ -195,6 +269,46 @@ private struct StuckCover: View {
           comment: "[button] Asks the whole class questions on a skill some students are missing.")
       }
       .buttonStyle(.mainAction)
+    }
+  }
+}
+
+/// The skills some students of a class need help with, each a press from the paths for it.
+private struct NeedsPage: SchoolPage {
+  let classID: String
+  let needs: [SchoolSchemas.ClassNeed]
+
+  var failureScreen: FailureScreen { .classes }
+  var screen: some View { NeedsSheet(page: self) }
+}
+
+private struct NeedsSheet: View {
+  @Environment(SchoolRouter.self) private var router
+
+  let page: NeedsPage
+
+  var body: some View {
+    DetailsSheet(
+      title: Text(
+        "Need a hand", tableName: "Paths",
+        comment: "[heading] The skills some students of a class need help with.")
+    ) {
+      Section {
+        ForEach(page.needs, id: \.skillId) { need in
+          Button {
+            router.open(
+              PathsPage(paths: PathsFor(classID: page.classID, skillID: need.skillId)))
+          } label: {
+            ListRow(Text(withSigns: need.name), titleStyle: .body, valuePart: .declared) {
+              EmptyView()
+            } trailing: {
+              Text("\(need.personIds.count) students", tableName: "Teacher").typeStyle(.meta)
+            }
+            .disclosureChevron()
+          }
+          .tint(.primary)
+        }
+      }
     }
   }
 }
