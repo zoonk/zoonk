@@ -6903,7 +6903,7 @@ msgstr "변경 후"
 #: src/components/history/export-day.tsx
 msgctxt "0bMjvf"
 msgid "What’s there since."
-msgstr "그 뒤로 있는 내용."
+msgstr "바뀐 뒤의 내용."
 
 #: src/components/history/export-day.tsx
 msgctxt "djJp6c"
@@ -19006,7 +19006,7 @@ msgstr "활동을 받은 학생 수"
 #: src/lib/workbook/report-columns.ts
 msgctxt "hZBx3d"
 msgid "How many students it was given to."
-msgstr "활동을 낸 학생 수."
+msgstr "이 활동을 받은 학생 수."
 
 #. Over a column: how many activities students finished in all.
 #: src/lib/workbook/report-columns.ts
@@ -19140,7 +19140,7 @@ msgstr "이전 학기의 같은 숫자."
 #: src/lib/workbook/report-columns.ts
 msgctxt "Ov45LT"
 msgid "How many students those numbers are from."
-msgstr "이 숫자를 낸 학생 수."
+msgstr "이 숫자의 바탕이 된 학생 수."
 
 #. The name of a spreadsheet's tab: a row for each student and each activity.
 #: src/lib/workbook/report-words.ts
