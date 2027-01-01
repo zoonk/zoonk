@@ -3,6 +3,7 @@ import { findPicture } from "@/components/library/find-picture";
 import { LibraryCourse, type PickedChapters } from "@/components/library/library-course";
 import { ThingHead } from "@/components/look/thing-head";
 import { getCompanyPath } from "@/lib/company-paths";
+import { readDraft } from "@/lib/draft-param";
 import { LIBRARY_PATH, PART_PARAM } from "@/lib/library-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getLibraryCourse } from "@/lib/my-library";
@@ -108,6 +109,7 @@ async function Course({ params, searchParams }: Props) {
         <LibraryCourse
           company={address}
           cost={cost}
+          insteadOf={readDraft(asked)}
           mayGive={leadsPeople({ leads, role })}
           opensOn={picked}
           seen={seen}

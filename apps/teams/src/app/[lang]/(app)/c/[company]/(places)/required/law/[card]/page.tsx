@@ -5,6 +5,7 @@ import { AskState } from "@/components/required/law-picks";
 import { LawFactList, LawHead, LawMore, LawTexts } from "@/components/required/law-reading";
 import { NoCourseNote } from "@/components/required/no-course";
 import { OtherPlace } from "@/components/required/other-place";
+import { readDraft } from "@/lib/draft-param";
 import { getMyPlace } from "@/lib/my-company";
 import { readWords } from "@/lib/read-words";
 import { missing } from "@/lib/ready-or-missing";
@@ -106,6 +107,7 @@ async function ReadyLaw(props: Props) {
           cardId={card.id}
           company={address}
           hasCourse={taught === "here"}
+          insteadOf={readDraft(query)}
           place={place}
           schedules={card.schedules?.map(({ id, words }) => ({
             id,

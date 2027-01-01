@@ -6379,9 +6379,9 @@ msgstr "料金の対象になるのは誰ですか？"
 
 #. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.
 #: src/components/pages/pricing-page.tsx
-msgctxt "Ts-Ftm"
-msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again or in another language. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
-msgstr "AIの利用分だけで、ほかにはかかりません。新しいレッスンは約{lesson}で、書き直しや別の言語での作成も同じです。コース用の資料の読み取りは通常{reading}未満、新しい画像や音声は約{picture}です。4分間の会話練習は約{call}です。チャット練習は約{chat}で、新しいチャットの作成も同じです。レッスン中の質問や、証明書の写真の読み取りは{help}未満です。"
+msgctxt "_XANO2"
+msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
+msgstr "お支払いの対象になるのは、AIの利用分だけです。新しいレッスンの作成は約{lesson}で、作り直す場合も同じです。別の言語への翻訳は約{translation}です。コース用の資料の読み取りは通常{reading}未満、新しい画像や音声の作成は約{picture}です。4分間の会話練習は約{call}です。チャットでの練習は約{chat}で、新しい会話文の作成も同じです。レッスン中の質問や、証明書の写真の読み取りは{help}未満です。"
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx

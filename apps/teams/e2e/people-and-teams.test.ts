@@ -364,6 +364,7 @@ test("whoever asked to join is let in only by a press that shows them", async ({
 
   await page.keyboard.press("Escape");
 
+  await expect(sheet).toBeHidden();
   await expect(page.getByRole("heading", { name: "Tessa and Bruno want to join" })).toBeVisible();
   await expect(page.getByText(`${asking[0]?.email} and ${asking[1]?.email}`)).toBeVisible();
 

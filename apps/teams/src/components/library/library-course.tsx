@@ -42,6 +42,8 @@ type Part = { chapters: readonly Chapter[]; title: string };
 type InCompany = {
   company: string;
   cost: WritingCost;
+  /** The draft they came from. */
+  insteadOf?: string;
   /** Whoever only writes adds it to the company's courses, and somebody else gives it. */
   mayGive: boolean;
   seen: Seen;
@@ -84,6 +86,7 @@ function PayingCompany() {
 function TakeIt({
   company,
   cost,
+  insteadOf,
   mayGive,
   part,
   seen: { chapters, course, today },
@@ -106,6 +109,7 @@ function TakeIt({
         takeLibraryAction(company, {
           chapterIds: part?.chapters.map(({ id }) => id),
           courseId: course.id,
+          insteadOf,
           title,
         }),
       {

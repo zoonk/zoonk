@@ -8,6 +8,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { lockKeptTraining } from "../trainings/lock-training";
+import { putAwayNames } from "../trainings/put-away";
 import { followLaw } from "./_utils/follow-law";
 import { putLawOnList } from "./_utils/put-law-on-list";
 import { getWayHere } from "./_utils/way-taught";
@@ -29,6 +30,8 @@ function hasSchedule({ schedules = [] }: LawCard, schedule: string | null): bool
 export const addLaw = defineTeamsChange({
   input: z.strictObject({
     cardId: z.string(),
+    /** The draft whose page led here, which goes while it's only names. */
+    insteadOf: uuidSchema().optional(),
     /** Where it's for, when that isn't where the company is. */
     place: z.string().max(MAX_PLACE).optional(),
     schedule: scheduleSchema.default(null),
@@ -37,7 +40,7 @@ export const addLaw = defineTeamsChange({
   needs: "runs",
   output: z.object({ id: uuidSchema(), isReady: z.boolean(), isTaughtHere: z.boolean() }),
   reach: "company",
-  run: async ({ db, tx }, { cardId, place, schedule }) => {
+  run: async ({ actor, db, now, tx }, { cardId, insteadOf, place, schedule }) => {
     const card = findLawCard(cardId);
 
     if (!card || !hasSchedule(card, schedule) || (place && !isLawIn(card, readPlaceCode(place)))) {
@@ -48,6 +51,11 @@ export const addLaw = defineTeamsChange({
       { db, tx },
       { card, place, schedule },
     );
+
+    if (insteadOf) {
+      const { organizationId, personId, userId } = actor;
+      await putAwayNames(tx, { now, organizationId, personId, trainingId: insteadOf, userId });
+    }
 
     return {
       aboutId: training.id,

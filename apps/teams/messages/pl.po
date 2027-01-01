@@ -6379,9 +6379,9 @@ msgstr "Kto liczy się jako osoba?"
 
 #. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.
 #: src/components/pages/pricing-page.tsx
-msgctxt "Ts-Ftm"
-msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again or in another language. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
-msgstr "Za to, co robi dla was nasza AI, i za nic więcej. Nowa lekcja kosztuje około {lesson}, tak samo jak przygotowanie jej od nowa lub w innym języku. Przeczytanie waszych dokumentów na potrzeby kursu to zwykle mniej niż {reading}, a nowa ilustracja lub nagranie to około {picture}. 4-minutowa rozmowa do ćwiczeń kosztuje około {call}. Czat do ćwiczeń to około {chat}, tak samo jak przygotowanie nowej scenki. Pytanie w trakcie lekcji lub odczytanie zdjęcia certyfikatu kosztuje mniej niż {help}."
+msgctxt "_XANO2"
+msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
+msgstr "Za to, co robi dla was nasza AI, i za nic więcej. Nowa lekcja kosztuje około {lesson}, tyle samo co przygotowanie jej od nowa. W innym języku to około {translation}. Odczytanie waszych dokumentów na potrzeby kursu kosztuje zwykle mniej niż {reading}, a nowa ilustracja lub nagranie około {picture}. 4-minutowa rozmowa do ćwiczeń to około {call}. Czat do ćwiczeń kosztuje około {chat}, tyle samo co przygotowanie nowego dialogu. Pytanie w trakcie lekcji lub odczytanie zdjęcia certyfikatu to mniej niż {help}."
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx

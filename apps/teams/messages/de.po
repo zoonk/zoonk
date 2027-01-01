@@ -6379,9 +6379,9 @@ msgstr "Wer zählt als Person?"
 
 #. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.
 #: src/components/pages/pricing-page.tsx
-msgctxt "Ts-Ftm"
-msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again or in another language. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
-msgstr "Für das, was unsere KI für dich macht, und sonst nichts. Eine neue Lektion kostet etwa {lesson}, genauso viel wie eine Lektion noch einmal oder in einer anderen Sprache erstellen zu lassen. Deine Dokumente für einen Kurs zu lesen, kostet meist weniger als {reading}, ein neues Bild oder eine neue Aufnahme etwa {picture}. Ein Übungsgespräch von 4 Minuten kostet etwa {call}. Ein Übungschat kostet etwa {chat}, genauso viel wie das Erstellen eines neuen Dialogs. Eine Frage in einer Lektion oder das Lesen eines Zertifikatsfotos kostet weniger als {help}."
+msgctxt "_XANO2"
+msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
+msgstr "Das, was unsere KI für euch erledigt, und sonst nichts. Eine neue Lektion kostet etwa {lesson}, ebenso wie eine Lektion noch einmal erstellen zu lassen. In einer weiteren Sprache kostet sie etwa {translation}. Eure Dokumente für einen Kurs zu lesen, kostet meist weniger als {reading}, ein neues Bild oder eine neue Aufnahme etwa {picture}. Ein 4-minütiges Übungsgespräch kostet etwa {call}. Ein Übungschat kostet etwa {chat}, ebenso wie eine neue Unterhaltung zu erstellen. Eine Frage in einer Lektion oder das Auslesen eines Zertifikatsfotos kostet weniger als {help}."
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx
