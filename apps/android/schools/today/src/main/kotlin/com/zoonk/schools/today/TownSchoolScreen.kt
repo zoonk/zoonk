@@ -110,6 +110,7 @@ private fun TownSchoolParts(school: OpenTownSchoolOutput) {
                             test.title,
                             PictureKind.Test,
                             line = pluralStringResource(R.plurals.school_town_took, test.of.toInt(), test.done, test.of),
+                            inBrowser = true,
                         ) { openSchoolPage("results/rounds/${test.roundId}") }
                     }
                 }

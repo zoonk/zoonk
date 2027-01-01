@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.keyboardRing
@@ -190,6 +191,8 @@ fun Door(
     done: Boolean = false,
     mark: (@Composable () -> Unit)? = null,
     detail: (@Composable () -> Unit)? = null,
+    /** The rest of it is the school's website. */
+    inBrowser: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.xl)
@@ -237,6 +240,7 @@ fun Door(
                 done || picked -> DoneMark()
                 mark != null -> mark()
                 count > 0 -> CountMark(count, countLabel, needed = needed)
+                inBrowser -> MarkIcon(ZoonkR.drawable.ic_open_in_new, size = 14.dp, tint = MaterialTheme.zoonk.faint)
             }
         }
     }

@@ -278,7 +278,11 @@ internal fun StudentScreen(
                         if (group?.may?.seeMarks ==
                             true
                         ) {
-                            Door(stringResource(R.string.school_class_grades), PictureKind.Grades) { web("classes/${group.id}/grades") }
+                            Door(
+                                stringResource(R.string.school_class_grades),
+                                PictureKind.Grades,
+                                inBrowser = true,
+                            ) { web("classes/${group.id}/grades") }
                         }
                         if (group?.may?.seePapers ==
                             true
@@ -286,6 +290,7 @@ internal fun StudentScreen(
                             Door(
                                 stringResource(R.string.school_student_report),
                                 PictureKind.ReportCard,
+                                inBrowser = true,
                             ) { web("classes/${group.id}/papers?for=$id") }
                         }
                     }

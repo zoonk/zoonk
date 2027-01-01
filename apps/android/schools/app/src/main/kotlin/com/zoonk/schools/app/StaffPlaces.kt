@@ -299,7 +299,7 @@ private fun PeopleDoor(
             }
         }
     val faces = everybody?.people.orEmpty().map { SchoolPerson(it.id, it.name) }
-    Door(stringResource(title), line = count?.toString().orEmpty(), art = { FaceStack(faces, it) }, onClick = onOpen)
+    Door(stringResource(title), line = count?.toString().orEmpty(), art = { FaceStack(faces, it) }, inBrowser = true, onClick = onOpen)
 }
 
 /** Looks like the field it opens. */
@@ -367,15 +367,25 @@ internal fun LibraryIndex(app: SchoolsContainer) {
             val subjects = list?.subjects.orEmpty().filter { it.key in wanted }
             if (list != null) {
                 for (subject in subjects) {
-                    Door(subject.name.readName(language, list.languages), art = { SubjectPicture(subject.key, it, list.languages) }) {
+                    Door(
+                        subject.name.readName(language, list.languages),
+                        art = { SubjectPicture(subject.key, it, list.languages) },
+                        inBrowser = true,
+                    ) {
                         web("library/subjects/${Uri.encode(subject.key)}")
                     }
                 }
             }
-            if (subjects.isEmpty()) Door(stringResource(R.string.school_place_subjects), PictureKind.Library) { web("library") }
-            Door(stringResource(R.string.school_place_yours), PictureKind.TheirWork) { web("library/yours") }
-            Door(stringResource(R.string.school_place_questions), PictureKind.Test) { web("library/questions") }
-            Door(stringResource(R.string.school_place_training), PictureKind.Training) { web("library/training") }
+            if (subjects.isEmpty()) {
+                Door(
+                    stringResource(R.string.school_place_subjects),
+                    PictureKind.Library,
+                    inBrowser = true,
+                ) { web("library") }
+            }
+            Door(stringResource(R.string.school_place_yours), PictureKind.TheirWork, inBrowser = true) { web("library/yours") }
+            Door(stringResource(R.string.school_place_questions), PictureKind.Test, inBrowser = true) { web("library/questions") }
+            Door(stringResource(R.string.school_place_training), PictureKind.Training, inBrowser = true) { web("library/training") }
         }
     }
 }
@@ -386,8 +396,8 @@ internal fun ResultsIndex() {
     StaffIndex {
         ThingHead(stringResource(R.string.school_place_results))
         Doors {
-            Door(stringResource(R.string.school_place_right), PictureKind.Grades) { web("results") }
-            Door(stringResource(R.string.school_place_teacher_training), PictureKind.Training) { web("results/training") }
+            Door(stringResource(R.string.school_place_right), PictureKind.Grades, inBrowser = true) { web("results") }
+            Door(stringResource(R.string.school_place_teacher_training), PictureKind.Training, inBrowser = true) { web("results/training") }
         }
     }
 }
