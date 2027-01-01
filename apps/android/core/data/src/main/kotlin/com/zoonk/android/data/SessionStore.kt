@@ -329,17 +329,18 @@ class SessionStore(
 
     /**
      * The account as the server has it now, since the learner may have changed it on the web or another device. One changed
-     * here while it was read stays.
+     * here while it was read stays. True when who they are changed, such as their photo or name.
      */
-    suspend fun readAccountAgain() {
-        val before = mutableState.value as? SessionState.SignedIn ?: return
-        try {
+    suspend fun readAccountAgain(): Boolean {
+        val before = mutableState.value as? SessionState.SignedIn ?: return false
+        return try {
             val account = api.currentUser(before.session.bearerToken)
-            mutableState.compareAndSet(before, before.copy(account = account))
+            mutableState.compareAndSet(before, before.copy(account = account)) && account.user != before.account.user
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (e.toApiError() == ApiError.Unauthorized) expire(before.session)
+            false
         }
     }
 

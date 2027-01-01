@@ -14,6 +14,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.BuildConfig
 import com.zoonk.android.data.ClientVersion
 import com.zoonk.android.data.ContentWritingWait
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DevicePasskeys
 import com.zoonk.android.data.DeviceRestoreKeys
 import com.zoonk.android.data.DraftStore
@@ -487,7 +488,11 @@ class AppContainer private constructor(
         scope.launch { merge(sessions.state, isForeground, networkAvailable).conflate().collect { reminders.finishPush() } }
         scope.launch { isForeground.collect { if (!it) updates.left() } }
         // The first time is the launch, which reads the account as it restores the session.
-        scope.launch { isForeground.filter { it }.drop(1).collectLatest { sessions.readAccountAgain() } }
+        scope.launch {
+            isForeground.filter { it }.drop(1).collectLatest {
+                if (sessions.readAccountAgain()) cache.invalidate(setOf(DataDomain.OwnPage, DataDomain.UserSession))
+            }
+        }
         scope.launch {
             isForeground
                 .filter { it }
