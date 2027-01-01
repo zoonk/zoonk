@@ -3,23 +3,17 @@
 import { toFacePerson } from "@/components/look/to-face-person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGroupPath } from "@/lib/lead-paths";
-import { type listGroups } from "@zoonk/core/teams/people/groups";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { type z } from "zod";
+import { type Team } from "./first-teams";
 import { useNewTeam } from "./new-team";
-
-type Team = z.output<typeof listGroups.output>[number];
 
 /** How many more there are is the number under them. */
 const MOST_FACES = 3;
-
-/** With what comes after them, two rows on a laptop. */
-const FIRST_TEAMS = 7;
 
 /** Every team on one page, for a company with more than fit over its people. */
 const ALL_TEAMS_PATH = "/people?teams=all";
@@ -89,6 +83,7 @@ export function TeamCards({
   company,
   isAll = false,
   teams,
+  total = teams.length,
 }: {
   /** Whoever only leads some makes none. */
   canAdd?: boolean;
@@ -96,14 +91,10 @@ export function TeamCards({
   /** The page is about them, so each is here. */
   isAll?: boolean;
   teams: readonly Team[];
+  /** How many there are, when these are the first. */
+  total?: number;
 }) {
   const t = useExtracted();
-  const hasMore = !isAll && teams.length > FIRST_TEAMS;
-
-  // Those with the most people first, where some don't fit.
-  const shown = hasMore
-    ? teams.toSorted((a, b) => b.people - a.people).slice(0, FIRST_TEAMS)
-    : teams;
 
   return (
     <section
@@ -116,10 +107,10 @@ export function TeamCards({
         isAll && "*:w-auto",
       )}
     >
-      {shown.map((team) => (
+      {teams.map((team) => (
         <TeamCard company={company} key={team.id} team={team} />
       ))}
-      {hasMore ? (
+      {total > teams.length ? (
         <LearnLink
           className={cn(
             CARD_CLASS,
@@ -130,7 +121,7 @@ export function TeamCards({
           {t({
             description: "After a company's largest teams: opens all of them.",
             message: "All {count, number} teams",
-            values: { count: teams.length },
+            values: { count: total },
           })}
           <RowChevron />
         </LearnLink>

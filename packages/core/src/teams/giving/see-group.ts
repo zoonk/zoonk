@@ -51,6 +51,7 @@ async function countTheirs(
 ): Promise<(given: Given) => Count> {
   const [coverageOf, works] = await Promise.all([
     readCoverage(db, {
+      team: groupId,
       today,
       trainingIds: assignments.flatMap(({ trainingId }) => trainingId ?? []),
     }),
@@ -65,8 +66,6 @@ async function countTheirs(
 
   const worksOf = Map.groupBy(works, ({ assignmentId }) => assignmentId);
 
-  const isHere = ({ groupIds }: { groupIds: string[] }) => groupIds.includes(groupId);
-
   const countOf = ({ id, trainingId }: Given): Count => {
     if (!trainingId) {
       const { done, people, started } = countStates(worksOf.get(id) ?? []);
@@ -74,8 +73,8 @@ async function countTheirs(
     }
 
     const { covered, missing } = coverageOf(trainingId);
-    const has = covered.filter((person) => person.isCounted && isHere(person));
-    const open = missing.filter((person) => !person.excused && isHere(person));
+    const has = covered.filter(({ isCounted }) => isCounted);
+    const open = missing.filter(({ excused }) => !excused);
 
     return {
       all: has.length + open.length,

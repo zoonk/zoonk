@@ -1,11 +1,9 @@
-import { tables } from "@zoonk/db";
 import "server-only";
 import { type PeopleDb } from "../../access/company-db";
-import { matching } from "../../access/matching";
 import { byName } from "../../people/_utils/by-name";
 import { isAwayOn } from "../../people/_utils/is-away";
-import { worksBy } from "../../people/_utils/works-by";
-import { findUntil, readRecords } from "./coverage-records";
+import { type Asked, readAll } from "./coverage-reads";
+import { findUntil } from "./coverage-records";
 
 /**
  * `isAway`: they're out, from everything, until the day they're back or until somebody says so (null).
@@ -84,80 +82,30 @@ function findGoodUntil(
   return ends.length > 0 ? new Date(Math.min(...ends)) : null;
 }
 
-/** Who's there, what was given of these and to whom, what's open of it, and how many of each giving were in a class. */
-function readAsked(db: PeopleDb, { ids, today }: { ids: string[]; today: Date }) {
-  return Promise.all([
-    db.query.teamsPeople.findMany({
-      columns: {
-        awayFrom: true,
-        awayUntil: true,
-        id: true,
-        lawGroups: true,
-        name: true,
-        userId: true,
-      },
-      where: worksBy(today),
-      with: { stays: { columns: { id: true }, limit: 1, where: { toDay: { isNull: true } } } },
-    }),
-    db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
-    db.query.teamsAssignments.findMany({
-      columns: { apart: true, forEveryone: true, id: true, lawGroup: true, trainingId: true },
-      where: {
-        kind: "training",
-        newsVersion: { isNull: true },
-        stoppedAt: { isNull: true },
-        trainingId: { in: [...ids] },
-      },
-      with: { targets: { columns: { groupId: true, personId: true } } },
-    }),
-    db.query.teamsWorks.findMany({
-      columns: {
-        dueOn: true,
-        excusedUntil: true,
-        excusedWhy: true,
-        id: true,
-        lawGroup: true,
-        personId: true,
-        startedOn: true,
-        taughtOn: true,
-        trainingId: true,
-      },
-      where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
-      with: { assignment: { columns: { everyMonths: true, lawGroup: true } } },
-    }),
-    db.$groups(
-      tables.teamsWorks,
-      { by: ["assignmentId"] },
-      matching.teamsWorks({
-        kind: "training",
-        taughtOn: { isNotNull: true },
-        trainingId: { in: [...ids] },
-      }),
-    ),
-  ]);
-}
-
 /**
  * A proof that's still good counts through the month its next round is open. One with no last day of its own is good
  * for as long as the company's own round is, as `giveMissing` counts it, and for good when nobody asks again.
  */
 export async function readCoverage(
   db: PeopleDb,
-  { today, trainingIds }: { today: Date; trainingIds: readonly string[] },
+  asked: Asked,
 ): Promise<(trainingId: string) => Coverage> {
-  const ids = [...trainingIds];
+  const { today } = asked;
 
-  const [
-    [people, inGroups, given, works, taught],
-    { company, earliestOf, latestOf, laws, records },
-  ] = await Promise.all([readAsked(db, { ids, today }), readRecords(db, ids)]);
-
-  const nowOf = await db.findEarlier(people);
-
-  const isNow = <Row extends { personId: string }>(row: Row): Row => ({
-    ...row,
-    personId: nowOf.get(row.personId) ?? row.personId,
-  });
+  const {
+    askedIds,
+    company,
+    given,
+    ids,
+    inGroups,
+    latestIn,
+    laws,
+    people,
+    recordsOf,
+    taught,
+    theirEarliest,
+    works,
+  } = await readAll(db, asked);
 
   const personOf = new Map(people.map((person) => [person.id, person]));
 
@@ -170,21 +118,6 @@ export async function readCoverage(
 
   const givingsOf = Map.groupBy(given, ({ trainingId }) => trainingId);
   const worksOf = Map.groupBy(works, ({ trainingId }) => trainingId);
-
-  const recordsOf = Map.groupBy(
-    records.map((row) => isNow(row)),
-    ({ trainingId }) => trainingId,
-  );
-
-  const theirEarliest = Map.groupBy(
-    earliestOf.map((row) => isNow(row)),
-    ({ personId }) => personId,
-  );
-
-  const latestIn = Map.groupBy(
-    latestOf.map((row) => isNow(row)),
-    ({ trainingId }) => trainingId,
-  );
 
   const listGroupIds = (id: string): string[] => [...(placesOf.get(id) ?? [])];
 
@@ -296,7 +229,7 @@ export async function readCoverage(
     const isCovered = (id: string): boolean => hasEach(goodOf.get(id) ?? [], listOwed(id));
 
     const isAsked =
-      open.some(({ taughtOn }) => taughtOn === null) ||
+      askedIds.has(trainingId) ||
       (givingsOf.get(trainingId) ?? []).some((giving) => !isOnlyRecorded(giving));
 
     const covered: CoveredPerson[] = reached
