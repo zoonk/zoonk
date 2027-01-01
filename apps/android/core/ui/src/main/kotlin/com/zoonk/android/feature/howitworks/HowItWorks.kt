@@ -100,14 +100,12 @@ fun HowItWorks(
             val openedTurned = remember { story.turned }
             // The bar's button says and does the same for TalkBack and a keyboard.
             val turns = if (story.turned) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { press() } }
-            Column(modifier, Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-                Box(turns) {
-                    CelebrationScope(play = !openedTurned) { BeatPicture(beat, facts, story.turned) }
-                }
-                StepDots(story.count, story.index, Modifier.width(64.dp))
+            Box(modifier.then(turns)) {
+                CelebrationScope(play = !openedTurned) { BeatPicture(beat, facts, story.turned) }
             }
         }
     }
+    val dots = @Composable { StepDots(story.count, story.index, Modifier.width(64.dp)) }
     val tall = windowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     val words = @Composable { modifier: Modifier ->
         Box(modifier) { BeatWords(beat, story.turned, small = titled || !tall, answer) }
@@ -120,13 +118,19 @@ fun HowItWorks(
         wait?.let { WaitLine(it, start) }
 
         if (tall) {
-            picture(drawing)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                picture(drawing)
+                dots()
+            }
             words(Modifier)
         } else {
             // A phone on its side has room for one or the other, so the words go beside the drawing.
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 picture(drawing.weight(1f))
-                words(Modifier.weight(1f))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    words(Modifier)
+                    dots()
+                }
             }
         }
     }
