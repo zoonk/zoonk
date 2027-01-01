@@ -145,6 +145,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/exam-identity-decision": { decideExamIdentity: vi.fn() },
   "@zoonk/ai/tasks/research/extract-exam-blueprint": { extractExamBlueprint },
   "@zoonk/ai/tasks/research/extract-question-formats": { extractQuestionFormats: vi.fn() },
+  "@zoonk/ai/tasks/research/find-board-topic-frequency": { findBoardTopicFrequency: vi.fn() },
   "@zoonk/ai/tasks/research/find-choice-options": { findChoiceOptions: vi.fn() },
   "@zoonk/ai/tasks/research/find-course-weights": { findCourseWeights: vi.fn() },
   "@zoonk/ai/tasks/research/find-domain-shares": { findDomainShares: vi.fn() },

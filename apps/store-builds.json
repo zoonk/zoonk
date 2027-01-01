@@ -306,9 +306,11 @@
     },
     {
       "builds": [
+        "ios-v2.18.0",
         "ios-v2.17.0",
         "ios-v2.16.1",
         "ios-v2.16.0",
+        "android-v2.18.0",
         "android-v2.17.0",
         "android-v2.16.1",
         "android-v2.16.0"
@@ -323,9 +325,11 @@
     },
     {
       "builds": [
+        "ios-v2.18.0",
         "ios-v2.17.0",
         "ios-v2.16.1",
         "ios-v2.16.0",
+        "android-v2.18.0",
         "android-v2.17.0",
         "android-v2.16.1",
         "android-v2.16.0"
@@ -335,9 +339,11 @@
     },
     {
       "builds": [
+        "ios-v2.18.0",
         "ios-v2.17.0",
         "ios-v2.16.1",
         "ios-v2.16.0",
+        "android-v2.18.0",
         "android-v2.17.0",
         "android-v2.16.1",
         "android-v2.16.0"

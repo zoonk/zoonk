@@ -9,6 +9,7 @@ import { MS_PER_MINUTE, MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { getServiceUrl } from "../dev/config.mts";
 import { waitForTurn } from "../dev/queue.mts";
 import { isAppAnswer } from "../dev/ready.mts";
+import { waitForServerPlace } from "../dev/server-line.mts";
 import { analyzeDevelopmentDatabase } from "../worktree/databases.mts";
 import { type CaptureOptions, captureFrom } from "./capture-side.mts";
 import { compareSides } from "./compare.mts";
@@ -101,6 +102,7 @@ async function serve({
 
   const stream = createWriteStream(log, { flags: "a" });
   await once(stream, "open");
+  const place = await waitForServerPlace({ production: true });
   const turn = await waitForTurn();
 
   const child = spawn(
@@ -108,11 +110,12 @@ async function serve({
     ["scripts/dev/start.mts", "--production", ...services.map((service) => service.app)],
     {
       cwd: checkout,
-      env: { ...process.env, ...turn?.environment, ZOONK_NO_AI_SPEND: "1" },
+      env: { ...process.env, ...place?.environment, ...turn?.environment, ZOONK_NO_AI_SPEND: "1" },
       stdio: ["ignore", stream, stream],
     },
   );
 
+  child.once("exit", () => place?.leave());
   const deadline = Date.now() + BUILD_WAIT_MS;
   const output = `Its output: ${relative(REPOSITORY, log)}`;
 

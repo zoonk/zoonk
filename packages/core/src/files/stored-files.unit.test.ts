@@ -21,6 +21,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "brands/attachments/_utils/attached-copies.ts": "private when the lesson is the team's",
   "brands/attachments/_utils/store-attachment.ts": "always private",
   "brands/logo/save-brand-logo.ts": "the public logo of a company's own website",
+  "brands/look/keep-font.ts": "a typeface a company's own website gives everyone",
   "brands/pages/change-brand-logo.ts": "the company's public logo",
   "brands/products/add-product-picture.ts": "a product's picture on the company's public page",
   "images/upload-image.ts": "a helper: its caller picks the access",

@@ -15,6 +15,7 @@ export type Outline = {
   icon: string;
   leftOut: { title: string; why: string }[];
   line: string;
+  needs: string;
   title: string;
 };
 
@@ -126,6 +127,7 @@ export function toOutline({
       kept.has(page) || !pages[page] ? [] : [{ title: pages[page].title, why }],
     ),
     line: suggested.line,
+    needs: suggested.needs,
     title: suggested.title,
   };
 }

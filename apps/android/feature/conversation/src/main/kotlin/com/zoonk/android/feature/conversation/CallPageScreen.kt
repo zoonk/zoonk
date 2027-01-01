@@ -54,7 +54,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.components.bleed
@@ -365,8 +365,7 @@ internal fun PreparingCall(
             }
             topics?.earlier?.takeIf { it.isNotEmpty() }?.let { units ->
                 item("lessons") {
-                    Column(Modifier.callItem().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SectionHeader(stringResource(R.string.speaking_from_lessons))
+                    PageSection(stringResource(R.string.speaking_from_lessons), Modifier.callItem().padding(top = 8.dp)) {
                         Column(Modifier.dividedRows()) {
                             units.forEachIndexed { index, unit ->
                                 if (index > 0) HorizontalDivider()

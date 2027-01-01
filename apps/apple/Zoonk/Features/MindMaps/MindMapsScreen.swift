@@ -822,7 +822,7 @@ private struct SavedRow: View {
       } label: {
         MarkedRow(alignment: .center) {
           MindMapSlot(MindMapSlotLook(kind: save.kind, picture: thumbnail)) {
-            Image(systemName: save.kind == .lesson ? LessonMapView.symbol : "map")
+            Image(systemName: ActionIcon.mindMap.rawValue)
               .foregroundStyle(.mutedForeground)
           }
           .layoutPart(.mark, words: false)

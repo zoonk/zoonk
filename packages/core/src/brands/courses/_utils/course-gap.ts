@@ -8,7 +8,11 @@ export type CourseGap = {
   problem: string;
 };
 
-/** What a course of the page holds, with what each lesson is in the page's other languages. */
+/**
+ * What a course of the page holds, with what each lesson is in the page's other languages.
+ *
+ * copied-on-purpose: Admin reads a course's chapters too, for other columns.
+ */
 export function readOutline(db: TransactionClient, courseId: string) {
   return db.query.courseChapters.findMany({
     columns: {},

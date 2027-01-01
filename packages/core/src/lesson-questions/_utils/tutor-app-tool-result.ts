@@ -14,11 +14,7 @@ function describeOffer(offer: NewToolOffer): OfferedDetails {
     case "mockExam":
       return { subjects: offer.subjects };
     case "essay":
-      return {
-        cadence: offer.cadence,
-        lessonsBetween: offer.lessonsBetween,
-        subject: offer.subject,
-      };
+      return { lessonsBetween: offer.lessonsBetween, subject: offer.subject };
     case "conversationCall":
       return offer.call.limit
         ? {

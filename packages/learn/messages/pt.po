@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
+#: src/_components/already-known-words.ts
+msgctxt "mDyVr-"
+msgid ", already known"
+msgstr ", já sabia"
+
 #: src/_components/answer-option.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
@@ -1034,6 +1040,7 @@ msgstr "Tela anterior"
 #: src/_components/question-actions.tsx
 #: src/_components/verdict-bar.tsx
 #: src/onboarding/steps/date-step.tsx
+#: src/onboarding/steps/question-steps.tsx
 msgctxt "SSV3oa"
 msgid "I don’t know yet"
 msgstr "Ainda não sei"
@@ -1068,6 +1075,12 @@ msgctxt "X-GQaA"
 msgid "Call, after Stage {number, number}"
 msgstr "Conversa, depois da Fase {number, number}"
 
+#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
+#: src/_components/road-marks.tsx
+msgctxt "PGkxOB"
+msgid "Stage {number, number}, {title}"
+msgstr "Fase {number, number}, {title}"
+
 #. Read aloud for a finished stage on the line of a plan's numbered stages.
 #: src/_components/road-marks.tsx
 msgctxt "NbgomZ"
@@ -1079,12 +1092,6 @@ msgstr "Fase {number, number}, {title}, concluída"
 msgctxt "QVhEwS"
 msgid "Stage {number, number}, {title}, you are here"
 msgstr "Fase {number, number}, {title}, você está aqui"
-
-#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
-#: src/_components/road-marks.tsx
-msgctxt "PGkxOB"
-msgid "Stage {number, number}, {title}"
-msgstr "Fase {number, number}, {title}"
 
 #: src/_components/road.tsx
 #: src/_components/week-days-row.tsx
@@ -1366,12 +1373,6 @@ msgstr "“Acha que sabe? Então me mostre.”"
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "Preparando…"
-
-#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
-#: src/_components/stop-row.tsx
-msgctxt "mDyVr-"
-msgid ", already known"
-msgstr ", já sabia"
 
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
@@ -2919,7 +2920,9 @@ msgctxt "cZn6U5"
 msgid "Chapter summary"
 msgstr "Resumo do capítulo"
 
+#. Labels the topics an exam subject tests.
 #: src/chapter/chapter-screen.tsx
+#: src/syllabus/subject-more.tsx
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "Tópicos"
@@ -3090,6 +3093,12 @@ msgstr "Você venceu a revanche"
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Código"
+
+#. Opens the lines of a file that a step isn't about, where they are. {count} is how many.
+#: src/code/folded-listing.tsx
+msgctxt "AFTxeG"
+msgid "{count, plural, one {# line} other {# lines}}"
+msgstr "{count, plural, one {# linha} other {# linhas}}"
 
 #. How far a line of a program is indented, read by screen readers, such as “Line 2, indented 1 tab: …”.
 #: src/code/spoken-code.ts
@@ -3432,11 +3441,11 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "Para começar outro objetivo, é preciso assinar"
 
-#. Describes when essay practice comes in the learner's plan.
+#. On a card that opens an exam's written test: the learner can write an answer to it whenever they want.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "zVDbmM"
-msgid "Practiced in the final weeks before the exam, each draft graded."
-msgstr "Prática nas últimas semanas antes da prova, com correção de cada rascunho."
+msgctxt "av-qNp"
+msgid "Write one any time, each draft graded."
+msgstr "Escreva uma quando quiser; cada rascunho é corrigido."
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
@@ -3768,7 +3777,7 @@ msgstr "Ainda não foi salvo. O texto continua neste dispositivo."
 
 #: src/essay/essay-word-count.tsx
 #: src/skill-test/skill-test-writing.tsx
-#: src/writing/writing-editor.tsx
+#: src/writing/use-writing-length.ts
 msgctxt "-8LNI4"
 msgid "{count, plural, one {# word} other {# words}}"
 msgstr "{count, plural, one {# palavra} other {# palavras}}"
@@ -4130,7 +4139,6 @@ msgid "New mock exam"
 msgstr "Novo simulado"
 
 #: src/exam/exam-screen.tsx
-#: src/stages/stages-menu.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "Sobre a prova"
@@ -4906,6 +4914,12 @@ msgctxt "YYrJ_0"
 msgid "We couldn’t open the next step. Try again."
 msgstr "A gente não conseguiu abrir o próximo passo. Tente de novo."
 
+#. Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan.
+#: src/home/home-cover.tsx
+msgctxt "gjoo3m"
+msgid "Skip topic"
+msgstr "Pular tópico"
+
 #: src/home/home-cover.tsx
 msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
@@ -5016,6 +5030,12 @@ msgstr "Corrigir seus erros"
 msgctxt "bNTu-z"
 msgid "Back to Stage {number, number}"
 msgstr "Voltar para a Fase {number, number}"
+
+#: src/home/home-picked-stage.tsx
+#: src/stages/skipped-sheet.tsx
+msgctxt "j_N7U9"
+msgid "Add back"
+msgstr "Adicionar de volta"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
@@ -7396,11 +7416,6 @@ msgctxt "S5KIez"
 msgid "Change your plan"
 msgstr "Mudar seu plano"
 
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "svZf3i"
-msgid "Write an essay"
-msgstr "Escrever uma redação"
-
 #. The learner preparing themselves for an exam.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/entry/material-intent.tsx
@@ -8438,12 +8453,12 @@ msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "Subiu de {before}"
 
-#. The exam preparation readout. {percent} is like "14%".
+#. How ready the learner is for their exam, in the words of "Your preparation". {percent} is like "14%".
 #: src/mock/mock-result-preparation.tsx
 #: src/syllabus/subject-readouts.tsx
-msgctxt "e6gkxX"
-msgid "{percent} study progress"
-msgstr "{percent} de progresso nos estudos"
+msgctxt "QlCPhj"
+msgid "{percent} prepared"
+msgstr "{percent} de preparo"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -8910,14 +8925,14 @@ msgid "get ready for the SAT, speak Spanish…"
 msgstr "passar no Enem, falar inglês…"
 
 #: src/onboarding/entry/goal-entry.tsx
-msgctxt "ng8fsM"
-msgid "Start a goal"
-msgstr "Começar um objetivo"
-
-#: src/onboarding/entry/goal-entry.tsx
 msgctxt "eMGSGz"
 msgid "Your plan starts from the plan someone shared with you."
 msgstr "Seu plano começa com base no plano que alguém compartilhou com você."
+
+#: src/onboarding/entry/goal-entry.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "Começar um objetivo"
 
 #. An example goal on the start page. Each language names the main exam its own students take, not the SAT: in Brazilian Portuguese “Passar no Enem”.
 #: src/onboarding/entry/goal-examples.tsx
@@ -9695,10 +9710,9 @@ msgid "This tells me where your lessons should start."
 msgstr "Isso me ajuda a entender por onde suas aulas devem começar."
 
 #: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "m-5-7M"
-msgid "Your target"
-msgstr "Seu objetivo"
+msgctxt "fNCdIV"
+msgid "This tells me what your plan should aim for."
+msgstr "Isso me ajuda a entender o que seu plano deve buscar."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
@@ -9711,10 +9725,9 @@ msgid "Which course and score are you aiming for?"
 msgstr "Qual curso e pontuação você busca?"
 
 #: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "U6qGuO"
-msgid "Position"
-msgstr "Cargo"
+msgctxt "8-DHYl"
+msgid "Each position has its own exam, so I need yours to build your plan."
+msgstr "Cada cargo tem sua própria prova, então preciso saber o seu para montar seu plano de estudos."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "y2y8ZK"
@@ -10055,6 +10068,11 @@ msgid "The role you want"
 msgstr "O cargo que você quer"
 
 #: src/onboarding/understood/use-understood-rows.ts
+msgctxt "U6qGuO"
+msgid "Position"
+msgstr "Cargo"
+
+#: src/onboarding/understood/use-understood-rows.ts
 msgctxt "AkCxS_"
 msgid "Reason"
 msgstr "Motivo"
@@ -10071,9 +10089,16 @@ msgid "Your role"
 msgstr "Sua função"
 
 #: src/onboarding/use-step-label.ts
+#: src/practice/practice-screen.tsx
+#: src/stages/stages-menu.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Sua prova"
+
+#: src/onboarding/use-step-label.ts
+msgctxt "m-5-7M"
+msgid "Your target"
+msgstr "Seu objetivo"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "mvfEjE"
@@ -10512,7 +10537,7 @@ msgstr "Normal"
 #: src/plan/study-rows.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "Ativado"
+msgstr "Ativada"
 
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx
@@ -11001,24 +11026,24 @@ msgid "{skipped} {back}"
 msgstr "{skipped} {back}"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fa16Cj"
-msgid "Writing practice half as often as recommended from now on."
-msgstr "Prática de escrita com metade da frequência recomendada daqui em diante."
+msgctxt "dsxchF"
+msgid "Writing practice now and then from now on."
+msgstr "A partir de agora, praticar a escrita de vez em quando."
 
 #: src/plan/written-cadence.tsx
-msgctxt "NCZM_0"
-msgid "Writing practice only in the final weeks from now on."
-msgstr "Prática de escrita só nas últimas semanas a partir de agora."
+msgctxt "YrKy_6"
+msgid "Writing practice only close to the exam from now on."
+msgstr "A partir de agora, praticar a escrita só perto da prova."
 
 #: src/plan/written-cadence.tsx
-msgctxt "xdpnTA"
-msgid "Writing practice as often as recommended from now on."
-msgstr "Prática de escrita na frequência recomendada daqui em diante."
+msgctxt "tlozrQ"
+msgid "Writing practice more often from now on."
+msgstr "A partir de agora, praticar a escrita com mais frequência."
 
 #: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "Só nas últimas semanas"
+msgctxt "3MCdup"
+msgid "Close to the exam"
+msgstr "Perto da prova"
 
 #: src/plan/written-cadence.tsx
 msgctxt "wheoaZ"
@@ -11029,11 +11054,6 @@ msgstr "{count, plural, one {A cada # aula} other {A cada # aulas}}"
 msgctxt "u6mbz4"
 msgid "When to practice writing"
 msgstr "Quando praticar a escrita"
-
-#: src/plan/written-cadence.tsx
-msgctxt "MFdiEM"
-msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
-msgstr "{count, plural, one {A cada # aula (recomendado)} other {A cada # aulas (recomendado)}}"
 
 #: src/preparation/exam-score.tsx
 #: src/syllabus/subject-written-standing.tsx
@@ -12771,6 +12791,7 @@ msgstr "Escrever"
 
 #. Beside “Write”, before a test: how long the text has to be.
 #: src/skill-test/skill-test-start.tsx
+#: src/writing/use-writing-length.ts
 msgctxt "s95Pa5"
 msgid "At least {count, plural, one {# word} other {# words}}"
 msgstr "Pelo menos {count, plural, =0 {# palavras} one {# palavra} other {# palavras}}"
@@ -13037,11 +13058,6 @@ msgctxt "planSkippedLessons"
 msgid "Skipped lessons"
 msgstr "Aulas puladas"
 
-#: src/stages/skipped-sheet.tsx
-msgctxt "j_N7U9"
-msgid "Add back"
-msgstr "Adicionar de volta"
-
 #. [stages-filter] The first choice over a plan's stages, before its subjects: the stages of every subject.
 #: src/stages/stage-filters.tsx
 msgctxt "allSubjectsStages"
@@ -13174,12 +13190,6 @@ msgctxt "skippedLessonsLabel"
 msgid "Skipped"
 msgstr "Puladas"
 
-#: src/syllabus/subject-aside.tsx
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "z50pCl"
-msgid "Grading"
-msgstr "Correção"
-
 #: src/syllabus/subject-chapters.tsx
 msgctxt "JeoRv8"
 msgid "{count, plural, one {# chapter done} other {# chapters done}}"
@@ -13211,6 +13221,12 @@ msgstr "O que as questões cobram"
 msgctxt "p-qIho"
 msgid "See all {count, number}"
 msgstr "Ver todos os {count, number}"
+
+#. Labels an exam subject's questions that are answered in writing.
+#: src/syllabus/subject-more.tsx
+msgctxt "vyxb2C"
+msgid "Written questions"
+msgstr "Questões discursivas"
 
 #: src/syllabus/subject-more.tsx
 msgctxt "GnLmWB"
@@ -13264,6 +13280,12 @@ msgstr "{correct, number} de {answered, number} corretas"
 msgctxt "BZdkSg"
 msgid "From your material"
 msgstr "Do seu material"
+
+#. How many questions of an exam's written test are answered in writing, not by picking an option.
+#: src/syllabus/subject-screen.tsx
+msgctxt "tS321p"
+msgid "{count, plural, one {# written question} other {# written questions}}"
+msgstr "{count, plural, one {# questão discursiva} other {# questões discursivas}}"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "W40WkX"
@@ -13359,11 +13381,6 @@ msgctxt "gpLNCB"
 msgid "After feedback"
 msgstr "Depois dos comentários"
 
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "Dsi9ji"
-msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
-msgstr "Suas respostas são avaliadas por nível. Ainda não há uma estimativa de pontuação para esta prova."
-
 #. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
 #: src/syllabus/syllabus-section.tsx
@@ -13385,6 +13402,18 @@ msgstr "Em {course} na {institution}, {parts} têm mais peso, então seu plano d
 msgctxt "qCmEbu"
 msgid "{course} at {institution} counts every part of the exam the same. Weights from <link>{publisher}</link>."
 msgstr "Em {course} na {institution}, todas as partes da prova têm o mesmo peso. Pesos de <link>{publisher}</link>."
+
+#. Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "7GQT3i"
+msgid "Your preparation: {share}"
+msgstr "Seu preparo: {share}"
+
+#. Title over an exam's subjects, each with a bar as long as the share of the exam it counts for.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "FRqGeg"
+msgid "What each subject is worth"
+msgstr "Peso de cada matéria"
 
 #. Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules".
 #: src/syllabus/topic-note.tsx
@@ -13571,6 +13600,51 @@ msgctxt "1OFkqD"
 msgid "<big>{score}</big> of {max}"
 msgstr "<big>{score}</big> de {max}"
 
+#: src/writing/use-writing-length.ts
+msgctxt "9rSpr-"
+msgid "{lines} lines"
+msgstr "{lines} linhas"
+
+#: src/writing/use-writing-length.ts
+msgctxt "RoJKwJ"
+msgid "{words} words"
+msgstr "{words} palavras"
+
+#: src/writing/use-writing-length.ts
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, one {Até # linha} other {Até # linhas}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "i9I8kJ"
+msgid "{words, plural, one {Up to # word} other {Up to # words}}"
+msgstr "{words, plural, one {Até # palavra} other {Até # palavras}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "iqA2SS"
+msgid "At least {count, plural, one {# line} other {# lines}}"
+msgstr "Pelo menos {count, plural, one {# linha} other {# linhas}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "gPyDLV"
+msgid "{count, plural, one {about # line} other {about # lines}}"
+msgstr "{count, plural, one {cerca de # linha} other {cerca de # linhas}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "DrJEx1"
+msgid "{used} of {words} words"
+msgstr "{used} de {words} palavras"
+
+#: src/writing/use-writing-length.ts
+msgctxt "a2NxUG"
+msgid "0 of {lines} lines"
+msgstr "0 de {lines} linhas"
+
+#: src/writing/use-writing-length.ts
+msgctxt "sKcJTn"
+msgid "about {used} of {lines} lines"
+msgstr "cerca de {used} de {lines} linhas"
+
 #. Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices.
 #: src/writing/writing-choice.tsx
 msgctxt "roeX78"
@@ -13595,17 +13669,6 @@ msgstr "Escolher {groups}"
 msgctxt "kgOBET"
 msgid "Question"
 msgstr "Questão"
-
-#: src/writing/writing-closing-rows.tsx
-msgctxt "gPyDLV"
-msgid "{count, plural, one {about # line} other {about # lines}}"
-msgstr "{count, plural, one {cerca de # linha} other {cerca de # linhas}}"
-
-#: src/writing/writing-closing-rows.tsx
-#: src/writing/writing-editor.tsx
-msgctxt "sKcJTn"
-msgid "about {used} of {lines} lines"
-msgstr "cerca de {used} de {lines} linhas"
 
 #: src/writing/writing-closing-rows.tsx
 msgctxt "HMhKqo"
@@ -13671,11 +13734,6 @@ msgstr "Melhor que sua versão anterior"
 msgctxt "1w1sUa"
 msgid "For full marks"
 msgstr "Para obter a pontuação máxima"
-
-#: src/writing/writing-editor.tsx
-msgctxt "a2NxUG"
-msgid "0 of {lines} lines"
-msgstr "0 de {lines} linhas"
 
 #. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
 #: src/writing/writing-editor.tsx
@@ -13780,11 +13838,6 @@ msgstr "Volte amanhã: hoje não dá mais para corrigir"
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "Volte em {date}: hoje não dá mais para corrigir"
-
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, one {Até # linha} other {Até # linhas}}"
 
 #: src/writing/writing-question.tsx
 msgctxt "wHT3hs"

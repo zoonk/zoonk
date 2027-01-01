@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.stages
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -9,7 +8,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
@@ -37,8 +36,7 @@ internal fun PlanActivities(
         page.plan.steering.skippedActivities
             .toSet()
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_what_you_practice))
+    PageSection(stringResource(R.string.plan_what_you_practice), modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SelectionChips {
             planActivities.forEach { activity ->
                 val isOn = activity !in skipped
@@ -142,26 +140,20 @@ internal fun WrittenCadenceChoice(
     onChange: (WrittenPractice.Cadence) -> Unit,
 ) {
     val shown = asked ?: practice.cadence
-    val cadences =
-        WrittenPractice.Cadence.entries.filter {
-            it != WrittenPractice.Cadence.UNKNOWN_DEFAULT_OPEN_API &&
-                (it != WrittenPractice.Cadence.FINAL_WEEKS || practice.finalWeeksFrom != null)
-        }
 
     // The parts' names come from the notice, so none is set mid-sentence in a language's own casing.
     SelectRow(
         icon = R.drawable.ic_edit,
         label = stringResource(R.string.plan_when_to_practice_writing),
         shown = cadenceLabel(shown, practice),
-        options = cadences,
-        optionLabel = {
-            if (it == WrittenPractice.Cadence.WEEKLY) {
-                val lessons = practice.lessonsBetween.weekly.toInt()
-                pluralStringResource(R.plurals.plan_cadence_lessons_recommended, lessons, lessons)
-            } else {
-                cadenceLabel(it, practice)
-            }
-        },
+        // From the least writing to the most.
+        options =
+            listOf(
+                WrittenPractice.Cadence.FINAL_WEEKS,
+                WrittenPractice.Cadence.BIWEEKLY,
+                WrittenPractice.Cadence.WEEKLY,
+            ),
+        optionLabel = { cadenceLabel(it, practice) },
         onPick = { if (it != shown) onChange(it) },
         pending = pending,
     )

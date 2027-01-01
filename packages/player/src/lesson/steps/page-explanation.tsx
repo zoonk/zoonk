@@ -7,6 +7,7 @@ import { splitAtFigures } from "@zoonk/learn/rich-text/rich-text-parser";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlayerReadScene } from "../../components/player-read-scene";
+import { LessonOpening } from "../_components/lesson-opening";
 import { LessonStepPicture } from "../_components/lesson-pictures";
 import { MarkedText } from "../_components/marked-text";
 import { getShownSize } from "../_components/product-picture";
@@ -39,35 +40,69 @@ function isWidePicture({ content: { frame }, image }: Explanation): boolean {
 }
 
 /** What to do or notice. With nothing to show but a small drawing, it's said in large type. */
-function Line({
-  isBeside,
+function Words({
+  isByPicture,
   isSaid,
-  step: {
-    content: { compare, visual },
-    marks,
-  },
+  step,
   text,
 }: {
-  isBeside: boolean;
+  isByPicture: boolean;
   isSaid: boolean;
   step: Explanation;
+  /** What the screen says before its code, or all of it. */
   text: string;
 }) {
-  return (visual ?? compare) ? (
-    <QuestionTitle text={text} />
-  ) : (
-    <MarkedText
+  const { compare, visual } = step.content;
+  const isBeside = isByPicture || text !== step.content.text;
+
+  return (
+    <div
       className={cn(
-        "text-foreground text-xl leading-snug",
-        isSaid &&
-          "text-[1.625rem] leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight",
-        isBeside && "lg:pointer-fine:text-2xl lg:pointer-fine:leading-snug",
-        // A phone's screenshot is narrower than a computer's column, so its line stands under it.
-        !isSaid && !isBeside && "sm:text-center",
+        "flex w-full flex-col",
+        isSaid ? "gap-3 sm:gap-4" : "gap-1.5",
+        // A picture is often narrower than the column, and centered in it.
+        step.image && "sm:text-center",
+        isByPicture && "lg:pointer-fine:row-start-2 lg:pointer-fine:text-start",
       )}
-      marks={marks}
-      text={text}
-    />
+      data-slot="lesson-text"
+    >
+      <LessonOpening stepId={step.id} />
+      {(visual ?? compare) ? (
+        <QuestionTitle text={text} />
+      ) : (
+        <MarkedText
+          className={cn(
+            "text-foreground text-xl leading-snug",
+            isSaid &&
+              "text-[1.625rem] leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight",
+            isBeside && "lg:pointer-fine:text-2xl lg:pointer-fine:leading-snug",
+          )}
+          marks={step.marks}
+          text={text}
+        />
+      )}
+    </div>
+  );
+}
+
+function CodeAndWhy({ after, figures }: NonNullable<ReturnType<typeof splitAtFigures>>) {
+  return (
+    <>
+      <RichTextBlocks
+        canCopy
+        className={cn(
+          LESSON_BODY_CLASS,
+          "w-full lg:pointer-fine:row-span-3 lg:pointer-fine:text-[1.1875rem]",
+        )}
+        text={figures}
+      />
+      {after && (
+        <RichTextBlocks
+          className="text-muted-foreground text-base leading-relaxed lg:pointer-fine:text-lg lg:pointer-fine:leading-relaxed [&_code]:text-inherit"
+          text={after}
+        />
+      )}
+    </>
   );
 }
 
@@ -97,35 +132,10 @@ export function PageExplanation({ step }: { step: Explanation }) {
       <QuestionPages
         fillsPage={[code, step.image, visual].some(Boolean)}
         support={
-          <div
-            className={cn("w-full", isByPicture && "lg:pointer-fine:row-start-2")}
-            data-slot="lesson-text"
-          >
-            <Line
-              isBeside={code !== null || isByPicture}
-              isSaid={isSaid}
-              step={step}
-              text={code?.words ?? text}
-            />
-          </div>
+          <Words isByPicture={isByPicture} isSaid={isSaid} step={step} text={code?.words ?? text} />
         }
       >
-        {code && (
-          <RichTextBlocks
-            canCopy
-            className={cn(
-              LESSON_BODY_CLASS,
-              "w-full lg:pointer-fine:row-span-3 lg:pointer-fine:text-[1.1875rem]",
-            )}
-            text={code.figures}
-          />
-        )}
-        {code?.after && (
-          <RichTextBlocks
-            className="text-muted-foreground text-base leading-relaxed lg:pointer-fine:text-lg lg:pointer-fine:leading-relaxed [&_code]:text-inherit"
-            text={code.after}
-          />
-        )}
+        {code && <CodeAndWhy {...code} />}
         <LessonStepPicture
           className={cn(
             "order-first",

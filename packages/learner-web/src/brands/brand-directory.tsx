@@ -2,7 +2,7 @@
 
 import { getBrandWords } from "@zoonk/core/brands/directory/brand-words";
 import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
-import { PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { normalizeString } from "@zoonk/utils/string";
@@ -73,10 +73,7 @@ export function BrandDirectory({
         />
       </InputGroup>
       {followed}
-      <section
-        aria-label={t("Brands")}
-        className="signed-in:[[data-follows-pending]~&]:hidden flex flex-col gap-5"
-      >
+      <PageSection aria-label={t("Brands")} className="signed-in:[[data-follows-pending]~&]:hidden">
         <PageSectionTitle className="hidden [[data-followed]~*>&]:block">
           {t({
             description: "Over the list of every brand, under the ones the person follows.",
@@ -100,7 +97,7 @@ export function BrandDirectory({
         ) : (
           <NoBrand query={query} />
         )}
-      </section>
+      </PageSection>
     </BrandSearchContext>
   );
 }

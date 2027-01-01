@@ -79,6 +79,12 @@ function moveRanges(
   );
 }
 
+/** Some of a file someone has, between the marks that say there's more of it. */
+const markAround = (code: string, marked: readonly LineRange[]) => ({
+  code: [GAP, code, GAP].join("\n"),
+  marked: marked.map(({ from, to }) => ({ from: from + 1, to: to + 1 })),
+});
+
 /**
  * People see the whole of it with the part a screen is about marked, and never copy half a function.
  * Only one too long for a screen is cut to that part.
@@ -91,6 +97,10 @@ function toFile(shows: Shows, block: MaterialBlock, { earlier, said }: KnownBloc
   const part = joinRanges(readRanges(shows.lines, count));
   const isPart = part.length > 0 && part.flatMap((range) => listLines(range)).length < count;
   const marked = readRanges(shows.marked, count);
+
+  if (shows.isPart && count <= PAGE_LESSON_LIMITS.codeLines) {
+    return { ...shared, ...markAround(block.code, isPart ? part : joinRanges(marked)) };
+  }
 
   if (isPart && count <= PAGE_LESSON_LIMITS.codeLines) {
     return { ...shared, code: block.code, marked: part };

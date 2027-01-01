@@ -1,6 +1,6 @@
-import { db, foundRow, tables } from "@zoonk/db";
+import { foundRow } from "@zoonk/db";
 import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
-import { siteAccount } from "./site-account";
+import { openDashboard } from "./open-dashboard";
 import { expect, test } from "./test";
 import { subscribeCompany, visitedCompany } from "./visited-company";
 
@@ -14,11 +14,7 @@ test("makes a course, which waits for its last lesson and then is there for a vi
   page,
   visitSite,
 }) => {
-  const [account, company] = await Promise.all([
-    siteAccount(),
-    visitedCompany({ name: "Alder Lamps" }),
-  ]);
-
+  const company = await visitedCompany({ name: "Alder Lamps" });
   const { host, organizationId, product } = company;
   const place = { organizationId, productId: product.id };
 
@@ -26,11 +22,9 @@ test("makes a course, which waits for its last lesson and then is there for a vi
     subscribeCompany(organizationId),
     pageCourseFixture({ ...place, title: HAD }),
     pageCourseFixture({ ...place, position: 1, title: ALSO }),
-    db.insert(tables.members).values({ organizationId, role: "owner", userId: account.userId }),
   ]);
 
-  const origin = await visitSite({ cookie: account.cookies, host });
-  await page.goto(`${origin}/dashboard/courses`);
+  await openDashboard({ host, organizationId, page, path: "courses", visitSite });
   await page.getByRole("link", { exact: true, name: "New" }).click();
   await page.getByRole("button", { name: /Get good at it/u }).click();
   await page.getByRole("button", { name: "Write it yourself" }).click();
@@ -42,7 +36,8 @@ test("makes a course, which waits for its last lesson and then is there for a vi
   const publish = page.getByRole("button", { name: "Publish" });
   const add = page.getByRole("button", { exact: true, name: "Add a lesson" });
 
-  await expect(publish).toBeDisabled();
+  await expect(add).toBeVisible();
+  await expect(publish).toHaveCount(0);
 
   await add.click();
   await page.getByRole("dialog").getByRole("button", { name: HAD }).click();
@@ -50,6 +45,7 @@ test("makes a course, which waits for its last lesson and then is there for a vi
   await expect(page.getByRole("link", { name: new RegExp(HAD, "u") })).toBeVisible();
 
   await add.click();
+  await page.getByRole("dialog").getByRole("button", { name: "New lesson" }).click();
   const sheet = page.getByRole("dialog", { name: "New lesson" });
   await sheet.getByRole("textbox").fill(NEW);
   await sheet.getByRole("button", { exact: true, name: "Add" }).click();

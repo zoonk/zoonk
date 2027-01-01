@@ -19,7 +19,12 @@ function picture(text = "Press **Send**."): DraftScreen {
   };
 }
 
-const words = (): DraftScreen => ({ id: id(), link: null, text: "It’s live.", type: "words" });
+const words = (): ScreenOf<"words"> => ({
+  id: id(),
+  link: null,
+  text: "It’s live.",
+  type: "words",
+});
 
 const ready: LessonDraft = {
   action: { label: "Open Invoices", url: "example.com/invoices" },

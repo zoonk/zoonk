@@ -161,7 +161,7 @@ export function SkillLevelsCard({ progress }: { progress: LanguageProgressView }
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-7 @min-[21rem]/levels:grid-cols-[fit-content(40%)_minmax(0,1fr)_auto]">
           <PracticeEstimates levels={progress.levels} target={progress.target} />
           {(ranges?.reading || ranges?.listening) && (
-            <section className="col-span-full grid grid-cols-subgrid gap-y-1">
+            <section className="col-span-full grid grid-cols-subgrid gap-y-3">
               <PageSectionTitle className="col-span-full">
                 {testName(progress.goal.targetLanguage)}
               </PageSectionTitle>

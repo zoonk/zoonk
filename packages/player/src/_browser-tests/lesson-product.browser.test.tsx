@@ -28,6 +28,7 @@ const placeOf = (words: string) => page.getByText(words).element().getBoundingCl
 describe("a company's lesson on its own product", () => {
   it("goes on when the real button is pressed on the picture, and ends in the product", async () => {
     renderLessonPlayer({
+      isPageLesson: true,
       lesson: buildLesson([
         explanationStep(
           {

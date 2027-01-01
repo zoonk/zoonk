@@ -97,7 +97,13 @@ const codeScreen = (shows: { code: number; lines?: string }[], line = "Run it.")
   fixes: [],
   line,
   link: null,
-  shows: shows.map(({ code, lines = "" }) => ({ code, file: "", lines, marked: "" })),
+  shows: shows.map(({ code, lines = "" }) => ({
+    code,
+    file: "",
+    isPart: false,
+    lines,
+    marked: "",
+  })),
   type: "code" as const,
   why: "",
 });
@@ -335,6 +341,7 @@ describe("a lesson our AI drafts for a company", () => {
         icon: "receipt",
         leftOut: [],
         line: "An invoice sent from your own code",
+        needs: "You need Node.js and a test key",
         title: "Invoices by code",
       }),
     );
@@ -391,7 +398,11 @@ describe("a lesson our AI drafts for a company", () => {
       chapter.lessons.map(({ lesson }) => lesson),
     );
 
-    expect(made).toMatchObject({ icon: "receipt", position: null });
+    expect(made).toMatchObject({
+      icon: "receipt",
+      needs: "You need Node.js and a test key",
+      position: null,
+    });
 
     expect(lessons.map(({ contentStatus, title }) => [title, contentStatus])).toStrictEqual([
       ["Draft an invoice", "pending"],

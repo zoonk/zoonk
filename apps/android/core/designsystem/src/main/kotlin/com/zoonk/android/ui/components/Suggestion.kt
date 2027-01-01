@@ -104,7 +104,6 @@ fun Suggestion(
                         headline = { if (answered) SuggestionResult(summary) else Text(summary) },
                         supporting = if (failed) ({ SuggestionSaveError(failure) }) else null,
                         leading = { RowPicture { Mark(PANEL_MARK) } },
-                        leadingIsGlyph = false,
                         onClick = if (answered) null else frame.open,
                         trailing = if (answered) lineAction else null,
                     )

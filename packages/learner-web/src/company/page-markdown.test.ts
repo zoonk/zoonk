@@ -39,6 +39,7 @@ const course: CompanyCourse = {
   kind: "howTo",
   language: "en",
   line: "From a job to money in your account.",
+  needs: "You need a free account.",
   product: { id: "invoices", name: "Invoices", slug: "invoices" },
   slug: "invoices-by-code",
   title: "Invoices by code",

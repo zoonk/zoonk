@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { PageSectionTitle } from "../_components/page";
+import { PageSection, PageSectionTitle } from "../_components/page";
 import { AimChoices } from "../language-aim/aim-picker";
 import { useAimWords } from "../language-aim/use-aim-words";
 import { usePlanScreen } from "./plan-context";
@@ -24,7 +24,7 @@ export function PlanAim() {
   const title = words.title(languageAim.targetLanguage);
 
   return (
-    <section aria-labelledby={labelId} className="flex flex-col gap-2">
+    <PageSection aria-labelledby={labelId}>
       <PageSectionTitle id={labelId}>{title}</PageSectionTitle>
 
       <AimChoices
@@ -42,6 +42,6 @@ export function PlanAim() {
         pending={isPending}
         value={choice.shown}
       />
-    </section>
+    </PageSection>
   );
 }

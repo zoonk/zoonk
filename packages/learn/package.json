@@ -154,6 +154,7 @@
     "./checkpoints/trickster-shield": "./src/checkpoints/trickster-shield.tsx",
     "./code/code-block": "./src/code/code-block.tsx",
     "./code/code-listing": "./src/code/code-listing.tsx",
+    "./code/code-snippet": "./src/code/code-snippet.tsx",
     "./code/copy-code": "./src/code/copy-code.tsx",
     "./code/highlight-code": "./src/code/highlight-code.ts",
     "./code/inline-code": "./src/code/inline-code.tsx",

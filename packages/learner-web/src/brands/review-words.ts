@@ -74,6 +74,7 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       id: "itemName",
       message: "Name",
     }),
+    needs: t("What people need first"),
     origin: t({ description: "Where a document comes from, such as a website.", message: "From" }),
     original: t({
       description:

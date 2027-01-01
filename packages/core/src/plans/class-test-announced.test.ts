@@ -76,6 +76,7 @@ async function setup() {
   const answer = (index: number, isCorrect: boolean) =>
     attemptFixture({
       answeredAt: new Date(TODAY.getTime() - MS_PER_DAY),
+      evidence: "independent",
       isCorrect,
       itemId: items[index]?.id ?? null,
       skillId: library.skills[index]?.id ?? null,

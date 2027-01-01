@@ -23,6 +23,7 @@ export const courseRow = z.strictObject({
   description: outlineText,
   kind: z.enum(AcademyCourseKind).optional(),
   line: outlineText.optional(),
+  needs: outlineText.optional(),
   originalId: idSchema.optional(),
   problemId: idSchema.optional(),
   productId: idSchema.optional(),

@@ -552,9 +552,7 @@ struct PlanChapterRow: View {
         "chapterMarkDone", defaultValue: "Done", table: "Plan",
         comment: "[completion-status] Spoken on a done chapter, before its title")
     case .skipped:
-      LocalizedStringResource(
-        "chapterMarkSkipped", defaultValue: "Skipped", table: "Plan",
-        comment: "[item-status] Spoken on a chapter the learner already knew, before its title")
+      .passedOver
     case .todo where chapter.lessonsDone > 0 && chapter.lessonsTotal > 0 && !chapter.writing:
       LocalizedStringResource(
         "\(chapter.lessonsDone) of \(chapter.lessonsTotal) lessons done", table: "Plan",
@@ -630,6 +628,8 @@ struct PlanSyllabusSection: View {
       syllabus.subjects.contains { ($0.questions ?? 0) > 0 }
       && syllabus.subjects.allSatisfy { $0.writtenPart != nil || ($0.questions ?? 0) > 0 }
 
+    let most = syllabus.subjects.compactMap(\.worth).max() ?? 0
+
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)
 
@@ -645,10 +645,15 @@ struct PlanSyllabusSection: View {
 
         ForEach(group.subjects) { subject in
           PageLink(route: .subject(subjectKey: subject.key)) {
-            SyllabusSubjectRow(
-              subject: subject, isExam: isExam, showQuestions: showQuestions,
-              sharedExams: syllabus.sharedExams(of: subject),
-              width: $rowWidth)
+            if syllabus.worthKnown == true, let worth = subject.worth {
+              SubjectWorthRow(
+                subject: subject, worth: worth, most: most, showQuestions: showQuestions,
+                sharedExams: syllabus.sharedExams(of: subject), width: $rowWidth)
+            } else {
+              SyllabusSubjectRow(
+                subject: subject, isExam: isExam, showQuestions: showQuestions,
+                sharedExams: syllabus.sharedExams(of: subject), width: $rowWidth)
+            }
           }
         }
         ForEach(pending.filter { $0.section == group.name }) { choice in
@@ -664,11 +669,7 @@ struct PlanSyllabusSection: View {
         }
       }
     } header: {
-      SectionTitle(
-        isExam
-          ? Text("Subjects", tableName: "Plan", comment: "Section of an exam's subjects")
-          : Text("Modules", tableName: "Plan", comment: "Section of a plan's modules")
-      ) {
+      SectionTitle(title(isExam: isExam)) {
         // An exam's bar is one fill, which needs no key.
         if !isExam {
           CoverageLegend()
@@ -679,6 +680,20 @@ struct PlanSyllabusSection: View {
         SyllabusSources(syllabus: syllabus)
       }
     }
+  }
+
+  private func title(isExam: Bool) -> Text {
+    if !isExam {
+      return Text("Modules", tableName: "Plan", comment: "Section of a plan's modules")
+    }
+
+    return syllabus.worthKnown == true
+      ? Text(
+        "What each subject is worth", tableName: "Plan",
+        comment:
+          "Title over an exam's subjects, each with a bar as long as the share of the exam it counts for."
+      )
+      : Text("Subjects", tableName: "Plan", comment: "Section of an exam's subjects")
   }
 }
 
@@ -844,21 +859,7 @@ struct SyllabusSubjectRow: View {
   }
 
   private var note: some View {
-    Group {
-      if subject.notPlannedReason == "skipped" {
-        Text("Skipped\u{00A0}· your choice", tableName: "Plan")
-      } else if let reason = subject.notPlannedReason {
-        planOutsideReason(reason, module: !isExam)
-      } else if isExam && !subject.isExtra && subject.preparation == nil {
-        Text("Not measured yet", tableName: "Plan")
-      } else {
-        Text("\(subject.lessonsDone) of \(subject.lessonsTotal) lessons", tableName: "Plan")
-      }
-    }
-    .typeStyle(.meta)
-    .foregroundStyle(.mutedForeground)
-    .balancedLines()
-    .layoutPart(.note)
+    SubjectNote(subject: subject, isExam: isExam)
   }
 
   /// Main's subject bar: an exam's preparation, else the lessons studied and those already known.
@@ -874,31 +875,12 @@ struct SyllabusSubjectRow: View {
     .layoutPart(.note, words: false)
   }
 
-  /// Its name, the other exams that share it, and why it isn't in the plan.
   private var name: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      Text(subject.shortName)
-        .typeStyle(.rowTitle)
-        .foregroundStyle(
-          subject.notPlannedReason == nil ? Color(.foreground) : .mutedForeground
-        )
-        .layoutPart(.label, text: Text(subject.shortName))
-        .wholeWords(subject.shortName, in: .rowTitle)
-
-      AlsoInExams(exams: sharedExams)
-    }
+    SubjectName(subject: subject, sharedExams: sharedExams)
   }
 
-  @ViewBuilder private var questions: some View {
-    if let count = subject.questions, count > 0 {
-      Text(
-        "\(count) questions", tableName: "Plan",
-        comment: "[assessment-count] How many questions a subject has on the exam."
-      )
-      .typeStyle(.data)
-      .foregroundStyle(.mutedForeground)
-      .lineLimit(1)
-    }
+  private var questions: some View {
+    SubjectQuestions(count: subject.questions)
   }
 }
 

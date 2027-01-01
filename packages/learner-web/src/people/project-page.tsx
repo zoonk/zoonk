@@ -31,7 +31,7 @@ function ProjectSkills({ home, skills }: { home: string; skills: ShownProject["s
   const getName = useSkillName();
 
   return (
-    <PageSection className="gap-1">
+    <PageSection>
       <PageSectionTitle>
         {t({
           description: "Over the skills somebody used in a project of theirs.",

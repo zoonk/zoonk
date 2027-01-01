@@ -641,6 +641,8 @@ test.describe("Written answer drafts", () => {
       await page.goto("/learn");
       await page.goto(`/essay/${blockId}`);
 
+      // Presses made before the page is ready count as one.
+      await expectHydrated(walkOn);
       await walkOn.click();
       await walkOn.click();
       await walkOn.click();
@@ -663,6 +665,7 @@ test.describe("Written answer drafts", () => {
       // Reloaded before answering, the rewrite asks again, and nothing was saved meanwhile.
       await page.reload();
 
+      await expectHydrated(walkOn);
       await walkOn.click();
       await walkOn.click();
       await walkOn.click();

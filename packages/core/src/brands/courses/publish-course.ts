@@ -2,13 +2,14 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { findDraft } from "../lesson-drafts/_utils/find-draft";
 import { publishLessonDraft } from "../lesson-drafts/publish-lesson-draft";
 import { findCourseGap } from "./_utils/course-gap";
 import { listOutlineLessons } from "./_utils/outline-lessons";
+import { readCoursePress } from "./_utils/read-course-press";
 import { readLessonStates } from "./_utils/read-lesson-states";
 import { isReadyLesson } from "./lesson-state";
 
@@ -121,20 +122,13 @@ export async function publishCourse({
   input: unknown;
   organizationId?: string;
 }): Promise<BrandRefusal | PublishCourseAnswer> {
-  const actor = await getBrandActor({ organizationId: asked, role: "member" });
+  const read = await readCoursePress({ asked, input, schema: inputSchema });
 
-  if (actor.status !== "ready") {
-    return actor;
+  if (read.status !== "ready") {
+    return read;
   }
 
-  const parsed = inputSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return { status: "invalid" };
-  }
-
-  const { courseId, drafts, requestKey } = parsed.data;
-  const place = { courseId, organizationId: actor.organizationId };
+  const { drafts, requestKey, ...place } = read.press;
   const course = await findCourse(place);
 
   if (!course) {
@@ -158,6 +152,6 @@ export async function publishCourse({
     return stopped;
   }
 
-  const gap = await findCourseGap(db, courseId);
+  const gap = await findCourseGap(db, place.courseId);
   return gap ? { lessonId: gap.lessonId, status: "notReady" } : goLive({ ...place, requestKey });
 }

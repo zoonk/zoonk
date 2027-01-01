@@ -16,7 +16,7 @@ type Searched = NonNullable<Awaited<ReturnType<typeof readSearchedAction>>>;
 
 type Product = Searched["products"][number];
 
-export type FoundItem = { href: string; icon: LucideIcon; id: string; label: string };
+type FoundItem = { href: string; icon: LucideIcon; id: string; label: string };
 
 export type FoundOnSite = Record<"courses" | "lessons" | "products", FoundItem[]>;
 

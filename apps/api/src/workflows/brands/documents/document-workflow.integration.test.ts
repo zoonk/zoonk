@@ -20,6 +20,19 @@ vi.mock("@zoonk/ai/tasks/brands/find-on-brand-site", () => ({ findOnBrandSite: v
 
 const WORDS = "Count the links on the old chain, then set the new one beside it. ".repeat(3);
 
+const pageOf = (url: string, links: readonly string[] = []) =>
+  new Response(
+    `<main><h1>${url}</h1><p>${WORDS}</p>${links.map((href) => `<a href="${href}">${href}</a>`).join(" ")}</main>`,
+    { headers: { "content-type": "text/html" } },
+  );
+
+const websiteOf = (organizationId: string, url: string) =>
+  db
+    .insert(tables.brandDocuments)
+    .values({ organizationId, origin: "site", title: "Help", url })
+    .returning()
+    .then(foundRow);
+
 async function addressOf(audience: BrandDocumentAudience) {
   const { organization } = await brandSiteFixture();
 
@@ -85,24 +98,15 @@ describe("reading a company's document", () => {
         .where(eq(tables.organizations.id, organization.id)),
     ]);
 
-    vi.mocked(fetch).mockImplementation(async (input) => {
-      const links = pages.map((href) => `<a href="${href}">${href}</a>`).join(" ");
-
-      return [url, `${url}/`, ...pages].includes(input as string)
-        ? new Response(`<main><h1>${input as string}</h1><p>${WORDS}</p>${links}</main>`, {
-            headers: { "content-type": "text/html" },
-          })
-        : new Response("", { status: 404 });
-    });
+    vi.mocked(fetch).mockImplementation(async (input) =>
+      [url, `${url}/`, ...pages].includes(input as string)
+        ? pageOf(input as string, pages)
+        : new Response("", { status: 404 }),
+    );
 
     vi.mocked(findOnBrandSite).mockRejectedValue(new Error(BLOCKED_TEST_CALL));
 
-    const { id } = foundRow(
-      await db
-        .insert(tables.brandDocuments)
-        .values({ organizationId: organization.id, origin: "site", title: "Help", url })
-        .returning(),
-    );
+    const { id } = await websiteOf(organization.id, url);
 
     await expect(read(id)).resolves.toMatchObject({
       _count: { sources: pages.length + 1 },
@@ -209,14 +213,8 @@ describe("reading a company's document", () => {
     vi.mocked(fetch).mockImplementation(async (input) => {
       const isFront = [url, `${url}/`].includes(input as string);
 
-      const links = isFront
-        ? [`https://${domain}`, ...pages].map((href) => `<a href="${href}">${href}</a>`).join(" ")
-        : "";
-
       return isFront || pages.includes(input as string)
-        ? new Response(`<main><h1>${input as string}</h1><p>${WORDS}</p>${links}</main>`, {
-            headers: { "content-type": "text/html" },
-          })
+        ? pageOf(input as string, isFront ? [`https://${domain}`, ...pages] : [])
         : new Response("", { status: 404 });
     });
 
@@ -224,12 +222,7 @@ describe("reading a company's document", () => {
       taskResult({ company: null, customersGet: "", products: [] }),
     );
 
-    const { id } = foundRow(
-      await db
-        .insert(tables.brandDocuments)
-        .values({ organizationId: organization.id, origin: "site", title: "Help", url })
-        .returning(),
-    );
+    const { id } = await websiteOf(organization.id, url);
 
     await expect(read(id)).resolves.toMatchObject({
       _count: { sources: pages.length + 1 },

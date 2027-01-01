@@ -44,7 +44,6 @@
     "./company/company-lesson-page": "./src/company/company-lesson-page.tsx",
     "./company/company-lesson-skeleton": "./src/company/company-lesson-skeleton.tsx",
     "./company/company-lessons": "./src/company/company-lessons.tsx",
-    "./company/course-card": "./src/company/course-card.tsx",
     "./company/course-screen": "./src/company/course-screen.tsx",
     "./company/embedded-lesson": "./src/company/embedded-lesson.tsx",
     "./company/find-courses": "./src/company/find-courses.ts",

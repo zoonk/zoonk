@@ -27,7 +27,8 @@ function useStateName({ problem, status }: State): string {
       return problem
         ? t({
             description:
-              "Read by screen readers: a lesson of a course that still lacks something, such as a picture.",
+              "[draft-status] Read by screen readers: a lesson of a course that still lacks something, such as a picture.",
+            id: "draftNotReady",
             message: "Not ready yet",
           })
         : t({

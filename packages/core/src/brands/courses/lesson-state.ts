@@ -2,7 +2,7 @@ import { type DraftAskProblem } from "@zoonk/db/enums";
 import { type DraftProblem } from "../lesson-drafts/draft-problem";
 
 /** `screenId` is null for what the lesson itself lacks, and for why our AI couldn't write it. */
-export type LessonProblem = {
+type LessonProblem = {
   code: DraftAskProblem | DraftProblem["code"];
   /** Why our AI couldn't write it, in its material's own words. */
   said?: string;

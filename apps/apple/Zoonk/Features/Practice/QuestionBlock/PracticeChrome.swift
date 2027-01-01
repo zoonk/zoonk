@@ -352,7 +352,7 @@ extension View {
     if Header.self == EmptyView.self {
       self
     } else {
-      safeAreaBar(edge: .top, content: header)
+      safeAreaBar(edge: .top) { header().standsInForNavigationBar() }
     }
   }
 }

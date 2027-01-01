@@ -4,7 +4,8 @@ import { siteUrl } from "../../sites/site-url";
 import { getEmbedPath } from "./embed-path";
 import { findPublicLesson } from "./find-public-lesson";
 
-const STYLE = "display:block;width:100%;height:clamp(420px,65svh,520px);border:0;border-radius:16px";
+const STYLE =
+  "display:block;width:100%;height:clamp(420px,65svh,520px);border:0;border-radius:16px";
 
 export type LessonEmbed = {
   html: string;

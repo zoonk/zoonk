@@ -1,0 +1,49 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6fcdae53-1be1-4c11-a7ec-ac6b3a546c28",
+  "prevIds": [
+    "c05ee6de-e7b1-4815-87d2-b275142990d8",
+    "8b92a6b3-fd32-4850-a434-9f24f8206c1f",
+    "8ceb2996-180e-4493-8317-0f14856f7771"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "academy_courses",
+        "needs"
+      ],
+      "writes": [
+        "s|col|public.academy_courses.needs",
+        "n|col|public.academy_courses.needs",
+        "e|col|public.academy_courses.needs"
+      ],
+      "reads": [
+        "n|tbl|public.academy_courses",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_courses",
+        "name": "needs",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

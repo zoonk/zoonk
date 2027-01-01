@@ -4,7 +4,7 @@ import { type Filter, db, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { toCourseLine } from "../../lessons/_utils/course-line";
 
-export type CourseWord = LessonLine & { id: string; of: "chapter" | "course" };
+export type CourseWord = LessonLine & { id: string; of: "chapter" | "course" | "needs" };
 
 /** What people already read changes only as its team approves it. */
 const WAITING = {
@@ -13,8 +13,8 @@ const WAITING = {
 } satisfies Filter<"courses">;
 
 /**
- * What a course in another language still says in its original's words: its title, its line and its
- * chapters' names. They're written beside a lesson's own lines, in one call.
+ * What a course in another language still says in its original's words: its title, its line, what
+ * people need first and its chapters' names. They're written beside a lesson's own lines, in one call.
  */
 export async function findCourseWords({
   courseId,
@@ -43,7 +43,7 @@ export async function findCourseWords({
     return [];
   }
 
-  const { course, original } = place;
+  const { course, needs, original } = place;
   const { id, title } = course;
   const line = toCourseLine(course);
 
@@ -57,6 +57,9 @@ export async function findCourseWords({
       : []),
     ...(line !== null && line === toCourseLine(original.course)
       ? [{ id, kind: "line" as const, of: "course" as const, text: line }]
+      : []),
+    ...(needs !== null && needs === original.needs
+      ? [{ id, kind: "line" as const, of: "needs" as const, text: needs }]
       : []),
     ...course.courseChapters.flatMap(({ chapter }) =>
       chapter.originalId && names.get(chapter.originalId) === chapter.title
@@ -86,6 +89,20 @@ export async function saveCourseWords({
           .update(tables.chapters)
           .set(title)
           .where(matching.chapters({ homeCourse: WAITING, id, organizationId, title: text }));
+      }
+
+      if (of === "needs") {
+        return db
+          .update(tables.academyCourses)
+          .set({ needs: written })
+          .where(
+            matching.academyCourses({
+              course: { archivedAt: { isNull: true }, organizationId },
+              courseId: id,
+              needs: text,
+              position: { isNull: true },
+            }),
+          );
       }
 
       return kind === "title"

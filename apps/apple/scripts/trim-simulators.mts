@@ -7,7 +7,12 @@ import path from "node:path";
 import { parseElapsedMs } from "../../../scripts/dev/process-time.mts";
 import { type DeviceClaimDetail, deviceClaimDetails } from "./device-claims.mts";
 import { getBootedSimulators, isAbandonedTest, tryLocking, underChoosingLock } from "./leases.mts";
-import { type Simulator, TEMPORARY_TEST_SIMULATOR_NAME, listSimulators } from "./simulators.mts";
+import {
+  OLDEST_RUNTIME,
+  type Simulator,
+  TEMPORARY_TEST_SIMULATOR_NAME,
+  listSimulators,
+} from "./simulators.mts";
 import { isSlimmingEnabled, slimSimulator } from "./slim-simulator.mts";
 
 // iOS's wallpaper service adds snapshots to this store on every boot and never removes them, until
@@ -259,6 +264,10 @@ export function reclaimOrphanedTestSimulators({
 
     const iosDevices = Object.entries(listSimulators().devices)
       .filter(([runtime]) => runtime.includes(".SimRuntime.iOS-"))
+      // Tests lease only the oldest iOS's, so those are the ones worth keeping.
+      .toSorted(
+        ([left], [right]) => Number(right === OLDEST_RUNTIME) - Number(left === OLDEST_RUNTIME),
+      )
       .flatMap(([, devices]) =>
         devices.filter((device) => {
           const claim = claims.get(device.udid);

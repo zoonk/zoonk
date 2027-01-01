@@ -11,6 +11,7 @@ import { bringBackMoved, leaveOutChapters, listHeldKeys, readChapterMoves } from
 import { getChapterOrder } from "./chapter-order";
 import { type ChapterOrder } from "./chapter-turns";
 import { joinSettled } from "./join-settled";
+import { toTopicSettings } from "./known-topics";
 import { createRoundOf } from "./lesson-rounds";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
@@ -280,13 +281,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   return {
     lessons,
     openingKey: startLessonId && lead?.lessonId === startLessonId ? lead.key : null,
-    order: getChapterOrder({
-      goal: input.goal,
-      graph: input.graph,
-      prerequisites,
-      settings: input.settings,
-      skills: ordered,
-    }),
+    order: getChapterOrder({ ...input, prerequisites, skills: ordered }),
     prerequisites,
     releasesStages: completesSituation({ lessons, saved, situations }),
     roundOf,
@@ -344,11 +339,21 @@ export function buildPath(input: BuildPathInput): BuiltPath {
     unitCallMinutes: input.unitCallMinutes,
   });
 
+  const {
+    askedOften: _often,
+    knownTopics: _known,
+    reviewChecks: _checks,
+    ...settings
+  } = input.settings;
+
   return {
     graph: input.graph,
     heldKeys: listHeldKeys(input.lessons),
     items,
     lastStage,
-    settings: input.settings,
+    settings: {
+      ...settings,
+      ...(input.exam && toTopicSettings({ exam: input.exam, graph: input.graph, items, settings })),
+    },
   };
 }

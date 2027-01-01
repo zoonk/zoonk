@@ -50,6 +50,12 @@ export const pageCourseFields = z
     line: outlineText
       .optional()
       .meta({ description: "What someone has by the end of a course, never its title again" }),
+    needs: outlineText
+      .optional()
+      .meta({
+        description:
+          "What people need before a course, in a sentence: You need Node.js and a free account",
+      }),
     originalId: idSchema
       .optional()
       .meta({

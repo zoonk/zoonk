@@ -31,6 +31,7 @@ import {
   MockPlanStep,
   type PlanChange,
   hasPlanChange,
+  useMovedTopicsTitle,
   usePlanChange,
 } from "./mock-result-plan";
 import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
@@ -154,6 +155,7 @@ function useResultAside({
 }): TaskFrameAside | null {
   const t = useExtracted();
   const title = useMockTitle();
+  const movedTitle = useMovedTopicsTitle();
   const { runner } = useMockScreen();
   const subjects = has.score && hasBreakdown(result);
 
@@ -176,16 +178,21 @@ function useResultAside({
         {preparation && (
           <TaskAsideSection title={t("Your preparation")}>
             <p className="w-full">
-              <PreparationReadout change={preparation} />
+              <PreparationReadout change={preparation} isNamed />
             </p>
             <PreparationMeter change={preparation} />
           </TaskAsideSection>
         )}
 
-        {(hasPlanChange(change) || result.movedTopics) && (
+        {result.movedTopics && (
+          <TaskAsideSection title={movedTitle()}>
+            <MockMovedTopics topics={result.movedTopics} />
+          </TaskAsideSection>
+        )}
+
+        {hasPlanChange(change) && (
           <TaskAsideSection title={t("Your plan")}>
-            {result.movedTopics && <MockMovedTopics topics={result.movedTopics} />}
-            {hasPlanChange(change) && <MockPlanChange change={change} />}
+            <MockPlanChange change={change} />
           </TaskAsideSection>
         )}
       </>

@@ -6,19 +6,36 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCopy } from "../_utils/use-copy";
 
-export function CopyCode({ className, code }: { className?: string; code: string }) {
+export function CopyCode({
+  className,
+  code,
+  isPart = false,
+}: {
+  className?: string;
+  code: string;
+  /** Only the marked lines of a file that has a button of its own. */
+  isPart?: boolean;
+}) {
   const t = useExtracted();
   const { copy, isCopied } = useCopy();
+
+  const copies = isPart
+    ? t({
+        description:
+          "The button on the marked lines of a file of program code, which copies only those.",
+        message: "Copy these lines",
+      })
+    : t({
+        description: "The button on a block of program code, which copies the code.",
+        message: "Copy",
+      });
 
   const label = isCopied
     ? t({
         description: "The button on a block of program code, right after it copied the code.",
         message: "Copied",
       })
-    : t({
-        description: "The button on a block of program code, which copies the code.",
-        message: "Copy",
-      });
+    : copies;
 
   return (
     <Button

@@ -1071,11 +1071,6 @@ msgctxt "Kd5yQk"
 msgid "Then: {arg1}"
 msgstr "Después: {arg1}"
 
-#. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
-msgctxt "KiVjR7"
-msgid "{count, plural, one {about {arg1} of {arg2} line} other {about {arg1} of {arg2} lines}}"
-msgstr "{count, plural, one {aproximadamente {arg1} de {arg2} línea} many {aproximadamente {arg1} de {arg2} líneas} other {aproximadamente {arg1} de {arg2} líneas}}"
-
 #. What screen readers say for a row's Try again, naming its chapter.
 msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
@@ -1452,21 +1447,11 @@ msgctxt "SEwWIj"
 msgid "The trap: {arg1}"
 msgstr "La trampa: {arg1}"
 
-#. Written practice cadence, the one that improves writing the most
-msgctxt "SHZZJj"
-msgid "Every {arg1} lessons (recommended)"
-msgstr "Cada {arg1} lecciones (recomendado)"
-
 #. VoiceOver after the check: the step the learner picked
 #. For TalkBack, on the learner's pick once checked, when it wasn't the wrong step.
 msgctxt "SQcM0_"
 msgid "Your pick"
 msgstr "Tu elección"
-
-#. The buddy, under the question of the learner's target, such as a score
-msgctxt "STwhNS"
-msgid "This tells me what your plan should aim for."
-msgstr "Esto me indica qué meta debería tener tu plan."
 
 #. The button that opens the buddy's chat before the buddy's name is known.
 msgctxt "SVc1h6"
@@ -1665,11 +1650,6 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "Por tu seguridad, ingresa el código que enviamos a {arg1}."
 
-#. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
-msgctxt "W7Pp5B"
-msgid "What you missed now comes sooner"
-msgstr "Ahora verás antes los temas que no supiste"
-
 #. Opens Zoonk's Help page
 msgctxt "WTIBy7"
 msgid "Ask us"
@@ -1730,11 +1710,6 @@ msgstr "Lo que podrás hacer"
 msgctxt "Xq36y9"
 msgid "Zoonk saves the mind maps you choose to your photos."
 msgstr "Zoonk guarda en tus fotos los mapas mentales que elijas."
-
-#. The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.
-msgctxt "Xq4oOc"
-msgid "{count, plural, one {about {arg1} of {arg2} line · may not fit on paper} other {about {arg1} of {arg2} lines · may not fit on paper}}"
-msgstr "{count, plural, one {aproximadamente {arg1} de {arg2} línea · quizá no quepa en el papel} many {aproximadamente {arg1} de {arg2} líneas · quizá no quepa en el papel} other {aproximadamente {arg1} de {arg2} líneas · quizá no quepa en el papel}}"
 
 #. Spoken label of the toolbar button shown when the learner's goals didn't load
 msgctxt "XwHqEc"
@@ -1991,11 +1966,6 @@ msgctxt "bdQc-Z"
 msgid "That change doesn’t fit your plan."
 msgstr "Ese cambio no se ajusta a tu plan."
 
-#. [list-number] A lesson's number in its list: "3."
-msgctxt "bdYIjA"
-msgid "{arg1}."
-msgstr "{arg1}."
-
 msgctxt "beDc4A"
 msgid "{count, plural, one {{arg1} of {arg2} examples pass.} other {{arg1} of {arg2} examples pass.}}"
 msgstr "{count, plural, one {{arg1} de {arg2} ejemplos pasa la prueba.} many {{arg1} de {arg2} ejemplos pasan la prueba.} other {{arg1} de {arg2} ejemplos pasan la prueba.}}"
@@ -2195,6 +2165,11 @@ msgctxt "elIHOM"
 msgid "Loading course"
 msgstr "Cargando curso"
 
+#. Spoken label of the button that closes the on-screen keyboard
+msgctxt "evRVxK"
+msgid "Hide keyboard"
+msgstr "Ocultar teclado"
+
 #. A mock exam of half of one day of an exam held over several days
 msgctxt "eyD_ha"
 msgid "Half of day {arg1}"
@@ -2311,11 +2286,6 @@ msgstr "La respuesta no se cargó"
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {{arg2} place} other {{arg2} places}} to explore: {arg3}."
 msgstr "{arg1} con {count, plural, one {{arg2} lugar} other {{arg2} lugares}} para explorar: {arg3}."
-
-#. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
-msgctxt "hQgTIk"
-msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
-msgstr "{count, plural, one {aproximadamente {arg1} de {arg2} línea · el final no se leerá} many {aproximadamente {arg1} de {arg2} líneas · el final no se leerá} other {aproximadamente {arg1} de {arg2} líneas · el final no se leerá}}"
 
 #. Learn failed to load
 msgctxt "hZQV4m"
@@ -2752,11 +2722,6 @@ msgstr "Presiona Grabar y permite el acceso al micrófono."
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
 msgstr "Preguntarle a {arg1} sobre esta tarea"
-
-#. An empty answer field's line count, against the question's limit.
-msgctxt "uFGOyt"
-msgid "{count, plural, one {0 of # line} other {0 of # lines}}"
-msgstr "{count, plural, one {0 de # línea} many {0 de # líneas} other {0 de # líneas}}"
 
 msgctxt "uHpakq"
 msgid "Review done"

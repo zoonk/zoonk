@@ -6,6 +6,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.unknownValue
+import com.zoonk.android.feature.essay.WritingLineCount
+import com.zoonk.android.feature.essay.essay
+import com.zoonk.android.feature.essay.writingCount
+import com.zoonk.android.feature.essay.writingFacts
 import com.zoonk.android.feature.mock.MockSummaryRow
 import com.zoonk.android.feature.mock.mockEntryRoute
 import com.zoonk.android.feature.mock.result.AnswersReview
@@ -16,6 +20,7 @@ import com.zoonk.android.feature.mock.result.finishedMock
 import com.zoonk.android.feature.mock.result.rememberReviewPlace
 import com.zoonk.android.feature.mock.result.result
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.testing.ShownWords
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.models.ExamMap
@@ -29,6 +34,7 @@ import com.zoonk.api.models.MockOptions
 import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.NetCalibration
 import com.zoonk.api.models.SpeakingSection
+import com.zoonk.api.models.WritingLengthOutput
 import com.zoonk.api.models.WrittenPartPoints
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,6 +67,23 @@ class ExamScreensUnknownValuesTest {
 
         assertEquals(listOf(ExamMoment.Checklist.UNKNOWN_DEFAULT_OPEN_API), exam.dayChecklist)
         assertTrue(ShownWords(compose).isEmpty { ExamChecklist(exam.dayChecklist, tools = emptyList()) })
+    }
+
+    @Test
+    fun anAnswersLengthInAUnitThisBuildDoesNotKnowIsLeftOut() {
+        val shown = ShownWords(compose)
+        val writing = essay().writing
+
+        fun page(length: WritingLengthOutput?) =
+            shown.of {
+                val prompt = writing.copy(answerLength = length)
+                Facts(writingFacts(prompt, pacing = null))
+                WritingLineCount(writingCount("Two words", prompt))
+            }
+
+        val none = page(length = null)
+        assertEquals(none, page(length = unknownValue("WritingLengthOutput.unit")))
+        assertFalse(none == page(length = writing.answerLength))
     }
 
     @Test

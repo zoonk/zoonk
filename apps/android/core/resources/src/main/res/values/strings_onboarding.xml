@@ -307,10 +307,8 @@
     <string name="onboarding_subjects_description">Your plan starts past their basics. A quick test places you in the rest.</string>
     <string name="onboarding_subjects_label">Subjects you know well</string>
     <string name="onboarding_admission_title">Which course and score are you aiming for?</string>
-    <string name="onboarding_target_label">Your target</string>
     <string name="onboarding_admission_placeholder">E.g., medicine, 750 points</string>
     <string name="onboarding_position_title">Which position are you applying for?</string>
-    <string name="onboarding_position_label">Position</string>
     <string name="onboarding_reason_title">Why are you learning it?</string>
     <string name="onboarding_score_title">What score do you need?</string>
     <string name="onboarding_score_placeholder">E.g., band 7, 100 points</string>
@@ -405,7 +403,7 @@
     <!-- Label of the list of an exam's open dates -->
     <string name="onboarding_exam_date_label">Exam date</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
-    <string name="onboarding_date_dont_know">I don’t know yet</string>
+    <string name="onboarding_dont_know_yet">I don’t know yet</string>
     <!-- Top bar action that opens what was understood of the learner's goal, to change it. -->
     <string name="onboarding_edit">Edit</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
@@ -460,7 +458,9 @@
     <string name="onboarding_why_exam_choice">Each one is a different exam, so I need yours to build your plan.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">This tells me where your lessons should start.</string>
+    <string name="onboarding_why_position">Each position has its own exam, so I need yours to build your plan.</string>
     <string name="onboarding_why_reason">This tells me which situations to practice first.</string>
+    <string name="onboarding_why_target">This tells me what your plan should aim for.</string>
     <!-- A language goal's level test, offered once: "Already know some Hebrew?" -->
     <string name="onboarding_level_offer_title">Already know some %1$s?</string>
     <string name="onboarding_level_offer_why">A short test finds the lessons you can skip.</string>

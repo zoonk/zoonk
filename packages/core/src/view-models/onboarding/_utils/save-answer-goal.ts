@@ -8,12 +8,13 @@ import { saveMetadataInTransaction } from "../../../goals/_utils/goal-metadata";
 import { refreshReadyOpening } from "../../../goals/_utils/ready-opening";
 import { oweGoalCurriculumRebuild } from "../../../goals/goal-rebuild-follow-up";
 import { getPlacementPreparation } from "../../../learner/placement/_utils/placement-preparation";
-import { oweExamCountryResearch } from "../../../library/exams/exam-country";
+import { oweExamIdentityResearch } from "../../../library/exams/owe-exam-research";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
 import { getAnsweredQuestions } from "../onboarding-steps";
 
 const START_QUESTIONS: ReadonlySet<string> = new Set(["contentCountry", "level"]);
+const EXAM_QUESTIONS: ReadonlySet<string> = new Set(["contentCountry", "target"]);
 
 function withoutAnswered(details: unknown) {
   return isJsonObject(details)
@@ -111,8 +112,8 @@ async function saveGoalAnswer({ current, data, input, tx }: AnswerGoal): Promise
 export async function saveAnswerGoal(answer: AnswerGoal): Promise<boolean> {
   const changed = await saveGoalAnswer(answer);
 
-  if (changed && answer.input.question === "contentCountry") {
-    await oweExamCountryResearch(answer.tx, answer.current);
+  if (changed && EXAM_QUESTIONS.has(answer.input.question)) {
+    await oweExamIdentityResearch(answer.tx, answer.current);
   }
 
   if (changed && START_QUESTIONS.has(answer.input.question)) {

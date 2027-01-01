@@ -109,7 +109,7 @@ export function CourseScreen({
   isInApp?: boolean;
 }) {
   const { finished, isStarted, lessons, next, parts } = useCourseProgress(course);
-  const { chapters, language, line, slug, title } = course;
+  const { chapters, language, line, needs, slug, title } = course;
   const numbers = new Map(lessons.map(({ id }, index) => [id, index + 1]));
 
   const hrefOf = (lesson: CourseLesson) =>
@@ -144,6 +144,7 @@ export function CourseScreen({
         <div className="flex flex-col items-start gap-4 lg:sticky lg:top-10 lg:gap-5 lg:self-start">
           <PageTitle className="lg:text-4xl lg:leading-[1.1]">{title}</PageTitle>
           {line && <p className="text-reading text-pretty lg:text-lg lg:leading-7">{line}</p>}
+          {needs && <p className="text-muted-foreground text-base text-pretty">{needs}</p>}
           <CourseMeter className="w-full lg:w-44" parts={parts} />
           {button("mt-2 hidden min-w-44 lg:inline-flex")}
         </div>

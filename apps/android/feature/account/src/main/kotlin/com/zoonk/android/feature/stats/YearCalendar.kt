@@ -47,6 +47,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ChartTooltip
 import com.zoonk.android.ui.components.ChartTooltipArea
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.currentLocale
@@ -115,7 +116,7 @@ internal fun YearCalendar(
         val list = rememberLazyListState(initialFirstVisibleItemIndex = shown.lastIndex)
 
         val calendarWidth = size.width + if (named) nameWidth + WEEKDAYS_GAP else 0.dp
-        Column(Modifier.width(calendarWidth), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.width(calendarWidth), verticalArrangement = Arrangement.spacedBy(SECTION_TITLE_GAP)) {
             FlowRow(
                 Modifier.fillMaxWidth(),
                 maxItemsInEachRow = if (size.recent) 1 else 2,

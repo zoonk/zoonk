@@ -57,6 +57,7 @@ function useCoffeeCourse(): CompanyCourse {
     kind: "howTo",
     language,
     line: t("From a fresh bag to a cup you’d pay for."),
+    needs: null,
     product: { id: "product", name: "", slug: "product" },
     slug: title,
     title,

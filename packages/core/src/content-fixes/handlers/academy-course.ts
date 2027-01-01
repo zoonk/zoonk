@@ -7,6 +7,7 @@ import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineText, outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
 import { renameOnlyLesson, toIcon } from "./page-course";
+import { pressProposal } from "./press-proposal";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyCourse";
@@ -24,6 +25,12 @@ const cardFields = {
     .meta({
       description:
         "What someone has by the end of a course, never its title again, or null for none",
+    }),
+  needs: outlineText
+    .nullable()
+    .meta({
+      description:
+        "What people need before a course, in a sentence: You need Node.js and a free account. Or null for nothing",
     }),
   title: outlineTitle,
   topicId: idSchema
@@ -81,6 +88,7 @@ export const academyCourseSet = sharedRowHandler({
         row: {
           cover: place?.icon ?? OWN_PICTURE,
           line: toCourseLine(course),
+          needs: course.academyCourse?.needs ?? null,
           title: course.title,
           topicId: course.brandTopicId,
         },
@@ -91,17 +99,17 @@ export const academyCourseSet = sharedRowHandler({
   model: MODEL,
   named: ({ topicId }) => topicId,
   rules:
-    "A lesson on the company's page, by its course id: its title and a course's line, in its own language, and the topic it's on and its cover, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its screens change with Lesson.",
+    "A lesson on the company's page, by its course id: its title, and a course's line and what people need before it, in its own language, and the topic it's on and its cover, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its screens change with Lesson.",
   table: "courses",
   validate: (row, next, { db, id }) => placeProblem(db, { id, rows: { next, row } }),
   write: async (tx, id, values) => {
-    const { cover, line, title, topicId } = cardSchema.parse(values);
+    const { cover, line, needs, title, topicId } = cardSchema.parse(values);
 
-    if (cover) {
+    if (cover || needs !== undefined) {
       foundRow(
         await tx
           .update(tables.academyCourses)
-          .set({ icon: toIcon(cover) })
+          .set({ ...(cover && { icon: toIcon(cover) }), needs })
           .where(eq(tables.academyCourses.courseId, id))
           .returning({ courseId: tables.academyCourses.courseId }),
       );
@@ -188,12 +196,7 @@ function shownHandler<Operation extends Op>(op: Operation, rules: string) {
     audience: "company",
     model: MODEL,
     op,
-    proposal: {
-      rules: `{ model: "${MODEL}", id, ${op}: true }. ${rules}`,
-      schema: z
-        .strictObject({ id: idSchema, model: z.literal(MODEL), [op]: z.literal(true) })
-        .transform(({ id }) => ({ id: idSchema.parse(id) })),
-    },
+    proposal: pressProposal({ model: MODEL, op, rules }),
     resolve: (db, { id }) => resolveShown(db, { id, op }),
     revert: (db, { id }) => resolveShown(db, { id, op: op === "hide" ? "show" : "hide" }),
     stored: z.object({ id: idSchema, model: z.literal(MODEL), op: z.literal(op) }),

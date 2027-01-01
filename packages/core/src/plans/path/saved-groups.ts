@@ -1,7 +1,7 @@
 import { type ChapterLesson } from "./chapter-turns";
 import { type Closer, type SavedStop } from "./opening-chapters";
 
-export type SavedStage = { id: number; items: ChapterLesson[] };
+export type SavedStage = { id: number; items: (ChapterLesson & { started?: boolean })[] };
 
 /** Saved stages with what closes them: the ones since the closer before. */
 export type SavedGroup = {
@@ -19,6 +19,11 @@ export function isReached({
   status: Closer["status"];
 }): boolean {
   return Boolean(started) || status === "done" || status === "skipped";
+}
+
+/** Everything on it was already known, so there was nothing to study. */
+export function isKnownStage({ items }: { items: readonly ChapterLesson[] }): boolean {
+  return items.length > 0 && items.every(({ status }) => status === "testedOut");
 }
 
 function openGroup(groups: SavedGroup[]): SavedGroup {
