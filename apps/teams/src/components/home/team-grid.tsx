@@ -2,13 +2,16 @@
 
 import { toFacePerson } from "@/components/look/to-face-person";
 import { StateMark } from "@/components/results/state-mark";
+import { findInMyTeamAction } from "@/lib/actions/company-actions";
+import { getCompanyPath } from "@/lib/company-paths";
 import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
+import { PLACE_PATHS } from "@/lib/places";
 import { type seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { Button } from "@zoonk/ui/components/button";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { searchByWords } from "@zoonk/utils/word-search";
@@ -17,6 +20,8 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { PracticeFace } from "../look/practice-face";
+import { SearchFailed } from "../people/search-failed";
+import { useFoundPeople } from "../people/use-found-people";
 
 type Team = z.output<typeof seeMyTeam.output>;
 type Thing = Team["things"][number];
@@ -25,6 +30,8 @@ const FACE_SIZE = 32;
 const PICTURE_SIZE = 48;
 /** So many at first, since the rest is one press or a name away. */
 const MOST_ROWS = 30;
+
+const NOBODY: Pick<Team, "people" | "things"> = { people: [], things: [] };
 
 /** The names stay where they are while the courses scroll sideways. */
 const NAME_CLASS = "bg-background sticky start-0 z-10 p-0 text-start font-medium";
@@ -160,15 +167,37 @@ function Grid({
  * Whom somebody leads, down, and what they have, across. Never a score. It's read far more often than pressed, so each
  * name and course loads ahead only the frame of its page: all of them in full doubled what one visit to Home asks.
  */
-export function TeamGrid({ company, groups, people, things }: Team & { company: string }) {
+export function TeamGrid({ company, groups, people, things, total }: Team & { company: string }) {
   const t = useExtracted();
   const [typed, setTyped] = useState("");
   const [isWhole, setIsWhole] = useState(false);
 
-  const isLarge = people.length > MOST_ROWS;
-  const found = searchByWords(people, { search: typed, toText: ({ name }) => name });
-  const shown = isWhole || typed ? found : found.slice(0, MOST_ROWS);
-  const more = found.length - shown.length;
+  const isLarge = total > MOST_ROWS;
+  const isCut = total > people.length;
+
+  const beyond = useFoundPeople({
+    find: async (search) => {
+      const seen = isCut && search.trim() ? await findInMyTeamAction(company, search) : NOBODY;
+
+      // Each of theirs under the course it's about, since one may have been given meanwhile.
+      return (
+        seen &&
+        seen.people.map((person) => ({
+          ...person,
+          states: things.map(
+            ({ id }) => person.states[seen.things.findIndex((thing) => thing.id === id)] ?? null,
+          ),
+        }))
+      );
+    },
+    search: typed,
+  });
+
+  const here = new Set(people.map(({ id }) => id));
+  const all = [...people, ...(beyond.people ?? []).filter(({ id }) => !here.has(id))];
+  const found = searchByWords(all, { search: typed, toText: ({ name }) => name });
+  const shown = typed ? found : people.slice(0, isWhole ? undefined : MOST_ROWS);
+  const more = typed ? 0 : total - shown.length;
 
   const [group, ...others] = groups;
 
@@ -176,6 +205,13 @@ export function TeamGrid({ company, groups, people, things }: Team & { company: 
     group && others.length === 0
       ? group.name
       : t({ description: "The page of the team somebody leads.", message: "Team" });
+
+  const moreWords = t({
+    description: "[more-people] Ends a list of names that goes on.",
+    id: "morePeople",
+    message: "{count, number} more",
+    values: { count: more },
+  });
 
   const search = t({ description: "The box over a list of people.", message: "Find somebody" });
 
@@ -200,17 +236,21 @@ export function TeamGrid({ company, groups, people, things }: Team & { company: 
           />
         </InputGroup>
       )}
-      <Grid company={company} people={shown} shared={findShared(people)} things={things} />
-      {more > 0 && (
-        <Button className="self-start" onClick={() => setIsWhole(true)} variant="outline">
-          {t({
-            description: "[more-people] Ends a list of names that goes on.",
-            id: "morePeople",
-            message: "{count, number} more",
-            values: { count: more },
-          })}
-        </Button>
-      )}
+      {beyond.failures > 0 && <SearchFailed failures={beyond.failures} onRetry={beyond.retry} />}
+      <Grid company={company} people={shown} shared={findShared(all)} things={things} />
+      {more > 0 &&
+        (isWhole ? (
+          <LearnLink
+            className={buttonVariants({ className: "self-start", variant: "outline" })}
+            href={getCompanyPath(company, PLACE_PATHS.team)}
+          >
+            {moreWords}
+          </LearnLink>
+        ) : (
+          <Button className="self-start" onClick={() => setIsWhole(true)} variant="outline">
+            {moreWords}
+          </Button>
+        ))}
     </PageSection>
   );
 }
