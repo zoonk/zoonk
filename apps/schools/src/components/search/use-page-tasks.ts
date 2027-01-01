@@ -1,5 +1,5 @@
 import { useSettingsPages } from "@/components/settings/use-settings-pages";
-import { canAsk, canOpenSettings } from "@/lib/can-open";
+import { canAsk, canKeepClasses, canOpenSettings } from "@/lib/can-open";
 import { type MySchool, type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import {
   CalendarDaysIcon,
@@ -162,6 +162,16 @@ export function usePageTasks({
         ]
       : []),
     ...listed.map((place) => ({ ...place, isPlace: true })),
+    ...(canKeepClasses(areas)
+      ? [
+          {
+            href: "/settings/year/days",
+            icon: CalendarDaysIcon,
+            isPlace: false,
+            label: t("Days without class"),
+          },
+        ]
+      : []),
     ...settings.map((page) => ({ ...page, isPlace: false })),
     {
       href: "/help",

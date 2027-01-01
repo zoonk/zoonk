@@ -29,7 +29,7 @@ function TermAction({
   subject,
   openGaps,
   comments,
-  hasColumns,
+  gradesHref,
 }: {
   grades: SeenGrades;
   term: Term;
@@ -37,7 +37,7 @@ function TermAction({
   subject: string;
   openGaps: (() => void) | null;
   comments: string | null;
-  hasColumns: boolean;
+  gradesHref: string | null;
 }) {
   const t = useExtracted();
   const [tests, setTests] = useState(false);
@@ -46,6 +46,11 @@ function TermAction({
   if (!grades.may.changeMarks) {
     return null;
   }
+
+  const enterGrades =
+    gradesHref && !term.closedOn ? (
+      <EnterLink href={gradesHref}>{t("Enter grades")}</EnterLink>
+    ) : null;
 
   if (!term.closedOn) {
     if (term.openTests.length > 0) {
@@ -74,25 +79,13 @@ function TermAction({
     }
 
     if (!term.isEnding) {
-      return hasColumns ? null : (
-        <BottomBar>
-          <EnterLink
-            href={getGradesPath({
-              classId: grades.classId,
-              subjectId: grades.classSubjectId,
-              termKey: term.key,
-            })}
-          >
-            {t("Enter grades")}
-          </EnterLink>
-        </BottomBar>
-      );
+      return enterGrades && <BottomBar>{enterGrades}</BottomBar>;
     }
   }
 
   return (
     <ResultDecision
-      isBlank={!hasColumns}
+      enterGrades={enterGrades}
       sharesWithFamilies={grades.sharesWithFamilies}
       key={term.closedOn}
       scope={scope}
@@ -226,7 +219,7 @@ export function ReportCards({
             term={term}
             subject={[line, name(term)].join(" · ")}
             words={words}
-            hasColumns={review.hasColumns}
+            gradesHref={review.hasColumns ? null : gradesHref}
             openGaps={first ? () => setPicked(gapId(first)) : null}
             comments={required ? comment(required.enrollmentId) : null}
           />

@@ -132,7 +132,7 @@ export default async function TownsPage() {
             "See who came today, how each grade is learning and which school needs you, in every school of your town, district or network. One contract covers them all.",
         })}
         scene={
-          <Scene height={720} phone={500}>
+          <Scene height={760} phone={530}>
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
@@ -140,7 +140,7 @@ export default async function TownsPage() {
                   "A town’s morning: who came to each school, and the one that hasn’t taken attendance.",
               })}
               at={[130, 60, 380, 4]}
-              cut={520}
+              cut={625}
               eager
               name="town"
               phone={[50, 20, 290, 4]}
@@ -239,7 +239,7 @@ export default async function TownsPage() {
                 message: "A list that was read: 412 students, and two questions.",
               })}
               at={[110, 50, 340, -4]}
-              cut={520}
+              cut={530}
               name="list"
               phone={[70, 10, 250, -4]}
             />

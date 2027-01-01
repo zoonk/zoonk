@@ -21,6 +21,8 @@ test("a coordinator adds two strike days and takes them back", async ({
   await page.goto("/settings");
   await page.getByRole("main").getByRole("link", { exact: true, name: "Year" }).click();
 
+  await page.getByRole("link", { name: /Days without class/u }).click();
+
   // 224 days, counted apart from our code against the law's 200.
   await expect(page.getByText("224 days").filter({ visible: true })).toBeVisible();
 

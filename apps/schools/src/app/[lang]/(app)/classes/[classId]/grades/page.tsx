@@ -1,7 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
-import { SubjectTabs } from "@/components/class/subject-tabs";
 import { GradeSheet } from "@/components/marks/grade-sheet";
+import { MarkedSubjects } from "@/components/marks/marked-subjects";
 import { getMarkedSubjects } from "@/lib/marked-subject";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getGradesPath } from "@/lib/school-paths";
@@ -30,7 +30,7 @@ async function Grades({ params, searchParams }: Props) {
     searchParams,
   ]);
 
-  // The class's tab says which subject, so its marks don't wait for the class. Each says if they may be seen.
+  // The class link says which subject, so its marks don't wait for the class. Each says if they may be seen.
   const [answer, asked] = await Promise.all([
     getClass({ classId }),
     typeof query.subject === "string" ? getGrades({ classSubjectId: query.subject }) : null,
@@ -49,6 +49,7 @@ async function Grades({ params, searchParams }: Props) {
   ]);
 
   const sheet = readyOrMissing(grades);
+  const termKey = typeof query.term === "string" ? query.term : undefined;
 
   const skills =
     sheet.skillGrades.length > 0 && sheet.may.changeMarks
@@ -67,17 +68,17 @@ async function Grades({ params, searchParams }: Props) {
       title={words?.marks ?? t({ description: "The marks students got.", message: "Grades" })}
     >
       {marked.length > 1 && (
-        <SubjectTabs
+        <MarkedSubjects
           current={subject.id}
           languages={seen.languages}
           subjects={marked}
-          toPath={(subjectId) => getGradesPath({ classId, subjectId })}
+          toPath={(subjectId) => getGradesPath({ classId, subjectId, termKey })}
         />
       )}
       {words && sheet.students.length > 0 ? (
         <GradeSheet
           firstPerson={typeof query.for === "string" ? query.for : undefined}
-          firstTerm={typeof query.term === "string" ? query.term : undefined}
+          firstTerm={termKey}
           key={subject.id}
           packed={sheet}
           skills={skills}
