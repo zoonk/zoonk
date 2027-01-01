@@ -1,7 +1,7 @@
 name: PR Preview
 
-# `pnpm preview` counts these titles to keep agents under their limit (scripts/deploy/preview-limit.mts).
-run-name: "${{ inputs.pr && format('Preview #{0}: {1}', inputs.pr, inputs.apps) || 'Remove the previews of closed PRs' }}"
+# The limit on agents' previews reads these titles (scripts/deploy/preview-limit.mts).
+run-name: "${{ inputs.pr && format('Preview #{0}: {1}{2}', inputs.pr, inputs.apps, inputs.owner_agreed && ' (owner agreed)' || '') || 'Remove the previews of closed PRs' }}"
 
 # Previews run on request (`pnpm preview [pr]`, or "Run workflow" in Actions), not on every push.
 # A schedule removes the previews of closed PRs, because no event covers every close: GitHub skips
@@ -16,6 +16,10 @@ on:
         description: The apps to build, such as "api, main" or "blog"
         default: api, main
         type: string
+      owner_agreed:
+        description: The owner agreed to go past the limit
+        default: false
+        type: boolean
   schedule:
     - cron: "23 */6 * * *"
 
@@ -24,6 +28,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  actions: read
   contents: read
   pull-requests: read
 
@@ -90,6 +95,8 @@ jobs:
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: false
+      - name: Stop past the limit
+        run: pnpm deploy admit-preview
       - name: Cancel superseded remote preview builds
         run: pnpm deploy cancel-previews
       - name: Confirm the PR is still open

@@ -11,8 +11,6 @@ const DEPLOYS = [
     String.raw`${STARTS_WITH_VERCEL}(?:\s+--(?:prod|prebuilt|yes|force|target)\b[^;&|\n]*)?\s*(?=$|[;&|)\n])`,
     "u",
   ),
-  /\bgh\s+workflow\s+run\s+(?:[^;&|\n]*\s)?(?:pr-preview\.yml|["']?PR Preview)/u,
-  /\bgh\s+api\b[^;&|\n]*workflows\/pr-preview\.yml\/dispatches/u,
 ];
 
 const SANDBOXES = [

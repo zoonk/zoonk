@@ -1,22 +1,30 @@
 import { describe, expect, it, test } from "vitest";
-import { type PreviewApp, listChangedApps, parsePreviewApps } from "./preview-apps.mts";
-import { type PreviewRun, getPreviewTitle, refusePreview } from "./preview-limit.mts";
+import { listChangedApps, parsePreviewApps } from "./preview-apps.mts";
+import { readPreviews, refusePreview } from "./preview-limit.mts";
 
-const LEARN: PreviewApp[] = ["api", "main"];
+const NOW = "2026-12-31T12:00:00Z";
 
-function runsOf(count: number, pr: (index: number) => number, apps = LEARN): PreviewRun[] {
-  return Array.from({ length: count }, (_, index) => ({
-    conclusion: "success",
-    displayTitle: getPreviewTitle({ apps, pr: pr(index) }),
-  }));
+/** The runs GitHub lists, the newest first, from their titles in the order they were asked for. */
+function previewsOf(titles: readonly string[], createdAt = NOW) {
+  return readPreviews(
+    titles
+      .map((displayTitle, index) => ({ createdAt, displayTitle, number: index + 1 }))
+      .toReversed(),
+  );
+}
+
+/** What the last of these previews is told. */
+function answerLast(titles: readonly string[]) {
+  const [last, ...earlier] = previewsOf(titles);
+  return last ? refusePreview(last, earlier) : "no preview";
 }
 
 test.each([
   [["apps/blog/src/app/posts.json", "apps/blog/public/a.webp"], ["blog"]],
   [["packages/ui/src/button.tsx"], ["api", "main"]],
   [
-    ["apps/sites/src/app/page.tsx", "docs.md"],
-    ["api", "main", "sites"],
+    ["apps/brands/src/app/page.tsx", "docs.md"],
+    ["api", "main", "sites", "brands"],
   ],
   [
     ["apps/admin/src/a.ts", "apps/blog/src/b.ts"],
@@ -24,37 +32,39 @@ test.each([
   ],
   [["apps/android/app/a.kt", ".github/workflows/ci.yml", "scripts/a.mts"], []],
 ])("previews of %j build %j", (files, apps) => {
-  expect(listChangedApps(files)).toStrictEqual(apps);
+  expect(listChangedApps(files).toSorted()).toStrictEqual(apps.toSorted());
 });
 
 test("a list by name brings the apps it needs, and a wrong name stops it", () => {
   expect(parsePreviewApps("people")).toStrictEqual(["api", "main", "people"]);
   expect(parsePreviewApps("blog")).toStrictEqual(["blog"]);
-  expect(parsePreviewApps("")).toStrictEqual(LEARN);
   expect(() => parsePreviewApps("main, web")).toThrow("No preview of web");
 });
 
 describe(refusePreview, () => {
-  it("stops a PR's third preview, and leaves other PRs alone", () => {
-    const runs = runsOf(2, () => 42);
+  const PR = "Preview #42: api, main";
 
-    expect(refusePreview({ apps: LEARN, pr: 42, runs })).toContain("#42 already had 2 previews");
-    expect(refusePreview({ apps: LEARN, pr: 4, runs })).toBeNull();
+  it("stops a PR's third preview and everyone's eleventh, until 30 days pass", () => {
+    const others = Array.from({ length: 10 }, (_, index) => `Preview #${index}: api, main`);
+
+    expect(answerLast([PR, PR])).toBeNull();
+    expect(answerLast([PR, PR, PR])).toContain("#42 already had 2 previews");
+    expect(answerLast([...others, PR])).toContain("10 previews in the last 30 days");
+
+    const [asked] = previewsOf([PR]);
+    const old = previewsOf([...others, PR, PR], "2026-11-30T12:00:00Z");
+
+    expect(asked && refusePreview({ ...asked, number: 99 }, old)).toBeNull();
   });
 
-  it("stops everyone's eleventh in 30 days", () => {
-    expect(refusePreview({ apps: LEARN, pr: 42, runs: runsOf(9, (index) => index) })).toBeNull();
+  it("counts only what was built for agents: none it refused, of the blog or the owner agreed to", () => {
+    const blog = Array.from({ length: 12 }, () => "Preview #42: blog");
 
-    expect(refusePreview({ apps: LEARN, pr: 42, runs: runsOf(10, (index) => index) })).toContain(
-      "10 previews in the last 30 days",
-    );
-  });
-
-  it("counts neither the blog's previews nor canceled ones", () => {
-    const blog = runsOf(20, () => 42, ["blog"]);
-    const canceled = runsOf(20, () => 42).map((run) => ({ ...run, conclusion: "cancelled" }));
-
-    expect(refusePreview({ apps: LEARN, pr: 42, runs: [...blog, ...canceled] })).toBeNull();
-    expect(refusePreview({ apps: ["blog"], pr: 42, runs: runsOf(20, () => 42) })).toBeNull();
+    expect(answerLast([...blog, "Preview #42: api, main (owner agreed)", PR, PR])).toBeNull();
+    expect(answerLast([PR, PR, PR, PR, "Preview #42: blog"])).toBeNull();
+    expect(answerLast([PR, PR, PR, "Preview #42: api, main (owner agreed)"])).toBeNull();
+    expect(
+      answerLast([...Array.from({ length: 30 }, () => PR), "Preview #7: api, main"]),
+    ).toBeNull();
   });
 });

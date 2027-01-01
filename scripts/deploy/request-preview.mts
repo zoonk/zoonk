@@ -2,19 +2,14 @@ import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { listChangedApps, parsePreviewApps } from "./preview-apps.mts";
-import { getCountStart, refusePreview } from "./preview-limit.mts";
+import { refusePreview } from "./preview-limit.mts";
+import { PREVIEW_WORKFLOW, gh, listPreviews } from "./preview-runs.mts";
 
 const USAGE = `Usage: pnpm preview [pr] [--apps main,sites] [--owner-said "<their words>"]
 
 Puts a PR on Vercel for a person to try, the current branch's without a number. It builds the apps
 the PR changes, with the API and Main; --apps names others. Past the limit it needs the owner's yes.
 `;
-
-const WORKFLOW = "pr-preview.yml";
-
-function gh(args: string[]): string {
-  return execFileSync("gh", args, { encoding: "utf8" });
-}
 
 function readPullRequest(pr: string | undefined) {
   return z
@@ -25,16 +20,6 @@ function readPullRequest(pr: string | undefined) {
 function readFiles(pr: number): string[] {
   const path = `repos/{owner}/{repo}/pulls/${pr}/files?per_page=100`;
   return gh(["api", "--paginate", path, "--jq", ".[].filename"]).split("\n").filter(Boolean);
-}
-
-function readRuns() {
-  const since = getCountStart(new Date());
-
-  const query = `run list --workflow ${WORKFLOW} --event workflow_dispatch --created >=${since} --limit 200 --json conclusion,displayTitle`;
-
-  return z
-    .array(z.object({ conclusion: z.string().nullable(), displayTitle: z.string() }))
-    .parse(JSON.parse(gh(query.split(" "))));
 }
 
 const { positionals, values } = parseArgs({
@@ -56,21 +41,33 @@ function request(): void {
     );
   }
 
-  const refusal = values["owner-said"]?.trim()
-    ? null
-    : refusePreview({ apps, pr, runs: readRuns() });
+  const asked = {
+    agreed: Boolean(values["owner-said"]?.trim()),
+    apps: apps.join(", "),
+    createdAt: Date.now(),
+    number: Number.POSITIVE_INFINITY,
+    pr,
+  };
+
+  // The workflow refuses it too. Asking here first leaves the PR's running preview alone.
+  const refusal = refusePreview(asked, listPreviews());
 
   if (refusal) {
     throw new Error(refusal);
   }
 
-  process.stdout.write(`Building ${apps.join(", ")} for #${pr}\n`);
+  process.stdout.write(`Building ${asked.apps} for #${pr}\n`);
 
-  const inputs = ["-f", `pr=${pr}`, "-f", `apps=${apps.join(", ")}`];
+  const inputs = [`pr=${pr}`, `apps=${asked.apps}`, `owner_agreed=${asked.agreed}`];
 
-  execFileSync("gh", ["workflow", "run", WORKFLOW, "--ref", headRefName, ...inputs], {
-    stdio: "inherit",
-  });
+  execFileSync(
+    "gh",
+    [
+      ...["workflow", "run", PREVIEW_WORKFLOW, "--ref", headRefName],
+      ...inputs.flatMap((input) => ["-f", input]),
+    ],
+    { stdio: "inherit" },
+  );
 }
 
 if (values.help) {

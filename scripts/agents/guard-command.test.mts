@@ -66,8 +66,6 @@ test.each([
   "vercel sandbox create --vcpus 4 --scope zoonk",
   "vercel --scope zoonk sandbox run -- pnpm build",
   "pnpm dlx sandbox create",
-  "gh workflow run pr-preview.yml --ref cw/x -f pr=42",
-  "gh api -X POST repos/zoonk/zoonk/actions/workflows/pr-preview.yml/dispatches -f ref=cw/x",
 ])("blocks %s", (command) => {
   expect(blockedReason(command)).not.toBeNull();
 });

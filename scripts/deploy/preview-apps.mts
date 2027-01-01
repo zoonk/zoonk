@@ -11,9 +11,18 @@ function isPreviewApp(name: string): name is PreviewApp {
   return PREVIEW_APPS.some((app) => app === name);
 }
 
+/** Brands leads to a company's page, which is on Sites. */
+const OPENED_BY_BRANDS: PreviewApp = "sites";
+
 function withNeededApps(asked: ReadonlySet<PreviewApp>): PreviewApp[] {
   const needsApps = [...asked].some((app) => app !== "blog");
-  return PREVIEW_APPS.filter((app) => asked.has(app) || (needsApps && NEEDED_BY_THE_REST.has(app)));
+
+  return PREVIEW_APPS.filter(
+    (app) =>
+      asked.has(app) ||
+      (needsApps && NEEDED_BY_THE_REST.has(app)) ||
+      (app === OPENED_BY_BRANDS && asked.has("brands")),
+  );
 }
 
 /** The apps somebody opens to try these files. Code every app shares is tried on Main. */
