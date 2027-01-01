@@ -62,7 +62,7 @@ struct SchoolShelf<Cover: View>: View {
     guard things.count > most else { return things }
     return things.prefix(most) + [
       WaitingThing(
-        id: "more", art: .more(onCard: most != 2), title: moreWords(things.count - most),
+        id: "more", art: .more(onCard: most != 2), title: MoreDoor.words(things.count - most),
         open: openAll)
     ]
   }

@@ -36,31 +36,6 @@ struct BuddyCheer: View {
   }
 }
 
-/// On a student's Today until they pick one, and never again.
-struct PickBuddyCard: View {
-  @Environment(SchoolRouter.self) private var router
-
-  var body: some View {
-    TopCard {
-      HStack(alignment: .bottom, spacing: 8) {
-        ForEach(buddyKinds, id: \.self) { kind in
-          BuddyFigure(look: .atSchool(kind), height: 52)
-        }
-      }
-      .accessibilityHidden(true)
-
-      Button {
-        router.show(sheet: BuddySheet())
-      } label: {
-        Text("Choose your buddy", tableName: "Study")
-      }
-      .buttonStyle(.outline)
-      .controlSize(.large)
-      .buttonSizing(.flexible)
-    }
-  }
-}
-
 /// The shared picker, with nothing to earn in it. It stays open until the choice is saved.
 struct BuddySheet: SchoolPage {
   var failureScreen: FailureScreen { .today }

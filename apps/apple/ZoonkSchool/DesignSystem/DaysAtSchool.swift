@@ -3,30 +3,23 @@ import ZoonkSchoolsAPI
 
 typealias StudentDays = ZoonkSchoolsAPI.Components.Schemas.SeeStudentDaysOutput
 
-/// The days of this term a student didn't come or came late, each by its date, under what's said of
-/// the next ones (`ahead`), on a teacher's page and a family's. Nothing before the first day.
-struct DaysAtSchool<Ahead: View>: View {
-  private static var mostShown: Int { 5 }
+/// The days of this term a student didn't come or came late, each by its date, on a teacher's page and
+/// a family's. Nothing before the first day.
+struct DaysAtSchool: View {
+  private static let mostShown = 5
 
   @State private var showsAll = false
 
-  let read: StudentDays?
-  var hasAhead = true
-  @ViewBuilder let ahead: Ahead
+  let read: StudentDays
+  /// Nil where the page or the sheet says it already.
+  var title: Text? = Text("Days at school", tableName: "School")
 
   var body: some View {
-    let isTaken = read?.days.contains { ![.ahead, .notTaken, .unrecognized].contains($0.state) }
-
-    if hasAhead || isTaken == true {
+    if read.days.contains(where: { ![.ahead, .notTaken, .unrecognized].contains($0.state) }) {
       Section {
-        ahead
-        if let read, isTaken == true { missed(read) }
+        missed(read)
       } header: {
-        SectionTitle(Text("Days at school", tableName: "School")) {
-          if let read, isTaken == true, let term = read.term {
-            Text(verbatim: SchoolSubject.name(term.additionalProperties, in: read.languages))
-          }
-        }
+        if let title { SectionTitle(title) }
       }
     }
   }
@@ -38,9 +31,7 @@ struct DaysAtSchool<Ahead: View>: View {
 
     if days.isEmpty {
       HStack(spacing: 10) {
-        Image(systemName: "checkmark")
-          .foregroundStyle(Color(.success))
-          .accessibilityHidden(true)
+        DoneMark()
         Text(
           "Here every day", tableName: "School",
           comment:
@@ -51,9 +42,11 @@ struct DaysAtSchool<Ahead: View>: View {
     }
 
     ForEach(shown, id: \.date) { day in
-      ListRow(PlanDate.text(day.date, today: days[0].date, weekday: true)) {
-        EmptyView()
-      } trailing: {
+      AccessibilityStack(alignment: .center, spacing: 12) {
+        ArtView(art: .kind(day.state == .away ? .home : .late), side: 36)
+        Text(verbatim: PlanDate.text(day.date, today: days[0].date, weekday: true))
+          .typeStyle(.rowTitle)
+          .frame(maxWidth: .infinity, alignment: .leading)
         Group {
           if day.state == .away {
             Text(
@@ -64,7 +57,9 @@ struct DaysAtSchool<Ahead: View>: View {
           }
         }
         .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
       }
+      .accessibilityElement(children: .combine)
     }
 
     if days.count > shown.count {
@@ -80,8 +75,4 @@ struct DaysAtSchool<Ahead: View>: View {
       .listBlock()
     }
   }
-}
-
-extension DaysAtSchool where Ahead == EmptyView {
-  init(read: StudentDays) { self.init(read: read, hasAhead: false) { EmptyView() } }
 }

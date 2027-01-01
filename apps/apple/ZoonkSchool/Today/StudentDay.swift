@@ -1,274 +1,251 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
+/// A student's Today. One who doesn't read yet sees pictures, and everybody else what's now and what's
+/// next as cards, with nothing about what they owe.
 struct StudentDayPage: View {
   /// The page's own, since its rows leave as they're scrolled.
   @State private var opener = ItemOpener()
+  @State private var languageChange = OneChange()
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolSessions.self) private var sessions
 
   let day: Resource<StudentToday>
 
   var body: some View {
-    DayPage(day, lead: { FirstCard(opener: opener, day: $0) }) {
-      StudentDay(opener: opener, day: $0)
+    Group {
+      if let shown = day.value, sessions.current?.who.isYoung == true,
+        !shown.day.isLanguageAlone(in: shown.languages)
+      {
+        YoungDay(shown: shown, opener: opener)
+          .loads(day)
+          .barTitleAfterHero(String(localized: SchoolPlace.today.title))
+      } else {
+        DayPage(day) { StudentDay(opener: opener, languageChange: languageChange, day: $0) }
+      }
     }
-    .onVisitEnd { opener.leave() }
+    .onVisitEnd {
+      opener.leave()
+      languageChange.leave()
+    }
     .task(id: day.revision) { if day.value != nil { await dependencies.student.keepLines() } }
   }
 }
 
-extension StudentToday {
-  /// What day it is at their school. A day kept for an opening with no signal may be yesterday's,
-  /// whose "tomorrow" is today.
-  fileprivate func today(at now: Date, in school: SchoolHere?) -> String {
-    let known = school.flatMap {
-      SchoolDays(at: now, zones: [$0.id: $0.timeZone]).today(at: $0.id)
-    }
-    return max(today, known ?? today)
+/// What day it is at their school. A day kept for an opening with no signal may be yesterday's, whose
+/// "tomorrow" is today.
+@MainActor
+func schoolToday(
+  _ read: String, _ dependencies: SchoolDependencies
+) -> String {
+  let known = dependencies.sessions.here.school.flatMap {
+    SchoolDays(at: dependencies.clock.now, zones: [$0.id: $0.timeZone]).today(at: $0.id)
   }
+  return max(read, known ?? read)
 }
 
-/// The one thing to do now, or the way back in for whoever was away, with their buddy on its edge.
-private struct FirstCard: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolSessions.self) private var sessions
-
-  private static let buddyHeight: CGFloat = 64
-
-  let opener: ItemOpener
-  let day: StudentToday
-
-  var body: some View {
-    let order = OwnDayOrder(day)
-
-    Group {
-      if let now = order.now {
-        NowCard(
-          item: now, languages: day.languages, opener: opener,
-          today: day.today(at: dependencies.clock.now, in: sessions.here.school))
-      } else if let away = day.catchUp {
-        AwayCard(away: away, isFirst: order.isAwayFirst)
-      }
-    }
-    .overlay(alignment: .topTrailing) {
-      if let buddy = sessions.current?.who.buddy, order.now != nil || day.catchUp != nil {
-        OwnBuddy(buddy: buddy, height: Self.buddyHeight)
-          .padding(.trailing, 20)
-          // Its own shadow is under its feet, and touches the card.
-          .offset(y: 4 - Self.buddyHeight)
-      }
-    }
-  }
-}
-
-/// A student's Today: one thing to do, what's due, and nothing about what they owe.
 private struct StudentDay: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
   @Environment(SchoolSessions.self) private var sessions
 
   let opener: ItemOpener
+  let languageChange: OneChange
   let day: StudentToday
 
-  private var today: String {
-    day.today(at: dependencies.clock.now, in: sessions.here.school)
+  var body: some View {
+    let who = sessions.current?.who
+    let isTeen = who?.isTeen == true
+
+    StudentNow(
+      day: day.day, events: day.events, languages: day.languages,
+      today: schoolToday(day.today, dependencies), opener: opener, languageChange: languageChange
+    ) {
+      // A buddy is there to do lessons with.
+      if sessions.here.school?.hasLessons != false, who?.buddy == nil, !isTeen { pickBuddy }
+    }
   }
 
-  /// Without lessons there's nothing to do here, only days to know about.
-  private var hasLessons: Bool { sessions.here.school?.hasLessons != false }
+  private var pickBuddy: some View {
+    Door(
+      String(localized: "Choose your buddy", table: "Study"),
+      art: .drawing { side in
+        AnyView(
+          HStack(alignment: .bottom, spacing: -2) {
+            ForEach(buddyKinds.prefix(3), id: \.self) {
+              BuddyFigure(look: .atSchool($0), height: side * 0.5)
+            }
+          }
+          .fixedSize())
+      }
+    ) {
+      router.show(sheet: BuddySheet())
+    }
+  }
+}
+
+enum NothingLeft {
+  static var words: String {
+    String(
+      localized: "All done", table: "Today",
+      comment: "On a student's Today when nothing is left to do.")
+  }
+}
+
+/// As wide as a phone's band lets them be, and as a card's picture.
+struct TeamArt: View {
+  @Environment(\.isCoverCard) private var isCard
+
+  let side: CGFloat
+
+  var body: some View { ClassTeam(height: side * (isCard ? 0.4 : 0.8)) }
+}
+
+/// A whole class as its four characters, glad to be at the flag.
+struct ClassTeam: View {
+  let height: CGFloat
 
   var body: some View {
-    let order = OwnDayOrder(day)
-    let buddy = sessions.current?.who.buddy
-
-    if order.now != nil, let away = day.catchUp {
-      Section {
-        AwayCard(away: away, isFirst: false)
-          .listBlock()
+    HStack(alignment: .bottom, spacing: -height * 0.08) {
+      ForEach(ClassGoalRoad.team, id: \.self) {
+        BuddyFigure(look: .atSchool($0), height: height, expression: .cheer)
       }
     }
+    .fixedSize()
+    .accessibilityHidden(true)
+  }
+}
 
-    if order.now == nil, day.catchUp == nil {
-      if hasLessons {
-        NothingLeft(buddy: buddy)
-      } else if day.events.isEmpty, day.tests.isEmpty, day.replies.isEmpty {
-        NothingComing()
+// MARK: - For a child who doesn't read yet
+
+/// One picture and its play button, and the next ones small. A press on a small one says its name
+/// and makes it the big one, so nothing starts by surprise.
+private struct YoungDay: View {
+  private struct Thing: Identifiable {
+    let id: String
+    let art: Art
+    let title: String
+    /// Nil is only to know about.
+    let item: StudentItem?
+  }
+
+  /// As many as a small hand finds under the big one.
+  private static let most = 4
+
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @Environment(\.horizontalSizeClass) private var sizeClass
+  @State private var pickedID: String?
+  @State private var aloud = Aloud()
+  @State private var height: CGFloat = 0
+
+  let shown: StudentToday
+  let opener: ItemOpener
+
+  private var things: [Thing] {
+    let (day, languages) = (shown.day, shown.languages)
+    let items =
+      [day.top?.value1].compactMap(\.self) + (day.catchUp ?? []).flatMap(\.items) + day.due
+      + day.next + day.replies + day.tests
+    let all =
+      items.map {
+        Thing(
+          id: $0.key, art: .item($0, languages: languages),
+          title: $0.title, item: $0.isOpen ? $0 : nil)
       }
-    }
-    if hasLessons, buddy == nil { PickBuddyCard() }
+      + shown.events.map {
+        Thing(id: "event \($0.day) \($0.title)", art: .kind(.plan), title: $0.title, item: nil)
+      }
+    return Array(all.prefix(Self.most))
+  }
 
-    if !day.events.isEmpty {
-      Section {
-        ForEach(day.events, id: \.self) { event in
-          ListRow(event.title) {
-            RowSymbol("calendar")
-          } trailing: {
-            DayDetail(words: SchoolDay.near(event.day, today: today))
+  var body: some View {
+    let things = things
+    let current = things.first { $0.id == pickedID } ?? things.first
+
+    ScrollView {
+      VStack(spacing: 32) {
+        if let current {
+          let beside =
+            sizeClass == .regular
+            ? AnyLayout(HStackLayout(spacing: 48)) : AnyLayout(VStackLayout(spacing: 28))
+          beside {
+            big(current.title) { ArtView(art: current.art, side: $0 * 0.6) }
+            if let item = current.item { play(item) }
+          }
+          small(things.filter { $0.id != current.id })
+        } else {
+          big(NothingLeft.words) { side in
+            HStack(alignment: .bottom, spacing: 0) {
+              ClassTeam(height: side * 0.22)
+              StickerImage(name: PictureKind.goal.sticker).frame(width: side * 0.25)
+            }
           }
         }
       }
+      .padding(.vertical, 8)
+      .frame(maxWidth: .infinity)
+      .taskColumn()
     }
-
-    section(LocalizedStringResource("To do", table: "Today"), order.due) {
-      ItemRow(item: $0, opener: opener, end: dueDay($0), hasLetter: $0.hasWords)
-    }
-    section(LocalizedStringResource("From your teacher", table: "Today"), day.replies) {
-      ItemRow(item: $0, opener: opener) { RowSymbol("envelope") }
-    }
-    section(LocalizedStringResource("Tests", table: "Today"), day.tests) {
-      ItemRow(item: $0, opener: opener, end: testEnd($0))
-    }
-    section(LocalizedStringResource("Next lessons", table: "Today"), order.nextLessons) {
-      ItemRow(item: $0, opener: opener)
-    }
+    .scrollBounceBehavior(.basedOnSize)
+    .background(Color(.background))
+    .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
+    .onDisappear { aloud.stop() }
   }
 
-  @ViewBuilder
-  private func section<Row: View>(
-    _ title: LocalizedStringResource, _ items: [StudentItem],
-    @ViewBuilder row: @escaping (StudentItem) -> Row
-  ) -> some View {
-    if !items.isEmpty {
-      Section {
-        ForEach(items, id: \.key) { row($0) }
-      } header: {
-        SectionTitle(Text(title))
+  /// Whatever the phone's height, the play button under it is in sight.
+  private func big(_ words: String, @ViewBuilder picture: (CGFloat) -> some View) -> some View {
+    let side = min(480, max(200, height * 0.52))
+    return picture(side)
+      .frame(maxWidth: side)
+      .frame(height: side)
+      .frame(maxWidth: side)
+      .background(Color.success.opacity(0.14), in: .rect(cornerRadius: 40, style: .continuous))
+      .overlay(alignment: .topTrailing) {
+        ReadAloudButton(language: Locale.appLanguage.identifier, lines: [words]).padding(16)
       }
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(Text(verbatim: words))
+  }
+
+  private func play(_ item: StudentItem) -> some View {
+    Button {
+      guard !opener.isOpening(item) else { return }
+      aloud.stop()
+      opener.open(item, in: dependencies.student, router)
+    } label: {
+      Image(systemName: "play.fill")
+        .resizable().scaledToFit()
+        .frame(width: 40, height: 40)
+        .offset(x: 3)
+        .coveredBySpinner(opener.isOpening(item))
+        .foregroundStyle(Color(.background))
+        .frame(width: 96, height: 96)
+        .background(Color(.foreground), in: .circle)
     }
-  }
-
-  private func testEnd(_ item: StudentItem) -> String? {
-    if item.isAgain { return String(localized: "Try again", table: "Today") }
-    if item.isMissed { return String(localized: "With your teacher", table: "Today") }
-    return dueDay(item)
-  }
-
-  /// A day that passed isn't shown: something late is simply next.
-  private func dueDay(_ item: StudentItem) -> String? {
-    item.dueOn.flatMap { $0 >= today ? item.days(until: $0, today: today) : nil }
-  }
-}
-
-extension StudentItem {
-  fileprivate func days(until last: String, today: String) -> String {
-    SchoolDay.test(
-      SchoolDay.inLine(last, today: today), on: last, opensOn: opensOn, today: today
-    ).labelCased(.appLanguage)
-  }
-}
-
-extension OwnDayOrder where Item == StudentItem {
-  fileprivate init(_ day: StudentToday) {
-    self.init(
-      top: day.top?.value1, next: day.next, due: day.due, hasMissed: day.catchUp?.hasToDo == true,
-      isInClass: day.isInClass, isTest: { $0.kind == .test })
-  }
-}
-
-private struct NowCard: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-
-  let item: StudentItem
-  let languages: [String]
-  let opener: ItemOpener
-  let today: String
-
-  /// How long there still is. A test is on its days, and anything else is done by its own. Something
-  /// late is simply next, so its day is left out.
-  private var days: String? {
-    guard let last = item.dueOn, last >= today else { return nil }
-    return item.kind == .test
-      ? item.days(until: last, today: today)
-      : SchoolDay.until(SchoolDay.inLine(last, today: today))
-  }
-
-  var body: some View {
-    CardFace {
-      SubjectLabel(
-        subject: SchoolSubject.color(of: item.subject.key),
-        words: Text(
-          verbatim: SchoolSubject.name(item.subject.name.additionalProperties, in: languages)))
-      Text(withSigns: item.title)
-        .typeStyle(.section)
-        .accessibilityAddTraits(.isHeader)
-      let detail = [item.length, days].compactMap(\.self).joinedFacts()
-      if !detail.isEmpty { DayDetail(words: detail) }
-      StartButton(item: item, opener: opener)
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
-        .buttonSizing(.flexible)
-        .padding(.top, 8)
-      if opener.hasFailed(item) { NotSavedLine() }
+    .buttonStyle(.press)
+    .accessibilityLabel(StartLabel.words)
+    .overlay(alignment: .bottom) {
+      if opener.hasFailed(item) { NotSavedLine().fixedSize().offset(y: 32) }
     }
-    // Its first screen is there before it's pressed.
     .task(id: item.key) { await dependencies.student.prepare(item) }
   }
-}
 
-extension StudentToday.CatchUpPayload {
-  /// False when there's only what was on the board.
-  fileprivate var hasToDo: Bool { contains { !$0.items.isEmpty } }
-}
-
-/// For whoever was away: one door to all of it, in the order the class did it.
-private struct AwayCard: View {
-  @Environment(SchoolRouter.self) private var router
-
-  let away: StudentToday.CatchUpPayload
-  let isFirst: Bool
-
-  var body: some View {
-    let start = Button {
-      router.open(CatchUpPage())
-    } label: {
-      if away.hasToDo {
-        StartLabel()
-      } else {
-        Text("Open", tableName: "Today", comment: "[open-action] Opens what waits for someone.")
+  private func small(_ things: [Thing]) -> some View {
+    HStack(spacing: 16) {
+      ForEach(things) { thing in
+        Button {
+          pickedID = thing.id
+          aloud.read([thing.title], language: Locale.appLanguage.identifier)
+        } label: {
+          let side: CGFloat = sizeClass == .regular ? 112 : 80
+          ArtView(art: thing.art, side: side * 0.6)
+            .frame(width: side, height: side)
+            .background(Color.muted.opacity(0.7), in: .rect(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.press)
+        .accessibilityLabel(Text(verbatim: thing.title))
       }
     }
-    .controlSize(.large)
-    .buttonSizing(.flexible)
-    .padding(.top, 8)
-
-    CardFace {
-      Text(CatchUpPage.title)
-        .typeStyle(.section)
-        .accessibilityAddTraits(.isHeader)
-      DayDetail(words: away.map { PlanDate.weekdayName($0.day) }.joined(separator: ", "))
-      if isFirst {
-        start.buttonStyle(.mainAction)
-      } else {
-        start.buttonStyle(.outline)
-      }
-    }
-  }
-}
-
-private struct NothingComing: View {
-  var body: some View {
-    Section {
-      Text(
-        "Nothing coming up", tableName: "Today",
-        comment: "On a student's Today when no test or school event is near."
-      )
-      .typeStyle(.body)
-      .foregroundStyle(.mutedForeground)
-      .listBlock()
-    }
-  }
-}
-
-private struct NothingLeft: View {
-  let buddy: SchoolPerson.Buddy?
-
-  var body: some View {
-    if let buddy {
-      Section {
-        OwnBuddy(buddy: buddy, height: 112, expression: .cheer)
-          .listBlock()
-      }
-    }
-
-    AllDone(words: LocalizedStringResource("All done", table: "Today"))
   }
 }

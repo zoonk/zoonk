@@ -215,7 +215,7 @@ struct ReadAloudButton: View {
         // It can be stopped before it starts, so it's never a busy button.
         .coveredBySpinner(aloud.state == .loading)
     }
-    .buttonStyle(.outline.icon)
+    .buttonStyle(.outline.round)
     .controlSize(.extraLarge)
     .accessibilityLabel(
       aloud.isOn

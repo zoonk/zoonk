@@ -9,19 +9,40 @@ struct MyMarksPage: SchoolPage {
   var screen: some View { MyMarksScreen(name: name) }
 }
 
-/// Once their teacher shared them: the newest test, then each term by subject.
+/// Once their teacher shared them: one term at a time, the newest first, each subject's what it's made
+/// of a press away, and then their tests.
 struct MyMarksScreen: View {
+  private static let year = "year"
+
+  private struct Shown: Identifiable {
+    let id: String
+    let name: String
+  }
+
   @Environment(SchoolDependencies.self) private var dependencies
+  @State private var picked: String?
 
   let name: String
 
   var body: some View {
     OwnPage(name, dependencies.student.marks) { marks in
       if let shared = marks.shared {
-        Year(marks: shared)
-        SharedTests(tests: Array(shared.tests.prefix(1)), isNewest: true)
-        ForEach(shared.terms, id: \.key) { TermSection(marks: shared, term: $0) }
-        SharedTests(tests: Array(shared.tests.dropFirst()), isNewest: false)
+        let views = views(shared)
+        let current = views.first { $0.id == picked } ?? views.first
+
+        if let current {
+          Section {
+            VStack(alignment: .leading, spacing: 20) {
+              if views.count > 1 { field(views, current) }
+              if let term = shared.terms.first(where: { $0.key == current.id }) {
+                TermGrades(marks: shared, term: term)
+              }
+            }
+            .listBlock()
+          }
+          if current.id == Self.year { Year(marks: shared) }
+        }
+        SharedTests(tests: shared.tests)
       } else {
         Section {
           Text(
@@ -34,6 +55,35 @@ struct MyMarksScreen: View {
         }
       }
     }
+  }
+
+  private func views(_ marks: SharedMarks) -> [Shown] {
+    let student = marks.paper.students.first
+    let hasYear =
+      marks.isYearForTeacher || student?.outcome != nil
+      || student?.subjects.contains { $0.year != nil } == true
+    return (hasYear ? [Shown(id: Self.year, name: marks.paper.words.year)] : [])
+      + marks.terms.map { Shown(id: $0.key, name: marks.name($0.name.additionalProperties)) }
+  }
+
+  private func field(_ views: [Shown], _ current: Shown) -> some View {
+    Menu {
+      Picker(selection: Binding(get: { current.id }, set: { picked = $0 })) {
+        ForEach(views) { Text(verbatim: $0.name).tag($0.id) }
+      } label: {
+        Text(
+          "Term", tableName: "Study",
+          comment: "Names the field where a student picks which term's grades to see.")
+      }
+      .pickerStyle(.inline)
+    } label: {
+      HStack(spacing: 6) {
+        Text(verbatim: current.name)
+        Image(systemName: "chevron.up.chevron.down").typeStyle(.meta)
+      }
+    }
+    .menuStyle(.button)
+    .buttonStyle(.outline)
   }
 }
 
@@ -49,84 +99,67 @@ func schoolNumber(_ number: Double) -> String {
       .locale(.appLanguage))
 }
 
-private struct TermSection: View {
+private struct TermGrades: View {
   @Environment(SchoolRouter.self) private var router
 
   let marks: SharedMarks
   let term: SchoolSchemas.SharedTerm
 
   var body: some View {
-    let termName = marks.name(term.name.additionalProperties)
+    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+      ForEach(term.subjects, id: \.id) { subject in
+        let name = marks.name(subject.name.additionalProperties)
+        let scale = marks.scale(of: subject)
+        let isMarked = scale?.isMarked == true && !subject.hasOwnLevels
 
-    if !term.subjects.isEmpty {
-      Section {
-        ForEach(term.subjects, id: \.id) { subject in
-          let name = marks.name(subject.name.additionalProperties)
-          let scale = marks.scale(of: subject)
-
-          OpenRow {
-            router.show(
-              sheet: SubjectMarksSheet(
-                termKey: term.key, subjectID: subject.id, title: name, termName: termName))
-          } label: {
-            ListRow(name, valuePart: .declared) {
-              SubjectGlyph(subject: SchoolSubject.color(of: subject.key))
-            } trailing: {
-              if let scale, scale.isMarked, !subject.hasOwnLevels {
-                ResultText(scale: scale, value: subject.value)
-              }
+        Button {
+          router.show(
+            sheet: SubjectMarksSheet(
+              termKey: term.key, subjectID: subject.id, title: name,
+              termName: marks.name(term.name.additionalProperties)))
+        } label: {
+          VStack(spacing: 6) {
+            ArtView(art: .subject(subject.key, languages: marks.paper.languages), side: 48)
+            if isMarked {
+              ResultText(scale: scale, value: subject.value, style: .pageTitle)
+                .minimumScaleFactor(0.6)
             }
+            Text(verbatim: name).typeStyle(.note.weight(.medium))
           }
+          .multilineTextAlignment(.center)
+          .padding(.horizontal, 12)
+          .padding(.vertical, 24)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .background(
+            Color.muted.opacity(0.7), in: .rect(cornerRadius: Radius.xl, style: .continuous))
         }
-      } header: {
-        SectionTitle(Text(verbatim: termName))
+        .buttonStyle(.press)
+        .accessibilityElement(children: .combine)
       }
     }
   }
 }
 
-/// The newest one is what a student came to see.
 private struct SharedTests: View {
   @Environment(SchoolRouter.self) private var router
 
   let tests: [SharedTest]
-  let isNewest: Bool
 
   var body: some View {
-    if isNewest, let test = tests.first {
-      Section {
-        AccessibilityStack(alignment: .bottom, spacing: 16) {
-          VStack(alignment: .leading, spacing: 4) {
-            BigQuantity(pointsText(test.points, of: test.outOf))
-            Text(withSigns: test.title)
-              .typeStyle(.rowTitle)
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-          Button {
-            open(test)
-          } label: {
-            Text(
-              "See why", tableName: "Study",
-              comment: "Opens a test a student took, with why each answer is right.")
-          }
-          .buttonStyle(.outline)
-          .controlSize(.large)
-        }
-        .padding(20)
-        .panel()
-        .listBlock()
-      }
-    } else if !tests.isEmpty {
+    if !tests.isEmpty {
       Section {
         ForEach(tests, id: \.assignmentId) { test in
           OpenRow {
-            open(test)
+            router.open(TestResultPage(assignmentID: test.assignmentId, title: test.title))
           } label: {
-            ListRow(test.title) {
-              SubjectGlyph(subject: SchoolSubject.color(of: test.subjectKey))
-            } trailing: {
+            HStack(spacing: 12) {
+              ArtView(art: .kind(.test), side: 40)
+              Text(withSigns: test.title)
+                .typeStyle(.rowTitle)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
               Text(verbatim: pointsText(test.points, of: test.outOf))
+                .typeStyle(.rowTitle.monospacedDigit())
             }
           }
         }
@@ -135,9 +168,21 @@ private struct SharedTests: View {
       }
     }
   }
+}
 
-  private func open(_ test: SharedTest) {
-    router.open(TestResultPage(assignmentID: test.assignmentId, title: test.title))
+/// A row that opens a page, ending in the app's one chevron.
+struct OpenRow<Label: View>: View {
+  let open: () -> Void
+  @ViewBuilder let label: Label
+
+  var body: some View {
+    Button(action: open) {
+      label
+        .disclosureChevron()
+        .paddedAsDividedRow()
+    }
+    .tint(.primary)
+    .padsItselfAsDividedRow()
   }
 }
 
@@ -145,6 +190,7 @@ private struct SharedTests: View {
 struct ResultText: View {
   let scale: MarkScale?
   let value: Double?
+  var style = TypeStyle.rowTitle
 
   var body: some View {
     let mark = value.flatMap { scale?.parts(of: $0, locale: .appLanguage) }
@@ -154,11 +200,11 @@ struct ResultText: View {
         Text(verbatim: number)
           .foregroundStyle(.mutedForeground)
         Text(verbatim: label)
-          .typeStyle(.rowTitle)
+          .typeStyle(style)
           .foregroundStyle(Color(.foreground))
       } else {
         Text(verbatim: mark?.number ?? mark?.label ?? "–")
-          .typeStyle(.rowTitle)
+          .typeStyle(style)
           .foregroundStyle(Color(.foreground))
       }
     }

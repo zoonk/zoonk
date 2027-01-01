@@ -4,6 +4,12 @@ import ZoonkSchoolsAPI
 /// What a family keeps about itself for one child. A new phone counts once it's proved, and a new
 /// person once the office says yes.
 struct DetailsPage: SchoolPage {
+  static let title = LocalizedStringResource(
+    "Your details", table: "Family",
+    comment:
+      "A family's page with who may pick their child up, what the school knows, and how it reaches them."
+  )
+
   let childID: String
 
   var failureScreen: FailureScreen { .children }
@@ -24,7 +30,7 @@ private struct DetailsScreen: View {
 
   var body: some View {
     let details = dependencies.family.details(child.id)
-    let title = LocalizedStringResource("Your family", table: "Family")
+    let title = DetailsPage.title
 
     Group {
       switch details.state {
@@ -39,9 +45,9 @@ private struct DetailsScreen: View {
             }
           }
 
-          HowWeReachYou(family: known.family, childID: child.id, change: reaching)
           WhoPicksUp(family: known.family, childID: child.id, change: pickingUp)
           WhatWeKnow(family: known.family, childID: child.id, change: knowing)
+          HowWeReachYou(family: known.family, childID: child.id, change: reaching)
           AIChoiceRow(choice: known.ai, child: child, change: choosing)
         }
       case .failed: PageNotRead(details)
@@ -246,7 +252,7 @@ private struct WhoPicksUp: View {
       ForEach(family.adults, id: \.id) { adult in
         HStack(spacing: 8) {
           FaceRow(
-            initials: adult.initials, title: adult.name,
+            person: FacePerson(id: adult.id, initials: adult.initials), title: adult.name,
             facts: [
               adult.isMe
                 ? String(localized: "This is you", table: "Family")

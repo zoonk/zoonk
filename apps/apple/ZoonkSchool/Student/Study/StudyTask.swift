@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The frame of what a student does over the whole window: its title, the way out, and the menu of
-/// everything they do.
+/// The frame of what a student does over the whole window: its title, the way out, the raised hand
+/// and, where something signs their lessons, its menu.
 struct StudyTask<Content: View>: View {
   @Environment(\.dismiss) private var dismiss
 
@@ -37,57 +37,12 @@ struct StudyTask<Content: View>: View {
           .leavesOnEscape()
         }
         .signButton(signing)
-        .taskOptions(label: Text("Screen options", tableName: "Player")) {
-          StudyMenuItems(signing: signing)
+        .taskAction { RaisedHand() }
+        .taskOptions(
+          isShown: signing?.offer != nil, label: Text("Screen options", tableName: "Player")
+        ) {
+          if let signing { SigningItem(choice: signing) }
         }
-    }
-  }
-}
-
-/// In the menu of everything a student does, whatever they're in the middle of.
-struct StudyMenuItems: View {
-  var signing: SigningChoice?
-
-  var body: some View {
-    if let signing { SigningItem(choice: signing) }
-    TalkItem()
-  }
-}
-
-/// A student's own lines in the account's menu.
-struct StudentMenuItems: View {
-  @Environment(SchoolRouter.self) private var router
-  @Environment(SchoolSessions.self) private var sessions
-
-  var body: some View {
-    // A buddy is there to do lessons with.
-    if sessions.here.school?.hasLessons != false {
-      Button {
-        router.show(sheet: BuddySheet())
-      } label: {
-        Label {
-          Text("Your buddy", tableName: "Buddy", comment: "Title of the buddy editor")
-        } icon: {
-          Image(systemName: "face.smiling")
-        }
-      }
-    }
-    TalkItem()
-  }
-}
-
-struct TalkItem: View {
-  @Environment(SchoolRouter.self) private var router
-
-  var body: some View {
-    Button {
-      router.open(AskToTalkPage())
-    } label: {
-      Label {
-        Text(AskToTalkPage.title)
-      } icon: {
-        Image(systemName: "heart")
-      }
     }
   }
 }
@@ -129,11 +84,12 @@ struct StudyNotRead<Value: Equatable & Sendable>: View {
 struct StudyStop<Action: View>: View {
   let title: LocalizedStringResource
   let symbol: String
+  var line: LocalizedStringResource?
   @ViewBuilder let action: Action
 
   var body: some View {
     StudyTask {
-      GateScreen(title: Text(title), symbol: symbol)
+      GateScreen(title: Text(title), symbol: symbol) { line.map { Text($0) } }
         .lonePage()
         .bottomBar { action }
     }
@@ -141,8 +97,8 @@ struct StudyStop<Action: View>: View {
 }
 
 extension StudyStop where Action == ToToday {
-  init(title: LocalizedStringResource, symbol: String) {
-    self.init(title: title, symbol: symbol) { ToToday() }
+  init(title: LocalizedStringResource, symbol: String, line: LocalizedStringResource? = nil) {
+    self.init(title: title, symbol: symbol, line: line) { ToToday() }
   }
 }
 

@@ -4,20 +4,45 @@ import ZoonkSchoolsAPI
 /// What a teacher wrote back, first on the page it's about.
 struct TeacherReplyWords: View {
   let words: String
+  let from: SchoolSchemas.ReplyTeacher?
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: "envelope")
-        .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(Text("From your teacher", tableName: "Study"))
+    HStack(alignment: .top, spacing: 16) {
+      if let from {
+        PersonFace(person: FacePerson(id: from.id, name: from.name), size: 44)
+      } else {
+        Image(systemName: "envelope").foregroundStyle(.mutedForeground)
+      }
       Text(verbatim: words)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .typeStyle(.reading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .accessibilityLabel(
+          Text(verbatim: [from?.name ?? Self.teacher, words].joined(separator: ", ")))
+      HeardByYoung(words: words)
     }
-    .typeStyle(.reading)
-    .padding(16)
-    .panel()
-    .accessibilityElement(children: .combine)
+    .padding(20)
+    .background(
+      from == nil ? Color.muted.opacity(0.6) : Color.success.opacity(0.15),
+      in: .rect(cornerRadius: Radius.xl, style: .continuous)
+    )
     .listBlock()
+  }
+
+  private static var teacher: String {
+    String(localized: "Your teacher wrote", table: "Study")
+  }
+}
+
+/// Words a child who doesn't read yet can press to hear. Nothing for anybody else.
+struct HeardByYoung: View {
+  @Environment(SchoolSessions.self) private var sessions
+
+  let words: String
+
+  var body: some View {
+    if sessions.current?.who.isYoung == true {
+      ReadAloudButton(language: Locale.appLanguage.identifier, lines: [words])
+    }
   }
 }
 
@@ -26,7 +51,7 @@ struct RepliedSections: View {
   let reply: TeachersReply
 
   var body: some View {
-    Section { TeacherReplyWords(words: reply.words) }
+    Section { TeacherReplyWords(words: reply.words, from: reply.from?.value1) }
 
     if !reply.answers.isEmpty {
       Section {
@@ -135,29 +160,18 @@ extension TypeStyle {
     size: 18, relativeTo: .body, weight: .regular, lineHeight: 2)
 }
 
-/// What a teacher made of a text, for the student who wrote it: what works first, beside their own
-/// words. Blue does what was asked, amber is where to look again, and pressing one opens its point,
-/// so color never says it alone.
+/// What a teacher made of a text, for the student who wrote it: how much of each point is there, and
+/// then their own words, marked. Blue does what was asked, amber is where to look again, and pressing
+/// one opens its point, so color never says it alone.
 struct TextReply: View {
   private static let topLevel = 4
 
   let reply: WorkToHandIn.ReplyPayload
+  /// What was asked, over what they wrote. Empty where the page says it itself.
+  let prompt: String
   @State private var openID: String?
 
   var body: some View {
-    Section {
-      Text(markedText)
-        .typeStyle(.markedPassage)
-        .environment(
-          \.openURL,
-          OpenURLAction { url in
-            press(url.lastPathComponent)
-            return .handled
-          }
-        )
-        .listBlock()
-    }
-
     Section {
       ForEach(reply.points, id: \.id) { point in
         if point.span == nil {
@@ -172,6 +186,26 @@ struct TextReply: View {
           .accessibilityAddTraits(openID == point.id ? .isSelected : [])
         }
       }
+    }
+
+    Section {
+      VStack(alignment: .leading, spacing: 12) {
+        if !prompt.isEmpty {
+          Text(verbatim: prompt)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        Text(markedText)
+          .typeStyle(.markedPassage)
+          .environment(
+            \.openURL,
+            OpenURLAction { url in
+              press(url.lastPathComponent)
+              return .handled
+            })
+      }
+      .listBlock()
     }
   }
 

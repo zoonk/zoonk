@@ -9,9 +9,12 @@ enum SchoolPlace: Hashable, CaseIterable {
     allCases.filter { place in
       switch place {
       case .today: true
-      case .subjects: person.kind == .student && school?.hasLessons != false
+      // One who doesn't read yet has only Today, and their subjects under their face.
+      case .subjects:
+        person.kind == .student && !person.isYoung && school?.hasLessons != false
       // With no lessons there are no subjects to find them in.
-      case .marks: person.kind == .student && school?.hasLessons == false
+      case .marks:
+        person.kind == .student && !person.isYoung && school?.hasLessons == false
       // A town's office has its schools on Today, and the classes are each school's.
       case .classes: school?.areas["classes"] != nil && school?.isTown == false
       // A family has them everywhere, and the staff where the school keeps families.

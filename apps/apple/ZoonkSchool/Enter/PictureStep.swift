@@ -32,6 +32,8 @@ enum KeyPicture: String, CaseIterable {
 /// A child's pictures in order. None stays marked after the tap, so whoever sits beside them learns
 /// nothing from the screen.
 struct PictureStep: View {
+  @Environment(\.horizontalSizeClass) private var sizeClass
+
   let number: Int
   let flow: EnterFlow
 
@@ -61,7 +63,8 @@ struct PictureStep: View {
           count: flow.isBusy ? EnterFlow.picturesToTap : flow.tapped.count, problem: flow.problem)
 
         LazyVGrid(
-          columns: [GridItem(.adaptive(minimum: 100, maximum: 160), spacing: 10)], spacing: 10
+          columns: Array(
+            repeating: GridItem(spacing: 10), count: sizeClass == .regular ? 4 : 3), spacing: 10
         ) {
           ForEach(KeyPicture.allCases, id: \.self) { picture in
             Button {
@@ -75,7 +78,7 @@ struct PictureStep: View {
                   .scaleEffect(0.62)
               }
             }
-            .buttonStyle(TileStyle(radius: 24))
+            .buttonStyle(TileStyle(shape: .rect(cornerRadius: 24)))
             .accessibilityLabel(Text(picture.name))
           }
         }

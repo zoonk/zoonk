@@ -2,102 +2,110 @@ import SwiftUI
 
 /// Where a lesson or a practice ends: what they did and what's next. No score, no prize and nothing
 /// to come back for.
-struct StudyEnd<Title: PageTitleSource, Content: View>: View {
+struct StudyEnd<Title: PageTitleSource, Content: View, Foot: View>: View {
   let title: Title
   @ViewBuilder let content: Content
+  /// Over the buttons.
+  @ViewBuilder let foot: Foot
 
-  init(title: Title, @ViewBuilder content: () -> Content) {
+  init(
+    title: Title, @ViewBuilder content: () -> Content,
+    @ViewBuilder foot: () -> Foot = { EmptyView() }
+  ) {
     self.title = title
     self.content = content()
+    self.foot = foot()
   }
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 32) {
-        VStack(alignment: .leading, spacing: 24) {
-          BuddyCheer()
+    MiddleColumn {
+      BuddyCheer()
 
-          title.pageTitleText
-            .typeStyle(.heroTitle)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-        }
+      title.pageTitleText
+        .typeStyle(.heroTitle)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityAddTraits(.isHeader)
 
+      content
+    } foot: {
+      foot
+    }
+  }
+}
+
+/// A few things in the middle of the screen, which scroll when the words are large, and what stands
+/// over the buttons.
+struct MiddleColumn<Content: View, Foot: View>: View {
+  @ViewBuilder let content: Content
+  @ViewBuilder let foot: Foot
+
+  init(@ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot = { EmptyView() }) {
+    self.content = content()
+    self.foot = foot()
+  }
+
+  var body: some View {
+    FillingScrollView(fillsHeight: true, centersContent: true) {
+      VStack(spacing: 24) {
+        Spacer(minLength: 0)
         content
+        Spacer(minLength: 0)
+        foot
       }
-      .taskColumn(alignment: .leading)
+      .taskColumn()
     }
+    .scrollBounceBehavior(.basedOnSize)
   }
 }
 
-extension StudyEnd where Content == StudyEndMarks {
-  init(title: Title, marks: StudyMarks?, next: String? = nil) {
-    self.init(title: title) { StudyEndMarks(marks: marks, next: next) }
-  }
-}
-
-/// Each answer is one mark, so the row is as long as what they did.
+/// Each answer is one mark, so the row is as long as what they did. How many of each is said by
+/// VoiceOver.
 struct StudyEndMarks: View {
-  let marks: StudyMarks?
-  let next: String?
+  private struct Mark {
+    let count: Int
+    let symbol: String
+    let color: Color
+    let label: Text
+  }
+
+  let marks: StudyMarks
+
+  private var all: [Mark] {
+    [
+      Mark(
+        count: marks.right, symbol: "checkmark", color: Color(.success),
+        label: Text(
+          "\(marks.right) right answers", tableName: "Lesson",
+          comment:
+            "How many of a finished lesson’s answers were right, under a check mark for each")),
+      Mark(
+        count: marks.wrong, symbol: "arrow.counterclockwise", color: Color(.warning),
+        label: Text(
+          "\(marks.wrong) to see again", tableName: "Lesson",
+          comment:
+            "How many of a finished lesson’s answers weren’t right yet, under a mark for each")),
+      Mark(
+        count: marks.waiting, symbol: "envelope", color: Color(.foreground),
+        label: Text(
+          "\(marks.waiting) for your teacher", tableName: "Lesson",
+          comment:
+            "How many written answers at a lesson’s end wait for the teacher to read them, under an envelope for each"
+        )),
+    ].filter { $0.count > 0 }
+  }
 
   var body: some View {
-    if let marks {
-      VStack(alignment: .leading, spacing: 20) {
-        row(marks.right, symbol: "checkmark", color: Color(.success)) {
-          Text(
-            "\(marks.right) right answers", tableName: "Lesson",
-            comment:
-              "How many of a finished lesson’s answers were right, under a check mark for each")
+    FlowLayout(spacing: 6, alignment: .center) {
+      ForEach(all, id: \.symbol) { mark in
+        ForEach(0..<mark.count, id: \.self) { index in
+          Image(systemName: mark.symbol)
+            .typeStyle(.note.weight(.bold))
+            .foregroundStyle(Color(.background))
+            .frame(width: 28, height: 28)
+            .background(mark.color, in: .circle)
+            .accessibilityRepresentation { if index == 0 { mark.label } }
         }
-        row(marks.wrong, symbol: "arrow.counterclockwise", color: Color(.warning)) {
-          Text(
-            "\(marks.wrong) to see again", tableName: "Lesson",
-            comment:
-              "How many of a finished lesson’s answers weren’t right yet, under a mark for each")
-        }
-        row(marks.waiting, symbol: "envelope", color: Color(.foreground)) {
-          Text(
-            "\(marks.waiting) for your teacher", tableName: "Lesson",
-            comment:
-              "How many written answers at a lesson’s end wait for the teacher to read them, under an envelope for each"
-          )
-        }
-      }
-    }
-
-    if let next {
-      VStack(alignment: .leading, spacing: 4) {
-        Text("Next lesson", tableName: "Player")
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        Text(withSigns: next)
-          .typeStyle(.rowTitle)
-      }
-      .accessibilityElement(children: .combine)
-    }
-  }
-
-  @ViewBuilder
-  private func row(
-    _ count: Int, symbol: String, color: Color, @ViewBuilder label: () -> Text
-  ) -> some View {
-    if count > 0 {
-      VStack(alignment: .leading, spacing: 8) {
-        FlowLayout(spacing: 6) {
-          ForEach(0..<count, id: \.self) { _ in
-            Image(systemName: symbol)
-              .typeStyle(.note.weight(.bold))
-              .foregroundStyle(Color(.background))
-              .frame(width: 28, height: 28)
-              .background(color, in: .circle)
-          }
-        }
-        .accessibilityHidden(true)
-
-        label()
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
       }
     }
   }

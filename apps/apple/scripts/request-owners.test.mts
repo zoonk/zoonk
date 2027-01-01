@@ -18,10 +18,10 @@ const OWNERS: Record<string, string> = {
     "The way in, a stack of its own with no split: whoever closes it is signed in to nothing.",
   "Family/Answers.swift: recorder":
     "a voice nobody stopped is thrown away with the message it answered; one that's on its way goes on",
-  "Family/ChildScreen.swift: visit.takingBack":
-    "the page's own, a child's or a one-child family's Today; OneChange still saves what was sent",
-  "Family/ChildSheets.swift: change":
-    "a sheet the router presents, above anything a layout change can redraw; OneChange still saves what was sent",
+  "Family/AwayScreens.swift: change":
+    "the page's own, which has no split; OneChange still tells the school what was sent",
+  "Family/ChildScreen.swift: takingBack":
+    "a child's doors, the one block of their page or of a one-child family's Today; OneChange still saves what was sent",
   "Family/ChildSheets.swift: writing":
     "a sheet the router presents; TalkWriting still sends what was sent",
   "Family/DetailsScreen.swift: choosing, knowing, pickingUp, reaching":
@@ -32,10 +32,8 @@ const OWNERS: Record<string, string> = {
     "a sheet the router presents; OneChange still saves what was sent",
   "Family/DetailsSheets.swift: telling":
     "a sheet the router presents; OneChange still saves what was sent",
-  "Family/FamilyOnToday.swift: booking":
-    "a card of Today's; OneChange still books what was tapped, and only its problem goes",
-  "Family/FamilyOnToday.swift: flow":
-    "a card of Today's; AnswerFlow still sends the answer, and a late one opens nothing",
+  "Family/FamilyQuestions.swift: answers":
+    "Today holds a family's answers above its rows; AnswerFlow and OneChange still send what was pressed, and a late one opens nothing",
   "Family/LinkedMessageScreen.swift: message.flow, message.stopping":
     "held by the window's LinkedMessage, which a layout change keeps",
   "Family/ReportCardScreen.swift: reading":
@@ -264,8 +262,16 @@ const OWNERS: Record<string, string> = {
     "What a student missed, a page with no split, above the rows that leave as they're scrolled.",
   "Student/Reading/ReadAloudScreen.swift: reading":
     "A text read aloud, a task with no split: nobody is heard once it's closed or covered.",
-  "Student/SubjectScreen.swift: certificate, opener":
+  "Student/Language/LanguageTasks.swift: change":
+    "Words of a language, a task with no split; the answer itself still goes.",
+  "Student/Language/LanguageTasks.swift: change #2":
+    "The check of where a student starts, a task with no split; the answer itself still goes.",
+  "Student/SubjectScreen.swift: certificate, languageChange, opener":
     "One of a student's subjects, a page with no split, above the rows that leave as they're scrolled.",
+  "Student/SubjectScreen.swift: opener":
+    "A topic's lessons, a page with no split, above the rows that leave as they're scrolled.",
+  "Student/SubjectScreen.swift: opener #2":
+    "What a student handed in, a page with no split, above the rows that leave as they're scrolled.",
   "Student/Tests/OwnTestScreen.swift: starting":
     "A test before it starts, a task with no split; the start itself goes on.",
   "Student/Work/OwnWorkScreen.swift: flow, recorder":
@@ -294,7 +300,7 @@ const OWNERS: Record<string, string> = {
     "The list of what waits opens the questions in sheets over it, so only leaving it ends their word.",
   "Today/TodayScreen.swift: questions":
     "Today holds the questions above its covers, which a resize draws again, so only leaving it ends their word.",
-  "Today/StudentDay.swift: opener":
+  "Today/StudentDay.swift: languageChange, opener":
     "A student's Today, which has no split, above the rows that leave as they're scrolled.",
 };
 

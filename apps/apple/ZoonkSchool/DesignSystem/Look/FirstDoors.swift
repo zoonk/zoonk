@@ -5,21 +5,17 @@ struct MoreDoor: View {
   let count: Int
   let showAll: () -> Void
 
+  static func words(_ count: Int) -> String {
+    String(
+      localized: "waitingMore", defaultValue: "\(count) more", table: "Look",
+      comment:
+        "[button] Opens the list of everything that waits for somebody, past the first ones.")
+  }
+
   var body: some View {
     Door(
-      String(
-        localized: "waitingMore", defaultValue: "\(count) more", table: "Look",
-        comment:
-          "[button] Opens the list of everything that waits for somebody, past the first ones."),
-      art: .drawing { side in
-        AnyView(
-          Image(systemName: "ellipsis")
-            .resizable().scaledToFit()
-            .foregroundStyle(.mutedForeground)
-            .frame(width: side * 0.25)
-            .frame(width: side * 0.6, height: side * 0.6)
-            .background(Color(.background), in: .circle))
-      }, open: showAll)
+      Self.words(count),
+      art: .more(onCard: true), open: showAll)
   }
 }
 

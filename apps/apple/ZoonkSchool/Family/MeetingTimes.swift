@@ -65,7 +65,9 @@ private struct BookedTime: View {
           Text(verbatim: SchoolDay.time(taken.startsAt, in: timeZone)).typeStyle(.pageTitle)
           Text(verbatim: SchoolDay.day(taken.startsAt, in: timeZone, inFull: true))
             .typeStyle(.reading)
-          way
+          MeetingPlaceLine(place: MeetingPlace(how: taken.how, place: taken.place))
+            .typeStyle(.reading)
+            .foregroundStyle(.mutedForeground)
         }
         .fixedSize(horizontal: false, vertical: true)
       }
@@ -73,6 +75,7 @@ private struct BookedTime: View {
       FlowLayout(spacing: 8) {
         Button(action: change) { Text("Another time", tableName: "Family") }
           .buttonStyle(.outline)
+          .onCover()
           .disabled(flow.doing != nil)
 
         BusyButton(isBusy: flow.doing == .taking(nil)) {
@@ -85,46 +88,44 @@ private struct BookedTime: View {
       }
       .controlSize(.large)
     }
-    .padding(20)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .panel()
-  }
-
-  @ViewBuilder private var way: some View {
-    let words = Label {
-      if let named = taken.place, taken.how != .video {
-        Text(verbatim: named)
-      } else {
-        Text(taken.how.words)
-      }
-    } icon: {
-      Image(systemName: taken.how.symbol)
-    }
-
-    if taken.how == .video, let link = taken.place.flatMap({ URL(string: $0) }),
-      link.scheme == "https"
-    {
-      Link(destination: link) { words.typeStyle(.reading).underline() }
-    } else {
-      words.typeStyle(.reading).foregroundStyle(.mutedForeground)
-    }
   }
 }
 
-extension OfferedTimes.TakenPayload.HowPayload {
-  fileprivate var words: LocalizedStringResource {
-    switch self {
-    case .phone:
-      LocalizedStringResource("By phone", table: "Family", comment: "How a meeting happens.")
-    case .video:
-      LocalizedStringResource("By video", table: "Family", comment: "How a meeting happens.")
-    case .inPerson, .unrecognized:
-      LocalizedStringResource("At school", table: "Family", comment: "How a meeting happens.")
-    }
+/// How and where a talk happens, such as "At school, Room 12": whether to drive there, before anybody
+/// picks an hour.
+struct MeetingPlace: Hashable {
+  private let way: SchoolSchemas.MeetingWay
+  private let place: String?
+
+  init(how: SchoolSchemas.MeetingWay, place: String?) {
+    way = how
+    self.place = place.flatMap { $0.isEmpty ? nil : $0 }
+  }
+
+  /// Where a video opens, once it's booked.
+  fileprivate var link: URL? {
+    guard way == .video, let link = place.flatMap({ URL(string: $0) }), link.scheme == "https"
+    else { return nil }
+    return link
+  }
+
+  var words: String {
+    let how =
+      switch way {
+      case .phone:
+        String(localized: "By phone", table: "Family", comment: "How a meeting happens.")
+      case .video:
+        String(localized: "By video", table: "Family", comment: "How a meeting happens.")
+      case .inPerson, .unrecognized:
+        String(localized: "At school", table: "Family", comment: "How a meeting happens.")
+      }
+
+    return [how, way == .video ? nil : place].compactMap(\.self).joined(separator: ", ")
   }
 
   fileprivate var symbol: String {
-    switch self {
+    switch way {
     case .phone: "phone"
     case .video: "video"
     case .inPerson, .unrecognized: "mappin.and.ellipse"
@@ -132,8 +133,28 @@ extension OfferedTimes.TakenPayload.HowPayload {
   }
 }
 
-/// The times still free, by day.
+struct MeetingPlaceLine: View {
+  let place: MeetingPlace
+
+  var body: some View {
+    let words = Label {
+      Text(verbatim: place.words)
+    } icon: {
+      Image(systemName: place.symbol)
+    }
+
+    if let link = place.link {
+      Link(destination: link) { words.underline() }
+    } else {
+      words
+    }
+  }
+}
+
+/// The times still free, by how and where they happen, and then by day.
 private struct TimePicking: View {
+  @ScaledMetric(relativeTo: .body) private var least = 92.0
+
   let offered: OfferedTimes
   let isBusy: Bool
   let book: (_ slotID: String) -> Void
@@ -146,29 +167,10 @@ private struct TimePicking: View {
   }
 
   var body: some View {
-    let days = MeetingSlot.byDay(
-      offered.times.map { MeetingSlot(id: $0.id, startsAt: $0.startsAt) },
-      timeZone: offered.timeZone)
-
     VStack(alignment: .leading, spacing: 28) {
-      ForEach(days, id: \.first?.id) { slots in
-        if let first = slots.first {
-          VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: SchoolDay.day(first.startsAt, in: offered.timeZone, inFull: true))
-              .sectionTitleStyle()
-
-            FlowLayout(spacing: 8) {
-              ForEach(slots) { slot in
-                ToggleChip(isOn: slot.id == current, kind: .one) {
-                  picked = slot.id
-                } label: {
-                  Text(verbatim: SchoolDay.time(slot.startsAt, in: offered.timeZone))
-                    .monospacedDigit()
-                }
-              }
-            }
-          }
-        }
+      ForEach(places, id: \.self) { place in
+        MeetingPlaceLine(place: place).typeStyle(.stepHeading)
+        ForEach(days(at: place), id: \.first?.id) { day($0) }
       }
 
       BusyButton(isBusy: isBusy) {
@@ -182,6 +184,50 @@ private struct TimePicking: View {
       .buttonSizing(.flexible)
       .controlSize(.extraLarge)
       .disabled(current == nil && !isBusy)
+    }
+  }
+
+  /// Each way and room they offered, in the order of its first time.
+  private var places: [MeetingPlace] {
+    offered.times.reduce(into: []) { places, time in
+      let place = MeetingPlace(how: time.how, place: time.place)
+      if !places.contains(place) { places.append(place) }
+    }
+  }
+
+  private func days(at place: MeetingPlace) -> [[MeetingSlot]] {
+    MeetingSlot.byDay(
+      offered.times.filter { MeetingPlace(how: $0.how, place: $0.place) == place }
+        .map { MeetingSlot(id: $0.id, startsAt: $0.startsAt) },
+      timeZone: offered.timeZone)
+  }
+
+  @ViewBuilder private func day(_ slots: [MeetingSlot]) -> some View {
+    if let first = slots.first {
+      VStack(alignment: .leading, spacing: 12) {
+        Text(verbatim: SchoolDay.day(first.startsAt, in: offered.timeZone, inFull: true))
+          .sectionTitleStyle()
+
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: 12)], spacing: 12) {
+          ForEach(slots) { slot in
+            let isPicked = slot.id == current
+
+            Button {
+              picked = slot.id
+            } label: {
+              Text(verbatim: SchoolDay.time(slot.startsAt, in: offered.timeZone))
+                .typeStyle(.stepHeading.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Color(isPicked ? .background : .foreground))
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(
+                  Color(isPicked ? .foreground : .background),
+                  in: .rect(cornerRadius: Radius.lg, style: .continuous))
+            }
+            .buttonStyle(.press)
+            .accessibilityAddTraits(isPicked ? .isSelected : [])
+          }
+        }
+      }
     }
   }
 }

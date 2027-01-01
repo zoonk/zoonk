@@ -55,6 +55,7 @@ final class ItemOpener {
 
   func isOpening(_ item: StudentItem) -> Bool { change.running == item.key }
   func hasFailed(_ item: StudentItem) -> Bool { change.problem != nil && asked == item.key }
+  var failed: Bool { change.problem != nil }
 
   func open(_ item: StudentItem, in student: StudentStore, _ router: SchoolRouter) {
     switch item.opening {
@@ -75,71 +76,6 @@ final class ItemOpener {
   }
 
   func leave() { change.leave() }
-}
-
-/// One thing to do, with its subject's color or a mark of its own. One that isn't open yet leads
-/// nowhere.
-struct ItemRow<Mark: View>: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolRouter.self) private var router
-
-  let item: StudentItem
-  /// What it's called here, where a list names it its own way.
-  var title: String?
-  let opener: ItemOpener
-  var end: String?
-  /// Their teacher wrote about it and would like another try.
-  var hasLetter = false
-  @ViewBuilder let mark: Mark
-
-  var body: some View {
-    if item.isOpen {
-      Button {
-        guard !opener.isOpening(item) else { return }
-        opener.open(item, in: dependencies.student, router)
-      } label: {
-        row
-          .disclosureChevron(isBusy: opener.isOpening(item))
-          .paddedAsDividedRow()
-      }
-      .tint(.primary)
-      .padsItselfAsDividedRow()
-      .accessibilityBusy(opener.isOpening(item))
-    } else {
-      row
-    }
-
-    if opener.hasFailed(item) {
-      NotSavedLine()
-        .listRowSeparator(.hidden, edges: .top)
-    }
-  }
-
-  private var row: some View {
-    ListRow(title ?? item.title, valuePart: .declared) {
-      mark
-    } trailing: {
-      if hasLetter || end != nil {
-        HStack(spacing: 8) {
-          if hasLetter {
-            Image(systemName: "envelope")
-              .accessibilityLabel(Text("From your teacher", tableName: "Study"))
-          }
-          if let end { DayDetail(words: end) }
-        }
-      }
-    }
-  }
-}
-
-extension ItemRow where Mark == SubjectGlyph {
-  init(
-    item: StudentItem, opener: ItemOpener, end: String? = nil, hasLetter: Bool = false
-  ) {
-    self.init(item: item, opener: opener, end: end, hasLetter: hasLetter) {
-      SubjectGlyph(subject: SchoolSubject.color(of: item.subject.key))
-    }
-  }
 }
 
 /// Begins something, or goes on with what was begun.
@@ -165,11 +101,11 @@ struct StartButton: View {
 }
 
 struct StartLabel: View {
-  var body: some View {
-    Text(
-      "Start", tableName: "Study",
-      comment: "[start-button] Begins a lesson, a practice or a task.")
-  }
+  static let words = Text(
+    "Start", tableName: "Study",
+    comment: "[start-button] Begins a lesson, a practice or a task.")
+
+  var body: some View { Self.words }
 }
 
 /// Under what was pressed, when it didn't go through.

@@ -2,26 +2,17 @@ import QuickLook
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// What's in so far, each opening at full size, then one tile for each way the teacher asked for. A
-/// tile is a page of paper.
-struct WorkFiles: View {
+/// What's in so far, each opening at full size.
+struct WorkTiles: View {
   @ScaledMetric(relativeTo: .body) private var threeAcross: CGFloat = 560
   @State private var columns = 2
 
-  let accepts: [WorkToHandIn.AcceptsPayloadPayload]
   let task: HandInTask
   let flow: HandInFlow
-  let recorder: VoiceRecorder
-  @Binding var way: FileWay?
-
-  private var canAdd: Bool { flow.isOpen && accepts.contains { $0 != .text } }
+  let isOpen: Bool
 
   var body: some View {
-    if canAdd, task.isText, task.files.isEmpty, flow.unsent.isEmpty {
-      // For a text a photo is the other way to write it, so it stays small until there is one.
-      addPage
-        .listBlock()
-    } else if canAdd || !task.files.isEmpty {
+    if !task.files.isEmpty || (isOpen && (flow.uploading > 0 || !flow.unsent.isEmpty)) {
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: columns), spacing: 12
       ) {
@@ -29,18 +20,17 @@ struct WorkFiles: View {
           ForEach(Array(task.files.enumerated()), id: \.element.id) { index, file in
             HandedInTile(file: file, number: index + 1, workID: workID)
               .removable(
-                file.kind.label(index + 1), by: flow.isOpen ? { flow.remove(file.name) } : nil)
+                file.kind.label(index + 1), by: isOpen ? { flow.remove(file.name) } : nil)
           }
         }
 
-        if canAdd {
+        if isOpen {
           ForEach(flow.unsent) { one in
             UnsentTile(one: one, flow: flow)
           }
           ForEach(0..<flow.uploading, id: \.self) { _ in
             WorkTile { ProgressView() }
           }
-          addTiles
         }
       }
       .onGeometryChange(for: Int.self) { [threeAcross] in
@@ -51,99 +41,113 @@ struct WorkFiles: View {
       .listBlock()
     }
   }
+}
 
-  /// For whoever wrote on paper.
-  private var addPage: some View {
-    AddFileMenu(add: flow.add, way: $way) {
-      Label {
-        Text(
-          "Photo of my page", tableName: "Study",
-          comment: "[button] A student wrote on paper and takes a photo of the page.")
-      } icon: {
-        if flow.uploading > 0 { ProgressView() } else { Image(systemName: "camera") }
-      }
-    }
-    .buttonStyle(.outline)
-    .controlSize(.large)
-    .disabled(flow.uploading > 0)
+/// One picture for each way the teacher asked for, in one row: each is a short word under its
+/// picture, and as wide as a third of it even when it's alone.
+struct WaysToHandIn: View {
+  private static let row = 3
+
+  @Environment(\.stacksContent) private var isStacked
+
+  let accepts: [WorkToHandIn.AcceptsPayloadPayload]
+  let flow: HandInFlow
+  let recorder: VoiceRecorder
+  @Binding var way: FileWay?
+  /// Nil once there's a box to write in.
+  let write: (() -> Void)?
+
+  private var count: Int {
+    accepts.count { $0 != .text } + (write == nil ? 0 : 1)
   }
 
-  @ViewBuilder private var addTiles: some View {
-    if accepts.contains(.photo) {
-      AddFileMenu(add: flow.add, way: $way) {
-        AddTile(symbol: "camera", words: Text("Add a photo", tableName: "Study"))
+  var body: some View {
+    if count > 0 {
+      let row =
+        isStacked ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+      row {
+        if accepts.contains(.photo) {
+          AddFileMenu(add: flow.add, way: $way) {
+            Door(
+              String(
+                localized: "Photo", table: "Study",
+                comment: "[noun] A student takes a photo of what they did to hand it in."),
+              kind: .file, open: nil)
+          }
+          .buttonStyle(.press)
+        }
+        if accepts.contains(.voice) { VoiceDoor(recorder: recorder, flow: flow) }
+        if let write {
+          Door(
+            String(
+              localized: "Write", table: "Study",
+              comment: "A student writes their answer here to hand it in."),
+            kind: .writing, open: write)
+        }
+        if accepts.contains(.file) {
+          AddFileMenu(add: flow.add, way: $way, takesFiles: true) {
+            Door(
+              String(
+                localized: "File", table: "Study",
+                comment: "[noun] A student picks a file from their device to hand it in."),
+              kind: .worksheet, open: nil)
+          }
+          .buttonStyle(.press)
+        }
+        if !isStacked {
+          ForEach(0..<max(0, Self.row - count), id: \.self) { _ in
+            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+          }
+        }
       }
-    }
-    if accepts.contains(.voice) { RecordTile(recorder: recorder, flow: flow) }
-    if accepts.contains(.file) {
-      AddFileMenu(add: flow.add, way: $way, takesFiles: true) {
-        AddTile(symbol: "paperclip", words: Text("Add a file", tableName: "Study"))
-      }
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: 560, alignment: .leading)
+      .listBlock()
     }
   }
 }
 
-private struct RecordTile: View {
+private struct VoiceDoor: View {
   let recorder: VoiceRecorder
   let flow: HandInFlow
 
   var body: some View {
-    Button(action: press) {
-      WorkTile(fill: .clear) {
-        VStack(spacing: 8) {
-          if case .recording(let startedAt) = recorder.status {
-            Image(systemName: "stop.fill")
-              .typeStyle(.section)
-            PlanDate.stopwatch(
-              from: startedAt, to: startedAt.addingTimeInterval(recorder.maxDuration)
-            )
-            .typeStyle(.data)
-            .monospacedDigit()
-          } else if recorder.status == .acquiring {
-            ProgressView()
-          } else {
-            Image(systemName: "mic")
-              .typeStyle(.section)
-              .foregroundStyle(.mutedForeground)
-          }
-
-          if recorder.microphoneProblem != nil {
-            Text(Self.microphoneOff)
-              .typeStyle(.note)
-              .multilineTextAlignment(.center)
-              .padding(.horizontal, 12)
-          }
+    Group {
+      if case .recording(let startedAt) = recorder.status {
+        Door(
+          String(localized: "Stop recording", table: "Study"),
+          art: .drawing { side in
+            AnyView(Image(systemName: "stop.fill").resizable().scaledToFit().padding(side * 0.28))
+          }, open: recorder.stop
+        )
+        .overlay(alignment: .bottom) {
+          PlanDate.stopwatch(
+            from: startedAt, to: startedAt.addingTimeInterval(recorder.maxDuration)
+          )
+          .typeStyle(.data)
+          .monospacedDigit()
+          .foregroundStyle(.mutedForeground)
+          .padding(.bottom, 2)
+          .accessibilityHidden(true)
         }
-        .foregroundStyle(Color(.foreground))
-      }
-      .overlay {
-        RoundedRectangle(cornerRadius: Radius.xl)
-          .strokeBorder(
-            recorder.isRecording ? Color(.foreground) : Color.mutedForeground.opacity(0.6),
-            style: StrokeStyle(lineWidth: 1, dash: recorder.isRecording ? [] : [4]))
+      } else {
+        Door(
+          String(
+            localized: "Voice", table: "Study",
+            comment: "[noun] A student records their voice to hand it in."),
+          kind: .readAloud,
+          line: recorder.microphoneProblem == nil ? nil : String(localized: Self.microphoneOff),
+          isBusy: recorder.status == .acquiring, open: record)
       }
     }
-    .buttonStyle(.plain)
-    .accessibilityElement()
-    .accessibilityLabel(
-      recorder.isRecording
-        ? Text("Stop recording", tableName: "Study")
-        : Text("Record your voice", tableName: "Study")
-    )
-    .accessibilityAddTraits(.isButton)
     .announcesStatus(
       recorder.microphoneProblem == nil ? nil : String(localized: Self.microphoneOff))
   }
 
-  static let microphoneOff = LocalizedStringResource(
+  private static let microphoneOff = LocalizedStringResource(
     "The microphone is off for this app", table: "Study")
 
-  private func press() {
-    guard !recorder.isRecording else {
-      recorder.stop()
-      return
-    }
-
+  private func record() {
     Task {
       await recorder.start { voice in
         flow.add([

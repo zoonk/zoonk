@@ -1,42 +1,50 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// One tap answers. Each says all of itself, and the one they gave stays marked.
+/// One tap answers. They weigh the same, each says all of itself, and the one they gave stays marked.
 struct AnswerButtons: View {
+  /// Two this short share a row, in any language.
+  private static let short = 14
+
+  @Environment(\.stacksContent) private var isStacked
+
   let choices: [AnswerChoice]
   let chosen: String?
   let language: String
   let flow: AnswerFlow
-  var size = ControlSize.large
-  /// Hears what the school does now.
-  var next: (AfterAnswer) -> Void = { _ in }
+  /// Hears what they said and what the school does now.
+  var then: (_ choice: String, _ next: AfterAnswer) -> Void = { _, _ in }
 
   var body: some View {
-    VStack(spacing: 12) {
-      ForEach(choices, id: \.key) { choice in
-        let isChosen = choice.key == chosen
+    let isPair = choices.count == 2 && choices.allSatisfy { $0.label.count <= Self.short }
+    let layout =
+      isPair && !isStacked
+      ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 12))
 
-        // One thing to say, such as "I agree and sign", is what the screen is for.
-        if choices.count == 1, !isChosen {
-          button(choice, isChosen: false).buttonStyle(.mainAction)
-        } else {
-          button(choice, isChosen: isChosen).buttonStyle(.outline)
-        }
-      }
-    }
-    .buttonSizing(.flexible)
-    .controlSize(size)
+    layout { ForEach(choices, id: \.key) { button($0) } }
+      .buttonSizing(.flexible)
+      .controlSize(.extraLarge)
   }
 
-  private func button(_ choice: AnswerChoice, isChosen: Bool) -> some View {
-    BusyButton(
+  private func button(_ choice: AnswerChoice) -> some View {
+    let isChosen = choice.key == chosen
+
+    return BusyButton(
       isBusy: flow.doing == .choosing(choice.key), icon: isChosen ? .check : nil
     ) {
-      flow.choose(choice.key, then: next)
+      flow.choose(choice.key) { then(choice.key, $0) }
     } label: {
       Text(verbatim: choice.label)
-        .typeStyle(size == .extraLarge ? .stepHeading.weight(.medium) : .button)
+        .typeStyle(.stepHeading.weight(.semibold))
         .wordedIn(language)
+    }
+    .buttonStyle(.outline)
+    .onCover()
+    .overlay {
+      if isChosen {
+        RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+          .strokeBorder(Color(.foreground), lineWidth: 2)
+      }
     }
     .accessibilityAddTraits(isChosen ? .isSelected : [])
   }
@@ -150,6 +158,9 @@ struct SendPapers: View {
         }
       }
       .buttonStyle(ZoonkButtonStyle(variant: isMain ? .main : .outline))
+      .background {
+        if !isMain { Color.clear.onCover() }
+      }
       .buttonSizing(.flexible)
       .controlSize(.extraLarge)
       .allowsHitTesting(flow.doing == nil)

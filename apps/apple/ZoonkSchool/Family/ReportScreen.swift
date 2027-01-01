@@ -1,13 +1,20 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// How a child is doing, for a tired parent to read or hear: the year once it's shared, and the
-/// newest term.
+/// How a child is doing, for a tired parent to read or hear: each subject of the newest term, what to
+/// do at home, and the rest by its picture. Grades once they're shared, and from the first day what
+/// teachers wrote and the days at school.
 struct ReportPage: SchoolPage {
   let childID: String
 
   var failureScreen: FailureScreen { .children }
   var screen: some View { WithChild(id: childID) { ReportScreen(child: $0) } }
+
+  static func title(of child: FamilyChild) -> String {
+    String(
+      localized: "How \(child.name) is doing", table: "Family",
+      comment: "The title of a family's page with how their child is doing at school.")
+  }
 }
 
 private struct ReportScreen: View {
@@ -17,24 +24,16 @@ private struct ReportScreen: View {
 
   var body: some View {
     let details = dependencies.family.child(child.id)
-    let title = String(
-      localized: "How \(child.name) is doing", table: "Family",
-      comment: "The title of a family's page with how their child is doing at school.")
 
     Group {
       switch details.state {
-      case .loaded(let known):
-        if let report = known.report {
-          ReportRows(report: report, title: title, child: child)
-        } else {
-          PageNotFound()
-        }
+      case .loaded(let known): ReportRows(details: known, child: child)
       case .failed: PageNotRead(details)
       case .empty, .idle, .loading: PageLoading()
       }
     }
     .loads(details)
-    .barTitleAfterHero(title)
+    .barTitleAfterHero(ReportPage.title(of: child))
   }
 }
 
@@ -42,89 +41,256 @@ private typealias ReportSubject = ZoonkSchoolsAPI.Components.Schemas.SharedSubje
 
 private struct ReportRows: View {
   @Environment(SchoolRouter.self) private var router
-  @Environment(SchoolSessions.self) private var sessions
 
-  let report: SharedReport
-  let title: String
+  let details: ChildDetails
   let child: FamilyChild
 
-  private var student: SharedReport.Student? { report.paper.students.first }
-
   var body: some View {
-    let term = report.terms.first
-    let subjects = term?.subjects ?? []
-    let heard = subjects.compactMap(report.said(of:))
+    let report = details.report
+    let term = report?.terms.first
+    let heard = (term?.subjects ?? []).compactMap { report?.said(of: $0) }
 
     ZoonkList {
       Section {
-        TitleBlock {
-          PageHeader(title) {
-            if let first = heard.first {
-              ReadAloudButton(language: first.language, lines: heard.map(\.words))
+        PageHeader(ReportPage.title(of: child)) {
+          if let first = heard.first {
+            ReadAloudButton(language: first.language, lines: heard.map(\.words))
+          }
+        }
+        .listBlock()
+      }
+
+      if let report {
+        if let student = report.paper.students.first { YearRows(report: report, student: student) }
+
+        if let term {
+          Section {
+            ForEach(term.subjects, id: \.id) { subject in
+              SubjectReport(report: report, subject: subject, said: report.said(of: subject))
+                .listRowSeparator(.hidden)
+                .followsBlock()
+                .listBlock()
             }
+          } header: {
+            TermHeading(report: report, term: term)
           }
-        } about: {
-          SchoolLine(
-            school: sessions.current?.who.schools.first { $0.id == child.schoolId },
-            className: child.className)
         }
+
+        if let home = report.atHome { Section { AtHome(home: home).listBlock() } }
       }
 
-      if let student { YearRows(report: report, student: student) }
+      if term == nil {
+        // Before the school shared a grade, what there is stands right here.
+        DaysAtSchool(read: details.days)
+        if let tests = report?.tests, !tests.isEmpty { NewestTests(tests: tests) }
+      }
 
-      if let term {
-        Section {
-          ForEach(subjects, id: \.id) { subject in
-            SubjectReport(report: report, subject: subject, said: report.said(of: subject))
-              .listRowSeparator(.hidden)
-              .followsBlock()
-              .listBlock()
+      if !doors(beside: term).isEmpty || term != nil {
+        Section { doors(term).listBlock() }
+      }
+
+      if let writing = details.writing { ShownPage(writing: writing, child: child) }
+    }
+  }
+
+  private func doors(beside term: SchoolSchemas.SharedTerm?) -> [ReportPart] {
+    ReportPart.allCases.filter { part in
+      part.isThere(in: details) && (term != nil || (part != .days && part != .tests))
+    }
+  }
+
+  private func doors(_ term: SchoolSchemas.SharedTerm?) -> some View {
+    Doors {
+      ForEach(doors(beside: term), id: \.self) { part in
+        Door(String(localized: part.title), kind: part.picture) {
+          router.show(sheet: ReportPartPage(childID: child.id, part: part))
+        }
+      }
+      if let report = details.report, term != nil {
+        // What the school calls it, in the school's language.
+        let paper = report.paper.words.reportCard
+        Door(paper, kind: .reportCard) {
+          router.open(ReportCardPage(childID: child.id, childName: child.name, title: paper))
+        }
+      }
+    }
+  }
+}
+
+/// One thing to do together, and one to ask about.
+private struct AtHome: View {
+  let home: SharedReport.AtHomePayload
+
+  var body: some View {
+    HStack(alignment: .top, spacing: 16) {
+      ArtView(art: .kind(.home), side: 56)
+      VStack(alignment: .leading, spacing: 8) {
+        Text(verbatim: home._do).writtenIn(home.language)
+        Text(verbatim: home.ask).fontWeight(.medium).writtenIn(home.language)
+      }
+      .typeStyle(.lessonText)
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .padding(20)
+    .background(
+      Color.success.opacity(0.15), in: .rect(cornerRadius: Radius.xl, style: .continuous)
+    )
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(
+      Text(
+        verbatim: [String(localized: "At home", table: "Family"), home._do, home.ask]
+          .joined(separator: ", ")))
+  }
+}
+
+/// The page a child wrote and what they can do now, in plain words, once their teacher showed it.
+private struct ShownPage: View {
+  let writing: ShownWriting
+  let child: FamilyChild
+
+  var body: some View {
+    let words = SchoolSubject.name(writing.about.additionalProperties, in: child.languages)
+
+    Section {
+      VStack(alignment: .leading, spacing: 12) {
+        if let photo = writing.photo?.value1 {
+          StagePhoto(name: photo.name, workID: photo.workId)
+        }
+
+        HStack(alignment: .top, spacing: 16) {
+          Text(verbatim: words)
+            .typeStyle(.lead)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          ReadAloudButton(language: Locale.appLanguage.identifier, lines: [words])
+        }
+      }
+      .listBlock()
+    } header: {
+      SectionTitle(
+        Text(
+          "Writing", tableName: "Family",
+          comment: "Over how one child has learned to write so far."))
+    }
+  }
+}
+
+// MARK: - The rest, each by its picture
+
+/// What's behind the report's doors.
+enum ReportPart: CaseIterable {
+  case tests, notes, days, earlier
+
+  fileprivate var title: LocalizedStringResource {
+    switch self {
+    case .days: LocalizedStringResource("Days at school", table: "School")
+    case .earlier:
+      LocalizedStringResource(
+        "Earlier", table: "Family",
+        comment: "A family opens the grades of the terms before this one.")
+    case .notes: LocalizedStringResource("Teachers’ notes", table: "Family")
+    case .tests: LocalizedStringResource("Tests", table: "Family")
+    }
+  }
+
+  fileprivate var picture: PictureKind {
+    switch self {
+    case .days: .plan
+    case .earlier: .grades
+    case .notes: .notes
+    case .tests: .test
+    }
+  }
+
+  fileprivate func isThere(in details: ChildDetails) -> Bool {
+    switch self {
+    case .days:
+      details.days.days.contains { ![.ahead, .notTaken, .unrecognized].contains($0.state) }
+    case .earlier: (details.report?.terms.count ?? 0) > 1
+    case .notes: !details.notes.isEmpty
+    case .tests: details.report?.tests.isEmpty == false
+    }
+  }
+}
+
+struct ReportPartPage: SchoolPage {
+  let childID: String
+  let part: ReportPart
+
+  var failureScreen: FailureScreen { .children }
+  var screen: some View { ReportPartSheet(page: self) }
+}
+
+private struct ReportPartSheet: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+
+  let page: ReportPartPage
+
+  var body: some View {
+    DetailsSheet(title: Text(page.part.title)) {
+      if let details = dependencies.family.child(page.childID).value {
+        switch page.part {
+        case .days: DaysAtSchool(read: details.days, title: nil)
+        case .earlier:
+          if let report = details.report {
+            ForEach(report.terms.dropFirst(), id: \.key) { TermMarks(report: report, term: $0) }
           }
-        } header: {
-          TermHeading(report: report, term: term)
-        }
-      }
-
-      if let home = report.atHome {
-        Section {
-          VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: home._do).typeStyle(.reading).writtenIn(home.language)
-            Text(verbatim: home.ask).typeStyle(.reading.weight(.medium)).writtenIn(home.language)
+        case .notes: notes(details)
+        case .tests:
+          Section {
+            ForEach(details.report?.tests ?? [], id: \.assignmentId) { SharedTestRow(test: $0) }
           }
-          .fixedSize(horizontal: false, vertical: true)
-          .listBlock()
-        } header: {
-          SectionTitle(Text("At home", tableName: "Family"))
         }
       }
+    } footer: {
+      EmptyView()
+    }
+  }
 
-      ForEach(report.terms.dropFirst(), id: \.key) {
-        TermMarks(report: report, term: $0, saysPass: false) { EmptyView() }
-      }
+  private func notes(_ details: ChildDetails) -> some View {
+    Section {
+      ForEach(details.notes, id: \.id) { note in
+        let kind = noteKindName(key: note.kind.key, name: note.kind.name)
 
-      if !report.tests.isEmpty {
-        Section {
-          ForEach(report.tests, id: \.assignmentId) { SharedTestRow(test: $0) }
-        } header: {
-          SectionTitle(Text("Tests", tableName: "Family"))
+        ListRow(
+          note.words ?? kind,
+          descriptionFacts: [note.words == nil ? nil : kind, note.writtenBy].compactMap(\.self)
+        ) {
+          EmptyView()
+        } trailing: {
+          Text(verbatim: PlanDate.text(note.day, today: details.today))
         }
       }
+    }
+  }
+}
 
-      if term != nil {
-        Section {
-          // What the school calls it, in the school's language.
-          let paper = report.paper.words.reportCard
+/// The last few, and then how many more there are.
+private struct NewestTests: View {
+  private static let most = 3
 
-          Button {
-            router.open(
-              ReportCardPage(childID: child.id, childName: child.name, title: paper))
-          } label: {
-            ListRow(paper) { RowSymbol("doc.text") }
-              .disclosureChevron()
-          }
-          .tint(.primary)
-        }
+  @State private var showsAll = false
+
+  let tests: [SchoolSchemas.SharedTest]
+
+  var body: some View {
+    let isCut = !showsAll && tests.count > Self.most + 1
+
+    Section {
+      ForEach(isCut ? Array(tests.prefix(Self.most)) : tests, id: \.assignmentId) {
+        SharedTestRow(test: $0)
       }
+      if isCut {
+        Button {
+          showsAll = true
+        } label: {
+          Text(verbatim: MoreDoor.words(tests.count - Self.most))
+        }
+        .buttonStyle(.ghost.onEdge(.leading))
+        .buttonTone(.quiet)
+      }
+    } header: {
+      SectionTitle(Text("Tests", tableName: "Family"))
     }
   }
 }
@@ -186,10 +352,10 @@ private struct SkillLine: View {
 }
 
 /// The term these marks are from, and what the place asks to pass.
-struct TermHeading: View {
+private struct TermHeading: View {
   let report: SharedReport
   let term: ZoonkSchoolsAPI.Components.Schemas.SharedTerm
-  /// Earlier terms are under one that said it.
+  /// Earlier terms are behind one that said it.
   var saysPass = true
 
   var body: some View {
@@ -206,13 +372,10 @@ struct TermHeading: View {
   }
 }
 
-/// One term's marks, a subject to a row, then `more`. Only `more` where a term has no mark for a whole
-/// subject.
-struct TermMarks<More: View>: View {
+/// An earlier term's marks, a subject to a row.
+private struct TermMarks: View {
   let report: SharedReport
   let term: ZoonkSchoolsAPI.Components.Schemas.SharedTerm
-  var saysPass = true
-  @ViewBuilder let more: More
 
   var body: some View {
     let marked = term.subjects.compactMap { subject in
@@ -223,9 +386,7 @@ struct TermMarks<More: View>: View {
       .map { (subject: subject, mark: $0) }
     }
 
-    if marked.isEmpty {
-      Section { more }
-    } else {
+    if !marked.isEmpty {
       Section {
         ForEach(marked, id: \.subject.id) { one in
           ListRow(
@@ -237,9 +398,8 @@ struct TermMarks<More: View>: View {
             MarkText(words: one.mark)
           }
         }
-        more
       } header: {
-        TermHeading(report: report, term: term, saysPass: saysPass)
+        TermHeading(report: report, term: term, saysPass: false)
       }
     }
   }
@@ -304,34 +464,41 @@ private struct SubjectReport: View {
       )
     }
 
-    VStack(alignment: .leading, spacing: 10) {
-      if let said { TeachersWords(words: said.words, language: said.language) }
+    HStack(alignment: .top, spacing: 16) {
+      ArtView(art: .subject(subject.key, languages: report.paper.languages), side: 56)
 
-      if let share = subject.value.flatMap({ scale?.share(of: $0) }) {
-        Meter(value: share, height: 8).accessibilityHidden(true)
-      }
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+          Text(
+            verbatim: SchoolSubject.name(
+              subject.name.additionalProperties, in: report.paper.languages)
+          )
+          .typeStyle(.stepHeading)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .accessibilityAddTraits(.isHeader)
 
-      AccessibilityStack(spacing: 16) {
-        SubjectName(
-          name: SchoolSubject.name(
-            subject.name.additionalProperties, in: report.paper.languages), subjectKey: subject.key
-        )
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-        if let mark = subject.value.flatMap({ scale?.show($0, locale: .appLanguage) }) {
-          MarkText(words: mark)
+          if let mark = subject.value.flatMap({ scale?.show($0, locale: .appLanguage) }) {
+            MarkText(words: mark, style: .section)
+          }
         }
-      }
-      .accessibilityElement(children: .combine)
 
-      ForEach(levels, id: \.id) { level in
-        AccessibilityStack(alignment: .firstTextBaseline, spacing: 16) {
-          Text(withSigns: level.title)
-            .typeStyle(.body)
-            .frame(maxWidth: .infinity, alignment: .leading)
-          if let mark = level.mark { MarkText(words: mark) }
+        if let said {
+          Text(verbatim: said.words)
+            .typeStyle(.lessonText)
+            .fixedSize(horizontal: false, vertical: true)
+            .writtenIn(said.language)
         }
-        .accessibilityElement(children: .combine)
+
+        ForEach(levels, id: \.id) { level in
+          AccessibilityStack(alignment: .firstTextBaseline, spacing: 16) {
+            Text(withSigns: level.title)
+              .typeStyle(.body)
+              .frame(maxWidth: .infinity, alignment: .leading)
+            if let mark = level.mark { MarkText(words: mark) }
+          }
+          .accessibilityElement(children: .combine)
+        }
       }
     }
   }
@@ -339,10 +506,11 @@ private struct SubjectReport: View {
 
 private struct MarkText: View {
   let words: String
+  var style = TypeStyle.rowTitle
 
   var body: some View {
     Text(verbatim: words)
-      .typeStyle(.rowTitle.monospacedDigit())
+      .typeStyle(style.monospacedDigit())
       .foregroundStyle(Color(.foreground))
   }
 }

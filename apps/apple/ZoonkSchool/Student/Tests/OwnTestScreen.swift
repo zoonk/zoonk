@@ -25,7 +25,7 @@ private struct OwnTestScreen: View {
     Group {
       if let run, run.isOver {
         TestStop(
-          assignmentID: assignmentID, state: run.hasLost ? .closed : .done,
+          assignmentID: assignmentID, state: run.hasLost ? .closed : .done, hasLost: run.hasLost,
           seesResults: test?.seesResults == true)
       } else if let run, let running = run.running {
         TakenTest(run: run, running: running, signing: signing, signed: signed)
@@ -75,6 +75,8 @@ private struct TestStop: View {
 
   let assignmentID: String
   let state: SchoolTest.State
+  /// It ended before everything they said got there.
+  var hasLost = false
   let seesResults: Bool
 
   var body: some View {
@@ -85,7 +87,9 @@ private struct TestStop: View {
         symbol: "calendar")
     case .closed, .open:
       StudyStop(
-        title: LocalizedStringResource("This test has closed", table: "Study"), symbol: "lock")
+        title: LocalizedStringResource("This test has closed", table: "Study"), symbol: "lock",
+        line: hasLost
+          ? LocalizedStringResource("Your last answers couldn’t be saved.", table: "Study") : nil)
     case .done:
       StudyStop(
         title: LocalizedStringResource(

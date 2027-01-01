@@ -1,12 +1,5 @@
 import SwiftUI
 
-/// "12 more". One left out in silence is one nobody finds.
-func moreWords(_ count: Int) -> String {
-  String(
-    localized: "waitingMore", defaultValue: "\(count) more", table: "Look",
-    comment: "[button] Opens the list of everything that waits for somebody, past the first ones.")
-}
-
 extension Art {
   /// Where a picture goes, for what's left out.
   static func more(onCard: Bool) -> Art {
@@ -47,7 +40,7 @@ struct FirstRows<Item, Row: View>: View {
       Button {
         showsAll = true
       } label: {
-        Text(verbatim: moreWords(items.count - mostFirstRows))
+        Text(verbatim: MoreDoor.words(items.count - mostFirstRows))
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
           .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

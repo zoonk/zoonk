@@ -486,9 +486,13 @@ private struct Knows: View {
 private struct Missed: View {
   let read: StudentDays
 
+  private var term: String? {
+    read.term.map { SchoolSubject.name($0.additionalProperties, in: read.languages) }
+  }
+
   var body: some View {
     if read.days.contains(where: { $0.state == .away || $0.state == .late }) {
-      DaysAtSchool(read: read)
+      DaysAtSchool(read: read, title: term.map { Text(verbatim: $0) })
     } else {
       let isTaken = read.days.contains { ![.ahead, .notTaken, .unrecognized].contains($0.state) }
 
@@ -504,10 +508,7 @@ private struct Missed: View {
               : String(
                 localized: "No attendance yet", table: "Today",
                 comment: "Classes whose attendance nobody took yet."),
-            line: isTaken
-              ? read.term.map {
-                SchoolSubject.name($0.additionalProperties, in: read.languages)
-              } : nil,
+            line: isTaken ? term : nil,
             ground: isTaken ? .next : .unwritten)
         }
         .listBlock()

@@ -1,4 +1,5 @@
 import Foundation
+import OpenAPIRuntime
 import ZoonkSchoolsAPI
 
 /// The lesson a class was given, as one student opens it.
@@ -157,6 +158,42 @@ struct SchoolLessonAPI {
     }
   }
 
+  /// Nil when nothing was heard in it.
+  func hear(
+    _ recording: VoiceRecording, stepID: String, runID: String, usedHelp: Bool?,
+    _ session: AuthenticatedSession
+  ) async throws -> ZoonkAPI.Components.Schemas.SpokenAnswerGrade? {
+    do {
+      return try await client.change(session) { client, _ in
+        try await client.sendSpokenLine(
+          body: .multipartForm([
+            .input(
+              .init(
+                payload: .init(
+                  body: .init(
+                    attemptId: recording.attemptId, workId: runID,
+                    durationMs: recording.durationMs, stepId: stepID, usedHelp: usedHelp)))),
+            .file(
+              .init(payload: .init(body: .init(recording.audio)), filename: "answer.m4a")),
+          ])
+        ).ok.body.json.data
+      }
+    } catch is SchoolRefusal {
+      return nil
+    }
+  }
+
+  /// False when it counted already.
+  func dismiss(_ takeID: String, runID: String, _ session: AuthenticatedSession) async throws
+    -> Bool
+  {
+    try await client.change(session) {
+      try await $0.dismissSpokenLine(
+        headers: .init(idempotencyKey: $1), body: .json(.init(attemptId: takeID, workId: runID))
+      ).ok.body.json.data.dismissed
+    }
+  }
+
   /// Nil when nobody could say.
   func why(stepID: String, runID: String, _ session: AuthenticatedSession) async throws -> String? {
     try await client.ask(session) {
@@ -171,7 +208,7 @@ struct SchoolLessonAPI {
     let given = work.lesson
 
     do {
-      let finished = try await client.change(session) {
+      let answer = try await client.change(session) {
         try await $0.finishLesson(
           headers: .init(idempotencyKey: $1),
           body: .json(
@@ -180,14 +217,17 @@ struct SchoolLessonAPI {
               unplayableStepIds: completion.unplayableStepIDs.isEmpty
                 ? nil : completion.unplayableStepIDs,
               workId: completion.runID, lessonId: given.lessonID, version: given.version))
-        ).ok.body.json.data.finished
+        ).ok.body.json.data
       }
 
-      guard let finished else { return .incomplete }
+      guard let finished = answer.finished else { return .incomplete }
 
       return .completed(
         await after(
-          StudyMarks(right: finished.right, wrong: finished.wrong, waiting: finished.waiting),
+          LessonCompletionSummary(
+            marks: StudyMarks(
+              right: finished.right, wrong: finished.wrong, waiting: finished.waiting),
+            classShare: answer.goal?.value1.share),
           in: work, session))
     } catch APIError.notFound, APIError.unavailable {
       return .failed
@@ -198,10 +238,10 @@ struct SchoolLessonAPI {
 
   /// What comes after: the subject's next lesson or, after the last, the certificate. The lesson is
   /// saved either way, so a failure here only goes unsaid.
-  private func after(_ marks: StudyMarks, in work: GivenWork, _ session: AuthenticatedSession) async
-    -> LessonCompletionSummary
-  {
-    var summary = LessonCompletionSummary(marks: marks)
+  private func after(
+    _ finished: LessonCompletionSummary, in work: GivenWork, _ session: AuthenticatedSession
+  ) async -> LessonCompletionSummary {
+    var summary = finished
     guard let course = work.courseID else { return summary }
 
     do {
@@ -215,7 +255,7 @@ struct SchoolLessonAPI {
         summary.next = .init(
           lesson: UnopenedLesson(
             classSubjectID: work.classSubjectID, courseID: course, lessonID: next.id),
-          title: next.title)
+          title: next.title, picture: next.picture)
       } else {
         let taken = try await client.change(session) {
           try await $0.takeCertificate(

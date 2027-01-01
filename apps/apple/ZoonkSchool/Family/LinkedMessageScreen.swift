@@ -49,11 +49,12 @@ struct LinkedMessageScreen: View {
     NavigationStack {
       Group {
         if message.link.state == .gone {
-          StepPage(
+          QuestionPage(
             LocalizedStringResource(
               "This message isn’t here anymore", table: "Family",
               comment:
-                "A message's link opens nothing: it was taken back, or isn't theirs to read.")
+                "A message's link opens nothing: it was taken back, or isn't theirs to read."),
+            kind: .message
           ) {
             EmptyView()
           }
@@ -74,12 +75,14 @@ struct LinkedMessageScreen: View {
         }
       }
       .loads(read)
-      .barName(
+      .navigationTitle(
         Text(
           "A message from your school", tableName: "Family",
           comment:
             "The title of the page a school's message opens. It says nothing of the child.")
       )
+      .toolbarTitleDisplayMode(.inline)
+      .toolbar(removing: read.value == nil ? .title : nil)
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) { Button(role: .close, action: close) }
       }
@@ -99,31 +102,34 @@ private struct OpenedMessage: View {
   @State private var isStopped = false
 
   var body: some View {
-    StepPage(
-      nil,
-      school: ClassNumbers.School(
-        name: seen.school.name, color: seen.school.color,
-        crestURL: seen.school.crestUrl.flatMap { URL(string: $0) })
-    ) {
-      QuestionView(message: seen, messages: message.messages, flow: message.flow) {
-        open(.all(schoolID: seen.schoolId, report: $0))
-      }
-
-      Divider()
-
-      VStack(alignment: .leading, spacing: 4) {
-        Button {
-          open(.all(schoolID: seen.schoolId, report: nil))
-        } label: {
-          Text(verbatim: seen.ours.allChildren)
-            .multilineTextAlignment(.leading)
-            .wordedIn(seen.language)
+    ZoonkList {
+      Section {
+        QuestionView(message: seen, messages: message.messages, flow: message.flow) {
+          open(.all(schoolID: seen.schoolId, report: $0))
         }
+        .listBlock()
 
-        stop
+        VStack(alignment: .leading, spacing: 4) {
+          Button {
+            open(.all(schoolID: seen.schoolId, report: nil))
+          } label: {
+            Text(verbatim: seen.ours.allChildren)
+              .multilineTextAlignment(.leading)
+              .wordedIn(seen.language)
+          }
+
+          stop
+        }
+        .buttonStyle(.ghost.onEdge(.leading))
+        .controlSize(.large)
+        .listBlock()
       }
-      .buttonStyle(.ghost.onEdge(.leading))
-      .controlSize(.large)
+    }
+    .toolbar {
+      SchoolTitle(
+        school: ClassNumbers.School(
+          name: seen.school.name, color: seen.school.color,
+          crestURL: seen.school.crestUrl.flatMap { URL(string: $0) }))
     }
     .task { await message.open() }
     .onVisitEnd {
@@ -147,7 +153,7 @@ private struct OpenedMessage: View {
         BusyButton(isBusy: message.stopping.running != nil) {
           set(false)
         } label: {
-          Text("Undo", tableName: "Family")
+          Text("Undo", tableName: "Family").fixedSize()
         }
         .buttonStyle(.ghost)
       }

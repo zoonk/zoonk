@@ -1,14 +1,20 @@
 import SwiftUI
 
-/// An adult's email, and the ways that aren't an adult's.
+/// An adult's email, and the ways that aren't an adult's. An invitation's code opens the web's page.
 struct EmailStep: View {
   @Bindable var flow: EnterFlow
   @FocusState private var isFocused: Bool
 
   var body: some View {
-    StepPage(
-      LocalizedStringResource("Log in or create an account", table: "Enter"), isCentered: true,
-      showsMark: true
+    QuestionPage(
+      String(localized: "Log in or create an account", table: "Enter"),
+      art: .drawing { side in
+        AnyView(
+          Image(.zoonkMark).resizable().renderingMode(.template).scaledToFit()
+            .foregroundStyle(Color(.foreground))
+            .frame(width: side / 2)
+            .accessibilityHidden(true))
+      }
     ) {
       VStack(alignment: .leading, spacing: 12) {
         AddressField(
@@ -27,17 +33,22 @@ struct EmailStep: View {
         .controlSize(.large)
         .buttonSizing(.flexible)
       }
+      .frame(maxWidth: 400)
 
-      WayRows {
-        WayRow(symbol: "key", title: LocalizedStringResource("I’m a student", table: "Enter")) {
-          flow.go(flow.studentStart)
+      VStack(spacing: 12) {
+        Doors {
+          Door(String(localized: "I’m a student", table: "Enter"), kind: .loginCode) {
+            flow.go(flow.studentStart)
+          }
+          Door(String(localized: "I’m a parent or guardian", table: "Enter"), kind: .home) {
+            flow.go(.familyAddress)
+          }
         }
-        WayRow(
-          symbol: "person.2",
-          title: LocalizedStringResource("I’m a parent or guardian", table: "Enter")
-        ) {
-          flow.go(.familyAddress)
-        }
+
+        WebPageButton(
+          words: Text("I have an invitation", tableName: "Enter"), page: WebAddress.school("join")
+        )
+        .buttonStyle(.ghost)
       }
     }
   }

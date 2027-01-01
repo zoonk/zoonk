@@ -28,7 +28,7 @@ extension SchoolPerson {
   init(_ who: ZoonkSchoolsAPI.Components.Schemas.WhoAmIOutput) {
     self.init(
       kind: Kind(rawValue: who.kind.rawValue) ?? .unknown, accountID: who.accountId,
-      email: who.email, name: who.name,
+      email: who.email, name: who.name, age: who.age,
       buddy: who.buddy.map { Buddy(kind: $0.value1.kind.rawValue, name: $0.value1.name) },
       schools: who.schools.map(SchoolHere.init))
   }

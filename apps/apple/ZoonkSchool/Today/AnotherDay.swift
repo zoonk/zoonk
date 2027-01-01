@@ -23,6 +23,7 @@ struct FamilyUnderDay: View {
   @Environment(SchoolDependencies.self) private var dependencies
 
   let schools: [SchoolHere]
+  let answers: FamilyAnswers
 
   var body: some View {
     let family = dependencies.today.family
@@ -30,7 +31,7 @@ struct FamilyUnderDay: View {
 
     switch family.state {
     case .loaded(let day) where !isAnotherDays:
-      FamilyDay(day: day, schools: schools)
+      FamilyDay(day: day, schools: schools, answers: answers)
     case .empty:
       EmptyView()
     case .loaded, .failed, .idle, .loading:

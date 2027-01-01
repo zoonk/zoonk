@@ -1,8 +1,14 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// A student's subjects, the certificates they've earned and, once a teacher shared some, their
-/// marks.
+/// Their subjects, for a child who doesn't read yet and so has no places in a bar.
+struct SubjectsPage: SchoolPage {
+  var failureScreen: FailureScreen { .subjects }
+  var screen: some View { SubjectsScreen() }
+}
+
+/// A card for each of a student's subjects, then their grades once a teacher shared some, and every
+/// course they finished here, whatever year it was.
 struct SubjectsScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
@@ -14,9 +20,7 @@ struct SubjectsScreen: View {
       switch student.subjects.state {
       case .loaded(let mine):
         PlacePage(.subjects) {
-          subjects(mine)
-          certificates
-          marks
+          Section { content(mine).listBlock() }
         }
       case .failed(let error):
         PageNotRead(error: error) { await student.subjects.refresh() }
@@ -29,85 +33,42 @@ struct SubjectsScreen: View {
     .loads(student.subjects, student.certificates, student.marks)
   }
 
-  @ViewBuilder
-  private func subjects(_ mine: OwnSubjects) -> some View {
-    Section {
-      if mine.subjects.isEmpty {
-        Text("Nothing here yet", tableName: "Study")
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
-          .listBlock()
+  @ViewBuilder private func content(_ mine: OwnSubjects) -> some View {
+    let marks = student.marks.value?.shared?.paper.words.myMarks
+    let certificates = student.certificates.value?.certificates ?? []
+
+    if mine.subjects.isEmpty, marks == nil, certificates.isEmpty {
+      CoverShelf {
+        SchoolCover(
+          .kind(.nothing), title: String(localized: "Nothing here yet", table: "Study"),
+          ground: .calm)
       }
-
-      ForEach(mine.subjects, id: \.id) { subject in
-        let name = SchoolSubject.name(subject.name.additionalProperties, in: mine.languages)
-
-        OpenRow {
-          router.open(SubjectPage(classSubjectID: subject.id, name: name))
-        } label: {
-          ListRow(name, valuePart: .glyphs) {
-            SubjectGlyph(subject: SchoolSubject.color(of: subject.key))
-          } trailing: {
-            if let share = subject.share {
-              Meter(value: share)
-                .frame(width: 96)
-                .accessibilityLabel(
-                  Text(
-                    "\(share, format: .share()) done",
-                    tableName: "Study",
-                    comment: "How much of a subject or a class's goal is done, such as “45% done”.")
-                )
-            }
+    } else {
+      Doors {
+        ForEach(mine.subjects, id: \.id) { subject in
+          let name = SchoolSubject.name(subject.name.additionalProperties, in: mine.languages)
+          Door(
+            name,
+            art: subject.language == nil
+              ? .subject(subject.key, languages: mine.languages) : .kind(.talk)
+          ) {
+            router.open(SubjectPage(classSubjectID: subject.id, name: name))
           }
         }
-      }
-    }
-  }
-
-  @ViewBuilder private var certificates: some View {
-    if let earned = student.certificates.value?.certificates, !earned.isEmpty {
-      Section {
-        ForEach(earned, id: \.code) { one in
-          OpenRow {
+        if let marks {
+          Door(marks, kind: .grades) { router.open(MyMarksPage(name: marks)) }
+        }
+        ForEach(certificates, id: \.code) { one in
+          Door(
+            one.title, kind: .reportCard,
+            line: String(
+              localized: "Certificate", table: "Study",
+              comment: "Under a course a student finished.")
+          ) {
             router.open(CertificatePage(code: one.code))
-          } label: {
-            ListRow(one.title) { RowSymbol("rosette") }
           }
         }
-      } header: {
-        SectionTitle(Text("Certificates", tableName: "Study"))
       }
     }
-  }
-
-  @ViewBuilder private var marks: some View {
-    if let name = student.marks.value?.shared?.paper.words.myMarks {
-      Section {
-        Button {
-          router.open(MyMarksPage(name: name))
-        } label: {
-          Text(verbatim: name)
-        }
-        .buttonStyle(.outline)
-        .controlSize(.large)
-        .listBlock()
-      }
-    }
-  }
-}
-
-/// A row that opens a page, ending in the app's one chevron.
-struct OpenRow<Label: View>: View {
-  let open: () -> Void
-  @ViewBuilder let label: Label
-
-  var body: some View {
-    Button(action: open) {
-      label
-        .disclosureChevron()
-        .paddedAsDividedRow()
-    }
-    .tint(.primary)
-    .padsItselfAsDividedRow()
   }
 }

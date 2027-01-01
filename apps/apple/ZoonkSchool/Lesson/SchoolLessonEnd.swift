@@ -22,8 +22,25 @@ struct SchoolLessonEnd: View {
           DrawnCertificate(certificate: certificate)
         }
       } else {
-        StudyEnd(
-          title: title, marks: completion.summary?.marks, next: completion.summary?.next?.title)
+        StudyEnd(title: title) {
+          if let marks = completion.summary?.marks { StudyEndMarks(marks: marks) }
+          // A child who doesn't read yet has only what they can hear or know by its picture.
+          if !isHeard, let share = completion.summary?.classShare {
+            ClassGoal(
+              share: share, hasBuddies: dependencies.sessions.current?.who.isTeen != true
+            )
+            .frame(maxWidth: 384)
+            .padding(.top, 8)
+          }
+        } foot: {
+          if let next = completion.summary?.next {
+            HStack(spacing: 12) {
+              ArtView(art: .topic(next.picture, kind: .lesson), side: 48)
+              Text(withSigns: next.title).typeStyle(.rowTitle)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+          }
+        }
       }
     }
     .toolbar(removing: .title)

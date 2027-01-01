@@ -8,7 +8,7 @@ struct TodayScreen: View {
 
   let person: SchoolPerson
 
-  @State private var visit = ChildVisit()
+  @State private var answers = FamilyAnswers()
   @State private var questions = FinishQuestions()
 
   private var worksHere: Bool { person.schools.contains { !$0.roles.isEmpty } }
@@ -16,6 +16,14 @@ struct TodayScreen: View {
   /// The school their menu shows, where its day may be theirs to see.
   private var school: SchoolHere? {
     sessions.here.school.flatMap { $0.isTown || $0.areas["attendance"] == nil ? nil : $0 }
+  }
+
+  /// Whoever teaches each child asked about, to say so beside their question.
+  private var familyReads: [any CachedResource] {
+    let asked = dependencies.today.family.value?.asked ?? []
+    return Set(asked.flatMap(\.children).map(\.id)).sorted().map {
+      dependencies.family.teachers($0)
+    }
   }
 
   var body: some View {
@@ -31,21 +39,23 @@ struct TodayScreen: View {
           .barTitleAfterHero(String(localized: SchoolPlace.today.title))
       } else {
         let children = store.family.value?.children ?? []
+        let only = children.count == 1 ? children.first?.id : nil
 
-        DayPage(
-          store.family,
-          beside: children.count == 1 ? ChildVisit.reads(children[0].id, dependencies) : []
-        ) {
-          FamilyDay(day: $0, schools: person.schools, visit: visit)
+        DayPage(store.family, beside: familyReads) {
+          FamilyDay(day: $0, schools: person.schools, answers: answers, isOnly: true)
         }
-        .visitsChild(visit)
+        .bottomBar(note: dependencies.family.told.note(of: only)) {
+          FamilyAwayButton(children: children)
+        }
+        .hearsWhatWasTold(of: only)
+        .asksFamily(answers, store.family)
       }
     case .adult where worksHere:
       // A teacher's own children come under their day, from whichever school they go to.
       let classes = school.map { store.schools[$0.id] }
       let others: [any CachedResource] =
         (person.hasTown ? [store.town] : []) + (classes.map { [$0] } ?? [])
-        + (person.hasFamily ? [store.family] : [])
+        + (person.hasFamily ? [store.family] + familyReads : [])
       DayPage(store.teacher, beside: others) { day in
         let hasTown = person.hasTown && store.mayHaveTown
 
@@ -61,9 +71,10 @@ struct TodayScreen: View {
           }
         }
         if person.hasTown { TownDay(read: store.town) }
-        if person.hasFamily { FamilyUnderDay(schools: person.schools) }
+        if person.hasFamily { FamilyUnderDay(schools: person.schools, answers: answers) }
       }
       .onVisitEnd { questions.leave() }
+      .asksFamily(answers, store.family)
     // A kind of person newer than this build has no day here to show either.
     case .adult, .unknown:
       NoSchool()
@@ -160,51 +171,6 @@ extension DayPage where Action == EmptyView, Lead == EmptyView {
     @ViewBuilder content: @escaping (Value) -> Content
   ) {
     self.init(day, beside: others, action: { _ in EmptyView() }, content: content)
-  }
-}
-
-/// The one thing Today puts first.
-struct TopCard<Content: View>: View {
-  @ViewBuilder let content: Content
-
-  var body: some View {
-    Section {
-      CardFace { content }
-        .listBlock()
-    }
-  }
-}
-
-/// That card without a row of its own.
-struct CardFace<Content: View>: View {
-  @ViewBuilder let content: Content
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) { content }
-      .padding(20)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .overlay {
-        RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(Color(.border))
-      }
-      .accessibilityElement(children: .contain)
-  }
-}
-
-/// Nothing left to do, said as the good thing it is.
-struct AllDone: View {
-  let words: LocalizedStringResource
-
-  var body: some View {
-    Section {
-      HStack(spacing: 10) {
-        Image(systemName: "checkmark")
-          .foregroundStyle(Color(.success))
-          .accessibilityHidden(true)
-        Text(words)
-      }
-      .typeStyle(.body)
-      .listBlock()
-    }
   }
 }
 
