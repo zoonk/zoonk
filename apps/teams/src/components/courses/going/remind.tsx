@@ -7,6 +7,7 @@ import { toFacePerson } from "@/components/look/to-face-person";
 import { writeToPeopleAction } from "@/components/results/lead-actions";
 import { useWritten } from "@/components/results/use-written";
 import { useChange } from "@/components/use-change";
+import { useSheetReading } from "@/components/use-sheet-reading";
 import { openReminderAction } from "@/lib/actions/going-actions";
 import { type Hears } from "@zoonk/core/teams/messages/who-hears";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -22,10 +23,10 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted, useFormatter } from "next-intl";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 
 const MAX_WORDS = 1000;
 /** Enough to know who it goes to at a glance. The rest open with a press. */
@@ -177,21 +178,7 @@ function ReminderSheet({
   ...ofCourse
 }: OfCourse & { reading: ReturnType<typeof readReminder> }) {
   const t = useExtracted();
-  const [isOpen, setIsOpen] = useState(true);
-  const [opened, setOpened] = useState<Opened | null>(null);
-
-  const settle = useEffectEvent((read: Opened | null) => {
-    setOpened(read);
-
-    if (!read) {
-      setIsOpen(false);
-      showErrorToast(t("Something went wrong. Try again."));
-    }
-  });
-
-  useEffect(() => {
-    void reading.then(settle);
-  }, [reading]);
+  const { isOpen, read: opened, setIsOpen } = useSheetReading(reading);
 
   return (
     <Drawer onOpenChange={setIsOpen} open={isOpen}>

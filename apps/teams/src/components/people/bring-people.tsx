@@ -7,7 +7,7 @@ import { useChange } from "@/components/use-change";
 import { bringPeopleAction } from "@/lib/actions/company-actions";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
-import { LINK_PEOPLE_PATH } from "@/lib/send-paths";
+import { LINK_PEOPLE_PATH } from "@/lib/link-paths";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { getSticker } from "@zoonk/learn/stickers/stickers";

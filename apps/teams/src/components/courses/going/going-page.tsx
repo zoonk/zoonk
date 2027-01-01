@@ -4,6 +4,7 @@ import { CourseMenu } from "@/components/courses/course-menu";
 import { DocumentToSign } from "@/components/courses/course-signing";
 import { LessonCards } from "@/components/courses/draft/lesson-cards";
 import { listToSettle } from "@/components/courses/draft/list-to-settle";
+import { readParts } from "@/components/courses/draft/read-parts";
 import { SettleNext } from "@/components/courses/draft/settle-next";
 import { SettleStillRight } from "@/components/courses/draft/settle-still-right";
 import { LessonsSection } from "@/components/courses/lessons-section";
@@ -12,15 +13,7 @@ import { Give } from "@/components/give/give";
 import { ThingHead } from "@/components/look/thing-head";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getKeptCourse } from "@/lib/keep-right";
-import { getSituations } from "@/lib/my-practice";
-import {
-  getCourseChanges,
-  getDocuments,
-  getLessonsToAdd,
-  getNotes,
-  getPoints,
-  getWritingCost,
-} from "@/lib/my-trainings";
+import { getCourseChanges, getNotes } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath } from "@/lib/required-paths";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -28,7 +21,6 @@ import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
-import { listToAdd } from "../list-to-add";
 import { AboutIt } from "./about-it";
 import { GoingHead } from "./going-head";
 import { KeptLessons } from "./kept-lessons";
@@ -36,31 +28,16 @@ import { Remind } from "./remind";
 import { type SeenProgress } from "./seen-progress";
 import { PeopleFaces, TeamBars } from "./who-has-it";
 
-/** What whoever writes needs to change it, or settle what changed. */
+/** The same as a draft needs, and the new versions that wait for a yes. */
 async function readChanging(company: string, training: SeenTraining) {
-  const trainingId = training.id;
   const isUpdated = (training.editions[0]?.waiting ?? 0) > 0;
 
-  const [cost, situations, documents, points, changes] = await Promise.all([
-    getWritingCost(company).then(readyOrMissing),
-    getSituations(company).then(readyOrMissing),
-    getDocuments(company).then(readyOrMissing),
-    training.left.openPoints > 0
-      ? getPoints({ company, trainingId }).then((seen) => readyOrMissing(seen).points)
-      : [],
-    isUpdated ? getCourseChanges({ company, trainingId }).then(readyOrMissing) : null,
+  const [parts, changes] = await Promise.all([
+    readParts(company, training),
+    isUpdated ? getCourseChanges({ company, trainingId: training.id }).then(readyOrMissing) : null,
   ]);
 
-  const pointIds = listToAdd(points).map(({ id }) => id);
-
-  return {
-    changes,
-    cost,
-    points,
-    signable: documents.filter(({ isWhole }) => isWhole).map(({ id, title }) => ({ id, title })),
-    situations,
-    toWrite: pointIds.length > 0 ? await getLessonsToAdd({ company, pointIds, trainingId }) : null,
-  };
+  return { ...parts, changes };
 }
 
 /** Whoever leads people may answer a note only where it was sent to them. */
@@ -145,6 +122,7 @@ function GiveIt({
       company={company}
       from={{ what: { law, picture, thing: { kind: "training", trainingId }, title } }}
       isMain={isMain}
+      opensByAddress
       size="bar"
       today={today}
     />

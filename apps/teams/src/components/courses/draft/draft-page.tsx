@@ -3,16 +3,15 @@ import { NewLessons } from "@/components/courses/need/new-lessons";
 import { type SeenTraining } from "@/components/courses/seen-training";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getWhatFits } from "@/lib/my-library";
-import { getSituations } from "@/lib/my-practice";
-import { getDocuments, getLessonsToAdd, getPoints, getWritingCost } from "@/lib/my-trainings";
+import { getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
-import { listToAdd } from "../list-to-add";
 import { DraftBar } from "./draft-bar";
 import { DraftBody } from "./draft-body";
 import { DraftHead } from "./draft-head";
 import { listToSettle } from "./list-to-settle";
+import { readParts } from "./read-parts";
 
 type OfDraft = { company: string; training: SeenTraining };
 
@@ -43,23 +42,12 @@ async function NamedPage({ color, company, training }: OfDraft & { color: string
 }
 
 async function ReadPage({ color, company, training }: OfDraft & { color: string | null }) {
-  const trainingId = training.id;
-
-  const [back, cost, situations, documents, points] = await Promise.all([
+  const [back, { cost, points, signable, situations, toWrite }] = await Promise.all([
     getBack(company),
-    getWritingCost(company).then(readyOrMissing),
-    getSituations(company).then(readyOrMissing),
-    getDocuments(company).then(readyOrMissing),
-    training.left.openPoints > 0
-      ? getPoints({ company, trainingId }).then((seen) => readyOrMissing(seen).points)
-      : [],
+    readParts(company, training),
   ]);
 
   const items = listToSettle(training, { points });
-  const pointIds = listToAdd(points).map(({ id }) => id);
-
-  const toWrite =
-    pointIds.length > 0 ? await getLessonsToAdd({ company, pointIds, trainingId }) : null;
 
   return (
     <PlaceChildPage
@@ -79,9 +67,7 @@ async function ReadPage({ color, company, training }: OfDraft & { color: string 
         company={company}
         cost={cost}
         items={items}
-        signable={documents
-          .filter(({ isWhole }) => isWhole)
-          .map(({ id, title }) => ({ id, title }))}
+        signable={signable}
         situations={situations}
         toWrite={toWrite}
         training={training}

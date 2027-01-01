@@ -1,4 +1,5 @@
 import { OwnAiSettings } from "@/components/own-ai/own-ai-settings";
+import { getOwnAiTitle } from "@/components/own-ai/own-ai-title";
 import { OWN_AI_PATH } from "@/components/settings/settings-places";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
@@ -14,24 +15,15 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/new/your-ai">;
 
-async function getTitle(): Promise<string> {
-  const t = await getExtracted();
-
-  return t({
-    description: "Title over what a company lets its own AI, such as Claude, do.",
-    message: "Your own AI",
-  });
-}
-
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await getTitle() };
+  return { title: await getOwnAiTitle() };
 }
 
 /** For whoever makes courses and has no Settings, where the same is for everybody else. */
 async function YourAi({ params }: Pick<Props, "params">) {
   const [t, title, mine] = await Promise.all([
     getExtracted(),
-    getTitle(),
+    getOwnAiTitle(),
     getMyPlace({ params, place: "courses" }),
   ]);
 

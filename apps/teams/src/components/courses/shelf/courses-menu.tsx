@@ -6,36 +6,26 @@ import { useChange } from "@/components/use-change";
 import { startBlankAction } from "@/lib/actions/training-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { WRITERS_AI_PATH, getCoursePath } from "@/lib/training-paths";
-import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { FlagIcon, NotebookPenIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { NameSheet } from "../name-sheet";
 import { useCourseRefusals } from "../use-refusals";
-
-const MAX_TITLE = 80;
 
 function EmptyCourse({ company, onClose }: { company: string; onClose: () => void }) {
   const t = useExtracted();
   const router = useRouter();
   const refusals = useCourseRefusals();
   const { save } = useChange();
-  // The same press sent again, after a line that dropped, makes no second course.
-  const requestId = useMemo(() => crypto.randomUUID(), []);
 
   return (
-    <EditTextDialog
-      label={t({
-        description: "[item-name] A field: what a course is called.",
-        id: "itemName",
-        message: "Name",
-      })}
-      maxLength={MAX_TITLE}
+    <NameSheet
       onClose={onClose}
-      onSave={(title) =>
-        save(() => startBlankAction(company, { requestId, title }), {
+      onName={(named) =>
+        save(() => startBlankAction(company, named), {
           onReady: ({ trainingId }) => router.push(getCoursePath({ company, trainingId })),
           refusals,
         })
@@ -48,7 +38,6 @@ function EmptyCourse({ company, onClose }: { company: string; onClose: () => voi
         description: "Starts a course with nothing in it, for somebody who writes it themselves.",
         message: "Write one yourself",
       })}
-      value=""
     />
   );
 }

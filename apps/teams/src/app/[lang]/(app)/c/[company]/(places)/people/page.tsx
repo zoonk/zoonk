@@ -15,6 +15,7 @@ import { WaitingCard } from "@/components/people/waiting-card";
 import { LeftRows } from "@/components/people/who-left";
 import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
+import { LINK_PARAM } from "@/lib/link-paths";
 import { getMyPlace } from "@/lib/my-company";
 import {
   getGroups,
@@ -24,7 +25,6 @@ import {
   getWhoLeft,
 } from "@/lib/reads";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { LINK_PARAM } from "@/lib/send-paths";
 import { getPeopleLists } from "@zoonk/core/teams/joining/import-people";
 import {
   PageSection,
