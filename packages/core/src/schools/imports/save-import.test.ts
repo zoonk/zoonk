@@ -473,7 +473,7 @@ describe("bringing a school's people", () => {
     };
 
     const readLinks = () =>
-      workInSchool(schoolId, ({ db: client }) =>
+      inSchools({ read: [schoolId] }, (client) =>
         client.query.guardians.findMany({
           columns: { adultId: true, maySee: true },
           with: { child: { columns: { givenName: true, id: true } } },
@@ -492,7 +492,7 @@ describe("bringing a school's people", () => {
 
     await save("Nome,Turma,Data de nascimento\nAna Lima,6A,12/03/2015");
 
-    const { id: personId } = await workInSchool(schoolId, ({ db: client }) =>
+    const { id: personId } = await inSchools({ read: [schoolId] }, (client) =>
       client.query.schoolPeople
         .findFirst({ where: { givenName: "Ana", id: { ne: otherId } } })
         .then(foundRow),
