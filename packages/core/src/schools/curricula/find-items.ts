@@ -31,6 +31,8 @@ const SAME_SUBJECT = 1.3;
 /** Below this part of the best score, a result shares only a common word with what was typed. */
 const WORTH_SHOWING = 0.45;
 const SHORTEST_INSIDE = 3;
+/** "The", "of" and "our" are in every topic, so beside longer words they find none on their own. */
+const SHORTEST_TELLING = 4;
 /** The rank of a code that only holds what was typed somewhere inside. */
 const INSIDE = 4;
 /** Farther than another grade and another subject together. */
@@ -173,14 +175,23 @@ function findByWords<T extends SearchedItem>({
   typed,
 }: Context & { index: ItemIndex<T>; typed: string }): number[] {
   const totals = new Map<number, number>();
+  const words = [...new Set(toWords(typed))];
+  const telling = words.filter((word) => word.length >= SHORTEST_TELLING);
+  const told = new Set<number>();
 
-  for (const word of new Set(toWords(typed))) {
+  for (const word of words) {
     for (const [position, score] of scoreWord({ index, typed: word })) {
       totals.set(position, (totals.get(position) ?? 0) + score);
+
+      if (telling.length === 0 || telling.includes(word)) {
+        told.add(position);
+      }
     }
   }
 
-  const ranked = [...totals].map(([position, total]) => {
+  const found = [...totals].filter(([position]) => told.has(position));
+
+  const ranked = found.map(([position, total]) => {
     const item = index.items[position];
     const sameGrade = grade !== undefined && item?.grades.includes(grade) ? SAME_GRADE : 1;
 

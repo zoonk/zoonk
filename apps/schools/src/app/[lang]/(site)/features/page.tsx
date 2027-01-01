@@ -1,3 +1,4 @@
+import { LanguageIdea } from "@/components/site/language-idea";
 import { PersonPosters } from "@/components/site/person-posters";
 import { Cast } from "@/components/site/pieces";
 import { SchoolBox } from "@/components/site/school-box";
@@ -29,7 +30,7 @@ export default async function FeaturesPage() {
   const t = await getExtracted();
 
   return (
-    <SitePage current="/features" tone="mint">
+    <SitePage current="/features" tone="peach">
       <CenterHero
         behind={
           <Scene height={640} phone={230} width={1440}>
@@ -44,11 +45,12 @@ export default async function FeaturesPage() {
           message: "Same school. <em>Your own screen.</em>",
           values: { em },
         })}
-        tone="mint"
+        tone="peach"
       >
         <SchoolBox id="school" />
       </CenterHero>
       <PersonPosters />
+      <LanguageIdea tone="mint" />
     </SitePage>
   );
 }

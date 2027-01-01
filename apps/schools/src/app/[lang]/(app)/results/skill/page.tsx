@@ -1,6 +1,7 @@
 import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { getSubjectPicture } from "@/components/look/kind-stickers";
+import { getKindPicture, getSubjectPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { ThingHead } from "@/components/look/thing-head";
 import { findPractice } from "@/components/results/find-practice";
 import { getSquarePath, readMeasure, readSquare } from "@/components/results/results-path";
@@ -12,6 +13,7 @@ import {
   getResults,
   getStuckStudents,
 } from "@zoonk/core/schools/results/get-results";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -69,19 +71,24 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
               size={PICTURE_SIZE}
             />
           }
-          line={
-            students.length > 0
-              ? t("Got half or more wrong")
-              : t({
-                  description: "Of a skill every student of a grade answered well enough.",
-                  message: "Nobody got half or more wrong",
-                })
-          }
+          line={students.length > 0 && t("Got half or more wrong")}
           title={skill.name}
         />
       }
     >
-      <StuckStudents practice={practice} students={students} />
+      {students.length > 0 ? (
+        <StuckStudents practice={practice} students={students} />
+      ) : (
+        <CoverShelf>
+          <SchoolCover
+            picture={getKindPicture("nothing")}
+            title={t({
+              description: "Of a skill every student of a grade answered well enough.",
+              message: "Nobody got half or more wrong",
+            })}
+          />
+        </CoverShelf>
+      )}
     </PlaceChildPage>
   );
 }

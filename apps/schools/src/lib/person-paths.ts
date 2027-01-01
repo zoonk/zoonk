@@ -1,6 +1,7 @@
 /** What a person's page opens, each its own page. */
 const PERSON_PARTS = [
   "ai",
+  "can",
   "class",
   "contacts",
   "days",

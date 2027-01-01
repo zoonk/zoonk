@@ -1,9 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { sendTeacherLetIn } from "@zoonk/auth/teacher-alone-emails";
-import { type SchoolAdmission, type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
+import { type TransactionClient, db, eq, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StaffSessionRefusal } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
@@ -17,10 +14,9 @@ import {
   holdSpace,
 } from "../alone/close-admission";
 import { OPEN_ADMISSION, readAgeAlone } from "../alone/open-admission";
+import { tellTeacher } from "../alone/tell-teacher";
 import { writeSchoolHistory } from "../history/write-history";
 import { liveRole } from "../roles/role-rules";
-import { readHelperAddress } from "../safety/helper-address";
-import { getSchoolsApp } from "../schools-app";
 import { readSchoolSettings } from "../schools/school-settings";
 
 export type SettleAdmissionResult =
@@ -32,7 +28,7 @@ export type SettleAdmissionResult =
         /** Its colleague hasn't said yes, or one of the two isn't there anymore. */
         | "notBothHere"
         | "notFound"
-        /** Its place has no law we read that lets a teacher alone do it. */
+        /** It's for students who aren't grown-ups, and its place has no law we read that lets a teacher alone do it. */
         | "notHere"
         | "refused"
         | "stopped";
@@ -138,26 +134,6 @@ async function letIn(
   return true;
 }
 
-/** The teacher has waited for us. Their students may log in whether or not the email goes. */
-async function tellTeacher({ askedById, schoolId }: SchoolAdmission): Promise<void> {
-  const { error } = await safeAsync(async () => {
-    const address = await readHelperAddress({ personId: askedById, schoolId });
-
-    if (address) {
-      const { email, language } = address;
-      const url = new URL("/today", getSchoolsApp()).toString();
-      await sendTeacherLetIn({ email, language, url });
-    }
-  });
-
-  if (error) {
-    reportFailure("A teacher alone wasn't told their students may log in", {
-      error,
-      key: "teacherLetIn",
-    });
-  }
-}
-
 /**
  * After looking at who the teacher and their colleague are: their students of 13 or older log in, or don't. It opens a
  * student's way in alone. Birth dates, families, photos and health stay refused by the database.
@@ -198,10 +174,19 @@ export async function settleAdmission({
         .set({ ...checked, refusedAt: now })
         .where(eq(tables.schoolAdmissions.id, admissionId));
 
-      return { status: "refused" as const };
+      // Whoever answered with the teacher before, and still does for a student who asked then, stays.
+      const [, answering] = readSchoolSettings(school.settings).helpers;
+
+      await setUpNewSchool({ id: school.id, tx }, (client) =>
+        endColleagues(client, { exceptId: answering ?? null, now }),
+      );
+
+      return { schoolId: school.id, status: "refused" as const };
     }
 
-    if (readAgeAlone({ ...school, isConfirmed: school.confirmedAt !== null }) === null) {
+    const settings = readSchoolSettings(school.settings);
+
+    if (readAgeAlone({ ...school, isConfirmed: school.confirmedAt !== null, settings }) === null) {
       return { status: "notHere" as const };
     }
 
@@ -214,19 +199,19 @@ export async function settleAdmission({
       return { status: "notBothHere" as const };
     }
 
-    const approved = foundRow(
-      await tx
-        .update(tables.schoolAdmissions)
-        .set({ ...checked, approvedAt: now })
-        .where(eq(tables.schoolAdmissions.id, admissionId))
-        .returning(),
-    );
+    await tx
+      .update(tables.schoolAdmissions)
+      .set({ ...checked, approvedAt: now })
+      .where(eq(tables.schoolAdmissions.id, admissionId));
 
-    return { approved, status: "approved" as const };
+    return { schoolId: school.id, status: "approved" as const };
   });
 
-  if (settled.status === "approved") {
-    await tellTeacher(settled.approved);
+  if (settled.status === "approved" || settled.status === "refused") {
+    await tellTeacher({
+      news: settled.status === "approved" ? "letIn" : "refused",
+      schoolId: settled.schoolId,
+    });
   }
 
   return { status: settled.status };
@@ -251,7 +236,7 @@ export async function stopAdmission({
     return { status: "notFound" };
   }
 
-  return db.transaction(async (tx) => {
+  const stopped = await db.transaction(async (tx) => {
     const held = await holdOpen(tx, admissionId);
 
     if (!held?.approvedAt) {
@@ -267,6 +252,12 @@ export async function stopAdmission({
       staff: { note, userId: gate.userId },
     });
 
-    return { status: "stopped" as const };
+    return { schoolId: held.schoolId, status: "stopped" as const };
   });
+
+  if (stopped.status === "stopped") {
+    await tellTeacher({ news: "stopped", schoolId: stopped.schoolId });
+  }
+
+  return { status: stopped.status };
 }

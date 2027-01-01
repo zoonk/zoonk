@@ -1,7 +1,7 @@
 import "server-only";
 import { type Filter } from "@zoonk/db";
+import { findAgeAlone } from "../places/age-alone";
 import { findPlace } from "../places/find-place";
-import { isForGrownUps } from "../places/grown-ups";
 import { liveRole } from "../roles/role-rules";
 import { type SchoolsDb } from "./in-schools";
 import { openOn } from "./school-day";
@@ -89,14 +89,15 @@ export async function letsStudentsIn({
  * is a grown-up.
  */
 export function listGradesLetIn(school: School): string[] | null {
-  if (!isLetInAlone(school) || isForGrownUps(school.settings.place)) {
+  const alone = findAgeAlone({ changes: school.settings.place, code: school.place });
+
+  if (!isLetInAlone(school) || alone?.from === null) {
     return null;
   }
 
-  const { privacy, stages } = findPlace({ code: school.place });
-  const from = privacy?.teacherAlone?.from ?? Number.POSITIVE_INFINITY;
+  const from = alone?.from ?? Number.POSITIVE_INFINITY;
 
-  return stages.flatMap(({ grades }) =>
+  return findPlace({ code: school.place }).stages.flatMap(({ grades }) =>
     grades.flatMap(({ age, key }) => (age >= from ? [key] : [])),
   );
 }

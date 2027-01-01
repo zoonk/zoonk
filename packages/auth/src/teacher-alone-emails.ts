@@ -48,23 +48,36 @@ export async function sendColleagueAsk({
   });
 }
 
-/** To a teacher alone, once our team let their students in. */
-export async function sendTeacherLetIn({
+/** What changed for a teacher alone while they weren't looking. */
+export type TeacherNews = "colleagueLeft" | "colleagueSaidNo" | "letIn" | "refused" | "stopped";
+
+/** To a teacher alone: their students may log in, or why they can't and what to do about it. */
+export async function sendTeacherNews({
   email,
   language,
+  news,
   url,
 }: {
   email: string;
   language: string;
+  news: TeacherNews;
   url: string;
 }): Promise<void> {
   const t = await getTranslation(language);
 
+  const intro = {
+    colleagueLeft: t.teacherColleagueLeftIntro,
+    colleagueSaidNo: t.teacherColleagueNotThemIntro,
+    letIn: t.teacherLetInIntro,
+    refused: t.teacherRefusedIntro,
+    stopped: t.teacherStoppedIntro,
+  }[news];
+
   await sendLetter({
-    action: { label: t.teacherLetInAction, url },
+    action: { label: news === "letIn" ? t.teacherLetInAction : t.teacherNotLetInAction, url },
     email,
-    intro: t.teacherLetInIntro,
-    subject: t.teacherLetInSubject,
+    intro,
+    subject: news === "letIn" ? t.teacherLetInSubject : t.teacherNotLetInSubject,
     values: {},
   });
 }
