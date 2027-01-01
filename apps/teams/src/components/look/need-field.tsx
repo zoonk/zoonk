@@ -57,11 +57,15 @@ export function NeedField({
             "flex min-w-0 flex-1 @xl/need:items-center @xl/need:gap-1.5",
             isLarge
               ? "basis-full text-lg @xl/need:basis-0 @xl/need:text-xl"
-              : "flex-col text-base @xl/need:flex-row @xl/need:text-lg",
+              : "relative text-base @xl/need:text-lg",
           )}
         >
           <label
-            className={isLarge ? "sr-only" : "shrink-0 text-sm font-medium @xl/need:text-lg"}
+            className={
+              isLarge
+                ? "sr-only"
+                : "pointer-events-none absolute text-sm font-medium @xl/need:static @xl/need:shrink-0 @xl/need:text-lg"
+            }
             htmlFor={id}
           >
             {label}

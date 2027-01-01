@@ -40,7 +40,7 @@ function More({ company, count }: { company: string; count: number }) {
       >
         {t({
           description:
-            "[more-things] How many more wait for somebody than the list shows: courses, tasks and questions, not people.",
+            "[more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.",
           id: "moreThings",
           message: "{count, number} more",
           values: { count },

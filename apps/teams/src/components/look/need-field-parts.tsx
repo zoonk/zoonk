@@ -28,8 +28,9 @@ export function NeedFieldInput({
     <input
       autoComplete="off"
       className={cn(
-        "placeholder:text-muted-foreground w-full min-w-0 bg-transparent text-ellipsis outline-none @xl/need:flex-1",
-        isLarge ? "h-11 flex-1" : "h-8 @xl/need:h-11",
+        "placeholder:text-muted-foreground w-full min-w-0 flex-1 bg-transparent text-ellipsis outline-none",
+        // On a phone the sentence's start lies over it, so a press there types too.
+        isLarge ? "h-11" : "h-13 pt-5 @xl/need:h-11 @xl/need:pt-0",
       )}
       enterKeyHint="go"
       maxLength={MOST_WORDS}
