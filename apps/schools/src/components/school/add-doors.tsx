@@ -7,41 +7,24 @@ import { getSetupPath } from "@/lib/setup-paths";
 import { type TeachingChoice } from "@zoonk/core/schools/classes/teaching-choices";
 import { type LastImport } from "@zoonk/core/schools/imports/see-import";
 import { type SchoolRoleShape } from "@zoonk/core/schools/roles/role-list";
-import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { Button } from "@zoonk/ui/components/button";
-import { UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Door, Doors } from "../look/doors";
 import { FindChild } from "./find-child";
 
-type Known = { id: string; name: string } | undefined;
-
 type Asked = "adult" | "staff" | "undo" | null;
-
-function Someone({ person }: { person: Known }) {
-  return person ? (
-    <PersonFace isNamed person={person} size="88cqw" />
-  ) : (
-    <span className="bg-background text-muted-foreground grid size-[88cqw] place-items-center rounded-full">
-      <UserRoundIcon aria-hidden="true" className="size-1/2" />
-    </span>
-  );
-}
 
 /** Whom somebody adds to a school, as four pictures. Each asks the rest one thing at a time. */
 export function AddDoors({
   adds,
   choices,
-  known,
   last,
   roles,
   schoolId,
   startsWith,
 }: {
   adds: { adult: boolean; staff: boolean; student: boolean };
-  /** Somebody of each kind who's here already, so each picture is a face this school knows. */
-  known: { adult: Known; staff: Known; student: Known };
   choices: readonly TeachingChoice[];
   /** The last list, for as long as it can be taken back. */
   last: LastImport | null;
@@ -59,14 +42,14 @@ export function AddDoors({
       <Doors>
         {adds.student && (
           <Door
-            art={<Someone person={known.student} />}
+            kind="giveWork"
             open={{ href: "/people/add/student" }}
             title={t({ description: "Whom somebody adds to a school.", message: "A student" })}
           />
         )}
         {adds.adult && (
           <Door
-            art={<Someone person={known.adult} />}
+            kind="home"
             open={{ onClick: () => setAsked("adult") }}
             title={t({
               description: "Whom somebody adds to a school.",
@@ -76,7 +59,7 @@ export function AddDoors({
         )}
         {adds.staff && (
           <Door
-            art={<Someone person={known.staff} />}
+            kind="loginCard"
             open={{ onClick: () => setAsked("staff") }}
             title={t({
               description: "Whom somebody adds to a school.",

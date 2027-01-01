@@ -836,7 +836,7 @@ const QUARRY_HILL: SeededSchool = {
       alert: {
         kind: "allergy",
         name: ["Finn", "Maddox"],
-        words: "Bee stings. His pen is with him.",
+        words: "Bee stings. The pen is in the backpack.",
       },
       className: "6 North",
       subject: "math",
@@ -1193,14 +1193,14 @@ async function seedRiverbendTeam(): Promise<void> {
       by: ["Nadia", "Yoon"],
       daysSince: null,
       said: "Nervous about the science fair.",
-      step: "Find her at lunch on Wednesday",
+      step: "Find Ava at lunch on Wednesday",
     },
     {
       about: ["Gus", "Nolan"],
       by: ["Nadia", "Yoon"],
       daysSince: 14,
       said: "He came late four times this month.",
-      step: "Meet with his parents about the bus",
+      step: "Meet with the family about the bus",
     },
   ]);
 }

@@ -9,6 +9,7 @@ import { type StudentDoor, StudentDoors } from "@/components/person/student-door
 import { type ReadPerson, readPerson } from "@/lib/read-person";
 import { getClassPath, getStudentPath } from "@/lib/school-paths";
 import { getStudentDays } from "@zoonk/core/schools/attendance/get-attendance";
+import { getClass } from "@zoonk/core/schools/day/get-day";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -48,6 +49,11 @@ async function Student({ read }: { read: ReadPerson }) {
   const [schoolClass] = student.classes;
   const parts = listParts(read);
 
+  const [inClass, daysAway] = await Promise.all([
+    schoolClass && areas.marks ? getClass({ classId: schoolClass.id }) : null,
+    student.may.seeAttendance ? countDaysAway(personId) : 0,
+  ]);
+
   return (
     <>
       <Alerts alerts={student.alerts} />
@@ -57,10 +63,11 @@ async function Student({ read }: { read: ReadPerson }) {
       <StudentDoors
         classId={schoolClass?.id}
         className={schoolClass?.name}
-        daysAway={student.may.seeAttendance ? await countDaysAway(personId) : 0}
+        daysAway={daysAway}
         doors={DOORS.filter((part) => parts.has(part))}
         personId={personId}
         seesGrades={areas.marks !== undefined}
+        seesPapers={inClass?.status === "ready" && inClass.data.may.seePapers}
       />
     </>
   );

@@ -4,7 +4,6 @@ import { canAddAnyone } from "@/components/school/add-link";
 import { type CurrentSchool } from "@/lib/current-school";
 import { getTeachingChoices } from "@zoonk/core/schools/classes/get-classes";
 import { getLastImport } from "@zoonk/core/schools/imports/get-import";
-import { getPeople } from "@zoonk/core/schools/people/get-people";
 import { getRoles } from "@zoonk/core/schools/roles/get-access";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -32,20 +31,11 @@ async function Add({
   const keepsStaff = areas.roles === "change";
   const keepsPeople = areas.people === "change";
 
-  const ask = { query: "", schoolId, skip: 0 };
-
-  const [choices, roles, last, ...known] = await Promise.all([
+  const [choices, roles, last] = await Promise.all([
     keepsStaff ? getTeachingChoices({ schoolId }) : null,
     keepsStaff ? getRoles({ schoolId }) : null,
     keepsPeople ? getLastImport({ schoolId }) : null,
-    getPeople({ ...ask, kind: "families" }),
-    getPeople({ ...ask, kind: "staff" }),
-    getPeople({ ...ask, kind: "students" }),
   ]);
-
-  const [adult, staff, student] = known.map((answer) =>
-    answer.status === "ready" ? answer.data.people[0] : undefined,
-  );
 
   return (
     <AddDoors
@@ -55,7 +45,6 @@ async function Add({
         student: keepsPeople,
       }}
       choices={choices?.status === "ready" ? choices.data.classes : []}
-      known={{ adult, staff, student }}
       last={last?.status === "ready" ? last.data : null}
       roles={
         roles?.status === "ready"

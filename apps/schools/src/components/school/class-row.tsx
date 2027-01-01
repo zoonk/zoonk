@@ -1,10 +1,9 @@
 import { type getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
-import { ClassCircle } from "../look/class-circle";
+import { CircleRow } from "./circle-row";
 
 /** Past so many, a school's grades narrow its classes first, so nobody reads sixty circles to find one. */
 const MOST_CLASSES = 20;
@@ -54,27 +53,10 @@ export async function ClassRow({
           ))}
         </PageTabs>
       )}
-      <nav
-        aria-label={t({
-          description: "The groups of students a school teaches.",
-          message: "Classes",
-        })}
-        className="-mx-(--page-gutter) scrollbar-none overflow-x-auto px-(--page-gutter) py-1"
-      >
-        <ul className="flex w-max gap-3 lg:w-auto lg:flex-wrap">
-          {shown.map(({ id, name }) => (
-            <li key={id}>
-              <LearnLink
-                aria-current={id === pickedId ? "page" : undefined}
-                className="focus-visible:ring-ring/50 press block rounded-full outline-none focus-visible:ring-[3px]"
-                href={`${path}?class=${id}`}
-              >
-                <ClassCircle name={name} size={52} state={id === pickedId ? "picked" : "plain"} />
-              </LearnLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <CircleRow
+        classes={shown.map(({ id, name }) => ({ href: `${path}?class=${id}`, id, name }))}
+        pickedId={pickedId}
+      />
     </div>
   );
 }
