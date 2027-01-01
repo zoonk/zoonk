@@ -37,10 +37,11 @@ type Place =
 /** A list still here names whoever it brought, and what the school already knew too. Nobody else's lines go. */
 async function forgetInLists(
   db: SchoolsDb,
-  { ids }: Forgotten,
+  { adultIds, ids: childIds }: Forgotten,
 ): Promise<{ rowCount: number | null }> {
-  const people = await db.query.schoolPeople.findMany({ where: { id: { in: ids } } });
-  const names = people.map((one) => [one.givenName, one.familyName].filter(Boolean).join(" "));
+  const ids = [...childIds, ...adultIds];
+  const children = await db.query.schoolPeople.findMany({ where: { id: { in: childIds } } });
+  const names = children.map((one) => [one.givenName, one.familyName].filter(Boolean).join(" "));
 
   // Held, since somebody may be answering one or taking it back. One only started, or undone, has nothing in it.
   const { rows: lists } = await db.execute<{ content: string; id: string }>(sql`

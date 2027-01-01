@@ -76,6 +76,8 @@ export type ImportContent = {
   duolingo?: DuolingoRow[];
   filled: Filled[];
   leftOut: string[];
+  /** Which lines each person came from, by their id at the school. Nobody has one until the list is saved. */
+  lines?: Record<string, string[]>;
   sheets: ListSheet[];
 };
 
@@ -87,6 +89,7 @@ const contentSchema = z.object({
   duolingo: z.array(duolingoRow).optional(),
   filled: z.array(filledSchema),
   leftOut: z.array(z.string()),
+  lines: z.record(z.string(), z.array(z.string())).optional(),
   sheets: z.array(sheetSchema),
 }) satisfies z.ZodType<ImportContent>;
 

@@ -14,6 +14,7 @@ import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { subjectGradesSchema } from "../classes/class-shape";
 import { listClasses } from "../classes/list-classes";
+import { deleteAboutChild } from "../data/forget-child";
 import { changePerson } from "../people/change-person";
 import { changeCustody } from "../people/custody";
 import { seeContacts } from "../people/family";
@@ -1009,6 +1010,42 @@ describe("a list, later", () => {
     await forgetDueLists({ now: after(31) });
 
     await expect(count()).resolves.toStrictEqual({ due: 0, lists: 0, students: 1 });
+  });
+
+  it("forgets a student the office calls something else by now, and nobody beside them", async () => {
+    const { schoolId } = await open("US");
+
+    const importId = await bring(
+      schoolId,
+      "Name,Class,Mother,Phone\nAva Lind,3A,Mia Lind,+1 503 555 0101\nBen Ito,3A,Kei Ito,+1 503 555 0102",
+    );
+
+    await changeSchool(saveImport, { importId, schoolId });
+
+    const { id: personId } = await workInSchool(schoolId, ({ db: client }) =>
+      client
+        .update(tables.schoolPeople)
+        .set({ familyName: "Reed", givenName: "Avery" })
+        .where(matching.schoolPeople({ givenName: "Ava" }))
+        .returning(),
+    ).then((rows) => foundRow(rows ?? []));
+
+    await deleteAboutChild({ personId, schoolId });
+
+    const row = await workInSchool(schoolId, ({ db: client }) =>
+      client.query.schoolImports.findFirst({ where: { id: importId } }),
+    );
+
+    expect(openContent(row?.content ?? "").sheets).toStrictEqual([
+      {
+        name: null,
+        rows: [
+          ["Name", "Class", "Mother", "Phone"],
+          ["", "", "", ""],
+          ["Ben Ito", "3A", "Kei Ito", "+1 503 555 0102"],
+        ],
+      },
+    ]);
   });
 });
 

@@ -50,6 +50,26 @@ describe("a list a student is forgotten in", () => {
     expect(filled).toStrictEqual([{ homeAddress: "2 River St", id: "ben" }]);
   });
 
+  it("loses the lines they came from, whatever they're called by now", () => {
+    const { lines, sheets } = forgetLines(
+      toList(
+        [
+          ["Ava Moss", "555 0101"],
+          ["Ben Ito", "555 0102"],
+        ],
+        { lines: { ava: ["0.1"], ben: ["0.2"] } },
+      ),
+      { ids: ["ava"], names: ["Ava Reed"] },
+    );
+
+    expect(sheets[0]?.rows).toStrictEqual([
+      ["", ""],
+      ["Ben Ito", "555 0102"],
+    ]);
+
+    expect(lines).toStrictEqual({ ben: ["0.2"] });
+  });
+
   it("loses a line whose name somebody put right", () => {
     const { answers, sheets } = forgetLines(
       toList([["Mosss Avva", "555 0101"]], {

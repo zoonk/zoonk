@@ -29,20 +29,21 @@ function findNames(names: readonly string[]): (text: string) => boolean {
 }
 
 /**
- * A list without these people: every line that names one of them, or that somebody said is theirs, is empty and stays
- * where it was, since an answer finds its line by its number. The others keep theirs.
+ * A list without these people: every line they came from, that names one of them or that somebody said is theirs is
+ * empty and stays where it was, since an answer finds its line by its number. The others keep theirs.
  */
 export function forgetLines(
-  { answers, duolingo, filled, sheets, ...rest }: ImportContent,
+  { answers, duolingo, filled, lines, sheets, ...rest }: ImportContent,
   { ids, names }: { ids: readonly string[]; names: readonly string[] },
 ): ImportContent {
   const isTheirs = findNames(names);
 
-  const said = new Set(
-    Object.entries(answers.rows).flatMap(([id, { name = "" }]) => (isTheirs(name) ? [id] : [])),
-  );
+  const known = new Set([
+    ...ids.flatMap((id) => lines?.[id] ?? []),
+    ...Object.entries(answers.rows).flatMap(([id, { name = "" }]) => (isTheirs(name) ? [id] : [])),
+  ]);
 
-  const isGone = (id: string, text: string) => said.has(id) || isTheirs(text);
+  const isGone = (id: string, text: string) => known.has(id) || isTheirs(text);
 
   // One account is one student, whatever each of their classes calls them.
   const accounts = new Set(
@@ -52,7 +53,7 @@ export function forgetLines(
   );
 
   const gone = new Set([
-    ...said,
+    ...known,
     ...sheets.flatMap(({ rows }, sheet) =>
       rows.flatMap((row, index) => {
         const id = `${sheet}.${index + 1}`;
@@ -72,6 +73,7 @@ export function forgetLines(
     },
     duolingo: duolingo?.map((line) => (accounts.has(line.account) ? { ...line, name: "" } : line)),
     filled: filled.filter(({ id }) => !ids.includes(id)),
+    lines: lines && Object.fromEntries(Object.entries(lines).filter(([id]) => !ids.includes(id))),
     sheets: sheets.map(({ name, rows }, sheet) => ({
       name,
       rows: rows.map((row, index) => (gone.has(`${sheet}.${index + 1}`) ? row.map(() => "") : row)),

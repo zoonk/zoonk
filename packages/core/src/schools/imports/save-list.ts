@@ -18,7 +18,7 @@ import {
   savePeople,
 } from "./save-people";
 import { saveRoles } from "./save-staff";
-import { type MadeRows, type Saving } from "./saving";
+import { type Ids, type MadeRows, type Saving } from "./saving";
 
 /** Where a student lives is the family's contact, for whoever may change those. */
 function keepAllowed({ can, list, ...saving }: Saving): Saving {
@@ -26,8 +26,28 @@ function keepAllowed({ can, list, ...saving }: Saving): Saving {
   return { ...saving, can, list: can.contacts ? list : { ...list, students } };
 }
 
+/** The lines of everybody it names, by who they are at the school, so they're found again whatever they're called then. */
+function findLines({
+  ids,
+  people,
+}: {
+  ids: Ids;
+  people: readonly { id: string; rows: string[] }[];
+}) {
+  const byPerson = Map.groupBy(people, ({ id }) => ids.get(id) ?? id);
+
+  return Object.fromEntries(
+    [...byPerson].map(([personId, own]) => [
+      personId,
+      [...new Set(own.flatMap(({ rows }) => rows))],
+    ]),
+  );
+}
+
+type SavedList = { filled: Filled[]; lines: Record<string, string[]>; made: MadeRows };
+
 /** Everything a list says, in the transaction that saves it. */
-export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made: MadeRows }> {
+export async function saveList(asked: Saving): Promise<SavedList> {
   const saving = keepAllowed(asked);
   const { can, db, keepsRecords, list, place, schoolId, year } = saving;
   const adults = keepsRecords && can.custody ? list.adults : [];
@@ -115,6 +135,7 @@ export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made:
 
   return {
     filled,
+    lines: findLines({ ids, people: [...list.students, ...list.staff, ...adults] }),
     made: {
       classes: classes.made.map(({ id }) => id),
       contacts,

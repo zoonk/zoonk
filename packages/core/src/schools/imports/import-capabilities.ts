@@ -223,7 +223,7 @@ export const saveImport = defineSchoolChange({
       return refuse("whichLanguage");
     }
 
-    const { filled, made } = await saveList({
+    const { filled, lines, made } = await saveList({
       can: {
         contacts: may("change", "contacts"),
         custody: may("change", "custody"),
@@ -261,7 +261,7 @@ export const saveImport = defineSchoolChange({
       await db
         .update(tables.schoolImports)
         .set({
-          content: sealContent({ ...content, duolingo, filled, sheets }),
+          content: sealContent({ ...content, duolingo, filled, lines, sheets }),
           made,
           savedAt: new Date(),
           state: "saved",
