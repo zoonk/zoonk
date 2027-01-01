@@ -1,6 +1,8 @@
 import { getCurrentSchool } from "@/lib/current-school";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMyDay } from "@zoonk/core/schools/student/get-my-day";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { LanguageStudent } from "../language/language-student";
 import { isYoung } from "./student-ages";
 import { StudentDay } from "./student-day";
 import { YoungDay } from "./young-day";
@@ -15,8 +17,20 @@ export async function StudentToday() {
 
   const { events, goal, languages, today, ...day } = answer.data;
 
+  const { catchUp, speaking, top } = day;
+  const [first] = speaking;
+
+  // A language goes at its own pace, so it's what's now whenever nothing of the class's is.
+  const language = !top && first && (
+    <LanguageStudent classSubjectId={first.subject.id} courseId={first.courseId} />
+  );
+
   if (isYoung(me.age)) {
-    return <YoungDay day={day} events={events} languages={languages} />;
+    return language && !catchUp ? (
+      <CoverShelf>{language}</CoverShelf>
+    ) : (
+      <YoungDay day={day} events={events} languages={languages} />
+    );
   }
 
   return (
@@ -25,6 +39,7 @@ export async function StudentToday() {
       day={day}
       events={events}
       goal={goal}
+      language={language}
       languages={languages}
       me={me}
       today={today}

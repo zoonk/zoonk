@@ -1,6 +1,7 @@
 "use client";
 
 import { showComingDay } from "@/lib/school-clock";
+import { getSubjectPath } from "@/lib/school-paths";
 import { type ClassGoal } from "@zoonk/core/schools/goal/class-goal";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type StudentDay as Day, type DayItem } from "@zoonk/core/schools/student/day-contract";
@@ -20,7 +21,8 @@ import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { TEAM_BUDDIES, TeamBuddy } from "../room/race-track";
 import { useTestDays } from "../tests/use-test-days";
-import { ItemDoor, getItemPicture } from "./item-door";
+import { ItemDoor } from "./item-door";
+import { getItemPicture, getOwnSubjectPicture } from "./item-picture";
 import { type OwnStudent } from "./own-student";
 import { StartCatchUp, StartItem } from "./start-item";
 
@@ -91,10 +93,11 @@ function PickBuddyDoor({ personId }: { personId: string }) {
 
 /** A student's Today: what's now, what's next as pictures, and nothing about what they owe. */
 export function StudentDay({
-  day: { catchUp, due, next, replies, tests, top },
+  day: { catchUp, due, next, replies, speaking, tests, top },
   events,
   goal,
   hasLessons,
+  language,
   languages,
   me: { age, buddy, personId },
   today,
@@ -104,6 +107,8 @@ export function StudentDay({
   goal: ClassGoal | null;
   /** Without lessons there's nothing to do here, only days to know about. */
   hasLessons: boolean;
+  /** What's now, when it's a language. */
+  language: React.ReactNode;
   languages: string[];
   me: Pick<OwnStudent, "age" | "buddy" | "personId">;
   today: string;
@@ -136,8 +141,10 @@ export function StudentDay({
       : dueDay(item);
   };
 
-  const [first = null, ...others] = next;
-  const now = top ?? first;
+  const now = top ?? (language ? null : (next[0] ?? null));
+  const others = next.filter((item) => item !== now);
+
+  const nameOf = ({ name }: DayItem["subject"]) => readName({ language: locale, languages, name });
 
   const missedDays = (catchUp ?? [])
     .map(({ day }) => formatIsoDate({ isoDate: day, locale, role: "weekday", today }))
@@ -161,7 +168,7 @@ export function StudentDay({
 
   const cards = [
     ...(hasLessons && !buddy && !isTeen ? [<PickBuddyDoor key="buddy" personId={personId} />] : []),
-    ...(catchUp && now
+    ...(catchUp && (now || language)
       ? [
           <Door key="missed" kind="missed" open={{ href: "/catch-up" }} title={missedTitle}>
             {missedDays}
@@ -176,14 +183,22 @@ export function StudentDay({
         {day === today ? t("Today") : showComingDay({ day, locale, today })}
       </Door>
     )),
+    ...speaking
+      .slice(language ? 1 : 0)
+      .map(({ subject }) => (
+        <Door
+          key={subject.id}
+          open={{ href: getSubjectPath(subject.id) }}
+          picture={getOwnSubjectPicture({ languages, subject })}
+          title={nameOf(subject)}
+        />
+      )),
     ...others.map((item) => show(item, null)),
   ];
 
   // One over the limit fits where "1 more" would be.
   const isCut = !showsAll && cards.length > MOST + 1;
-  const isDone = !now && !catchUp;
-  const nameOf = ({ subject }: DayItem) =>
-    readName({ language: locale, languages, name: subject.name });
+  const isDone = !now && !language && !catchUp;
 
   return (
     <div className="flex flex-col gap-4">
@@ -191,12 +206,13 @@ export function StudentDay({
         {now && (
           <SchoolCover
             actions={<StartItem item={now} size="lg" />}
-            line={[nameOf(now), dueDay(now)].filter(Boolean).join(" · ")}
+            line={[nameOf(now.subject), dueDay(now)].filter(Boolean).join(" · ")}
             picture={getItemPicture({ item: now, languages })}
             title={now.title}
           />
         )}
-        {!now && catchUp && (
+        {language}
+        {!now && !language && catchUp && (
           <SchoolCover
             actions={<StartCatchUp />}
             line={missedDays}

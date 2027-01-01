@@ -37,14 +37,22 @@ export async function getMySubjects(): Promise<SchoolAnswer<z.output<typeof mySu
   const library = await getMyLibrary(mine);
 
   const subjects = mine.subjects.flatMap((subject): MySubject[] => {
-    const { id, key, name } = subject;
+    const { id, key, language, name } = subject;
     const opened = openCourse({ library, mine, subject });
     const lessons = opened?.course.units.flatMap((unit) => unit.lessons) ?? [];
     const done = lessons.filter((lesson) => opened?.doneLessonIds.includes(lesson.id));
     const hasWork = mine.work.some(({ classSubjectId }) => classSubjectId === id);
 
-    return lessons.length > 0 || hasWork
-      ? [{ id, key, name, share: lessons.length > 0 ? done.length / lessons.length : null }]
+    return lessons.length > 0 || hasWork || language
+      ? [
+          {
+            id,
+            key,
+            language,
+            name,
+            share: lessons.length > 0 ? done.length / lessons.length : null,
+          },
+        ]
       : [];
   });
 
@@ -67,6 +75,8 @@ const mySubjectPageSchema = z.object({
   languages: myWorkSchema.shape.languages,
   /** Work of the subject that isn't one of its lessons, newest first. */
   others: z.array(dayItemSchema.extend({ isDone: z.boolean() })),
+  /** The course of a language they learn at their own pace. Null for any other subject. */
+  speakingCourseId: uuidSchema().nullable(),
   subject: ownSubjectSchema,
   units: z.array(
     z.object({ id: z.string(), lessons: z.array(subjectLessonSchema), title: z.string() }),
@@ -119,6 +129,11 @@ export async function getMySubject({
       return "done";
     }
 
+    // Where they are in a language is for the language itself to say.
+    if (subject.language) {
+      return "ahead";
+    }
+
     if (opened?.next?.id === id) {
       return "next";
     }
@@ -159,6 +174,7 @@ export async function getMySubject({
         subject,
         title: given.title ?? (given.lessonId && library.lessons.get(given.lessonId)?.title) ?? "",
       })),
+      speakingCourseId: subject.language ? subject.courseId : null,
       subject,
       units: (opened?.course.units ?? []).map(({ id, lessons, title }) => ({
         id,

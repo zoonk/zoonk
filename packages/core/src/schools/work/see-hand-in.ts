@@ -45,6 +45,8 @@ const handInSchema = z.object({
   /** What to read before writing. */
   texts: z.array(textToReadFirstSchema),
   title: z.string(),
+  /** The school's own day, which its due day is named from. */
+  today: z.iso.date(),
   workId: uuidSchema().nullable(),
 });
 
@@ -121,6 +123,7 @@ export const seeHandIn = defineSchoolRead({
         en: subjectKey,
       },
       text: latest ? readWorkText(latest) : "",
+      today: toSchoolDay(now, school.timeZone),
       workId: latest?.id ?? null,
     };
   },

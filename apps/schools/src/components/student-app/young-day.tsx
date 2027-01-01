@@ -15,7 +15,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { getKindPicture } from "../look/kind-stickers";
 import { TEAM_BUDDIES, TeamBuddy } from "../room/race-track";
-import { getItemPicture } from "./item-door";
+import { getItemPicture } from "./item-picture";
 import { type SchoolEvent } from "./student-day";
 import { useOpenItem } from "./use-open-item";
 

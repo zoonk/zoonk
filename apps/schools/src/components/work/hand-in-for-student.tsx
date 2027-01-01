@@ -10,7 +10,7 @@ import { useExtracted } from "next-intl";
 import { useRef, useTransition } from "react";
 import { Doors } from "../look/doors";
 import { getKindPicture } from "../look/kind-stickers";
-import { AddWorkFile } from "./add-work-file";
+import { SendingFiles } from "./sending-files";
 import { StudentSheet } from "./student-sheet";
 import { useWorkFiles } from "./use-work-files";
 import { handInOnPaperAction } from "./work-actions";
@@ -82,7 +82,7 @@ export function HandInForStudent({
         />
         {isSending ? (
           <WorkTiles>
-            <AddWorkFile accepts={[]} uploads={uploads} />
+            <SendingFiles uploads={uploads} />
           </WorkTiles>
         ) : (
           <Doors>
