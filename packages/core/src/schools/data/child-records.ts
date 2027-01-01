@@ -45,7 +45,11 @@ async function forgetLists(
     [one.givenName, one.familyName].map((name) => toSchoolSearch(name)),
   );
 
-  const lists = await db.query.schoolImports.findMany({ columns: { content: true, id: true } });
+  // One that was only started, or undone, has nothing in it.
+  const lists = await db.query.schoolImports.findMany({
+    columns: { content: true, id: true },
+    where: { content: { ne: "" } },
+  });
 
   const theirs = lists.filter(({ content }) => {
     const rows = openContent(content).sheets.flatMap((sheet) => sheet.rows);

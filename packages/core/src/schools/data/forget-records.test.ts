@@ -318,9 +318,9 @@ async function writeFamily(world: SchoolWorld, word: string) {
         })),
       );
 
-    await database
-      .insert(tables.schoolImports)
-      .values({
+    // The office started another list and never finished it.
+    await database.insert(tables.schoolImports).values([
+      {
         content: sealContent({
           answers: { classes: {}, rows: {}, samePerson: {} },
           chosen: {},
@@ -329,7 +329,9 @@ async function writeFamily(world: SchoolWorld, word: string) {
           sheets: [{ name: null, rows: [["Moss, Ava", word]] }],
         }),
         fileName: "6A.csv",
-      });
+      },
+      { content: "", fileName: "7B.csv" },
+    ]);
 
     // To the whole class: each family answers its own copy, and Ben's writes back.
     const { deliveries, id: threadId } = await send(database, {
