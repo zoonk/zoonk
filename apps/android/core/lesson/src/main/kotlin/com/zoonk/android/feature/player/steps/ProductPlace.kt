@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -38,7 +39,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -98,16 +98,24 @@ fun ProductPlace(
     val minHeight = if (isWide) maxOf(256.dp, window * 0.42f) else maxOf(208.dp, window * 0.34f)
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
-    Box(
+    val ground =
         modifier
             .fillMaxWidth()
             .heightIn(min = minHeight.coerceAtMost(room))
-            .background(colors.surfaceContainerHigh.copy(alpha = 0.4f), shape)
+            .clip(shape)
+            .background(colors.surfaceContainerHigh.copy(alpha = 0.4f))
             .border(1.dp, colors.outlineVariant, shape)
-            .padding(horizontal = 20.dp, vertical = 36.dp)
-            .semantics(mergeDescendants = true) {},
-        contentAlignment = Alignment.Center,
-    ) {
+            .semantics(mergeDescendants = true) {}
+
+    // A screen with a kind this build doesn't know asks for the update before it gets here.
+    if (place.kind == Kind.SEE || place.kind == Kind.UNKNOWN_DEFAULT_OPEN_API) {
+        Box(
+            ground.padding(start = 20.dp, end = 20.dp, top = 28.dp),
+            propagateMinConstraints = true,
+        ) { PlaceWindow(place.label, place.path) }
+        return
+    }
+    Box(ground.padding(horizontal = 20.dp, vertical = 36.dp), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = PANEL_WIDTH),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -120,10 +128,13 @@ fun ProductPlace(
 }
 
 @Composable
-private fun PlacePath(path: List<String>) {
+internal fun PlacePath(
+    path: List<String>,
+    alignment: Alignment.Horizontal = Alignment.CenterHorizontally,
+) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, alignment),
         verticalArrangement = Arrangement.spacedBy(2.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
@@ -205,10 +216,7 @@ private fun PlaceDrawing(place: PlayableLibraryStepExplanationContentPlace) {
             }
         }
 
-        // A screen with a kind this build doesn't know asks for the update before it gets here.
-        Kind.SEE, Kind.UNKNOWN_DEFAULT_OPEN_API -> {
-            Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        }
+        Kind.SEE, Kind.UNKNOWN_DEFAULT_OPEN_API -> {}
     }
 }
 

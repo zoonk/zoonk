@@ -91,7 +91,8 @@ export async function sendInvoice(customer: string, amount: number) {
             "open-address" to placed("open", "marlowick.example/keys"),
             "open-file" to placed("open", ".env.local"),
             "keys" to placed("keys", "Ctrl+Shift+P"),
-            "see" to placed("see", "Your key is ready"),
+            "see" to placed("see", "Your key is ready", "Settings", "Keys for developers"),
+            "see-address" to placed("see", "localhost:3000/paid"),
             "sort" to SORT,
             "last" to said("Run it. The number is what your customer sees.\n\n$RUN\n\n$FIXES"),
         )
