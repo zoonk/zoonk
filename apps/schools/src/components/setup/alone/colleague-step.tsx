@@ -15,11 +15,14 @@ export function ColleagueStep({
   busy,
   onBack,
   onSend,
+  problem,
   start,
 }: {
   busy: boolean;
   onBack: () => void;
   onSend: (colleague: Colleague) => void;
+  /** Why the email can't be theirs. */
+  problem: string | null;
   start: Colleague | null;
 }) {
   const t = useExtracted();
@@ -51,6 +54,7 @@ export function ColleagueStep({
           autoComplete="off"
           label={t("Their email at school")}
           onChange={setEmail}
+          problem={problem}
           required
           type="email"
           value={email}

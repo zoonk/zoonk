@@ -134,12 +134,14 @@ function useCountLine() {
 }
 
 export function CheckLanguages({
+  asksLogins,
   duolingo,
   languages,
   school,
   importId,
   seen,
 }: {
+  asksLogins: boolean;
   duolingo: Duolingo;
   school: StepSchool & { id: string };
   importId: string;
@@ -173,7 +175,7 @@ export function CheckLanguages({
   }
 
   if (seen.state === "saved") {
-    return <AddedLanguages seen={seen} about={about} school={school} />;
+    return <AddedLanguages asksLogins={asksLogins} seen={seen} about={about} school={school} />;
   }
 
   const asking = {

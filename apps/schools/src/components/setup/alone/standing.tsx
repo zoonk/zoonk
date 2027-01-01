@@ -4,8 +4,9 @@ import { type PictureKind, getKindPicture } from "@/components/look/kind-sticker
 import { QuestionPage } from "@/components/look/question-page";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { type Admission } from "@zoonk/core/schools/alone/see-admission";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { type LearnLink } from "@zoonk/learn/learn-link";
+import { PlaceBack } from "@zoonk/learn/shell/place-back";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
@@ -115,6 +116,37 @@ export function WaitingForColleague({
         </Button>
       </div>
     </Standing>
+  );
+}
+
+/** The letter reached somebody else, so only the colleague is asked for again. */
+export function SaidNo({
+  busy,
+  colleague: { email, name },
+  onAnother,
+}: {
+  busy: boolean;
+  colleague: NonNullable<Admission["colleague"]>;
+  onAnother: () => void;
+}) {
+  const t = useExtracted();
+
+  return (
+    <QuestionPage
+      bar={
+        <BottomBar>
+          <BottomBarActions>
+            <EnterButton busy={busy} onClick={onAnother}>
+              {t("Ask someone else")}
+            </EnterButton>
+          </BottomBarActions>
+        </BottomBar>
+      }
+      line={t("Whoever reads {email} told us it isn’t them.", { email })}
+      picture={getKindPicture("message")}
+      title={t("We didn’t reach {name}", { name })}
+      top={<PlaceBack href="/today" label={t("Today")} />}
+    />
   );
 }
 

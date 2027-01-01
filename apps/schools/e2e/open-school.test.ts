@@ -51,6 +51,7 @@ test("a principal opens a school no list has, brings its people, and takes them 
     .getByRole("combobox", { name: "The grade of Sunflowers" })
     .selectOption({ label: "Grade 6" });
 
+  await page.getByRole("button", { name: "Continue" }).click();
   await add.click();
 
   await page.getByRole("link", { name: /^Confirm your school/u }).click();

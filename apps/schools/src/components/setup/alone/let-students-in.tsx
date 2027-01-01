@@ -19,9 +19,9 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { TextStep } from "../text-step";
 import { AgreeStep } from "./agree-step";
-import { ColleagueStep } from "./colleague-step";
+import { type Colleague, ColleagueStep } from "./colleague-step";
 import { CodeStep, type EmailProblem, EmailStep } from "./email-steps";
-import { Checking, LetIn, NotHere, TooYoung, WaitingForColleague } from "./standing";
+import { Checking, LetIn, NotHere, SaidNo, TooYoung, WaitingForColleague } from "./standing";
 import { type TeachingPlace, WhereStep } from "./where-step";
 
 type Step =
@@ -48,7 +48,6 @@ function useEndWords(ended: Admission["lastEnded"]): string | null {
   return (
     ended &&
     {
-      colleagueSaidNo: t("Last time, whoever got the email said it isn’t them."),
       refused: t("We couldn’t confirm it last time. Check each answer and try again."),
       stopped: t("Your students can’t log in anymore. You can ask again."),
     }[ended]
@@ -62,10 +61,46 @@ function useAdmissionReasons(): Partial<Record<string, string>> {
   return {
     alreadyAsked: t("You already asked. Open it from Today."),
     changed: t("Something changed. Check it and try again."),
-    otherDomain: t("Their email has to be at the same school as yours."),
-    ownAddress: t("That’s your own email. Write a colleague’s."),
-    studentEmail: t("That’s a student’s email. Write a colleague’s."),
     tooManyEmails: t("That’s all for today. Try again tomorrow."),
+  };
+}
+
+const EMAIL_REASONS = ["otherDomain", "ownAddress", "studentEmail"] as const;
+type EmailReason = (typeof EMAIL_REASONS)[number];
+
+/** Names the colleague, with what's wrong with their email said under it. */
+function useColleague({ onNamed, schoolId }: { onNamed: () => void; schoolId: string }) {
+  const t = useExtracted();
+  const [problem, setProblem] = useState<EmailReason | null>(null);
+
+  const { change, pending } = useChange(
+    {
+      changed: t("Something changed. Check it and try again."),
+      ...Object.fromEntries(EMAIL_REASONS.map((reason) => [reason, null])),
+    },
+    {
+      onRefused: Object.fromEntries(
+        EMAIL_REASONS.map((reason) => [reason, () => setProblem(reason)]),
+      ),
+    },
+  );
+
+  const words: Record<EmailReason, string> = {
+    otherDomain: t("It has to be at the same school as yours."),
+    ownAddress: t("That’s your own email."),
+    studentEmail: t("That’s a student’s email."),
+  };
+
+  return {
+    isNaming: pending,
+    nameColleague: (named: Colleague) =>
+      change(() => nameColleagueAction({ ...named, schoolId }), {
+        onDone: () => {
+          setProblem(null);
+          onNamed();
+        },
+      }),
+    problem: problem && words[problem],
   };
 }
 
@@ -163,6 +198,11 @@ function Questions({
     schoolId,
   });
 
+  const { isNaming, nameColleague, problem } = useColleague({
+    onNamed: () => setStep({ at: "agree" }),
+    schoolId,
+  });
+
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Where they teach is what everyone starts with.
   switch (step.at) {
     case "agree":
@@ -199,13 +239,10 @@ function Questions({
     case "colleague":
       return (
         <ColleagueStep
-          busy={pending}
+          busy={isNaming}
           onBack={() => setStep({ at: "email" })}
-          onSend={(named) =>
-            change(() => nameColleagueAction({ ...named, schoolId }), {
-              onDone: () => setStep({ at: "agree" }),
-            })
-          }
+          onSend={nameColleague}
+          problem={problem}
           start={colleague}
         />
       );
@@ -275,6 +312,12 @@ export function LetStudentsIn({
     return <Checking />;
   }
 
+  const askAnother = () => change(() => askAnotherColleagueAction(schoolId));
+
+  if (state === "saidNo" && colleague) {
+    return <SaidNo busy={pending} colleague={colleague} onAnother={askAnother} />;
+  }
+
   if (state === "colleague" && colleague) {
     return (
       <WaitingForColleague
@@ -286,7 +329,7 @@ export function LetStudentsIn({
             onDone: (sent) => setIsSent(sent.isSent),
           })
         }
-        onAnother={() => change(() => askAnotherColleagueAction(schoolId))}
+        onAnother={askAnother}
       />
     );
   }

@@ -256,8 +256,9 @@ export async function FirstDay({
       kind: "wall" as const,
       label: t("Bring your full list"),
     },
-    ...(await listTeamJobs({ facts, schoolId })),
+    // Nothing a teacher alone gives gets to their students before that.
     facts.studentLogins === "ask" && logins,
+    ...(await listTeamJobs({ facts, schoolId })),
     facts.needsAgreement && {
       action: t({
         description: "[start-button] Opens the first step of setting a school up.",

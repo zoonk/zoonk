@@ -9,6 +9,7 @@ import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card
 import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
+import { FirstCards } from "../look/first-ones";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { useTestDays } from "../tests/use-test-days";
@@ -105,28 +106,30 @@ export function ClassWorkList({ today, work }: Pick<ClassWork, "today" | "work">
   return (
     <CoverShelf>
       <PictureCards>
-        {sortByNeed(work).map((given) => {
-          const { id, kind, picture, title, toCheck } = given;
+        <FirstCards
+          cards={sortByNeed(work).map((given) => {
+            const { id, kind, picture, title, toCheck } = given;
 
-          return (
-            <PictureCard
-              key={id}
-              mark={<InRing given={given} />}
-              open={{ href: kind === "test" ? getTestPath(id) : getGivenPath(id) }}
-              picture={picture ?? getKindPicture(kind)}
-              state={isAllIn(given) ? "done" : "ready"}
-              title={title}
-            >
-              {toCheck > 0 ? (
-                <span className="text-foreground font-medium">
-                  {t("{count, plural, one {# to check} other {# to check}}", { count: toCheck })}
-                </span>
-              ) : (
-                <span className="first-letter:uppercase">{sayDay(given)}</span>
-              )}
-            </PictureCard>
-          );
-        })}
+            return (
+              <PictureCard
+                key={id}
+                mark={<InRing given={given} />}
+                open={{ href: kind === "test" ? getTestPath(id) : getGivenPath(id) }}
+                picture={picture ?? getKindPicture(kind)}
+                state={isAllIn(given) ? "done" : "ready"}
+                title={title}
+              >
+                {toCheck > 0 ? (
+                  <span className="text-foreground font-medium">
+                    {t("{count, plural, one {# to check} other {# to check}}", { count: toCheck })}
+                  </span>
+                ) : (
+                  <span className="first-letter:uppercase">{sayDay(given)}</span>
+                )}
+              </PictureCard>
+            );
+          })}
+        />
       </PictureCards>
     </CoverShelf>
   );

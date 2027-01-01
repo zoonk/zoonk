@@ -8,7 +8,6 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type SchoolsDb } from "../access/in-schools";
 import { seal } from "../access/seal";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
-import { holdPeople } from "../people/enroll";
 import { toNameFields, toNumberFields } from "../people/person-fields";
 import { findLanguage } from "../people/read-language";
 import { type Filled } from "./import-content";
@@ -257,24 +256,11 @@ export async function saveGuardians({
     })),
   );
 
-  const childIds = [...new Set(named.map(({ childId }) => childId))];
-  await holdPeople(db, childIds);
-
-  // Somebody may have joined two of them since the list was read.
-  const children = await db.query.schoolPeople.findMany({
-    ...OWNER,
-    where: { id: { in: childIds } },
-  });
-
-  const keptOf = new Map(children.map((child) => [child.id, toKeptId(child)]));
-  const links = await findParents(db, [...keptOf.values()]);
+  const links = await findParents(db, [...new Set(named.map(({ childId }) => childId))]);
 
   // Somebody already said what this adult may do, on one of the child's records. A list never says it again.
   const known = new Set(links.map(({ adult, child }) => `${toKeptId(child)} ${toKeptId(adult)}`));
-
-  const rows = named
-    .map((row) => ({ ...row, childId: keptOf.get(row.childId) ?? row.childId }))
-    .filter(({ adultId, childId }) => !known.has(`${childId} ${adultId}`));
+  const rows = named.filter(({ adultId, childId }) => !known.has(`${childId} ${adultId}`));
 
   for (const some of chunk(rows, ROWS_A_WRITE)) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
