@@ -95,7 +95,7 @@ export function PapersScreen({
         {papers.year.left ? (
           <YearLeft papers={papers} words={words} />
         ) : (
-          <NoPapers classId={classId} label={words.marks} />
+          <NoPapers classId={classId} />
         )}
       </PlaceChildPage>
     );
