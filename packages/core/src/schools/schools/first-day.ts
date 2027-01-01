@@ -9,6 +9,7 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readOpenAdmission } from "../alone/open-admission";
 import { isTooYoung, readAdmissionState } from "../alone/see-admission";
+import { getSubjectCourse } from "../classes/class-shape";
 import { findFollowed } from "../classes/find-followed";
 import { getFullName } from "../day/shown-name";
 import { inClassFrom } from "../people/enroll";
@@ -90,7 +91,10 @@ async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise
   return person ? getFullName(person) : null;
 }
 
-/** Whether a school that planned nothing yet has no class whose subjects follow a curriculum. */
+/**
+ * Whether a school that planned nothing yet has no class whose subjects follow a curriculum. One of our own courses,
+ * such as a language, brings its topics.
+ */
 async function lacksCurriculum({
   db,
   plan,
@@ -116,17 +120,21 @@ async function lacksCurriculum({
     }),
   ]);
 
-  const read = classes.map((one) => ({ ...one, rules: yearRulesSchema.parse(one.year.rules) }));
+  const taught = classes.flatMap(({ gradeKeys, subjects, year }) => {
+    const rules = yearRulesSchema.parse(year.rules);
+
+    return subjects
+      .filter(({ subjectKey }) => getSubjectCourse(subjectKey) === null)
+      .map((subject) => ({ gradeKeys, rules, subject }));
+  });
 
   return (
     !planned &&
-    read.length > 0 &&
-    !read.some(
-      ({ gradeKeys, rules, subjects }) =>
+    taught.length > 0 &&
+    !taught.some(
+      ({ gradeKeys, rules, subject }) =>
         isForGrownUps(rules) ||
-        subjects.some((subject) =>
-          gradeKeys.some((gradeKey) => findFollowed({ gradeKey, rules, subject }) !== null),
-        ),
+        gradeKeys.some((gradeKey) => findFollowed({ gradeKey, rules, subject }) !== null),
     )
   );
 }

@@ -7,6 +7,7 @@ import { TRIAL } from "../_test-utils/school-contracts";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { toCourseSubject } from "../classes/class-shape";
 import { findOfficialSchools } from "../official-schools/find-official-schools";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { findYearFor } from "../years/first-year";
@@ -60,15 +61,22 @@ async function read(schoolId: string) {
   return start.data;
 }
 
-/** Whether the first day of a new school with one math class asks for a curriculum. */
-async function asksCurriculum(place: string) {
-  const { schoolId } = await makeOneSchool({
+/** Whether the first day of a new school with one class asks for a curriculum. */
+async function asksCurriculum({
+  place,
+  subjectKey = "math",
+}: {
+  place: string;
+  subjectKey?: string;
+}) {
+  const { schoolId, within } = await makeOneSchool({
     classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
     confirmed: false,
     contract: TRIAL,
     place,
   });
 
+  await within((client) => client.update(tables.classSubjects).set({ subjectKey }));
   const answer = await askSchool(seeFirstDay, { schoolId });
 
   return answer.status === "ready" ? answer.data.needsCurriculum : answer.status;
@@ -145,9 +153,13 @@ describe("opening a school", () => {
     await expect(pick(listed.id)).resolves.toStrictEqual(one);
   });
 
-  it("asks for a curriculum only where no class follows one", async () => {
-    await expect(asksCurriculum("BR")).resolves.toBe(false);
-    await expect(asksCurriculum("PT")).resolves.toBe(true);
+  it("asks for a curriculum only where no class follows one or learns a language", async () => {
+    await expect(asksCurriculum({ place: "BR" })).resolves.toBe(false);
+    await expect(asksCurriculum({ place: "PT" })).resolves.toBe(true);
+
+    await expect(
+      asksCurriculum({ place: "PT", subjectKey: toCourseSubject(randomUUID()) }),
+    ).resolves.toBe(false);
   });
 
   it("offers the second person to ask the first, and their own only while nobody is confirmed", async () => {
