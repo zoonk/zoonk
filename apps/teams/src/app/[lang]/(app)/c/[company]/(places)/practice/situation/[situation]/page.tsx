@@ -71,7 +71,8 @@ async function Situation({ params, searchParams }: Props) {
           {people && (
             <GiveSituation
               company={company}
-              isMain
+              // While a change waits for its yes, that yes is the one thing to do.
+              isMain={!situation || situation.isTested}
               situation={{ id: situationId, title: people.title }}
               size="bar"
               today={people.today}
