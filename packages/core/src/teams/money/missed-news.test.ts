@@ -223,7 +223,7 @@ function listHeard(steps: readonly Step[]): boolean[][] {
   });
 }
 
-async function walk({ steps, until }: Way, heard: readonly boolean[]) {
+async function walk({ steps, until }: Pick<Way, "steps" | "until">, heard: readonly boolean[]) {
   const world = await makePlanWorld({ since: "2027-04-01" });
   stripe.client = world.fake.client;
   vi.setSystemTime(toMoment("04-01 23:30"));
@@ -253,14 +253,15 @@ async function walk({ steps, until }: Way, heard: readonly boolean[]) {
 describe("a card whose months moved in Stripe", () => {
   beforeEach(() => asStaff(STAFF));
 
-  it.each(WAYS)("$name: it costs the same whatever we heard in time", async (way) => {
-    const found: { asked: number[]; heard: boolean[] }[] = [];
-
-    for (const heard of listHeard(way.steps)) {
-      // oxlint-disable-next-line no-await-in-loop -- They share a clock.
-      found.push({ asked: await walk(way, heard), heard });
-    }
-
-    expect(found).toStrictEqual(listHeard(way.steps).map((heard) => ({ asked: way.asked, heard })));
+  it.each(
+    WAYS.flatMap((way) =>
+      listHeard(way.steps).map((heard) => ({
+        ...way,
+        heard,
+        heardOf: way.steps.flatMap(([at, step], index) => (heard[index] ? [`${step} ${at}`] : [])),
+      })),
+    ),
+  )("$name: it costs the same when we heard of $heardOf", async ({ asked, heard, ...way }) => {
+    await expect(walk(way, heard)).resolves.toStrictEqual(asked);
   });
 });
