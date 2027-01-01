@@ -35,6 +35,11 @@ export function isOldEnough({ age, stage }: { age: number; stage: ContentStage |
   return age >= YOUNGEST[stage ?? "everyoneElse"];
 }
 
+/** Everything somebody this old may be given, their own age's words first. */
+export function listStagesFor(age: number): (ContentStage | null)[] {
+  return STAGES.filter((stage) => isOldEnough({ age, stage }));
+}
+
 /** The youngest a class's courses are for, whom what's asked of all of it must suit. */
 export function getYoungest({ courses }: { courses: readonly { age: number }[] }): number | null {
   return courses.length > 0 ? Math.min(...courses.map(({ age }) => age)) : null;
@@ -48,4 +53,19 @@ export function getOldest({
 }): number | null {
   const ages = students.flatMap(({ age }) => age ?? []);
   return ages.length > 0 ? Math.max(...ages) : null;
+}
+
+/** What some students are given suits the youngest of them. For no one in particular, it suits the class's oldest. */
+export function getAgeToSuit({
+  personIds,
+  students,
+}: {
+  personIds: readonly string[];
+  students: readonly { age: number | null; personId: string }[];
+}): number | null {
+  const ages = students.flatMap(({ age, personId }) =>
+    personIds.includes(personId) ? (age ?? []) : [],
+  );
+
+  return ages.length > 0 ? Math.min(...ages) : getOldest({ students });
 }

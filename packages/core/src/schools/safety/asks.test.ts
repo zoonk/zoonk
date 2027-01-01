@@ -104,7 +104,7 @@ describe("a student who asks for a person", () => {
   it("reaches the first person at once, and the next one when nobody goes", async () => {
     await expect(talk()).resolves.toMatchObject({
       asked: null,
-      helper: { name: "Carl Yoon", place: "Room 12" },
+      helpers: [{ name: "Carl Yoon", place: "Room 12" }, { personId: principal }],
       lines: [{ phone: "988" }],
     });
 
@@ -112,14 +112,16 @@ describe("a student who asks for a person", () => {
 
     await expect(tell()).resolves.toStrictEqual([counselor]);
     await expect(tell()).resolves.toStrictEqual([]);
-    await expect(talk()).resolves.toMatchObject({ asked: { coming: null, known: ["Carl"] } });
+    await expect(talk()).resolves.toMatchObject({
+      asked: { comingId: null, knownIds: [counselor] },
+    });
     await expect(waitingFor("counselor")).resolves.toBe(1);
     await expect(waitingFor("principal")).resolves.toBe(0);
 
     await letPass(10);
 
     await expect(tell()).resolves.toStrictEqual([principal]);
-    await expect(talk()).resolves.toMatchObject({ asked: { known: ["Carl", "Paula"] } });
+    await expect(talk()).resolves.toMatchObject({ asked: { knownIds: [counselor, principal] } });
     await expect(waitingFor("principal")).resolves.toBe(1);
   });
 
@@ -163,7 +165,7 @@ describe("a student who asks for a person", () => {
 
     await world.as("principal", () => changeSchool(goToStudent, { personId }));
 
-    await expect(talk()).resolves.toMatchObject({ asked: { coming: "Paula" } });
+    await expect(talk()).resolves.toMatchObject({ asked: { comingId: principal } });
 
     await letPass(30);
 
@@ -188,7 +190,7 @@ describe("a student who asks for a person", () => {
       changeSchool(sayWeTalked, { askIds, personId, talked: false }),
     );
 
-    await expect(talk()).resolves.toMatchObject({ asked: { coming: "Paula" } });
+    await expect(talk()).resolves.toMatchObject({ asked: { comingId: principal } });
   });
 
   it("moves on at once when whoever was coming is replaced", async () => {
@@ -198,11 +200,11 @@ describe("a student who asks for a person", () => {
 
     await world.as("counselor", () => changeSchool(goToStudent, { personId: world.home.personId }));
 
-    await expect(talk()).resolves.toMatchObject({ asked: { coming: "Carl" } });
+    await expect(talk()).resolves.toMatchObject({ asked: { comingId: counselor } });
 
     await nameHelpers(office, principal);
 
-    await expect(talk()).resolves.toMatchObject({ asked: { coming: null, knownIds: [office] } });
+    await expect(talk()).resolves.toMatchObject({ asked: { comingId: null, knownIds: [office] } });
     await expect(tell()).resolves.toStrictEqual([office]);
 
     await nameHelpers(counselor, principal);
@@ -221,7 +223,7 @@ describe("a student who asks for a person", () => {
       }),
     );
 
-    await expect(talk()).resolves.toMatchObject({ asked: { coming: null } });
+    await expect(talk()).resolves.toMatchObject({ asked: { comingId: null } });
     await expect(world.within((client) => client.$count(tables.schoolDues))).resolves.toBe(1);
   });
 
@@ -344,7 +346,7 @@ describe("who answers", () => {
 
     await ask();
 
-    await expect(talk()).resolves.toMatchObject({ asked: { known: [expect.any(String)] } });
+    await expect(talk()).resolves.toMatchObject({ asked: { knownIds: [expect.any(String)] } });
     await expect(waitingFor("principal")).resolves.toBe(1);
 
     await world.within((client) =>

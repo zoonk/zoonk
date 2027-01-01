@@ -22,24 +22,13 @@ const talkSchema = z.object({
   /** Their own ask, while nobody has written that they talked. */
   asked: z
     .object({
-      /** Who said they're on their way. */
-      coming: z.string().nullable(),
+      /** Who said they're on their way, one of the `helpers`. */
       comingId: z.string().nullable(),
       /** Who knows by now, the first one first. */
-      known: z.array(z.string()),
       knownIds: z.array(z.string()),
     })
     .nullable(),
-  /** Whom the button tells when nobody was picked. Null when the school's people all left. */
-  helper: z
-    .object({
-      initials: z.string(),
-      name: z.string(),
-      place: z.string().nullable(),
-      shortName: z.string(),
-    })
-    .nullable(),
-  /** Everyone a student may pick, in the school's order. */
+  /** Everyone a student may pick, in the school's order. Empty when the school's people all left. */
   helpers: z.array(
     z.object({
       initials: z.string(),
@@ -73,20 +62,15 @@ export const seeTalk = defineSchoolRead({
     const { settings } = school;
     const helperIds = helpers.map(({ personId }) => personId);
     const going = concern && findGoing({ helperIds, told: readTold(concern.told) });
-    const coming = helpers.find(({ personId }) => personId === going);
-    const known = concern ? whoKnows({ concern, helpers, now, settings }) : [];
     const place = await readPlaceNow(db, { now, personId: own, school });
 
     return {
       asked: concern
         ? {
-            coming: coming?.shortName ?? null,
-            comingId: coming?.personId ?? null,
-            known: known.map(({ shortName }) => shortName),
-            knownIds: known.map(({ personId }) => personId),
+            comingId: going ?? null,
+            knownIds: whoKnows({ concern, helpers, now, settings }).map(({ personId }) => personId),
           }
         : null,
-      helper: helpers[0] ?? null,
       helpers,
       isAnybodyThere:
         place !== null &&

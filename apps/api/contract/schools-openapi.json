@@ -38534,6 +38534,12 @@
             "items": {
               "type": "object",
               "properties": {
+                "age": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
                 "choice": {
                   "nullable": true,
                   "type": "object",
@@ -38556,6 +38562,9 @@
                   ],
                   "additionalProperties": false
                 },
+                "hasPractice": {
+                  "type": "boolean"
+                },
                 "personIds": {
                   "type": "array",
                   "items": {
@@ -38567,7 +38576,9 @@
                 }
               },
               "required": [
+                "age",
                 "choice",
+                "hasPractice",
                 "personIds",
                 "skillId"
               ],
@@ -42285,19 +42296,9 @@
             "nullable": true,
             "type": "object",
             "properties": {
-              "coming": {
-                "nullable": true,
-                "type": "string"
-              },
               "comingId": {
                 "nullable": true,
                 "type": "string"
-              },
-              "known": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
               },
               "knownIds": {
                 "type": "array",
@@ -42307,36 +42308,8 @@
               }
             },
             "required": [
-              "coming",
               "comingId",
-              "known",
               "knownIds"
-            ],
-            "additionalProperties": false
-          },
-          "helper": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "initials": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              },
-              "place": {
-                "nullable": true,
-                "type": "string"
-              },
-              "shortName": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "initials",
-              "name",
-              "place",
-              "shortName"
             ],
             "additionalProperties": false
           },
@@ -42401,7 +42374,6 @@
         },
         "required": [
           "asked",
-          "helper",
           "helpers",
           "isAnybodyThere",
           "lines"

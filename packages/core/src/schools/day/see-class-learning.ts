@@ -4,13 +4,15 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { readInClassNow } from "../attendance/expected-students";
 import { findKeptSkills } from "../tests/kept-skills";
 import { listRunningTries } from "../tests/list-running-tries";
+import { readClassToGive } from "../work/given-to";
+import { getAgeToSuit, listStagesFor } from "../work/old-enough";
 import { type LatestAnswer, findNeeds, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
 
@@ -21,13 +23,30 @@ const STUCK_DAYS = 14;
 const MOST_SKILLS = 12;
 
 const groupSchema = z.object({
+  /** How old the youngest of them is. */
+  age: z.int().nullable(),
   /** What they all chose. Null when they missed the same skill in different ways. */
   choice: z
     .object({ misconception: z.string().nullable(), picked: z.string(), question: z.string() })
     .nullable(),
+  /** There are questions on it for their age. Without any, what helps is teaching it again. */
+  hasPractice: z.boolean(),
   personIds: z.array(z.string()),
   skillId: z.string(),
 });
+
+type Group = z.output<typeof groupSchema>;
+
+async function findPractice(group: Group): Promise<Group> {
+  const { age, skillId } = group;
+
+  const askable =
+    age === null
+      ? null
+      : await listSkillsToPractice({ skillIds: [skillId], stages: listStagesFor(age) });
+
+  return { ...group, hasPractice: askable?.has(skillId) ?? false };
+}
 
 const learningSchema = z.object({
   /** Who needs a hand with the same thing and got no new practice since, the largest first. */
@@ -153,10 +172,11 @@ async function readHelped({
 /** Who in a class needs a hand, with what, and who needs it with the same thing. */
 export const seeClassLearning = defineSchoolRead({
   area: "learning",
-  complete: async ({ skills, ...learning }) => {
+  complete: async ({ groups, needs, skills }) => {
     const ids = skills.map(({ id }) => id);
 
-    const [rows, pictures] = await Promise.all([
+    const [practiced, rows, pictures] = await Promise.all([
+      Promise.all(groups.map((group) => findPractice(group))),
       getSkillNameRows(ids),
       listSkillPictures(toIdKey(ids)),
     ]);
@@ -164,7 +184,8 @@ export const seeClassLearning = defineSchoolRead({
     const names = new Map(rows.map(({ id, name }) => [id, name]));
 
     return {
-      ...learning,
+      groups: practiced,
+      needs,
       skills: ids.map((id) => ({
         id,
         name: names.get(id) ?? "",
@@ -181,21 +202,13 @@ export const seeClassLearning = defineSchoolRead({
     const sinceDays = (days: number) => new Date(now.getTime() - days * MS_PER_DAY);
 
     const classId = target.classId ?? "";
-
-    const enrollments = await db.query.enrollments.findMany({
-      columns: { id: true, personId: true },
-      where: await readInClassNow({ classId, db, now, school }),
-    });
+    const { ageOf, enrollments } = await readClassToGive({ classId, db, now, school });
 
     const work = await db.query.assignments.findMany({
       columns: { id: true },
       limit: UNIT_WORK,
       orderBy: { createdAt: "desc" },
-      where: {
-        classId: target.classId ?? "",
-        classSubjectId,
-        createdAt: { gt: sinceDays(UNIT_DAYS) },
-      },
+      where: { classId, classSubjectId, createdAt: { gt: sinceDays(UNIT_DAYS) } },
     });
 
     const assignmentIds = work.map(({ id }) => id);
@@ -243,9 +256,16 @@ export const seeClassLearning = defineSchoolRead({
       ),
     );
 
+    const students = enrollments.map(({ gradeKey, personId }) => ({
+      age: ageOf(gradeKey),
+      personId,
+    }));
+
     return {
       groups: groups.map(({ personIds: stuck, skillId }, index) => ({
+        age: getAgeToSuit({ personIds: stuck, students }),
         choice: choices[index] ?? null,
+        hasPractice: false,
         personIds: stuck,
         skillId,
       })),

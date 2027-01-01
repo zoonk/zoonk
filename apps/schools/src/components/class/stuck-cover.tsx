@@ -26,8 +26,6 @@ const MOST_FACES = 3;
 
 export type StuckGroup = ClassLearningView["groups"][number] & {
   classSubjectId: string;
-  /** Without any, what helps is teaching it again. */
-  hasPractice: boolean;
   skillName: string;
 };
 
