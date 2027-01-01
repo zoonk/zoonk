@@ -105,7 +105,7 @@ function Explanation({
           />
         )}
       </Picture>
-      {video && isOnPaper && isFirst && <a href={video.url}>▶ {about}</a>}
+      {video && isOnPaper && isFirst && <a href={video.url}>{`▶ ${about}`}</a>}
       <LessonVisual isPlain visual={visual} />
       {heading !== text && <RichTextBlocks {...toTextProps({ isOnPaper })} text={text} />}
       {compare && (isOnPaper ? <Ways compare={compare} /> : <WaysCompared compare={compare} />)}
