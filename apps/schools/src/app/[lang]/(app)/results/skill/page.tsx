@@ -84,7 +84,7 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
             picture={getKindPicture("nothing")}
             title={t({
               description: "Of a skill every student of a grade answered well enough.",
-              message: "Nobody got half or more wrong",
+              message: "Everyone got more than half right",
             })}
           />
         </CoverShelf>

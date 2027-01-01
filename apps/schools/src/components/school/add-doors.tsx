@@ -53,7 +53,7 @@ export function AddDoors({
             open={{ onClick: () => setAsked("adult") }}
             title={t({
               description: "Whom somebody adds to a school.",
-              message: "An adult of a family",
+              message: "A parent or guardian",
             })}
           />
         )}
@@ -71,7 +71,10 @@ export function AddDoors({
           <Door
             kind="worksheet"
             open={{ href: getSetupPath(schoolId, "people") }}
-            title={t("A list")}
+            title={t({
+              description: "Adds many people to a school at once, from a file or a list.",
+              message: "Many at once",
+            })}
           />
         )}
       </Doors>

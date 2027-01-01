@@ -9,6 +9,8 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SchoolCrest } from "../class/school-crest";
+import { useHereWords } from "../look/use-here-words";
+import { isSoFar } from "./is-so-far";
 
 type TownSchool = Town["schools"][number];
 
@@ -25,8 +27,10 @@ export function CrestArt({ school }: { school: Pick<TownSchool, "color" | "crest
 }
 
 /** How many are here, as a line that fills. Empty while no class of the school said. */
-function HereLine({ here }: { here: TownSchool["here"] }) {
+function HereLine({ school }: { school: TownSchool }) {
   const t = useExtracted();
+  const sayHere = useHereWords();
+  const { here } = school;
 
   return (
     <>
@@ -39,11 +43,7 @@ function HereLine({ here }: { here: TownSchool["here"] }) {
       </Meter>
       <span className="sr-only">
         {here
-          ? t({
-              description: "How many students are at school today, of how many were expected.",
-              message: "{here, number} of {of, number} here",
-              values: here,
-            })
+          ? sayHere({ ...here, isSoFar: isSoFar(school) })
           : t({
               description: "Classes whose attendance nobody took yet.",
               message: "No attendance yet",
@@ -56,6 +56,7 @@ function HereLine({ here }: { here: TownSchool["here"] }) {
 /** A town's schools under its day, each opening its own page. The heading opens all of them, even before the first joins. */
 export function SchoolCards({ schools }: { schools: readonly TownSchool[] }) {
   const t = useExtracted();
+  const sayHere = useHereWords();
   const said = schools.flatMap(({ here }) => here ?? []);
 
   return (
@@ -75,13 +76,10 @@ export function SchoolCards({ schools }: { schools: readonly TownSchool[] }) {
         </h2>
         {said.length > 0 && (
           <PageSectionDetail>
-            {t({
-              description: "How many students are at school today, of how many were expected.",
-              message: "{here, number} of {of, number} here",
-              values: {
-                here: said.reduce((sum, { here }) => sum + here, 0),
-                of: said.reduce((sum, { of }) => sum + of, 0),
-              },
+            {sayHere({
+              here: said.reduce((sum, { here }) => sum + here, 0),
+              isSoFar: schools.some((school) => isSoFar(school)),
+              of: said.reduce((sum, { of }) => sum + of, 0),
             })}
           </PageSectionDetail>
         )}
@@ -95,7 +93,7 @@ export function SchoolCards({ schools }: { schools: readonly TownSchool[] }) {
               open={{ href: getTownSchoolPath(school.id) }}
               title={school.name}
             >
-              <HereLine here={school.here} />
+              <HereLine school={school} />
             </PictureCard>
           ))}
         </PictureCards>
