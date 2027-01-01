@@ -16,7 +16,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { ArrowRightIcon, CheckIcon, ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { HeardMenu } from "../heard/heard-menu";
+import { HeardHeaderEnd } from "../heard/heard-header-end";
 import { EndLabel } from "../lesson/course-end";
 import { listHeard } from "../practice/heard-practice";
 import { TaskHeaderEnd } from "../safety/raised-hand";
@@ -194,13 +194,12 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
       }
       headerEnd={
         <>
-          {isHeard && <HeardMenu />}
           <SignQuestion
             questionId={question?.questionId ?? null}
             questions={questions}
             signed={test.signed}
           />
-          <TaskHeaderEnd />
+          {isHeard ? <HeardHeaderEnd /> : <TaskHeaderEnd />}
         </>
       }
       headerTitle={<TestClock deadline={run.deadline} onTimeUp={run.timeUp} />}

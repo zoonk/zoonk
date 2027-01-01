@@ -18,9 +18,8 @@ import { safeAsync } from "@zoonk/utils/error";
 import { ArrowRightIcon, CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { HeardMenu } from "../heard/heard-menu";
+import { HeardHeaderEnd } from "../heard/heard-header-end";
 import { EndLabel } from "../lesson/course-end";
-import { TaskHeaderEnd } from "../safety/raised-hand";
 import { type PracticeRun } from "./use-practice-run";
 
 type Asked = Pick<
@@ -125,12 +124,7 @@ function Turn({
         </TaskActionBar>
       }
       exitHref="/today"
-      headerEnd={
-        <>
-          <HeardMenu />
-          <TaskHeaderEnd />
-        </>
-      }
+      headerEnd={<HeardHeaderEnd />}
       progress={{
         label: t({
           description: "[question-label] The questions of a test.",

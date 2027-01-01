@@ -55,15 +55,16 @@ export function TaskHand() {
   return <RaisedHand className="size-10" isForAdult={isAdult(useOwnStudent()?.age ?? null)} />;
 }
 
-/** What a school's own task ends its header with: having it signed, where something can, and then the hand. */
-export function TaskHeaderEnd() {
+/** What a school's own task ends its header with: one menu, where the screen has any choice, and then the hand. */
+export function TaskHeaderEnd({ option = null }: { option?: React.ReactNode }) {
   const signing = useSigningChoice();
 
   return (
     <>
-      {signing && (
+      {(option || signing) && (
         <TaskHeaderMenu>
-          <SigningMenuItem />
+          {option}
+          {signing && <SigningMenuItem />}
         </TaskHeaderMenu>
       )}
       <TaskHand />

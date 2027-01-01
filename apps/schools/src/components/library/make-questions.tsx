@@ -69,7 +69,8 @@ function useMaking({ making, onAsked }: { making: QuestionsMaking; onAsked?: () 
 
 function MakingLine({ children }: React.PropsWithChildren) {
   return (
-    <span className="text-foreground flex items-center gap-2.5 text-base font-medium" role="status">
+    <span className="text-foreground flex items-start gap-2.5 text-base font-medium" role="status">
+      <Spinner aria-hidden="true" className="mt-1 shrink-0" />
       {children}
     </span>
   );
@@ -110,17 +111,7 @@ export function MakeFirstQuestions({
         }
         ground="unwritten"
         line={title ? chip : undefined}
-        note={
-          words &&
-          (isWriting ? (
-            <MakingLine>
-              <Spinner aria-hidden="true" />
-              {words}
-            </MakingLine>
-          ) : (
-            words
-          ))
-        }
+        note={words && (isWriting ? <MakingLine>{words}</MakingLine> : words)}
         picture={picture}
         title={title ?? chip ?? t("No questions yet")}
       />
@@ -140,12 +131,7 @@ export function MakeMoreQuestions({
   const { ask, isWriting, pending, words } = useMaking({ making, onAsked });
 
   if (isWriting) {
-    return (
-      <MakingLine>
-        <Spinner aria-hidden="true" />
-        {words}
-      </MakingLine>
-    );
+    return <MakingLine>{words}</MakingLine>;
   }
 
   return (

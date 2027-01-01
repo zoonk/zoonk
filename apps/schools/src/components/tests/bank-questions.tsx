@@ -57,6 +57,7 @@ export function BankQuestions({
             making={making}
             onAsked={again}
             picture={getKindPicture("test")}
+            title={skills.find(({ id }) => id === bank?.skillId)?.name}
           />
         ))}
       {isReading && questions.length === 0 && <LinesSkeleton className="gap-4 py-3" />}

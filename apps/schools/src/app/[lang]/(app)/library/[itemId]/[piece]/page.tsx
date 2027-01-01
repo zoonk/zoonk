@@ -79,25 +79,22 @@ async function Questions({
     notFound();
   }
 
+  const label = t({
+    description: "[question-label] The questions there are for a test.",
+    message: "Questions",
+  });
+
+  // The way back says one of them, so the title says the other.
+  const place = isFromBank
+    ? { back: { href: getQuestionShelfPath({ gradeKey, subjectKey }), label }, title: item.title }
+    : { back, title: label };
+
   return (
-    <PlaceChildPage
-      back={
-        isFromBank
-          ? {
-              href: getQuestionShelfPath({ gradeKey, subjectKey }),
-              label: t({
-                description: "[question-label] The questions there are for a test.",
-                message: "Questions",
-              }),
-            }
-          : back
-      }
-      title={item.title}
-    >
+    <PlaceChildPage {...place}>
       <ItemQuestionsView
         age={age}
         askedFor={askedFor}
-        code={item.code && <CodeTag item={item} />}
+        code={item.code && <CodeTag item={item} startsRow />}
         itemId={item.id}
         key={track?.classSubjectId}
         picture={
