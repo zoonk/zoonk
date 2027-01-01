@@ -39,7 +39,7 @@ import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clip
 import { listLessonsOwingClipsStep } from "../lessons/steps/lesson-clips-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
 import { releaseEndedMapsStep } from "../mind-maps/steps/chapter-mind-map-steps";
-import { startExamPages } from "../pages/start-exam-pages";
+import { orderExamPages, startExamPages } from "../pages/start-exam-pages";
 import { startOwedPageRequests } from "../pages/start-page-request";
 import { startOwedPageRemovals } from "../people/page-removal-workflow";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
@@ -255,6 +255,7 @@ function sweep() {
     courseReleases: updateCoursesBehind(),
     courseSearchTexts: writeOwedSearchTexts(),
     examNoticeRepairs: startExamNoticeRepairs(),
+    examPageTopics: orderExamPages(),
     examPages: startExamPages(),
     examWords: startOwedExamWords(),
     facts: purgeMemoryFactsStep(),
