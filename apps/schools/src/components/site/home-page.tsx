@@ -52,7 +52,7 @@ async function HeroScene() {
         name="teacher"
         phone={[40, 20, 310, 3]}
       />
-      <Cast at={[430, 540, 170, 6]} eager layer={4} name="zu-cheer" phone={[286, 410, 88, 6]} />
+      <Cast at={[480, 590, 145, 6]} eager layer={4} name="zu-cheer" phone={[286, 410, 88, 6]} />
     </Scene>
   );
 }

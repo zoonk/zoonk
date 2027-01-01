@@ -6,7 +6,10 @@ export function getMarkedSubjects(
   { subjects }: Pick<SeenClass, "subjects">,
   asked: string | string[] | undefined,
 ) {
-  const marked = subjects.filter(({ maySeeMarks }) => maySeeMarks);
+  const marked = subjects
+    .filter(({ maySeeMarks }) => maySeeMarks)
+    .map(({ id, key, name }) => ({ id, key, name }));
+
   const subject = marked.find(({ id }) => id === asked) ?? marked[0] ?? notFound();
   return { marked, subject };
 }

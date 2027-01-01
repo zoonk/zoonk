@@ -27,7 +27,8 @@
               "roles": [],
               "timeZone": "America/Los_Angeles"
             }
-          ]
+          ],
+          "age": null
         }
       }
     },

@@ -47054,6 +47054,12 @@
             "nullable": true,
             "type": "string"
           },
+          "age": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "buddy": {
             "nullable": true,
             "allOf": [
@@ -47168,6 +47174,7 @@
         },
         "required": [
           "accountId",
+          "age",
           "buddy",
           "email",
           "kind",

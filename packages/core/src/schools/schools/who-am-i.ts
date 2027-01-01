@@ -36,6 +36,8 @@ export const whoAmI = defineSchoolTask({
   output: z.object({
     /** An adult's Zoonk account, which stays the same whatever school they join or leave. */
     accountId: z.string().nullable(),
+    /** A student's, by the grade they're in, which says how a page speaks to them. Null in no class, and for everybody else. */
+    age: z.int().nullable(),
     /** A student's own. Null until they pick one, and for everybody else. */
     buddy: studentBuddySchema.nullable(),
     /** An adult's account's, where our team answers them. */
@@ -72,6 +74,7 @@ export const whoAmI = defineSchoolTask({
     return {
       data: {
         accountId: account?.id ?? null,
+        age: named?.age ?? null,
         buddy: named?.buddy ?? null,
         email: account?.email ?? null,
         kind: mine.kind,

@@ -69,10 +69,11 @@ async function Grades({ params, searchParams }: Props) {
     >
       {marked.length > 1 && (
         <MarkedSubjects
+          classId={classId}
           current={subject.id}
           languages={seen.languages}
           subjects={marked}
-          toPath={(subjectId) => getGradesPath({ classId, subjectId, termKey })}
+          page="grades"
         />
       )}
       {words && sheet.students.length > 0 ? (
