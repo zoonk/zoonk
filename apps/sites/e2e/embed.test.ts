@@ -146,7 +146,7 @@ test("a lesson with no product to open stays on its last screen inside another s
   await article.touchscreen.tap(x, y);
   await article.touchscreen.tap(x, y);
 
-  await expect(frame.getByRole("main").getByText("The lamp is on.")).toBeVisible();
+  await expect(frame.getByRole("main").getByText("The lamp is on.").last()).toBeVisible();
   await expect(next).toBeHidden();
 
   await again.press("ArrowRight");

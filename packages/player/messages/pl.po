@@ -1996,11 +1996,13 @@ msgstr "Luka {position}: {item}. Usuń."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "FmmJ_j"
 msgid "Blank {position}"
 msgstr "Luka {position}"
 
 #: src/components/listening-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "aAmWaS"
 msgid "What do you hear?"
 msgstr "Co słyszysz?"
@@ -2014,11 +2016,13 @@ msgstr "Odtwórz ponownie"
 #: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "wCy_Tc"
 msgid "Translate"
 msgstr "Przetłumacz"
 
 #: src/components/match-columns-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "Połącz w pary."
@@ -2045,6 +2049,7 @@ msgstr "Odtwórz wolniej"
 
 #. [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.
 #: src/components/reply-step.tsx
+#: src/lesson/_components/screen-said.tsx
 #: src/lesson/feedback/reply-conversation.tsx
 msgctxt "9-BMAt"
 msgid "They say:"
@@ -2057,6 +2062,7 @@ msgid "The conversation so far"
 msgstr "Dotychczasowa rozmowa"
 
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "Które słowo ma takie znaczenie?"
@@ -2125,6 +2131,22 @@ msgstr "Odtwórz"
 msgctxt "Jh5_wi"
 msgid "Press here to go on"
 msgstr "Wybierz, aby kontynuować"
+
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/steps/summary-step.tsx
+msgctxt "RrCui3"
+msgid "Summary"
+msgstr "Podsumowanie"
+
+#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/controls/lesson-map-sheet.tsx
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/lesson-map-screen.tsx
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "Oku1XG"
+msgid "Lesson map"
+msgstr "Mapa lekcji"
 
 #: src/lesson/_components/screen-said.tsx
 msgctxt "EQpfkS"
@@ -2296,15 +2318,6 @@ msgstr "Zakończ"
 msgctxt "cd_q95"
 msgid "Explain first"
 msgstr "Najpierw pokaż wyjaśnienie"
-
-#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
-#: src/lesson/controls/lesson-map-sheet.tsx
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/lesson-map-screen.tsx
-#: src/lesson/lesson-screen-menu.tsx
-msgctxt "Oku1XG"
-msgid "Lesson map"
-msgstr "Mapa lekcji"
 
 #: src/lesson/controls/lesson-map-sheet.tsx
 msgctxt "NYTGIb"
@@ -2635,11 +2648,6 @@ msgstr "To urządzenie nie może nagrywać twojego głosu."
 msgctxt "kPYFKc"
 msgid "Show the sentence"
 msgstr "Pokaż zdanie"
-
-#: src/lesson/steps/summary-step.tsx
-msgctxt "RrCui3"
-msgid "Summary"
-msgstr "Podsumowanie"
 
 #: src/lesson/steps/summary-step.tsx
 msgctxt "-LUe1w"

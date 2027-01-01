@@ -57,6 +57,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "find-domain-shares": "Reads how an exam splits a subject across its topics",
   "find-exam-date": "Looks up an exam's official date",
   "find-exam-days": "Looks up an exam's official days, or the latest ones to estimate them from",
+  "find-exam-roles": "Finds a learner's job in an exam's notice before it's read",
   "find-official-sources": "Finds an exam's current official notice",
   "find-on-brand-site": "Finds products another of a company's websites adds",
   "find-part-numbers": "Reads a subject's questions and points in each part of an exam",

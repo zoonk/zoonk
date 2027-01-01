@@ -31,8 +31,9 @@ export type ReadingProblem = z.infer<typeof readingProblemSchema>;
 export type ReadingCheck = z.infer<typeof readingCheckSchema>;
 
 /**
- * A notice version whose reading still contradicted itself after a corrected re-read: it was never
- * saved, and only a staff re-read reads that version again.
+ * A notice version whose reading still contradicted itself after a corrected re-read, or one without
+ * the exam's role, which has no problems: it was never saved, and only a staff re-read reads that
+ * version again.
  */
 export const setAsideReadingSchema = z.object({
   checkedAt: z.iso.datetime(),

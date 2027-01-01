@@ -10,7 +10,7 @@ const SENTENCE_END = /[.。:：]$/u;
 const QUESTION = /[^.!?。！？]+[?？]$/u;
 
 /** What a screen of a company's lesson says, without the code or the table under it. */
-export function getScreenWords(step: PlayableLibraryStep | undefined): string {
+function getLine(step: PlayableLibraryStep | undefined): string {
   if (step?.kind === "explanation") {
     return toPlainLine(splitAtFigures(step.content.text)?.words ?? step.content.text);
   }
@@ -25,7 +25,7 @@ export function getScreenWords(step: PlayableLibraryStep | undefined): string {
 
 /** The name its writer gave it, or the first thing it says. */
 function getScreenName(step: PlayableLibraryStep | undefined, language: string): string {
-  const words = getScreenWords(step);
+  const words = getLine(step);
 
   if (step?.kind === "explanation") {
     return toPlainLine(step.content.title ?? getFirstSentence(words, language));

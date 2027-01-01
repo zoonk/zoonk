@@ -1,5 +1,4 @@
 import { LessonOpening } from "./_components/lesson-opening";
-import { ScreenSaid } from "./_components/screen-said";
 import { WatchVideo } from "./_components/watch-video";
 import { CompanyAside } from "./company-aside";
 import { type CompanyScreens } from "./lesson-player-context";
@@ -10,6 +9,5 @@ export const COMPANY_SCREENS: CompanyScreens = {
   Aside: CompanyAside,
   Explanation: PageExplanation,
   Opening: LessonOpening,
-  Said: ScreenSaid,
   Video: WatchVideo,
 };

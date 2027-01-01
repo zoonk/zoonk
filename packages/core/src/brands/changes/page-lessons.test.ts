@@ -9,11 +9,13 @@ import {
   signInWithPasskey,
 } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import {
   CODE_EXAMPLE,
   HOW_TO_EXAMPLE,
   WHY_EXAMPLE,
 } from "../../content-fixes/handlers/page-course-example";
+import { findOrCreateProductCourse } from "../../library/products/product-course";
 import { attachShots } from "../attachments/_test-utils/attachment-files";
 import { listCompanyCourses } from "../lessons/company-courses";
 import { getIconLine } from "../lessons/cover-icon";
@@ -312,6 +314,26 @@ describe("a lesson for a company's page", () => {
     await undoBrandChanges({ input: { batchId }, organizationId });
 
     await expect(readCovers()).resolves.toStrictEqual(["icon", "icon"]);
+  });
+
+  it("stays the company's once it's renamed, never a learner's course about the product", async () => {
+    const theirs = await company();
+    await approve(theirs, await proposed(theirs, await lessonOf(theirs, HOW_TO_EXAMPLE)));
+    const { id } = await findCourse(theirs, HOW_TO_EXAMPLE.title);
+
+    const change = { id, model: "AcademyCourse", set: { title: "Lend our bikes" } };
+    await approve(theirs, await proposed(theirs, change));
+
+    await expect(findCourse(theirs, "Lend our bikes")).resolves.toMatchObject({ id });
+
+    const { course } = await findOrCreateProductCourse({
+      language: "en",
+      pinnedReleaseId: null,
+      productId: theirs.productId,
+      provenance: generatedProvenance({ generatedAt: new Date() }),
+    });
+
+    expect(course.id).not.toBe(id);
   });
 
   it("is never a quiz, a drawing or words our AI has to finish", async () => {

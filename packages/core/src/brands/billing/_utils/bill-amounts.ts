@@ -48,6 +48,10 @@ export function toWorkKey(work: HoldWork, id: string): string {
   return `${work}:${id}`;
 }
 
+export function toRewriteWork(fixId: string): string {
+  return `rewrite:${fixId}`;
+}
+
 export function toFinishKey({ lessonId, userId }: { lessonId: string; userId: string }): string {
   return `${userId}:${lessonId}`;
 }

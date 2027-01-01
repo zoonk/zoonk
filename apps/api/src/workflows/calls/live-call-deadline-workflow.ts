@@ -18,6 +18,7 @@ async function settleOnceReleased(connectionId: string, wait: "1m" | "5m"): Prom
 export async function liveCallDeadlineWorkflow(input: { connectionId: string; deadlineAt: Date }) {
   "use workflow";
 
+  // oxlint-disable-next-line zoonk/no-long-wait -- A call ends within the learner's talk time for the day.
   await sleep(input.deadlineAt);
   await settleOnceReleased(input.connectionId, "1m");
 }

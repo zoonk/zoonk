@@ -24,8 +24,8 @@ const guessStep = contentStep("hook", {
   },
 });
 
-/** What a screen says is also read out to screen readers, outside it. */
-const onScreen = (words: string) => page.getByRole("main").getByText(words);
+/** As the screen draws it, past the copy a screen reader takes from one that just arrived. */
+const onScreen = (words: string) => page.getByRole("main").getByText(words).last();
 const placeOf = (words: string) => onScreen(words).element().getBoundingClientRect();
 
 /** It slides in, so its place counts once it stands still. */

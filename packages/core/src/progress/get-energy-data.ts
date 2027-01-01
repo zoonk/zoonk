@@ -1,6 +1,5 @@
 import "server-only";
 import { getContributionCalendarDateRangeFromEndDate } from "@zoonk/utils/contribution-calendar";
-import { getSession } from "../users/get-session";
 import { readLifetimeDailyProgress } from "./_utils/daily-progress-rows";
 import { getProgressSession } from "./_utils/progress-cache";
 import { type EnergyData, projectPersistedEnergy } from "./energy";
@@ -29,21 +28,13 @@ export async function getEnergyData(): Promise<EnergyData | null> {
     readLifetimeDailyProgress(session.user.id),
   ]);
 
-  if (!hasUserLearningProgress(progress)) {
-    return null;
-  }
+  const projection = hasUserLearningProgress(progress)
+    ? projectPersistedEnergy({
+        persistedEnergy: progress,
+        targetDate: dateContext.currentDate,
+        timeZone: dateContext.timeZone,
+      })
+    : null;
 
-  const projection = projectPersistedEnergy({
-    persistedEnergy: progress,
-    targetDate: dateContext.currentDate,
-    timeZone: dateContext.timeZone,
-  });
-
-  return buildEnergyData({ ...dateRange, currentEnergy: projection.currentEnergy, rows });
-}
-
-/** Outer null means unauthenticated; energy=null means no Energy history yet. */
-export async function getCurrentUserEnergy(): Promise<{ energy: EnergyData | null } | null> {
-  const [session, energy] = await Promise.all([getSession(), getEnergyData()]);
-  return session ? { energy } : null;
+  return buildEnergyData({ ...dateRange, currentEnergy: projection?.currentEnergy ?? null, rows });
 }

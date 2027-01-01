@@ -37,6 +37,7 @@ import { WeekSheet } from "../week/week-sheet";
 import { getLessonAllowance } from "./home-allowance";
 import { HomeChangeNotice } from "./home-change-notice";
 import { useHome } from "./home-context";
+import { HomeEnergy } from "./home-energy";
 import { HomeExamChoice } from "./home-exam-choice";
 import { HomeFocusTest } from "./home-focus-test";
 import { HomeRebuild } from "./home-rebuild";
@@ -251,8 +252,8 @@ function HomePageMission() {
 }
 
 /**
- * What else there is to do, under the stage and always in one order, so nothing moves when a row
- * leaves: a decision the plan needs, the missions, one's own page, then one more at most.
+ * What else there is, under the stage and always in one order, so nothing moves when a row leaves: a
+ * decision the plan needs, Energy, the missions, one's own page, then one more at most.
  */
 export function HomeList({
   news,
@@ -270,6 +271,9 @@ export function HomeList({
     <div className={LIST_CLASS} data-slot="home-list" ref={list} tabIndex={-1}>
       <div className="border-t not-has-[>:not(template)]:hidden">{unfinishedGoal}</div>
       <HomeDecision fallbackFocus={list} />
+      <div className={`${ROW_CLASS} min-[72rem]:hidden`} data-slot="home-energy">
+        <HomeEnergy />
+      </div>
       <div className={`${ROW_CLASS} min-[72rem]:hidden`} data-slot="home-missions">
         <HomeMissions />
       </div>
@@ -283,13 +287,14 @@ export function HomeList({
   );
 }
 
-/** Beside the stage where there's room: the missions in full, one's own page, then the week. */
+/** Beside the stage where there's room: Energy, the missions in full, one's own page, then the week. */
 export function HomeAside() {
   const { actions, learn } = useHome();
   const { days, today } = learn.week;
 
   return (
     <>
+      <HomeEnergy full />
       <HomeMissions full />
       <ListGroup className={ASIDE_ROWS_CLASS}>
         <HomePageMission />

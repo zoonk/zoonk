@@ -724,7 +724,11 @@
     },
     "Watch: %@" : {
       "comment" : "The play button on a picture, which opens a video of it. The value is what the lesson or the course is called."
-    }
+    },
+    "They say:" : {
+      "comment" : "[spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation."
+    },
+    "Which one means this?" : {}
   },
   "version" : "1.0"
 }

@@ -1,6 +1,6 @@
-# Exams, practice, mistakes and statistics
+# Exams, practice and mistakes
 
-What the exam's pages, the practice pages, the Mistakes notebook and the statistics pages hold. Their templates are in [page templates](app-pages.md) and [tasks](tasks.md).
+What the exam's pages, the practice pages and the Mistakes notebook hold. Their templates are in [page templates](app-pages.md) and [tasks](tasks.md).
 
 ## Exams and mock exams
 
@@ -21,9 +21,3 @@ What the exam's pages, the practice pages, the Mistakes notebook and the statist
 
 - **The notebook** lists mistakes by topic (a `skill` in code), its tabs "To fix" and "Fixed", with "Practice mistakes" in the bottom bar while a mistake is ready (the goal's name and, without one ready, "Practice opens tomorrow" under the title). Each mistake's cause is its chip and its date at the row's end. On a phone a topic's row opens in place; on a computer it's an inbox, the topics beside the selected one's mistakes. Each entry ends with "Practice this topic" and "Open the lesson": the lesson it was made in or, for a question answered outside a lesson, a finished lesson on that topic, else one that's ready, else the first that teaches it. A fixed entry keeps only "Open the lesson".
 - **Practice** plays each mistake's drill as a session's block does: a note above the question only when the drill asks something of the learner (a trap to find, saying they're not sure) or has a lesson to go over for a gap. It never shows the learner's earlier answer or the right answer, since either would give the question away; the notebook keeps the mistake as it was made. Its aside holds only the buddy.
-
-## Statistics
-
-- **Patterns** leads with its finding as one sentence (the day or time the learner answers best, or that it makes no difference) before the charts; a tile without enough answers isn't drawn.
-- **A chart's detail shows beside its point**, never in a line elsewhere: hovering, tapping or arrowing to a calendar's square or a chart's column shows its name or date, its value and at most one note in a small tooltip (`ChartInspector`), kept inside the chart and the page's gutter. The chart is one tab stop; leaving, a tap outside or Escape closes the tooltip.
-- **A column chart compares groups on a 0–100% scale** from one baseline, each value on top: the best solid blue under a crown badge, the others soft blue, a group with too few answers a hollow dashed outline, one without answers only a dash on the baseline, so neither reads as a result.

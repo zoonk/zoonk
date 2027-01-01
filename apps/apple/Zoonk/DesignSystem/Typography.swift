@@ -417,12 +417,41 @@ private struct TypeStyleModifier: ViewModifier {
       styled
         .lineSpacing(0)
         .lineHeight(.multiple(factor: lineHeight))
+        .drawsBelowTrimmedLine(-extra)
         .padding(.top, extra / 2)
         .padding(.bottom, -extra / 2)
     } else {
       styled
         .lineSpacing(extra)
         .lineHeight(nil)
+    }
+  }
+}
+
+extension View {
+  /// iOS 26 draws text only inside its lines, so one trimmed by `room` loses the bottom of its last
+  /// line's "p" and "g". iOS 27.3 draws them whole. A text with a renderer of its own, such as
+  /// `handMarks(_:)`, sets it before its role: the one nearest the text draws it.
+  @ViewBuilder
+  fileprivate func drawsBelowTrimmedLine(_ room: Double) -> some View {
+    if #available(iOS 27.3, *) {
+      self
+    } else {
+      textRenderer(RoomBelowRenderer(room: room))
+    }
+  }
+}
+
+private struct RoomBelowRenderer: TextRenderer {
+  let room: Double
+
+  var displayPadding: EdgeInsets {
+    EdgeInsets(top: 0, leading: 0, bottom: room, trailing: 0)
+  }
+
+  func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+    for line in layout {
+      context.draw(line)
     }
   }
 }

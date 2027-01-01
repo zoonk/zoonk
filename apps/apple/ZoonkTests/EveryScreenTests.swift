@@ -189,7 +189,7 @@ private struct Screen: CustomStringConvertible {
     Screen(route: .speakingCalls, "", .language),
     Screen(route: .statistics(), says: "Days studied"),
     Screen(route: .statistics(section: .level), "level", says: "White belt"),
-    Screen(route: .statistics(section: .energy), "energy", says: "1% today"),
+    Screen(route: .statistics(section: .energy), "energy", says: "How strong your study habit is"),
     Screen(route: .statistics(section: .activity), "activity", says: "1 day studied"),
     Screen(route: .statistics(section: .score), "score", says: "1 of 1 right"),
     Screen(route: .statistics(section: .patterns), "patterns", says: "Best day"),

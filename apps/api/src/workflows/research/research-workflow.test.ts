@@ -14,6 +14,7 @@ import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-questio
 import { findBoardTopicFrequency } from "@zoonk/ai/tasks/research/find-board-topic-frequency";
 import { findChoiceOptions } from "@zoonk/ai/tasks/research/find-choice-options";
 import { findCourseWeights } from "@zoonk/ai/tasks/research/find-course-weights";
+import { findExamRoles } from "@zoonk/ai/tasks/research/find-exam-roles";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
 import { findSubjectQuestions } from "@zoonk/ai/tasks/research/find-subject-questions";
 import { findTargetCutoff } from "@zoonk/ai/tasks/research/find-target-cutoff";
@@ -213,6 +214,12 @@ function findNothingOfficial() {
   );
 }
 
+function findOnlyAnotherRole() {
+  vi.mocked(findExamRoles).mockResolvedValue(
+    taskResult({ asked: [], roles: ["Auditor de Controle Externo"] }),
+  );
+}
+
 async function examGoal() {
   const user = await userFixture();
 
@@ -246,6 +253,7 @@ const RECOUNTED = { focusTest: { summary: { inputsKey: expect.any(String), total
 describe(researchWorkflow, () => {
   beforeEach(() => {
     supportAll();
+    vi.mocked(findExamRoles).mockReset();
     vi.mocked(decideExamIdentity).mockResolvedValue(null);
 
     vi.mocked(generateSearchTerms).mockImplementation(
@@ -1616,6 +1624,8 @@ describe(researchWorkflow, () => {
       .where(eq(tables.goals.id, goal.id));
 
     const upload = await privateNotice(user.id);
+    // They chose this notice, so asking for it again would never end.
+    findOnlyAnotherRole();
 
     const result = await researchWorkflow({ goalId: goal.id, sourceIds: [upload.id] });
 
@@ -1771,6 +1781,42 @@ describe(researchWorkflow, () => {
         db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ]),
     ).resolves.toMatchObject([undefined, { researchUploadReason: "unverified" }]);
+  });
+
+  it("never reads a notice without the learner's job, for a new exam or over the last edition of theirs", async () => {
+    const { goal } = await examGoal();
+    const { plan } = await replayTcdfResearch();
+    const identityKey = sharedExamKey(plan);
+    findOnlyAnotherRole();
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
+      reason: "unverified",
+      status: "needsUpload",
+    });
+
+    await expect(
+      db.query.examBlueprints.findFirst({ where: { identityKey, language: "pt" } }),
+    ).resolves.toBeUndefined();
+
+    const lastEdition = await examBlueprintFixture({
+      edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, year: 2024 },
+      examDate: new Date(Date.now() - 30 * MS_PER_DAY),
+      identityKey,
+      language: "pt",
+      name: plan.name,
+      role: plan.role,
+    });
+
+    const kept = { examBlueprintId: lastEdition.id, status: "ready" };
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject(kept);
+
+    const checks = vi.mocked(findExamRoles).mock.calls.length;
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject(kept);
+
+    expect(findExamRoles).toHaveBeenCalledTimes(checks);
+    expect(extractExamBlueprint).not.toHaveBeenCalled();
   });
 
   it("reads the material a learner gave at onboarding instead of asking for it again", async () => {

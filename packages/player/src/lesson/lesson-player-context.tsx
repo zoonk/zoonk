@@ -120,8 +120,6 @@ export type CompanyScreens = {
   Explanation: ComponentType<{ step: StepOf<"explanation"> }>;
   /** What the lesson is called, over its first screen. */
   Opening: ComponentType<{ stepId: string }>;
-  /** Reads each new screen out. */
-  Said: ComponentType;
   /** The play button on a picture. */
   Video: ComponentType<{ corner: PictureCorner; isLarge: boolean; title: string; url: string }>;
 };

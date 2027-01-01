@@ -1,5 +1,6 @@
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { settle } from "../_shared/workflow-report";
+import { startWaitingRewrites } from "../lessons/start-approved-rewrites";
 import {
   keepPagesOwnedStep,
   listBilledCompaniesStep,
@@ -32,6 +33,9 @@ export async function companyBillsWorkflow() {
     passOnPages(),
     ...companies.map((organizationId) => tendBill(organizationId)),
   ]);
+
+  // After the bills, so a new month's room counts.
+  await startWaitingRewrites();
 
   return { companies: companies.length };
 }

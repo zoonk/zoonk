@@ -308,7 +308,7 @@ describe(checkFreshness, () => {
     expect(stored.nextCheckAt).toBeNull();
   });
 
-  it("looks for the next notice every week while learners prepare for a later edition", async () => {
+  it("looks for the next notice and its days every week while learners prepare for a later edition", async () => {
     const { blueprint } = await examWithLearner({
       examDate: daysFromNow(-60),
       targetDate: daysFromNow(300),
@@ -319,7 +319,7 @@ describe(checkFreshness, () => {
     ).resolves.toStrictEqual({
       blueprintUpdate: null,
       editionCheck: null,
-      examDays: null,
+      examDays: { examBlueprintId: blueprint.id },
       nextCheckAt: daysFromNow(7).toISOString(),
       nextNotice: { examBlueprintId: blueprint.id },
       releasesUpdate: null,

@@ -1,8 +1,9 @@
-import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { toCourseLine } from "../../brands/lessons/_utils/course-line";
 import { OWN_PICTURE, coverChoiceSchema } from "../../brands/lessons/cover-icons";
+import { NOT_BY_COMPANY } from "../../library/courses/whole-course";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineText, outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
@@ -122,13 +123,7 @@ export const academyCourseSet = sharedRowHandler({
         await tx
           .update(tables.courses)
           .set({
-            // No model's anymore, as for any part people wrote.
-            ...(title && {
-              model: null,
-              normalizedTitle: normalizeString(title),
-              promptVersion: null,
-              title,
-            }),
+            ...(title && { normalizedTitle: normalizeString(title), title }),
             // Its old title, which stands for no line, would read as one under a new title.
             description: line === undefined ? toCourseLine(course) : line,
             ...(topicId !== undefined && { brandTopicId: topicId }),
@@ -139,6 +134,12 @@ export const academyCourseSet = sharedRowHandler({
     }
 
     if (title) {
+      // No model's anymore, as for any part people wrote. A course the company wrote stays its own.
+      await tx
+        .update(tables.courses)
+        .set({ model: null, promptVersion: null })
+        .where(matching.courses({ ...NOT_BY_COMPANY, id }));
+
       await renameOnlyLesson(tx, {
         courseId: id,
         title: { normalizedTitle: normalizeString(title), title },

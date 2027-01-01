@@ -183,12 +183,12 @@ test("a lesson left halfway opens on the screen someone had open, and ticks only
     libraryStepFixture({ content: { text: "Dust it." }, lessonId: first.id, position: 3 }),
   ]);
 
-  const stopped = page.getByRole("main").getByText("The lamp is on.");
+  const stopped = page.getByRole("main").getByText("The lamp is on.").last();
   const row = (name: RegExp) => page.getByRole("complementary").getByRole("button", { name });
   await page.goto(`${company.url}/lessons/${course.slug}/${first.slug}`);
   await row(/Dim it/u).click();
 
-  await expect(page.getByRole("main").getByText("Dim it.")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Dim it.").last()).toBeVisible();
   await expect(row(/The lamp is on\s*, read/u)).toHaveCount(0);
 
   await row(/The lamp is on/u).click();

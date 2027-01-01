@@ -106,6 +106,10 @@
     &[data-slot="page-section-title"]:not([data-slot="page-section-header"] > *) {
       margin-top: --spacing(3);
     }
+    /* A row is shorter than the frame's first one only with a mouse. */
+    &[data-list] {
+      margin-top: calc((--spacing(11) - var(--control-height)) / 2);
+    }
   }
 }
 

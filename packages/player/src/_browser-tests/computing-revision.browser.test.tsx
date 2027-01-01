@@ -5,6 +5,7 @@ import { page } from "vitest/browser";
 import { expectVerdict, openActivity, pressOnPage } from "../_test-utils/activity-player";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { RetainedLesson } from "../_test-utils/retained-lesson";
+import { shownText } from "../_test-utils/shown-text";
 import { runInSandbox } from "../activities/_sandbox/sandbox-host";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, explanationStep } from "../preview/preview-steps";
@@ -135,7 +136,7 @@ describe("output belongs to the editor revision that ran", () => {
       await page.getByRole("button", { exact: true, name: "Run" }).click();
       await pressOnPage("ArrowLeft");
 
-      await expect.element(page.getByText(reading.content.text)).toBeVisible();
+      await expect.element(shownText(reading.content.text)).toBeVisible();
 
       await page.getByRole("button", { exact: true, name: "Continue" }).click();
 

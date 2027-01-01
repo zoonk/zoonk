@@ -4,16 +4,21 @@ import { usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
 import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Activity, Suspense, lazy, useRef, useState } from "react";
+import { Activity, Suspense, useRef, useState } from "react";
 import { ActivityCanvasSkeleton } from "../activities/_components/activity-canvas";
 import { playScreen } from "../activities/play/load-play-screen";
 import { type PlayStep, getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
+import {
+  LessonEndSaid,
+  type ScreenArrival,
+  ScreenSaid,
+  useScreenArrival,
+} from "./_components/screen-said";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
-import { LessonCompletionReady } from "./completion/lesson-completion-ready";
-import { useCompletionProps } from "./completion/use-completion-props";
+import { LessonCompletion } from "./completion/lesson-completion";
 import { LessonActionBar } from "./lesson-action-bar";
 import { LessonMapScreen } from "./lesson-map-screen";
 import {
@@ -31,35 +36,6 @@ import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
 import { useSwipeNavigation } from "./use-swipe-navigation";
 
-const LessonCompletionMoment = lazy(() =>
-  import("./completion/lesson-completion-moment").then((mod) => ({
-    default: mod.LessonCompletionMoment,
-  })),
-);
-
-function LessonCompletion() {
-  const { slots, soundsEnabled } = useLessonPlayerConfig();
-  const { actions, state } = useLessonPlayer();
-  const props = useCompletionProps();
-
-  if (state.completion?.status === "ready") {
-    return <LessonCompletionReady onFinish={actions.retryCompletion} />;
-  }
-
-  if (!props) {
-    return null;
-  }
-
-  const end = { ...props, soundsEnabled };
-
-  if (slots.completion) {
-    return slots.completion(end);
-  }
-
-  const story = <LessonCompletionMoment {...end} />;
-  return slots.completionProviders ? slots.completionProviders(story, soundsEnabled) : story;
-}
-
 function PlayedLessonScreen(props: PlayStep) {
   const { PlayScreen } = playScreen.useRequiredModule();
   return <PlayScreen {...props} />;
@@ -67,11 +43,16 @@ function PlayedLessonScreen(props: PlayStep) {
 
 function LessonContent() {
   const t = useExtracted();
+  const { companyScreens } = useLessonPlayerConfig();
   const { played, screen, state } = useLessonPlayer();
   const turn = useScreenTurn(state);
   const shown = screen.step && getScreenRef(state, screen.step.id);
   const kept = useKeptScreens(played, shown);
   const playing = getPlayStep(screen);
+  const isBridge = screen.practice?.view === "bridge";
+  const isCompanyEnd = companyScreens !== null && state.phase === "completed";
+  const place = state.phase === "map" ? "map" : `${state.position}:${screen.step?.id}`;
+  const arrival = useScreenArrival(isCompanyEnd ? "end" : `${place}:${isBridge}`);
 
   if (state.run.status === "refused") {
     return <LessonAccessScreen refusal={state.run.refusal} />;
@@ -79,15 +60,19 @@ function LessonContent() {
 
   if (state.phase === "completed") {
     return (
-      <Suspense fallback={<PendingMoment action={t("Continue")} />}>
-        <LessonCompletion />
-      </Suspense>
+      <>
+        {isCompanyEnd && <LessonEndSaid arrival={arrival} />}
+        <Suspense fallback={<PendingMoment action={t("Continue")} />}>
+          <LessonCompletion />
+        </Suspense>
+      </>
     );
   }
 
   if (screen.step?.kind === "activity" && screen.step.content.template === "speak") {
     return (
       <ScreenBarSlots key={screen.step.id}>
+        <ScreenSaid arrival={arrival} step={screen.step} />
         <SpeakScreen stepId={screen.step.id} content={screen.step.content} />
       </ScreenBarSlots>
     );
@@ -96,6 +81,7 @@ function LessonContent() {
   if (playing) {
     return (
       <Suspense fallback={<ActivityCanvasSkeleton />}>
+        {isBridge && screen.step && <ScreenSaid arrival={arrival} step={screen.step} />}
         <PlayedLessonScreen key={shown?.key} {...playing} />
       </Suspense>
     );
@@ -108,6 +94,7 @@ function LessonContent() {
     return (
       step && (
         <LessonScreen
+          arrival={isShown ? arrival : null}
           isShown={isShown}
           key={key}
           screenKey={key}
@@ -120,7 +107,7 @@ function LessonContent() {
 
   return (
     <>
-      {state.phase === "map" && <LessonMapScreen />}
+      {state.phase === "map" && <LessonMapScreen arrival={arrival} />}
       {screens}
     </>
   );
@@ -131,11 +118,13 @@ function LessonContent() {
  * change while they work on another screen.
  */
 function LessonScreen({
+  arrival,
   isShown,
   screenKey,
   step,
   turn,
 }: {
+  arrival: ScreenArrival | null;
   isShown: boolean;
   screenKey: string;
   step: PlayableLibraryStep;
@@ -154,6 +143,7 @@ function LessonScreen({
     <Activity mode={isShown ? "visible" : "hidden"}>
       <LessonPlayerRuntimeContext value={isShown ? runtime : left}>
         <LessonPrompt step={step}>
+          {arrival && <ScreenSaid arrival={arrival} step={step} />}
           <ScreenBarSlots>
             <div
               className="flex flex-1 flex-col"

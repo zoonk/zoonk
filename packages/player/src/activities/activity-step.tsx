@@ -21,7 +21,7 @@ import { ActivityBoard } from "./_components/activity-board";
 import { ActivityCanvasSkeleton } from "./_components/activity-canvas";
 import { ActivityCheckArea, numericValue } from "./_components/activity-check-area";
 import { answerOnCanvas, canvasKey } from "./_utils/canvas-answer";
-import { asksItsQuestion, getProblem } from "./_utils/hands-on-tools";
+import { getAskedLine, getProblem } from "./_utils/hands-on-tools";
 import { expectedInputs } from "./_utils/practice-controls";
 import { activityRenderers } from "./activity-registry";
 import { type ActivityStepProps } from "./activity-renderer";
@@ -84,12 +84,7 @@ function ActivityHead({
   id: string;
   title: NonNullable<ActivityStepProps["title"]>;
 }) {
-  const { check, prompt } = content;
-
-  const asked =
-    title === prompt && !canvasAsks && asksItsQuestion(content) && "question" in check
-      ? check.question
-      : title;
+  const asked = title === content.prompt && !canvasAsks ? getAskedLine(content) : title;
 
   return (
     <>

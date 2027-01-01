@@ -1081,6 +1081,17 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "첫 레슨을 마치면 볼 수 있어요."
 
+#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "지난 12개월"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "최근 6개월"
+
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -1091,17 +1102,6 @@ msgstr "개요"
 msgctxt "QbGIBZ"
 msgid "Your stats"
 msgstr "내 통계"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "지난 12개월"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "최근 6개월"
 
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "eos-eP"
@@ -1122,17 +1122,17 @@ msgctxt "MnYAxL"
 msgid "Activity by day"
 msgstr "일별 활동"
 
-#. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
-msgctxt "activityLegend.I5NMJ8"
-msgid "More"
-msgstr "많음"
-
 #. Legend of a heatmap, from the lightest to the darkest squares.
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "활동량이 적은 쪽부터 많은 쪽까지"
+
+#. [activity-legend] The dark end of a heatmap's legend: more activity.
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
+msgctxt "activityLegend.I5NMJ8"
+msgid "More"
+msgstr "많음"
 
 #. [activity-legend] The light end of a heatmap's legend: less activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
@@ -1161,55 +1161,66 @@ msgctxt "ZmlNQ3"
 msgid "Activity"
 msgstr "활동"
 
-#. A chart day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#. A calendar day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "VmQeBl"
 msgid "No Energy recorded"
 msgstr "에너지 기록 없음"
 
-#. A chart day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#. A calendar day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "J89SkG"
 msgid "{percentage} Energy"
 msgstr "에너지 {percentage}"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "OIM20v"
-msgid "Past 30 days"
-msgstr "지난 30일"
-
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "Ac01M1"
-msgid "{count, plural, one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, other {#일 동안 가득 참}}"
-
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "0i1UHO"
 msgid "Energy by day"
 msgstr "일별 에너지"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "오늘"
-
-#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "FTi3b8"
-msgid "{percentage} today"
-msgstr "오늘 {percentage}"
-
-#: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "hxaZeg"
-msgid "Your Energy now and over the past 30 days."
-msgstr "현재 에너지와 지난 30일간의 에너지예요."
-
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "cVpmV7"
 msgid "Energy"
 msgstr "에너지"
+
+#. A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “3 days at full Energy”. Energy is this page's title, the battery, never Brain Power. Start with the number, and write no percent or other number.
+#: src/app/[lang]/(app)/(stats)/energy/energy-full-days.tsx
+msgctxt "39fcXl"
+msgid "{count, plural, one {# day at full Energy} other {# days at full Energy}}"
+msgstr "{count, plural, other {#일 동안 에너지 가득 참}}"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "HK3ph8"
+msgid "How it works"
+msgstr "작동 방식"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "정답"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "vwnuQf"
+msgid "Wrong answer"
+msgstr "오답"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "LTvLZy"
+msgid "Day without study"
+msgstr "학습하지 않은 날"
+
+#. Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop.
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
+msgctxt "yk1CKo"
+msgid "How strong your study habit is"
+msgstr "학습 습관의 강도"
+
+#: src/app/[lang]/(app)/(stats)/energy/page.tsx
+msgctxt "cn9_ch"
+msgid "Your Energy now and over the past 12 months, and how it works."
+msgstr "현재와 지난 12개월간의 에너지 및 작동 방식."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "CIQa5T"
@@ -1249,10 +1260,10 @@ msgctxt "3q3PUS"
 msgid "{level} {belt}"
 msgstr "{belt} {level}레벨"
 
-#. The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.
+#. The learner's Brain Power atop the Level page. The unit's short form follows its full name in parentheses, since the rest of the page uses the short form alone, such as “4,340 Brain Power (BP)”. A language whose short form is the full name leaves the parentheses out.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "fcfkWl"
-msgid "{points} BP"
+msgctxt "CJMl_8"
+msgid "{points} Brain Power (BP)"
 msgstr "두뇌력 {points}"
 
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx

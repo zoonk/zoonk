@@ -113,7 +113,7 @@ function useDotPaper(): boolean {
 }
 
 function LessonPlayerFrame() {
-  const { adapters, companyScreens, slots } = useLessonPlayerConfig();
+  const { adapters, slots } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
   // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
@@ -152,7 +152,6 @@ function LessonPlayerFrame() {
     >
       {!storyHeader && <LessonPlayerHeader saves={saves} />}
       <LessonSounds />
-      {companyScreens && <companyScreens.Said />}
 
       <LessonMain
         className={cn(

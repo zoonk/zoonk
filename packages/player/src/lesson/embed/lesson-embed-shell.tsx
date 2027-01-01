@@ -31,7 +31,7 @@ const placePages = (pages: Pages) => <EmbedPages {...pages} />;
  * around them.
  */
 export function LessonEmbedShell() {
-  const { companyScreens, lesson } = useLessonPlayerConfig();
+  const { lesson } = useLessonPlayerConfig();
   const { step } = useLessonPlayer().screen;
   const mainRef = useLessonControls();
 
@@ -40,7 +40,6 @@ export function LessonEmbedShell() {
       <QuestionPagesContext value={placePages}>
         <div className="lesson-embed" data-layout={getEmbedLayout(step)} data-slot="lesson-player">
           <h1 className="sr-only">{lesson.title}</h1>
-          {companyScreens && <companyScreens.Said />}
           <LessonProgress />
           <LessonMain ref={mainRef} />
         </div>
