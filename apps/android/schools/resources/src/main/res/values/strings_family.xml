@@ -9,8 +9,8 @@
     <string name="school_family_earlier">Earlier</string>
     <string name="school_family_other_day">Another day</string>
     <string name="school_family_other_days">Other days</string>
-    <string name="school_family_somebody_away">Somebody’s away or late</string>
-    <string name="school_family_name_away">%1$s is away or late</string>
+    <string name="school_family_somebody_away">Say who’s away or late</string>
+    <string name="school_family_name_away">Say %1$s is away or late</string>
     <string name="school_child_was_here">Was at school today</string>
     <string name="school_child_here_at">Here at %1$s</string>
     <string name="school_child_was_away">Was away today</string>
@@ -57,7 +57,6 @@
     <!-- A test's points, of how many. -->
     <string name="school_family_points">%1$s of %2$s</string>
     <!-- [button] Says ahead that a child won't come to school, or comes later. -->
-    <string name="school_family_away">Away or late</string>
     <!-- Why a child won't be at school. -->
     <string name="school_family_away_sick">Sick</string>
     <!-- A family said their child comes later. -->

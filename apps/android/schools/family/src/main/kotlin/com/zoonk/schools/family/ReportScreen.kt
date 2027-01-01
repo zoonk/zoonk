@@ -22,10 +22,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.audio.AudioOutput
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DetailRow
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -122,6 +125,8 @@ fun ReportScreen(
     }
 }
 
+private const val RECENT_TESTS = 3
+
 private enum class Part { Tests, Earlier, Notes, Days }
 
 @Composable
@@ -143,11 +148,31 @@ private fun ReportDoors(
             it.state != com.zoonk.schools.api.models.SeeStudentDaysOutputDaysInner.State.AHEAD &&
                 it.state != com.zoonk.schools.api.models.SeeStudentDaysOutputDaysInner.State.NOT_TAKEN
         }
-    if (report == null && !hasDays && details.notes.isEmpty() && details.writing == null) Text(stringResource(R.string.school_nothing_yet))
+    val hasReport = !report?.terms.isNullOrEmpty()
+    if (!hasReport) {
+        if (hasDays) DaysAtSchool(details.days)
+        if (tests.isNotEmpty()) {
+            var all by rememberSaveable { mutableStateOf(false) }
+            val shown = if (all) tests else tests.take(RECENT_TESTS)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionHeader(testName)
+                DayRows(shown) { SharedTestRow(it) }
+                if (tests.size > shown.size) {
+                    TextButton(onClick = { all = true }, edge = ButtonEdge.Start) {
+                        Text(stringResource(R.string.school_look_more, tests.size - shown.size))
+                    }
+                }
+            }
+        }
+        if (report == null && !hasDays && details.notes.isEmpty() && details.writing == null) {
+            Text(stringResource(R.string.school_nothing_yet))
+        }
+        if (details.notes.isEmpty()) return
+    }
     Doors {
-        if (tests.isNotEmpty()) Door(testName, PictureKind.Test) { part = Part.Tests }
+        if (hasReport && tests.isNotEmpty()) Door(testName, PictureKind.Test) { part = Part.Tests }
         if (details.notes.isNotEmpty()) Door(notes, PictureKind.Notes) { part = Part.Notes }
-        if (hasDays) Door(days, PictureKind.Plan) { part = Part.Days }
+        if (hasReport && hasDays) Door(days, PictureKind.Plan) { part = Part.Days }
         if (report != null && report.terms.isNotEmpty()) {
             val paper = report.paper.words.reportCard
             Door(paper, PictureKind.ReportCard) { onOpenPaper(paper) }
