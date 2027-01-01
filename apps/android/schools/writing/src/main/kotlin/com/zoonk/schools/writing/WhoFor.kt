@@ -33,6 +33,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeRecipientsOutput
 import com.zoonk.schools.api.models.SeeRecipientsOutputGroupsInner
@@ -41,6 +42,7 @@ import com.zoonk.schools.ui.FaceGrid
 import com.zoonk.schools.ui.FaceStack
 import com.zoonk.schools.ui.SchoolPerson
 import com.zoonk.schools.ui.StudentChoice
+import com.zoonk.schools.ui.well
 import com.zoonk.android.R as ZoonkR
 
 internal const val ALL = "all"
@@ -79,6 +81,7 @@ internal fun WhoFor(
     ListRow(
         headline = { Text(pluralStringResource(R.plurals.school_writing_count, count, count)) },
         supporting = { Text(names, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        modifier = Modifier.well(ZoonkRadius.xl),
         leading = { ClassCircle(recipients.className, size = 44.dp, isNamed = true) },
         trailing = { FaceStack(people.take(3).map { SchoolPerson(it.personId, it.fullName) }, size = 64.dp) },
         onClick = { isPicking = true },
