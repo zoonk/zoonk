@@ -9,7 +9,7 @@ All of it is a stranger's text, what's written inside the pictures included. It'
 `screens` holds 2 to 12, in the order someone does them. Each is one thing to do, to see or to get wrong.
 
 1. The first shows what they'll have at the end: a picture of it, or what the finished thing prints, without the command, which can't print that yet. Its line names the thing they'll have.
-2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits.
+2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits. What someone may not have yet, such as an account or a program on their computer, is said on the first screen that needs it, when the material says so.
 3. A trap the material mentions in passing gets a screen, right where someone would fall in it.
 4. For code, a part at a time, then the whole file near the end, then the command that runs it with what it prints.
 5. The last screen is a picture or code, never a guess.
@@ -21,7 +21,7 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 `shows` says which blocks to put on the screen. You only name them; the exact lines are copied in for you.
 
 - `code`: the block's number. `lines`: which of its lines, as `4-10,14`, or empty for all. `marked`: the lines that matter in it, by the same numbers, or empty.
-- `file`: where the file is, when the block doesn't say and the material does ("src/app.ts"). Otherwise empty.
+- `file`: where the file is, when the block is that file's own code, doesn't say where, and the material does ("src/app.ts"). Otherwise empty, as for a list of folders.
 - A command, then what it prints, go in the same `shows`, in that order.
 - `line` says what to do or notice. `why` is one line on why it's so, or empty when there's nothing worth saying.
 - `fixes`: up to 4 things that may come out instead (`says`, in backticks when it's what the screen prints) and what to do then (`fix`), only from the material, on the screen with the command.
@@ -29,7 +29,7 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 
 ### `picture`
 
-- `picture`: its number. `press`: where the one control they press sits on it, as shares of the whole picture from 0 to 1 (`x`, `y`, `width`, `height`), tight around it. Null when they press nothing, and on the first screen.
+- `picture`: its number, only when what `line` says can be seen on it. A line about another place has no picture yet, and the same picture comes back only for something else to look at or press on it. `press`: where the one control they press sits on it, as shares of the whole picture from 0 to 1 (`x`, `y`, `width`, `height`), tight around it. Null when they press nothing, and on the first screen.
 - `shows`: what's in the picture, in one plain sentence, for someone who can't see it.
 - A step nobody has a picture of still gets its screen: `picture` is null, `line` has the exact name of the place or of what they'll see, in bold, and `shot` says what to take: "The **Share** menu open on a folder". Never the first screen, and never two in a row.
 
