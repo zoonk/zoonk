@@ -188,7 +188,7 @@ internal fun TalkScreen(
                 }
 
                 helper != null -> {
-                    Helper(helper)
+                    Helper(helper, heard = stringResource(R.string.school_talk_ask, helper.shortName))
                 }
 
                 helpers.isEmpty() -> {
@@ -196,6 +196,14 @@ internal fun TalkScreen(
                 }
 
                 else -> {
+                    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
+                        KindPicture(PictureKind.AskAdult, 80.dp)
+                        Text(
+                            stringResource(R.string.school_talk_who),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.headlineMedium,
+                        )
+                    }
                     helpers.forEach { adult ->
                         Helper(adult) { picked = adult.personId }
                     }
@@ -246,22 +254,23 @@ private fun Hear(
 @Composable
 private fun Helper(
     helper: SeeTalkOutputHelpersInner,
+    heard: String = helper.shortName,
     pick: (() -> Unit)? = null,
 ) {
     Box {
         val surface = if (pick == null) Modifier else Modifier.well(24.dp).clickable(role = Role.Button, onClick = pick)
         Column(
-            surface.fillMaxWidth().padding(horizontal = 16.dp, vertical = 32.dp),
+            surface.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (pick == null) 32.dp else 20.dp),
             Arrangement.spacedBy(12.dp),
             Alignment.CenterHorizontally,
         ) {
-            PersonFace(helper.personId, helper.initials, size = 128.dp)
+            PersonFace(helper.personId, helper.initials, size = if (pick == null) 128.dp else 96.dp)
             Text(helper.shortName, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineSmall)
             helper.place?.let {
                 Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
-        Hear(listOfNotNull(helper.shortName, helper.place).joinToString(". "), Modifier.align(Alignment.TopEnd).padding(8.dp))
+        Hear(listOfNotNull(heard, helper.place).joinToString(". "), Modifier.align(Alignment.TopEnd).padding(8.dp))
     }
 }
 

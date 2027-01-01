@@ -38,6 +38,7 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeHandInOutput
 import com.zoonk.schools.api.models.SeeHandInOutput.State
@@ -54,8 +55,10 @@ import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.ThingHead
-import com.zoonk.schools.ui.showTestDays
+import com.zoonk.schools.ui.showNearDay
+import com.zoonk.schools.ui.showPastDay
 import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
 import com.zoonk.android.R as ZoonkR
 
 private const val MAX_TEXT = 20_000
@@ -86,7 +89,7 @@ internal fun OwnWorkScreen(
             val task = (shown as? OwnWork.ToHandIn)?.task
             ThingHead(
                 page.title,
-                line = task?.dueOn?.let { showTestDays(it.toJavaLocalDate(), null, task.today.toJavaLocalDate()) },
+                line = task?.dueOn?.let { showDue(it.toJavaLocalDate(), task.today.toJavaLocalDate()) },
                 art = { size ->
                     when (shown) {
                         is OwnWork.ToHandIn -> {
@@ -210,6 +213,17 @@ private fun HandIn(
         if (task.state == State.HANDED_IN) WithTeacher()
     }
 }
+
+@Composable
+internal fun showDue(
+    day: LocalDate,
+    today: LocalDate,
+): String =
+    if (day < today) {
+        stringResource(R.string.school_work_due, showPastDay(day, today, currentLocale()))
+    } else {
+        stringResource(R.string.school_work_by, showNearDay(day, today))
+    }
 
 private fun String.withoutEnd(): String = trim().trimEnd('.', '!', ':', ';', ',', '…')
 

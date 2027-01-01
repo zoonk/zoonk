@@ -11,6 +11,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.labelCased
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.AssignmentKind
 import com.zoonk.schools.api.models.DayItem
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.app.SchoolsContainer
@@ -24,6 +25,7 @@ import com.zoonk.schools.student.work.ItemDoor
 import com.zoonk.schools.student.work.Picture
 import com.zoonk.schools.student.work.StartButton
 import com.zoonk.schools.student.work.rememberItemOpener
+import com.zoonk.schools.student.work.showDue
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
@@ -85,7 +87,7 @@ internal fun ColumnScope.DayNow(
     val language = day.speaking.firstOrNull()?.takeIf { day.top == null }
     val first = day.top ?: day.next.firstOrNull()?.takeIf { language == null }
     val locale = currentLocale()
-    val due: @Composable (DayItem) -> String? = { item ->
+    val testDay: @Composable (DayItem) -> String? = { item ->
         item.dueOn
             ?.let(LocalDate::parse)
             ?.takeIf { it >= today }
@@ -94,7 +96,24 @@ internal fun ColumnScope.DayNow(
     val missed = stringResource(R.string.school_today_away)
     val days = day.catchUp?.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
     val checked = stringResource(R.string.school_today_from_teacher)
-    val workLine: @Composable (DayItem) -> String? = { if (it.hasWords) checked else due(it) }
+    val workLine: @Composable (DayItem) -> String? = { item ->
+        when {
+            item.kind == AssignmentKind.TEST -> {
+                testDay(item)
+            }
+
+            item.hasWords -> {
+                checked
+            }
+
+            else -> {
+                item.dueOn
+                    ?.let(LocalDate::parse)
+                    ?.takeIf { it >= today }
+                    ?.let { showDue(it, today) }
+            }
+        }
+    }
     val cards = mutableListOf<@Composable () -> Unit>()
     if (overview != null && !older && here.hasLessons && ownBuddy() == null) cards.add { PickBuddyCard(app) }
     if (days != null && (first != null || language != null)) {
@@ -110,7 +129,7 @@ internal fun ColumnScope.DayNow(
                 when {
                     item.isAgain -> stringResource(R.string.school_today_try_again)
                     item.isMissed -> stringResource(R.string.school_today_with_teacher)
-                    else -> due(item)
+                    else -> testDay(item)
                 }
             ItemDoor(item, languages, opener, line)
         }

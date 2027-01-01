@@ -123,7 +123,7 @@ private fun ReportDoors(
     val report = details.report
     val earlier = report?.terms.orEmpty().drop(1)
     val tests = report?.tests.orEmpty()
-    val days = stringResource(R.string.school_student_days)
+    val days = stringResource(R.string.school_student_away)
     val notes = stringResource(R.string.school_student_notes)
     val testName = stringResource(R.string.school_family_tests)
     val previous = stringResource(R.string.school_family_earlier)
