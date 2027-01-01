@@ -156,7 +156,10 @@ export function toResult({
   });
 }
 
-/** Students who owe a mark in a column a teacher fills by hand, and whom nobody asked for it yet. */
+/**
+ * Students who owe a mark in a column a teacher fills by hand, and whom nobody asked for it yet. While most have none
+ * their teacher is still typing them, and would be asking for what's already on the desk.
+ */
 export function findToAsk({
   columns,
   students,
@@ -167,15 +170,27 @@ export function findToAsk({
   return (
     columns
       .filter(({ kind }) => kind === "byHand")
-      .map((column) => ({
-        column,
-        students: students.filter(({ cells, hasLeft }) => {
-          const cell = cells[column.id];
-          return !hasLeft && cell?.state === "missing" && !cell.isAsked;
-        }),
-      }))
+      .map((column) => {
+        const owing = students.filter(
+          ({ cells, hasLeft }) =>
+            !hasLeft && cells[column.id] && cells[column.id]?.state !== "notOwed",
+        );
+
+        const missing = owing.filter(({ cells }) => cells[column.id]?.state === "missing");
+        const isTyped = missing.length * 2 <= owing.length;
+
+        return {
+          column,
+          students: isTyped ? missing.filter(({ cells }) => !cells[column.id]?.isAsked) : [],
+        };
+      })
       .find((asked) => asked.students.length > 0) ?? null
   );
+}
+
+/** What a child does is written in words there, and nothing is ever marked. */
+export function hasOnlyComments({ scales }: Pick<SeenGrades, "scales">): boolean {
+  return Object.values(scales).every(({ kind }) => kind === "comment");
 }
 
 export function hasOverall({

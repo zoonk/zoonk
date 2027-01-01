@@ -8,12 +8,10 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { CountMark } from "../look/count-mark";
 import { type CellMove, MarkCell, ShownMark } from "./mark-cell";
 import { ResultText } from "./mark-text";
 import { MarksTable } from "./marks-table";
-import { missingGrades } from "./missing-grade";
 import {
   type GradeColumn,
   type GradeStudent,
@@ -27,6 +25,7 @@ import {
 import { ColumnTabs, TermHead } from "./term-head";
 import { type MarkPlace, type TypedPlace, toMarkKey, type useMarkSaver } from "./use-mark-saver";
 import { usePasteMarks } from "./use-paste-marks";
+import { type TableData, focusMark, usePickedColumn } from "./use-picked-column";
 
 export type OpenedSheet =
   | { column: GradeColumn; is: "closed"; student: GradeStudent }
@@ -34,27 +33,7 @@ export type OpenedSheet =
   | { enrollmentId: string; is: "result" }
   | { is: "add" };
 
-type Term = SeenGrades["terms"][number];
-
 const STEPS = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] } as const;
-
-/** Puts the keyboard on one mark, by its column and its row. False when it has no box to type in. */
-function focusMark(
-  table: HTMLElement | null,
-  { column, student }: { column: number; student: number },
-): boolean {
-  // A row starts with the student's name.
-  const cell = table?.querySelector("tbody")?.rows[student]?.cells[column + 1];
-  const field = cell?.querySelector<HTMLElement>("input, select");
-
-  if (!field?.getClientRects().length) {
-    return false;
-  }
-
-  field.focus();
-  field?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  return Boolean(field);
-}
 
 /** What one student's term adds up to, which opens how it was made. */
 function ResultCell({
@@ -127,51 +106,6 @@ function moveMark({
   }));
 
   onTheWay.some((place) => focusMark(table, place));
-}
-
-type TableData = {
-  columns: readonly GradeColumn[];
-  students: readonly GradeStudent[];
-  term: Term;
-  table: React.RefObject<HTMLDivElement | null>;
-};
-
-function usePickedColumn({
-  columns,
-  students,
-  table,
-  term,
-  hasResult,
-}: TableData & { hasResult: boolean }) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const [seen, setSeen] = useState(() => columns.map((one) => one.id));
-
-  if (columns.length !== seen.length) {
-    setSeen(columns.map((one) => one.id));
-    const added = columns.find((one) => !seen.includes(one.id));
-
-    if (added) {
-      setPicked(added.id);
-    }
-  }
-
-  const active = columns.find(({ id }) => id === picked)?.id ?? (hasResult ? null : columns[0]?.id);
-  const [first] = active === null ? missingGrades({ columns, students, termKey: term.key }) : [];
-
-  const missing = first
-    ? () => {
-        setPicked(first.column.id);
-
-        requestAnimationFrame(() =>
-          focusMark(table.current, {
-            column: columns.indexOf(first.column),
-            student: students.indexOf(first.student),
-          }),
-        );
-      }
-    : null;
-
-  return { active, missing, pick: setPicked };
 }
 
 /** One term: a column for each thing that counts, and the result as it's typed. */
@@ -272,7 +206,16 @@ export function TermTable({
   };
 
   const t = useExtracted();
-  const { active, pick, missing } = usePickedColumn({ columns, hasResult, students, table, term });
+
+  const { active, pick, missing } = usePickedColumn({
+    columns,
+    hasResult,
+    scales,
+    students,
+    table,
+    term,
+  });
+
   const overall = t({ description: "A student's result for the term.", message: "Overall" });
 
   return (

@@ -4,6 +4,7 @@ import { getTeachPath } from "@/lib/school-paths";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
+import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type PlanView, isSentBack, isToRead, isToSend } from "./plan-parts";
 import { type PlanActions } from "./use-plan-actions";
@@ -12,6 +13,8 @@ type Props = {
   actions: PlanActions;
   /** Asks what should change. */
   onChange: () => void;
+  /** Before its day there's a class to prepare, and nobody to start it with. */
+  onPrint?: () => void;
   /** Writes to the other one of the two. */
   onWrite: () => void;
   view: PlanView;
@@ -38,10 +41,15 @@ function ReaderActions({ actions, onWrite }: Pick<Props, "actions" | "onWrite">)
   );
 }
 
-function StartClass({ sessionId }: { sessionId: string }) {
+function TheClass({ onPrint, sessionId }: Pick<Props, "onPrint"> & { sessionId: string }) {
   const t = useExtracted();
 
-  return (
+  return onPrint ? (
+    <EnterButton onClick={onPrint}>
+      <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+      {t({ description: "Prints this page.", message: "Print" })}
+    </EnterButton>
+  ) : (
     <EnterLink href={getTeachPath(sessionId)}>
       {t({ description: "[button] A teacher starts giving a class.", message: "Start class" })}
     </EnterLink>
@@ -49,7 +57,7 @@ function StartClass({ sessionId }: { sessionId: string }) {
 }
 
 /** Whoever teaches it: what's asked of them first, and the class itself after that. */
-function TeacherActions({ actions, onChange, onWrite, view: { seen } }: Props) {
+function TeacherActions({ actions, onChange, onPrint, onWrite, view: { seen } }: Props) {
   const t = useExtracted();
   const change = t({ description: "Changes a class plan as asked.", message: "Change it" });
 
@@ -83,13 +91,13 @@ function TeacherActions({ actions, onChange, onWrite, view: { seen } }: Props) {
           })}
         </EnterButton>
       ) : (
-        <StartClass sessionId={seen.id} />
+        <TheClass onPrint={onPrint} sessionId={seen.id} />
       )}
     </>
   );
 }
 
-/** The page's one next step: read it, change it, start it, or take it to their next class once it's over. */
+/** The page's one next step: read it, change it, print it, start it, or take it to their next class once it's over. */
 export function PlanBar(props: Props) {
   const t = useExtracted();
   const { actions, onWrite, view } = props;
