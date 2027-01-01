@@ -1,9 +1,9 @@
 "use client";
 
 import { getClassKeysPath } from "@/lib/class-paths";
-import { getNotTakenPath, getRollPath } from "@/lib/school-paths";
 import { type SeenFamiliesWaiting } from "@zoonk/core/schools/today/see-families-waiting";
 import { useExtracted } from "next-intl";
+import { findNotTaken } from "./find-not-taken";
 import { nameSome } from "./name-some";
 import {
   useDrawFamilies,
@@ -188,21 +188,15 @@ function useDrawLines() {
     }));
 
   const notTaken = (school: WaitingSchool, now: number): DrawnLine[] => {
-    const { today, untaken } = school.notTaken;
-    const overdue = untaken.filter(({ lateAt }) => Date.parse(lateAt) <= now);
-    const names = [...new Set(overdue.map(({ className }) => className))];
-    const [first] = overdue;
+    const found = findNotTaken({ now, school });
 
-    return first
+    return found
       ? [
           {
             action: open,
-            end: nameSome(names),
-            href:
-              names.length === 1
-                ? getRollPath({ classId: first.classId, day: today, slot: first.slot })
-                : getNotTakenPath(school.id),
-            quantity: countClasses(names.length),
+            end: nameSome(found.names),
+            href: found.href,
+            quantity: countClasses(found.names.length),
             title: t("Attendance not taken"),
           },
         ]

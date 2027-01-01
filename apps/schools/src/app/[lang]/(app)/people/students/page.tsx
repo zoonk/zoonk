@@ -1,18 +1,14 @@
-import { SchoolOnly } from "@/components/app/school-only";
 import { StudentTiles } from "@/components/look/student-tiles";
-import { AddLink } from "@/components/school/add-link";
 import { ClassRow, pickClass } from "@/components/school/class-row";
-import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
+import { PeoplePage } from "@/components/school/people-page";
+import { type CurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentPath } from "@/lib/school-paths";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { getPeople } from "@zoonk/core/schools/people/get-people";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/people/students">;
 
@@ -61,35 +57,17 @@ async function Students({
   );
 }
 
-async function Add() {
-  const current = await getCurrentSchool();
-  return current?.areas.people === "change" ? <AddLink /> : null;
-}
-
 export default async function StudentsPage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      action={
-        <Suspense fallback={null}>
-          <Add />
-        </Suspense>
-      }
-      back={{
-        href: "/people",
-        label: t({
-          description: "[school] Everybody at a school: its classes, students, families and staff.",
-          message: "School",
-        }),
-      }}
+    <PeoplePage
+      add={{ can: (areas) => areas.people === "change" }}
+      can={({ people }) => people !== undefined}
+      next="/people/students"
       title={t("Students")}
     >
-      <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
-        <SchoolOnly can={({ people }) => people !== undefined} next="/people/students">
-          {({ school }) => <Students school={school} searchParams={searchParams} />}
-        </SchoolOnly>
-      </Suspense>
-    </PlaceChildPage>
+      {({ school }) => <Students school={school} searchParams={searchParams} />}
+    </PeoplePage>
   );
 }
