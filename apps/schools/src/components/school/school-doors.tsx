@@ -6,7 +6,8 @@ import { Door, Doors } from "../look/doors";
 import { type Classes } from "./class-row";
 
 const FACES = 3;
-const FACE_SIZE = "54cqw";
+/** Three of them, overlapped, are as wide as the place they're drawn in. Any larger and they leave its middle. */
+const FACE_SIZE = "40cqw";
 
 function Faces({ people }: { people: ListedPeople["people"] }) {
   return <FaceStack isNamed people={people.slice(0, FACES)} size={FACE_SIZE} />;
