@@ -155,7 +155,7 @@ describe(requestWriting, () => {
       userFixture(),
     ]);
 
-    const { lessonIds } = await makeTraining(other.organizationId);
+    const { lessonIds } = await makeOwnTraining({ organizationId: other.organizationId });
 
     await expect(askFor({ lessonIds, organizationId, userId: user.id })).resolves.toStrictEqual({
       status: "notFound",
@@ -260,10 +260,12 @@ describe(requestNaming, () => {
 
   it("counts every try at the free course, so one that keeps failing stops at the day's limit", async () => {
     const { organizationId } = await makeCompany();
+
     const [user, training] = await Promise.all([
       userFixture(),
       makeOwnTraining({ organizationId }),
     ]);
+
     const { courseId, trainingId } = training;
 
     const failToName = async () => {
@@ -287,7 +289,7 @@ describe(requestNaming, () => {
       userFixture(),
     ]);
 
-    const theirs = await makeTraining(other.organizationId);
+    const theirs = await makeOwnTraining({ organizationId: other.organizationId });
 
     await expect(
       name({ organizationId, training: theirs, userId: user.id }),
@@ -320,6 +322,7 @@ describe(requestNaming, () => {
 
   it("leaves the free course of a company with a plan alone", async () => {
     const [{ db: client, organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
+
     await name({
       organizationId,
       training: await makeOwnTraining({ organizationId }),

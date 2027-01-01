@@ -2,8 +2,6 @@ import "server-only";
 import { type Filter, and, asc, db, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { listBookWords } from "../../../library/drawings/drawing-words";
-import { type DrawnLine } from "../../../library/drawings/drawn-lines";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type BrandActor } from "../../_utils/brand-actor";
@@ -12,6 +10,7 @@ import { readDrawnDetail } from "../../courses/_utils/drawn-detail";
 import { NOT_FOUND } from "../_utils/not-found";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
+import { drawnTextSchema, toDrawnText } from "./drawn-text";
 import {
   SCREEN_PARTS_INCLUDE,
   lessonPracticeFields,
@@ -213,44 +212,6 @@ export const getCourse = defineCapability({
   title: "Course",
 });
 
-const lineSchema = z.object({
-  at: z.string().meta({ description: "Where it is, as a change of its words names it" }),
-  text: z.string(),
-});
-
-const drawnSchema = z
-  .object({
-    map: z.array(lineSchema).meta({ description: "What it says at the end, all it taught" }),
-    onPicture: z.array(z.string()).meta({ description: "The words written on its drawing" }),
-    screens: z.array(
-      z.object({
-        drop: z
-          .string()
-          .optional()
-          .meta({ description: "Names this screen when it's to go. Missing: it has to stay" }),
-        lines: z.array(lineSchema),
-      }),
-    ),
-  })
-  .meta({
-    description:
-      "For a lesson taught on one drawing: every line it says, screen by screen. null for a lesson made of separate screens",
-  });
-
-function toDrawnText(
-  detail: Awaited<ReturnType<typeof readDrawnDetail>>,
-): z.input<typeof drawnSchema> | null {
-  const toLines = (lines: readonly DrawnLine[]) => lines.map(({ at, text }) => ({ at, text }));
-
-  return (
-    detail && {
-      map: toLines(detail.map),
-      onPicture: listBookWords(detail.drawing),
-      screens: detail.screens.map(({ drop, lines }) => ({ drop, lines: toLines(lines) })),
-    }
-  );
-}
-
 export const getLesson = defineCapability({
   command: "lesson",
   description:
@@ -288,7 +249,7 @@ export const getLesson = defineCapability({
       }),
     ),
     ...lessonPracticeFields,
-    drawn: drawnSchema.nullable(),
+    drawn: drawnTextSchema.nullable(),
     title: z.string(),
     version: z
       .int()

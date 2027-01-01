@@ -56,6 +56,10 @@ async function readDrawnLesson({
 }
 
 type Edits = z.output<typeof drawnEditsSchema>;
+
+/** What stops a change before there's one. */
+type Stopped = Exclude<DrawnAnswer, { batchId: string }>;
+
 type Read = NonNullable<Awaited<ReturnType<typeof readDrawnLesson>>>;
 
 type Remade =
@@ -123,7 +127,7 @@ async function toSubmission(
   editor: CompanyEditor,
   edits: Edits,
   reason = "",
-): Promise<DrawnAnswer | Submission> {
+): Promise<Stopped | Submission> {
   const { lessonId, requestKey, version } = edits;
   const { organizationId } = editor;
   const isAgain = await db.query.contentFixes.findFirst({ where: { organizationId, requestKey } });
@@ -191,9 +195,7 @@ export async function publishDrawnLesson({
 export async function proposeDrawnLesson(
   editor: CompanyEditor,
   { reason, ...edits }: Edits & { reason: string },
-): Promise<
-  Exclude<DrawnAnswer, { batchId: string }> | SubmitRefusal | { batchId: string; status: "stored" }
-> {
+): Promise<Stopped | SubmitRefusal | { batchId: string; status: "stored" }> {
   const submission = await toSubmission(editor, edits, reason);
   return "status" in submission ? submission : submitChanges(editor, submission);
 }

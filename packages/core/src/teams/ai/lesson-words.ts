@@ -1,10 +1,7 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import {
-  type CapabilityRefusal,
-  defineCapability,
-} from "../../brands/capabilities/define-capability";
+import { defineCapability } from "../../brands/capabilities/define-capability";
 import { drawnEditsSchema } from "../../brands/courses/drawn-edits-contract";
 import { proposeDrawnLesson } from "../../brands/courses/publish-drawn-lesson";
 import { getProposalUrl } from "../proposals/proposal-url";
@@ -15,36 +12,23 @@ const MAX_REASON = 500;
 type Refused = Exclude<Awaited<ReturnType<typeof proposeDrawnLesson>>, { status: "stored" }>;
 
 /** What the editor shows on the line itself, said to an AI. */
-function toRefusal(refused: Refused): CapabilityRefusal {
-  switch (refused.status) {
-    case "tooManyWaiting":
-      return { status: "tooManyWaiting" };
-    case "numberLeft": {
-      const left = refused.left.map(({ at, number }) => `${at}: ${number}`).join(", ");
-
-      return {
-        message: `Its drawing still shows these numbers, so its words and its picture would disagree (${left}). Change the same number in onPicture, or leave it.`,
-        status: "invalid",
-      };
-    }
-    case "tooLong":
-      return {
-        message: `Too long for where they stand on the drawing: ${refused.words.join(", ")}. Say them shorter.`,
-        status: "invalid",
-      };
-    case "changed":
-      return {
-        message: "Nothing would change, or somebody changed it since. Read get_lesson again.",
-        status: "invalid",
-      };
-    default:
-      return {
-        message:
-          ("message" in refused && refused.message) ||
-          "That lesson isn't on a drawing of this company's, or it can't be made with those words. get_lesson has its lines.",
-        status: "invalid",
-      };
+function toMessage(refused: Exclude<Refused, { status: "tooManyWaiting" }>): string {
+  if (refused.status === "numberLeft") {
+    const left = refused.left.map(({ at, number }) => `${at}: ${number}`).join(", ");
+    return `Its drawing still shows these numbers, so its words and its picture would disagree (${left}). Change the same number in onPicture, or leave it.`;
   }
+
+  if (refused.status === "tooLong") {
+    return `Too long for where they stand on the drawing: ${refused.words.join(", ")}. Say them shorter.`;
+  }
+
+  if (refused.status === "changed") {
+    return "Nothing would change, or somebody changed it since. Read get_lesson again.";
+  }
+
+  return "message" in refused
+    ? refused.message
+    : "That lesson isn't on a drawing of this company's, or it can't be made with those words. get_lesson has its lines.";
 }
 
 const { dropped, lessonId, onPicture, requestKey, said, version } = drawnEditsSchema.shape;
@@ -88,7 +72,9 @@ export const suggestLessonWords = defineCapability({
     const answer = await proposeDrawnLesson(caller, input);
 
     if (answer.status !== "stored") {
-      return toRefusal(answer);
+      return answer.status === "tooManyWaiting"
+        ? { status: "tooManyWaiting" }
+        : { message: toMessage(answer), status: "invalid" };
     }
 
     const { batchId } = answer;
