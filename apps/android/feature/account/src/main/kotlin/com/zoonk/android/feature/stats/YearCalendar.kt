@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -67,7 +66,7 @@ internal data class CalendarDay(
 
 internal class CalendarLook(
     val color: Color,
-    /** How much of [color] covers an empty day in each band, from the lightest. */
+    /** The opacity of [color] in each band, from the lightest. */
     val shades: List<Float>,
     val title: String,
     val low: String,
@@ -105,7 +104,7 @@ internal fun YearCalendar(
             NAMED_ROWS.associateWith { row -> firstWeek.getOrNull(row)?.let { weekdayNames(locale).short[it.date.dayOfWeek] }.orEmpty() }
         }
 
-    fun shade(share: Float) = lerp(track, look.color, share)
+    fun shade(opacity: Float) = look.color.copy(alpha = opacity)
 
     fun fill(band: Int) = if (band == 0) track else shade(look.shades[band - 1])
 
@@ -408,7 +407,7 @@ private val ACTIVITY_SHADES = listOf(0.25f, 0.45f, 0.7f, 1f)
 private const val FULL_ENERGY = 100.0
 private const val ENERGY_TENTHS = 10
 
-/** Main's `bg-energy/10` to `bg-energy/78`, so a few weeks of study show as a slope, then solid for a full day. */
+/** One for every tenth, so a few weeks of study show as a slope, then the solid one for a full day alone. */
 private val ENERGY_SHADES = List(ENERGY_TENTHS) { 0.1f + 0.075f * it } + 1f
 
 private val ENERGY_LEGEND_SHADES = listOf(0, 3, 5, 8, ENERGY_TENTHS).map(ENERGY_SHADES::get)

@@ -176,10 +176,7 @@ struct StatsCalendar: View {
       ForEach(Array((legendShades ?? Array(shades.dropFirst())).enumerated()), id: \.offset) {
         _, shade in
         RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(shades[0])
-          .overlay {
-            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(shade)
-          }
+          .fill(shade)
           .aspectRatio(1, contentMode: .fit)
           .frame(maxWidth: swatchSize)
       }
@@ -196,12 +193,9 @@ struct StatsCalendar: View {
   private var grid: some View {
     Canvas { context, size in
       for (index, day) in visibleDays.enumerated() {
-        let path = Path(roundedRect: square(index), cornerRadius: 2)
-        context.fill(path, with: .color(shades[0]))
-
-        if day.step > 0, shades.indices.contains(day.step) {
-          context.fill(path, with: .color(shades[day.step]))
-        }
+        let shade = shades.indices.contains(day.step) ? shades[day.step] : shades[0]
+        context.fill(
+          Path(roundedRect: square(index), cornerRadius: 2), with: .color(shade))
       }
 
       if let inspected {
