@@ -17,7 +17,7 @@ import {
   skillFixture,
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { FE_STRUCTURE, examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 
 const ROUNDS = [
   ["Adding like terms", "Solving one-step equations", "Using parentheses"],
@@ -177,6 +177,16 @@ export async function createMappedGoal(userId: string, { exam = false, written =
 
   await mapGoalSkills({ goalId: goal.id, written });
   return goal;
+}
+
+/** As research does when the goal's exam makes each candidate choose which one they sit. */
+export async function findExamWithChoice(goalId: string) {
+  const blueprint = await examBlueprintFixture({ name: "FE", structure: FE_STRUCTURE });
+
+  await db
+    .update(tables.goals)
+    .set({ examBlueprintId: blueprint.id })
+    .where(eq(tables.goals.id, goalId));
 }
 
 export async function createGoalAtAboutYou(userId: string, answered: string[] = BEFORE_ABOUT_YOU) {

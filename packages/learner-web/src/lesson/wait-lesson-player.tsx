@@ -65,8 +65,13 @@ function OwnLesson({ goal, onRead, onReady, read }: OwnLessonProps) {
 
   const { firstLesson, limit, run } = useFirstLesson({
     generation,
-    onRead,
-    onRequired: () => setSetupFirst(true),
+    onRead: (next, asking) => {
+      onRead(next);
+
+      if (asking) {
+        setSetupFirst(true);
+      }
+    },
     read,
     readFirstLesson: readFirstLessonAction,
     rereads: true,

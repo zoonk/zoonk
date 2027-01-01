@@ -4,12 +4,11 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { FE_STRUCTURE, examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, followRun } from "./generation-run";
 import { createTap, deliverTap } from "./late-tap";
-import { ANSWERED, mapGoalSkills, planReveal } from "./onboarding-fixtures";
+import { ANSWERED, findExamWithChoice, mapGoalSkills, planReveal } from "./onboarding-fixtures";
 import { openAs, playStudyLesson, pressThrough, storyOnward } from "./study-flow";
 import { createStudySet } from "./study-set";
 
@@ -100,12 +99,7 @@ test("lesson 1 can start while the rest of the plan has stopped", async ({
 
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 
-  const blueprint = await examBlueprintFixture({ name: "FE", structure: FE_STRUCTURE });
-
-  await db
-    .update(tables.goals)
-    .set({ examBlueprintId: blueprint.id })
-    .where(eq(tables.goals.id, goal.id));
+  await findExamWithChoice(goal.id);
 
   await page.getByRole("radio", { name: "Where the electron is most likely to be found" }).click();
 

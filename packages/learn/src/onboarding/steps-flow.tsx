@@ -167,28 +167,34 @@ export function StepsFlow({
     run: followed,
   } = useFirstLesson({
     generation,
-    onRead: ({ firstLesson: read, generationId, hold }) =>
-      setState((current) =>
-        current.view === view
-          ? {
-              ...current,
-              view: {
-                ...view,
-                firstLesson: read,
-                generationId,
-                guide: { ...view.guide, lesson: { ...view.guide.lesson, hold } },
-              },
-            }
-          : current,
-      ),
-    onRequired: (required) => setState((current) => askRequired({ required, state: current })),
+    onRead: ({ firstLesson: read, generationId, hold }, asking) =>
+      setState((current) => {
+        // An answer saved since this read was sent already brought a newer setup.
+        if (current.view !== view) {
+          return current;
+        }
+
+        if (asking) {
+          return askRequired({ state: current, view: asking });
+        }
+
+        return {
+          ...current,
+          view: {
+            ...view,
+            firstLesson: read,
+            generationId,
+            guide: { ...view.guide, lesson: { ...view.guide.lesson, hold } },
+          },
+        };
+      }),
     read: {
       firstLesson: view.firstLesson,
       generationId: view.generationId,
       goalId: view.goal.id,
       hold: view.guide.lesson.hold,
     },
-    readFirstLesson: actions.readFirstLesson,
+    readFirstLesson: (goalId) => actions.readFirstLesson(goalId, tailor),
   });
 
   const restart = useStartOver({ actions: queue, goalIds: state.view.goalIds, navigation });

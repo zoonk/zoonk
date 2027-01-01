@@ -217,10 +217,15 @@ export type RevealedPlan = {
 
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
 
+export type FirstLessonReply = Pick<OnboardingView, "firstLesson"> & {
+  /** The whole setup, when a question the goal can't be planned without comes before lesson 1. */
+  asking: OnboardingView | null;
+  hold: LessonOneHeld | null;
+};
+
 export type OnboardingActions = {
-  readFirstLesson: (
-    goalId: string,
-  ) => Promise<Pick<OnboardingView, "firstLesson" | "required"> & { hold: LessonOneHeld | null }>;
+  /** `tailor` as in `answer`. */
+  readFirstLesson: (goalId: string, tailor: boolean) => Promise<FirstLessonReply>;
   /** `tailor` goes on with every question left, also once lesson 1 was started. */
   answer: (input: {
     goalId: string;

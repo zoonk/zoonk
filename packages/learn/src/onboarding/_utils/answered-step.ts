@@ -282,32 +282,23 @@ export function saveAnswer({
 
 /**
  * A question the goal can't be planned without that came up while the learner waited on a gate
- * comes first: lesson 1 and the plan wait for it.
+ * comes first: lesson 1 and the plan wait for it. `view` is the setup that asks it.
  */
 export function askRequired({
-  required,
   state,
+  view,
 }: {
-  required: readonly OnboardingStep[];
   state: FlowState;
+  view: OnboardingView;
 }): FlowState {
-  const steps = [
-    ...required.filter((step) => !state.view.steps.includes(step)),
-    ...state.view.steps,
-  ];
-
-  const view = {
-    ...state.view,
-    required: [...new Set([...state.view.required, ...required])],
-    steps,
-  };
+  const asked = { ...state, view: keepAskedRequired({ state, view }) };
 
   if (!isGate(state.current)) {
-    return { ...state, view };
+    return asked;
   }
 
-  const next = findNextStep({ answers: state.queue.answers, steps });
-  return { ...state, current: next, history: arrive({ history: state.history, next }), view };
+  const next = findNextStep({ answers: state.queue.answers, steps: view.steps });
+  return { ...asked, current: next, history: arrive({ history: state.history, next }) };
 }
 
 /** A save that didn't reach the server: everything stays, and nothing is sent until "Try again". */
