@@ -11816,7 +11816,7 @@ msgstr "Lernstand"
 #: src/lib/workbook/report-words.ts
 msgctxt "yqpcOa"
 msgid "Use"
-msgstr "Nutzung"
+msgstr "Beteiligung"
 
 #. Under how many students of a class did some of its work, such as “26 of 28”.
 #: src/components/results/class-report-view.tsx
