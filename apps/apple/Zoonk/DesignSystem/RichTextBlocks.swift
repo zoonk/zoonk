@@ -185,12 +185,12 @@ struct RichTable: View {
           self.cell(
             cell, column: index, style: .body.weight(.semibold), isWhole: isWholeName(cell)
           )
-            .gridColumnAlignment(alignments[index].horizontal)
-            .background {
-              GeometryReader {
-                Color.clear.preference(key: HeaderHeight.self, value: $0.size.height)
-              }
+          .gridColumnAlignment(alignments[index].horizontal)
+          .background {
+            GeometryReader {
+              Color.clear.preference(key: HeaderHeight.self, value: $0.size.height)
             }
+          }
         }
       }
 
