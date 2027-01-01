@@ -44,6 +44,16 @@ import { seeAdmission } from "./see-admission";
 
 vi.mock("@zoonk/auth", () => import("../../../../auth/src/testing"));
 
+const CLOSED = { card: "schoolLeft", code: "schoolLeft" };
+
+/** What a student hears at the door, with the class's code and with their card. */
+async function knock({ classCode, link }: { classCode: string; link: string }) {
+  signOutOfSchool();
+  const found = await findSignInClass(classCode);
+  const { session } = await signInWithCard({ isSharedDevice: true, link });
+  return { card: session.status, code: typeof found === "string" ? found : "open" };
+}
+
 describe("a space our team approved", { timeout: 60_000 }, () => {
   let alone: TeacherAlone;
   let staff: Staff;
@@ -178,13 +188,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     await expect(getMySchools()).resolves.toBeNull();
     await expect(isStudentsSchoolGone()).resolves.toBe(true);
 
-    signOutOfSchool();
-
-    await expect(findSignInClass(classCode)).resolves.toBe("schoolLeft");
-
-    await expect(signInWithCard({ isSharedDevice: true, link })).resolves.toMatchObject({
-      session: { status: "schoolLeft" },
-    });
+    await expect(knock({ classCode, link })).resolves.toStrictEqual(CLOSED);
 
     // One student moved to the younger grade inside a class that's still the older one's.
     await alone.within((client) =>
@@ -252,13 +256,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
 
     await expect(getMySchools()).resolves.toBeNull();
 
-    signOutOfSchool();
-
-    await expect(findSignInClass(classCode)).resolves.toBe("schoolLeft");
-
-    await expect(signInWithCard({ isSharedDevice: true, link })).resolves.toMatchObject({
-      session: { status: "schoolLeft" },
-    });
+    await expect(knock({ classCode, link })).resolves.toStrictEqual(CLOSED);
 
     // A key and a session are the database's to refuse again.
     await alone.signIn();
@@ -349,6 +347,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     const school = await makeOneSchool({
       staff: [{ name: ["Nadia", "Reyes"], role: "counselor" }],
     });
+
     const helpers = [school.personId(["Paula", "Nadar"]), school.personId(["Nadia", "Reyes"])];
     await setSettings(school.schoolId, { helpers });
 
