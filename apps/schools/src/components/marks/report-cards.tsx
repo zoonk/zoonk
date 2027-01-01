@@ -192,7 +192,12 @@ export function ReportCards({
 
   return (
     <PlaceChildPage
-      back={{ href: getPapersPath(classId), label: t("Papers") }}
+      back={
+        // Whoever grades comes from the grades, and the office from what it prints.
+        may.changeMarks
+          ? { href: gradesHref, label: words.marks }
+          : { href: getPapersPath(classId), label: t("Papers") }
+      }
       title={t("Report cards")}
       subtitle={line}
       actions={
