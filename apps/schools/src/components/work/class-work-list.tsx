@@ -1,5 +1,6 @@
 "use client";
 
+import { getClassStudentsPath } from "@/lib/class-paths";
 import { showPastDay } from "@/lib/school-clock";
 import { getGivePath, getGivenPath, getTestPath } from "@/lib/school-paths";
 import { type ClassWork } from "@zoonk/core/schools/work/get-class-work";
@@ -112,15 +113,34 @@ export function NothingGiven({
 }
 
 /** What a class was given: all that waits for its teacher, then the newest of the rest. */
-export function ClassWorkList({ today, work }: Pick<ClassWork, "today" | "work">) {
+export function ClassWorkList({
+  classId,
+  paths,
+  today,
+  work,
+}: Pick<ClassWork, "paths" | "today" | "work"> & { classId: string }) {
   const t = useExtracted();
   const sayDay = useDayWords(today);
   const waiting = work.filter(({ toCheck }) => toCheck > 0);
   const others = work.filter(({ toCheck }) => toCheck === 0);
+  const onPaths = new Set(paths.flatMap(({ personIds }) => personIds)).size;
 
   return (
     <CoverShelf>
       <PictureCards>
+        {onPaths > 0 && (
+          <PictureCard
+            open={{ href: getClassStudentsPath(classId) }}
+            picture={getKindPicture("goal")}
+            title={t({
+              description:
+                "[heading] The learning paths of a class's students: a few activities each.",
+              message: "Paths",
+            })}
+          >
+            {t("{count, plural, one {# student} other {# students}}", { count: onPaths })}
+          </PictureCard>
+        )}
         <FirstCards
           cards={[...waiting, ...others].map((given) => {
             const { id, kind, picture, title, toCheck } = given;

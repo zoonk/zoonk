@@ -1,3 +1,4 @@
+import { type PathsFor } from "./learning-paths";
 import { toQuery } from "./to-query";
 
 /** A class, or one of its subjects. */
@@ -15,17 +16,7 @@ function toSkillQuery({ classSubjectId, personIds, skillId }: SkillNeed): string
   }).toString();
 }
 
-/** Where practice for some of a class starts, with who it's for and what they need. */
-export function getGivePracticePath({
-  classId,
-  classSubjectId,
-  personIds,
-  skillId,
-}: SkillNeed & { classId: string }) {
-  return `/classes/${classId}/give?${toSkillQuery({ classSubjectId, personIds, skillId })}` as const;
-}
-
-/** The lesson that would teach a skill again, or practice on it while nobody has written one. */
+/** The lesson that would teach a skill again, or a path to it while nobody has written one. */
 export function getSkillPlanPath({ classId, ...needs }: SkillNeed & { classId: string }) {
   return `/classes/${classId}/plan/skill?${toSkillQuery(needs)}` as const;
 }
@@ -101,13 +92,14 @@ export function getShowLessonPath({
   subjectId,
 }: {
   classId: string;
-  /** Where it was picked, which its end goes back to: asking the class, giving it, what it was given, or its topic. Planning otherwise. */
+  /** Where it was picked, which its end goes back to: asking the class, giving it, what it was given, the paths it's on, or its topic. Planning otherwise. */
   to?: GiveTo;
-  from?: "asking" | "giving" | { givenId: string } | ForClass;
+  from?: "asking" | "giving" | { givenId: string } | { paths: PathsFor } | ForClass;
   lessonId: string;
   subjectId: string;
 }) {
   const topic = typeof from === "object" && "itemId" in from ? from : null;
+  const paths = typeof from === "object" && "paths" in from ? from.paths : null;
 
   return `/classes/${classId}/show/${lessonId}${toQuery({
     ...toGiveQuery(to ?? {}),
@@ -121,6 +113,11 @@ export function getShowLessonPath({
     given: typeof from === "object" && "givenId" in from ? from.givenId : null,
     giving: from === "giving" ? 1 : null,
     item: topic?.itemId,
+    ...(paths && {
+      for: paths.personIds?.join(","),
+      path: paths.classSubjectId ?? 1,
+      skill: paths.skillId,
+    }),
     subject: subjectId,
   })}` as const;
 }

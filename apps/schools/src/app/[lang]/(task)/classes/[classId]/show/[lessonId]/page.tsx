@@ -1,5 +1,6 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyShowLesson } from "@/components/room/lazy-room";
+import { type PathsFor, getPathsPath } from "@/lib/learning-paths";
 import { readGiveTo, readId, readPlanPlace } from "@/lib/read-query";
 import {
   type ForClass,
@@ -28,6 +29,7 @@ function getExit({
   classId,
   givenId,
   isAsking,
+  paths,
   to,
   topic,
   lessonId,
@@ -36,6 +38,7 @@ function getExit({
   classId: string;
   givenId: ReturnType<typeof readId>;
   isAsking: boolean;
+  paths: PathsFor | null;
   to: ReturnType<typeof readGiveTo> | null;
   topic: ForClass | undefined;
   lessonId: string;
@@ -43,6 +46,10 @@ function getExit({
 }) {
   if (givenId) {
     return getGivenPath(givenId);
+  }
+
+  if (paths) {
+    return getPathsPath(paths);
   }
 
   if (to) {
@@ -63,6 +70,15 @@ async function Lesson({ params, searchParams }: Props) {
   const to = giving ? readGiveTo(query) : null;
   const itemId = readId(item);
 
+  const paths = query.path
+    ? {
+        classId,
+        classSubjectId: readId(query.path),
+        personIds: readGiveTo(query).personIds,
+        skillId: readId(query.skill),
+      }
+    : null;
+
   const topic = itemId
     ? { ...readPlanPlace(query), itemId, subjectId: readId(query.class) }
     : undefined;
@@ -78,7 +94,7 @@ async function Lesson({ params, searchParams }: Props) {
       <LessonSignIn
         next={getShowLessonPath({
           classId,
-          from: giving ? "giving" : topic,
+          from: (paths && { paths }) ?? (giving ? "giving" : topic),
           lessonId,
           subjectId: subject,
           to: to ?? undefined,
@@ -92,6 +108,7 @@ async function Lesson({ params, searchParams }: Props) {
     givenId: readId(given),
     isAsking: Boolean(asking),
     lessonId,
+    paths,
     subjectId: subject,
     to,
     topic,

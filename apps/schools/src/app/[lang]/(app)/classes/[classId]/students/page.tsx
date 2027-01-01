@@ -1,6 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassPageSkeleton } from "@/components/class/class-page-skeleton";
-import { readStuckGroups } from "@/components/class/read-stuck";
+import { readClassPaths, readStuckGroups } from "@/components/class/read-stuck";
 import { StuckCover } from "@/components/class/stuck-cover";
 import { AddStudents } from "@/components/classes/add-students";
 import { toClassView } from "@/components/classes/to-class-view";
@@ -54,12 +54,30 @@ async function Students({ params }: Params) {
   const { data: seen } = answer;
   const { may, name, schoolId, students } = seen;
 
-  const [groups, isNumbered, setup, areas] = await Promise.all([
+  const [groups, paths, isNumbered, setup, areas] = await Promise.all([
     readStuckGroups(seen),
+    readClassPaths(seen),
     isByNumber(schoolId),
     may.changeClass ? readNamesSetup(classId) : null,
     getMyAreas({ schoolId }),
   ]);
+
+  const pathOf = (personId: string) => {
+    const path = paths.paths.find((one) => one.personId === personId);
+
+    return (
+      path && {
+        needs: path.stillNeeds
+          ? t({
+              description:
+                "Said by a screen reader of a student who finished a learning path and still can't do what it was for.",
+              message: "still needs a hand",
+            })
+          : undefined,
+        share: path.done / path.of,
+      }
+    );
+  };
 
   // A school that keeps its own list adds a student to the school, and says the class there.
   const addsOne = !setup && may.changeClass && areas.people === "change";
@@ -72,7 +90,7 @@ async function Students({ params }: Params) {
     >
       {students.length > 0 ? (
         <>
-          <StuckCover groups={groups} seen={seen} />
+          <StuckCover groups={groups} needs={paths.needs} seen={seen} />
           <StudentWall
             label={t("Students")}
             students={students.map(({ alerts, name: called, number, personId }) => ({
@@ -80,6 +98,7 @@ async function Students({ params }: Params) {
               href: getStudentPath(personId),
               name: called,
               number: isNumbered ? number : null,
+              path: pathOf(personId),
               personId,
             }))}
           />

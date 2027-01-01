@@ -94,6 +94,7 @@ export function Door({
   count,
   isLocked = false,
   isPicked = false,
+  mark,
   open,
   progress,
   state,
@@ -114,6 +115,8 @@ export function Door({
   isLocked?: boolean;
   /** One of the answers somebody chose, where a question takes several. */
   isPicked?: boolean;
+  /** Anything else in its corner, such as how far along something is. */
+  mark?: React.ReactNode;
   /** Left out, it can't be opened. */
   open?: PictureOpen;
   /** How much of it is done, before all of it is. */
@@ -134,6 +137,7 @@ export function Door({
       mark={
         (isLocked && <LockMark />) ||
         (isPicked && <PickedMark />) ||
+        mark ||
         (progress && progress.share > 0 && (
           <>
             <ProgressRing className="size-5" share={progress.share} strokeWidth={RING_STROKE} />

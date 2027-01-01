@@ -5,14 +5,23 @@ export function useTeachingHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
   const plan = t("Lesson plan");
 
+  const path = t({
+    description:
+      "[history] Some students of a class were given learning paths, or one was changed.",
+    message: "Learning path",
+  });
+
   return {
+    addToPath: path,
     answerNewerPlan: plan,
     answerPlan: t("Lesson plan read"),
+    askForLessons: t("Lessons asked for"),
     askOwnLessonAgain: t("Lessons from a file"),
     changeClassPlan: plan,
     changePlanLinks: plan,
     giveCourseToClass: t("Course given"),
     giveCourseToGrade: t("Course given"),
+    givePaths: path,
     keepOwnLessons: t("Lessons from a file"),
     movePlan: plan,
     planOwnTopic: plan,

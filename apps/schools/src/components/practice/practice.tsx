@@ -1,7 +1,9 @@
 "use client";
 
 import { SchoolLink } from "@/components/app/school-link";
+import { getStopPath } from "@/lib/learning-paths";
 import { changeOwnWork } from "@/lib/work/student-work-requests";
+import { type NextStop } from "@zoonk/core/schools/paths/get-paths";
 import { type FinishedLesson } from "@zoonk/core/schools/work/finish-lesson";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskClose } from "@zoonk/learn/_components/task-close";
@@ -28,10 +30,12 @@ const FAILED = { status: "failed" } as const;
 
 function PracticeEnd({
   finished,
+  next,
   onAgain,
   title,
 }: {
   finished: FinishedLesson;
+  next: NextStop;
   onAgain: () => void;
   title: string;
 }) {
@@ -51,7 +55,7 @@ function PracticeEnd({
         </TaskHeaderBar>
       </TaskHeader>
       <main className="flex flex-1 flex-col">
-        <WorkEnd cheer={<BuddyCheer />} finished={finished} title={title} />
+        <WorkEnd cheer={<BuddyCheer />} finished={finished} next={next} title={title} />
       </main>
       <TaskActionBar>
         <TaskActions>
@@ -66,14 +70,20 @@ function PracticeEnd({
               {t("Try again")}
             </Button>
           )}
-          <EnterLink href="/today" link={SchoolLink}>
-            <TaskActionLabel>
-              {t({
-                description: "[button] Leaves a finished lesson for the Today page.",
-                message: "Done",
-              })}
-            </TaskActionLabel>
-          </EnterLink>
+          {next ? (
+            <EnterLink href={getStopPath(next)} link={SchoolLink}>
+              <TaskActionLabel>{t("Next")}</TaskActionLabel>
+            </EnterLink>
+          ) : (
+            <EnterLink href="/today" link={SchoolLink}>
+              <TaskActionLabel>
+                {t({
+                  description: "[button] Leaves a finished lesson for the Today page.",
+                  message: "Done",
+                })}
+              </TaskActionLabel>
+            </EnterLink>
+          )}
         </TaskActions>
       </TaskActionBar>
     </div>
@@ -82,6 +92,8 @@ function PracticeEnd({
 
 type PracticeProps = {
   assignmentId: string;
+  /** What comes after it on the path it's on. */
+  next: NextStop;
   practice: Parameters<typeof toPracticeBlock>[0]["practice"];
 };
 
@@ -104,7 +116,12 @@ export function Practice(props: PracticeProps) {
 }
 
 /** One try in the shared question player, with a school's own end and nothing to win. */
-function PracticeTry({ assignmentId, onAgain, practice }: PracticeProps & { onAgain: () => void }) {
+function PracticeTry({
+  assignmentId,
+  next,
+  onAgain,
+  practice,
+}: PracticeProps & { onAgain: () => void }) {
   const router = useRouter();
   const detail = useFirstValue(() => toPracticeBlock({ assignmentId, practice }));
   const [finished, setFinished] = useState<FinishedLesson | null>(null);
@@ -187,7 +204,9 @@ function PracticeTry({ assignmentId, onAgain, practice }: PracticeProps & { onAg
         }}
         detail={detail}
         end={
-          finished && <PracticeEnd finished={finished} onAgain={onAgain} title={practice.title} />
+          finished && (
+            <PracticeEnd finished={finished} next={next} onAgain={onAgain} title={practice.title} />
+          )
         }
         exitHref="/today"
         hasNoHelp

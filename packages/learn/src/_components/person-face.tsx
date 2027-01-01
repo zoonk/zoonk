@@ -91,6 +91,36 @@ function Portrait({
   );
 }
 
+function Dot({ tone }: { tone: "needed" | "new" }) {
+  return (
+    <span
+      className={cn(
+        "ring-background absolute inset-e-0 top-0 size-[clamp(0.5rem,20cqw,1rem)] rounded-full ring-2 forced-color-adjust-none",
+        tone === "needed" ? "bg-warning" : "bg-foreground",
+      )}
+    />
+  );
+}
+
+/** How much of the ring there is to draw. Undefined where a check or nothing stands in its place. */
+function findRing({
+  isDone,
+  keepsRing,
+  share,
+  state,
+}: {
+  isDone: boolean;
+  keepsRing: boolean;
+  share: number | undefined;
+  state: FaceState | undefined;
+}): number | undefined {
+  if (isDone && !keepsRing) {
+    return undefined;
+  }
+
+  return share ?? (state === "underWay" ? 1 : undefined);
+}
+
 function useFaceWords() {
   const t = useExtracted();
   const format = useFormatter();
@@ -123,8 +153,10 @@ export function PersonFace({
   children,
   className,
   dot,
+  dotTone = "new",
   isNamed = false,
   isPicked = false,
+  keepsRing = false,
   person,
   share,
   size = FACE_SIZE,
@@ -135,10 +167,14 @@ export function PersonFace({
   className?: string;
   /** What a dot at the top says to a screen reader, such as that they wrote. */
   dot?: string;
+  /** Black is something new from them, and amber somebody who needs whoever is looking. */
+  dotTone?: "needed" | "new";
   /** Their name is written beside the face, so a screen reader hears only their state here. */
   isNamed?: boolean;
   /** Chosen among others. */
   isPicked?: boolean;
+  /** A whole ring when it's full, where a check would say there's nothing left to do for them. */
+  keepsRing?: boolean;
   person: FacePerson;
   /** From 0 to 1, drawn as the ring. */
   share?: number;
@@ -147,7 +183,8 @@ export function PersonFace({
 }) {
   const faceWords = useFaceWords();
   const isDone = state === "done" || (share !== undefined && share >= 1);
-  const ring = isDone ? undefined : (share ?? (state === "underWay" ? 1 : undefined));
+  const ring = findRing({ isDone, keepsRing, share, state });
+  const isChecked = isDone && !keepsRing && !isPicked;
   const words = `${isNamed ? "" : person.name}${faceWords({ isDone, share, state })}${dot ? `, ${dot}` : ""}`;
 
   return (
@@ -167,10 +204,8 @@ export function PersonFace({
             {children}
           </Portrait>
           {isPicked && <CheckBadge className="bg-selected text-selected-foreground" />}
-          {isDone && !isPicked && <CheckBadge className="bg-success text-background" />}
-          {dot && (
-            <span className="bg-foreground ring-background absolute inset-e-0 top-0 size-[clamp(0.5rem,20cqw,1rem)] rounded-full ring-2" />
-          )}
+          {isChecked && <CheckBadge className="bg-success text-background" />}
+          {dot && <Dot tone={dotTone} />}
         </span>
       </span>
       {words && <span className="sr-only">{words}</span>}

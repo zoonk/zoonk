@@ -4,6 +4,7 @@ import { type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { type PictureState } from "@zoonk/learn/_components/picture-card";
 import { Door } from "../look/doors";
 import { getItemPicture } from "./item-picture";
+import { PathDots } from "./path-dots";
 import { useOpenItem } from "./use-open-item";
 
 /** One thing a student opens, by its picture and its name. */
@@ -24,6 +25,7 @@ export function ItemDoor({
 
   return (
     <Door
+      mark={item.path && <PathDots {...item.path} />}
       open={item.isOpen ? way : undefined}
       picture={getItemPicture({ item, languages })}
       state={state}

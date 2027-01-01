@@ -3,7 +3,7 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { getKindPicture, getSubjectPicture } from "@/components/look/kind-stickers";
 import { SchoolCover } from "@/components/look/school-cover";
 import { ThingHead } from "@/components/look/thing-head";
-import { findPractice } from "@/components/results/find-practice";
+import { listPaths } from "@/components/results/list-paths";
 import { getSquarePath, readMeasure, readSquare } from "@/components/results/results-path";
 import { StuckStudents } from "@/components/results/stuck-students";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -51,7 +51,7 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
 
   const { students } = readyOrMissing(answer);
   const skill = readyOrMissing(seen).skills.find((one) => one.skillId === skillId) ?? notFound();
-  const practice = await findPractice({ skillId, students, subjectKey });
+  const paths = await listPaths({ skillId, students, subjectKey });
   const { languages, measure, subjects } = readyOrMissing(results) ?? notFound();
   const subject = subjects.find(({ key }) => key === subjectKey) ?? notFound();
 
@@ -77,7 +77,7 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
       }
     >
       {students.length > 0 ? (
-        <StuckStudents practice={practice} students={students} />
+        <StuckStudents paths={paths} students={students} />
       ) : (
         <CoverShelf>
           <SchoolCover

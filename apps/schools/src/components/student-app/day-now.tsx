@@ -12,6 +12,7 @@ import { SchoolCover } from "../look/school-cover";
 import { TEAM_BUDDIES, TeamBuddy } from "../room/race-track";
 import { DayCards, type SchoolEvent, useDayLines } from "./day-cards";
 import { getItemPicture } from "./item-picture";
+import { PathDots } from "./path-dots";
 import { StartCatchUp, StartItem } from "./start-item";
 
 const NO_EVENTS: readonly SchoolEvent[] = [];
@@ -120,6 +121,7 @@ export function DayNow({
         {now && (
           <SchoolCover
             actions={<StartItem item={now} size="lg" />}
+            chip={now.path && <PathDots {...now.path} />}
             line={
               <FactSegments
                 facts={[

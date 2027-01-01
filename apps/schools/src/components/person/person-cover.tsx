@@ -1,6 +1,7 @@
-import { listGivePaths } from "@/components/student/list-give-paths";
+import { getPathsPath } from "@/lib/learning-paths";
 import { getPersonPartPath } from "@/lib/person-paths";
 import { getStudentLearning } from "@zoonk/core/schools/day/get-day";
+import { getStudentWork } from "@zoonk/core/schools/paths/get-paths";
 import { getContacts } from "@zoonk/core/schools/people/get-people";
 import { type SeenPerson, type SeenStudent } from "@zoonk/core/schools/people/see-person";
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
@@ -11,26 +12,45 @@ import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { NoAdult } from "./no-adult";
 
-/** The skill this student needs most that whoever is reading may give practice on. */
-async function findStuck({ personId, student }: { personId: string; student: SeenStudent }) {
-  const classId = student.classes[0]?.id;
-
-  if (!classId || !student.may.seeLearning) {
+/** What this student needs a hand with first in a subject whoever is reading gives work in, with no path open there. */
+async function findNeed({ personId, student }: { personId: string; student: SeenStudent }) {
+  if (!student.may.seeLearning) {
     return null;
   }
 
-  const learning = await getStudentLearning({ personId });
+  const [learning, work] = await Promise.all([
+    getStudentLearning({ personId }),
+    getStudentWork({ personId }),
+  ]);
 
-  if (learning.status !== "ready") {
+  if (learning.status !== "ready" || work.status !== "ready" || !work.data.classId) {
     return null;
   }
 
-  const { subjects } = learning.data;
-  const paths = await listGivePaths({ classId, personId, subjects });
-  const skill = subjects.flatMap(({ toLearn }) => toLearn).find(({ id }) => paths.has(id));
-  const href = skill && paths.get(skill.id);
+  const { classId, paths } = work.data;
 
-  return href ? { href, name: skill.name } : null;
+  const open = new Set(paths.flatMap((path) => (path.isFinished ? [] : [path.classSubjectId])));
+
+  const needs = learning.data.subjects.flatMap(({ classSubjectId, mayGive, skills }) => {
+    const [first] = skills;
+
+    return mayGive && classSubjectId && !open.has(classSubjectId) && first?.level === "needsHand"
+      ? [
+          {
+            href: getPathsPath({
+              classId,
+              classSubjectId,
+              personIds: [personId],
+              skillId: first.id,
+            }),
+            name: first.name,
+            picture: first.picture,
+          },
+        ]
+      : [];
+  });
+
+  return needs[0] ?? null;
 }
 
 /** What lets a family that's on file hear from the school: an email, or a yes for somebody who has one. */
@@ -139,27 +159,27 @@ export async function PersonCover({
     );
   }
 
-  const stuck = await findStuck({ personId, student });
+  const need = await findNeed({ personId, student });
 
-  return stuck ? (
+  return need ? (
     <CoverShelf>
       <SchoolCover
         actions={
-          <EnterLink href={stuck.href} size="lg">
+          <EnterLink href={need.href} size="lg">
             {t({
-              description: "[button] Opens the practice there is for a student on one skill.",
-              message: "Find practice for {name}",
-              values: { name: givenName },
+              description:
+                "[button] Opens the learning path a student could be given, to look at first.",
+              message: "See the path",
             })}
           </EnterLink>
         }
         ground="needed"
         line={t({
-          description: "Over the name of a skill a student doesn't know yet.",
-          message: "Still learning",
+          description: "[skill-level] A student got most of the last questions on a skill wrong.",
+          message: "Needs a hand",
         })}
-        picture={getKindPicture("practice")}
-        title={stuck.name}
+        picture={need.picture ?? getKindPicture("practice")}
+        title={need.name}
       />
     </CoverShelf>
   ) : null;

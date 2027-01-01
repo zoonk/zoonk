@@ -1,6 +1,7 @@
 import { LazyStudentLesson } from "@/components/lesson/lazy-student-lesson";
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { WithOwnStudent } from "@/components/student-app/with-own-student";
+import { getNextStop } from "@zoonk/core/schools/paths/get-paths";
 import { getStudentLesson } from "@zoonk/core/schools/work/student-lesson";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
@@ -18,7 +19,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function StudentLesson({ params }: Pick<Props, "params">) {
   const { assignmentId } = await params;
-  const given = await getStudentLesson({ assignmentId });
+
+  const [given, onPath] = await Promise.all([
+    getStudentLesson({ assignmentId }),
+    getNextStop({ assignmentId }),
+  ]);
 
   if (given.status === "signedOut") {
     return <LessonSignIn next={null} />;
@@ -27,7 +32,7 @@ async function StudentLesson({ params }: Pick<Props, "params">) {
   return given.status === "ready" ? (
     <WithOwnStudent>
       <DrawnMath content={given.data.lesson}>
-        <LazyStudentLesson {...given.data} />
+        <LazyStudentLesson {...given.data} onPath={onPath} />
       </DrawnMath>
     </WithOwnStudent>
   ) : (

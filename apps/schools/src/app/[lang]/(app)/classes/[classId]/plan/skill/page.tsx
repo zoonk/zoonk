@@ -1,8 +1,9 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { ReadPage } from "@/components/library/page-skeleton";
+import { getPathsPath } from "@/lib/learning-paths";
 import { getAnotherTopicPath } from "@/lib/library-paths";
 import { readId } from "@/lib/read-query";
-import { getGivePracticePath, getNewPlanPath } from "@/lib/school-paths";
+import { getNewPlanPath } from "@/lib/school-paths";
 import { getClassLearning } from "@zoonk/core/schools/day/get-class-learning";
 import { getPlanForSkill } from "@zoonk/core/schools/teaching/plan-for-skill";
 import { listSkillsToGive } from "@zoonk/core/schools/work/get-to-give";
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Goes to the lesson that teaches a skill, to practice on it when nobody has written one, or to write it. With neither,
+ * Goes to the lesson that teaches a skill, to a path to it when nobody has written one, or to write it. With neither,
  * the skill is looked up among the class's topics.
  */
 async function SkillPlan({ params, searchParams }: Props) {
@@ -54,7 +55,7 @@ async function SkillPlan({ params, searchParams }: Props) {
 
   return redirect({
     href: practice
-      ? getGivePracticePath({ classId, classSubjectId, personIds, skillId })
+      ? getPathsPath({ classId, classSubjectId, personIds, skillId })
       : getAnotherTopicPath({ classId, find, subjectId: classSubjectId }),
     locale,
   });

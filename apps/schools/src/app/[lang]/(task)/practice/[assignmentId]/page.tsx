@@ -1,6 +1,7 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyPractice } from "@/components/practice/lazy-practice";
 import { WithOwnStudent } from "@/components/student-app/with-own-student";
+import { getNextStop } from "@zoonk/core/schools/paths/get-paths";
 import { getPractice } from "@zoonk/core/schools/work/get-own-work";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
@@ -23,7 +24,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function OwnPractice({ params }: Props) {
   const { assignmentId } = await params;
-  const answer = await getPractice({ assignmentId });
+
+  const [answer, onPath] = await Promise.all([
+    getPractice({ assignmentId }),
+    getNextStop({ assignmentId }),
+  ]);
 
   if (answer.status === "signedOut") {
     return <LessonSignIn next={null} />;
@@ -31,7 +36,12 @@ async function OwnPractice({ params }: Props) {
 
   return answer.status === "ready" && answer.data ? (
     <WithOwnStudent>
-      <LazyPractice assignmentId={assignmentId} key={assignmentId} practice={answer.data} />
+      <LazyPractice
+        assignmentId={assignmentId}
+        key={assignmentId}
+        next={onPath?.next ?? null}
+        practice={answer.data}
+      />
     </WithOwnStudent>
   ) : (
     <LessonNotFound />

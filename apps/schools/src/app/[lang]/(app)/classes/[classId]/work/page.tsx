@@ -76,17 +76,23 @@ async function Work({ params, searchParams }: Props) {
   }
 
   const given = readyOrMissing(answer);
-  const { className, hasLessons, mayGive, subjects, today, work } = given;
+  const { className, hasLessons, mayGive, paths, subjects, today, work } = given;
   const isLong = work.length > MANY && subjects.length > 1;
   const subjectId = subjects.find(({ id }) => id === asked)?.id;
   const current = isLong ? (subjectId ?? null) : null;
-  const shown = work.filter(({ classSubjectId }) => !current || classSubjectId === current);
+
+  const isShown = ({ classSubjectId }: { classSubjectId: string }) =>
+    !current || classSubjectId === current;
+
+  const shown = work.filter((one) => isShown(one));
+  const shownPaths = paths.filter((one) => isShown(one));
+  const hasWork = shown.length > 0 || shownPaths.length > 0;
 
   return (
     <PlaceChildPage
       action={
         mayGive &&
-        shown.length > 0 && (
+        hasWork && (
           <LearnLink
             className={buttonVariants({ size: "lg" })}
             href={getGivePath({ classId, subjectId })}
@@ -112,8 +118,8 @@ async function Work({ params, searchParams }: Props) {
       }
     >
       {isLong && <WorkSubjects classId={classId} current={current} given={given} />}
-      {shown.length > 0 ? (
-        <ClassWorkList today={today} work={shown} />
+      {hasWork ? (
+        <ClassWorkList classId={classId} paths={shownPaths} today={today} work={shown} />
       ) : (
         <NothingGiven
           classId={classId}
