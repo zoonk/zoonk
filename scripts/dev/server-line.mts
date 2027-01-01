@@ -100,11 +100,16 @@ export async function waitForServerPlace({
 
     const neighbors = getNeighbors({ always: ALWAYS, place });
 
-    const jobs = readLine(queueDirectory).flatMap((job) =>
-      job.startedAt
-        ? [{ gigabytes: memoryFor(labelOf(job) ?? Infinity), startedAt: job.startedAt }]
-        : [],
-    );
+    const jobs = readLine(queueDirectory);
+    // The next job in line goes first, so a job and a stack never take the same free memory at once.
+    const nextJob = jobs.find(({ startedAt }) => startedAt === false);
+
+    const jobsBefore = jobs
+      .filter((job) => job.startedAt || job === nextJob)
+      .map((job) => ({
+        gigabytes: memoryFor(labelOf(job) ?? Infinity),
+        startedAt: job.startedAt || Date.now(),
+      }));
 
     const goBefore = neighbors
       .filter(({ startedAt }) => !startedAt)
@@ -112,7 +117,7 @@ export async function waitForServerPlace({
 
     return (
       neighbors.length < ALWAYS ||
-      fits({ growthGb: readStacksGrowthGb, running: [...jobs, ...goBefore] })
+      fits({ growthGb: readStacksGrowthGb, running: [...jobsBefore, ...goBefore] })
     );
   }
 
