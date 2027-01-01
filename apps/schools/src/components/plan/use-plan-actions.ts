@@ -75,16 +75,7 @@ export function usePlanActions({ back, next, page: { item, newer, own }, seen }:
     /** The class as they changed it for another one of theirs. */
     useOwn: () =>
       own &&
-      change(() =>
-        planOwnVersionAction({
-          classSubjectId,
-          day,
-          gradeKey,
-          itemId,
-          slot,
-          versionId: own.versionId,
-        }),
-      ),
+      change(() => planOwnVersionAction({ itemId, revision, sessionId, versionId: own.versionId })),
     /** What whoever reads the plans says, or the teacher writes back with no state. */
     write: ({
       onDone,

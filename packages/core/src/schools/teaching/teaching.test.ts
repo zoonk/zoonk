@@ -191,11 +191,18 @@ describe("a teacher's plans", () => {
       seen: { day: WEDNESDAY },
     });
 
-    const place = { ...at, day: WEDNESDAY, slot: 1, versionId };
-    const saved = await planOwnVersion(place);
-    const [sessionId = ""] = saved.status === "ready" ? saved.data.sessionIds : [];
+    const place = { itemId, revision: 0, sessionId: plannedId, versionId };
+    await ready(changeWords(plannedId, { goal: "Keep these words", revision: 0 }));
+    await expect(planOwnVersion(place)).resolves.toMatchObject({ reason: "changedElsewhere" });
+    await expect(readPlan(plannedId)).resolves.toMatchObject({
+      content: { plan: { goal: "Keep these words" } },
+    });
+    const { revision } = await ready(
+      changeSchool(undoPlanChange, { revision: 1, sessionId: plannedId }),
+    );
+    await ready(planOwnVersion({ ...place, revision }));
 
-    await expect(readPlan(sessionId)).resolves.toMatchObject({
+    await expect(readPlan(plannedId)).resolves.toMatchObject({
       content: { plan: { goal: "Fold it in three" } },
       own: null,
       seen: { said: null, undoes: true },
