@@ -81,6 +81,20 @@ function screenOf(blocks: CodeBlock[], text = "Run it."): DraftScreen {
 const madeUpIn = (screen: DraftScreen) =>
   findMadeUp({ material, screens: [screen] }).map(({ text }) => text);
 
+describe("what a page fences as a shell's", () => {
+  it.each([
+    ["commands", "# Once\nnpm i\nMODE=test npm run send"],
+    ["file", "# .env.local\nMARLOWICK_KEY=mw_123"],
+    ["output", "# You see this:\nError: no key\n[DEBUG] call 1"],
+  ])("is %s when that's what it holds", (kind, code) => {
+    const { blocks } = readMaterial([
+      { text: `\`\`\`bash\n${code}\n\`\`\``, title: "", url: null },
+    ]);
+
+    expect(blocks.map((block) => block.kind)).toStrictEqual([kind]);
+  });
+});
+
 describe("a lesson of code held against its page", () => {
   it("passes what the page says, whole or in part", () => {
     const part = `const client = new Marlowick();\n⋯\nconsole.log(invoice.status);`;

@@ -27,6 +27,11 @@ const TYPED =
   /^\s*(?:sudo )?(?:brew|bun|bunx|cargo|cd|composer|curl|deno|docker|gem|git|go|kubectl|mkdir|node|npm|npx|pip3?|pnpm|python3?|uv|uvx|wget|yarn) \S/u;
 
 const PROMPT = /^\s*\$ /u;
+/** A command starts with a program's name, after any values set for it alone. */
+const COMMAND = /^\s*(?:\$ )?(?:[A-Z_][A-Z\d_]*=\S*\s+)*[\w./~@-]+(?:\s|$)/u;
+/** What goes in a file such as `.env`, which docs often fence as a shell's. */
+const SETTING = /^\s*[A-Z_][A-Z\d_]*=/u;
+const COMMENTED_FILE = /^\s*#\s*(?<file>\S*\.\S+)\s*$/u;
 
 type Fence = { code: string; end: number; language: string; marked: LineRange[]; title: string };
 
@@ -80,9 +85,23 @@ function findSaidFile(words: string): string {
 
 type Before = { kind: BlockKind | null; words: string };
 
+const withoutComments = (code: string) =>
+  toCodeLines(code).filter((line) => !line.trimStart().startsWith("#"));
+
 function isTyped(code: string): boolean {
-  const lines = toCodeLines(code).filter((line) => !line.trimStart().startsWith("#"));
+  const lines = withoutComments(code);
   return lines.length > 0 && lines.every((line) => TYPED.test(line));
+}
+
+/** What a block fenced as a shell's holds: docs put settings and logs in one too. */
+function readShell(code: string): BlockKind {
+  const lines = withoutComments(code);
+
+  if (lines.length === 0 || lines.some((line) => COMMAND.test(line))) {
+    return "commands";
+  }
+
+  return lines.every((line) => SETTING.test(line)) ? "file" : "output";
 }
 
 function toKind(
@@ -93,7 +112,11 @@ function toKind(
     return "file";
   }
 
-  if (isShell(language) || (PLAIN.has(language) && isTyped(code))) {
+  if (isShell(language)) {
+    return readShell(code);
+  }
+
+  if (PLAIN.has(language) && isTyped(code)) {
     return "commands";
   }
 
@@ -154,7 +177,9 @@ function toBlocks(
   const titled = FILE_NAME.test(file) ? file : "";
   const guess = toKind({ code, language, name: titled }, before);
   const said = guess === "file" || guess === "text" ? findSaidFile(before.words) : "";
-  const name = titled || said;
+  const [first = ""] = code.split("\n");
+  const commented = guess === "file" ? (COMMENTED_FILE.exec(first)?.groups?.file ?? "") : "";
+  const name = titled || said || commented;
 
   return splitSession({
     code,
