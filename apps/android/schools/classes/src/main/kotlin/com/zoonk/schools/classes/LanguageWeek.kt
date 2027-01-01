@@ -566,12 +566,7 @@ private fun PracticeDays(student: Learner) {
         for (day in student.days) {
             val weekday = names.full.getValue(day.date.toJavaLocalDate().dayOfWeek)
             val minutes = if (day.seconds in 1L..59L) stringResource(R.string.school_language_less) else (day.seconds / 60).toString()
-            val spoken =
-                if (day.seconds in 1L..59L) {
-                    stringResource(R.string.school_language_short_day, weekday)
-                } else {
-                    stringResource(R.string.school_language_day, weekday, minutes)
-                }
+            val spoken = stringResource(R.string.school_language_day, weekday, minutes)
             Column(
                 Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
                 horizontalAlignment = Alignment.CenterHorizontally,

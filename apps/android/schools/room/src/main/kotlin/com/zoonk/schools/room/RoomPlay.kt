@@ -1,5 +1,6 @@
 package com.zoonk.schools.room
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -10,10 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,9 +28,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +62,7 @@ import com.zoonk.schools.ui.CardsCamera
 import com.zoonk.schools.ui.FaceCells
 import com.zoonk.schools.ui.FaceTile
 import com.zoonk.schools.ui.FaceTone
+import com.zoonk.schools.ui.PersonFace
 import java.util.UUID
 import kotlin.time.Clock
 import com.zoonk.android.R as ZoonkR
@@ -265,8 +269,8 @@ private fun CardsView(
                         }
                     }
                 }
-                StillToAnswer(here.filter { it.enrollmentId !in asked.answers }, onPick = { tapping = it })
             }
+            WhoAnswered(here, asked.answers.keys, Modifier.weight(0.6f)) { tapping = it }
         }
     }
 
@@ -275,21 +279,40 @@ private fun CardsView(
     }
 }
 
-/** Who hasn't answered yet, each a tap away from the teacher answering for them. */
 @Composable
-private fun StillToAnswer(
+private fun WhoAnswered(
     students: List<RoomToAskStudentsInner>,
+    answered: Set<String>,
+    modifier: Modifier,
     onPick: (String) -> Unit,
 ) {
-    val label = stringResource(R.string.school_room_not_answered)
-    LazyRow(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = label },
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val label = stringResource(R.string.school_room_who_answered)
+    LazyVerticalGrid(
+        GridCells.Fixed(7),
+        modifier.fillMaxWidth().semantics { contentDescription = label },
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(students, key = { it.enrollmentId }) { student ->
-            OutlinedButton(onClick = { onPick(student.enrollmentId) }) { Text(student.name.short) }
+            val done = student.enrollmentId in answered
+            val name = if (done) stringResource(R.string.school_room_answered, student.name.full) else student.name.full
+            Column(
+                Modifier
+                    .clickable(role = Role.Button) { onPick(student.enrollmentId) }
+                    .clearAndSetSemantics { contentDescription = name },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                PersonFace(student.personId, student.name.initials, Modifier.alpha(if (done) 1f else 0.3f), size = 36.dp)
+                Text(
+                    student.name.short,
+                    color = if (done) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

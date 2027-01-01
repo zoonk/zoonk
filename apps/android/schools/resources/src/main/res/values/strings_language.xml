@@ -31,6 +31,4 @@
     </plurals>
     <string name="school_language_day">%1$s, %2$s min</string>
     <string name="school_language_of">%1$d of %2$d min</string>
-    <!-- TalkBack, a day in the weekly practice chart. -->
-    <string name="school_language_short_day">%1$s, less than one minute</string>
 </resources>

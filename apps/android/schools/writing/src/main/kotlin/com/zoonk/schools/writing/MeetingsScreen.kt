@@ -107,12 +107,7 @@ internal fun MeetingsScreen(
                             onOpen = { slots -> showing = slots.map { it.id } },
                             onCustom = { offering = Offering.Other },
                         )
-                        if (evenings(picked).size > MOST_EVENINGS) {
-                            Text(
-                                pluralStringResource(R.plurals.school_meetings_limit, MOST_EVENINGS, MOST_EVENINGS),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        } else if (picked.isNotEmpty()) {
+                        if (picked.isNotEmpty()) {
                             CoverButton(
                                 pluralStringResource(R.plurals.school_meetings_hours, picked.size, picked.size),
                             ) { offering = Offering.Picked }

@@ -59,8 +59,6 @@ import java.time.temporal.ChronoUnit
 import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
 
-internal const val MOST_EVENINGS = 15
-
 internal fun evenings(hours: List<LocalDateTime>): List<OfferMeetingsInputEveningsInner> {
     val result = mutableListOf<OfferMeetingsInputEveningsInner>()
     for (hour in hours.sorted()) {
@@ -168,14 +166,13 @@ internal fun MeetingWeek(
                                 val booked = here.firstOrNull { it.childId != null }
                                 val checked = whenHere in picked
                                 val enabled = here.isNotEmpty() || checked || whenHere > now
-                                val state =
+                                val status =
                                     when {
-                                        booked != null -> R.string.school_meetings_taken
-                                        here.isNotEmpty() -> R.string.school_meetings_hour_offered
-                                        checked -> R.string.school_look_picked
-                                        else -> R.string.school_meetings_available
+                                        booked != null -> booked.child
+                                        here.isNotEmpty() -> stringResource(R.string.school_meetings_free)
+                                        else -> null
                                     }
-                                val words = listOfNotNull(names[index], time, stringResource(state), booked?.child).joinToString()
+                                val words = listOfNotNull(names[index], time, status).joinToString()
                                 val fill =
                                     when {
                                         !enabled -> colors.onSurface.copy(alpha = 0.03f)

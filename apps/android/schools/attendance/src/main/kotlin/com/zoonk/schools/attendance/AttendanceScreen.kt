@@ -376,7 +376,7 @@ private fun Said(
     if (isLarge) {
         Column(Modifier.fillMaxWidth().heightIn(min = 104.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
             if (picked == null) {
-                NobodyPicked(marks, isTaken)
+                if (!isTaken) NotTaken()
             } else {
                 PickedName(picked)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Codes(roll, marks, picked, onPick) }
@@ -385,7 +385,7 @@ private fun Said(
     } else {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             if (picked == null) {
-                NobodyPicked(marks, isTaken)
+                if (!isTaken) NotTaken()
             } else {
                 PickedName(picked, Modifier.weight(1f))
                 Codes(roll, marks, picked, onPick)
@@ -397,17 +397,12 @@ private fun Said(
 private const val LARGE_TEXT = 1.3f
 
 @Composable
-private fun NobodyPicked(
-    marks: RollMarks,
-    isTaken: Boolean,
-) {
-    val words =
-        when {
-            !isTaken -> R.string.school_attendance_not_taken
-            marks.isEmpty() -> R.string.school_attendance_everyone
-            else -> return
-        }
-    Text(stringResource(words), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+private fun NotTaken() {
+    Text(
+        stringResource(R.string.school_attendance_not_taken),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable

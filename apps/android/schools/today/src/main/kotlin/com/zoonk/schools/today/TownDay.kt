@@ -106,6 +106,14 @@ internal fun TownDay(
             }
         SchoolCover(stringResource(title), PictureKind.Nothing, ground = CoverGround.Calm)
     }
+    val schools =
+        needs.map { (school, need) ->
+            WaitingThing(school.name, PictureKind.School, need.say(), art = {
+                SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = it)
+            }) {
+                navigator.open(TownSchoolPage(school.id, school.name))
+            }
+        }
     val waiting =
         day.keysToCheck.map { key ->
             WaitingThing(stringResource(R.string.school_today_key_to_check), PictureKind.LoginCode, sayAbout(key)) {
@@ -118,19 +126,13 @@ internal fun TownDay(
                     openSchoolPage("results/rounds/${test.roundId}")
                 }
             } +
-            needs.drop(1).map { (school, need) ->
-                WaitingThing(school.name, PictureKind.School, need.say(), art = {
-                    SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = it)
-                }) {
-                    navigator.open(TownSchoolPage(school.id, school.name))
-                }
-            }
+            schools.drop(1)
     var all by rememberSaveable { mutableStateOf(false) }
     WaitingCards(waiting) { all = true }
     if (all) {
         TitledSheet(stringResource(R.string.school_today_waiting), onDismiss = { all = false }) {
             WaitingList(
-                waiting.map { card ->
+                (schools.take(1) + waiting).map { card ->
                     card.copy(open = {
                         all = false
                         card.open()

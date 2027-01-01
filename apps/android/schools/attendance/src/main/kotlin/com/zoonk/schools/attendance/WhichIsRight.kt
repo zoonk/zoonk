@@ -12,8 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
@@ -58,13 +56,12 @@ private fun Choice(
         onAnswer,
         other.filterKeys { it !in roll.names } + mine.filterKeys { it !in differing },
     ) { id, choose ->
-        val name = differing.getValue(id)
         val mark = roll.nameOf(mine[id])
         val otherMark = roll.nameOf(other[id])
-        Side(stringResource(R.string.school_attendance_you), mark, stringResource(R.string.school_attendance_as_you_said, name, mark)) {
+        Side(stringResource(R.string.school_attendance_you), mark) {
             choose(mine[id])
         }
-        Side(them, otherMark, stringResource(R.string.school_attendance_as_they_said, name, otherMark)) {
+        Side(them, otherMark) {
             choose(other[id])
         }
     }
@@ -127,11 +124,10 @@ private fun RollOnPhone.nameOf(code: String?): String =
 private fun Side(
     who: String,
     mark: String,
-    said: String,
     onPick: () -> Unit,
 ) {
     OutlinedButton(onPick, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
-        Column(Modifier.clearAndSetSemantics { contentDescription = said }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(mark)
             Text(who, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
         }
