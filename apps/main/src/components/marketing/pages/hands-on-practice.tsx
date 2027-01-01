@@ -9,6 +9,7 @@ import { getFeatureNames } from "../marketing-names";
 import { getCallIdea, getDrawingIdea, getSpeechIdea, getWritingIdea } from "./hands-on-ideas";
 import { InstrumentSection, LessonScene, SubjectsWall } from "./hands-on-tools";
 import { getFreeQuestion, getListeningQuestion } from "./shared-questions";
+import "@/components/public/public-play.css";
 
 export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
   const [t, freeQuestion, listeningQuestion, names, goals, speech, writing, drawing, calls] =

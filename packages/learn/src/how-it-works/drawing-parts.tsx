@@ -1,9 +1,10 @@
 import { cn } from "@zoonk/ui/lib/utils";
 
+/** What a line of text or a control nobody reads stands for; `width` is its share of the room. */
 export function TextLine({ className, width }: { className?: string; width: number }) {
   return (
     <span
-      className={cn("bg-foreground/15 block h-[0.5em] rounded-full", className)}
+      className={cn("bg-foreground/15 block h-2 rounded-full", className)}
       style={{ width: `${width}%` }}
     />
   );
@@ -13,13 +14,11 @@ export function PlaceDot({ next = false }: { next?: boolean }) {
   return (
     <span
       className={cn(
-        "block size-[0.55em] shrink-0 justify-self-center rounded-full",
-        next
-          ? "bg-success shadow-[0_0_0_0.22em_color-mix(in_oklab,var(--success)_25%,transparent)]"
-          : "bg-foreground/20",
+        "block size-2 shrink-0 rounded-full",
+        next ? "bg-success ring-success/40 ring-3" : "bg-foreground/20",
       )}
     />
   );
 }
 
-export const LOOSE_CARD = "bg-card text-card-foreground shadow-[0_0.3em_1em_#0000001a]";
+export const LOOSE_CARD = "bg-card text-card-foreground shadow-lg";

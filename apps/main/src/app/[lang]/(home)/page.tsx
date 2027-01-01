@@ -29,6 +29,8 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import "@/components/public/public-site.css";
+import "@/components/public/public-home.css";
+import "@/components/public/public-play.css";
 
 export const ensureStatic = "navigation";
 

@@ -1,8 +1,6 @@
 import { WORD_INTERVAL_DAYS } from "@zoonk/core/language/words/word-intervals";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Stage } from "./stage";
-import { FadingWords, WORD, WORD_PILL, useFirstWords } from "./word-cards";
+import { WordPill, useFirstWords } from "./word-cards";
 
 const SHOWN_RETURNS = 5;
 const FLOOR = 76;
@@ -16,12 +14,13 @@ function hop(from: number, to: number): string {
   return `M${from} ${FLOOR}Q${middle} ${top} ${to} ${FLOOR}`;
 }
 
-export function WordReturns({ className }: { className?: string }) {
+/** When a word comes back, on a line of days. */
+function WordReturns() {
   const t = useExtracted();
   const days = WORD_INTERVAL_DAYS.slice(0, SHOWN_RETURNS);
 
   return (
-    <svg className={className} viewBox="0 24 252 93">
+    <svg className="w-full" viewBox="0 24 252 93">
       <line
         className="stroke-foreground/15"
         strokeWidth="1.5"
@@ -40,9 +39,11 @@ export function WordReturns({ className }: { className?: string }) {
             strokeLinecap="round"
             strokeWidth="2.25"
           />
-          <circle className="fill-success" cx={x} cy={FLOOR} r="6" />
+          <circle cx={x} cy={FLOOR} fill="var(--success)" r="6" />
           <text
-            className="fill-foreground text-[13px] font-semibold"
+            className="fill-foreground"
+            fontSize="13"
+            fontWeight="600"
             textAnchor="middle"
             x={x}
             y={FLOOR + 24}
@@ -52,7 +53,9 @@ export function WordReturns({ className }: { className?: string }) {
         </g>
       ))}
       <text
-        className="fill-muted-foreground text-[11px] font-medium"
+        className="fill-muted-foreground"
+        fontSize="11"
+        fontWeight="500"
         textAnchor="middle"
         x={LANDINGS.at(-1)}
         y={FLOOR + 39}
@@ -68,22 +71,12 @@ export function WordReturns({ className }: { className?: string }) {
 }
 
 export function WordReturnsCard() {
-  const [word] = useFirstWords();
+  const [word = ""] = useFirstWords();
 
   return (
-    <div className="flex flex-col items-center gap-[1.2em] p-[1.1em]">
-      <span className={cn("bg-muted", WORD_PILL)}>
-        <span className={WORD}>{word}</span>
-      </span>
-      <WordReturns className="w-full" />
+    <div className="flex flex-col items-center gap-5 p-4">
+      <WordPill className="bg-muted">{word}</WordPill>
+      <WordReturns />
     </div>
-  );
-}
-
-export function WordsPicture({ turned }: { turned: boolean }) {
-  return (
-    <Stage card={turned && <WordReturnsCard />}>
-      <FadingWords />
-    </Stage>
   );
 }

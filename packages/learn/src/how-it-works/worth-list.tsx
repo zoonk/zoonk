@@ -2,8 +2,6 @@ import { type ExamWorth } from "@zoonk/core/exams/exam-worth-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { PlaceDot, TextLine } from "./drawing-parts";
-import { Stage } from "./stage";
-import { SubjectPile } from "./subject-pile";
 
 /** A longer list ends on how many more there are, so none seems left out. */
 const SHOWN = 6;
@@ -30,37 +28,42 @@ function WorthRow({
   const t = useExtracted();
 
   return (
-    <li
-      className={cn(
-        "grid grid-cols-[0.9em_minmax(0,1fr)_auto] items-center gap-x-[0.75em] rounded-[0.6em] px-[0.7em] py-[0.3em]",
-        next && "bg-muted",
-      )}
-    >
+    <li className={cn("flex items-center gap-3 rounded-lg px-3 py-1.5", next && "bg-muted")}>
       <PlaceDot next={next} />
-      {name ? (
-        <span className={cn("truncate leading-[1.4em]", next ? "font-semibold" : "font-medium")}>
-          {name}
-        </span>
-      ) : (
-        <TextLine className="my-[0.45em]" width={width} />
-      )}
-      {questions && (
-        <span className="text-muted-foreground text-[0.85em] tabular-nums">
-          {t({
-            description: "[assessment-count] How many questions a part or subject has on the exam.",
-            message: "{count, plural, one {# question} other {# questions}}",
-            values: { count: questions },
-          })}
-        </span>
-      )}
-      <span className="bg-foreground/8 col-span-2 col-start-2 mt-[0.28em] h-[0.3em] overflow-hidden rounded-full">
-        <span
-          className={cn(
-            "animate-fill block h-full origin-left rounded-full",
-            next ? "bg-foreground" : "bg-foreground/35",
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-baseline gap-3">
+          {name ? (
+            <span
+              className={cn(
+                "min-w-0 flex-1 truncate leading-snug",
+                next ? "font-semibold" : "font-medium",
+              )}
+            >
+              {name}
+            </span>
+          ) : (
+            <TextLine className="my-2" width={width} />
           )}
-          style={{ width: `${(share / most) * PERCENT}%` }}
-        />
+          {questions && (
+            <span className="text-muted-foreground text-[0.85em] tabular-nums">
+              {t({
+                description:
+                  "[assessment-count] How many questions a part or subject has on the exam.",
+                message: "{count, plural, one {# question} other {# questions}}",
+                values: { count: questions },
+              })}
+            </span>
+          )}
+        </span>
+        <span className="bg-foreground/15 h-1 overflow-hidden rounded-full">
+          <span
+            className={cn(
+              "animate-fill block h-full origin-left rounded-full",
+              next ? "bg-foreground" : "bg-foreground/60",
+            )}
+            style={{ width: `${(share / most) * PERCENT}%` }}
+          />
+        </span>
       </span>
     </li>
   );
@@ -84,12 +87,15 @@ export function WorthList({ worth }: { worth: ExamWorth }) {
   const more = Math.max(0, worth.length - rows.length);
 
   return (
-    <ol className="flex flex-col gap-[0.1em] p-[0.6em]">
+    <ol className="flex flex-col gap-0.5 p-2.5">
       {rows.map((row, index) => (
         <WorthRow key={row.name ?? row.width} most={most} next={index === 0} row={row} />
       ))}
       {more > 0 && (
-        <li className="text-muted-foreground ps-[2.35em] pt-[0.3em] pb-[0.2em] text-[0.9em]">
+        <li
+          className="text-muted-foreground py-1 text-[0.85em]"
+          style={{ paddingInlineStart: "2.35em" }}
+        >
           {t({
             description:
               "Ends a short list of an exam's heaviest subjects: how many others it has.",
@@ -99,26 +105,5 @@ export function WorthList({ worth }: { worth: ExamWorth }) {
         </li>
       )}
     </ol>
-  );
-}
-
-/** The exam's own subjects in a heap, then by what each is worth; only lines in both before that's known. */
-export function OrderPicture({
-  subjects,
-  turned,
-  worth,
-}: {
-  /** Their names in the notice's order; empty before it's read. */
-  subjects: readonly string[];
-  turned: boolean;
-  worth: ExamWorth;
-}) {
-  return (
-    <Stage becomes card={turned && <WorthList worth={worth} />}>
-      <SubjectPile
-        sorted={turned ? worth.map(({ name }) => name) : []}
-        subjects={worth.length > 0 ? subjects : []}
-      />
-    </Stage>
   );
 }

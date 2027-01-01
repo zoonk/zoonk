@@ -1,6 +1,4 @@
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
-import { Stage } from "./stage";
-import { VideoPlayer } from "./video-player";
 
 const BLOCK = { gap: 4, height: 11, width: 46 };
 const STEP = BLOCK.height + BLOCK.gap;
@@ -22,7 +20,7 @@ const HAND_TRAVEL: CSSPropertiesWithVariables = {
 function Block({ row, tone = "still", x }: { row: number; tone?: "moved" | "still"; x: number }) {
   return (
     <rect
-      className={tone === "moved" ? "fill-viz-accent" : "fill-foreground/18"}
+      className={tone === "moved" ? "fill-viz-accent" : "fill-foreground/15"}
       height={BLOCK.height}
       rx="3"
       width={BLOCK.width}
@@ -48,11 +46,11 @@ function Hand() {
 }
 
 /** A lesson's drawing: the tallest pile gives to the shortest until all three are even. */
-function PilesDrawing() {
+export function PilesDrawing() {
   const [first, , last] = PILE_X;
 
   return (
-    <svg className="mx-auto h-[12em] max-w-full px-[1.1em]" viewBox="0 0 240 156">
+    <svg className="mx-auto max-w-full px-4" style={{ height: "12em" }} viewBox="0 0 240 156">
       {PILE_X.flatMap((x, pile) =>
         Array.from({ length: KEPT[pile] ?? 0 }, (_, row) => (
           <Block key={`${x}-${row}`} row={row} x={x} />
@@ -91,13 +89,5 @@ function PilesDrawing() {
         y2={FLOOR + 1}
       />
     </svg>
-  );
-}
-
-export function DoPicture({ turned }: { turned: boolean }) {
-  return (
-    <Stage card={turned && <PilesDrawing />}>
-      <VideoPlayer />
-    </Stage>
   );
 }

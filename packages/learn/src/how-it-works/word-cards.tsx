@@ -15,31 +15,49 @@ export function useFirstWords(): string[] {
   ];
 }
 
+function Word({ children }: { children: string }) {
+  return (
+    <span className="font-semibold tracking-tight" style={{ fontSize: "1.3em" }}>
+      {children}
+    </span>
+  );
+}
+
 const CARD_TILTS = [-4, 3, 2, -3, -2, 5] as const;
 
 export function WordCards() {
   const words = useFirstWords();
 
   return (
-    <div className="grid grid-cols-2 gap-[0.9em]">
+    <div className="grid grid-cols-2 gap-3.5">
       {words.map((word, index) => (
         <span
-          className={cn(
-            LOOSE_CARD,
-            "grid h-[5em] w-[8.4em] place-items-center rounded-[1em] text-[1em]",
-          )}
+          className={cn(LOOSE_CARD, "grid h-20 w-36 place-items-center rounded-2xl")}
           key={word}
           style={{ rotate: `${CARD_TILTS[index] ?? 0}deg` }}
         >
-          <span className="text-[1.35em] font-semibold tracking-tight">{word}</span>
+          <Word>{word}</Word>
         </span>
       ))}
     </div>
   );
 }
 
-export const WORD_PILL = "flex h-[3.2em] items-center rounded-full px-[1.4em]";
-export const WORD = "text-[1.3em] font-semibold tracking-tight";
+export function WordPill({
+  children,
+  className,
+  style,
+}: {
+  children: string;
+  className: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <span className={cn("flex h-13 items-center rounded-full px-5", className)} style={style}>
+      <Word>{children}</Word>
+    </span>
+  );
+}
 
 /** How much of each of ten words is left by the week's end. */
 const LEFT = [1, 0.78, 0.56, 0.38, 0.22, 0.12, 0, 0, 0, 0] as const;
@@ -49,19 +67,21 @@ export function FadingWords() {
   const words = useFirstWords();
 
   return (
-    <div className="flex w-[19em] flex-wrap justify-center gap-[0.75em]">
-      {LEFT.map((left, index) =>
-        left > 0 ? (
-          <span className={cn(LOOSE_CARD, WORD_PILL)} key={words[index]} style={{ opacity: left }}>
-            <span className={WORD}>{words[index]}</span>
-          </span>
+    <div className="flex flex-wrap justify-center gap-3" style={{ width: "19em" }}>
+      {LEFT.map((left, index) => {
+        const word = words[index];
+
+        return word && left > 0 ? (
+          <WordPill className={LOOSE_CARD} key={word} style={{ opacity: left }}>
+            {word}
+          </WordPill>
         ) : (
           <span
-            className="border-foreground/12 h-[3.2em] w-[4em] rounded-full border-[0.12em] border-dashed"
+            className="border-muted-foreground/50 h-13 w-16 rounded-full border-2 border-dashed opacity-40"
             key={`gone-${String(index)}`}
           />
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }

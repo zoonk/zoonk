@@ -4,22 +4,25 @@ import { type PriceWords } from "./price-words";
 const LONG_PRICE = 6;
 
 /** A formatted amount split around its number, so the currency sign can sit small beside it. */
-function splitPrice(text: string) {
+export function splitPrice(text: string) {
   const match =
     /^(?<before>\D*?)\s*(?<number>\d[\d.,\s\u00A0\u202F']*\d|\d)\s*(?<after>\D*)$/u.exec(text);
+
+  const number = match?.groups?.number ?? text;
 
   return {
     after: match?.groups?.after ?? "",
     before: match?.groups?.before ?? "",
-    number: match?.groups?.number ?? text,
+    isLong: number.length >= LONG_PRICE,
+    number,
   };
 }
 
 export function Price({ amount, note, per }: PriceWords) {
-  const { after, before, number } = splitPrice(amount);
+  const { after, before, isLong, number } = splitPrice(amount);
 
   return (
-    <p className="st-price" data-long={number.length >= LONG_PRICE || undefined}>
+    <p className="st-price" data-long={isLong || undefined}>
       <span className="sr-only">{amount}</span>
       <span aria-hidden="true" className="st-price-amount">
         {before && <i>{before}</i>}

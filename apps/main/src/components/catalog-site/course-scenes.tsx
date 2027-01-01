@@ -5,7 +5,7 @@ import { getUsualWords } from "@/components/marketing/usual-words";
 import { findFirstTunePlay } from "@zoonk/core/library/instruments/lesson-play";
 import { instrumentIdSchema } from "@zoonk/core/library/instruments/play-contract";
 import { DayWall } from "@zoonk/learn/how-it-works/day-wall";
-import { DAYS_IN_A_ROW, TalkCard } from "@zoonk/learn/how-it-works/speak-picture";
+import { TalkCard } from "@zoonk/learn/how-it-works/talk-card";
 import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
@@ -65,7 +65,7 @@ async function LanguageTalk() {
         scene: (
           <Scene height={720} phone={470}>
             <Drawing at={[0, 40, 410, -5]} phone={[6, 10, 270, -5]}>
-              <DayWall count={DAYS_IN_A_ROW} />
+              <DayWall />
             </Drawing>
             <DrawnCard at={[180, 270, 420, 3]} layer={3} phone={[84, 162, 290, 3]}>
               <TalkCard />

@@ -503,8 +503,10 @@
 }
 
 .st-drawing {
-  font-size: calc(var(--w) * var(--u) / 19);
+  color: var(--st-ink);
+  font-size: calc(var(--w) * var(--u) / var(--letters));
   line-height: 1.35;
+  letter-spacing: -0.015em;
   text-align: start;
 }
 

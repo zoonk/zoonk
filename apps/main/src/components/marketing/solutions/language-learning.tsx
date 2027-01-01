@@ -2,9 +2,8 @@ import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-sto
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { DayWall } from "@zoonk/learn/how-it-works/day-wall";
-import { DAYS_IN_A_ROW } from "@zoonk/learn/how-it-works/speak-picture";
 import { FadingWords, WordCards } from "@zoonk/learn/how-it-works/word-cards";
-import { WordReturnsCard } from "@zoonk/learn/how-it-works/words-picture";
+import { WordReturnsCard } from "@zoonk/learn/how-it-works/word-returns-card";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
@@ -165,7 +164,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
         scene: (
           <Scene height={900} phone={640}>
             <Drawing at={[210, 44, 400, 6]} phone={[118, 12, 264, 6]}>
-              <DayWall count={DAYS_IN_A_ROW} />
+              <DayWall />
             </Drawing>
             <Piece
               alt={t("A practice call about to start, with who you’ll talk to and why.")}

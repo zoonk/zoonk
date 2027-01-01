@@ -10,9 +10,10 @@ import {
   type Placed,
   PosterBody,
   Shot,
-  placeStyle,
+  drawingProps,
   posterProps,
 } from "@zoonk/ui/components/poster";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { getExtracted } from "next-intl/server";
 import { type ComponentProps, type ReactNode } from "react";
 
@@ -24,13 +25,34 @@ export async function Piece({
   return <Shot shots={getPieceShots({ locale: await getAppLocale(), name })} {...props} />;
 }
 
+/** The app's colors as the site has them, since a drawn card is made of the app's own parts. */
+const SITE_COLORS: CSSPropertiesWithVariables = {
+  "--border": "var(--st-line2)",
+  "--card": "var(--st-surface)",
+  "--foreground": "var(--st-ink)",
+  "--muted": "var(--st-fill2)",
+  "--muted-foreground": "var(--st-muted)",
+};
+
 /**
- * A card drawn in `em`, where a screen of ours would show another subject than the page's. The words
- * beside it say what it shows, so it has no name.
+ * A card drawn in its own letters, where a screen of ours would show another subject than the page's.
+ * The words beside it say what it shows, unless it's `spoken`: then it holds what only it says.
  */
-export function DrawnCard({ children, ...placed }: Placed & { children: ReactNode }) {
+export function DrawnCard({
+  children,
+  letters = 23,
+  spoken = false,
+  ...placed
+}: Placed & { children: ReactNode; letters?: number; spoken?: boolean }) {
+  const { style, ...drawing } = drawingProps({ ...placed, letters });
+
   return (
-    <div aria-hidden="true" className="st-piece st-drawn" style={placeStyle(placed)}>
+    <div
+      aria-hidden={spoken ? undefined : true}
+      className="st-piece st-drawing"
+      style={{ ...style, ...SITE_COLORS }}
+      {...drawing}
+    >
       {children}
     </div>
   );

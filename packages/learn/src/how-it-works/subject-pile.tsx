@@ -27,7 +27,7 @@ const SPOTS = [
 ] as const;
 
 /** Where a subject's row stands in the list the heap turns into (`WorthList`), in the heap's `em`. */
-const ROW = { height: 2.68, left: 0.7, top: 1.35 } as const;
+const ROW = { height: 2.75, left: 0.4, top: 1.6 } as const;
 
 const NO_NAMES: readonly string[] = [];
 
@@ -56,7 +56,7 @@ export function SubjectPile({
     <div className="relative" style={{ height: `${PILE.height}em`, width: `${PILE.width}em` }}>
       {UNREAD_SPOTS.map(({ left, tilt, top, width }) => (
         <span
-          className={cn(PILL, "h-[2.3em] px-[1em] opacity-70")}
+          className={cn(PILL, "h-9 px-4 opacity-70")}
           key={`${left}-${top}`}
           style={{ left: `${left}em`, rotate: `${tilt}deg`, top: `${top}em`, width: `${width}em` }}
         >
@@ -70,13 +70,12 @@ export function SubjectPile({
 
         return (
           <span
-            className={cn(
-              PILL,
-              "duration-settle h-[2.7em] max-w-[15.5em] min-w-[7em] px-[1.1em] transition-[translate,rotate] ease-out",
-            )}
+            className={cn(PILL, "duration-settle h-11 px-4 transition-[translate,rotate] ease-out")}
             key={spot.top}
             style={{
               [spot.side]: `${spot.inset}em`,
+              maxWidth: "15.5em",
+              minWidth: "7em",
               rotate: `${isSorted ? 0 : spot.tilt}deg`,
               top: `${spot.top}em`,
               translate: isSorted ? toRow(spot, row) : undefined,
@@ -85,7 +84,7 @@ export function SubjectPile({
             {subject ? (
               <span className="truncate font-semibold">{subject}</span>
             ) : (
-              <TextLine className="bg-foreground/25" width={100} />
+              <TextLine className="bg-foreground/20" width={100} />
             )}
           </span>
         );

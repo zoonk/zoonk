@@ -1,5 +1,6 @@
 import { Field, Headline, type HeadlineSize, type Tone } from "@zoonk/ui/components/poster-field";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
+import { LETTER_SCALE } from "@zoonk/ui/lib/letter-scale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 
@@ -130,18 +131,21 @@ export function Shot({
   );
 }
 
+/** Something drawn in its own letters, so many of them (`em`) across its place. */
+export function drawingProps({ letters, ...placed }: Placed & { letters: number }) {
+  return {
+    "data-no-phone": placed.phone ? undefined : true,
+    style: { ...placeStyle(placed), ...LETTER_SCALE, "--letters": String(letters) },
+  };
+}
+
 /**
- * Something drawn in `em`, 19 of them wide, with no card of its own: what a visitor knows from
- * elsewhere, behind the product that answers it. The headline says what it shows, so it has no name.
+ * What a visitor knows from elsewhere, drawn behind the product that answers it, with no card of its
+ * own. The headline says what it shows, so it has no name.
  */
 export function Drawing({ children, ...placed }: Placed & { children: ReactNode }) {
   return (
-    <div
-      aria-hidden="true"
-      className="st-drawing"
-      data-no-phone={placed.phone ? undefined : true}
-      style={placeStyle(placed)}
-    >
+    <div aria-hidden="true" className="st-drawing" {...drawingProps({ ...placed, letters: 19 })}>
       {children}
     </div>
   );

@@ -136,9 +136,10 @@ export function HowItWorks({
 
       <button
         aria-hidden="true"
-        className="w-full cursor-default scroll-mt-28 text-[max(0.5rem,min(1rem,4.5vw,1.9dvh,calc((100dvh-24rem)/22)))]"
+        className="w-full cursor-default"
         onClick={turned ? undefined : press}
         ref={turned ? undefined : bringIntoView}
+        style={{ scrollMarginTop: "7rem" }}
         tabIndex={-1}
         type="button"
       >
@@ -159,8 +160,9 @@ export function HowItWorks({
         </span>{" "}
         <span
           aria-hidden={turned ? undefined : true}
-          className={cn("scroll-mb-40", !turned && "invisible")}
+          className={cn(!turned && "invisible")}
           ref={turned ? bringIntoView : undefined}
+          style={{ scrollMarginBottom: "10rem" }}
         >
           {beat.here}
         </span>

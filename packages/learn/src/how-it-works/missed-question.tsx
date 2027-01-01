@@ -6,43 +6,44 @@ export const ANSWERS = [58, 44, 66] as const;
 export const RIGHT = 1;
 const MISSED = 0;
 
+/** The questions behind this one, each a little further in and down. */
+const BEHIND = [
+  { bottom: 0, className: "opacity-40", inset: "2em" },
+  { bottom: "0.8em", className: "opacity-70", inset: "1em" },
+] as const;
+
 export function MissedQuestion() {
   return (
-    <div className="relative w-[17.5em] pb-[1.6em]">
-      <span
-        className={cn(
-          LOOSE_CARD,
-          "absolute inset-x-[2em] bottom-0 h-[5em] rounded-[1.1em] opacity-50",
-        )}
-      />
-      <span
-        className={cn(
-          LOOSE_CARD,
-          "absolute inset-x-[1em] bottom-[0.8em] h-[5em] rounded-[1.1em] opacity-75",
-        )}
-      />
-      <div className={cn(LOOSE_CARD, "relative rounded-[1.1em] p-[1.05em]")}>
-        <div className="flex flex-col gap-[0.5em]">
-          <TextLine className="bg-foreground/55" width={94} />
-          <TextLine className="bg-foreground/55" width={62} />
+    <div className="relative pb-6" style={{ width: "17.5em" }}>
+      {BEHIND.map(({ bottom, className, inset }) => (
+        <span
+          className={cn(LOOSE_CARD, "absolute h-20 rounded-2xl", className)}
+          key={inset}
+          style={{ bottom, insetInline: inset }}
+        />
+      ))}
+      <div className={cn(LOOSE_CARD, "relative rounded-2xl p-4")}>
+        <div className="flex flex-col gap-2">
+          <TextLine className="bg-foreground/60" width={94} />
+          <TextLine className="bg-foreground/60" width={62} />
         </div>
-        <div className="mt-[0.95em] flex flex-col gap-[0.55em]">
+        <div className="mt-4 flex flex-col gap-2">
           {ANSWERS.map((width, index) => (
             <span
               className={cn(
-                "flex h-[2.4em] items-center justify-between rounded-[0.65em] px-[0.9em]",
+                "flex h-10 items-center justify-between rounded-lg px-3.5 ring-inset",
                 index === MISSED
-                  ? "bg-destructive/10 shadow-[inset_0_0_0_0.1em_var(--destructive)]"
-                  : "shadow-[inset_0_0_0_0.0625em_var(--border)]",
+                  ? "bg-destructive/10 ring-destructive ring-2"
+                  : "ring-border ring-1",
               )}
               key={width}
             >
               <TextLine
-                className={index === MISSED ? "bg-destructive/50" : undefined}
+                className={index === MISSED ? "bg-destructive opacity-60" : undefined}
                 width={width}
               />
               {index === MISSED && (
-                <XIcon className="text-destructive size-[1.2em]" strokeWidth={2.75} />
+                <XIcon className="text-destructive-text size-5" strokeWidth={2.75} />
               )}
             </span>
           ))}

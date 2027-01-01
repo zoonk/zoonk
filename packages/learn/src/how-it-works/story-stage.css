@@ -1,0 +1,63 @@
+/*
+ * The stage a moment of studying is drawn on. It's measured in its own letters, which shrink until
+ * the drawing, both of its lines and the buttons fit a short or a narrow screen.
+ */
+.story-stage {
+  container: story-stage / inline-size;
+  height: 22em;
+  font-size: max(0.5rem, min(1rem, 4.5vw, 1.9dvh, calc((100dvh - 24rem) / 22)));
+}
+
+/* In the dark a card is the lighter surface, so what lies on the stage steps up from it. */
+.story-usual,
+.story-ours {
+  @media (prefers-color-scheme: dark) {
+    --card: var(--surface-3);
+    --muted: color-mix(in srgb, var(--foreground) 10%, var(--surface-3));
+  }
+}
+
+.story-usual {
+  transition-duration: var(--transition-duration-settle);
+  transition-property: translate, scale, opacity;
+  transition-timing-function: var(--ease-out);
+
+  &[data-place="behind"] {
+    translate: 0 calc(50% - 9.9em);
+    scale: 0.94;
+  }
+
+  &[data-place="gone"] {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-delay: var(--transition-duration-base);
+    }
+  }
+}
+
+.story-ours {
+  --settle-from: 0.94;
+  position: absolute;
+  inset: 6.4em 1em 1em;
+
+  /* It waits for what turns into it to be in place, or a name would show twice on the way. */
+  &[data-becomes] {
+    inset: auto;
+    width: min(100% - 2em, 23em);
+    justify-self: center;
+    animation-delay: var(--transition-duration-base);
+  }
+}
+
+@container story-stage (width >= 34em) {
+  .story-usual[data-place="behind"] {
+    translate: calc(50% - 50cqw + 1.5em) 0;
+    scale: 0.9;
+  }
+
+  .story-ours:not([data-becomes]) {
+    inset-block: 1.5em;
+    inset-inline: 47% 1.5em;
+  }
+}

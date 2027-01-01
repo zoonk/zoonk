@@ -2,33 +2,22 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { LOOSE_CARD } from "./drawing-parts";
 
-/** To the learner's place on the road (`RoadCard`), where the same buddy then stands awake. */
-const TO_ITS_PLACE =
-  "translate-x-[-3.5em] translate-y-[-3.1em] scale-[0.7] @min-[34em]/stage:translate-x-[-4.2em]";
+/** The learner's place on the road (`RoadCard`, as wide as the stage lets it), where the same buddy then stands awake. */
+const ON_THE_ROAD = { scale: 0.7, translate: "calc(0.94em - min(100cqw - 5em, 20em) / 4) -2.95em" };
 
 /** A week with no study in it, and the buddy asleep on it. Nothing in it says what a learner owes. */
 export function WeekAway({ buddy, over }: { buddy: React.ReactNode; over: boolean }) {
   return (
-    <div className="flex w-[18em] flex-col items-center">
+    <div className="flex flex-col items-center" style={{ width: "18em" }}>
       <span
-        className={cn(
-          "duration-settle relative z-1 mb-[-0.7em] w-[11.5em] origin-bottom transition-[translate,scale] ease-out",
-          over && TO_ITS_PLACE,
-        )}
+        className="duration-settle relative z-10 origin-bottom transition-[translate,scale] ease-out"
+        style={{ marginBottom: "-0.7em", width: "11.5em", ...(over && ON_THE_ROAD) }}
       >
         {buddy}
       </span>
-      <div
-        className={cn(
-          LOOSE_CARD,
-          "flex w-full justify-between rounded-[1.1em] px-[1.3em] py-[1.3em]",
-        )}
-      >
+      <div className={cn(LOOSE_CARD, "flex w-full justify-between rounded-2xl p-6")}>
         {Array.from({ length: DAYS_PER_WEEK }, (_, day) => (
-          <span
-            className="size-[1.75em] rounded-full shadow-[inset_0_0_0_0.16em_var(--border)]"
-            key={day}
-          />
+          <span className="ring-border size-7 rounded-full ring-2 ring-inset" key={day} />
         ))}
       </div>
     </div>

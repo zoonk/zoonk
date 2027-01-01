@@ -5245,45 +5245,32 @@ msgctxt "1g9mZ7"
 msgid "about {time}"
 msgstr "yaklaşık {time}"
 
-#. [assessment-count] How many questions a part or subject has on the exam.
-#: src/how-it-works/order-picture.tsx
-msgctxt "UIUcbm"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, other {# soru}}"
-
-#. Ends a short list of an exam's heaviest subjects: how many others it has.
-#: src/how-it-works/order-picture.tsx
-#: src/plan/plan-suggestion-context.tsx
-msgctxt "GYQ3G4"
-msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, one {# daha} other {# daha}}"
-
 #. On a drawing of a question that comes back: when it returns. No exact number of days.
-#: src/how-it-works/returns-picture.tsx
+#: src/how-it-works/returns-card.tsx
 msgctxt "NXRgfY"
 msgid "A few days later"
 msgstr "Birkaç gün sonra"
 
 #. A language course's chapter, named after what you do in it.
-#: src/how-it-works/situations-picture.tsx
+#: src/how-it-works/situations-card.tsx
 msgctxt "9lwrw8"
 msgid "Meet someone"
 msgstr "Biriyle tanış"
 
 #. A language course's chapter, named after what you do in it.
-#: src/how-it-works/situations-picture.tsx
+#: src/how-it-works/situations-card.tsx
 msgctxt "xTCjKp"
 msgid "Order a drink at a café"
 msgstr "Bir kafede içecek sipariş et"
 
 #. A language course's chapter, named after what you do in it.
-#: src/how-it-works/situations-picture.tsx
+#: src/how-it-works/situations-card.tsx
 msgctxt "q6movu"
 msgid "Ask for directions"
 msgstr "Yol sor"
 
 #. A language course's chapter, named after what you do in it.
-#: src/how-it-works/situations-picture.tsx
+#: src/how-it-works/situations-card.tsx
 msgctxt "3WqvNT"
 msgid "Buy something in a shop"
 msgstr "Bir dükkândan bir şey satın al"
@@ -5325,10 +5312,23 @@ msgid "girl"
 msgstr "kız çocuk"
 
 #. The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time.
-#: src/how-it-works/words-picture.tsx
+#: src/how-it-works/word-returns-card.tsx
 msgctxt "Bc20la"
 msgid "days"
 msgstr "gün"
+
+#. [assessment-count] How many questions a part or subject has on the exam.
+#: src/how-it-works/worth-list.tsx
+msgctxt "UIUcbm"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr "{count, plural, other {# soru}}"
+
+#. Ends a short list of an exam's heaviest subjects: how many others it has.
+#: src/how-it-works/worth-list.tsx
+#: src/plan/plan-suggestion-context.tsx
+msgctxt "GYQ3G4"
+msgid "{count, plural, one {# more} other {# more}}"
+msgstr "{count, plural, one {# daha} other {# daha}}"
 
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts

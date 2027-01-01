@@ -1,12 +1,16 @@
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
-import { Scene, placeStyle } from "@zoonk/ui/components/poster";
+import { Scene } from "@zoonk/ui/components/poster";
 import { type Tone, em } from "@zoonk/ui/components/poster-field";
 import { keepDashes } from "@zoonk/utils/spaced-marks";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ComponentProps } from "react";
+import { DrawnCard } from "./poster-art";
 import { type ShownPay } from "./shown-pay";
+
+const PAY = { fontSize: "2.4em", fontWeight: 730, letterSpacing: "-0.06em" };
+const OUR_SQUARE = { background: "var(--st-accent)", borderRadius: "20%" };
 
 const BLOCK_SHAPE = 2;
 
@@ -19,13 +23,24 @@ function PaySquares({ months }: { months: number }) {
   const last = months - fullRows * columns;
 
   return (
-    <svg aria-hidden="true" viewBox={`0 0 ${columns} ${fullRows + 1}`}>
+    <svg
+      aria-hidden="true"
+      className="fill-foreground/15 w-full"
+      viewBox={`0 0 ${columns} ${fullRows + 1}`}
+    >
       <pattern height="1" id="pay-month" patternUnits="userSpaceOnUse" width="1">
         <rect height={SQUARE} rx={SQUARE_CORNER} width={SQUARE} />
       </pattern>
       <rect fill="url(#pay-month)" height={fullRows} width={columns} />
       <rect fill="url(#pay-month)" height="1" width={last - 1} y={fullRows} />
-      <rect data-plus height={SQUARE} rx={SQUARE_CORNER} width={SQUARE} x={last - 1} y={fullRows} />
+      <rect
+        fill="var(--st-accent)"
+        height={SQUARE}
+        rx={SQUARE_CORNER}
+        width={SQUARE}
+        x={last - 1}
+        y={fullRows}
+      />
     </svg>
   );
 }
@@ -36,23 +51,24 @@ async function PaySheet({ exam, pay: { job, months, pay, price } }: PaySheetProp
   const plan = "Zoonk Plus";
 
   return (
-    <div
-      className="st-piece st-pay"
-      style={placeStyle({ at: [20, 90, 580, 0], phone: [20, 24, 350, 0] })}
-    >
-      <p className="st-pay-job">
-        <b>{keepDashes(job ?? exam)}</b>
-        <strong>{pay}</strong>
-        <span>{aMonth}</span>
-      </p>
-      <PaySquares months={months} />
-      <p className="st-pay-plan">
-        <i aria-hidden="true" />
-        <b>{plan}</b>
-        <strong>{price}</strong>
-        <span>{aMonth}</span>
-      </p>
-    </div>
+    <DrawnCard at={[20, 52, 580, 0]} letters={22} phone={[20, 24, 350, 0]} spoken>
+      <div className="flex flex-col gap-5 p-6 leading-snug">
+        <p className="flex flex-wrap items-baseline gap-x-1.5">
+          <b className="text-muted-foreground w-full font-semibold">{keepDashes(job ?? exam)}</b>
+          <strong className="leading-tight tabular-nums" style={PAY}>
+            {pay}
+          </strong>
+          <span className="text-muted-foreground font-medium">{aMonth}</span>
+        </p>
+        <PaySquares months={months} />
+        <p className="flex flex-wrap items-center gap-x-1.5">
+          <i aria-hidden="true" className="size-4" style={OUR_SQUARE} />
+          <b className="font-semibold">{plan}</b>
+          <strong className="font-semibold">{price}</strong>
+          <span className="text-muted-foreground font-medium">{aMonth}</span>
+        </p>
+      </div>
+    </DrawnCard>
   );
 }
 

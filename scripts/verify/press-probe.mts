@@ -203,7 +203,7 @@ export function readTextLines(): TextLine[] {
       node.textContent?.trim() &&
       // A drawing hidden from screen readers is a picture, so its words are read no more than an image's.
       !node.parentElement.closest(
-        'script, style, noscript, [data-slot="scene"] > [aria-hidden="true"], [data-slot="stage"]',
+        'script, style, noscript, [data-slot="scene"] > [aria-hidden="true"], [data-slot="story-stage"]',
       ) &&
       shown(node.parentElement),
   );

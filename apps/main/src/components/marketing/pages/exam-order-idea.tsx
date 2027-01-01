@@ -1,7 +1,7 @@
 import { getExampleTopics } from "@/lib/public/examples/example-goals";
 import { type ExamWorth } from "@zoonk/core/exams/exam-worth-contract";
-import { WorthList } from "@zoonk/learn/how-it-works/order-picture";
 import { SubjectPile } from "@zoonk/learn/how-it-works/subject-pile";
+import { WorthList } from "@zoonk/learn/how-it-works/worth-list";
 import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { getExtracted } from "next-intl/server";
 import { DrawnCard, Piece } from "../poster-art";

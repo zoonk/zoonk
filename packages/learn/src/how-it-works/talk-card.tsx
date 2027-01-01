@@ -1,8 +1,4 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { DayWall } from "./day-wall";
-import { Stage } from "./stage";
-
-export const DAYS_IN_A_ROW = 300;
 
 const TURNS = [
   { bars: [5, 9, 14, 8, 12, 6, 10, 15, 9, 5, 8, 4], who: "them" },
@@ -13,35 +9,27 @@ const TURNS = [
 /** A conversation by its voices, which needs no words in any language. */
 export function TalkCard() {
   return (
-    <div className="flex flex-col gap-[0.7em] p-[1.1em]">
+    <div className="flex flex-col gap-3 p-4">
       {TURNS.map(({ bars, who }) => (
         <span
           className={cn(
-            "flex h-[3.2em] w-fit items-center gap-[0.2em] rounded-[1.1em] px-[1.1em]",
+            "flex h-13 w-fit items-center gap-1 rounded-2xl px-4",
             who === "learner"
-              ? "bg-foreground text-background self-end rounded-ee-[0.3em]"
-              : "bg-muted text-muted-foreground rounded-es-[0.3em]",
+              ? "bg-foreground text-background self-end"
+              : "bg-muted text-muted-foreground",
           )}
           key={bars.length}
         >
           {bars.map((height, index) => (
             <span
-              className="w-[0.2em] rounded-full bg-current"
+              className="rounded-full bg-current"
               // oxlint-disable-next-line react/no-array-index-key -- A voice's bars are positions.
               key={index}
-              style={{ height: `${height / 12}em` }}
+              style={{ height: `${height / 12}em`, width: "0.2em" }}
             />
           ))}
         </span>
       ))}
     </div>
-  );
-}
-
-export function SpeakPicture({ turned }: { turned: boolean }) {
-  return (
-    <Stage card={turned && <TalkCard />}>
-      <DayWall count={DAYS_IN_A_ROW} />
-    </Stage>
   );
 }

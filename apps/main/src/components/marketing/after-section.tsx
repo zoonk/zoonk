@@ -1,11 +1,11 @@
 import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
 import { AskCard } from "@zoonk/learn/how-it-works/ask-card";
+import { LessonsCard } from "@zoonk/learn/how-it-works/lessons-card";
 import { MissedQuestion } from "@zoonk/learn/how-it-works/missed-question";
-import { RoadCard } from "@zoonk/learn/how-it-works/place-picture";
-import { ReturnsCard } from "@zoonk/learn/how-it-works/returns-picture";
-import { LessonsCard } from "@zoonk/learn/how-it-works/start-picture";
+import { ReturnsCard } from "@zoonk/learn/how-it-works/returns-card";
+import { RoadCard } from "@zoonk/learn/how-it-works/road-card";
 import { FadingWords } from "@zoonk/learn/how-it-works/word-cards";
-import { WordReturnsCard } from "@zoonk/learn/how-it-works/words-picture";
+import { WordReturnsCard } from "@zoonk/learn/how-it-works/word-returns-card";
 import { Drawing, PosterWall } from "@zoonk/ui/components/poster";
 import { Field, Headline, type Tone, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";

@@ -1,18 +1,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
-import { BrowserTabs } from "./browser-tabs";
 import { PlaceDot, TextLine } from "./drawing-parts";
-import { Stage } from "./stage";
 
 const LINES = [72, 64, 52, 70] as const;
-
-function LessonMark({ done, next }: { done: boolean; next: boolean }) {
-  return done ? (
-    <CheckIcon className="text-success mx-[-0.1em] size-[0.9em] shrink-0" strokeWidth={3.5} />
-  ) : (
-    <PlaceDot next={next} />
-  );
-}
 
 /** A few lessons of a plan, the learner on one of them; a plain line for each that has no name yet. */
 export function LessonsCard({
@@ -24,7 +14,7 @@ export function LessonsCard({
   lessons: readonly string[];
 }) {
   return (
-    <ol className="flex flex-col gap-[0.2em] p-[0.7em]">
+    <ol className="flex flex-col gap-1 p-3">
       {LINES.map((width, index) => {
         const name = lessons[index];
         const next = index === here;
@@ -32,17 +22,23 @@ export function LessonsCard({
         return (
           <li
             className={cn(
-              "flex items-center gap-[0.8em] rounded-[0.6em] px-[0.8em]",
-              next ? "bg-muted py-[0.9em]" : "py-[0.7em]",
+              "flex items-center gap-3 rounded-lg px-3",
+              next ? "bg-muted py-3" : "py-2.5",
             )}
             key={width}
           >
-            <LessonMark done={index < here} next={next} />
+            <span className="grid w-3 shrink-0 place-items-center">
+              {index < here ? (
+                <CheckIcon className="text-success size-4" strokeWidth={3.5} />
+              ) : (
+                <PlaceDot next={next} />
+              )}
+            </span>
             {name ? (
               <span
                 className={cn(
-                  "line-clamp-2 leading-[1.3em]",
-                  next ? "text-[1.0625em] font-semibold" : "font-medium",
+                  "line-clamp-2 leading-snug",
+                  next ? "font-semibold" : "font-medium",
                   index < here && "text-muted-foreground",
                 )}
               >
@@ -55,20 +51,5 @@ export function LessonsCard({
         );
       })}
     </ol>
-  );
-}
-
-export function StartPicture({
-  first,
-  turned,
-}: {
-  /** What the first lesson is called; null while it has no name. */
-  first: string | null;
-  turned: boolean;
-}) {
-  return (
-    <Stage card={turned && <LessonsCard lessons={first ? [first] : []} />}>
-      <BrowserTabs />
-    </Stage>
   );
 }

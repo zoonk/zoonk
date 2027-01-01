@@ -1,13 +1,21 @@
 import { type ExamWorth } from "@zoonk/core/exams/exam-worth-contract";
 import { type BeatKey } from "./beats";
-import { DoPicture } from "./do-picture";
-import { OrderPicture } from "./order-picture";
-import { type DrawnBuddy, PlacePicture } from "./place-picture";
-import { ReturnsPicture } from "./returns-picture";
-import { SituationsPicture } from "./situations-picture";
-import { SpeakPicture } from "./speak-picture";
-import { StartPicture } from "./start-picture";
-import { WordsPicture } from "./words-picture";
+import { BrowserTabs } from "./browser-tabs";
+import { DayWall } from "./day-wall";
+import { LessonsCard } from "./lessons-card";
+import { MissedQuestion } from "./missed-question";
+import { PilesDrawing } from "./piles-drawing";
+import { ReturnsCard } from "./returns-card";
+import { RoadCard } from "./road-card";
+import { SituationsCard } from "./situations-card";
+import { StoryStage } from "./story-stage";
+import { SubjectPile } from "./subject-pile";
+import { TalkCard } from "./talk-card";
+import { VideoPlayer } from "./video-player";
+import { WeekAway } from "./week-away";
+import { FadingWords, WordCards } from "./word-cards";
+import { WordReturnsCard } from "./word-returns-card";
+import { WorthList } from "./worth-list";
 
 /** What the pictures say of the learner's own goal; each does without what isn't known yet. */
 export type StoryFacts = {
@@ -17,34 +25,70 @@ export type StoryFacts = {
   worth: ExamWorth;
 };
 
+/** How a moment of studying usually goes, and once it's `turned`, how it goes here. */
 export function BeatPicture({
   beat,
   buddy,
-  facts,
+  facts: { firstLesson, subjects, worth },
   turned,
 }: {
   beat: BeatKey;
-  buddy: DrawnBuddy;
+  buddy: { asleep: React.ReactNode; awake: React.ReactNode };
   facts: StoryFacts;
   turned: boolean;
 }) {
   switch (beat) {
     case "do":
-      return <DoPicture turned={turned} />;
+      return (
+        <StoryStage card={turned && <PilesDrawing />}>
+          <VideoPlayer />
+        </StoryStage>
+      );
     case "order":
-      return <OrderPicture subjects={facts.subjects} turned={turned} worth={facts.worth} />;
+      return (
+        <StoryStage becomes card={turned && <WorthList worth={worth} />}>
+          <SubjectPile
+            sorted={turned ? worth.map(({ name }) => name) : []}
+            subjects={worth.length > 0 ? subjects : []}
+          />
+        </StoryStage>
+      );
     case "place":
-      return <PlacePicture buddy={buddy} turned={turned} />;
+      return (
+        <StoryStage becomes card={turned && <RoadCard buddy={buddy.awake} />}>
+          <WeekAway buddy={buddy.asleep} over={turned} />
+        </StoryStage>
+      );
     case "returns":
-      return <ReturnsPicture turned={turned} />;
+      return (
+        <StoryStage card={turned && <ReturnsCard />}>
+          <MissedQuestion />
+        </StoryStage>
+      );
     case "situations":
-      return <SituationsPicture turned={turned} />;
+      return (
+        <StoryStage card={turned && <SituationsCard />}>
+          <WordCards />
+        </StoryStage>
+      );
     case "speak":
-      return <SpeakPicture turned={turned} />;
+      return (
+        <StoryStage card={turned && <TalkCard />}>
+          <DayWall />
+        </StoryStage>
+      );
     case "start":
-      return <StartPicture first={facts.firstLesson} turned={turned} />;
+      return (
+        <StoryStage card={turned && <LessonsCard lessons={firstLesson ? [firstLesson] : []} />}>
+          <BrowserTabs />
+        </StoryStage>
+      );
     case "words":
-      return <WordsPicture turned={turned} />;
+      return (
+        <StoryStage card={turned && <WordReturnsCard />}>
+          <FadingWords />
+        </StoryStage>
+      );
     default:
       return beat satisfies never;
   }
