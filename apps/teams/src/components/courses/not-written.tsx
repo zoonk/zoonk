@@ -58,7 +58,7 @@ export function NotWritten({
         <NoticeCardActions>
           <Button
             busy={pending}
-            onClick={() => change(again, { refusals })}
+            onClick={() => change<unknown>(again, { refusals })}
             size="sm"
             variant="outline"
           >
