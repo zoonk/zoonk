@@ -1,4 +1,4 @@
-import { foundRow } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
@@ -103,5 +103,51 @@ describe(toExamPage, () => {
         ],
       },
     ]);
+  });
+
+  it("gives each job its own pay, whatever language its name is read in, and the page none they don't share", async () => {
+    const stated = {
+      amount: 22_921.71,
+      citation: { passage: "…", sourceId: "n" },
+      currency: "BRL",
+    };
+
+    const { examId, id } = await examBlueprintFixture({
+      edition: {
+        ...EMPTY_BLUEPRINT_CONTENT.edition,
+        jobs: ["Auditor-Fiscal", "Analista"],
+        pay: {
+          checkedAt: "2027-01-01T00:00:00.000Z",
+          jobs: [
+            { job: "Analista", stated: null },
+            { job: "Auditor-Fiscal", stated: { ...stated, per: "month" } },
+          ],
+        },
+      },
+      language: "pt",
+      structure: blueprintStructure({
+        subjects: [
+          subject("Auditor-Fiscal", { choiceGroup: "Cargo" }),
+          subject("Analista", { choiceGroup: "Cargo" }),
+        ],
+      }),
+    });
+
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({
+        examBlueprintId: id,
+        language: "en",
+        words: { Analista: "Analyst", "Auditor-Fiscal": "Tax Auditor", Cargo: "Job" },
+      });
+
+    const page = await readPage(examId);
+
+    expect(page.jobs.map(({ name, pay }) => ({ name, pay }))).toStrictEqual([
+      { name: "Tax Auditor", pay: { amount: 22_921.71, currency: "BRL", per: "month" } },
+      { name: "Analyst", pay: null },
+    ]);
+
+    expect(page.pay).toBeNull();
   });
 });

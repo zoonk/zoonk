@@ -1,5 +1,7 @@
+import { isDeepStrictEqual } from "node:util";
 import { type ExamEdition, type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type ExamEntry } from "../../library/exams/exam-entries";
+import { getEntryPay } from "../../library/exams/exam-pay";
 import { getGroupLabel } from "../../library/exams/group-label";
 import { type ExamWithEntries } from "../../library/exams/load-exam-entries";
 import { getPartSeats } from "../../library/exams/subject-questions";
@@ -169,6 +171,7 @@ function readEntry({
     name: entryName,
     noticeUrl: toPublicUrl(edition.noticeUrl),
     parts: pageParts,
+    pay: getEntryPay({ pick, reading }),
     questions: countEntryQuestions({ edition, parts: pageParts, structure }),
   };
 }
@@ -207,6 +210,11 @@ function getShared<T>(values: readonly T[]): T | null {
 
 function joinNames(names: readonly (string | null)[]): string | null {
   return names.filter(Boolean).join(" · ") || null;
+}
+
+function getSharedPay(jobs: readonly ExamPageJob[]): ExamPage["pay"] {
+  const [first = null, ...others] = jobs.map(({ pay }) => pay);
+  return others.every((pay) => isDeepStrictEqual(pay, first)) ? first : null;
 }
 
 /** An exam that is one: its only part says the notice's whole count when it has none of its own. */
@@ -251,5 +259,6 @@ export function toExamPage({
     parts: jobs.flatMap((job) =>
       job.parts.map((part) => ({ ...part, name: joinNames([job.name, part.name]) })),
     ),
+    pay: getSharedPay(jobs),
   };
 }

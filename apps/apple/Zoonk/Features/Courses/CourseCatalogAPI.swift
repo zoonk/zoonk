@@ -314,10 +314,17 @@ private func makeExamPage(_ payload: Components.Schemas.ExamPage) -> ExamPage {
       ExamPage.Job(
         board: job.board, examDate: job.examDate, examDateExpected: job.examDateExpected,
         id: job.id, name: job.name, noticeURL: job.noticeUrl.flatMap(URL.init(string:)),
-        parts: job.parts.map(makeExamPagePart), questions: job.questions)
+        parts: job.parts.map(makeExamPagePart), pay: job.pay.flatMap { makeExamPay($0.value1) },
+        questions: job.questions)
     },
     noticeURL: payload.noticeUrl.flatMap(URL.init(string:)),
-    parts: payload.parts.map(makeExamPagePart))
+    parts: payload.parts.map(makeExamPagePart), pay: payload.pay.flatMap { makeExamPay($0.value1) })
+}
+
+private func makeExamPay(_ payload: Components.Schemas.ExamPay) -> ExamPage.Pay? {
+  ExamPage.Pay.Period(rawValue: payload.per.rawValue).map {
+    ExamPage.Pay(amount: payload.amount, currency: payload.currency, per: $0)
+  }
 }
 
 private func makeExamPagePart(_ payload: Components.Schemas.ExamPagePart) -> ExamPage.Part {

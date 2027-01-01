@@ -14,10 +14,12 @@ public struct ExamPage: Codable, Equatable, Sendable {
   public let jobs: [Job]
   public let noticeURL: URL?
   public let parts: [Part]
+  /// What the job pays someone who starts in it; nil when the notice doesn't say.
+  public let pay: Pay?
 
   public init(
     board: String?, examDate: String?, examDateExpected: Bool, jobs: [Job] = [], noticeURL: URL?,
-    parts: [Part]
+    parts: [Part], pay: Pay? = nil
   ) {
     self.board = board
     self.examDate = examDate
@@ -25,6 +27,7 @@ public struct ExamPage: Codable, Equatable, Sendable {
     self.jobs = jobs
     self.noticeURL = noticeURL
     self.parts = parts
+    self.pay = pay
   }
 
   /// Main's `MAX_JOB_STARTS`: more of them would push the page's own words off the first screen.
@@ -46,12 +49,13 @@ public struct ExamPage: Codable, Equatable, Sendable {
     public let name: String
     public let noticeURL: URL?
     public let parts: [Part]
+    public let pay: Pay?
     /// How many questions its notice says it has in all.
     public let questions: Int?
 
     public init(
       board: String?, examDate: String?, examDateExpected: Bool, id: String, name: String,
-      noticeURL: URL?, parts: [Part], questions: Int?
+      noticeURL: URL?, parts: [Part], pay: Pay? = nil, questions: Int?
     ) {
       self.board = board
       self.id = id
@@ -60,7 +64,26 @@ public struct ExamPage: Codable, Equatable, Sendable {
       self.name = name
       self.noticeURL = noticeURL
       self.parts = parts
+      self.pay = pay
       self.questions = questions
+    }
+  }
+
+  public struct Pay: Codable, Equatable, Sendable {
+    public enum Period: String, Codable, Sendable {
+      case hour, month, week, year
+    }
+
+    /// In the currency's main unit.
+    public let amount: Double
+    /// An ISO 4217 code.
+    public let currency: String
+    public let per: Period
+
+    public init(amount: Double, currency: String, per: Period) {
+      self.amount = amount
+      self.currency = currency
+      self.per = per
     }
   }
 

@@ -50496,6 +50496,15 @@
             },
             "description": "What's on the test, as the notice splits it"
           },
+          "pay": {
+            "nullable": true,
+            "description": "What the notice says the job pays before taxes someone who starts in it; null when it doesn't say, when the exam fills no job, and until the notice was checked for it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamPay"
+              }
+            ]
+          },
           "jobs": {
             "type": "array",
             "items": {
@@ -50510,6 +50519,7 @@
           "examDateExpected",
           "noticeUrl",
           "parts",
+          "pay",
           "jobs"
         ],
         "additionalProperties": false
@@ -50624,6 +50634,38 @@
         ],
         "additionalProperties": false
       },
+      "ExamPay": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "In the currency's main unit: 22921.71"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "An ISO 4217 code"
+          },
+          "per": {
+            "type": "string",
+            "enum": [
+              "hour",
+              "week",
+              "month",
+              "year"
+            ],
+            "description": "What the amount is paid for"
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "per"
+        ],
+        "additionalProperties": false
+      },
       "ExamPageJob": {
         "type": "object",
         "properties": {
@@ -50655,6 +50697,15 @@
             },
             "description": "What's on the test, as the notice splits it"
           },
+          "pay": {
+            "nullable": true,
+            "description": "What the notice says the job pays before taxes someone who starts in it; null when it doesn't say, when the exam fills no job, and until the notice was checked for it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamPay"
+              }
+            ]
+          },
           "id": {
             "type": "string",
             "description": "The same in every language: a goal for this job has it as its `examJobId`"
@@ -50678,6 +50729,7 @@
           "examDateExpected",
           "noticeUrl",
           "parts",
+          "pay",
           "id",
           "name",
           "questions"

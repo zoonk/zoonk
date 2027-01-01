@@ -55,7 +55,7 @@ fun examCourse(): CourseResource =
         """{"audience":null,"categories":["exams"],"description":"The entrance exam, topic by topic.","editions":[],"estimatedMinutes":0,"lessonCount":0,"format":"exam",
             "generationStatus":"completed","id":"$COURSE","language":"en","levels":[],"listedAsId":null,"quickTestMinutes":2,"slug":"entrance-exam","title":"Entrance Exam",
             "landingPage":null,"tryLesson":null,"organization":{"id":"$ORG","name":"Zoonk","slug":"zoonk"},
-            "exam":{"board":"Testing Board","examDate":"2027-03-14","examDateExpected":false,"jobs":[],"noticeUrl":"https://exam.example/guide.pdf","parts":[
+            "exam":{"board":"Testing Board","examDate":"2027-03-14","examDateExpected":false,"jobs":[],"noticeUrl":"https://exam.example/guide.pdf","pay":{"amount":22921.71,"currency":"BRL","per":"month"},"parts":[
               {"name":"General knowledge","questions":20,"choices":[],"subjects":[
                 {"name":"Reading","onlyFor":[],"questions":10,"topics":["Main ideas","Word meaning"]},
                 {"name":"Logic","onlyFor":["Accounting"],"questions":10,"topics":["Sets"]}]},

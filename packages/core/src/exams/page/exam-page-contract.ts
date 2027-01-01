@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { examPaySchema } from "../../library/exams/exam-pay-contract";
 
 const examPageSubjectSchema = z
   .object({
@@ -62,6 +63,12 @@ const noticeFields = {
   parts: z
     .array(examPagePartSchema)
     .meta({ description: "What's on the test, as the notice splits it" }),
+  pay: examPaySchema
+    .nullable()
+    .meta({
+      description:
+        "What the notice says the job pays before taxes someone who starts in it; null when it doesn't say, when the exam fills no job, and until the notice was checked for it",
+    }),
 };
 
 const examPageJobSchema = z

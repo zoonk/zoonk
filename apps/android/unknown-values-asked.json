@@ -514,5 +514,8 @@
     "GptLiveCue.channel",
     "GptLiveEndResponse.endReason"
   ],
-  "No screen of the app reads it yet. The one that does decides.": ["GoalStage.state"]
+  "No screen of the app reads it yet. The one that does decides.": [
+    "ExamPay.per",
+    "GoalStage.state"
+  ]
 }
