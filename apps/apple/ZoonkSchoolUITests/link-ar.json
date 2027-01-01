@@ -41,7 +41,8 @@
           "timeZone": "America/Los_Angeles",
           "title": "بخصوص Ava",
           "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة.",
-          "writtenIn": "ar"
+          "writtenIn": "ar",
+          "senderId": null
         }
       }
     },
@@ -83,7 +84,8 @@
           "timeZone": "America/Los_Angeles",
           "title": "بخصوص Ava",
           "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة.",
-          "writtenIn": "ar"
+          "writtenIn": "ar",
+          "senderId": null
         }
       }
     },
