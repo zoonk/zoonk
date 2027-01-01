@@ -30,6 +30,7 @@ import {
   readWritingSamples,
   toWrittenTask,
 } from "../../../../../packages/core/src/schools/seed/writing-samples";
+import { solveAsKeyed } from "../_test-utils/solved-items";
 import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { writeContentWorkflow } from "./write-content-workflow";
 
@@ -224,18 +225,7 @@ describe("writing what a school asked for", () => {
       .mockReset()
       .mockImplementation(
         (input) =>
-          paid(input, {
-            solutions: input.items.map((item) => ({
-              format: "multipleChoice",
-              picks:
-                "options" in item
-                  ? item.options.flatMap((option, index) =>
-                      "isCorrect" in option && option.isCorrect ? [index] : [],
-                    )
-                  : [],
-              work: "",
-            })),
-          }) as never,
+          paid(input, { solutions: input.items.map((item) => solveAsKeyed(item)) }) as never,
       );
   });
 
