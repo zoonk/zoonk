@@ -6,9 +6,12 @@ import { StudentLesson } from "./student-lesson";
 export async function LanguageStudent({
   classSubjectId,
   courseId,
+  name,
 }: {
   classSubjectId: string;
   courseId: string;
+  /** What the subject is called, where the page is about more than it. */
+  name?: string;
 }) {
   const [answer, userLanguage] = await Promise.all([
     readMyLanguage(classSubjectId, courseId),
@@ -26,6 +29,7 @@ export async function LanguageStudent({
       classSubjectId={classSubjectId}
       courseId={courseId}
       language={getLanguageName({ targetLanguage, userLanguage })}
+      name={name}
       seen={answer.data}
     />
   );

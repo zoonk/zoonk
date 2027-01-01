@@ -85,7 +85,8 @@ export async function getMyLibrary(mine: MyWork): Promise<Library> {
   };
 }
 
-const myDaySchema = studentDaySchema.extend({
+const myDaySchema = z.object({
+  day: studentDaySchema,
   events: myWorkSchema.shape.events,
   /** What their class does together this week. */
   goal: classGoalSchema.nullable(),
@@ -113,7 +114,7 @@ export async function getMyDay(): Promise<SchoolAnswer<z.output<typeof myDaySche
 
   return {
     data: {
-      ...planDay({ library, mine }),
+      day: planDay({ library, mine }),
       events,
       goal: goal?.status === "ready" ? goal.data : null,
       languages,

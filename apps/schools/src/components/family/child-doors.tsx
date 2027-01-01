@@ -27,6 +27,7 @@ export async function nameNextDay({
       })
     : t({
         description: "A page with what a child has to do and bring in the next days.",
+        id: "childComingUp",
         message: "Coming up",
       });
 }

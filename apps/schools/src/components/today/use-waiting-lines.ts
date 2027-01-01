@@ -76,7 +76,7 @@ export type DrawnLine = Omit<WaitingLine, "key" | "kind" | "school">;
 function useDrawLines() {
   const t = useExtracted();
 
-  const one = t({ description: "On a button. Opens one thing that waits.", message: "See it" });
+  const one = t({ description: "[button] Opens one thing that waits.", message: "See it" });
 
   const several = t({
     description: "On a button. Opens several that wait, such as families or students.",

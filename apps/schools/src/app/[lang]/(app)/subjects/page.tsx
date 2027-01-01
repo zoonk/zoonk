@@ -1,16 +1,20 @@
 import { SchoolRootPage, StudentChildPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { Door, Doors } from "@/components/look/doors";
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { getOwnSubjectPicture } from "@/components/student-app/item-picture";
 import { isYoung } from "@/components/student-app/student-ages";
+import { getSubjectPath } from "@/lib/own-subject-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getStudentCertificatePath, getSubjectPath } from "@/lib/school-paths";
+import { getStudentCertificatePath } from "@/lib/school-paths";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getCertificates } from "@zoonk/core/schools/student/get-certificates";
 import { getMySubjects } from "@zoonk/core/schools/student/get-my-subjects";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PictureCardSkeleton, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
@@ -61,7 +65,15 @@ async function Subjects() {
   const certificates = finished.status === "ready" ? finished.data.certificates : [];
 
   if (subjects.length === 0 && !marksName && certificates.length === 0) {
-    return <p className="text-muted-foreground text-base">{t("Nothing here yet")}</p>;
+    return (
+      <CoverShelf>
+        <SchoolCover
+          ground="calm"
+          picture={getKindPicture("nothing")}
+          title={t("Nothing here yet")}
+        />
+      </CoverShelf>
+    );
   }
 
   return (
