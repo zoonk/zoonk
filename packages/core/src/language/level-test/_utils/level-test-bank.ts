@@ -53,7 +53,7 @@ export async function canTakeBank({ language, targetLanguage }: LanguagePair): P
     where: {
       OR: [{ audioOwedAt: { isNull: true } }, { audioFailures: { gte: AUDIO_FAILURES } }],
       // A pair that's only claimed has a row too.
-      RAW: (row) => sql`jsonb_typeof(${row.content} -> 'questions') = 'array'`,
+      RAW: (bank) => sql`jsonb_typeof(${bank.content} -> 'questions') = 'array'`,
       language,
       targetLanguage,
     },
