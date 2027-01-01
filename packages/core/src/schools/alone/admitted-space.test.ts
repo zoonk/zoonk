@@ -231,8 +231,11 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     await expect(getMySchools()).resolves.toMatchObject({ kind: "student" });
   });
 
-  it("lets a student in with an email of their own at any provider, and never with a colleague's", async () => {
-    const { address, personId } = alone;
+  it("lets a 15-year-old in with an email of their own, and never with a colleague's", async () => {
+    const teens = { ...EIGHTH, grade: "EM1", name: "1A" };
+    const brazil = await makeTeacherAlone({ classes: [teens], place: "BR" });
+    await admitTeacherAlone(brazil);
+    const { address, personId } = brazil;
     const email = `iris.${randomUUID()}@gmail.com`;
     const flush = runDeferredWork();
 
