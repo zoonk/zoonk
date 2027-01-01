@@ -18,7 +18,7 @@ export type ExamWriteResult =
  * A learner's own exam is never staff's to merge, and one merged since staff approved this write is
  * another exam than the one they saw.
  */
-async function findSharedExam(examId: string): Promise<Exam | null> {
+export async function findSharedExam(examId: string): Promise<Exam | null> {
   const exam = isUuid(examId) ? await findExam(examId) : null;
   return exam?.id === examId && exam.visibility === "public" ? exam : null;
 }
