@@ -273,7 +273,7 @@
       "comment" : "Answers whether Plus is unlimited, never in minutes"
     },
     "Free" : {
-      "comment" : "The free plan's name"
+      "comment" : "[plan-name] The free plan's name"
     },
     "Free lessons" : {
       "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."

@@ -13260,6 +13260,7 @@ msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
 msgstr "Phases {first, number}–{last, number}"
 
+#. [buddy] Opens the chat with the learner's buddy, {name}.
 #: src/stages/stages-menu.tsx
 msgctxt "bH47Z4"
 msgid "Ask {name}"

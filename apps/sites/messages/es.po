@@ -2235,9 +2235,9 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Copiar enlace"
 
-#. Where a price goes, for the first one.
+#. [free-price] Where a price goes, for the first one.
 #: src/components/dashboard/lessons/drafted/draft-price.tsx
-msgctxt "tf1lIh"
+msgctxt "freePrice"
 msgid "Free"
 msgstr "Gratis"
 

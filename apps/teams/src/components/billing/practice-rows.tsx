@@ -172,7 +172,9 @@ export function PriceRows({ currency }: { currency: BillCurrency }) {
     <>
       <ValueRow icon={CheckIcon} name={t("Lessons already written")}>
         {t({
-          description: "Beside “Lessons already written”, where other rows have a price.",
+          description:
+            "[free-price] Beside “Lessons already written”, where other rows have a price.",
+          id: "freePrice",
           message: "Free",
         })}
       </ValueRow>

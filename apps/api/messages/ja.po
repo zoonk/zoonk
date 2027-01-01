@@ -1223,7 +1223,7 @@ msgstr "{company}に参加できました"
 #: src/lib/teams/message-words.ts
 msgctxt "IKaBOt"
 msgid "See who"
-msgstr "誰かを見る"
+msgstr "対象者を見る"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/message-words.ts

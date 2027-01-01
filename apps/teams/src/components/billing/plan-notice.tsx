@@ -84,7 +84,8 @@ function NextRow({
     >
       {price === null
         ? t({
-            description: "Beside the day a company's next plan starts: its price.",
+            description: "[free-price] Beside the day a company's next plan starts: its price.",
+            id: "freePrice",
             message: "Free",
           })
         : forEach[unit]}

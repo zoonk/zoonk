@@ -3308,6 +3308,7 @@ msgctxt "hX85Fp"
 msgid "Your questions"
 msgstr "Tus preguntas"
 
+#. [buddy] Opens the chat with the learner's buddy, {name}.
 #: src/questions/use-tutor-words.ts
 msgctxt "bH47Z4"
 msgid "Ask {name}"

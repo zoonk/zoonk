@@ -41,7 +41,12 @@ function useHelpWords(): TutorWords {
 
 function useBuddyWords(name: string): TutorWords {
   const t = useExtracted();
-  const ask = t("Ask {name}", { name });
+
+  const ask = t({
+    description: "[buddy] Opens the chat with the learner's buddy, {name}.",
+    message: "Ask {name}",
+    values: { name },
+  });
 
   return {
     about: t("{name} is an AI study buddy and can make mistakes.", { name }),

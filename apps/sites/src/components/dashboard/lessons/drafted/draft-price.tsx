@@ -7,6 +7,10 @@ export function useDraftPrice({ cents, isFree }: { cents: number; isFree: boolea
   const price = useEstimatedPrice(useAppLocale());
 
   return isFree
-    ? t({ description: "Where a price goes, for the first one.", message: "Free" })
+    ? t({
+        description: "[free-price] Where a price goes, for the first one.",
+        id: "freePrice",
+        message: "Free",
+      })
     : price(cents);
 }

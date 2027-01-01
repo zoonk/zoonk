@@ -29,7 +29,7 @@ export async function WhoSeesBills({ company }: { company: MyCompany }) {
         }}
         title={t({
           description:
-            "On a company's Plan and bills page, for somebody who can't see it. {names} are its owners, such as “Victor” or “Victor or Ana”.",
+            "[owners] On a company's Plan and bills page, for somebody who can't see it. {names} are its owners, such as “Victor” or “Victor or Ana”.",
           message: "Ask {names}",
           values: {
             names: format.list(
