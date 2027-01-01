@@ -89,13 +89,13 @@ export async function letsStudentsIn({
  * is a grown-up.
  */
 export function listGradesLetIn(school: School): string[] | null {
-  const age = findAgeAlone({ changes: school.settings.place, code: school.place });
+  const alone = findAgeAlone({ changes: school.settings.place, code: school.place });
 
-  if (!isLetInAlone(school) || age?.from === null) {
+  if (!isLetInAlone(school) || alone?.from === null) {
     return null;
   }
 
-  const from = age?.from ?? Number.POSITIVE_INFINITY;
+  const from = alone?.from ?? Number.POSITIVE_INFINITY;
 
   return findPlace({ code: school.place }).stages.flatMap(({ grades }) =>
     grades.flatMap(({ age, key }) => (age >= from ? [key] : [])),
