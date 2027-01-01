@@ -10,15 +10,14 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getPathname, usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { rememberLocale } from "@zoonk/learner-web/i18n/remember-locale";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { LOCALE_LABELS, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent } from "react";
+import { AccountSheet } from "./account-sheet";
 
 function useOpenIn() {
   const pathname = usePathname();
@@ -84,20 +83,14 @@ export function LanguageSheet({ company, onClose }: { company: MyCompany; onClos
   const t = useExtracted();
 
   return (
-    <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>
-            {t({
-              description: "[language-label] What language somebody reads the app in.",
-              message: "Language",
-            })}
-          </DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="pt-2">
-          <Languages company={company} />
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
+    <AccountSheet
+      onClose={onClose}
+      title={t({
+        description: "[language-label] What language somebody reads the app in.",
+        message: "Language",
+      })}
+    >
+      <Languages company={company} />
+    </AccountSheet>
   );
 }
