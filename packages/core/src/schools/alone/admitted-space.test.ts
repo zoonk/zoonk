@@ -36,6 +36,7 @@ import {
   codeTo,
   countSessions,
   enterWithCard,
+  mailsTo,
   readAdmission,
   settle,
   stop,
@@ -286,6 +287,20 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     await expect(
       changeSchool(makeClassCards, { classId: alone.classId("8A") }),
     ).resolves.toMatchObject({ reason: "practiceSpace" });
+  });
+
+  it("lets the colleague leave after we stopped it too, and says nothing new to the teacher", async () => {
+    const { account, schoolId } = alone;
+    await stop(staff, admitted.admissionId);
+    const told = mailsTo(account.email).length;
+    const flush = runDeferredWork();
+
+    await signInToSchool(admitted.colleague);
+    await ready(changeSchool(stopAnswering, { schoolId }));
+    await flush();
+
+    await expect(getMySchools()).resolves.toMatchObject({ schools: [] });
+    expect(mailsTo(account.email)).toHaveLength(told);
   });
 
   it("can be asked for again with the same colleague, after we stopped it", async () => {

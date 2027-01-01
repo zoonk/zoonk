@@ -76,13 +76,22 @@ describe("a list a teacher alone brings", { timeout: 60_000 }, () => {
     await expect(readContent(alone, importId)).resolves.not.toContain("@");
   });
 
-  it("keeps no email at all before we approve the teacher", async () => {
+  it("keeps no email before we approve the teacher, and the same list brings it after", async () => {
     const alone = await makeTeacherAlone({ classes: [], place: "BR" });
     const { schoolId } = alone;
-    const importId = await bring(schoolId, "Nome,Turma,Email do aluno\nAna Lima,9A,ana@gmail.com");
+    const list = "Nome,Turma,Email do aluno\nAna Lima,9A,ana@gmail.com";
+    const importId = await bring(schoolId, list);
 
     await expect(readContent(alone, importId)).resolves.not.toContain("@");
+
     await ready(changeSchool(saveImport, { importId, schoolId }));
+
     await expect(readEmails(alone)).resolves.toStrictEqual([]);
+
+    await admitTeacherAlone(alone);
+    const again = await bring(schoolId, list);
+    await ready(changeSchool(saveImport, { importId: again, schoolId }));
+
+    await expect(readEmails(alone)).resolves.toStrictEqual(["Ana ana@gmail.com"]);
   });
 });

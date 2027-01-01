@@ -15,7 +15,14 @@ import { findInvitation } from "../invitations/find-invitation";
 import { joinSchool } from "../invitations/join-school";
 import { findAccountId } from "../invitations/read-accounts-outside";
 import { isForGrownUps } from "../places/grown-ups";
-import { COLLEAGUE_ROLE, closeAdmission, holdSpace } from "./close-admission";
+import { liveRole } from "../roles/role-rules";
+import {
+  COLLEAGUE_ROLE,
+  closeAdmission,
+  endColleagues,
+  holdSpace,
+  leaveTeacherAnswering,
+} from "./close-admission";
 import { type OwnAdmission, readAdmissionOf, readOpenAdmission } from "./open-admission";
 import { tellTeacher } from "./tell-teacher";
 import { tellTeam } from "./tell-team";
@@ -273,22 +280,34 @@ export async function sayNotMe(
   return { status: "stopped" };
 }
 
-/** The same from inside, for a colleague who's logged in and doesn't want to answer anymore. */
+/**
+ * The same from inside, for a colleague who's logged in and doesn't want to answer anymore. After our team stopped the
+ * teacher there's nothing left to close, and they still may leave.
+ */
 export const stopAnswering = defineSchoolChange({
   alsoChanges: ["keys", "people", "roles", "settings"],
   area: "asks",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "stopAnswering",
-  output: z.object({}),
+  output: z.object({ isClosed: z.boolean() }),
   run: async ({ actor, db: client, now, school }) => {
-    const open = await readOpenAdmission(client);
+    const job = await client.query.schoolRoles.findFirst({
+      columns: { id: true },
+      where: { ...liveRole(now), personId: actor.personId, role: COLLEAGUE_ROLE },
+    });
 
-    if (!open || open.colleagueId !== actor.personId) {
+    if (!job) {
       return refuse("notYours");
     }
 
-    await besideSchools(client, async (tx) => {
+    const isClosed = await besideSchools(client, async (tx) => {
       await holdSpace(tx, school.id);
+      const open = await readOpenAdmission(client);
+
+      if (open?.colleagueId !== actor.personId) {
+        await leaveTeacherAnswering(tx, school.id);
+        return false;
+      }
 
       await closeAdmission(tx, {
         actor: { name: open.colleagueName ?? "", personId: actor.personId, role: COLLEAGUE_ROLE },
@@ -297,12 +316,20 @@ export const stopAnswering = defineSchoolChange({
         now,
         schoolId: school.id,
       });
+
+      return true;
     });
 
-    return { after: { answers: false }, before: null, output: {} };
+    if (!isClosed) {
+      await endColleagues(client, { now, onlyId: actor.personId });
+    }
+
+    return { after: { answers: false }, before: null, output: { isClosed } };
   },
-  starts: (_, { schoolId }) => {
-    after(() => tellTeacher({ news: "colleagueLeft", schoolId }));
+  starts: ({ output: { isClosed } }, { schoolId }) => {
+    if (isClosed) {
+      after(() => tellTeacher({ news: "colleagueLeft", schoolId }));
+    }
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
