@@ -25,7 +25,7 @@ struct SearchItem: Equatable, Identifiable {
   let action: Action
 
   func matches(_ text: String) -> Bool {
-    title.localizedStandardContains(text) || keywords?.localizedStandardContains(text) == true
+    [title, keywords].compactMap { $0 }.joined(separator: " ").localizedStandardContains(text)
   }
 }
 

@@ -62,6 +62,7 @@ struct SearchScreen: View {
     .task(id: query) {
       await searchCatalog()
     }
+    .loads(searched == nil ? [] : planNames, refreshable: false)
     .catalogDestinations()
     .feedbackSheet(
       isPresented: $isFeedbackPresented, context: FeedbackContext(screen: "command-palette")
@@ -154,7 +155,7 @@ struct SearchScreen: View {
 
   @ViewBuilder
   private var catalogSection: some View {
-    if let text, let found = people.list(.search(text)).value, !found.people.isEmpty {
+    if let searched, let found = people.list(.search(searched)).value, !found.people.isEmpty {
       Section {
         PersonRows(rows: found.people, showsVerified: false)
       } header: {
@@ -212,6 +213,15 @@ struct SearchScreen: View {
     catalogText(query)
   }
 
+  /// Main looks up the plan, people and the catalog from two characters.
+  private var searched: String? {
+    text.flatMap { $0.count < 2 ? nil : $0 }
+  }
+
+  private var planNames: [any CachedResource] {
+    [syllabus as (any CachedResource)?, exam].compactMap { $0 }
+  }
+
   private var groups: [SearchGroup] {
     searchGroups(
       summary: learner.summary.value, isSignedIn: !session.state.isSignedOut,
@@ -231,7 +241,7 @@ struct SearchScreen: View {
   }
 
   private var found: SearchFound? {
-    text.map { SearchFound(text: $0, syllabus: syllabus?.value, catalog: catalogResults) }
+    searched.map { SearchFound(text: $0, syllabus: syllabus?.value, catalog: catalogResults) }
   }
 
   private var syllabus: Resource<GoalSyllabus>? {
@@ -249,7 +259,7 @@ struct SearchScreen: View {
   }
 
   private var catalogResults: CatalogSearchResults? {
-    catalog.search(query: query)?.value
+    searched.flatMap { catalog.search(query: $0)?.value }
   }
 
   private var fallback: SearchGroup? {
@@ -257,14 +267,9 @@ struct SearchScreen: View {
   }
 
   private func searchCatalog() async {
-    guard let results = catalog.search(query: query) else {
+    guard let searched, let results = catalog.search(query: searched) else {
       return
     }
-
-    let plan = syllabus
-    let exam = exam
-    async let planLoaded: Void = { await plan?.load() }()
-    async let examLoaded: Void = { await exam?.load() }()
 
     do {
       try await Task.sleep(for: .milliseconds(250))
@@ -272,12 +277,10 @@ struct SearchScreen: View {
       return
     }
 
-    let matchingPeople = text.map { people.list(.search($0)) }
-    async let names: Void = { await matchingPeople?.load() }()
+    let matchingPeople = people.list(.search(searched))
+    async let names: Void = matchingPeople.load()
     await results.load()
     await names
-    await planLoaded
-    await examLoaded
   }
 
   private func perform(_ action: SearchItem.Action) {

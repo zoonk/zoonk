@@ -30,12 +30,10 @@ struct SearchFound {
 
   init(text: String, syllabus: GoalSyllabus?, catalog results: CatalogSearchResults?) {
     let planSubjects = syllabus?.subjects ?? []
-    subjects =
-      syllabus?.hasSubjectPages == true
-      ? Array(
-        planSubjects
-          .filter { "\($0.name) \($0.shortName)".localizedStandardContains(text) }
-          .prefix(maxPlanSubjects)) : []
+    subjects = Array(
+      planSubjects
+        .filter { "\($0.name) \($0.shortName)".localizedStandardContains(text) }
+        .prefix(maxPlanSubjects))
 
     let matched = planSubjects.flatMap { subject in
       subject.chapters.compactMap { chapter -> PlanChapter? in
