@@ -1,6 +1,9 @@
 import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
 
-/** One sticker for each kind of thing, the same on every page. Lessons and topics have their own. */
+/**
+ * One sticker for each kind of thing, the same on every page. Lessons and topics have their own.
+ * @internal `school-pictures.mts` draws them all on one sheet, as it does the two lists under it.
+ */
 export const KIND_STICKERS = {
   activity: "fabric scissors",
   ai: "light bulb",
@@ -57,7 +60,10 @@ export function getKindPicture(kind: PictureKind) {
   return getSticker(KIND_STICKERS[kind]);
 }
 
-/** By the keys every place gives its subjects. A place's own subject is a book. */
+/**
+ * By the keys every place gives its subjects. A place's own subject is a book.
+ * @internal
+ */
 export const SUBJECT_STICKERS: Readonly<Record<string, StickerName>> = {
   art: "paintbrush",
   arts: "paintbrush",
@@ -77,7 +83,10 @@ export const SUBJECT_STICKERS: Readonly<Record<string, StickerName>> = {
   sociology: "quill",
 };
 
-/** Subjects that are a language, which are the school's own or one it learns. */
+/**
+ * Subjects that are a language, which are the school's own or one it learns.
+ * @internal
+ */
 export const LANGUAGE_SUBJECTS: Readonly<Record<string, string>> = {
   english: "en",
   portuguese: "pt",

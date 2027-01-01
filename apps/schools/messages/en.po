@@ -8202,7 +8202,7 @@ msgctxt "atz_eo"
 msgid "Which language do most of {name} read at home?"
 msgstr "Which language do most of {name} read at home?"
 
-#. Last choice of a list of languages a class reads at home. The class comes without language lessons.
+#. Last choice of a list of languages a class reads at home, with no Skip beside it. The class comes without language lessons.
 #: src/components/language/language-questions.tsx
 msgctxt "hqA0RV"
 msgid "None of these"

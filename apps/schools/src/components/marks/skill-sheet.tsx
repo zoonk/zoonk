@@ -93,23 +93,20 @@ export function SkillRows({
   );
 }
 
+export type AddSheetProps = {
+  grades: SeenGrades;
+  onAdded: () => void;
+  onClose: () => void;
+  /** The official ones, where some of the grades have a level for each. */
+  skills: readonly SkillToGrade[];
+  termKey: string;
+};
+
 /**
  * What a term is reported on where each skill has its own level: the official ones, and how the students work.
  * Another term starts from what the one before had, since a report sets them side by side.
  */
-export function SkillSheet({
-  grades,
-  onAdded,
-  onClose,
-  skills,
-  termKey,
-}: {
-  grades: SeenGrades;
-  onAdded: () => void;
-  onClose: () => void;
-  skills: readonly SkillToGrade[];
-  termKey: string;
-}) {
+export function SkillSheet({ grades, onAdded, onClose, skills, termKey }: AddSheetProps) {
   const t = useExtracted();
   const { classSubjectId, columns, terms } = grades;
   const { change, pending } = useChange({ termClosed: t("These grades are closed.") });

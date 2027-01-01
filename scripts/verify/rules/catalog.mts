@@ -38,6 +38,7 @@ export const CATALOG_RULES = [
     text: /\bPlus\b(?! sign)/u,
   },
   {
+    allowedNote: /\bno Skip beside it\b/iu,
     id: "noneOption",
     name: "None option beside Skip",
     question:

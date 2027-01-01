@@ -90,7 +90,7 @@ export function ReadsQuestion({
           open={{ onClick: () => onSay({ to: NO_LANGUAGE }) }}
           title={t({
             description:
-              "Last choice of a list of languages a class reads at home. The class comes without language lessons.",
+              "Last choice of a list of languages a class reads at home, with no Skip beside it. The class comes without language lessons.",
             message: "None of these",
           })}
         />
