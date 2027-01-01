@@ -60,7 +60,7 @@ test("a principal finds the class that didn't take attendance, and then who nobo
   await expect(main.getByText("Student 2").first()).toBeVisible();
 });
 
-test("a principal opens the school's results, from the picture to who needs a hand", async ({
+test("a principal opens the school's results, from the picture to a class's report and who needs a hand", async ({
   baseURL,
   context,
   page,
@@ -98,7 +98,14 @@ test("a principal opens the school's results, from the picture to who needs a ha
     const works = await client
       .insert(tables.works)
       .values(
-        people.map(({ id, personId }) => ({ assignmentId, classId, enrollmentId: id, personId })),
+        people.map(({ id, personId }) => ({
+          assignmentId,
+          classId,
+          enrollmentId: id,
+          finishedAt: new Date(),
+          personId,
+          state: "finished" as const,
+        })),
       )
       .returning();
 
@@ -130,4 +137,14 @@ test("a principal opens the school's results, from the picture to who needs a ha
   await expect(page.getByText("Got half or more wrong")).toBeVisible();
   await expect(page.getByRole("link", { name: "Student 1" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Student 2" })).toBeHidden();
+
+  await page.goBack();
+  await page.getByRole("link", { name: /^6A/u }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Report" })).toBeVisible();
+  await expect(page.getByText("5 of 5").first()).toBeVisible();
+
+  await page.getByRole("link", { name: new RegExp(skill.name, "u") }).click();
+
+  await expect(page.getByRole("list", { name: "Needs a hand" }).getByRole("link")).toHaveCount(1);
 });
