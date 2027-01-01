@@ -1,32 +1,13 @@
 import { WORD_INTERVAL_DAYS } from "@zoonk/core/language/words/word-intervals";
 import { useExtracted } from "next-intl";
-import { PaperDesk, Scribble } from "./paper-desk";
-
-const LIST = [62, 48, 70, 40, 56, 66, 44] as const;
-/** How much of each written word is still there by the week's end. */
-const LEFT = [0.9, 0.62, 0.42, 0.28, 0.18, 0.1, 0.06] as const;
+import { PaperDesk } from "./paper-desk";
+import { FadingPaper } from "./papers";
 
 const SHOWN_RETURNS = 5;
 const FLOOR = 76;
 /** Where each return lands: further apart each time, as the days between them are. */
 const LANDINGS = [24, 58, 100, 156, 232] as const;
 const START = 4;
-
-function FadingPaper() {
-  return (
-    <div>
-      {LIST.map((width, index) => (
-        <span
-          className="flex h-[1.75em] items-center"
-          key={width}
-          style={{ opacity: LEFT[index] }}
-        >
-          <Scribble className="opacity-90" width={width} />
-        </span>
-      ))}
-    </div>
-  );
-}
 
 function hop(from: number, to: number): string {
   const middle = (from + to) / 2;

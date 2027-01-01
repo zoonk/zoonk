@@ -1,38 +1,10 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, FlagIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
-import { PaperDesk, Scribble } from "./paper-desk";
+import { PaperDesk } from "./paper-desk";
+import { BacklogPaper } from "./papers";
 
-const LATE = [56, 68, 47, 62, 52, 72, 44] as const;
-const WEEK = LATE.length;
 const DONE = 1;
 const AHEAD = 2;
-
-/** A timetable's week nobody studied: every day still has its box to tick. */
-function BacklogPaper() {
-  const t = useExtracted();
-
-  return (
-    <div>
-      <p className="w-fit -rotate-2 border-b-[0.16em] border-(--school-pen) pb-[0.1em] text-[1.5em] leading-[1.2em] font-bold text-(--school-pen)">
-        {t({
-          description:
-            "Written in red pen over a drawn timetable of a week nobody studied: how many lessons are late. As short as it can be.",
-          message: "{count, plural, one {# lesson behind} other {# lessons behind}}",
-          values: { count: WEEK },
-        })}
-      </p>
-      <div className="mt-[0.95em]">
-        {LATE.map((width) => (
-          <span className="flex h-[1.75em] items-center gap-[0.8em]" key={width}>
-            <span className="size-[1em] shrink-0 rounded-[0.2em] border-[0.13em] border-current" />
-            <Scribble width={width} />
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function RoadDot({ state }: { state: "ahead" | "done" | "here" }) {
   return (

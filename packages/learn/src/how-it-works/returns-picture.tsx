@@ -1,47 +1,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarClockIcon, CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { PaperDesk, Scribble, TextLine } from "./paper-desk";
-
-const ANSWERS = [58, 44, 66] as const;
-const MISSED = 0;
-const RIGHT = 1;
-
-function MissedPaper() {
-  return (
-    <div className="w-[16em] max-w-full">
-      <div className="flex flex-col gap-[0.65em]">
-        <Scribble width={96} />
-        <Scribble width={68} />
-      </div>
-      <div className="mt-[1.4em] flex flex-col gap-[0.95em]">
-        {ANSWERS.map((width, index) => (
-          <div className="relative flex items-center gap-[0.7em]" key={width}>
-            <span className="size-[1.05em] shrink-0 rounded-full border-[0.13em] border-current" />
-            <Scribble width={width} />
-            {index === MISSED && (
-              <svg
-                className="absolute start-[-0.45em] size-[2em] text-(--school-pen)"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M4 4.5l16 15M19.5 4L4.5 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeWidth="3"
-                />
-              </svg>
-            )}
-            {index === RIGHT && (
-              <span className="absolute start-[-0.5em] h-[1.9em] w-[72%] rounded-[50%] border-[0.16em] border-(--school-pen)" />
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+import { PaperDesk, TextLine } from "./paper-desk";
+import { ANSWERS, MissedPaper, RIGHT } from "./papers";
 
 /** A miss seen once and left behind, and the same one back on another day, now right. */
 export function ReturnsPicture({

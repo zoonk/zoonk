@@ -1,6 +1,7 @@
 import { ArrowUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PaperDesk, TextLine } from "./paper-desk";
+import { NightPaper } from "./papers";
 
 /** A doubt posted at night, and the same one asked on the question itself. */
 export function AskPicture({
@@ -43,20 +44,7 @@ export function AskPicture({
       }
       className={className}
     >
-      <p className="text-[2.9em] leading-none font-bold tracking-tight tabular-nums">
-        {t({
-          description:
-            "A clock late at night, when nobody is around to answer a question. Write the time the way your language does.",
-          message: "11:07 pm",
-        })}
-      </p>
-      <p className="bg-(--school-sheet) mt-[0.9em] w-fit rounded-[0.5em] border-[0.12em] border-current px-[0.8em] py-[0.5em] leading-[1.3em]">
-        {t({
-          description:
-            "On a drawing of a question somebody posted in a course's forum, hours ago, with no answer yet.",
-          message: "Waiting for a reply…",
-        })}
-      </p>
+      <NightPaper />
     </PaperDesk>
   );
 }

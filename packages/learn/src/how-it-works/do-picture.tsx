@@ -1,5 +1,6 @@
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { PaperDesk } from "./paper-desk";
+import { VideoPaper } from "./papers";
 
 const BLOCK = { gap: 4, height: 11, width: 46 };
 const STEP = BLOCK.height + BLOCK.gap;
@@ -17,25 +18,6 @@ const HAND_TRAVEL: CSSPropertiesWithVariables = {
   "--travel-x": `${PILE_X[2] - PILE_X[0]}px`,
   "--travel-y": `${-(TALLEST - EVEN) * STEP}px`,
 };
-
-function VideoPaper() {
-  return (
-    <div className="bg-(--school-sheet) w-[14.5em] max-w-full rounded-[0.7em] border-[0.14em] border-current">
-      <div className="grid h-[7.6em] place-items-center">
-        <svg className="size-[3em]" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" fill="none" r="10.6" stroke="currentColor" strokeWidth="1.1" />
-          <path d="M9.8 7.9v8.2l6.5-4.1z" fill="currentColor" />
-        </svg>
-      </div>
-      <div className="flex items-center gap-[0.6em] px-[0.8em] pb-[0.7em]">
-        <span className="relative h-[0.14em] flex-1 bg-current">
-          <span className="absolute start-0 top-1/2 size-[0.6em] -translate-y-1/2 rounded-full bg-(--school-pen)" />
-        </span>
-        <span className="font-mono text-[0.8em] leading-none">52:10</span>
-      </div>
-    </div>
-  );
-}
 
 function Block({ row, tone = "still", x }: { row: number; tone?: "moved" | "still"; x: number }) {
   return (

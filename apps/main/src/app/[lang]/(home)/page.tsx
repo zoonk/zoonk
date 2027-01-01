@@ -1,14 +1,8 @@
 import { AppBanner } from "@/components/marketing/app-download/app-banner";
 import { HeroGoal } from "@/components/marketing/hero-goal";
 import { PlaySection } from "@/components/marketing/home-play";
-import {
-  GoalsSection,
-  HomeHeroPieces,
-  MapSection,
-  PlanSection,
-  PracticeSection,
-  TutorSection,
-} from "@/components/marketing/home-posters";
+import { HomeHeroPieces } from "@/components/marketing/home-posters";
+import { ProblemsSection } from "@/components/marketing/home-problems";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
@@ -109,12 +103,8 @@ export default async function HomePage() {
         >
           <HeroGoal example={example} examples={examples} />
         </CenterHero>
-        <PlanSection />
-        <GoalsSection />
+        <ProblemsSection />
         <PlaySection />
-        <TutorSection />
-        <PracticeSection />
-        <MapSection />
       </main>
 
       <PublicBand

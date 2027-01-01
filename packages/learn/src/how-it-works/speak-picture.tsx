@@ -1,45 +1,10 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { MicIcon } from "lucide-react";
-import { PaperDesk, Scribble } from "./paper-desk";
-
-const WORD_TILES = [58, 72, 46, 64] as const;
-const PICKED = 1;
+import { PaperDesk } from "./paper-desk";
+import { TilesPaper } from "./papers";
 
 const THEIR_VOICE = [5, 9, 14, 8, 12, 6, 10, 15, 9, 5, 8, 4] as const;
 const LEARNER_VOICE = [4, 10, 16, 11, 7, 13, 17, 9, 12, 6] as const;
-
-function TilesPaper() {
-  return (
-    <div className="grid w-[15em] max-w-full grid-cols-2 gap-[0.8em]">
-      {WORD_TILES.map((width, index) => (
-        <div
-          className={cn(
-            "bg-(--school-sheet) relative grid h-[4.6em] place-items-center rounded-[0.7em] border-[0.13em] border-current px-[1em]",
-            index === PICKED && "border-(--school-pen) border-[0.2em]",
-          )}
-          key={width}
-        >
-          <Scribble width={width} />
-          {index === PICKED && (
-            <svg
-              className="absolute end-[-0.5em] top-[-0.7em] size-[1.9em] text-(--school-pen)"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M4 13.5l5 5L21 5"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="3.2"
-              />
-            </svg>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function Voice({ bars, className }: { bars: readonly number[]; className?: string }) {
   return (

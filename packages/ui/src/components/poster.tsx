@@ -130,6 +130,23 @@ export function Shot({
   );
 }
 
+/**
+ * The usual way of studying, drawn on school paper for the product beside it to answer. The headline
+ * says what it shows, so it has no name.
+ */
+export function PaperSheet({ children, ...placed }: Placed & { children: ReactNode }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="st-school"
+      data-no-phone={placed.phone ? undefined : true}
+      style={placeStyle(placed)}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** A character or a course's object standing among the pieces. Decoration, so it has no name. */
 export function Figure({ eager, src, ...placed }: Placed & { eager?: boolean; src: string }) {
   return (

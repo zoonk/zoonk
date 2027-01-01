@@ -1,31 +1,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { PaperDesk, PlaceDot } from "./paper-desk";
-
-/** The first words a language course usually teaches, in the learner's own language. */
-function WordsPaper() {
-  const t = useExtracted();
-
-  const words = [
-    t({ description: "[beginner-word] One of a language course's first words.", message: "apple" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "boy" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "cat" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "milk" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "bread" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "girl" }),
-  ];
-
-  return (
-    <div className="leading-[1.75em]">
-      <p className="text-[1.05em] font-bold">{t("Lesson 1")}</p>
-      {words.map((word, index) => (
-        <p key={word}>
-          {index + 1}. {word}
-        </p>
-      ))}
-    </div>
-  );
-}
+import { WordListPaper } from "./papers";
 
 /** A language course's first chapters, each something to do, in place of a word list. */
 export function SituationsPicture({
@@ -85,7 +61,7 @@ export function SituationsPicture({
       }
       className={className}
     >
-      <WordsPaper />
+      <WordListPaper />
     </PaperDesk>
   );
 }

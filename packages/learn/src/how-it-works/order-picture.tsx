@@ -1,6 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
-import { PaperDesk, PlaceDot, Scribble, TextLine } from "./paper-desk";
+import { PaperDesk, PlaceDot, TextLine } from "./paper-desk";
+import { LINE_WIDTHS, NoticePaper } from "./papers";
 
 export type OrderedSubject = { name: string; questions: number | null };
 
@@ -9,37 +9,9 @@ const PERCENT = 100;
 
 /** What an unread notice still shows: a long list, and some of it worth more than the rest. */
 const UNREAD = [34, 22, 15, 11, 8];
-const LINE_WIDTHS = [72, 54, 80, 46, 66, 58, 74, 40, 62];
 
 function byWorth(subjects: readonly OrderedSubject[]): OrderedSubject[] {
   return subjects.toSorted((first, second) => (second.questions ?? 0) - (first.questions ?? 0));
-}
-
-function NoticePaper({ subjects }: { subjects: readonly OrderedSubject[] }) {
-  const t = useExtracted();
-
-  return (
-    <div className="leading-[1.75em]">
-      <p className="text-[1.05em] font-bold">
-        {t({
-          description:
-            "The heading of a drawn exam document: what candidates call the official document that announces an exam and says what's on it (in Brazil, the “edital”).",
-          message: "Official guide",
-        })}
-      </p>
-      {subjects.length > 0
-        ? subjects.map(({ name }, index) => (
-            <p className="truncate" key={name}>
-              {index + 1}. {name}
-            </p>
-          ))
-        : LINE_WIDTHS.map((width) => (
-            <span className="flex h-[1.75em] items-center" key={width}>
-              <Scribble width={width} />
-            </span>
-          ))}
-    </div>
-  );
 }
 
 function WorthRow({ most, next, subject }: { most: number; next: boolean; subject: WorthSubject }) {
@@ -117,7 +89,7 @@ export function OrderPicture({
       className={className}
       size="lg"
     >
-      <NoticePaper subjects={counted ? subjects : []} />
+      <NoticePaper subjects={counted ? subjects.map(({ name }) => name) : []} />
     </PaperDesk>
   );
 }

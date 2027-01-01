@@ -195,6 +195,7 @@
     "./home/home-screen": "./src/home/home-screen.tsx",
     "./home/home-shell": "./src/home/home-shell.tsx",
     "./home/still-home-actions": "./src/home/still-home-actions.ts",
+    "./how-it-works/papers": "./src/how-it-works/papers.tsx",
     "./language/_utils/use-skill-name": "./src/language/_utils/use-skill-name.ts",
     "./language/conversation/call-preview": "./src/language/conversation/call-preview.tsx",
     "./language/conversation/call-situation": "./src/language/conversation/call-situation.tsx",
