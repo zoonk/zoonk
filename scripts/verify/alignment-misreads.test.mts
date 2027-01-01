@@ -168,6 +168,20 @@ test("one token broken across lines never has a multiword line above its last", 
   assert.equal(faults("lone-word").length, 0);
 });
 
+test("a card drawn at 90% has its padding drawn at 90% too, while a box past that still fails", () => {
+  document.body.innerHTML = `<main data-slot="page" data-box="280,0,1025,600">
+    <div id="card" style="background-color:rgb(255,255,255); padding-left:16px; padding-right:16px" data-box="400,100,252,180">
+      <span style="display:block; background-color:rgb(250,220,230)" data-box="414.4,120,223.2,36"></span></div></main>`;
+
+  const card = document.querySelector<HTMLElement>("#card");
+  assert.ok(card);
+  Object.defineProperties(card, { offsetHeight: { value: 200 }, offsetWidth: { value: 280 } });
+
+  assert.deepEqual(faults("column"), []);
+  resize("span", "410,120,232,36");
+  assert.equal(faults("column").length, 1);
+});
+
 test("a hovered row's fill is a highlight, and still fails an unequal bleed", () => {
   document.body.innerHTML = `<main data-slot="page" data-box="260,0,840,600">
     <a href="/phase" id="row" style="display:block; background-color:rgb(240,240,240)" data-box="250,0,860,44">Expressions and first equations</a>

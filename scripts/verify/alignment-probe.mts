@@ -733,6 +733,17 @@ export function readAlignment({
     return measured.get(value) ?? null;
   }
 
+  /** How much smaller or bigger than its layout an element is drawn; 1 when it's only tilted. */
+  function drawnScale(element: Element, { height, width }: DOMRect): number {
+    if (!(element instanceof HTMLElement) || !element.offsetWidth || !element.offsetHeight) {
+      return 1;
+    }
+
+    const across = width / element.offsetWidth;
+    // oxlint-disable-next-line no-magic-numbers -- Layout sizes are whole pixels, so the two can differ a little.
+    return Math.abs(across - height / element.offsetHeight) < 0.01 ? across : 1;
+  }
+
   /**
    * A column's content edges, and its frame with the gutter. The end is the column's padding box,
    * or the page's measure where one is set over `element` (a page may set it below the column).
@@ -741,8 +752,9 @@ export function readAlignment({
     const frame = column.getBoundingClientRect();
     const style = getComputedStyle(column);
     const { pixels } = globalThis.zoonkPage;
-    const left = frame.left + pixels(style.paddingLeft);
-    const right = frame.right - pixels(style.paddingRight);
+    const scale = drawnScale(column, frame);
+    const left = frame.left + pixels(style.paddingLeft) * scale;
+    const right = frame.right - pixels(style.paddingRight) * scale;
     const measure = measureOf(element.parentElement ?? column);
 
     const grid = element.parentElement;
