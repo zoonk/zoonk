@@ -196,7 +196,9 @@ struct FinishMoreButton: View {
   let question: FinishQuestion
 
   var body: some View {
-    MoreButton(question: question) { router.show(sheet: FinishMorePage(question: question)) }
+    MoreButton(question: question) {
+      router.show(sheet: FinishPage(question: question, asks: false))
+    }
   }
 }
 
@@ -224,16 +226,6 @@ private struct MoreButton: View {
     .buttonTone(.quiet)
     .controlSize(.small)
   }
-}
-
-struct FinishMorePage: SchoolPage {
-  let question: FinishQuestion
-
-  static func == (one: Self, other: Self) -> Bool { one.question === other.question }
-  func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(question)) }
-
-  var failureScreen: FailureScreen { .today }
-  var screen: some View { FinishMoreSheet(question: question) }
 }
 
 private struct FinishMoreSheet: View {
@@ -311,15 +303,24 @@ private struct FinishMore: View {
   }
 }
 
-/// The same question about a class that's over, from its card.
+/// The same question about a class that's over, from its card. Without `asks` it's only the note and the
+/// photos, whose question is on the cover.
 struct FinishPage: SchoolPage {
   let question: FinishQuestion
+  var asks = true
 
-  static func == (one: Self, other: Self) -> Bool { one.question === other.question }
-  func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(question)) }
+  static func == (one: Self, other: Self) -> Bool {
+    one.question === other.question && one.asks == other.asks
+  }
+  func hash(into hasher: inout Hasher) {
+    hasher.combine(ObjectIdentifier(question))
+    hasher.combine(asks)
+  }
 
   var failureScreen: FailureScreen { .today }
-  var screen: some View { FinishSheet(question: question) }
+  @ViewBuilder var screen: some View {
+    if asks { FinishSheet(question: question) } else { FinishMoreSheet(question: question) }
+  }
 }
 
 private struct FinishSheet: View {
