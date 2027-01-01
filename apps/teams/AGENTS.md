@@ -41,7 +41,7 @@ A company trains its own people on any subject. This is the signed-in app, in `[
 - **A page never works out a mark or a day by itself.** Who has a course comes from `getCourseStates` in core, which counts records, never what was given. The day something is for comes from `useDueWords`, or `useDueValues` in a sentence, which has its own words for today (“for today”, “by Friday”): one that passed is for today, and nothing says somebody is late. Any other sentence has the date (`usePlainDate`): no language says “done on today”.
 - **Home is one queue for each person** (`orderQueue`): whoever is stopped until they act first, then their own work by its day, then what a law or a change asks, then drafts, an AI's last. Its first is the cover, with the one button that does it, and what a press did stays there until "Next", so a second press never answers something else. A new thing that waits for somebody is a kind of entry (`components/home/use-queue-item.tsx`), never a section or a page.
 - **Under it, whoever runs training or leads a team has the days ahead** (`seeDaysAhead`), side by side, never stacked. Who has what is on a team's page and a course's, never a table on Home.
-- **Somebody to practice with has one script** (`PersonScript`), read and changed in one place. Until somebody says it's ready, it's the page.
+- **Somebody to practice with has one script** (`PersonScript`), read and changed in one place. A draft's page shows only what to check.
 - **One press spends, and says about how much beside it,** never in its label. Enter in a field, a step forward and naming a course's lessons cost nothing (`writeCourse` is the press).
 - **What's in somebody's way stands first** (`SettleCard`), above who has done it. A reminder names whom it goes to and leaves out whoever can't do it yet.
 - **A card says its name and at most one thing more.** No sentence under a title in a list: the rest is one press away, on a page or a sheet that does one thing.
@@ -52,7 +52,7 @@ A company trains its own people on any subject. This is the signed-in app, in `[
 - **One word for each thing.** People are _taken out_ of a company, and a course is _taken off the list_. A course is _given_, _required_ inside the product and _mandatory_ on the public pages, where people search for it. Somebody _runs training_, never "runs the company"; a conversation is _practiced_, never a "situation". People _log in_. A course has a _day_ or _no date_, and nobody is late.
 - **A button that opens who gets something reads "Give it to…",** and "Give a course" on the page of a person or a team. "Ask for a change" has a lesson written again from somebody's words; editing by hand is the lesson's own page.
 - **Nothing private wears a lock:** it reads as closed or paid. Where it matters, the row's small line says "Only you see it", and somebody's own Zoonk is "Learn anything you want".
-- **Every company and person in pictures and tests is made up.**
+- **Companies and people in pictures and tests are made up.**
 
 ## How it works
 
@@ -63,8 +63,8 @@ A company trains its own people on any subject. This is the signed-in app, in `[
 - **`src/lib/places.ts` is the one list of whose sidebar has what.** A page it lists draws `CompanyRootPage` and reads its company with `getMyPlace`, which answers whoever has no such page like a page that doesn't exist. A page opened from one draws `PlaceChildPage` (`@zoonk/learn/shell/place-page`).
 - **What's only somebody's own is under their face** (certificates, Who sees what, their language, their own Zoonk), and on a phone Settings too, for whoever runs training.
 - **The app is in the language somebody learns in** (`TeamsPerson.language`, picked in the account menu, on the list that brought them, or by the page they joined on). `CompanyGate` opens any page again in it, and a course's title comes in the language of its lessons.
-- **The search finds what somebody can open,** or a law's course they can add. Each kind follows its page's rule (`core/teams/search`), and new ones join there. A new page of Settings joins `settings-places.ts`, which its list and the search share; one opened from another says which (`inside`).
-- **Settings is a list with the open page beside it** (`ListDetailSplit`), in `(places)/settings/layout.tsx`. Each page draws `SettingsPage`, and what it opens opens in that same column.
+- **The search finds what somebody can open,** or a law's course they can add. Each kind follows its page's rule (`core/teams/search`), and new ones join there. A new page of Settings joins `settings-places.ts`, with what it opens from (`inside`).
+- **Settings is a list with the open page beside it** (`ListDetailSplit`), in `(places)/settings/layout.tsx`. Each page draws `SettingsPage`, and opens others in that column. A row is an icon, a name and a value (`ValueRow`): what a press costs or risks is said at the press.
 - **A way into a company, or out of it, is one cover** (`components/join/door-page.tsx`): its mark or the first thing that waits inside, in its color, with one line and one button.
 - **Read who is asking inside a `Suspense`,** never at a page's top. In the browser, `useCompany` has the company on screen and what this person is there.
 - **An action that changes something calls `showChange()`,** and one that opens Stripe ends with `leaveFromAction` ([why](../sites/AGENTS.md)). A sheet that can remove its own button uses `useSheetHost`.
