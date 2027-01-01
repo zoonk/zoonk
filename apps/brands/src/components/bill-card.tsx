@@ -42,7 +42,7 @@ export function BillCard() {
           stops={STOPS}
         />
       </div>
-      <dl className="brands-lines brands-bill">
+      <dl className="st-plan-lines st-plan-bill">
         <div>
           <dt>
             {t({
@@ -52,7 +52,7 @@ export function BillCard() {
           </dt>
           <dd>{price(month.page)}</dd>
         </div>
-        <div className="brands-bill-total">
+        <div className="st-plan-total">
           <dt>
             {t({
               description: "On an example bill, beside the month's total.",

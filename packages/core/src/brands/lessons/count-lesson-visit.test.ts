@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { inspect } from "node:util";
 import { type User, db, eq, foundRow, inArray, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -204,10 +205,10 @@ describe(countLessonVisit, () => {
     const charges = await listCharges(organizationId);
 
     expect(charges).toMatchObject([
-      { amountMicros: FINISHED_LESSON_MICROS, kind: "lesson", lessonId: lesson.id },
+      { amountMicros: BigInt(FINISHED_LESSON_MICROS), kind: "lesson", lessonId: lesson.id },
     ]);
 
-    expect(JSON.stringify(charges)).not.toContain(user.id);
+    expect(inspect(charges)).not.toContain(user.id);
 
     const period = await getBillPeriod(organizationId);
 

@@ -105,6 +105,7 @@ async function askBrand() {
 
   return {
     asked: {
+      ask_for_pictures: { pictures: ["The Invoices list, right after you press Send"] },
       check_changes: { fixes: rename(courseId).fixes },
       get_chapter_map: { chapterId: otherChapterId },
       get_course: { courseId },
@@ -212,9 +213,12 @@ describe("the MCP server", () => {
 
       expect(answers.map(({ name }) => name).toSorted()).toStrictEqual(names.toSorted());
 
-      // Nothing was published, so nothing is there to undo, and none of these lessons is on a drawing.
+      // Nothing was published, so nothing is there to undo, none of these lessons is on a drawing, and
+      // no address of a picture or a typeface was sent.
       expect(answers.filter(({ isRefused }) => isRefused).map(({ name }) => name)).toStrictEqual(
-        ["suggest_lesson_words", "undo_changes"].filter((name) => names.includes(name)),
+        ["attach_picture", "attach_font", "suggest_lesson_words", "undo_changes"].filter((name) =>
+          names.includes(name),
+        ),
       );
     },
   );
