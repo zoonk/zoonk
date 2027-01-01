@@ -1,10 +1,11 @@
 import "server-only";
 import { type TeacherNews, sendTeacherNews } from "@zoonk/auth/teacher-alone-emails";
-import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { workInSchool } from "../access/work-in-school";
 import { readHelperAddress } from "../safety/helper-address";
 import { getSchoolsApp } from "../schools-app";
+import { readTeacherAlone } from "./open-admission";
 
 /** Whoever asked last. They may be away from the app when it changes, and what changed holds whether or not the email goes. */
 export async function tellTeacher({
@@ -15,13 +16,9 @@ export async function tellTeacher({
   schoolId: string;
 }): Promise<void> {
   const { error } = await safeAsync(async () => {
-    const asked = await db.query.schoolAdmissions.findFirst({
-      columns: { askedById: true },
-      orderBy: { createdAt: "desc" },
-      where: { schoolId },
-    });
+    const teacher = await workInSchool(schoolId, ({ db }) => readTeacherAlone(db));
 
-    const address = asked && (await readHelperAddress({ personId: asked.askedById, schoolId }));
+    const address = teacher && (await readHelperAddress({ personId: teacher.personId, schoolId }));
 
     if (address) {
       const { email, language } = address;
