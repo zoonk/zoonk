@@ -25,6 +25,7 @@ const FIXES: Check[] = [
  */
 const CHECKS = [
   "//#lint",
+  "typecheck",
   "check:types",
   "//#check:queries",
   "//#knip",
