@@ -48,12 +48,14 @@ function Difficulty({ step }: { step: number }) {
 /** What a class could read aloud, the easiest first, each as the page it opens with. */
 export function TextList({
   classId,
+  dueOn,
   personIds,
   subjectId,
   texts,
 }: {
   classId: string;
   /** Whom the teacher came here for. */
+  dueOn?: string | null;
   personIds: readonly string[];
   subjectId: string;
   texts: readonly TextToRead[];
@@ -78,7 +80,7 @@ export function TextList({
         <li className="flex" key={id}>
           <LearnLink
             className="bg-muted/60 hover:bg-muted focus-visible:ring-ring/50 press flex w-full flex-col items-center gap-3 rounded-xl p-3 pb-4 text-center outline-none focus-visible:ring-[3px] sm:p-4"
-            href={getGivePath({ classId, personIds, subjectId, textId: id })}
+            href={getGivePath({ dueOn, classId, personIds, subjectId, textId: id })}
           >
             <span
               aria-hidden="true"

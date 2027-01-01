@@ -65,15 +65,31 @@ test("a teacher can inspect both kinds of work before sending", async ({
   context,
   page,
 }) => {
-  const { classId, lessonId, skillId } = await signInWithQuestions({ baseURL, context });
+  const { classId, enrollments, lessonId, skillId, schoolId } = await signInWithQuestions({
+    baseURL,
+    context,
+  });
   await page.setViewportSize({ height: 900, width: 1440 });
   await page.goto(`/classes/${classId}/give?skill=${skillId}`);
   await page.getByRole("button", { name: "See it first" }).click();
   await expect(page.getByRole("dialog").getByText(QUESTION)).toBeVisible();
 
-  await page.goto(`/classes/${classId}/give?lesson=${lessonId}`);
+  const [student] = enrollments;
+  await page.goto(`/classes/${classId}/give?lesson=${lessonId}&for=${student?.personId}`);
+  await page.getByRole("button", { name: /^By |^Any day$/u }).click();
+  await page.getByRole("radio", { name: "Any day" }).click();
   await page.getByRole("link", { name: "See it first" }).click();
-  await expect(page.getByRole("link", { name: "Leave" })).toBeVisible();
+  await page.getByRole("link", { name: "Leave" }).click();
+  await expect(page.getByRole("button", { name: "Any day" })).toBeVisible();
+  await page.getByRole("button", { name: "Give it to Student 1" }).click();
+  await expect(page).toHaveURL(new RegExp(`/classes/${classId}$`, "u"));
+  await expect
+    .poll(() =>
+      asSchool(schoolId, (client) =>
+        client.query.assignments.findMany({ columns: { dueAt: true, enrollmentIds: true } }),
+      ),
+    )
+    .toStrictEqual([{ dueAt: null, enrollmentIds: [student?.id] }]);
 });
 
 test("cards read with no signal reach each student's own record by themselves", async ({
