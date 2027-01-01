@@ -32,7 +32,9 @@ private struct ScreenSaid: ViewModifier {
   @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
   @Environment(\.spokenAnswerRecording) private var recording
   /// Nil until the first screen, which VoiceOver meets as the lesson opens.
-  @State private var said: String?
+  @State private var entered: String?
+  @State private var isUnsaid = false
+  @State private var enteredIn: LessonPlayerState.Phase?
 
   let store: LessonPlayerStore
 
@@ -41,24 +43,26 @@ private struct ScreenSaid: ViewModifier {
     if case .refused = state.run { return nil }
     if state.phase == .map { return "map" }
     return state.currentStep.map {
-      "\($0.id)/\(state.rounds[$0.id] ?? 0)/\(state.practiceView == .bridge)"
+      "\(state.position)/\($0.id)/\(state.practiceView == .bridge)"
     }
   }
 
   func body(content: Content) -> some View {
     // The screen's own sound is heard first.
     content.task(id: Turn(screen: screen, isPlaying: store.promptAudio.isPlaying)) {
-      guard let screen, screen != said else { return }
-      guard said != nil else {
-        said = screen
-        return
+      guard let screen else { return }
+      if screen != entered {
+        isUnsaid = entered != nil
+        entered = screen
+        enteredIn = store.state?.phase
+        if isUnsaid, isVoiceOverOn { hush() }
       }
-      if isVoiceOverOn { hush() }
-      guard (try? await Task.sleep(for: Self.buttonRead)) != nil, !store.promptAudio.isPlaying
+      guard isUnsaid, (try? await Task.sleep(for: Self.buttonRead)) != nil,
+        !store.promptAudio.isPlaying
       else { return }
-      said = screen
-      // The microphone would hear it.
-      if isVoiceOverOn, !store.isRecordingAnswer { say() }
+      isUnsaid = false
+      // The microphone would hear it, and a verdict that came meanwhile matters more.
+      if isVoiceOverOn, !store.isRecordingAnswer, store.state?.phase == enteredIn { say() }
     }
   }
 
@@ -68,7 +72,7 @@ private struct ScreenSaid: ViewModifier {
   }
 
   private func say() {
-    guard let state = store.state, let lesson = store.lesson else { return }
+    guard let state = store.state?.showingAttemptInView(), let lesson = store.lesson else { return }
     let words =
       state.phase == .map
       ? [ScreenWords(text: String(localized: LessonMapView.name), voice: .app)]
@@ -118,15 +122,45 @@ private struct ScreenSaid: ViewModifier {
     case .hook(let hook):
       return lines(hook.asksGuess ? asked(hook.question ?? "") : hook.text)
     case .explanation(let content):
-      return words(of: content)
+      return content.tip.map { lines(content.title) + words(of: $0) } ?? words(of: content)
     case .workedExample(let content):
-      return lines(content.title, content.problem, content.steps.first?.text)
+      let first = content.steps.first
+      return lines(
+        content.title, content.problem, first?.text,
+        first?.math.map { LessonMath.typeset($0).said })
     case .check(let check):
       return lines(check.context, asked(check.question))
     case .typedAnswer(let typed):
       return lines(typed.context, asked(typed.question))
     case .unsupported:
       return []
+    }
+  }
+
+  /// Each example is a line of its own in the language it teaches, as `GrammarTipSteps` draws it.
+  private func words(of tip: GrammarTip) -> [ScreenWords] {
+    let wrong = String(
+      localized: "Wrong", table: "Player",
+      comment:
+        "[spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix."
+    )
+    let correct = String(
+      localized: "Correct version", table: "Player",
+      comment:
+        "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one."
+    )
+
+    return tip.steps.flatMap { step in
+      let sentence = ScreenWords(text: step.sentence, voice: .learned(tip.language))
+      let example =
+        step.mistake.map {
+          [
+            ScreenWords(text: wrong, voice: .app),
+            ScreenWords(text: $0, voice: .learned(tip.language)),
+            ScreenWords(text: correct, voice: .app), sentence,
+          ]
+        } ?? [sentence]
+      return lines(step.text) + example + lines(step.translation)
     }
   }
 
