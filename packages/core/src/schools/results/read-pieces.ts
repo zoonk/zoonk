@@ -224,3 +224,50 @@ export async function readPieces({
     })
     .toSorted((a, b) => b.day.localeCompare(a.day));
 }
+
+/** One line of what a class did, as its report lists it: an activity, or everybody's own paths together. */
+export type PieceLine = Pick<Piece, "classSubjectId" | "day" | "kind" | "lessonId" | "title"> & {
+  done: number;
+  /** Null for the paths, which are as many activities as each student needs. */
+  id: string | null;
+  of: number;
+};
+
+/** How many did each thing. A path is done once its student did all of it. */
+export function toPieceLines(pieces: readonly Piece[]): PieceLine[] {
+  const onPaths = pieces.filter(({ pathId }) => pathId !== null);
+  const [newest] = onPaths;
+  const has = new Set(onPaths.flatMap(({ forIds }) => forIds));
+
+  const isThrough = (id: string) =>
+    onPaths.every(({ doneIds, forIds }) => !forIds.includes(id) || doneIds.includes(id));
+
+  return [
+    ...(newest
+      ? [
+          {
+            classSubjectId: newest.classSubjectId,
+            day: newest.day,
+            done: [...has].filter((id) => isThrough(id)).length,
+            id: null,
+            kind: newest.kind,
+            lessonId: null,
+            of: has.size,
+            title: "",
+          },
+        ]
+      : []),
+    ...pieces
+      .filter(({ pathId }) => pathId === null)
+      .map(({ classSubjectId, day, doneIds, forIds, hands, id, kind, lessonId, title }) => ({
+        classSubjectId,
+        day,
+        done: Math.max(doneIds.length, Math.min(hands, forIds.length)),
+        id,
+        kind,
+        lessonId,
+        of: forIds.length,
+        title,
+      })),
+  ];
+}

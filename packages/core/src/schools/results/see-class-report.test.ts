@@ -129,22 +129,35 @@ describe("one term of a class", () => {
     });
   });
 
-  it("has what's for the whole class, and the paths some are on as one line", async () => {
+  it("has what's for the whole class, and everybody's paths as one line, on the page and in the file", async () => {
+    const ofCy = { enrollmentId: school.enrollmentId(CY), personId: school.personId(CY) };
+
     await school.within(async (db) => {
       const { id: givenById } = foundRow(await db.query.schoolPeople.findFirst());
 
       const given = { ...place(), createdAt: SECOND_TERM, givenById, kind: "practice" as const };
 
-      await db
+      const rows = await db
         .insert(tables.assignments)
         .values([
           { ...given, title: "Fractions on a line" },
           ...[1, 2].map((position) => ({
             ...given,
-            enrollmentIds: [school.enrollmentId(CY)],
+            enrollmentIds: [ofCy.enrollmentId],
             path: { answerIds: [], goalSkillId: skillId, id: "one", position },
           })),
-        ]);
+        ])
+        .returning();
+
+      // The first of the two things on it, so the path isn't done.
+      await db
+        .insert(tables.works)
+        .values({
+          ...ofCy,
+          assignmentId: rows[1]?.id ?? "",
+          classId: place().classId,
+          state: "finished",
+        });
     });
 
     const seen = await report();
@@ -156,6 +169,21 @@ describe("one term of a class", () => {
         expect.objectContaining({ done: 0, of: 3, title: "Fractions on a line" }),
         expect.objectContaining({ done: 0, id: null, of: 1 }),
       ]),
+    );
+
+    await school.signInAgain();
+
+    const file = await ready(
+      takeClassReport({
+        classId: place().classId,
+        language: "en",
+        subjectId: null,
+        termKey: seen?.termKey ?? "",
+      }),
+    );
+
+    expect(file.use.map(({ done, isPaths, of }) => ({ done, isPaths, of }))).toStrictEqual(
+      seen?.pieces.map(({ done, id, of }) => ({ done, isPaths: id === null, of })),
     );
   });
 

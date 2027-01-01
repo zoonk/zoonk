@@ -551,7 +551,7 @@ msgstr "학습 경로"
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-wall.tsx
 #: src/lib/records/record-words.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 #: src/lib/workbook/report-words.ts
 msgctxt "uhwf-D"
 msgid "Students"
@@ -10683,7 +10683,7 @@ msgstr "{name} 학생이 학교를 떠나요"
 #: src/components/rounds/round-days.tsx
 #: src/components/settings/card-plan.tsx
 #: src/components/tests/keep-open.tsx
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "boa1qH"
 msgid "Last day"
 msgstr "마지막 날"
@@ -11130,7 +11130,7 @@ msgstr "학습 경로 보기"
 #. [skill-level] A student got most of the last questions on a skill wrong.
 #: src/components/person/person-cover.tsx
 #: src/components/student/use-level-names.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "p-u32v"
 msgid "Needs a hand"
 msgstr "도움 필요"
@@ -11798,6 +11798,7 @@ msgstr "이미 마감했어요. 왜 바꾸나요?"
 
 #. In a list of a class's work: what some students do beside the class, each on their own.
 #: src/components/results/class-report-view.tsx
+#: src/lib/workbook/report-words.ts
 msgctxt "lUU0r3"
 msgid "Their own paths"
 msgstr "학생별 학습 경로"
@@ -11853,7 +11854,7 @@ msgstr "정답 비율. 회색은 {term}."
 #. [accuracy-rate] What a school's results are counted by: the questions its students got right.
 #. [accuracy-rate] Over a column: what part of their questions students got right.
 #: src/components/results/results-view.tsx
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr "정답"
@@ -11867,7 +11868,7 @@ msgstr "평균 성적. 회색은 {term}."
 #. Over a school's average grades by grade and subject.
 #. Over a column of average grades.
 #: src/components/results/results-view.tsx
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "XUsG0_"
 msgid "Average grade"
 msgstr "평균 성적"
@@ -15726,14 +15727,14 @@ msgstr "메모 추가"
 
 #. [skill-level] A student got about half of the last questions on a skill right.
 #: src/components/student/use-level-names.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "5KN7mH"
 msgid "Getting there"
 msgstr "조금만 더"
 
 #. [skill-level] A student got most of the last questions on a skill right.
 #: src/components/student/use-level-names.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "igwURz"
 msgid "Knows it"
 msgstr "알고 있음"
@@ -18887,6 +18888,118 @@ msgctxt "HGDRYF"
 msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
 msgstr "학교 책임자를 확인할 때까지 200명에게만 이메일을 보낼 수 있어요. 나머지 분들에게는 코드를 인쇄해 주세요."
 
+#. Over a column: how many questions a student answered.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "jVVPcv"
+msgid "Questions answered"
+msgstr "답한 문제 수"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "BiE_7N"
+msgid "How many of its questions the student answered. Empty when it has none to mark."
+msgstr "활동에 있는 문제 중 학생이 답한 수. 채점할 문제가 없으면 빈칸."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "JXTNL-"
+msgid "The average of the class’s closed grades, on the school’s own scale. Empty when grades are letters or words."
+msgstr "마감한 성적의 반 평균. 학교에서 쓰는 점수 기준. 성적이 등급이나 말이면 빈칸."
+
+#. Over a column of average grades in the school term before.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "H5VHfG"
+msgid "Average grade, term before"
+msgstr "평균 성적, 이전 학기"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "vjx_Az"
+msgid "The same average in the term before."
+msgstr "이전 학기의 같은 평균."
+
+#. Over a column: by how many points a share rose or fell.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "k96M7T"
+msgid "Points up or down"
+msgstr "증감(포인트)"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "eXqfNb"
+msgid "By how many points the right answers rose or fell since the test before, on the questions both asked, or since the three months before."
+msgstr "정답 비율이 몇 포인트 오르거나 내렸는지. 이전 시험과 두 시험에 모두 나온 문제로 비교하거나, 그 전 3개월과 비교해요."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "szHWcV"
+msgid "How many students are getting there."
+msgstr "‘조금만 더’인 학생 수."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "4JXqM5"
+msgid "How many students know it."
+msgstr "‘알고 있음’인 학생 수."
+
+#. Over a column: how many of a student's last answers are counted, four at most.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "c8n9G3"
+msgid "Last answers"
+msgstr "최근 답 수"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "c5Bprx"
+msgid "How many of the student’s last answers on this skill the level comes from: four at most."
+msgstr "레벨을 정할 때 쓴, 이 성취기준의 최근 답 수. 최대 4개."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "FcvgGo"
+msgid "The day of the student’s last answer on this skill."
+msgstr "학생이 이 성취기준의 문제에 마지막으로 답한 날."
+
+#. Over a column: whether a student knows a skill.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "레벨"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "wwLmvb"
+msgid "Where the student stands on this skill. Empty after a single answer, which says nothing yet."
+msgstr "이 성취기준에서 학생이 어디쯤인지. 답이 하나뿐이면 아직 알 수 없어서 빈칸."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "CHbClz"
+msgid "How many students need a hand with it."
+msgstr "‘도움 필요’인 학생 수."
+
+#. Over a column: how many questions a student got right.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "uHNAQj"
+msgid "Answered right"
+msgstr "맞힌 문제 수"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "K9C4Ja"
+msgid "How many of those the student got right."
+msgstr "그중 학생이 맞힌 수."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "BDsnlN"
+msgid "What part of the questions students got right the first time."
+msgstr "학생들이 처음에 바로 맞힌 문제의 비율."
+
+#. Over a column: what part of their questions students got right in the school term before.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "uk_wmW"
+msgid "Right answers, term before"
+msgstr "정답, 이전 학기"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "jeU8wo"
+msgid "The same in the term before."
+msgstr "이전 학기의 같은 숫자."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "Ov45LT"
+msgid "How many students those numbers are from."
+msgstr "이 숫자의 바탕이 된 학생 수."
+
 #. Over a column of what a class was given to do, by its title.
 #: src/lib/workbook/report-columns.ts
 msgctxt "8mMuLC"
@@ -18952,9 +19065,9 @@ msgid "Students who did it"
 msgstr "활동을 한 학생 수"
 
 #: src/lib/workbook/report-columns.ts
-msgctxt "6gL7ai"
-msgid "How many students finished it or handed it in."
-msgstr "활동을 마치거나 제출한 학생 수."
+msgctxt "Dk2-z_"
+msgid "How many students finished it or handed it in. Of their own paths, how many did all of theirs."
+msgstr "활동을 마치거나 제출한 학생 수. 학생별 학습 경로는 자기 경로를 모두 마친 학생 수예요."
 
 #. Over a column: how many students finished or handed in any work that month.
 #: src/lib/workbook/report-columns.ts
@@ -19033,118 +19146,6 @@ msgctxt "uTX6mC"
 msgid "What part of those students did it."
 msgstr "그 학생들 가운데 활동을 한 비율."
 
-#. Over a column: how many questions a student answered.
-#: src/lib/workbook/report-columns.ts
-msgctxt "jVVPcv"
-msgid "Questions answered"
-msgstr "답한 문제 수"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "BiE_7N"
-msgid "How many of its questions the student answered. Empty when it has none to mark."
-msgstr "활동에 있는 문제 중 학생이 답한 수. 채점할 문제가 없으면 빈칸."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "JXTNL-"
-msgid "The average of the class’s closed grades, on the school’s own scale. Empty when grades are letters or words."
-msgstr "마감한 성적의 반 평균. 학교에서 쓰는 점수 기준. 성적이 등급이나 말이면 빈칸."
-
-#. Over a column of average grades in the school term before.
-#: src/lib/workbook/report-columns.ts
-msgctxt "H5VHfG"
-msgid "Average grade, term before"
-msgstr "평균 성적, 이전 학기"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "vjx_Az"
-msgid "The same average in the term before."
-msgstr "이전 학기의 같은 평균."
-
-#. Over a column: by how many points a share rose or fell.
-#: src/lib/workbook/report-columns.ts
-msgctxt "k96M7T"
-msgid "Points up or down"
-msgstr "증감(포인트)"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "eXqfNb"
-msgid "By how many points the right answers rose or fell since the test before, on the questions both asked, or since the three months before."
-msgstr "정답 비율이 몇 포인트 오르거나 내렸는지. 이전 시험과 두 시험에 모두 나온 문제로 비교하거나, 그 전 3개월과 비교해요."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "szHWcV"
-msgid "How many students are getting there."
-msgstr "‘조금만 더’인 학생 수."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "4JXqM5"
-msgid "How many students know it."
-msgstr "‘알고 있음’인 학생 수."
-
-#. Over a column: how many of a student's last answers are counted, four at most.
-#: src/lib/workbook/report-columns.ts
-msgctxt "c8n9G3"
-msgid "Last answers"
-msgstr "최근 답 수"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "c5Bprx"
-msgid "How many of the student’s last answers on this skill the level comes from: four at most."
-msgstr "레벨을 정할 때 쓴, 이 성취기준의 최근 답 수. 최대 4개."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "FcvgGo"
-msgid "The day of the student’s last answer on this skill."
-msgstr "학생이 이 성취기준의 문제에 마지막으로 답한 날."
-
-#. Over a column: whether a student knows a skill.
-#: src/lib/workbook/report-columns.ts
-msgctxt "y1Qr81"
-msgid "Level"
-msgstr "레벨"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "wwLmvb"
-msgid "Where the student stands on this skill. Empty after a single answer, which says nothing yet."
-msgstr "이 성취기준에서 학생이 어디쯤인지. 답이 하나뿐이면 아직 알 수 없어서 빈칸."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "CHbClz"
-msgid "How many students need a hand with it."
-msgstr "‘도움 필요’인 학생 수."
-
-#. Over a column: how many questions a student got right.
-#: src/lib/workbook/report-columns.ts
-msgctxt "uHNAQj"
-msgid "Answered right"
-msgstr "맞힌 문제 수"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "K9C4Ja"
-msgid "How many of those the student got right."
-msgstr "그중 학생이 맞힌 수."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "BDsnlN"
-msgid "What part of the questions students got right the first time."
-msgstr "학생들이 처음에 바로 맞힌 문제의 비율."
-
-#. Over a column: what part of their questions students got right in the school term before.
-#: src/lib/workbook/report-columns.ts
-msgctxt "uk_wmW"
-msgid "Right answers, term before"
-msgstr "정답, 이전 학기"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "jeU8wo"
-msgid "The same in the term before."
-msgstr "이전 학기의 같은 숫자."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "Ov45LT"
-msgid "How many students those numbers are from."
-msgstr "이 숫자의 바탕이 된 학생 수."
-
 #. The name of a spreadsheet's tab: a row for each student and each activity.
 #: src/lib/workbook/report-words.ts
 msgctxt "UmEsZF"
@@ -19209,9 +19210,9 @@ msgid "With fewer than five students a number would be about them, so it’s lef
 msgstr "학생이 다섯 명보다 적으면 누구의 숫자인지 드러날 수 있어서 비워 둬요. 그 숫자를 짐작하게 하는 다른 숫자도 비워 둬요."
 
 #: src/lib/workbook/report-words.ts
-msgctxt "wOcbEk"
-msgid "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all of them have to agree."
-msgstr "레벨은 그 성취기준에서 학생이 최근에 낸 답 4개로 정해요. 같은 문제는 처음 나왔을 때 낸 답만 세요. 3개 이상 맞으면 ‘알고 있음’, 3개 이상 틀리면 ‘도움 필요’, 2개씩이면 ‘조금만 더’예요. 답이 2~3개뿐이면 모두 맞거나 모두 틀려야 레벨이 나와요."
+msgctxt "V1B72x"
+msgid "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all right is “Knows it”, all wrong is “Needs a hand”, and some of each is “Getting there”. A single answer has no level yet."
+msgstr "레벨은 그 성취기준에서 학생이 최근에 낸 답 4개로 정해요. 같은 문제는 처음 나왔을 때 낸 답만 세요. 3개 이상 맞으면 ‘알고 있음’, 3개 이상 틀리면 ‘도움 필요’, 2개씩이면 ‘조금만 더’예요. 답이 2~3개뿐일 때는 모두 맞으면 ‘알고 있음’, 모두 틀리면 ‘도움 필요’, 섞여 있으면 ‘조금만 더’예요. 답이 하나뿐이면 아직 레벨이 없어요."
 
 #. In a downloaded spreadsheet. {day} is a date.
 #: src/lib/workbook/report-words.ts
@@ -19221,15 +19222,15 @@ msgid "Made on {day}"
 msgstr "만든 날: {day}"
 
 #: src/lib/workbook/report-words.ts
-msgctxt "AsmxZY"
-msgid "The numbers are from what students were asked in the last three months."
-msgstr "지난 3개월 동안 학생들에게 낸 문제의 숫자예요."
+msgctxt "RKUhda"
+msgid "The numbers in “Learning” and “Skills” are from what students were asked in the last three months."
+msgstr "‘이해도’와 ‘스킬’의 숫자는 지난 3개월 동안 학생들에게 낸 문제의 결과예요."
 
-#. Which test a spreadsheet's numbers are from. {title} is its name.
+#. Which test the numbers in two of a spreadsheet's tabs are from. {title} is its name. “Learning” and “Skills” are the tabs' names, as translated elsewhere.
 #: src/lib/workbook/report-words.ts
-msgctxt "pcFXPM"
-msgid "The numbers are from this test: {title}"
-msgstr "이 시험의 숫자예요: {title}"
+msgctxt "TFmZUY"
+msgid "The numbers in “Learning” and “Skills” are from this test: {title}"
+msgstr "‘이해도’와 ‘스킬’의 숫자는 이 시험의 결과예요: {title}"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "A5c955"

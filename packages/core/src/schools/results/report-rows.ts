@@ -5,13 +5,15 @@ import { type SkillLevel } from "../skills/skill-level";
 import { toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
 import { type ClassTerm } from "./read-class-term";
-import { type Piece } from "./read-pieces";
+import { type Piece, toPieceLines } from "./read-pieces";
 import { countLevels, nameSkills } from "./see-class-report";
 
 /** One thing a class was given, and how many did it. */
 export type PieceRow = {
   day: string;
   done: number;
+  /** Everybody's own paths together, which have no title. */
+  isPaths: boolean;
   kind: Piece["kind"];
   of: number;
   subject: string;
@@ -66,16 +68,17 @@ async function nameSubjects(
 
 /** What a class was given, as its page lists it. */
 export async function listPieces(term: ClassTerm, language: string): Promise<PieceRow[]> {
-  const [subjects, pieces] = [
-    await nameSubjects(term, language),
-    await nameLessons(term.pieces.map((piece) => ({ ...piece, picture: null }))),
-  ];
+  const [subjects, lines] = await Promise.all([
+    nameSubjects(term, language),
+    nameLessons(toPieceLines(term.pieces).map((line) => ({ ...line, picture: null }))),
+  ]);
 
-  return pieces.map(({ classSubjectId, day, doneIds, forIds, hands, kind, title }) => ({
+  return lines.map(({ classSubjectId, day, done, id, kind, of, title }) => ({
     day,
-    done: Math.max(doneIds.length, Math.min(hands, forIds.length)),
+    done,
+    isPaths: id === null,
     kind,
-    of: forIds.length,
+    of,
     subject: subjects.get(classSubjectId) ?? "",
     title,
   }));

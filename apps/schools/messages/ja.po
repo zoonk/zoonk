@@ -551,7 +551,7 @@ msgstr "学習ルート"
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-wall.tsx
 #: src/lib/records/record-words.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 #: src/lib/workbook/report-words.ts
 msgctxt "uhwf-D"
 msgid "Students"
@@ -10683,7 +10683,7 @@ msgstr "{name}さんが学校を離れます"
 #: src/components/rounds/round-days.tsx
 #: src/components/settings/card-plan.tsx
 #: src/components/tests/keep-open.tsx
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "boa1qH"
 msgid "Last day"
 msgstr "最終日"
@@ -11130,7 +11130,7 @@ msgstr "学習ルートを見る"
 #. [skill-level] A student got most of the last questions on a skill wrong.
 #: src/components/person/person-cover.tsx
 #: src/components/student/use-level-names.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "p-u32v"
 msgid "Needs a hand"
 msgstr "手助けが必要"
@@ -11798,6 +11798,7 @@ msgstr "もう締められています。変更する理由は？"
 
 #. In a list of a class's work: what some students do beside the class, each on their own.
 #: src/components/results/class-report-view.tsx
+#: src/lib/workbook/report-words.ts
 msgctxt "lUU0r3"
 msgid "Their own paths"
 msgstr "それぞれの学習ルート"
@@ -11853,7 +11854,7 @@ msgstr "正解率。グレーは{term}。"
 #. [accuracy-rate] What a school's results are counted by: the questions its students got right.
 #. [accuracy-rate] Over a column: what part of their questions students got right.
 #: src/components/results/results-view.tsx
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr "正解率"
@@ -11867,7 +11868,7 @@ msgstr "成績の平均。グレーは{term}。"
 #. Over a school's average grades by grade and subject.
 #. Over a column of average grades.
 #: src/components/results/results-view.tsx
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "XUsG0_"
 msgid "Average grade"
 msgstr "成績の平均"
@@ -15726,14 +15727,14 @@ msgstr "メモを追加"
 
 #. [skill-level] A student got about half of the last questions on a skill right.
 #: src/components/student/use-level-names.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "5KN7mH"
 msgid "Getting there"
 msgstr "あと少し"
 
 #. [skill-level] A student got most of the last questions on a skill right.
 #: src/components/student/use-level-names.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "igwURz"
 msgid "Knows it"
 msgstr "できている"
@@ -18887,6 +18888,118 @@ msgctxt "HGDRYF"
 msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
 msgstr "学校の責任者の確認が終わるまで、メールを送れるのは200人までです。残りの人にはコードを印刷してください。"
 
+#. Over a column: how many questions a student answered.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "jVVPcv"
+msgid "Questions answered"
+msgstr "回答した問題数"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "BiE_7N"
+msgid "How many of its questions the student answered. Empty when it has none to mark."
+msgstr "その課題で生徒が答えた問題の数。採点する問題がないときは空欄。"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "JXTNL-"
+msgid "The average of the class’s closed grades, on the school’s own scale. Empty when grades are letters or words."
+msgstr "締めた成績のクラス平均。学校の基準での点。成績が記号や言葉のときは空欄。"
+
+#. Over a column of average grades in the school term before.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "H5VHfG"
+msgid "Average grade, term before"
+msgstr "成績の平均（前の学期）"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "vjx_Az"
+msgid "The same average in the term before."
+msgstr "前の学期の同じ平均。"
+
+#. Over a column: by how many points a share rose or fell.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "k96M7T"
+msgid "Points up or down"
+msgstr "増減（ポイント）"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "eXqfNb"
+msgid "By how many points the right answers rose or fell since the test before, on the questions both asked, or since the three months before."
+msgstr "正解率が何ポイント上がったか下がったか。前回のテストと両方に出た問題で比べるか、その前の3か月と比べます。"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "szHWcV"
+msgid "How many students are getting there."
+msgstr "「あと少し」の生徒の数。"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "4JXqM5"
+msgid "How many students know it."
+msgstr "「できている」生徒の数。"
+
+#. Over a column: how many of a student's last answers are counted, four at most.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "c8n9G3"
+msgid "Last answers"
+msgstr "最近の回答数"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "c5Bprx"
+msgid "How many of the student’s last answers on this skill the level comes from: four at most."
+msgstr "レベルを決めるのに使った、このスキルでの最近の回答の数。最大4問。"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "FcvgGo"
+msgid "The day of the student’s last answer on this skill."
+msgstr "生徒がこのスキルの問題に最後に答えた日。"
+
+#. Over a column: whether a student knows a skill.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "レベル"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "wwLmvb"
+msgid "Where the student stands on this skill. Empty after a single answer, which says nothing yet."
+msgstr "このスキルでの生徒の今の様子。回答が1問だけのときは、まだ何も言えないので空欄。"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "CHbClz"
+msgid "How many students need a hand with it."
+msgstr "「手助けが必要」な生徒の数。"
+
+#. Over a column: how many questions a student got right.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "uHNAQj"
+msgid "Answered right"
+msgstr "正解した問題数"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "K9C4Ja"
+msgid "How many of those the student got right."
+msgstr "そのうち生徒が正解した数。"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "BDsnlN"
+msgid "What part of the questions students got right the first time."
+msgstr "生徒が1回目で正解した問題の割合。"
+
+#. Over a column: what part of their questions students got right in the school term before.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "uk_wmW"
+msgid "Right answers, term before"
+msgstr "正解率（前の学期）"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "jeU8wo"
+msgid "The same in the term before."
+msgstr "前の学期の同じ数字。"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "Ov45LT"
+msgid "How many students those numbers are from."
+msgstr "この数字のもとになった生徒の数。"
+
 #. Over a column of what a class was given to do, by its title.
 #: src/lib/workbook/report-columns.ts
 msgctxt "8mMuLC"
@@ -18952,9 +19065,9 @@ msgid "Students who did it"
 msgstr "課題をした生徒数"
 
 #: src/lib/workbook/report-columns.ts
-msgctxt "6gL7ai"
-msgid "How many students finished it or handed it in."
-msgstr "終えたか提出した生徒の数。"
+msgctxt "Dk2-z_"
+msgid "How many students finished it or handed it in. Of their own paths, how many did all of theirs."
+msgstr "終えたか提出した生徒の数。それぞれの学習ルートでは、自分のルートをすべて終えた生徒の数。"
 
 #. Over a column: how many students finished or handed in any work that month.
 #: src/lib/workbook/report-columns.ts
@@ -19033,118 +19146,6 @@ msgctxt "uTX6mC"
 msgid "What part of those students did it."
 msgstr "その生徒たちのうち、課題をした割合。"
 
-#. Over a column: how many questions a student answered.
-#: src/lib/workbook/report-columns.ts
-msgctxt "jVVPcv"
-msgid "Questions answered"
-msgstr "回答した問題数"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "BiE_7N"
-msgid "How many of its questions the student answered. Empty when it has none to mark."
-msgstr "その課題で生徒が答えた問題の数。採点する問題がないときは空欄。"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "JXTNL-"
-msgid "The average of the class’s closed grades, on the school’s own scale. Empty when grades are letters or words."
-msgstr "締めた成績のクラス平均。学校の基準での点。成績が記号や言葉のときは空欄。"
-
-#. Over a column of average grades in the school term before.
-#: src/lib/workbook/report-columns.ts
-msgctxt "H5VHfG"
-msgid "Average grade, term before"
-msgstr "成績の平均（前の学期）"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "vjx_Az"
-msgid "The same average in the term before."
-msgstr "前の学期の同じ平均。"
-
-#. Over a column: by how many points a share rose or fell.
-#: src/lib/workbook/report-columns.ts
-msgctxt "k96M7T"
-msgid "Points up or down"
-msgstr "増減（ポイント）"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "eXqfNb"
-msgid "By how many points the right answers rose or fell since the test before, on the questions both asked, or since the three months before."
-msgstr "正解率が何ポイント上がったか下がったか。前回のテストと両方に出た問題で比べるか、その前の3か月と比べます。"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "szHWcV"
-msgid "How many students are getting there."
-msgstr "「あと少し」の生徒の数。"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "4JXqM5"
-msgid "How many students know it."
-msgstr "「できている」生徒の数。"
-
-#. Over a column: how many of a student's last answers are counted, four at most.
-#: src/lib/workbook/report-columns.ts
-msgctxt "c8n9G3"
-msgid "Last answers"
-msgstr "最近の回答数"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "c5Bprx"
-msgid "How many of the student’s last answers on this skill the level comes from: four at most."
-msgstr "レベルを決めるのに使った、このスキルでの最近の回答の数。最大4問。"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "FcvgGo"
-msgid "The day of the student’s last answer on this skill."
-msgstr "生徒がこのスキルの問題に最後に答えた日。"
-
-#. Over a column: whether a student knows a skill.
-#: src/lib/workbook/report-columns.ts
-msgctxt "y1Qr81"
-msgid "Level"
-msgstr "レベル"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "wwLmvb"
-msgid "Where the student stands on this skill. Empty after a single answer, which says nothing yet."
-msgstr "このスキルでの生徒の今の様子。回答が1問だけのときは、まだ何も言えないので空欄。"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "CHbClz"
-msgid "How many students need a hand with it."
-msgstr "「手助けが必要」な生徒の数。"
-
-#. Over a column: how many questions a student got right.
-#: src/lib/workbook/report-columns.ts
-msgctxt "uHNAQj"
-msgid "Answered right"
-msgstr "正解した問題数"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "K9C4Ja"
-msgid "How many of those the student got right."
-msgstr "そのうち生徒が正解した数。"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "BDsnlN"
-msgid "What part of the questions students got right the first time."
-msgstr "生徒が1回目で正解した問題の割合。"
-
-#. Over a column: what part of their questions students got right in the school term before.
-#: src/lib/workbook/report-columns.ts
-msgctxt "uk_wmW"
-msgid "Right answers, term before"
-msgstr "正解率（前の学期）"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "jeU8wo"
-msgid "The same in the term before."
-msgstr "前の学期の同じ数字。"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "Ov45LT"
-msgid "How many students those numbers are from."
-msgstr "この数字のもとになった生徒の数。"
-
 #. The name of a spreadsheet's tab: a row for each student and each activity.
 #: src/lib/workbook/report-words.ts
 msgctxt "UmEsZF"
@@ -19209,9 +19210,9 @@ msgid "With fewer than five students a number would be about them, so it’s lef
 msgstr "生徒が5人未満だと、だれのことかわかってしまうため、空欄にしています。その数字を推測できるほかの数字も空欄です。"
 
 #: src/lib/workbook/report-words.ts
-msgctxt "wOcbEk"
-msgid "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all of them have to agree."
-msgstr "レベルは、そのスキルでの生徒の最近の4問の回答で決まります。同じ問題は、初めて出たときの回答だけを数えます。3問以上正解なら「できている」、3問以上不正解なら「手助けが必要」、2問ずつなら「あと少し」です。回答が2問か3問だけのときは、すべて正解か、すべて不正解のときだけ決まります。"
+msgctxt "V1B72x"
+msgid "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all right is “Knows it”, all wrong is “Needs a hand”, and some of each is “Getting there”. A single answer has no level yet."
+msgstr "レベルは、そのスキルでの生徒の最近の4問の回答で決まります。同じ問題は、初めて出たときの回答だけを数えます。3問以上正解なら「できている」、3問以上不正解なら「手助けが必要」、2問ずつなら「あと少し」です。回答が2問か3問だけのときは、すべて正解なら「できている」、すべて不正解なら「手助けが必要」、両方あれば「あと少し」です。回答が1問だけでは、まだレベルは出ません。"
 
 #. In a downloaded spreadsheet. {day} is a date.
 #: src/lib/workbook/report-words.ts
@@ -19221,15 +19222,15 @@ msgid "Made on {day}"
 msgstr "作成日：{day}"
 
 #: src/lib/workbook/report-words.ts
-msgctxt "AsmxZY"
-msgid "The numbers are from what students were asked in the last three months."
-msgstr "この数字は、過去3か月に生徒に出た問題のものです。"
+msgctxt "RKUhda"
+msgid "The numbers in “Learning” and “Skills” are from what students were asked in the last three months."
+msgstr "「理解度」と「スキル」の数字は、過去3か月に生徒に出た問題のものです。"
 
-#. Which test a spreadsheet's numbers are from. {title} is its name.
+#. Which test the numbers in two of a spreadsheet's tabs are from. {title} is its name. “Learning” and “Skills” are the tabs' names, as translated elsewhere.
 #: src/lib/workbook/report-words.ts
-msgctxt "pcFXPM"
-msgid "The numbers are from this test: {title}"
-msgstr "この数字のもとになったテスト：{title}"
+msgctxt "TFmZUY"
+msgid "The numbers in “Learning” and “Skills” are from this test: {title}"
+msgstr "「理解度」と「スキル」の数字のもとになったテスト：{title}"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "A5c955"

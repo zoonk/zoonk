@@ -19,7 +19,7 @@ import { SKILL_LEVELS } from "../skills/skill-level";
 import { assignmentKindSchema } from "../work/assignment-kind";
 import { nameLessons } from "../work/name-lessons";
 import { type ClassTerm, readClassTerm } from "./read-class-term";
-import { type Piece } from "./read-pieces";
+import { toPieceLines } from "./read-pieces";
 
 const askedSchema = z.strictObject({
   classId: uuidSchema(),
@@ -64,6 +64,7 @@ const reportSchema = z.object({
   /** The newest first. */
   pieces: z.array(
     z.object({
+      /** How many did it, or did all of their own path. */
       done: z.int(),
       /** Null for the paths some students are on, which are one line together. */
       id: z.string().nullable(),
@@ -95,40 +96,6 @@ const reportSchema = z.object({
 });
 
 export type ClassReport = z.output<typeof reportSchema>;
-
-/** What's on students' own paths is one line: of everybody who has one, how many did something on it. */
-function toLines(pieces: readonly Piece[]): ClassReport["pieces"] {
-  const onPaths = pieces.filter(({ pathId }) => pathId !== null);
-  const [path] = onPaths;
-  const count = (key: "doneIds" | "forIds") => new Set(onPaths.flatMap((one) => one[key])).size;
-
-  return [
-    ...(path
-      ? [
-          {
-            done: count("doneIds"),
-            id: null,
-            kind: path.kind,
-            lessonId: null,
-            of: count("forIds"),
-            picture: null,
-            title: "",
-          },
-        ]
-      : []),
-    ...pieces
-      .filter(({ pathId }) => pathId === null)
-      .map(({ doneIds, forIds, hands, id, kind, lessonId, title }) => ({
-        done: Math.max(doneIds.length, Math.min(hands, forIds.length)),
-        id,
-        kind,
-        lessonId,
-        of: forIds.length,
-        picture: null,
-        title,
-      })),
-  ];
-}
 
 /** How many stand at each level of a skill, for every one somebody has a level on. */
 export function countLevels({ skills, standings, students, subjects }: ClassTerm) {
@@ -227,7 +194,7 @@ export const seeClassReport = defineSchoolRead({
       term && {
         className: term.className,
         languages: term.languages,
-        pieces: toLines(term.pieces),
+        pieces: toPieceLines(term.pieces).map((line) => ({ ...line, picture: null })),
         skills: countLevels(term)
           .toSorted((a, b) => shareKnown(a) - shareKnown(b) || a.skillId.localeCompare(b.skillId))
           .map((skill) => ({ ...skill, codes: [], name: "" })),

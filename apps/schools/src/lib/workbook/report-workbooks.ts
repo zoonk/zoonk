@@ -120,8 +120,15 @@ export function makeClassWorkbook(file: ClassFile, words: ReportWords): Workbook
       makeTab({
         about: about.classUse,
         columns: [
-          { ...place.activity, value: ({ kind, title }) => title || values.kinds[kind] },
-          { ...place.kind, value: ({ kind }) => values.kinds[kind] },
+          {
+            ...place.activity,
+            value: ({ isPaths, kind, title }) =>
+              isPaths ? values.ownPaths : title || values.kinds[kind],
+          },
+          {
+            ...place.kind,
+            value: ({ isPaths, kind }) => (isPaths ? values.ownPaths : values.kinds[kind]),
+          },
           { ...place.subject, value: ({ subject }) => subject },
           { ...place.day, value: ({ day }) => day },
           { ...use.did, value: ({ done }) => done },

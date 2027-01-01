@@ -4,7 +4,8 @@ import { type SkillLevel } from "@zoonk/core/schools/skills/skill-level";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-import { getLearningColumns, getPlaceColumns, getUseColumns } from "./report-columns";
+import { getLearningColumns } from "./learning-columns";
+import { getPlaceColumns, getUseColumns } from "./report-columns";
 
 async function getTabWords(locale: SupportedLocale) {
   const t = await getExtracted({ locale });
@@ -67,7 +68,7 @@ async function getFacts(locale: SupportedLocale) {
       "With fewer than five students a number would be about them, so it’s left empty. So is any number that would give theirs away.",
     ),
     levels: t(
-      "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all of them have to agree.",
+      "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all right is “Knows it”, all wrong is “Needs a hand”, and some of each is “Getting there”. A single answer has no level yet.",
     ),
     madeOn: (day: string) =>
       t({
@@ -75,11 +76,14 @@ async function getFacts(locale: SupportedLocale) {
         message: "Made on {day}",
         values: { day: formatIsoDate({ isoDate: day, locale, today: day, year: "always" }) },
       }),
-    ofEveryDay: t("The numbers are from what students were asked in the last three months."),
+    ofEveryDay: t(
+      "The numbers in “Learning” and “Skills” are from what students were asked in the last three months.",
+    ),
     ofTest: (title: string) =>
       t({
-        description: "Which test a spreadsheet's numbers are from. {title} is its name.",
-        message: "The numbers are from this test: {title}",
+        description:
+          "Which test the numbers in two of a spreadsheet's tabs are from. {title} is its name. “Learning” and “Skills” are the tabs' names, as translated elsewhere.",
+        message: "The numbers in “Learning” and “Skills” are from this test: {title}",
         values: { title },
       }),
     readBySchool: t(
@@ -127,7 +131,13 @@ async function getValueWords(locale: SupportedLocale) {
     }),
   };
 
-  return { kinds, no: t("No"), yes: t("Yes") };
+  const ownPaths = t({
+    description:
+      "In a list of a class's work: what some students do beside the class, each on their own.",
+    message: "Their own paths",
+  });
+
+  return { kinds, no: t("No"), ownPaths, yes: t("Yes") };
 }
 
 /** Every word of the spreadsheets a school or a town takes, in the language of whoever takes them. */

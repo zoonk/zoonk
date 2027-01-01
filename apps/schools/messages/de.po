@@ -551,7 +551,7 @@ msgstr "Lernwege"
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-wall.tsx
 #: src/lib/records/record-words.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 #: src/lib/workbook/report-words.ts
 msgctxt "uhwf-D"
 msgid "Students"
@@ -10683,7 +10683,7 @@ msgstr "{name} verlässt die Schule"
 #: src/components/rounds/round-days.tsx
 #: src/components/settings/card-plan.tsx
 #: src/components/tests/keep-open.tsx
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "boa1qH"
 msgid "Last day"
 msgstr "Letzter Tag"
@@ -11130,7 +11130,7 @@ msgstr "Lernweg ansehen"
 #. [skill-level] A student got most of the last questions on a skill wrong.
 #: src/components/person/person-cover.tsx
 #: src/components/student/use-level-names.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "p-u32v"
 msgid "Needs a hand"
 msgstr "Braucht Hilfe"
@@ -11798,6 +11798,7 @@ msgstr "Es ist abgeschlossen. Warum ändern?"
 
 #. In a list of a class's work: what some students do beside the class, each on their own.
 #: src/components/results/class-report-view.tsx
+#: src/lib/workbook/report-words.ts
 msgctxt "lUU0r3"
 msgid "Their own paths"
 msgstr "Eigene Lernwege"
@@ -11853,7 +11854,7 @@ msgstr "Richtige Antworten. In Grau: {term}."
 #. [accuracy-rate] What a school's results are counted by: the questions its students got right.
 #. [accuracy-rate] Over a column: what part of their questions students got right.
 #: src/components/results/results-view.tsx
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr "Richtige Antworten"
@@ -11867,7 +11868,7 @@ msgstr "Notendurchschnitt. In Grau: {term}."
 #. Over a school's average grades by grade and subject.
 #. Over a column of average grades.
 #: src/components/results/results-view.tsx
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "XUsG0_"
 msgid "Average grade"
 msgstr "Notendurchschnitt"
@@ -15726,14 +15727,14 @@ msgstr "Notiz hinzufügen"
 
 #. [skill-level] A student got about half of the last questions on a skill right.
 #: src/components/student/use-level-names.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "5KN7mH"
 msgid "Getting there"
 msgstr "Auf gutem Weg"
 
 #. [skill-level] A student got most of the last questions on a skill right.
 #: src/components/student/use-level-names.ts
-#: src/lib/workbook/report-columns.ts
+#: src/lib/workbook/learning-columns.ts
 msgctxt "igwURz"
 msgid "Knows it"
 msgstr "Kann es"
@@ -18887,6 +18888,118 @@ msgctxt "HGDRYF"
 msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
 msgstr "Sie können 200 Personen eine E-Mail schicken, bis wir geprüft haben, wer Ihre Schule leitet. Drucken Sie die Codes für die übrigen Personen aus."
 
+#. Over a column: how many questions a student answered.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "jVVPcv"
+msgid "Questions answered"
+msgstr "Beantwortete Fragen"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "BiE_7N"
+msgid "How many of its questions the student answered. Empty when it has none to mark."
+msgstr "Wie viele ihrer Fragen das Kind beantwortet hat. Leer, wenn es nichts zu korrigieren gibt."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "JXTNL-"
+msgid "The average of the class’s closed grades, on the school’s own scale. Empty when grades are letters or words."
+msgstr "Der Durchschnitt der abgeschlossenen Noten der Klasse, auf der Notenskala der Schule. Leer, wenn Noten Buchstaben oder Wörter sind."
+
+#. Over a column of average grades in the school term before.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "H5VHfG"
+msgid "Average grade, term before"
+msgstr "Notendurchschnitt, voriger Abschnitt"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "vjx_Az"
+msgid "The same average in the term before."
+msgstr "Derselbe Durchschnitt im vorigen Abschnitt."
+
+#. Over a column: by how many points a share rose or fell.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "k96M7T"
+msgid "Points up or down"
+msgstr "Prozentpunkte mehr oder weniger"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "eXqfNb"
+msgid "By how many points the right answers rose or fell since the test before, on the questions both asked, or since the three months before."
+msgstr "Um wie viele Prozentpunkte die richtigen Antworten seit dem vorigen Test gestiegen oder gefallen sind, bei den Fragen, die in beiden vorkamen, oder seit den drei Monaten davor."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "szHWcV"
+msgid "How many students are getting there."
+msgstr "Wie viele Lernende auf gutem Weg sind."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "4JXqM5"
+msgid "How many students know it."
+msgstr "Wie viele Lernende es können."
+
+#. Over a column: how many of a student's last answers are counted, four at most.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "c8n9G3"
+msgid "Last answers"
+msgstr "Letzte Antworten"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "c5Bprx"
+msgid "How many of the student’s last answers on this skill the level comes from: four at most."
+msgstr "Aus wie vielen der letzten Antworten zu dieser Kompetenz sich der Stand ergibt: höchstens vier."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "FcvgGo"
+msgid "The day of the student’s last answer on this skill."
+msgstr "Der Tag der letzten Antwort des Kindes zu dieser Kompetenz."
+
+#. Over a column: whether a student knows a skill.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "Stand"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "wwLmvb"
+msgid "Where the student stands on this skill. Empty after a single answer, which says nothing yet."
+msgstr "Wo das Kind bei dieser Kompetenz steht. Leer nach nur einer Antwort, denn die sagt noch nichts."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "CHbClz"
+msgid "How many students need a hand with it."
+msgstr "Wie viele Lernende dabei Hilfe brauchen."
+
+#. Over a column: how many questions a student got right.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "uHNAQj"
+msgid "Answered right"
+msgstr "Richtig beantwortet"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "K9C4Ja"
+msgid "How many of those the student got right."
+msgstr "Wie viele davon richtig waren."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "BDsnlN"
+msgid "What part of the questions students got right the first time."
+msgstr "Welcher Anteil der Fragen beim ersten Mal richtig beantwortet wurde."
+
+#. Over a column: what part of their questions students got right in the school term before.
+#: src/lib/workbook/learning-columns.ts
+msgctxt "uk_wmW"
+msgid "Right answers, term before"
+msgstr "Richtige Antworten, voriger Abschnitt"
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "jeU8wo"
+msgid "The same in the term before."
+msgstr "Dasselbe im vorigen Abschnitt."
+
+#: src/lib/workbook/learning-columns.ts
+msgctxt "Ov45LT"
+msgid "How many students those numbers are from."
+msgstr "Von wie vielen Lernenden diese Zahlen stammen."
+
 #. Over a column of what a class was given to do, by its title.
 #: src/lib/workbook/report-columns.ts
 msgctxt "8mMuLC"
@@ -18952,9 +19065,9 @@ msgid "Students who did it"
 msgstr "Lernende, die sie erledigt haben"
 
 #: src/lib/workbook/report-columns.ts
-msgctxt "6gL7ai"
-msgid "How many students finished it or handed it in."
-msgstr "Wie viele Lernende sie abgeschlossen oder abgegeben haben."
+msgctxt "Dk2-z_"
+msgid "How many students finished it or handed it in. Of their own paths, how many did all of theirs."
+msgstr "Wie viele Lernende sie abgeschlossen oder abgegeben haben. Bei eigenen Lernwegen, wie viele ihren ganz abgeschlossen haben."
 
 #. Over a column: how many students finished or handed in any work that month.
 #: src/lib/workbook/report-columns.ts
@@ -19033,118 +19146,6 @@ msgctxt "uTX6mC"
 msgid "What part of those students did it."
 msgstr "Welcher Anteil dieser Lernenden sie erledigt hat."
 
-#. Over a column: how many questions a student answered.
-#: src/lib/workbook/report-columns.ts
-msgctxt "jVVPcv"
-msgid "Questions answered"
-msgstr "Beantwortete Fragen"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "BiE_7N"
-msgid "How many of its questions the student answered. Empty when it has none to mark."
-msgstr "Wie viele ihrer Fragen das Kind beantwortet hat. Leer, wenn es nichts zu korrigieren gibt."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "JXTNL-"
-msgid "The average of the class’s closed grades, on the school’s own scale. Empty when grades are letters or words."
-msgstr "Der Durchschnitt der abgeschlossenen Noten der Klasse, auf der Notenskala der Schule. Leer, wenn Noten Buchstaben oder Wörter sind."
-
-#. Over a column of average grades in the school term before.
-#: src/lib/workbook/report-columns.ts
-msgctxt "H5VHfG"
-msgid "Average grade, term before"
-msgstr "Notendurchschnitt, voriger Abschnitt"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "vjx_Az"
-msgid "The same average in the term before."
-msgstr "Derselbe Durchschnitt im vorigen Abschnitt."
-
-#. Over a column: by how many points a share rose or fell.
-#: src/lib/workbook/report-columns.ts
-msgctxt "k96M7T"
-msgid "Points up or down"
-msgstr "Prozentpunkte mehr oder weniger"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "eXqfNb"
-msgid "By how many points the right answers rose or fell since the test before, on the questions both asked, or since the three months before."
-msgstr "Um wie viele Prozentpunkte die richtigen Antworten seit dem vorigen Test gestiegen oder gefallen sind, bei den Fragen, die in beiden vorkamen, oder seit den drei Monaten davor."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "szHWcV"
-msgid "How many students are getting there."
-msgstr "Wie viele Lernende auf gutem Weg sind."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "4JXqM5"
-msgid "How many students know it."
-msgstr "Wie viele Lernende es können."
-
-#. Over a column: how many of a student's last answers are counted, four at most.
-#: src/lib/workbook/report-columns.ts
-msgctxt "c8n9G3"
-msgid "Last answers"
-msgstr "Letzte Antworten"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "c5Bprx"
-msgid "How many of the student’s last answers on this skill the level comes from: four at most."
-msgstr "Aus wie vielen der letzten Antworten zu dieser Kompetenz sich der Stand ergibt: höchstens vier."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "FcvgGo"
-msgid "The day of the student’s last answer on this skill."
-msgstr "Der Tag der letzten Antwort des Kindes zu dieser Kompetenz."
-
-#. Over a column: whether a student knows a skill.
-#: src/lib/workbook/report-columns.ts
-msgctxt "y1Qr81"
-msgid "Level"
-msgstr "Stand"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "wwLmvb"
-msgid "Where the student stands on this skill. Empty after a single answer, which says nothing yet."
-msgstr "Wo das Kind bei dieser Kompetenz steht. Leer nach nur einer Antwort, denn die sagt noch nichts."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "CHbClz"
-msgid "How many students need a hand with it."
-msgstr "Wie viele Lernende dabei Hilfe brauchen."
-
-#. Over a column: how many questions a student got right.
-#: src/lib/workbook/report-columns.ts
-msgctxt "uHNAQj"
-msgid "Answered right"
-msgstr "Richtig beantwortet"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "K9C4Ja"
-msgid "How many of those the student got right."
-msgstr "Wie viele davon richtig waren."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "BDsnlN"
-msgid "What part of the questions students got right the first time."
-msgstr "Welcher Anteil der Fragen beim ersten Mal richtig beantwortet wurde."
-
-#. Over a column: what part of their questions students got right in the school term before.
-#: src/lib/workbook/report-columns.ts
-msgctxt "uk_wmW"
-msgid "Right answers, term before"
-msgstr "Richtige Antworten, voriger Abschnitt"
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "jeU8wo"
-msgid "The same in the term before."
-msgstr "Dasselbe im vorigen Abschnitt."
-
-#: src/lib/workbook/report-columns.ts
-msgctxt "Ov45LT"
-msgid "How many students those numbers are from."
-msgstr "Von wie vielen Lernenden diese Zahlen stammen."
-
 #. The name of a spreadsheet's tab: a row for each student and each activity.
 #: src/lib/workbook/report-words.ts
 msgctxt "UmEsZF"
@@ -19209,9 +19210,9 @@ msgid "With fewer than five students a number would be about them, so it’s lef
 msgstr "Bei weniger als fünf Lernenden würde eine Zahl zu viel über sie verraten, deshalb bleibt sie leer. Das gilt auch für jede Zahl, aus der sich ihre ableiten ließe."
 
 #: src/lib/workbook/report-words.ts
-msgctxt "wOcbEk"
-msgid "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all of them have to agree."
-msgstr "Der Stand ergibt sich aus den letzten vier Antworten eines Kindes zu einer Kompetenz, und jede Frage zählt nur beim ersten Mal: Mindestens drei richtige sind „Kann es“, mindestens drei falsche sind „Braucht Hilfe“, und je zwei sind „Auf gutem Weg“. Bei nur zwei oder drei Antworten müssen alle gleich ausfallen."
+msgctxt "V1B72x"
+msgid "A level comes from a student’s last four answers on a skill, the first time each question was asked: at least three right is “Knows it”, at least three wrong is “Needs a hand”, and two of each is “Getting there”. With only two or three answers, all right is “Knows it”, all wrong is “Needs a hand”, and some of each is “Getting there”. A single answer has no level yet."
+msgstr "Der Stand ergibt sich aus den letzten vier Antworten eines Kindes zu einer Kompetenz, und jede Frage zählt nur beim ersten Mal: Mindestens drei richtige sind „Kann es“, mindestens drei falsche sind „Braucht Hilfe“, und je zwei sind „Auf gutem Weg“. Bei nur zwei oder drei Antworten gilt: Alle richtig ist „Kann es“, alle falsch ist „Braucht Hilfe“, gemischt ist „Auf gutem Weg“. Eine einzige Antwort ergibt noch keinen Stand."
 
 #. In a downloaded spreadsheet. {day} is a date.
 #: src/lib/workbook/report-words.ts
@@ -19221,15 +19222,15 @@ msgid "Made on {day}"
 msgstr "Erstellt am {day}"
 
 #: src/lib/workbook/report-words.ts
-msgctxt "AsmxZY"
-msgid "The numbers are from what students were asked in the last three months."
-msgstr "Die Zahlen stammen aus den Fragen der letzten drei Monate."
+msgctxt "RKUhda"
+msgid "The numbers in “Learning” and “Skills” are from what students were asked in the last three months."
+msgstr "Die Zahlen in „Lernstand“ und „Kompetenzen“ stammen aus den Fragen der letzten drei Monate."
 
-#. Which test a spreadsheet's numbers are from. {title} is its name.
+#. Which test the numbers in two of a spreadsheet's tabs are from. {title} is its name. “Learning” and “Skills” are the tabs' names, as translated elsewhere.
 #: src/lib/workbook/report-words.ts
-msgctxt "pcFXPM"
-msgid "The numbers are from this test: {title}"
-msgstr "Die Zahlen stammen aus diesem Test: {title}"
+msgctxt "TFmZUY"
+msgid "The numbers in “Learning” and “Skills” are from this test: {title}"
+msgstr "Die Zahlen in „Lernstand“ und „Kompetenzen“ stammen aus diesem Test: {title}"
 
 #: src/lib/workbook/report-words.ts
 msgctxt "A5c955"
