@@ -3,7 +3,7 @@ import { PageStartMark } from "@/components/public/page-start";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
 import { getStartControlClassName } from "@/components/public/public-start";
-import { FieldSkeleton, WordsSkeleton } from "@/components/public/words-skeleton";
+import { WordsSkeleton } from "@/components/public/words-skeleton";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
@@ -13,6 +13,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
+import { StageRowsSkeleton } from "@zoonk/learn/stages/stage-rows-skeleton";
 import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { Link, redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getPlanLinkStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
@@ -20,6 +21,7 @@ import { getHeldGoals } from "@zoonk/learner-web/lib/goals/held-goals";
 import { readLearnerSummary } from "@zoonk/learner-web/lib/learner/read-learner-summary";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { UsersIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -267,20 +269,16 @@ function PlanLinkSkeleton() {
           </p>
           <div className="mt-7 flex max-w-sm flex-col sm:mt-9">
             <PlanLinkStartBar>
-              <FieldSkeleton className="h-11 w-full rounded-xl" />
+              <Skeleton className="h-11 w-full rounded-xl" />
             </PlanLinkStartBar>
           </div>
         </div>
 
         <PlanTopics>
-          {["w-3/5", "w-1/2", "w-2/3", "w-2/5", "w-3/4", "w-5/12"].map((line) => (
-            <div className="flex h-11 items-center gap-4" key={line}>
-              <FieldSkeleton className="size-9 rounded-full" />
-              <span className="flex-1">
-                <WordsSkeleton lines={[line]} />
-              </span>
-            </div>
-          ))}
+          <div>
+            <StageRowsSkeleton rows={6} runs={4} />
+            <Skeleton className="mt-4.5 mb-2.5 h-2.5 w-24 rounded-sm" />
+          </div>
         </PlanTopics>
       </PlanField>
     </PublicPageSkeleton>

@@ -19,6 +19,11 @@
  * our other sites is `posters.css`, `site-frame.css`, `site-footer.css` and `site-pages.css` in `@zoonk/ui`.
  */
 
+/* A loading page's bars, in the ink of the field they stand on. */
+[data-slot="public-page-skeleton"] .st-field {
+  --muted: color-mix(in oklch, var(--st-ink) 9%, transparent);
+}
+
 /* The header's word, or a menu's or a list's chip, for the page or the part of the site someone is on. */
 .st-chip[aria-current="page"],
 .st-nav-word:is([aria-current="page"], [data-current]) {

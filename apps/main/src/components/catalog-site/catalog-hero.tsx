@@ -1,7 +1,8 @@
 import { PublicPageSkeleton } from "@/components/public/public-page";
-import { FieldSkeleton, WordsSkeleton } from "@/components/public/words-skeleton";
+import { WordsSkeleton } from "@/components/public/words-skeleton";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { Field, Headline, type Tone } from "@zoonk/ui/components/poster-field";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type ComponentProps, type ReactNode } from "react";
 import { type CourseTone } from "./course-tone";
 import { TwoToneName } from "./two-tone-name";
@@ -95,7 +96,7 @@ export function CatalogPageSkeleton({
           <WordsSkeleton lines={["w-[88%]", "w-[92%]", "w-[46%]"]} phoneLines={["w-[85%]"]} />
         </p>
         <div className="st-cstart">
-          <FieldSkeleton className="h-15 w-48 rounded-2xl" />
+          <Skeleton className="h-15 w-48 rounded-2xl" />
         </div>
         <p className="st-note st-cstart-note">
           <WordsSkeleton lines={["w-64"]} />
