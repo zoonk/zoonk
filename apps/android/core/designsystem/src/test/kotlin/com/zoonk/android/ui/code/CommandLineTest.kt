@@ -20,6 +20,7 @@ class CommandLineTest {
         assertEquals(listOf(true, false, false, true), starts("curl -d '{", "  \"a\": 1", "}'", "ls"))
         assertEquals(listOf(true, false, false, true), starts("cat > .env <<'END'", "KEY=\"1", "END", "ls"))
         assertEquals(listOf(true, true), starts("echo \"it\\\"s\"", "ls"))
+        assertEquals(listOf(true, true), starts("cat <<< hello", "ls"))
     }
 
     @Test

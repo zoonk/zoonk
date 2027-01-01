@@ -10,7 +10,7 @@ data class CommandLine(
 
 private val SCRIPT_LINE =
     Regex("^#!|^\\s*(?:case|for|function|if|select|until|while)\\b|^\\s*[A-Za-z0-9_-]+\\s*\\(\\)\\s*(?:\\{|$)")
-private val HEREDOC = Regex("<<-?\\s*[\"']?([A-Za-z0-9_]+)[\"']?")
+private val HEREDOC = Regex("(?<!<)<<-?\\s*[\"']?([A-Za-z0-9_]+)[\"']?")
 
 private const val TERMINAL = "Bash"
 

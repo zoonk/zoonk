@@ -90,6 +90,7 @@ final class CodeFenceTests: XCTestCase {
       CommandLine.read(request)?.filter(\.isStart).map(\.text),
       ["curl -X POST http://localhost:3000/api \\", "cat <<EOF > notes.md", "pnpm dev"])
     XCTAssertEqual(CommandLine.read(request)?.map(\.text).joined(separator: "\n"), request)
+    XCTAssertEqual(CommandLine.read("cat <<< hello\nls")?.map(\.isStart), [true, true])
     XCTAssertNil(CommandLine.read("#!/bin/sh\necho hi"))
     XCTAssertNil(CommandLine.read("ls\nfor file in *; do echo $file; done"))
   }

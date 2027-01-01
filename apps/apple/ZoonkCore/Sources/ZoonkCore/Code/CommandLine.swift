@@ -62,5 +62,5 @@ public struct CommandLine: Equatable, Sendable {
   nonisolated(unsafe) private static let scriptPattern =
     /^#!|^\s*(?:case|for|function|if|select|until|while)\b|^\s*[\w\-]+\s*\(\)\s*(?:\{|$)/
     .anchorsMatchLineEndings().wordBoundaryKind(.simple)
-  nonisolated(unsafe) private static let heredocPattern = /<<-?\s*["']?(\w+)["']?/
+  nonisolated(unsafe) private static let heredocPattern = /(?:^|[^<])<<-?\s*["']?(\w+)["']?/
 }

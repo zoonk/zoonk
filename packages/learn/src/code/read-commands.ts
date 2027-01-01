@@ -4,7 +4,7 @@ import { type CodeFence } from "@zoonk/utils/code-fence";
 const SCRIPT =
   /^#!|^\s*(?:case|for|function|if|select|until|while)\b|^\s*[\w-]+\s*\(\)\s*(?:\{|$)/mu;
 
-const HEREDOC = /<<-?\s*["']?(?<end>\w+)["']?/u;
+const HEREDOC = /(?<!<)<<-?\s*["']?(?<end>\w+)["']?/u;
 
 export type CommandLine = {
   /** Starts a command, as opposed to going on with the one above or saying what it's for. */
