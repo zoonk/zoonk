@@ -111,7 +111,7 @@ async function Work({ params, searchParams }: Props) {
       actions={
         work.length > 0 && (
           <LearnLink
-            className={buttonVariants({ size: "bar", variant: "outline" })}
+            className={buttonVariants({ edge: "end", size: "bar", variant: "ghost" })}
             href={getClassReportPath(classId, { subjectId })}
           >
             <ChartNoAxesColumnIcon aria-hidden="true" data-icon="inline-start" />
