@@ -195,7 +195,8 @@ test("a family's page shows their child, a question of the school's, and what th
 
   await page.getByRole("button", { exact: true, name: "Yes" }).click();
 
-  await expect(page.getByText("May Ava come to the museum on Friday?")).toHaveCount(0);
+  // What they said stays there, to be changed.
+  await expect(page.getByText("You said: Yes")).toBeVisible();
 
   const { answer } = await asSchool(schoolId, (db) =>
     db.query.messageDeliveries.findFirst().then(foundRow),
@@ -215,7 +216,8 @@ test("a mother says ahead that her child won't come, sees which day the school h
   const countDays = () => asSchool(schoolId, (db) => db.$count(tables.absences));
 
   await page.goto(`/children/${childId}`);
-  await page.getByRole("button", { name: "Away or late" }).click();
+  await page.getByRole("link", { name: "Away or late" }).click();
+  await page.getByRole("link", { name: "Sick" }).click();
   await page.getByRole("button", { name: "Tell the school" }).click();
 
   const undo = page.getByRole("main").getByRole("button", { name: "Undo" });

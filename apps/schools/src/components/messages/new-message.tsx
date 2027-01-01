@@ -106,6 +106,34 @@ function useAskNames(): Record<Asks, string> {
   };
 }
 
+/** What a message asks back, if anything. */
+function WhatTheyAnswer({ asks, onPick }: { asks: Asks; onPick: (asks: Asks) => void }) {
+  const t = useExtracted();
+  const askNames = useAskNames();
+
+  return (
+    <Choices
+      label={t({
+        description: "Over what a message to families asks back, such as yes or no.",
+        message: "What do they answer?",
+      })}
+    >
+      {(["nothing", "yesNo", "signature", "file", "choice"] as const).map((kind) => (
+        <Toggle
+          key={kind}
+          onPressedChange={() => onPick(kind)}
+          pressed={asks === kind}
+          size="lg"
+          variant="outline"
+        >
+          <AskMark kind={kind} />
+          {askNames[kind]}
+        </Toggle>
+      ))}
+    </Choices>
+  );
+}
+
 /** In how many languages it goes, and whose family wouldn't get it. */
 function DeliveryDetails({ people }: { people: Recipients["students"] }) {
   const t = useExtracted();
@@ -161,7 +189,6 @@ export function NewMessage({
 }) {
   const t = useExtracted();
   const router = useRouter();
-  const askNames = useAskNames();
   const students = recipients?.students ?? [];
 
   const { change, pending } = useChange({
@@ -286,25 +313,7 @@ export function NewMessage({
           <KeptNote />
         </p>
       </div>
-      <Choices
-        label={t({
-          description: "Over what a message to families asks back, such as yes or no.",
-          message: "What do they answer?",
-        })}
-      >
-        {(["nothing", "yesNo", "signature", "file", "choice"] as const).map((kind) => (
-          <Toggle
-            key={kind}
-            onPressedChange={() => setAsks(kind)}
-            pressed={asks === kind}
-            size="lg"
-            variant="outline"
-          >
-            <AskMark kind={kind} />
-            {askNames[kind]}
-          </Toggle>
-        ))}
-      </Choices>
+      <WhatTheyAnswer asks={asks} onPick={setAsks} />
       {asks === "choice" && <OptionFields onChange={setOptions} options={options} />}
       <DeliveryDetails people={people} />
       <BottomBar>

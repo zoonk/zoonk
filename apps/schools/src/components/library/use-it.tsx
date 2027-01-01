@@ -59,7 +59,6 @@ export function UseIt({
 
   if (first.plannedId && others.length === 0) {
     return (
-      // oxlint-disable-next-line zoonk/main-action-in-bar -- On the topic's cover.
       <EnterLink href={getPlanPath(first.plannedId)} size="lg">
         {t({
           description: "[button] Opens the plan a class already has. {name} is the class.",
@@ -84,7 +83,6 @@ export function UseIt({
 
   return (
     <>
-      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- On the topic's cover. */}
       <EnterButton
         busy={pending}
         onClick={() => (others.length > 0 ? setIsAsking(true) : plan(first))}

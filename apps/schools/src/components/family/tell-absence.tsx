@@ -9,7 +9,6 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { CalendarOffIcon } from "lucide-react";
@@ -71,40 +70,34 @@ function Days({
   );
 }
 
-/** "She won't come tomorrow", said before anybody has to ask: by a family, or by whoever answered its call. */
+/** That a child won't come tomorrow, written down by whoever answered their family's call. */
 export function TellAbsence({
-  firstDay,
-  here = null,
-  isStaff = false,
+  here,
   name,
   personId,
-  startsOpen = false,
+  startsOpen,
   today,
 }: {
-  /** The day it's most likely about. Today when it's left out. */
-  firstDay?: string;
-  here?: HereToday | null;
-  isStaff?: boolean;
+  /** The class that marked them here today. */
+  here: HereToday | null;
   name: string;
   personId: string;
   /** The search box said already what it's for. */
-  startsOpen?: boolean;
+  startsOpen: boolean;
   today: string;
 }) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(startsOpen);
   const [reason, setReason] = useState<"later" | "other" | "sick">("sick");
-  const [startsOn, setStartsOn] = useState(firstDay ?? today);
-  const [endsOn, setEndsOn] = useState(firstDay ?? today);
+  const [startsOn, setStartsOn] = useState(today);
+  const [endsOn, setEndsOn] = useState(today);
   const [said, setSaid] = useState("");
 
   const router = useRouter();
 
   const { change, pending } = useChange(
     {
-      alreadyAsked: isStaff
-        ? t("This day is still open under Not here. Settle it there.")
-        : t("The school asked you about this day. Answer their message."),
+      alreadyAsked: t("This day is still open under Not here. Settle it there."),
       alreadyKnown: t("The school already knows about that day."),
       isHere: t("A class marked them here today."),
       noClasses: t("There’s no school on those days."),
@@ -131,7 +124,6 @@ export function TellAbsence({
       </Button>
       {isOpen && (
         <FormSheet
-          action={isStaff ? undefined : t("Tell the school")}
           busy={pending}
           canSave={!hereToday}
           onClose={() => setIsOpen(false)}
@@ -146,13 +138,9 @@ export function TellAbsence({
                   words: said,
                 }),
               {
-                onDone: ({ next }) => {
+                onDone: () => {
                   setIsOpen(false);
                   setSaid("");
-
-                  if (!isStaff) {
-                    showSuccessToast(next === "sent" ? t("Sent") : t("The school knows"));
-                  }
                 },
               },
             )

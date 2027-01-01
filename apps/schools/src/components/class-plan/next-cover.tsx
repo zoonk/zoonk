@@ -53,7 +53,6 @@ export function NextCover({
       <CoverShelf>
         <SchoolCover
           actions={
-            // oxlint-disable-next-line zoonk/main-action-in-bar -- On the page's cover.
             <EnterLink href={another} size="lg">
               {t({ description: "[button] Plans a class.", message: "Plan it" })}
             </EnterLink>

@@ -952,6 +952,7 @@ describe("an absence nobody explained", () => {
       expect(questions).toMatchObject({
         data: [
           {
+            children: [{ name: "Ava" }],
             choices: [{ key: "sick" }, { key: "unknown" }],
             title: "Tuesday: Ava wasn’t at school.",
           },
@@ -1142,6 +1143,19 @@ describe("an absence nobody explained", () => {
     await expect(world.as("mother", () => askSchool(listChildren, {}))).resolves.toMatchObject({
       data: [{ today: { at: null, state: "unknown" } }],
     });
+  });
+
+  it("says at night that the school day is over, so nobody reads that their child is still there", async () => {
+    const today = async () => {
+      const children = await world.as("mother", () => askSchool(listChildren, {}));
+      return children.status === "ready" ? children.data[0]?.today : null;
+    };
+
+    await expect(today()).resolves.toMatchObject({ isOver: false });
+
+    wait(12 * 60 * MINUTE);
+
+    await expect(today()).resolves.toMatchObject({ day: TODAY, isOver: true });
   });
 
   it("takes back what an answer excused when it changes, and nothing a teacher decided since", async () => {

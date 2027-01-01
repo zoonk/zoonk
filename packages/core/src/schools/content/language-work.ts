@@ -1,7 +1,9 @@
 import "server-only";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { loadLanguagePath } from "../../library/courses/load-language-path";
-import { readSchoolLanguageLesson } from "../../library/curriculum/school-language-outline";
+import {
+  loadLanguagePath,
+  readSchoolLanguageLesson,
+} from "../../library/courses/load-language-path";
 import { listClaimed } from "../../library/official-units/writing-rows";
 import { workInSchool } from "../access/work-in-school";
 import { subjectGradesSchema, toCourseSubject } from "../classes/class-shape";

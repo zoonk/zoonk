@@ -58,6 +58,7 @@ export function MeetingWeek({
   const first = Math.min(FIRST_HOUR, ...shown.map(({ hour }) => hour));
   const last = Math.max(LAST_HOUR, ...shown.map(({ hour }) => hour));
   const hours = Array.from({ length: last - first + 1 }, (_, index) => first + index);
+
   const nameHour = (hour: number) =>
     formatClockTime({ locale, time: `${String(hour).padStart(2, "0")}:00` });
 

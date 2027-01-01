@@ -108,7 +108,6 @@ export function StartWithSet({
       <CoverShelf>
         <SchoolCover
           actions={
-            // oxlint-disable-next-line zoonk/main-action-in-bar -- On the page's cover.
             <EnterButton onClick={start} size="lg">
               {startWord}
             </EnterButton>

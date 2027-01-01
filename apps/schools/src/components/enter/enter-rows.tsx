@@ -15,7 +15,7 @@ export function OtherWays({
   showsCamera?: boolean;
   /** Back to the class's code, from a screen that has no box for it. */
   showsCode?: boolean;
-  /** For a student with an address of their own. Never on a tablet a class shares, where it's one more thing to read. */
+  /** First, for a student with an address of their own. Never where nobody in the class has one: it's one more thing to read. */
   showsEmail?: boolean;
 }) {
   const t = useExtracted();
@@ -23,14 +23,14 @@ export function OtherWays({
   return (
     <div className="mt-auto flex flex-col items-center gap-5">
       <Doors className="w-full max-w-md">
+        {showsEmail && (
+          <Door kind="message" open={{ href: "/email" }} title={t("I use my email")} />
+        )}
         {showsCamera && (
           <Door kind="loginCard" open={{ href: "/card" }} title={t("I have a card")} />
         )}
         {showsCode && (
           <Door kind="loginCode" open={{ href: "/student" }} title={t("I have a class code")} />
-        )}
-        {showsEmail && (
-          <Door kind="message" open={{ href: "/email" }} title={t("I use my email")} />
         )}
         {onAnotherClass && (
           <Door kind="loginCode" open={{ onClick: onAnotherClass }} title={t("Another class")} />

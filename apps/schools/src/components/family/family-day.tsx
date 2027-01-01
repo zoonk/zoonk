@@ -26,7 +26,7 @@ async function readTeacherIds(childIds: readonly string[]): Promise<ReadonlySet<
 }
 
 /** Nothing to say while no child has a day left with classes. */
-export async function readFamilyAway() {
+async function readFamilyAway() {
   const [t, children] = await Promise.all([getExtracted(), getChildren()]);
   const list = children.status === "ready" ? children.data : [];
   const [first, ...others] = list.filter(({ nextClassDay }) => nextClassDay !== null);

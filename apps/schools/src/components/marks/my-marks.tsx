@@ -163,6 +163,7 @@ export function MyMarks({
   const say = (name: Subject["name"]) => readName({ language: locale, languages, name });
 
   const [student] = students;
+
   const hasYear =
     isYearForTeacher ||
     Boolean(student && (student.outcome || student.subjects.some(({ year }) => year !== null)));

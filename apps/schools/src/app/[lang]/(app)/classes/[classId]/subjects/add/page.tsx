@@ -1,14 +1,12 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassPageSkeleton } from "@/components/class/class-page-skeleton";
 import { AddSubject } from "@/components/classes/add-subject";
-import { readClassSetup } from "@/components/classes/read-class-setup";
-import { toClassView } from "@/components/classes/to-class-view";
+import { readClassView } from "@/components/classes/read-class-view";
 import { getAddSubjectPath } from "@/lib/class-paths";
 import { getClassPath } from "@/lib/school-paths";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { getCourseShelf } from "@zoonk/core/schools/courses/get-course-shelf";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -21,19 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Add({ params }: Params) {
-  const [t, language, person, { classId }] = await Promise.all([
-    getExtracted(),
-    getAppLocale(),
-    getSignedInPerson(),
-    params,
-  ]);
+  const [t, person, { classId }] = await Promise.all([getExtracted(), getSignedInPerson(), params]);
 
   if (!person) {
     return <SignInGate next={getAddSubjectPath(classId)} />;
   }
 
-  const setup = await readClassSetup(classId);
-  const { gradeKeys, name, schoolId } = setup;
+  const schoolClass = await readClassView(classId);
+  const { gradeKeys, name, schoolId, subjects } = schoolClass;
 
   // A class of a grade old enough for our own courses can have one of them too.
   const shelf = await getCourseShelf({ grade: gradeKeys[0], schoolId });
@@ -43,7 +36,7 @@ async function Add({ params }: Params) {
     <PlaceChildPage
       back={{ href: getClassPath(classId), label: name }}
       title={
-        setup.subjects.length > 0
+        subjects.length > 0
           ? t({
               description: "Asks which subject a class gets besides those it has.",
               message: "What else does {name} learn?",
@@ -56,10 +49,7 @@ async function Add({ params }: Params) {
             })
       }
     >
-      <AddSubject
-        coursesGrade={hasCourses ? shelf.data.grade : null}
-        schoolClass={toClassView({ language, setup })}
-      />
+      <AddSubject coursesGrade={hasCourses ? shelf.data.grade : null} schoolClass={schoolClass} />
     </PlaceChildPage>
   );
 }
