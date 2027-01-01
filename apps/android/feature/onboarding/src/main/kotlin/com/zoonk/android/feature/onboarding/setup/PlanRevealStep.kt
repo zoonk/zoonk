@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.zoonk.android.data.GenerationRun
@@ -35,6 +36,7 @@ internal fun ColumnScope.PlanRevealStep(
     doors: RevealDoors,
     subject: String = goal.displayName,
     planRevealed: Boolean = false,
+    tailor: Boolean = false,
     onTailor: (() -> Unit)? = null,
 ) {
     val reveal = rememberReveal(store, doors, navigator)
@@ -45,6 +47,13 @@ internal fun ColumnScope.PlanRevealStep(
     val polls = (plan?.ready != true && !run.isStopped) || readingNotice
     val poll = rememberPoll(active = polls, timeout = Duration.INFINITE) { resource.refreshed() }
     LaunchedEffect(run.planMade) { if (run.planMade && polls) poll.restart() }
+    // The exam's documents can bring a question that comes before the plan.
+    val waits = plan != null && polls
+    var waited by remember { mutableStateOf(false) }
+    LaunchedEffect(waits) {
+        if (waited && !waits) store.onboarding(goal.id.toString(), tailor).refresh()
+        waited = waits
+    }
     val followed = run.withPoll(poll.stopped)
     val planStop =
         if (plan?.ready == true) {

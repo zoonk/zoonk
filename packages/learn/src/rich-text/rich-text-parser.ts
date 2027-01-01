@@ -1,4 +1,4 @@
-import { findCodeFences, readCodeFence } from "@zoonk/utils/code-fence";
+import { type CodeFence, findCodeFences, readCodeFence } from "@zoonk/utils/code-fence";
 import { parseInlineMarkup } from "@zoonk/utils/inline-markup";
 import { type MarkdownTableAlign, readMarkdownTable } from "@zoonk/utils/markdown-table";
 import { findMath } from "@zoonk/utils/math-spans";
@@ -11,7 +11,7 @@ import { type RichInlineSegment } from "./rich-inline-segments";
  * steps split by a code block or an example's frame number on; `start` is null for bullets.
  */
 export type RichBlock =
-  | { code: string; kind: "code"; language: string | null }
+  | (Pick<CodeFence, "code" | "language" | "marked" | "title"> & { kind: "code" })
   | { items: RichInlineSegment[][]; kind: "list"; start: number | null }
   | { kind: "paragraph"; lines: RichInlineSegment[][] }
   | {
@@ -173,7 +173,8 @@ export function readBlockAt(
   const fence = readCodeFence(lines, index);
 
   if (fence) {
-    return { block: { code: fence.code, kind: "code", language: fence.language }, end: fence.end };
+    const { closed: _closed, end, ...block } = fence;
+    return { block: { ...block, kind: "code" }, end };
   }
 
   const read = readMarkdownTable(lines, index);
@@ -211,6 +212,62 @@ function readBlocks(lines: readonly string[], from: number): RichBlock[] {
 
 export function parseRichBlocks(text: string): RichBlock[] {
   return readBlocks(text.split(/\r?\n/u), 0);
+}
+
+/** The line after the code and tables that start on this one, one right after the other. */
+function findFiguresEnd(lines: readonly string[], index: number): number {
+  const next = lines.findIndex((line, at) => at >= index && line.trim() !== "");
+  const read = next === -1 ? null : readBlockAt(lines, next);
+  return read ? findFiguresEnd(lines, read.end) : index;
+}
+
+/** As many lines of code as stand under large words on a phone, and how much of one fits there. */
+const BRIEF = { characters: 40, lines: 6 };
+
+/** A prompt or a command, and never a table or a file someone reads through. */
+function isBrief(blocks: readonly RichBlock[]): boolean {
+  const lines = blocks.flatMap((block) => (block.kind === "code" ? block.code.split("\n") : []));
+
+  const shown = lines.reduce(
+    (sum, { length }) => sum + Math.max(1, Math.ceil(length / BRIEF.characters)),
+    0,
+  );
+
+  return blocks.every(({ kind }) => kind === "code") && shown <= BRIEF.lines;
+}
+
+export type WordsAndFigures = {
+  after: string;
+  figures: string;
+  /** Little enough to stand under its words, where more stands beside them on a wide screen. */
+  isBrief: boolean;
+  words: string;
+};
+
+/**
+ * A text with one run of code and tables, as what they are and the words before and after them. Null
+ * for any other text.
+ */
+export function splitAtFigures(text: string): WordsAndFigures | null {
+  const lines = text.split(/\r?\n/u);
+  const start = lines.findIndex((_, index) => readBlockAt(lines, index) !== null);
+
+  if (start === -1) {
+    return null;
+  }
+
+  const end = findFiguresEnd(lines, start);
+  const words = lines.slice(0, start).join("\n").trim();
+  const figures = lines.slice(start, end).join("\n");
+  const after = lines.slice(end).join("\n").trim();
+
+  const isSplitAgain = parseRichBlocks(after).some(
+    ({ kind }) => kind === "code" || kind === "table",
+  );
+
+  return words && !isSplitAgain
+    ? { after, figures, isBrief: isBrief(parseRichBlocks(figures)), words }
+    : null;
 }
 
 function toShownText(segments: readonly RichInlineSegment[]): string {

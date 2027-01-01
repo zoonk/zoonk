@@ -6,6 +6,7 @@ import { OnboardingEmbedded, OnboardingFrame } from "@zoonk/learn/onboarding/onb
 import { PlanReveal } from "@zoonk/learn/onboarding/steps/plan-reveal";
 import { useRouter } from "../i18n/navigation";
 import { getTailorHref } from "../lib/goals/goal-opens-href";
+import { getGoalSetupHref } from "../lib/goals/goal-start-hrefs";
 import { getGoalLessonHref } from "../lib/lessons/lesson-origin";
 import { useOpenStop } from "../lib/session/use-stop-taps";
 import { WEB_ONBOARDING_ACTIONS } from "../onboarding/onboarding-client-actions";
@@ -62,10 +63,12 @@ export function GoalReveal({
           guide={guide}
           initialPlan={initialPlan}
           lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}
+          onAsking={() => router.push(getGoalSetupHref(goal.id))}
           onTailor={questionsLeft ? () => router.push(getTailorHref(goal.id)) : undefined}
           openStop={openStop}
           run={null}
           subject={goal.displayName}
+          tailor={false}
           toLearn={toLearn}
         />
       </OnboardingFrame>

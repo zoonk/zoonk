@@ -23,7 +23,7 @@ struct LessonRichText: View {
 
   nonisolated static func typeset(_ text: String, literalNumbers: Bool = false) -> RichInline {
     var line = CodeFence.line(text) { prose($0, literalNumbers: literalNumbers) }
-    line.snippet = CodeFence.whole(text)
+    line.snippet = CodeFence.whole(text)?.block
     return line
   }
 
@@ -138,15 +138,17 @@ struct LessonTextBlocks: View {
   let mark: String?
   let underline: String?
   let wordTraits: AccessibilityTraits
+  let canCopy: Bool
 
   init(
     _ text: String, mark: String? = nil, underline: String? = nil,
-    wordTraits: AccessibilityTraits = []
+    wordTraits: AccessibilityTraits = [], canCopy: Bool = false
   ) {
     self.text = text
     self.mark = mark
     self.underline = underline
     self.wordTraits = wordTraits
+    self.canCopy = canCopy
   }
 
   var body: some View {
@@ -154,7 +156,7 @@ struct LessonTextBlocks: View {
       text, mark: mark,
       marks: underline != nil || highlightsTerms
         ? RichTextMarks(underline: underline, highlightsTerms: highlightsTerms) : nil,
-      wordTraits: wordTraits
+      wordTraits: wordTraits, canCopy: canCopy
     ) { LessonRichText.typeset($0) }
   }
 }

@@ -1,5 +1,5 @@
 import { initialsOf } from "../../lib/person-initials";
-import { SHARE_CARD_MUTED, ShareCard } from "./share-card";
+import { SHARE_CARD_INKS, ShareCard } from "./share-card";
 
 const LONGEST_LARGE_LINE = 60;
 const TEXT = { large: 84, small: 60 };
@@ -23,7 +23,7 @@ function Photo({ name, photo }: { name: string; photo: string | null }) {
         ...MARK,
         alignItems: "center",
         background: "#f2f2f1",
-        color: SHARE_CARD_MUTED,
+        color: SHARE_CARD_INKS.muted,
         display: "flex",
         fontSize: 28,
         justifyContent: "center",

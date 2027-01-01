@@ -7,10 +7,14 @@ import "@/app/learner.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("Your academy") };
+
+  return {
+    robots: { follow: false, index: false },
+    title: t({ description: "Opens the company's own public page.", message: "Your page" }),
+  };
 }
 
-/** Outside the dashboard, whose pages are about an academy people already learn on. */
+/** Outside the dashboard, whose pages are about a page people already open. */
 export default function SetupLayout({ children }: LayoutProps<"/[host]/[lang]/setup">) {
   return (
     <TeamSiteProvider>

@@ -12,7 +12,7 @@ import { DecisionHeading } from "@zoonk/ui/components/decision-heading";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
-import { BriefcaseIcon, ChartNoAxesColumnIcon, MailIcon, MessageCircleIcon } from "lucide-react";
+import { BriefcaseIcon, ChartNoAxesColumnIcon, MailIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -105,15 +105,6 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
       mark: <PersonAvatar person={shown} />,
     },
     { label: user.email, mark: onlyPicture ? <PersonAvatar person={shown} /> : <MailIcon /> },
-    {
-      label: t({
-        description:
-          "In the list of what a company sees about someone: what they asked for help with on its page.",
-        message: "What you ask {brand} for",
-        values: { brand },
-      }),
-      mark: <MessageCircleIcon />,
-    },
     {
       label: isHiring
         ? t({

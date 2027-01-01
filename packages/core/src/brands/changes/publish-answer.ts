@@ -2,9 +2,10 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { type publishBrandChanges } from "./publish-brand-changes";
 
 /**
- * What came of someone's own edit. `changed`: somebody else changed it first, so nothing was
- * written over. `kept` names the fields that happened to while the rest went live. `finishing` (some of it couldn't be written yet), `preparing` and `limitReached`
- * finish later with `publishPreparedChanges`.
+ * What came of someone's own edit. `published` with no `batchId` was live already, so nothing takes
+ * it back. `changed`: somebody else changed it first, so nothing was written over. `kept` names the
+ * fields that happened to while the rest went live. `finishing` (some of it couldn't be written yet),
+ * `preparing` and `limitReached` finish later with `publishPreparedChanges`.
  */
 export type PublishAnswer =
   | BrandRefusal
@@ -13,7 +14,7 @@ export type PublishAnswer =
       kept?: string[];
       status: "finishing" | "limitReached" | "preparing" | "published";
     }
-  | { status: "changed" | "invalid" | "subscriptionNeeded" };
+  | { status: "changed" | "invalid" | "published" | "subscriptionNeeded" };
 
 export function toPublishAnswer(
   result: Awaited<ReturnType<typeof publishBrandChanges>>,

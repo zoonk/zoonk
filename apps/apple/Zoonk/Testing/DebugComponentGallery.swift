@@ -102,6 +102,7 @@
           GallerySection(id: "match", title: "Match cards") { MatchCards() }
           GallerySection(id: "questionBar", title: "Question bar") { QuestionBar() }
           GallerySection(id: "code", title: "Code") { Code() }
+          GallerySection(id: "lessonCode", title: "A lesson's code") { LessonCode() }
           GallerySection(id: "fields", title: "Fields") { Fields() }
           GoalEntrySections(words: $goal, showsLessons: false) { _ in }
           GallerySection(id: "mindMaps", title: "Mind map rows") { MindMapRows() }
@@ -1201,9 +1202,56 @@
             "```java\nclass Exportador extends Servico {\n  Exportador() { Compactador c = new Compactador(); }\n}\n```"
           ), action: {})
 
-        CodeBlock(code: Self.program, language: "javascript")
+        CodeBlock(FencedCode(code: Self.program, language: "javascript"))
           .environment(\.horizontalSizeClass, .regular)
       }
+      .padding(.vertical, 8)
+    }
+  }
+
+  private struct LessonCode: View {
+    private static let file = """
+      ```ts title="src/remind.ts" {2-3}
+      const invoice = await marlowick.invoices.get("INV-0042");
+      if (invoice.isLate) {
+        await marlowick.reminders.send(invoice.id);
+      }
+      ```
+      """
+
+    private static let run = """
+      ```bash
+      pnpm add @marlowick/sdk
+      curl -X POST https://api.marlowick.example/reminders \\
+        -d '{ "invoice": "INV-0042" }'
+      ```
+      ```text
+      Sent to Rosa
+      ```
+      """
+
+    private static let words = """
+      ```
+      Write a kind reminder for an invoice that is three days late.
+      ```
+      """
+
+    private static let field = """
+      ```text title="Reply to"
+      billing@marlowick.example
+      ```
+      """
+
+    private static let table =
+      "| You see | Do this |\n| --- | --- |\n| `Wrong key` | Copy it again, whole |"
+
+    var body: some View {
+      VStack(alignment: .leading, spacing: 24) {
+        ForEach([Self.file, Self.run, Self.words, Self.field, Self.table], id: \.self) {
+          LessonTextBlocks($0, canCopy: true)
+        }
+      }
+      .typeStyle(.lessonText)
       .padding(.vertical, 8)
     }
   }

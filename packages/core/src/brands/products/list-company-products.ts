@@ -26,5 +26,3 @@ export async function listCompanyProducts({
     line: words?.line ?? null,
   }));
 }
-
-export type CompanyProduct = Awaited<ReturnType<typeof listCompanyProducts>>[number];

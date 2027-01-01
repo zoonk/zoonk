@@ -3,11 +3,15 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { withoutTeamOnly } from "../../../content-fixes/_utils/team-only-batches";
+import { listCompanyFonts } from "../../look/company-fonts";
+import { toCompanyLook } from "../../look/get-company-look";
+import { companyLookSchema } from "../../look/look-contract";
 import { DASHBOARD_PATHS, GO_LIVE_PATH } from "../../sites/dashboard-paths";
 import { siteUrl } from "../../sites/site-url";
 import { findBrandSubscription } from "../../sites/subscription";
 import { brandRoleSchema } from "../../team/roles";
 import { defineCapability } from "../define-capability";
+import { fontSchema, toToldFont } from "../fonts";
 
 const links = z.object({
   billing: z.url().meta({ description: "The plan, the monthly limit and invoices" }),
@@ -17,6 +21,7 @@ const links = z.object({
     .url()
     .nullable()
     .meta({ description: "Where an owner shows the page to everyone. Null once it's live" }),
+  look: z.url().meta({ description: "Where a person changes the page's colors and typefaces" }),
   people: z.url().meta({ description: "Export people" }),
   team: z.url().meta({ description: "Invite people, change roles, remove people" }),
   tools: z.url().meta({ description: "The company's AI tools and what they may see" }),
@@ -25,17 +30,23 @@ const links = z.object({
 export const getCompany = defineCapability({
   command: "show",
   description:
-    "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+    "The company this connection works for: its page's address, whether everyone can open it, languages, colors, typefaces, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
   effect: "read",
   input: z.strictObject({}),
   name: "get_company",
   open: true,
   output: z.object({
     brandSiteId: uuidSchema().meta({
-      description: "The BrandSite id, to change color or languages",
+      description: "The BrandSite id, to change look, color or languages",
     }),
-    color: z.string().nullable(),
+    color: z
+      .string()
+      .nullable()
+      .meta({ description: "Behind its initials, while it has no logo. The page's are in look" }),
     description: z.string().nullable(),
+    fonts: z
+      .array(fontSchema)
+      .meta({ description: "The company's own typefaces, for look. attach_font keeps another" }),
     id: uuidSchema().meta({
       description: "The Organization id, to change name, website, description, links",
     }),
@@ -47,6 +58,7 @@ export const getCompany = defineCapability({
       }),
     languages: z.array(z.string()).meta({ description: "The first is the main one" }),
     links,
+    look: companyLookSchema.nullable(),
     name: z.string(),
     paysForApplicants: z
       .boolean()
@@ -79,11 +91,12 @@ export const getCompany = defineCapability({
   path: "",
   role: "member",
   run: async ({ organizationId, role, seesTeam, slug }) => {
-    const [company, subscription, waiting] = await Promise.all([
+    const [company, subscription, fonts, waiting] = await Promise.all([
       db.query.organizations
         .findFirst({ where: { id: organizationId }, with: { brandSite: true } })
         .then(foundRow),
       findBrandSubscription({ organizationId }),
+      listCompanyFonts({ organizationId }),
       db
         .selectDistinct({ batchId: tables.contentFixes.batchId })
         .from(tables.contentFixes)
@@ -100,6 +113,7 @@ export const getCompany = defineCapability({
         brandSiteId: company.brandSite?.id ?? "",
         color: company.brandSite?.color ?? null,
         description: company.description,
+        fonts: fonts.map((font) => toToldFont(font)),
         id: company.id,
         isLive,
         languages: company.brandSite?.languages ?? [],
@@ -108,10 +122,12 @@ export const getCompany = defineCapability({
           changes: link(DASHBOARD_PATHS.changes),
           domain: link(DASHBOARD_PATHS.domain),
           live: isLive ? null : link(GO_LIVE_PATH),
+          look: link(DASHBOARD_PATHS.page),
           people: link(DASHBOARD_PATHS.people),
           team: link(DASHBOARD_PATHS.team),
           tools: link(DASHBOARD_PATHS.aiTools),
         },
+        look: toCompanyLook(company.brandSite?.look ?? null),
         name: company.name,
         paysForApplicants: company.brandSite?.paysJobPrep ?? false,
         seesTeamOnly: seesTeam,
@@ -133,14 +149,14 @@ export const getCompany = defineCapability({
 export const getPage = defineCapability({
   command: "page",
   description:
-    "The words on the company's page, one entry per language: the line under its name and an example answer. Its courses and topics are in get_academy, and what it says of each product in list_products.",
+    "The words on the company's page, one entry per language: the line under its name. Its lessons and topics are in get_page_lessons, and what it says of each product in list_products.",
   effect: "read",
   input: z.strictObject({}),
   name: "get_page",
+  open: true,
   output: z.object({
     pages: z.array(
       z.object({
-        example: z.string(),
         id: uuidSchema().meta({
           description:
             "The BrandPage id, which also puts its courses, topics and products in order",
@@ -163,12 +179,7 @@ export const getPage = defineCapability({
 
     return {
       data: {
-        pages: pages.map((page) => ({
-          example: page.example,
-          id: page.id,
-          language: page.language,
-          line: page.line,
-        })),
+        pages: pages.map((page) => ({ id: page.id, language: page.language, line: page.line })),
       },
       status: "ok",
     };

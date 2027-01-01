@@ -4,7 +4,7 @@ import { type ExerciseImage } from "@zoonk/core/library/steps/contract/language-
 import Image from "next/image";
 import { useState } from "react";
 
-function StepImageFallback({ prompt }: { prompt: string }) {
+export function StepImageFallback({ prompt }: { prompt: string }) {
   return (
     <div className="flex h-full w-full items-center justify-center p-6">
       <span className="text-muted-foreground text-center text-sm font-medium">{prompt}</span>

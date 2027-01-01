@@ -3,11 +3,11 @@ import { type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { createAnswerCourse } from "../problems/answer-course";
 import { TEAM_COURSE } from "../team/_utils/end-team-study";
+import { createWrittenCourse } from "../written-courses/written-course";
 
 /** The course's lessons are named by a run of its own, once the company's documents are read. */
-export function oweWriting(
+function oweWriting(
   tx: TransactionClient,
   { courseId, userId }: { courseId: string; userId: string },
 ) {
@@ -19,7 +19,7 @@ export function oweWriting(
 }
 
 /**
- * Internal: `requestCourse` authorized the company's change. A course only the company's team
+ * Internal: `requestTeamCourse` authorized the company's change. A course only the company's team
  * studies, empty until its run names its lessons. Asked for twice under one name, it's the same course.
  */
 export async function createTeamCourse({
@@ -50,16 +50,8 @@ export async function createTeamCourse({
       return existing.id;
     }
 
-    const { courseId } = await createAnswerCourse({
-      asked: {
-        language,
-        need: { summary: title, title },
-        organizationId,
-        ownerId: null,
-        products: [],
-        provenance: null,
-        teamId: organizationId,
-      },
+    const { courseId } = await createWrittenCourse({
+      brief: { language, need: { summary: title, title }, organizationId, teamId: organizationId },
       target: { id: crypto.randomUUID(), kind: "team" },
       tx,
     });

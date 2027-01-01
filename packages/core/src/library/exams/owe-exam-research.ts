@@ -1,12 +1,15 @@
 import "server-only";
 import { type Goal, type Plan, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type UsageDecision } from "../../entitlements/contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweGoalCurriculumRebuild } from "../../goals/goal-rebuild-follow-up";
 import { refreshTestSummary } from "../../learner/placement/_utils/test-sitting";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { isExamIdentityOwed } from "../../view-models/onboarding/onboarding-steps";
 import { loadAskedExam } from "./asked-exam-entry";
+import { isCurrentEdition } from "./blueprint-reading";
+import { claimExamResearch } from "./claim-exam-research";
 import { isOtherCountryExam } from "./exam-country";
 import { fitsExamJob, readExamJob } from "./exam-job";
 import { findExam } from "./find-exam";
@@ -34,11 +37,22 @@ function isForLearnersJob({ exam, goal }: { exam: LearnerExamBlueprint; goal: Go
   return !job || exam.ownerId !== null || fitsExamJob({ job, reading: exam });
 }
 
-/** The exam the goal is on, with what the answer leaves of it: a shared one that isn't theirs is let go. */
+function namesAnotherExam({ after, before }: { after: Goal; before: ExamGoal }): boolean {
+  return (
+    after.examBlueprintId !== before.examBlueprintId ||
+    after.contentCountry !== before.contentCountry ||
+    readExamJob(after) !== readExamJob(before)
+  );
+}
+
+/**
+ * The exam the goal is on, with what the answer leaves of it: a shared one that isn't theirs is let
+ * go. `isRead`: its notice is stored and still current, so research reuses it.
+ */
 async function keepLearnersExam(
   tx: TransactionClient,
   goal: Goal,
-): Promise<{ goal: Goal; isTheirs: boolean }> {
+): Promise<{ goal: Goal; isRead: boolean; isTheirs: boolean }> {
   const [exam, reading] = await Promise.all([
     goal.examId ? findExam(goal.examId, tx) : null,
     loadLearnerBlueprint(goal, tx),
@@ -48,7 +62,8 @@ async function keepLearnersExam(
   const isOtherJob = reading !== null && !isForLearnersJob({ exam: reading, goal });
 
   if (!isOtherExam && !isOtherJob) {
-    return { goal, isTheirs: reading !== null };
+    const isRead = reading !== null && isCurrentEdition({ blueprint: reading, now: new Date() });
+    return { goal, isRead, isTheirs: reading !== null };
   }
 
   const kept = foundRow(
@@ -60,20 +75,21 @@ async function keepLearnersExam(
   );
 
   await refreshTestSummary({ goalId: goal.id, tx });
-  return { goal: kept, isTheirs: false };
+  return { goal: kept, isRead: false, isTheirs: false };
 }
 
 /**
  * The answer that says which exam the learner means (its country, or which of its jobs, phases or
  * papers) owes the research that reads it: the run waiting resumes, or one starts. A plan already
- * built from another notice is built again.
+ * built from another notice is built again. The caller rolls back an answer whose research the
+ * learner's allowance refuses.
  */
 export async function oweExamIdentityResearch(
   tx: TransactionClient,
   before: ExamGoal & { plan: Pick<Plan, "graph"> | null },
-): Promise<void> {
+): Promise<UsageDecision> {
   if (before.kind !== "exam") {
-    return;
+    return { status: "allowed" };
   }
 
   const after = foundRow(await tx.query.goals.findFirst({ where: { id: before.id } }));
@@ -81,22 +97,23 @@ export async function oweExamIdentityResearch(
   const wasOwed = isIdentityOwed(before);
   const movedNotice = after.examBlueprintId !== before.examBlueprintId;
 
-  const moved =
-    movedNotice ||
-    after.contentCountry !== before.contentCountry ||
-    readExamJob(after) !== readExamJob(before);
-
-  if (!wasOwed && !moved) {
-    return;
+  if (!wasOwed && !namesAnotherExam({ after, before })) {
+    return { status: "allowed" };
   }
 
   // Before anything waits for another answer: its screen would ask about an exam that isn't theirs.
-  const { goal, isTheirs } = await keepLearnersExam(tx, after);
+  const { goal, isRead, isTheirs } = await keepLearnersExam(tx, after);
 
   const isSettled = isTheirs && !wasOwed && !movedNotice;
 
   if (isSettled || isIdentityOwed(goal) || (await loadAskedExam(goal, tx))) {
-    return;
+    return { status: "allowed" };
+  }
+
+  const decision = await claimExamResearch({ goal, isRead, tx, waited: wasOwed });
+
+  if (decision.status !== "allowed") {
+    return decision;
   }
 
   await oweFollowUps({
@@ -110,4 +127,6 @@ export async function oweExamIdentityResearch(
   if (rebuilds && parsePlanGraph(before.plan?.graph).skills.length > 0) {
     await oweGoalCurriculumRebuild({ db: tx, goal });
   }
+
+  return decision;
 }

@@ -174,28 +174,28 @@ export function StepsFlow({
     run: followed,
   } = useFirstLesson({
     generation,
-    onRead: ({ firstLesson: read, generationId, hold }) =>
+    onRead: ({ firstLesson: read, generationId, hold }, asking) =>
       setState((current) =>
-        current.view === view
-          ? {
+        asking
+          ? askRequired({ state: current, view: asking })
+          : {
               ...current,
               view: {
-                ...view,
+                ...current.view,
                 firstLesson: read,
                 generationId,
-                guide: { ...view.guide, lesson: { ...view.guide.lesson, hold } },
+                guide: { ...current.view.guide, lesson: { ...current.view.guide.lesson, hold } },
               },
-            }
-          : current,
+            },
       ),
-    onRequired: (required) => setState((current) => askRequired({ required, state: current })),
+    paused: state.queue.answers.length > 0,
     read: {
       firstLesson: view.firstLesson,
       generationId: view.generationId,
       goalId: view.goal.id,
       hold: view.guide.lesson.hold,
     },
-    readFirstLesson: actions.readFirstLesson,
+    readFirstLesson: (goalId) => actions.readFirstLesson(goalId, tailor),
   });
 
   const restart = useStartOver({ actions: queue, goalIds: state.view.goalIds, navigation });
@@ -286,6 +286,9 @@ export function StepsFlow({
                 buddy,
                 // Current only while the plan is as the page read it; after an answer the reveal reads it fresh.
                 initialPlan: state.view === onboarding ? initialPlan : null,
+                onAsking: (asking) =>
+                  setState((current) => askRequired({ state: current, view: asking })),
+                tailor,
               }}
               profile={profile}
               routes={routes}

@@ -106,7 +106,7 @@ function Prediction({
       <ActivityCheckQuestion>{pause.question}</ActivityCheckQuestion>
 
       <ActivitySelectGrid
-        className="font-mono"
+        className="font-code"
         columns={optionColumns(pause.options)}
         label={spoken.blocks(pause.question)}
       >

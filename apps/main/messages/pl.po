@@ -396,10 +396,11 @@ msgctxt "-9qP4Y"
 msgid "open"
 msgstr "otwórz"
 
+#. A search result's description for the page of a brand with no line of its own. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
-msgctxt "he1P6q"
-msgid "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
-msgstr "Powiedz, co chcesz robić z {brand}, a dostaniesz krótki plan lekcji. Zacznij za darmo."
+msgctxt "VHxwP9"
+msgid "Short lessons on {brand}, free to open."
+msgstr "Krótkie lekcje o {brand}, dostępne za darmo."
 
 #. A search result's title for a brand's page. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
@@ -416,6 +417,7 @@ msgid "Jobs at {brand}"
 msgstr "Oferty pracy: {brand}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/catalog-site/catalog-list.tsx
@@ -459,12 +461,6 @@ msgctxt "falxcB"
 msgid "Jobs on {product}"
 msgstr "Oferty pracy przy {product}"
 
-#. A tab on a product's page: what it is and what people do with it.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
-msgctxt "g5pX-a"
-msgid "About"
-msgstr "O produkcie"
-
 #. A tab on a product's page: what's new in it.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
 msgctxt "recCg9"
@@ -496,9 +492,9 @@ msgid "Learn to use what you have, from who makes it"
 msgstr "Naucz się korzystać z tego, co już masz, od jego twórców"
 
 #: src/app/[lang]/(app)/(directory)/brands/page.tsx
-msgctxt "zd5WC5"
-msgid "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
-msgstr "Znajdź marki, których używasz, i obserwuj je. Powiedz, co chcesz robić, a dostaniesz krótki plan lekcji."
+msgctxt "ZY94y2"
+msgid "Find the brands you use and follow them. Their short lessons show what each product does and how to use it."
+msgstr "Znajdź marki, których używasz, i obserwuj je. Krótkie lekcje pokazują, do czego służy każdy produkt i jak z niego korzystać."
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
@@ -1830,10 +1826,11 @@ msgctxt "aG_1vT"
 msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
 msgstr "Limit obejmuje tylko twoją stronę, więc nowe lekcje korzystają z własnego pakietu Zoonka każdej osoby."
 
+#. Under “Add Spanish to your page?”. The page's own words are the line under its name and what it says of each product; lessons aren't translated.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5dQiS1"
-msgid "We write it from your website."
-msgstr "Przygotowujemy ją na podstawie twojej witryny."
+msgctxt "miLZgL"
+msgid "We translate the page’s own words, not its lessons."
+msgstr "Tłumaczymy własne teksty strony, nie jej lekcje."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"
@@ -2063,12 +2060,6 @@ msgstr "Masz zalogowane konto Zoonk: {email}."
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Nie znaleziono strony"
-
-#. In the list of what a company sees about someone: what they asked for help with on its page.
-#: src/app/[lang]/continue/page.tsx
-msgctxt "t84KFp"
-msgid "What you ask {brand} for"
-msgstr "O co prosisz {brand}"
 
 #. In the list of what a company sees about someone: which of its jobs they're getting ready for.
 #: src/app/[lang]/continue/page.tsx

@@ -29,7 +29,12 @@ export function useDashboardPages(): DashboardPage[] {
     {
       href: "/dashboard/problems",
       icon: MessageCircleQuestionIcon,
-      label: t("Problems"),
+      label: t({
+        description:
+          "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+        id: "askedQuestions",
+        message: "Questions",
+      }),
       tab: true,
     },
     { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
@@ -66,7 +71,7 @@ function isUnder(pathname: string, href: string): boolean {
 
 /**
  * Home is every other page's parent, so it's current only on its own address. Changes is one of the
- * settings, though its address isn't.
+ * settings, and a lesson is among the courses, though their addresses aren't.
  */
 export function isCurrentPage(pathname: string, href: string): boolean {
   if (href === "/dashboard") {
@@ -75,6 +80,7 @@ export function isCurrentPage(pathname: string, href: string): boolean {
 
   return (
     isUnder(pathname, href) ||
+    (href === "/dashboard/courses" && isUnder(pathname, "/dashboard/lessons")) ||
     (href === "/dashboard/settings" && isUnder(pathname, "/dashboard/changes"))
   );
 }

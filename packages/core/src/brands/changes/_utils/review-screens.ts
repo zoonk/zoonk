@@ -3,6 +3,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type SavedStepMarks, readSavedStepMarks } from "../../../library/marks/step-marks";
+import { listOptionPictures, readProduct, toScreenPicture, withoutShown } from "./product-screen";
 import { type LessonItem, type ReviewItem } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { changesLine, readScreen, readScreenTexts } from "./screen-lines";
@@ -13,6 +14,7 @@ export function screenItem({
   after,
   before,
   isDrawn = true,
+  isPage = false,
   names,
   pictures,
   position,
@@ -22,26 +24,45 @@ export function screenItem({
   before: unknown;
   /** Until it's drawn, a picture is listed with the change's new media, description included. */
   isDrawn?: boolean;
+  isPage?: boolean;
   names: ReviewNames;
   pictures: { after: string | null; before: string | null };
   position: number;
   was?: number | null;
 }): ScreenItem {
-  const pictureOf = (id: string | null) => (id ? (names.pictures.get(id) ?? null) : null);
+  const pictureOf = (id: string | null, content: unknown) =>
+    toScreenPicture((id && names.pictures.get(id)) || null, content);
+
   const kept = before === null ? "added" : "changed";
-  const { drawing, hasUnseen, lines } = readScreen({ after, before });
+
+  const words = {
+    after: withoutShown(after, names.pictures),
+    before: withoutShown(before, names.pictures),
+  };
+
+  const { drawing, hasUnseen, lines } = readScreen(words);
+  const { facts, ...product } = readProduct({ after, before });
 
   const shown = isDrawn
     ? lines
-    : readScreen({ after: withoutImage(after), before: withoutImage(before) }).lines;
+    : readScreen({ after: withoutImage(words.after), before: withoutImage(words.before) }).lines;
 
   return {
+    ...product,
     change: after === null ? "removed" : kept,
-    facts: drawing ? [{ ...drawing, part: "drawing" }] : [],
+    facts: [...(drawing ? [{ ...drawing, part: "drawing" as const }] : []), ...facts],
     hasUnseen,
+    isPage,
     kind: "screen",
     lines: shown,
-    picture: { after: pictureOf(pictures.after), before: pictureOf(pictures.before) },
+    optionPictures: listOptionPictures(
+      { after: { content: after }, before: { content: before } },
+      names,
+    ),
+    picture: {
+      after: pictureOf(pictures.after, after),
+      before: pictureOf(pictures.before, before),
+    },
     position,
     was,
   };
@@ -67,7 +88,7 @@ const SCREEN_PARTS = {
   kind: "unseen",
   marks: "shown",
   mediaAssetId: "shown",
-  optionPictures: "unseen",
+  optionPictures: "shown",
   originId: "ours",
   pictureAvailableAt: "ours",
   pictureRedraws: "ours",
@@ -105,11 +126,11 @@ function extrasOf(screen: SnapshotScreen, { summary }: ScreensChange["after"]) {
 }
 
 /** A new screen's kind, skill and idea are how any new one is put together. */
-function newExtrasOf({ marks, optionPictures }: SnapshotScreen) {
-  return { iconId: readSavedStepMarks(marks)?.iconId ?? null, optionPictures };
+function newExtrasOf({ marks }: SnapshotScreen) {
+  return { iconId: readSavedStepMarks(marks)?.iconId ?? null };
 }
 
-const NO_EXTRAS = { iconId: null, optionPictures: [] };
+const NO_EXTRAS = { iconId: null };
 
 /** Its framed example, then what's underlined, a line each. */
 function readHighlight({ marks }: SnapshotScreen): string | null {
@@ -165,6 +186,14 @@ function saidOnScreen({ after, before }: ScreensChange): ReadonlySet<string> {
   );
 }
 
+function showsTheSame(from: SnapshotScreen, screen: SnapshotScreen): boolean {
+  return (
+    from.mediaAssetId === screen.mediaAssetId &&
+    isDeepStrictEqual(from.optionPictures, screen.optionPictures) &&
+    isDeepStrictEqual(from.content, screen.content)
+  );
+}
+
 /** What a lesson keeps beside its screens, told whenever any of it changes. */
 function lessonPartItems(change: ScreensChange): LessonItem[] {
   const { after, before } = change;
@@ -212,7 +241,11 @@ function withoutImage(content: unknown): unknown {
     : content;
 }
 
-export function lessonScreenItems(change: ScreensChange, names: ReviewNames): LessonItem[] {
+export function lessonScreenItems(
+  change: ScreensChange,
+  names: ReviewNames,
+  isPage = names.onPage.has(change.id),
+): LessonItem[] {
   const old = new Map(change.before.screens.map((screen) => [screen.id, screen]));
 
   // An undo builds every screen again, so each is compared with the one it takes the place of.
@@ -240,6 +273,7 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
       after: screen.content,
       before: from?.content ?? null,
       isDrawn: !drawn.has(index),
+      isPage,
       names,
       pictures: { after: screen.mediaAssetId, before: from?.mediaAssetId ?? null },
       position: index + 1,
@@ -258,8 +292,7 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
       item.was === null &&
       !changesExtras &&
       facts.length === 0 &&
-      from.mediaAssetId === screen.mediaAssetId &&
-      isDeepStrictEqual(from.content, screen.content);
+      showsTheSame(from, screen);
 
     return stays
       ? []
@@ -268,7 +301,15 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
             ...item,
             facts,
             hasUnseen: item.hasUnseen || changesExtras,
-            picture: { ...item.picture, after: drawn.get(index) ?? item.picture.after },
+            optionPictures: listOptionPictures(
+              { after: screen, before: from ?? { content: null } },
+              names,
+            ),
+            picture: {
+              ...item.picture,
+              after:
+                toScreenPicture(drawn.get(index) ?? null, screen.content) ?? item.picture.after,
+            },
           },
         ];
   });
@@ -282,6 +323,7 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
         screenItem({
           after: null,
           before: screen.content,
+          isPage,
           names,
           pictures: { after: null, before: screen.mediaAssetId },
           position: screen.position + 1,

@@ -18,6 +18,7 @@ import { buildRequest } from "./build-request.ts";
 import { BRAND_COMMANDS, findBrandCommand, toFlag } from "./commands.ts";
 import { COMPANY_HELP, describeCommand } from "./help.ts";
 import { VERSION, update } from "./update.ts";
+import { UPLOAD_HELP, readPictures, uploadPictures } from "./upload.ts";
 
 const COMPANIES_PATH = "/v1/companies";
 const COMPANIES_REQUEST: ApiRequest = { method: "GET", path: COMPANIES_PATH };
@@ -58,17 +59,19 @@ function parseCommandLine(sent: string[]) {
         api: { type: "string" },
         brand: { type: "string" },
         help: { short: "h", type: "boolean" },
+        still: { type: "string" },
         version: { short: "v", type: "boolean" },
       },
     });
 
-    const { api, brand, help, version, ...given } = values;
+    const { api, brand, help, still, version, ...given } = values;
 
     return {
       api: typeof api === "string" ? api : undefined,
       brand: typeof brand === "string" ? brand : undefined,
       given: { ...given, ...off } as Record<string, boolean | string | undefined>,
       help: help === true,
+      still: typeof still === "string" ? still : undefined,
       version: version === true,
       words: positionals,
     };
@@ -137,10 +140,26 @@ function printJson(body: unknown) {
 
 async function runBrand(
   place: LoginPlace,
-  { brand, given, help, words }: ReturnType<typeof parseCommandLine>,
+  { brand, given, help, still, words }: ReturnType<typeof parseCommandLine>,
 ) {
   if (words[0] === "list" && !help) {
     printJson(await send(place, COMPANIES_REQUEST));
+    return;
+  }
+
+  if (words[0] === "upload") {
+    if (help) {
+      process.stdout.write(UPLOAD_HELP);
+      return;
+    }
+
+    const files = readPictures({ files: words.slice(1), still });
+    const company = encodeURIComponent(await pickBrand(place, brand));
+
+    const post = (path: string, body: Record<string, unknown>) =>
+      send(place, { body, method: "POST", path: `${COMPANIES_PATH}/${company}${path}` });
+
+    printJson(await uploadPictures({ files, post }));
     return;
   }
 

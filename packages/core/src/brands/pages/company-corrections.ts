@@ -4,7 +4,6 @@ import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { toNameKey } from "../../library/products/product-keys";
 import { type CompanyCorrections } from "./corrections-contract";
 
-/** Their own words about the company stay on its academy: what we write later never replaces them. */
 async function keepLine(
   tx: TransactionClient,
   { line, organizationId }: { line: string; organizationId: string },
@@ -18,7 +17,7 @@ async function keepLine(
 
   await tx
     .insert(tables.brandPages)
-    .values({ ...key, ...own, example: "" })
+    .values({ ...key, ...own })
     .onConflictDoUpdate({
       set: own,
       target: [tables.brandPages.organizationId, tables.brandPages.language],
@@ -36,10 +35,10 @@ export async function applyCorrections(
     organizationId,
   }: { corrections: CompanyCorrections; organizationId: string },
 ): Promise<void> {
-  if (line !== undefined || name !== undefined) {
+  if (name !== undefined) {
     await tx
       .update(tables.organizations)
-      .set({ description: line, name })
+      .set({ name })
       .where(eq(tables.organizations.id, organizationId));
   }
 

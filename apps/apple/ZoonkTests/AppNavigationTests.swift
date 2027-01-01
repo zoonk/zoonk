@@ -59,6 +59,20 @@ final class AppNavigationTests: XCTestCase {
       ("https://zoonk.com/page/skills/s", .route(.ownPage(tab: .skills, skill: "s"))),
       ("https://zoonk.com/page?do=work", .route(.ownPage(step: .work))),
       ("https://zoonk.com/b/zoonk", .route(.brand(slug: "zoonk"))),
+      (
+        "https://zoonk.com/pt/b/zoonk/lessons/call",
+        .route(.companyLesson(CompanyLessonPlace(brandSlug: "zoonk", courseSlug: "call")))
+      ),
+      (
+        "https://zoonk.com/b/zoonk/lessons/call/first-ring",
+        .route(
+          .companyLesson(
+            CompanyLessonPlace(brandSlug: "zoonk", courseSlug: "call", lessonSlug: "first-ring")))
+      ),
+      (
+        "https://zoonk.com/b/zoonk/courses/call",
+        .route(.companyCourse(slug: "call", brandSlug: "zoonk"))
+      ),
       ("https://zoonk.com/b/zoonk/topics/start-2", .route(.brand(slug: "zoonk", topic: "start-2"))),
       ("https://www.zoonk.com/stats", .route(.statistics())),
       ("https://www.zoonk.com/plan?focus=choose", .sheet(.chooseFocus(goalId: nil))),

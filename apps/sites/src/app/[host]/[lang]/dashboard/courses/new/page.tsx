@@ -1,44 +1,48 @@
-import { CourseBox } from "@/components/dashboard/courses/course-box";
-import { OwnAIRow } from "@/components/dashboard/courses/own-ai-row";
-import { PeopleAskFor } from "@/components/dashboard/courses/people-ask-for";
-import { StartCourseRow } from "@/components/dashboard/courses/start-course";
+import { NewCourse } from "@/components/dashboard/courses/new-course";
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
+import { NoProducts } from "@/components/dashboard/products/no-products";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
-import { readyOrMissing } from "@/lib/dashboard-answer";
-import { listBrandProblems } from "@zoonk/core/brands/problems/list-brand-problems";
+import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
+import { getNewLesson } from "@zoonk/core/brands/lesson-drafts/get-new-lesson";
+import { listTeamProducts } from "@zoonk/core/brands/products/team-products";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
-const PROBLEMS_SHOWN = 5;
+type Props = PageProps<"/[host]/[lang]/dashboard/courses/new">;
 
-async function NewCourse() {
-  const [{ person, subscribed }, { waiting }] = await Promise.all([
+const TEAM = "team";
+
+async function Course({ searchParams }: Pick<Props, "searchParams">) {
+  const [query, { person, subscribed }, { page }] = await Promise.all([
+    searchParams,
     getBrandDashboard().then(readyOrMissing),
-    listBrandProblems().then(readyOrMissing),
+    getNewLesson().then(readyOrMissing),
   ]);
 
+  if (!subscribed) {
+    return <SubscribeInvite isMain isOwner={person.role === "owner"} reason="edit" />;
+  }
+
+  const isForTeam = toSearchText(query.for) === TEAM;
+
+  // A course for everyone is about a product, so the first one comes first.
+  if (!isForTeam && page.products.length === 0) {
+    const { language, names } = await listTeamProducts().then(readyOrMissing);
+    return <NoProducts language={language} names={names} />;
+  }
+
   return (
-    <>
-      {subscribed ? (
-        <div className="flex flex-col gap-4">
-          <CourseBox />
-          <ListGroup>
-            <OwnAIRow />
-            <StartCourseRow />
-          </ListGroup>
-        </div>
-      ) : (
-        <SubscribeInvite isMain isOwner={person.role === "owner"} reason="edit" />
-      )}
-      <PeopleAskFor problems={waiting.problems.slice(0, PROBLEMS_SHOWN)} />
-    </>
+    <NewCourse
+      language={page.language}
+      products={page.products}
+      startsFor={isForTeam ? "team" : "everyone"}
+    />
   );
 }
 
-export default async function NewCoursePage() {
+export default async function NewCoursePage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
@@ -49,7 +53,7 @@ export default async function NewCoursePage() {
       title={t("New course")}
     >
       <Suspense fallback={<RowsSkeleton />}>
-        <NewCourse />
+        <Course searchParams={searchParams} />
       </Suspense>
     </DashboardChildPage>
   );

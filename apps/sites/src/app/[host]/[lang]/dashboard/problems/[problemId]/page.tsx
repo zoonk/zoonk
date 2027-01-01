@@ -1,76 +1,65 @@
-import { countAsks } from "@/components/dashboard/asked-count";
-import { WriteCourseBar } from "@/components/dashboard/courses/write-course-button";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
+import { MakeLessonBar } from "@/components/dashboard/make-lesson";
 import { MergeProblem } from "@/components/dashboard/merge/merge-problem";
 import { MergedProblems } from "@/components/dashboard/merge/merged-problems";
-import { ProblemCourse } from "@/components/dashboard/problem-course";
+import { ProblemLesson } from "@/components/dashboard/problem-lesson";
 import { ProblemReadout } from "@/components/dashboard/problem-readout";
-import { ProblemWordsList } from "@/components/dashboard/problem-words";
 import { ShowOnPageBar } from "@/components/dashboard/show-on-page";
-import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
-import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
+import { readyOrMissing } from "@/lib/dashboard-answer";
 import {
   type BrandProblemDetail,
   getBrandProblem,
 } from "@zoonk/core/brands/problems/get-brand-problem";
 import { listMergeTargets } from "@zoonk/core/brands/problems/list-merge-targets";
-import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[host]/[lang]/dashboard/problems/[problemId]">;
 
-/** The one next step: write its course, then put it on the page, where every visitor finds it. */
-function ProblemBar({
-  canWrite,
-  problem: { course, id },
-}: {
-  canWrite: boolean;
-  problem: BrandProblemDetail;
-}) {
-  if (!course) {
-    return canWrite && <WriteCourseBar problemId={id} />;
+function ProblemBar({ problem: { id, lesson } }: { problem: BrandProblemDetail }) {
+  if (!lesson) {
+    return <MakeLessonBar problemId={id} />;
   }
 
-  return course.isReady && !course.isOnPage && <ShowOnPageBar courseId={course.id} />;
+  return !lesson.isOnPage && <ShowOnPageBar courseId={lesson.courseId} />;
 }
 
-async function Problem({ params, searchParams }: Props) {
-  const [{ problemId }, query] = await Promise.all([params, searchParams]);
+async function Problem({ params }: Props) {
+  const { problemId } = await params;
 
-  const [t, answer, { targets }, { person }] = await Promise.all([
+  const [t, { problem, subscribed }, { targets }] = await Promise.all([
     getExtracted(),
-    getBrandProblem({ page: toPageNumber(query.page), problemId }).then(readyOrMissing),
+    getBrandProblem({ problemId }).then(readyOrMissing),
     listMergeTargets({ problemId }).then(readyOrMissing),
-    getBrandDashboard().then(readyOrMissing),
   ]);
-
-  const { page, pages, problem, subscribed, words } = answer;
 
   const isOwn = problem.mergedInto === null;
 
   return (
     <DashboardChildPage
       actions={subscribed && isOwn && <MergeProblem problemId={problem.id} targets={targets} />}
-      back={{ href: "/dashboard/problems", label: t("Problems") }}
-      bar={isOwn && <ProblemBar canWrite={subscribed} problem={problem} />}
+      back={{
+        href: "/dashboard/problems",
+        label: t({
+          description:
+            "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+          id: "askedQuestions",
+          message: "Questions",
+        }),
+      }}
+      bar={isOwn && <ProblemBar problem={problem} />}
       measure="column"
-      title={problem.title}
+      title={<span lang={problem.language}>{problem.title}</span>}
     >
       {problem.summary && (
         <p className="text-muted-foreground -mt-6 text-sm" lang={problem.language}>
           {problem.summary}
         </p>
       )}
-      {countAsks(problem) > 0 && <ProblemReadout problem={problem} />}
-      {problem.course && <ProblemCourse course={problem.course} />}
+      <ProblemReadout problem={problem} />
+      {problem.lesson && <ProblemLesson lesson={problem.lesson} />}
       <MergedProblems canEdit={subscribed} problem={problem} />
-      {subscribed ? (
-        <ProblemWordsList page={page} pages={pages} problemId={problem.id} words={words} />
-      ) : (
-        problem.people > 0 && <SubscribeInvite isOwner={person.role === "owner"} />
-      )}
     </DashboardChildPage>
   );
 }
@@ -80,7 +69,15 @@ async function ProblemSkeleton() {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/problems", label: t("Problems") }}
+      back={{
+        href: "/dashboard/problems",
+        label: t({
+          description:
+            "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+          id: "askedQuestions",
+          message: "Questions",
+        }),
+      }}
       measure="column"
       title={<PendingTitle />}
     >

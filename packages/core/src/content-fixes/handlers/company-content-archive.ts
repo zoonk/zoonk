@@ -3,6 +3,7 @@ import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
 import { archiveHandlers } from "./company-archive";
 import { idSchema } from "./fix-handler";
+import { leaveProblem } from "./page-outline";
 import {
   type CourseChapterPlace,
   writeChapterLessons,
@@ -78,17 +79,36 @@ export const lessonArchive = archiveHandlers({
       db.query.chapterLessons.findMany({
         orderBy: { chapterId: "asc" },
         where: { lessonId: id },
-        with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
+        with: {
+          chapter: {
+            columns: {},
+            with: {
+              courses: { columns: {}, with: { course: { with: { academyCourse: true } } } },
+              lessons: { columns: { lessonId: true } },
+            },
+          },
+        },
       }),
       findTaughtSkills(db, [id]),
     ]);
 
+    // A chapter of the page can wait empty for its next lesson.
+    const isOnly = places.some(
+      ({ chapter }) =>
+        chapter.lessons.length === 1 && !chapter.courses.some(({ course }) => course.academyCourse),
+    );
+
+    const problem = isOnly
+      ? "It's the only lesson in its chapter. Archive the chapter instead."
+      : await leaveProblem(db, {
+          chapterIds: places.map(({ chapterId }) => chapterId),
+          lessonIds: [id],
+        });
+
     return {
       // One that teaches a skill another way has no chapter, only what it teaches.
       archived: places.length === 0 && skills.length === 0,
-      problem: places.some(({ chapter }) => chapter.lessons.length === 1)
-        ? "It's the only lesson in its chapter. Archive the chapter instead."
-        : undefined,
+      problem: problem ?? undefined,
       state: { places: places.map(({ chapterId, position }) => ({ chapterId, position })), skills },
     };
   },
@@ -174,11 +194,13 @@ export const chapterArchive = archiveHandlers({
 
     const shared = new Set(elsewhere.map((row) => row.lessonId));
 
+    const problem = courses.some((chapters) => chapters.length === 1)
+      ? "It's the only chapter in its course. Archive the course instead."
+      : await leaveProblem(db, { chapterIds: [id], lessonIds });
+
     return {
       archived: places.length === 0,
-      problem: courses.some((chapters) => chapters.length === 1)
-        ? "It's the only chapter in its course. Archive the course instead."
-        : undefined,
+      problem: problem ?? undefined,
       state: {
         lessonIds,
         places: places.map(({ area, courseId, level }, index) => ({

@@ -1,3 +1,6 @@
+/** What someone types for a new course names it, so it's one line. */
+export const MAX_COURSE_WORDS = 160;
+
 /** As much as the longest line of a screen holds. */
 export const MAX_LINE_TEXT = 5000;
 

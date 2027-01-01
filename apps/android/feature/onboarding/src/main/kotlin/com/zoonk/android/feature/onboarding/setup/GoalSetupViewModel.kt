@@ -14,6 +14,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.helpLimit
 import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.profileQuestion
@@ -311,7 +312,7 @@ internal class GoalSetupViewModel(
                 is WriteOutcome.Refused -> {
                     unsentWords.remove(answer.id)
                     exitRequested.clear()
-                    update(flow.refused(answer.id))
+                    update(flow.refused(answer.id, outcome.refusal.helpLimit))
                 }
 
                 WriteOutcome.Failed, WriteOutcome.Obsolete -> {

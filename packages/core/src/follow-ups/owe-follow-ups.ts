@@ -11,6 +11,8 @@ function getFollowUpKey(followUp: FollowUp): string {
   switch (followUp.kind) {
     case "writeBrandCourse":
       return followUp.input.courseId;
+    case "draftCompanyLesson":
+      return followUp.input.askId;
     case "drawTutorFigure":
       return followUp.input.figureIds[0];
     case "placeExamSkills":
@@ -90,7 +92,6 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "readUpload":
       return followUp.input.sourceId;
     case "readJobsPage":
-    case "writeAcademy":
       return followUp.input.organizationId;
     case "readBrandDocument":
       return followUp.input.documentId;

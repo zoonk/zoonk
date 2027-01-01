@@ -10,7 +10,6 @@ import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
-import { owePageAcademy } from "../academy/owe-academy";
 import { endLostPlan } from "../billing/handle-company-event";
 import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
@@ -138,7 +137,7 @@ export async function getStaffPageLink(organizationId: string) {
 
 type LanguageSwitch = { language: string; on: boolean };
 
-/** Internal: the caller checked the person and the language. One not written yet starts being written. */
+/** Internal: the caller checked the person and the language. One the page never had is translated once. */
 export async function switchLanguage(
   { organizationId, userId }: Pick<BrandActor, "organizationId" | "userId">,
   { language, on }: LanguageSwitch,
@@ -149,7 +148,7 @@ export async function switchLanguage(
         organization: { members: { role: { in: ["admin", "owner"] }, userId } },
         organizationId,
         removedAt: { isNull: true },
-        state: "ready",
+        state: { in: ["draft", "ready"] },
       },
     });
 
@@ -174,11 +173,6 @@ export async function switchLanguage(
         .where(eq(tables.brandSites.organizationId, organizationId))
         .returning({ id: tables.brandSites.id }),
     );
-
-    // What the page got while it was out of this language. A new page owes its own once it's written.
-    if (on && pages.some((page) => page.language === language)) {
-      await owePageAcademy(tx, { organizationId, userId });
-    }
 
     const jobs = enabled
       .filter((code) => !pages.some((page) => page.language === code))

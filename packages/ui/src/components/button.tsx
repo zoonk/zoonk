@@ -8,7 +8,7 @@ const KEYCAP_LAST_CLASS = "*:data-[slot=shortcut-kbd]:order-last";
 
 const buttonVariants = cva(
   [
-    "group/button focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 hit-area press relative inline-flex items-center justify-center rounded-lg border text-center font-medium text-balance wrap-break-word whitespace-normal outline-none select-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-disabled:not-aria-busy:pointer-events-none aria-disabled:not-aria-busy:opacity-50 aria-invalid:ring-[3px] data-held:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size,1rem)",
+    "group/button focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 hit-area press relative inline-flex items-center justify-center rounded-(--button-radius,var(--radius)) border text-center font-medium text-balance wrap-break-word whitespace-normal outline-none select-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-disabled:not-aria-busy:pointer-events-none aria-disabled:not-aria-busy:opacity-50 aria-invalid:ring-[3px] data-held:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size,1rem)",
     KEYCAP_LAST_CLASS,
   ],
   {
@@ -42,18 +42,18 @@ const buttonVariants = cva(
           "size-(--control-size) shrink-0 text-sm [--control-size:var(--control-height)] [--edge-under:1.875rem] [--icon-size:--spacing(5)]",
         "icon-lg": "size-(--control-size) shrink-0 text-sm [--control-size:var(--control-height)]",
         "icon-sm":
-          "size-(--control-size) shrink-0 rounded-md text-sm [--control-size:--spacing(7.5)]",
+          "size-(--control-size) shrink-0 rounded-(--button-radius,calc(var(--radius)-2px)) text-sm [--control-size:--spacing(7.5)]",
         "icon-xs":
-          "size-(--control-size) shrink-0 rounded-md text-sm [--control-size:--spacing(6)] [--icon-size:--spacing(3)]",
+          "size-(--control-size) shrink-0 rounded-(--button-radius,calc(var(--radius)-2px)) text-sm [--control-size:--spacing(6)] [--icon-size:--spacing(3)]",
         // As tall as a field: 44px on touch and 36px with a mouse, except where `keep-touch-size` holds 44px.
         lg: "min-h-control text-control gap-(--control-gap) px-(--control-pad) py-1.5 [--edge-text:calc(var(--control-pad)+1px)] has-data-[icon=inline-end]:pr-[calc(var(--control-pad)-2px)] has-data-[icon=inline-end]:[--edge-text-end:calc(var(--control-pad)-1px)] has-data-[icon=inline-start]:pl-[calc(var(--control-pad)-2px)] has-data-[icon=inline-start]:[--edge-text-start:calc(var(--control-pad)-1px)]",
-        sm: "text-compact min-h-7.5 gap-1 rounded-md px-2.5 py-1 [--edge-text:calc(--spacing(2.5)+1px)] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-end]:[--edge-text-end:calc(--spacing(2)+1px)] has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-start]:[--edge-text-start:calc(--spacing(2)+1px)]",
+        sm: "text-compact min-h-7.5 gap-1 rounded-(--button-radius,calc(var(--radius)-2px)) px-2.5 py-1 [--edge-text:calc(--spacing(2.5)+1px)] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-end]:[--edge-text-end:calc(--spacing(2)+1px)] has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-start]:[--edge-text-start:calc(--spacing(2)+1px)]",
         xl: "min-h-control text-control gap-(--control-gap) px-[calc(var(--control-pad)+4px)] py-1.5 [--edge-text:calc(var(--control-pad)+5px)] has-data-[icon=inline-end]:pr-[calc(var(--control-pad)+2px)] has-data-[icon=inline-end]:[--edge-text-end:calc(var(--control-pad)+3px)] has-data-[icon=inline-start]:pl-[calc(var(--control-pad)+2px)] has-data-[icon=inline-start]:[--edge-text-start:calc(var(--control-pad)+3px)]",
-        xs: "min-h-6 gap-1 rounded-md px-2.5 py-0.5 text-xs [--edge-text:calc(--spacing(2.5)+1px)] [--icon-size:--spacing(3)] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-end]:[--edge-text-end:calc(--spacing(2)+1px)] has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-start]:[--edge-text-start:calc(--spacing(2)+1px)]",
+        xs: "min-h-6 gap-1 rounded-(--button-radius,calc(var(--radius)-2px)) px-2.5 py-0.5 text-xs [--edge-text:calc(--spacing(2.5)+1px)] [--icon-size:--spacing(3)] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-end]:[--edge-text-end:calc(--spacing(2)+1px)] has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-start]:[--edge-text-start:calc(--spacing(2)+1px)]",
       },
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-secondary disabled:text-muted-foreground aria-disabled:not-aria-busy:bg-secondary aria-disabled:not-aria-busy:text-muted-foreground border-transparent [--button-variant:default] not-forced-colors:disabled:opacity-100 not-forced-colors:aria-disabled:not-aria-busy:opacity-100",
+          "bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-secondary disabled:text-muted-foreground aria-disabled:not-aria-busy:bg-secondary aria-disabled:not-aria-busy:text-muted-foreground border-transparent [--button-variant:default] not-forced-colors:disabled:opacity-100 not-forced-colors:aria-disabled:not-aria-busy:opacity-100",
         destructive:
           "bg-destructive/10 text-destructive-text hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 dark:hover:bg-destructive/30 border-transparent [--button-variant:destructive]",
         ghost:

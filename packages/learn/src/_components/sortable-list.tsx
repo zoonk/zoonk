@@ -106,22 +106,47 @@ export function SortableRow({
 
 const RowDragContext = createContext<RowDrag | null>(null);
 
-/** A row with controls of its own, which moves by the `SortableGrip` it holds. */
-function GripRow({ children, drag, id }: React.ComponentProps<typeof SortableRow>) {
+const TILE_LISTENERS: ReadonlySet<string> = new Set(["onPointerDown", "onTouchStart"]);
+
+/**
+ * What a tile of a `strip` spreads on its own button: a mouse and a finger drag it, and a press is
+ * still the button's. A keyboard moves it another way, which its owner gives.
+ */
+export function useTileDrag() {
+  const drag = use(RowDragContext);
+
+  const listeners = Object.entries(drag?.listeners ?? {}).filter(([name]) =>
+    TILE_LISTENERS.has(name),
+  );
+
+  return { isDragging: drag?.isDragging ?? false, listeners: Object.fromEntries(listeners) };
+}
+
+function HeldRow({
+  children,
+  className,
+  drag,
+  id,
+}: React.ComponentProps<typeof SortableRow> & { className: string | false | undefined }) {
   return (
-    <li
-      className={cn(
-        // A little past the row, whose grip hangs over its edge.
-        drag?.isDragging &&
-          "before:bg-background relative isolate z-10 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-xl before:shadow-md",
-      )}
-      data-slides={id}
-      ref={drag?.setNodeRef}
-      style={drag?.style}
-    >
+    <li className={cn(className)} data-slides={id} ref={drag?.setNodeRef} style={drag?.style}>
       <RowDragContext value={drag ?? null}>{children}</RowDragContext>
     </li>
   );
+}
+
+function TileRow(props: React.ComponentProps<typeof SortableRow>) {
+  return (
+    <HeldRow {...props} className={cn("shrink-0", props.drag?.isDragging && "relative z-10")} />
+  );
+}
+
+/** Drawn a little past the row, whose grip hangs over its edge. */
+const LIFTED_ROW_CLASS =
+  "before:bg-background relative isolate z-10 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-xl before:shadow-md";
+
+function GripRow(props: React.ComponentProps<typeof SortableRow>) {
+  return <HeldRow {...props} className={props.drag?.isDragging && LIFTED_ROW_CLASS} />;
 }
 
 /** What a row is dragged by, first in it. */
@@ -143,10 +168,14 @@ export function SortableGrip({ label }: { label: string }) {
   );
 }
 
-/** `cards` are pressed anywhere to move; `rows` are a `ListGroup`'s, each with its own grip. */
+/**
+ * `cards` are pressed anywhere to move; `rows` are a `ListGroup`'s, each with its own grip; `strip`
+ * is one line of tiles, each a button that spreads `useTileDrag`.
+ */
 const VARIANTS = {
   cards: { className: "flex flex-col gap-2", row: SortableRow },
   rows: { className: undefined, row: GripRow },
+  strip: { className: "flex w-max gap-2", row: TileRow },
 };
 
 export type SortableListProps = {
@@ -193,7 +222,7 @@ function hasCaret(element: Element | null | undefined) {
  * Goes on what holds the rows: the drag code replaces every one, the one in focus included, with the
  * field someone is typing in and where they are in it.
  */
-export function useKeptRow() {
+function useKeptRow() {
   const kept = useRef<{ caret: [number, number] | null; index: number } | null>(null);
 
   return useCallback((rows: HTMLElement | null) => {

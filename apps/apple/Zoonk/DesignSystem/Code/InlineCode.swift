@@ -1,12 +1,18 @@
 import SwiftUI
 
+extension EnvironmentValues {
+  /// Muted where the text around it is, as main's `[&_code]:text-inherit`.
+  @Entry var inlineCodeColor = Color(.foreground)
+}
+
 /// A line of rich text with its inline code as main draws it: Geist Mono at 0.85 of the text around
-/// it, in the ink color, on a muted chip that each line's piece of it keeps.
+/// it, in `inlineCodeColor`, on a muted chip that each line's piece of it keeps.
 struct RichInlineText: View {
   let inline: RichInline
   var underline: String?
   var highlightsTerms = false
 
+  @Environment(\.inlineCodeColor) private var codeColor
   @Environment(\.typeStyle) private var style
   @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -37,7 +43,7 @@ struct RichInlineText: View {
     let inline = sized(InlineCode.opened(value))
     let hasCode = inline.text.runs.contains { InlineCode.isCode($0.inlinePresentationIntent) }
     let text = Text(
-      InlineCode.drawn(inline, in: style, legibility: legibilityWeight),
+      InlineCode.drawn(inline, in: style, color: codeColor, legibility: legibilityWeight),
       legibility: legibilityWeight
     )
     .handMarks(InlineMarks(inline.text, underline: underline, highlightsTerms: highlightsTerms))
@@ -93,9 +99,9 @@ enum InlineCode {
 
   /// Sets each code run in `style`'s inline code font and keeps the characters around it a chip's
   /// padding away. Only attributes change, so marks counted on `inline` still fit.
-  static func drawn(_ inline: RichInline, in style: TypeStyle, legibility: LegibilityWeight?)
-    -> RichInline
-  {
+  static func drawn(
+    _ inline: RichInline, in style: TypeStyle, color: Color, legibility: LegibilityWeight?
+  ) -> RichInline {
     let runs = Array(inline.text.runs)
 
     guard runs.contains(where: { isCode($0.inlinePresentationIntent) }) else {
@@ -116,7 +122,7 @@ enum InlineCode {
             attributes: run.attributes)
         }
         piece.font = font
-        piece.foregroundColor = Color(.foreground)
+        piece.foregroundColor = color
         piece.inlinePresentationIntent = run.inlinePresentationIntent?.subtracting(.code)
       }
 

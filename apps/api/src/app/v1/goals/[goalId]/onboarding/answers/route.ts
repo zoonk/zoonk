@@ -1,10 +1,12 @@
 import { accessError, errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { prepareGoals } from "@/lib/goal-content";
+import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { onboardingQuerySchema } from "@/lib/openapi/schemas/onboarding";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { profileQuestionError } from "@/lib/profile-question-errors";
 import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
+import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { onboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
@@ -38,6 +40,10 @@ async function createOnboardingAnswer(
 
   if (result.status === "memoryOff" || result.status === "consentRequired") {
     return profileQuestionError(result.status);
+  }
+
+  if (isRefusedUsage(result)) {
+    return usageDecisionError(result);
   }
 
   const goalId = result.movedTo?.id ?? path.goalId;

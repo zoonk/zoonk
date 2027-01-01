@@ -87,6 +87,7 @@ const common = {
    * answer nobody names stays as a kept screen's do.
    */
   answers: z.array(z.strictObject({ asked, text: text.nullable() })).optional(),
+  attachment: z.strictObject({ alt: text, id: idSchema }).optional(),
   citation: z.strictObject({ page: sourcePageSchema, sourceId: idSchema }).nullable().optional(),
   content: content.optional(),
   /** By hand only: what the buddy drew there that goes. */
@@ -248,8 +249,19 @@ const mediaLink = z.discriminatedUnion("target", [
 
 export type ScreenMediaLink = z.infer<typeof mediaLink>;
 
+/** A real picture that goes live with a change, by the digests of exactly the files reviewed. */
+const attachedSchema = z.object({
+  clipDigest: z.string().nullable(),
+  digest: z.string(),
+  id: idSchema,
+  teamOnly: z.boolean(),
+});
+
+export type Attached = z.infer<typeof attachedSchema>;
+
 export const storedScreensSchema = z.object({
   after: snapshotSchema,
+  attached: z.array(attachedSchema).optional(),
   before: snapshotSchema,
   changedSentenceIds: z.array(idSchema),
   changedWordIds: z.array(idSchema),

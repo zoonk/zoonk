@@ -19,7 +19,7 @@ export async function NoCompany() {
           {t({
             description:
               "On an address where no company has a page: opens the site where a company builds its own.",
-            message: "Build an academy for your company",
+            message: "Make a page for your company",
           })}
         </LearnerDocumentLink>
       }

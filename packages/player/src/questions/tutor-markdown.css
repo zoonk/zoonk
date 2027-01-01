@@ -1,0 +1,33 @@
+@reference "@zoonk/ui/styles/theme.css";
+
+.tutor-markdown {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  & a {
+    @apply soft-link;
+  }
+
+  /* Streamdown's lists sit inside their text, so a wrapped item's next line would start under the bullet. */
+  & :is([data-streamdown="ordered-list"], [data-streamdown="unordered-list"]) {
+    padding-inline-start: 1.25rem;
+    list-style-position: outside;
+  }
+
+  /*
+   * Its table scroller carries its own border and background, which the sideways fade would fade
+   * with it, so its outer card is the one frame. A table keeps its words whole and scrolls instead
+   * of breaking them letter by letter.
+   */
+  & [data-streamdown="table-wrapper"] {
+    background: var(--background);
+    overflow-wrap: normal;
+
+    & > div:has(> table) {
+      @apply scroll-fade-x;
+
+      border: 0;
+      background: transparent;
+    }
+  }
+}

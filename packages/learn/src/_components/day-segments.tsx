@@ -7,8 +7,8 @@ export type DaySegmentState = "ahead" | "current" | "done";
 
 const SEGMENT_STATE_CLASS: Record<DaySegmentState, string> = {
   ahead: "",
-  current: "bg-transparent ring-success ring-[1.5px] ring-inset",
-  done: "bg-success",
+  current: "bg-transparent ring-progress ring-[1.5px] ring-inset",
+  done: "bg-progress",
 };
 
 /** The track of a step ahead, dark enough to count the steps left. */
@@ -37,7 +37,7 @@ export function DaySegment({
       {share > 0 && (
         <span
           className={cn(
-            "bg-success absolute inset-y-0 inset-s-0",
+            "bg-progress absolute inset-y-0 inset-s-0",
             arrives && "animate-fill origin-left rtl:origin-right",
           )}
           style={{ width: `${share * PERCENT}%` }}

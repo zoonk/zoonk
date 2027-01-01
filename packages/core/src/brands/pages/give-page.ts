@@ -16,9 +16,10 @@ import { moveBill } from "../billing/move-bill";
 import { endConnections } from "../connections/_utils/end-connections";
 import { followsOf } from "../following/_utils/follows-of";
 import { lockTeam } from "../team/lock-team";
-import { bringSetupBack, deleteSetup, putSetupAway } from "../team/setup-content";
+import { bringSetupBack, deleteSetup, putSetupAway, putUnseenAway } from "../team/setup-content";
 import { deleteTeamContent, moveTeamContent } from "../team/team-content";
 import { dropTeamWebsites } from "../websites/drop-proofs";
+import { openClaimedPage } from "./open-page";
 
 /** Whoever ran the page before, what they lost with it, and where the rest is kept. */
 export type FormerTeam = {
@@ -86,8 +87,8 @@ async function hideTeam(
  * Meant to stay with the page, for whoever runs it next: its products, the public courses this team
  * never changed, documents
  * for customers with their files but no website on another domain, job openings, what people asked for with how many asked, and
- * everyone's plans. A page that never went live has shown nobody any of it, so what the team gave it
- * leaves with them (`putSetupAway`).
+ * everyone's plans. What nobody was ever shown leaves with the team: courses it hadn't published
+ * (`putUnseenAway`), and all it gave a page that never went live (`putSetupAway`).
  */
 async function endTeam(tx: TransactionClient, handover: Handover): Promise<FormerTeam> {
   const { organizationId } = handover;
@@ -113,7 +114,7 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   const { state } = foundRow(await tx.query.brandSites.findFirst({ where: { organizationId } }));
 
   // Once its websites count as nobody's, so no proof leaves with them.
-  const setupTags = state === "ready" ? [] : await putSetupAway(tx, move);
+  const setupTags = await (state === "ready" ? putUnseenAway(tx, move) : putSetupAway(tx, move));
 
   const domain = await oweDomain(tx, { organizationId });
   const planEnded = await moveBill(tx, move);
@@ -142,8 +143,8 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
 type Kept = { hiddenId: string; organizationId: string };
 
 /**
- * People agreed with the team they knew and followed its page and products, so the next one counts who
- * learns there and names nobody.
+ * People agreed with the team they knew, followed its page and products and finished its lessons, so
+ * the next one counts who learns there and names nobody.
  */
 async function putAgreementsAway(
   tx: TransactionClient,
@@ -169,12 +170,27 @@ async function putAgreementsAway(
     .update(tables.follows)
     .set({ handoverId: handover.id })
     .where(matching.follows(followsOf(organizationId)));
+
+  await moveFinishes(tx, { from: organizationId, to: hiddenId });
+}
+
+/** Who finished what on the page goes with the team they agreed to show it to. */
+async function moveFinishes(
+  tx: TransactionClient,
+  { from, to }: { from: string; to: string },
+): Promise<void> {
+  await tx
+    .update(tables.brandFinishes)
+    .set({ organizationId: to })
+    .where(eq(tables.brandFinishes.organizationId, from));
 }
 
 async function bringAgreementsBack(
   tx: TransactionClient,
   { hiddenId, organizationId }: Kept,
 ): Promise<void> {
+  await moveFinishes(tx, { from: hiddenId, to: organizationId });
+
   await tx.execute(sql`
     INSERT INTO brand_people
       (organization_id, user_id, consented_at, follow_agreed_at)
@@ -241,6 +257,8 @@ export async function deleteHidden(tx: TransactionClient, hiddenId: string) {
 
   await tx.delete(tables.follows).where(matching.follows({ handover: { hiddenId } }));
 
+  await tx.delete(tables.brandFinishes).where(eq(tables.brandFinishes.organizationId, hiddenId));
+
   foundRow(
     await tx
       .update(tables.brandHandovers)
@@ -291,15 +309,12 @@ export async function giveBrandPage(
     await tx
       .update(tables.brandSites)
       // Its new owners are written to about their own setup.
-      .set({
-        academyMailedAt: null,
-        claimProof: proof,
-        claimedAt: new Date(),
-        setupRemindedAt: null,
-      })
+      .set({ claimProof: proof, claimedAt: new Date(), setupRemindedAt: null })
       .where(eq(tables.brandSites.organizationId, organizationId))
       .returning({ id: tables.brandSites.id }),
   );
+
+  await openClaimedPage(tx, organizationId);
 
   return former;
 }

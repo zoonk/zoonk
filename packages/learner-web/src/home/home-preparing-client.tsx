@@ -42,8 +42,13 @@ export function HomePreparingClient({
 
   const lesson = useFirstLesson({
     generation,
-    onRead: setRead,
-    onRequired: () => router.push(getGoalSetupHref(goalId)),
+    onRead: (next, asking) => {
+      setRead(next);
+
+      if (asking) {
+        router.push(getGoalSetupHref(goalId));
+      }
+    },
     read,
     readFirstLesson: readFirstLessonAction,
   });
