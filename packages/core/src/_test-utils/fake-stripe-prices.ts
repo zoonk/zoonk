@@ -23,12 +23,12 @@ const TEAMS_PRICE = {
   unit_amount: 0,
 };
 
-/** Two dollars for each dollar of our AI. */
+/** An invented price. */
 const AI_PRICE = {
   currency: "usd",
   id: "price_ai",
   lookup_key: "company_ai_usage",
-  unit_amount_decimal: Stripe.Decimal.from("200"),
+  unit_amount_decimal: Stripe.Decimal.from("500"),
 };
 
 /** Every price there ever was, since one that lost its lookup key can still be read by its ID. */

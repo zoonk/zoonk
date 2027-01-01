@@ -804,8 +804,8 @@ describe("a company's invoices", () => {
     });
 
     await expect(db.query.brandHolds.findFirst({ where: { id: holdId } })).resolves.toMatchObject({
-      heldMicros: 100_000,
-      settledMicros: 100_000,
+      heldMicros: 250_000,
+      settledMicros: 250_000,
     });
   });
 

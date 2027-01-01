@@ -222,7 +222,7 @@ describe("a company our team looks after", () => {
 
     await expect(
       db.query.brandHolds.findMany({ where: { organizationId } }),
-    ).resolves.toMatchObject([{ heldMicros: 100_000 }]);
+    ).resolves.toMatchObject([{ heldMicros: 250_000 }]);
   });
 
   it("pays by card until its contract starts, agreed in one press, even while Stripe doesn't answer", async () => {

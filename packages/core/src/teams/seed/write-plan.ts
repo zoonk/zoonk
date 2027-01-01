@@ -6,7 +6,7 @@ import { endAiCeiling } from "../money/_utils/ai-ceiling";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 
 /** Invented, as every price in the seed. */
-export const AI_PRICE_MICROS = 2_000_000;
+export const AI_PRICE_MICROS = 5_000_000;
 
 const REAIS_PER_DOLLAR = 5.65;
 const AI_INSIDE_CENTS = 20_000n;

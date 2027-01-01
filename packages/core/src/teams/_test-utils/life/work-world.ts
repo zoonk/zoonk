@@ -92,7 +92,7 @@ const CENTS_IN_DOLLAR = 100;
 /** So the cents we charge for it never round down to less. */
 const HAIR = 1e-6;
 
-/** A call that comes to so many cents at our price. */
+/** A call that comes to so many cents by the plan's own rate. */
 const toRow = (cents: number): AiCallRow => ({
   contentScope: "private",
   costUsd: (cents + HAIR) / CENTS_IN_DOLLAR / TEST_AI_PRICE,

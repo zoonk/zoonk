@@ -1,3 +1,4 @@
+import { TEST_AI_PRICE } from "@zoonk/testing/fixtures/subscriptions";
 import { getAiDollars } from "../model-ai";
 import { before, total } from "../model-calendar";
 import { keyOf } from "../model-plans";
@@ -11,13 +12,10 @@ const SET_ASIDE: Record<Kind, number> = {
   chat: 10,
   lesson: 120,
   map: 50,
-  outline: 24,
+  outline: 12 * TEST_AI_PRICE,
   script: 10,
   test: 40,
 };
-
-/** We charge twice what an AI costs us, in every test. */
-const PRICE = 2;
 
 /** Until its first bill is paid or our team gives it a contract, in cents: one part, and one for each who came in. */
 const CEILING = { each: 200, start: 5000 };
@@ -39,13 +37,13 @@ const sumBilled = ({ model: { plan } }: Life) =>
     [...plan.cards, ...plan.contracts].flatMap(({ aiDollars }) => [...(aiDollars?.values() ?? [])]),
   );
 
-/** What an AI answered that nobody was or will be asked for, at what it cost us. */
+/** What an AI answered that nobody was or will be asked for, by the plan's own rate. */
 const sumOurs = (works: readonly Work[]) =>
   total(
     works.map(({ billed, cents, isWaiting, isDone }) =>
       isWaiting && !isDone ? 0 : cents - billed,
     ),
-  ) / PRICE;
+  ) / TEST_AI_PRICE;
 
 type Asked = { kind: Kind; works: readonly Work[] };
 

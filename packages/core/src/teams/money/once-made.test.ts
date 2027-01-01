@@ -325,17 +325,17 @@ describe("a company pays for what it got, once", () => {
   it("counts what a run used past what was set aside for it, until it's paid or given back", async () => {
     const { organizationId } = await payingTeam();
     const [failed, written] = [await holdLesson(organizationId), await holdLesson(organizationId)];
-    await spendOn(failed, 1_000_000);
-    await spendOn(written, 900_000);
+    await spendOn(failed, 1_500_000);
+    await spendOn(written, 1_400_000);
 
-    await expect(readMoney(organizationId)).resolves.toMatchObject({ reservedMicros: 1_900_000n });
+    await expect(readMoney(organizationId)).resolves.toMatchObject({ reservedMicros: 2_900_000n });
 
     await settleHold(failed);
     await settleHold(written, { isMade: true });
 
     await expect(readMoney(organizationId)).resolves.toStrictEqual({
       reservedMicros: 0n,
-      settledMicros: 900_000n,
+      settledMicros: 1_400_000n,
     });
   });
 
