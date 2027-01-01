@@ -1,4 +1,5 @@
 import { KeepTheDay } from "@/components/app/keep-the-day";
+import { NewDay } from "@/components/app/new-day";
 import { SchoolFrame } from "@/components/app/school-frame";
 import { SchoolProviders } from "@/components/app/school-providers";
 import { SchoolToaster } from "@/components/app/school-toaster";
@@ -18,6 +19,7 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
     <AppMessages locale={locale}>
       <SchoolToaster />
       <KeepTheDay offlinePath={getPathname({ href: "/offline", locale })} />
+      <NewDay />
       <SchoolProviders>
         <SchoolFrame>{children}</SchoolFrame>
       </SchoolProviders>
