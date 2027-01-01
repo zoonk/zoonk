@@ -417,7 +417,6 @@
     "./shell/place-switcher": "./src/shell/place-switcher.tsx",
     "./shell/places": "./src/shell/places.ts",
     "./shell/return-link": "./src/shell/return-link.tsx",
-    "./shell/tab-bar": "./src/shell/tab-bar.tsx",
     "./shell/tab-root-bar": "./src/shell/tab-root-bar.tsx",
     "./shell/task-frame": "./src/shell/task-frame.tsx",
     "./shell/use-goal-switch": "./src/shell/use-goal-switch.ts",

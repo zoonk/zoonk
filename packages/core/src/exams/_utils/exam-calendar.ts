@@ -214,7 +214,11 @@ export function getExamCalendar({
   goal: Pick<Goal, "createdAt" | "details" | "targetDate" | "timezone">;
 }): ExamCalendar {
   const { edition, sittingDays } = readTimetable(blueprint);
-  const startedOn = toIsoDate(getGoalStartDate(goal));
+
+  const startedOn = toIsoDate(
+    getDateInTimeZone({ date: goal.createdAt, timeZone: getAnswerTimeZone({ goal }) }),
+  );
+
   const goalDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 
   const { days, estimated } = getExamEditionDays({
@@ -373,8 +377,4 @@ export function toExamDates(calendar: ExamCalendar): Date[] {
 /** The confirmed days, as `toExamDates` writes them, for what only the exam's real day may start. */
 export function toStageDates(calendar: ExamCalendar): Date[] {
   return calendar.stageDays.map((day) => fromIsoDate(day.date));
-}
-
-function getGoalStartDate(goal: Pick<Goal, "createdAt" | "timezone">): Date {
-  return getDateInTimeZone({ date: goal.createdAt, timeZone: getAnswerTimeZone({ goal }) });
 }

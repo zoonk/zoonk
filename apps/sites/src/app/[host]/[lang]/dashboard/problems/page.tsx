@@ -50,6 +50,7 @@ async function Problems({ searchParams }: Pick<Props, "searchParams">) {
 
 export default async function ProblemsPage({ searchParams }: Props) {
   const t = await getExtracted();
+
   const title = t({
     description:
       "[asked-questions] What people sent a company from its page, as a page of its dashboard.",

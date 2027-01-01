@@ -50,7 +50,6 @@ export function MakerBar({
               disabled={!canTry}
               focusableWhenDisabled
               onClick={onTry}
-              size="xl"
               variant="outline"
             >
               {tryWords}

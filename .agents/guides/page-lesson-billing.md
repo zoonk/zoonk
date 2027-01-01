@@ -1,0 +1,9 @@
+# What a page costs its company
+
+Read this before changing what somebody starts on a company's page, what our AI drafts for it, or which finish is billed. Who pays in general is in [who pays](company-billing.md).
+
+- **A company's page starts only what's the company's:** its own courses, as it wrote them, and its job preparation. `createPathGoals` refuses anything else there, since a company never pays for a plan that isn't about it.
+- **A company without a plan gets one draft from our AI,** which Zoonk pays for: it's claimed under the team's lock as the ask is made (`BrandDraftAsk.isFree`), and one that failed is given back. A course and its lessons need a plan.
+- **A course is paid for a piece at a time:** the suggestion, then each lesson, on its own hold. A full limit stops at the first lesson with no room (`askForLessons`), and another press starts only those nobody wrote or is writing.
+- **A lesson on a company's page holds nothing when it opens:** it's written already. Its first finish by someone who agreed to share their progress (never a guest or the team) is saved (`savePageFinish`) and billed in the same write (`billPageFinish`), once we noted by our own clock that they opened it at least a second a screen earlier (`BrandPerson.lessonOpenedAt`), since an app only claims a finish (one press opens and finishes a lesson of two screens, so it needs none), and when the plan is live and the month has room for all of it after what's reserved. One that wasn't billed then never is. One person has at most `PERSON_DAY_FINISHES` billed a day, counted from saved finishes, apart from `PERSON_DAY_STARTS`.
+- **A finish is billed to the plan it happened in.** The company pays for a person's first finish ever of a lesson, in a run of its own goal. A finish anywhere else gives back what was set aside (`settleFinishedLesson`).
