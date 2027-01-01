@@ -53,7 +53,7 @@ private struct ClassWorkScreen: View {
     return ZoonkList {
       Section {
         PageHeader(ClassWorkPage.title(all.hasLessons)) {
-          if all.mayGive, !all.work.isEmpty {
+          if all.mayGive, !shown.isEmpty {
             WebPageButton(
               words: Text(GiveWork.words(all.hasLessons)),
               page: giveAddress(current)
@@ -69,7 +69,7 @@ private struct ClassWorkScreen: View {
       }
 
       Section {
-        if all.work.isEmpty {
+        if shown.isEmpty {
           SchoolShelf {
             SchoolCover(
               .kind(all.hasLessons ? .giveWork : .test),
@@ -78,8 +78,10 @@ private struct ClassWorkScreen: View {
                 : String(localized: "No tests yet", table: "Teacher")
             ) {
               if all.mayGive {
-                WebPageButton(words: Text(GiveWork.words(all.hasLessons)), page: giveAddress(nil))
-                  .buttonStyle(.mainAction)
+                WebPageButton(
+                  words: Text(GiveWork.words(all.hasLessons)), page: giveAddress(current)
+                )
+                .buttonStyle(.mainAction)
               }
             }
           }
@@ -101,7 +103,7 @@ private struct ClassWorkScreen: View {
   private func subjects(of all: ClassWork, current: String?) -> some View {
     SubjectRow(
       subjects: all.subjects.filter { one in
-        all.work.contains { $0.classSubjectId == one.id }
+        one.id == current || all.work.contains { $0.classSubjectId == one.id }
       }.map { one in
         SubjectRow.Subject(
           id: one.id, name: SchoolSubject.name(one.name.additionalProperties, in: all.languages),
