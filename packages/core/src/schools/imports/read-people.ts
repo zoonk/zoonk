@@ -106,9 +106,14 @@ function readClasses({ read, row }: Line): SaidClass[] {
   return text || said.gradeText ? [{ ...said, text }] : [];
 }
 
-/** A line nobody meant as a person: "Page 1 of 3", "Printed on 10/02/2026", a line of signatures. */
-function isNote({ filled, name }: { filled: number; name: string }): boolean {
-  return filled <= 2 && (!name || /\d|_{3}/u.test(name));
+/**
+ * A line nobody meant as a person: "Page 1 of 3", "Printed on 10/02/2026", a line of signatures. "Sofia2007" beside a
+ * class is somebody, whose name is asked for.
+ */
+function isNote({ read, row }: Line, text: string): boolean {
+  const name = text.replace(LINE_MARK, "");
+  const hasClass = read({ of: "person", what: "class" }).some(Boolean);
+  return countFilled(row) <= 2 && (!name || (/\d|_{3}/u.test(name) && !hasClass));
 }
 
 function findProblem({
@@ -277,7 +282,7 @@ function readPersonLine(
   const { names, text } = readName(line);
   const [name] = names;
 
-  if (answer?.skip || isNote({ filled: countFilled(row), name: text.replace(LINE_MARK, "") })) {
+  if (answer?.skip || isNote(line, text)) {
     return { kind: "nobody" };
   }
 
