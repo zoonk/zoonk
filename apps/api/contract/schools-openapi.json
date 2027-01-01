@@ -22845,7 +22845,7 @@
           },
           "evenings": {
             "minItems": 1,
-            "maxItems": 15,
+            "maxItems": 60,
             "type": "array",
             "items": {
               "type": "object",
