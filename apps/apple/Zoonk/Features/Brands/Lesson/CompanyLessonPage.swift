@@ -20,8 +20,7 @@ struct CompanyLessonPage: View {
   private static let besideGap: CGFloat = 48
   /// More than any device keeps clear under a page.
   private static let belowPage: CGFloat = 100
-  /// About 90 characters of code.
-  private static let codeWidth: CGFloat = 896
+  private static let besideWidth: CGFloat = 1344
 
   var body: some View {
     if let panes {
@@ -40,7 +39,7 @@ struct CompanyLessonPage: View {
       }
       .paneSplit(true)
     } else if let sides {
-      scroll(maxWidth: .infinity, inMiddleOf: height) {
+      scroll(maxWidth: Self.besideWidth, inMiddleOf: height) {
         HStack(alignment: split == nil ? .center : .top, spacing: Self.besideGap) {
           VStack(alignment: .leading, spacing: Self.gap) {
             words
@@ -48,7 +47,7 @@ struct CompanyLessonPage: View {
           }
           .frame(width: sides.primary - Self.besideGap, alignment: .leading)
           VStack(alignment: .leading, spacing: Self.gap) { shown(room: pictureRoom) }
-            .frame(maxWidth: Self.codeWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
     } else if let picture {
