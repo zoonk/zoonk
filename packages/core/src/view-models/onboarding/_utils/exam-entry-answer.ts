@@ -224,6 +224,7 @@ export async function saveSaidEntry(
         ...getEntryNames({ goal: current, said }),
         details: {
           ...details,
+          ...(said.exam && { entryAsked: true }),
           answered: asksMore ? answered.filter((step) => step !== "examChoice") : answered,
         },
       })

@@ -10,6 +10,7 @@ import { subjectLabels } from "../_utils/subject-labels";
 import { sumKnown } from "../_utils/sum-known";
 import { listChoiceGroups } from "../choices/choice-groups";
 import { toChosenStructure } from "../choices/exam-choices";
+import { isWrittenSubject } from "../mocks/written-subject";
 import { type ExamPage, type ExamPageJob, type ExamPageSubject } from "./exam-page-contract";
 
 type Subject = ExamStructure["subjects"][number];
@@ -168,16 +169,45 @@ function readEntry({
 
   const inOrder = [...parts].toSorted(([first], [second]) => rank(first) - rank(second));
 
+  const pageParts = inOrder.map(([name, subjects]) =>
+    toPart({ label, name, structure, subjects, taken: pick?.subjects[0] }),
+  );
+
   return {
     board: reading.board,
     ...findNamedDay({ edition, now, structure }),
     name: entryName,
     noticeUrl: toPublicUrl(edition.noticeUrl),
-    parts: inOrder.map(([name, subjects]) =>
-      toPart({ label, name, structure, subjects, taken: pick?.subjects[0] }),
-    ),
-    questions: edition.questionCount || null,
+    parts: pageParts,
+    questions: countEntryQuestions({ edition, parts: pageParts, structure }),
   };
+}
+
+/** The notice's own total, or what its parts add up to. Written answers aren't counted as questions. */
+function countEntryQuestions({
+  edition,
+  parts,
+  structure,
+}: {
+  edition: ExamEdition;
+  parts: ExamPage["parts"];
+  structure: ExamStructure;
+}): number | null {
+  const written = new Set(
+    structure.subjects
+      .filter((subject) => isWrittenSubject({ structure, subject }))
+      .map(({ name }) => name),
+  );
+
+  const counts = parts.flatMap(({ choices, questions, subjects }) => {
+    const asked = subjects.filter(({ name }) => !written.has(name)).map((item) => item.questions);
+    return questions ? [questions] : [...asked, ...choices.map(() => null)];
+  });
+
+  return (
+    edition.questionCount ||
+    (counts.every((count) => count !== null) ? sumKnown(counts) || null : null)
+  );
 }
 
 function getShared<T>(values: readonly T[]): T | null {

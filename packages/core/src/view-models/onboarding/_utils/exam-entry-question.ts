@@ -27,7 +27,8 @@ function readDetails({ details }: Pick<Goal, "details">): Record<string, unknown
 
 /**
  * Which of the exam's jobs, phases or papers is the learner's, for the exam choice's screen. One they
- * answered is still listed, so Back shows it and can change it. Null when that screen doesn't ask it.
+ * picked there is still listed, beside its own choices, so they can change it. Null when that screen
+ * doesn't ask it, such as after a start from a job's button.
  */
 export async function loadEntryQuestion({
   goal,
@@ -45,8 +46,7 @@ export async function loadEntryQuestion({
   const { examBlueprintId, examId, kind, language, planRevealedAt } = goal;
   const details = readDetails(goal);
 
-  const wasAsked =
-    getAnsweredQuestions(details).includes("examChoice") && !isJobExam({ details, kind });
+  const wasAsked = details.entryAsked === true && !isJobExam({ details, kind });
 
   if (!wasAsked || !examId || !examBlueprintId || planRevealedAt) {
     return null;
@@ -72,6 +72,7 @@ export function toEntryChoiceView({ exam, taken }: EntryQuestion): ExamChoiceVie
     group: exam.name,
     leftOut: legacyLeftOut(exam.name),
     options: exam.entries.map(({ name }) => ({ fixedPick: null, name, shortName: null })),
+    replacesOthers: true,
     required: true,
     subjects: taken ? [taken.name] : [],
     take: 1,

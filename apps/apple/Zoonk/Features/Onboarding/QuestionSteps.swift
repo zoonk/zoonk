@@ -1224,7 +1224,7 @@ func isoDay(_ date: Date) -> String {
 
 private struct ExamChoiceQuestion: View {
   let subject: String
-  let choices: [Components.Schemas.ExamChoice]
+  let offered: [Components.Schemas.ExamChoice]
   let onAnswer: ([String: Any]) -> Void
 
   @State private var picks: [String: [String]]
@@ -1234,16 +1234,28 @@ private struct ExamChoiceQuestion: View {
     onAnswer: @escaping ([String: Any]) -> Void
   ) {
     self.subject = subject
-    self.choices = choices
+    offered = choices
     self.onAnswer = onAnswer
     _picks = State(
       initialValue: Dictionary(
         choices.map { ($0.group, $0.subjects) }, uniquingKeysWith: { first, _ in first }))
   }
 
+  /// The choices still asked: once the learner picks another exam, the ones listed with the first go
+  /// with it.
+  private var choices: [Components.Schemas.ExamChoice] {
+    let replaced = offered.firstIndex {
+      $0.replacesOthers == true && picks[$0.group]?.first != $0.subjects.first
+    }
+
+    return replaced.map { Array(offered[...$0]) } ?? offered
+  }
+
   /// One choice that makes up the whole exam is the screen's question, with the buddy saying why.
   private var asked: Components.Schemas.ExamChoice? {
-    choices.count == 1 && choices.first?.required == true ? choices.first : nil
+    offered.first.flatMap {
+      $0.replacesOthers == true || (offered.count == 1 && $0.required) ? $0 : nil
+    }
   }
 
   var body: some View {
@@ -1265,7 +1277,7 @@ private struct ExamChoiceQuestion: View {
 
       ForEach(choices, id: \.group) { choice in
         let question =
-          asked == nil
+          choice.group != asked?.group
           ? Text.examChoiceQuestion(
             group: choice.group, take: choice.take, unavailable: choice.unavailable) : nil
         let options = choice.options.map {

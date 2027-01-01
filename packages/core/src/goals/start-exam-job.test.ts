@@ -151,7 +151,7 @@ describe("starting one of an exam's jobs from its page", () => {
       }),
     ).resolves.toBe(false);
 
-    // Only the auditor's own choice is left, so it's asked alone.
+    // The auditor's own choice is asked beside the jobs, so a wrong pick can still be changed.
     const moved = await readOnboarding(goal.id);
 
     expect(moved.goal).toMatchObject({
@@ -160,7 +160,12 @@ describe("starting one of an exam's jobs from its page", () => {
     });
 
     expect(moved.steps).toContain("examChoice");
-    expect(moved.examChoices).toMatchObject([{ group: PROFILE, subjects: [] }]);
+
+    expect(moved.examChoices).toMatchObject([
+      { group: name, replacesOthers: true, subjects: ["Auditor"] },
+      { group: PROFILE, subjects: [] },
+    ]);
+
     await expect(listOwed(goal.id)).resolves.toContain("rebuildGoalCurriculum");
 
     await pick(goal.id, { group: PROFILE, subjects: ["Law"] });

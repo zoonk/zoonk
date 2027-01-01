@@ -718,15 +718,19 @@ internal fun TargetDatePicker(
 
 @Composable
 internal fun ColumnScope.ExamChoiceStep(
-    choices: List<ExamChoice>,
+    offered: List<ExamChoice>,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     // The picks start over from the choices the server sends, which research can change while it's open.
-    val saved = choices.filter { it.subjects.isNotEmpty() }.associate { it.group to it.subjects }
-    var picks by rememberSaveable(choices) { mutableStateOf(saved) }
+    val saved = offered.filter { it.subjects.isNotEmpty() }.associate { it.group to it.subjects }
+    var picks by rememberSaveable(offered) { mutableStateOf(saved) }
     // One choice that makes up the whole exam is the screen's question, with the buddy saying why.
-    val asked = choices.singleOrNull()?.takeIf { it.required }
+    val asked = offered.firstOrNull()?.takeIf { it.replacesOthers == true || (offered.size == 1 && it.required) }
+    // Once the learner picks another exam, the choices listed with the first one go with it.
+    val replaced =
+        offered.indexOfFirst { it.replacesOthers == true && picks[it.group]?.firstOrNull() != it.subjects.firstOrNull() }
+    val choices = if (replaced == -1) offered else offered.take(replaced + 1)
     val answer = { picked: Map<String, List<String>> ->
         val chosen =
             choices.mapNotNull { choice ->
@@ -776,7 +780,7 @@ internal fun ColumnScope.ExamChoiceStep(
                 choice.options.map { option ->
                     Choice(option.name, option.shortName ?: option.name)
                 }
-            PageSection(if (asked == null) examChoiceQuestion(choice) else null, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PageSection(if (choice == asked) null else examChoiceQuestion(choice), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 UnavailableChoice(choice)
                 if (choice.take > 1) {
                     ExamPickLimit(choice)

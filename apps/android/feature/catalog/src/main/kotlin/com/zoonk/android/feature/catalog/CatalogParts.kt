@@ -245,39 +245,33 @@ internal fun StartActions(
     val goals = summary.value?.goalsOnCourse(courseId).orEmpty()
     val goal = goals.firstOrNull()
     val follows = goal != null
-    val jobs = exam?.jobStarts.orEmpty()
-    val taken = goals.mapNotNull { it.examJob }
     // Someone whose plan names none of these jobs has one that stands for them all.
-    val jobsLeft = if (goals.isEmpty() || jobs.any { it.name in taken }) jobs.filter { it.name !in taken } else emptyList()
+    val jobs =
+        exam?.jobStarts.orEmpty().let { starts ->
+            if (goals.isEmpty() || starts.any { job -> goals.any { it.examJob == job.name } }) starts else emptyList()
+        }
     val visitorNote = if (isVisitor(app)) stringResource(R.string.catalog_start_free) else null
     val saving by app.goalSwitch.saving.collectAsStateWithLifecycle()
     val continuing = LocalCatalogContinuation.current
+    val continuePlan: (LearnerSummaryGoal) -> Unit = {
+        when (val next = courseContinue(it)) {
+            is CourseContinue.Setup -> navigator.open(AppRoute.GoalSetup(next.goalId))
+            CourseContinue.Learn -> navigator.showRoot(AppTab.Learn)
+            is CourseContinue.Switch -> continuing.switchTo(next.goalId)
+        }
+    }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (follows || jobs.isEmpty()) {
+        if (jobs.isEmpty()) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val start: () -> Unit = {
-                    when (val next = goal?.let(::courseContinue)) {
-                        null -> {
-                            navigator.open(
-                                AppRoute.CourseStart(courseId = courseId, chapterId = chapterId),
-                            )
-                        }
-
-                        is CourseContinue.Setup -> {
-                            navigator.open(AppRoute.GoalSetup(next.goalId))
-                        }
-
-                        CourseContinue.Learn -> {
-                            navigator.showRoot(AppTab.Learn)
-                        }
-
-                        is CourseContinue.Switch -> {
-                            continuing.switchTo(next.goalId)
-                        }
+                    if (goal == null) {
+                        navigator.open(AppRoute.CourseStart(courseId = courseId, chapterId = chapterId))
+                    } else {
+                        continuePlan(goal)
                     }
                 }
 
@@ -308,9 +302,13 @@ internal fun StartActions(
             }
         }
 
-        if (exam != null && jobsLeft.isNotEmpty()) {
-            JobStarts(exam, jobsLeft, if (follows) Modifier else Modifier.pageStart()) {
-                navigator.open(AppRoute.CourseStart(courseId, job = it))
+        if (exam != null && jobs.isNotEmpty()) {
+            JobStarts(exam, jobs, goals, Modifier.pageStart()) { job ->
+                val started = goals.find { it.examJob == job }
+                when {
+                    started == null -> navigator.open(AppRoute.CourseStart(courseId, job = job))
+                    !saving -> continuePlan(started)
+                }
             }
         }
 
@@ -320,17 +318,21 @@ internal fun StartActions(
     }
 }
 
-/** An exam's jobs, phases or papers, each started from a card by its name, with its own day under it when they differ. */
+/**
+ * An exam's jobs, phases or papers, each started from a card by its name, with its own day under it when they differ.
+ * The ones the learner has a plan for continue it.
+ */
 @Composable
 private fun JobStarts(
     exam: ExamPage,
     jobs: List<ExamPageJob>,
+    goals: List<LearnerSummaryGoal>,
     modifier: Modifier = Modifier,
-    onStart: (String) -> Unit,
+    onOpen: (String) -> Unit,
 ) {
     Column(modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         jobs.forEach { job ->
-            OutlinedCard(onClick = { onStart(job.name) }, modifier = Modifier.fillMaxWidth()) {
+            OutlinedCard(onClick = { onOpen(job.name) }, modifier = Modifier.fillMaxWidth()) {
                 Row(
                     Modifier.padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -338,14 +340,18 @@ private fun JobStarts(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(job.name, style = MaterialTheme.typography.titleMedium)
-                        if (exam.examDate == null) {
-                            examDay(job.examDate, job.examDateExpected)?.let {
-                                Text(
-                                    it,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
+                        val note =
+                            when {
+                                goals.any { it.examJob == job.name } -> stringResource(R.string.catalog_continue_plan)
+                                exam.examDate == null -> examDay(job.examDate, job.examDateExpected)
+                                else -> null
                             }
+                        note?.let {
+                            Text(
+                                it,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
                         }
                     }
                     ListRowChevron()

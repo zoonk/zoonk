@@ -67,8 +67,8 @@
     stroke-width: 2.25;
   }
 
-  /* Under the plan they already have, the exam's other jobs are the quieter choice. */
-  .st-jobs-planned > & {
+  /* Beside a job they already have a plan for, the exam's others are the quieter choice. */
+  .st-jobs-planned > &:not(.st-job-mine) {
     background: transparent;
     color: inherit;
     box-shadow: inset 0 0 0 1.5px color-mix(in oklch, currentColor 45%, transparent);

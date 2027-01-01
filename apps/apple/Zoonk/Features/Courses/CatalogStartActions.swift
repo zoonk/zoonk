@@ -23,13 +23,14 @@ struct CatalogStartActions: View {
   /// The one they continue instead of starting again.
   private var goal: LearnerGoal? { goals.first }
 
-  /// The exam's jobs they can still start. A plan for none of these names stands for them all.
+  /// The exam's jobs to start or continue. A plan for none of these names stands for them all.
   private var jobs: [ExamPage.Job] {
     let jobs = exam?.jobStarts ?? []
-    let taken = Set(goals.compactMap(\.examJob))
+    return goals.isEmpty || jobs.contains { goal(for: $0) != nil } ? jobs : []
+  }
 
-    return goals.isEmpty || jobs.contains { taken.contains($0.name) }
-      ? jobs.filter { !taken.contains($0.name) } : []
+  private func goal(for job: ExamPage.Job) -> LearnerGoal? {
+    goals.first { $0.examJob == job.name }
   }
 
   let tryLessonID: String?
@@ -41,14 +42,31 @@ struct CatalogStartActions: View {
     VStack(alignment: .leading, spacing: 10) {
       if let exam, !exam.jobStarts.isEmpty {
         VStack(spacing: 8) {
-          if let goal {
+          if let goal, jobs.isEmpty {
             continueButton(goal)
               .buttonSizing(.flexible)
               .controlSize(.large)
           }
 
           ForEach(jobs) { job in
-            StartJobRow(courseID: courseID, exam: exam, job: job)
+            if let goal = goal(for: job) {
+              Button {
+                continuePlan(goal)
+              } label: {
+                ListRow(
+                  job.name,
+                  description: Text(
+                    "Continue your plan", tableName: "Courses",
+                    comment: "Takes a learner whose goal follows this course back to Learn")
+                )
+                .disclosureChevron()
+              }
+              .buttonStyle(CardRowStyle())
+              .disabled(goalSwitch.switchingTo != nil)
+              .layoutTarget("goal:\(goal.id)")
+            } else {
+              StartJobRow(courseID: courseID, exam: exam, job: job)
+            }
           }
         }
         .pageStart()

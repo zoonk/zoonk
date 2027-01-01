@@ -11,6 +11,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
+import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   Fragment,
@@ -132,24 +133,36 @@ export function CourseContinueLink({
   children,
   className,
   courseId,
+  job,
 }: {
   /** What follows the label, such as the public site's chevron. */
   children?: ReactNode;
   /** In place of the app's start control, as the public site's bar draws its button. */
   className?: string;
   courseId: string;
+  /** The exam's job this continues, whose name leads, since a learner can have a plan for each. */
+  job?: { goal: LearnerSummaryGoal; name: string };
 }) {
   const t = useExtracted();
   const router = useRouter();
   const switchFailed = t("We couldn’t switch goals. Try again.");
-  const goal = useCourseGoal(courseId, true);
+  const courseGoal = useCourseGoal(courseId, true);
+  const goal = job?.goal ?? courseGoal;
   const [isPending, startTransition] = useTransition();
 
   if (!goal) {
     return null;
   }
 
-  const label = t("Continue your plan");
+  const label = job ? (
+    <span>
+      {job.name}
+      <small>{t("Continue your plan")}</small>
+    </span>
+  ) : (
+    t("Continue your plan")
+  );
+
   const controlClassName = className ?? getStartControlClassName();
 
   if (goal.isSettingUp || goal.isActive) {
@@ -215,8 +228,8 @@ export function CourseGoalSwitch({
 }
 
 /**
- * An exam's page starts each of its jobs, phases or papers by name. Someone with a plan for one
- * continues it, and can still start another; a plan for none of these names stands for them all.
+ * An exam's page starts each of its jobs, phases or papers by name. The ones a learner has a plan for
+ * continue it in the same place; a plan for none of these names stands for them all.
  */
 export function CourseJobSwitch({
   continueLink,
@@ -235,9 +248,8 @@ export function CourseJobSwitch({
       ? learner.summary.goals.filter((goal) => goal.startCourseIds?.includes(courseId))
       : [];
 
-  const taken = new Set(goals.map((goal) => goal.examJob));
-  const isForNone = goals.length > 0 && !jobs.some(({ name }) => taken.has(name));
-  const left = isForNone ? [] : jobs.filter(({ name }) => !taken.has(name));
+  const isForNone =
+    goals.length > 0 && !jobs.some(({ name }) => goals.some((goal) => goal.examJob === name));
 
   return (
     <div
@@ -249,10 +261,24 @@ export function CourseJobSwitch({
       )}
       role="group"
     >
-      {goals.length > 0 && continueLink}
-      {left.map(({ link, name }) => (
-        <Fragment key={name}>{link}</Fragment>
-      ))}
+      {isForNone
+        ? continueLink
+        : jobs.map(({ link, name }) => {
+            const goal = goals.find(({ examJob }) => examJob === name);
+
+            return goal ? (
+              <CourseContinueLink
+                className="st-cstart-go st-job-go st-job-mine"
+                courseId={courseId}
+                job={{ goal, name }}
+                key={name}
+              >
+                <ChevronRightIcon aria-hidden="true" />
+              </CourseContinueLink>
+            ) : (
+              <Fragment key={name}>{link}</Fragment>
+            );
+          })}
     </div>
   );
 }

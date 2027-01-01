@@ -95854,6 +95854,10 @@
               "additionalProperties": false
             }
           },
+          "replacesOthers": {
+            "description": "True when its options are different exams, such as a selection's jobs: the choices listed after it belong to the picked one, so a client asks none of them once the learner picks another",
+            "type": "boolean"
+          },
           "required": {
             "type": "boolean",
             "description": "True when the options make up the whole exam (each a whole version candidates sit one of), so the plan has nothing to study until one is picked; false when the rest of the exam can be studied while it waits"
