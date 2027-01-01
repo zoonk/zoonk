@@ -15,7 +15,7 @@ import {
 import { readListToAdd } from "./_utils/known-people";
 import { agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
 import { firstRowOf } from "./list/find-who";
-import { isEmail } from "./list/match-columns";
+import { MAX_EMAIL, isEmail } from "./list/match-columns";
 import { planList } from "./list/plan-list";
 import { readDropped } from "./list/read-people-sheets";
 
@@ -50,8 +50,6 @@ export const startPeopleList = defineTeamsChange({
   },
   tool: false,
 });
-
-const MAX_EMAIL = 254;
 
 /** What somebody types beside whoever a list has no email for. The plan is made again from it. */
 export const writeListEmails = defineTeamsChange({

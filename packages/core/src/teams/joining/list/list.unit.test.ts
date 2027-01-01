@@ -466,6 +466,22 @@ describe("reading a list of people", () => {
     },
   );
 
+  it.each(["Name,Email\nNina Park,", "Nina Park, ", "Name\nNina Park "])(
+    "keeps a long email whole, and asks for one longer than an email can be: %s",
+    async (start) => {
+      const planOf = async (mailbox: number) => {
+        const email = `${"n".repeat(mailbox)}@department.example.com.br`;
+        return { email, plan: planList({ known: [], listed: await readList(start + email) }) };
+      };
+
+      const long = await planOf(57);
+      expect(long.plan).toMatchObject({ added: [{ email: long.email }], needEmail: [] });
+
+      const tooLong = await planOf(300);
+      expect(tooLong.plan).toMatchObject({ added: [], needEmail: [{ written: tooLong.email }] });
+    },
+  );
+
   const ada = known({ email: "ada@finch.example", id: "ada", name: "Ada Bell" });
   const leo = known({ email: "leo@finch.example", id: "leo", name: "Leo Martins" });
 
