@@ -21,6 +21,6 @@ export default async function steps({ page, shot }: any) {
   await shot("an hour-old login link, after Continue");
 
   await askForCode(madeAt(Date.now()));
-  await page.getByText("Check your email").waitFor();
+  await page.getByRole("heading", { name: "Check your email" }).first().waitFor();
   await shot("a new login link, after Continue");
 }
