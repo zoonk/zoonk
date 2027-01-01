@@ -88,7 +88,7 @@ export function FoundInFile({
       <ThingHead
         art={<KindPicture kind="worksheet" size={PICTURE_SIZE} />}
         line={t({
-          description: "Which class something a teacher brought is for, such as “For 7B”.",
+          description: "[class] Which class something a teacher brought is for, such as “For 7B”.",
           message: "For {name}",
           values: { name: whose.name },
         })}

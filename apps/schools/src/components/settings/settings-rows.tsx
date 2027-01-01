@@ -31,7 +31,10 @@ function useSections() {
       }),
     },
     students: { kind: "loginCode", label: t("Students") },
-    year: { kind: "plan", label: t({ description: "The school year.", message: "Year" }) },
+    year: {
+      kind: "plan",
+      label: t({ description: "The months a school teaches in.", message: "School year" }),
+    },
   } satisfies Record<string, { kind: PictureKind; label: string }>;
 }
 

@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DaysPage({ searchParams }: PageProps<"/[lang]/settings/year/days">) {
   const t = await getExtracted();
   const title = t("Days without class");
-  const label = t({ description: "The months a school teaches in.", message: "Year" });
+  const label = t({ description: "The months a school teaches in.", message: "School year" });
 
   return (
     <Suspense

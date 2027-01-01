@@ -16,7 +16,15 @@ export function useStudentNames(): (students: readonly Named[], most?: number) =
 
     return new Intl.ListFormat(locale).format([
       ...students.slice(0, most).map(({ name }) => name.short),
-      ...(more > 0 ? [t("{count, plural, one {# more} other {# more}}", { count: more })] : []),
+      ...(more > 0
+        ? [
+            t({
+              description: "Ends a list of a few names, such as “Isaac, Kira and 2 others”.",
+              message: "{count, plural, one {# other} other {# others}}",
+              values: { count: more },
+            }),
+          ]
+        : []),
     ]);
   };
 }

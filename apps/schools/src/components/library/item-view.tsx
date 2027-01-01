@@ -83,7 +83,7 @@ function TopicDoors({
             activity
               ? t({
                   description: "What a class does together, with no screens.",
-                  message: "Activity",
+                  message: "Class activity",
                 })
               : t({ description: "A text for students to write.", message: "Writing" })
           }

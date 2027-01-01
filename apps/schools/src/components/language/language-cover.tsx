@@ -126,7 +126,7 @@ export function LanguageCover({
           )
         }
         ground="language"
-        line={isAhead ? t("From {date}", { date: format(starts) }) : t("This week")}
+        line={isAhead ? t("Starts {date}", { date: format(starts) }) : t("This week")}
         title={
           count > 0
             ? t({

@@ -570,16 +570,16 @@ msgctxt "ez1IQ4"
 msgid "Days so far"
 msgstr "Geçen günler"
 
-#. What a teacher planned or made.
+#. [teacher-made] What a teacher planned or made.
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 #: src/app/[lang]/(app)/library/tests/page.tsx
 #: src/app/[lang]/(app)/library/yours/page.tsx
 #: src/app/[lang]/(app)/plans/page.tsx
 #: src/components/library/library-home.tsx
 #: src/components/search/use-page-tasks.ts
-msgctxt "PeLLG7"
+msgctxt "teacherMade"
 msgid "Yours"
-msgstr "Sizinkiler"
+msgstr "Materyalleriniz"
 
 #. Over the classes a teacher has planned.
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
@@ -1408,14 +1408,14 @@ msgid "Days without class"
 msgstr "Ders olmayan günler"
 
 #. The months a school teaches in.
-#. The school year.
 #: src/app/[lang]/(app)/settings/year/days/page.tsx
 #: src/app/[lang]/(app)/settings/year/next/page.tsx
 #: src/app/[lang]/(app)/settings/year/page.tsx
 #: src/components/settings/settings-rows.tsx
-msgctxt "IFo1oo"
-msgid "Year"
-msgstr "Yıl"
+#: src/components/settings/use-settings-pages.ts
+msgctxt "oC-gQ2"
+msgid "School year"
+msgstr "Öğretim yılı"
 
 #: src/app/[lang]/(app)/settings/year/next/page.tsx
 #: src/components/year/year-steps.tsx
@@ -2861,7 +2861,7 @@ msgstr "Başka bir konuda olabilir"
 #. How a meeting happens.
 #: src/components/absences/found-bar.tsx
 #: src/components/absences/say-where.tsx
-#: src/components/family/meeting-times.tsx
+#: src/components/family/meeting-place.tsx
 msgctxt "Y4jIi0"
 msgid "At school"
 msgstr "Okulda"
@@ -4269,10 +4269,12 @@ msgctxt "CSquQo"
 msgid "Practice with the class"
 msgstr "Sınıfla alıştırma yap"
 
+#. Ends a list of a few names, such as “Isaac, Kira and 2 others”.
 #: src/components/class/student-names.tsx
-msgctxt "GYQ3G4"
-msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, one {# daha} other {# daha}}"
+#: src/components/today/use-content-things.tsx
+msgctxt "aEBTxy"
+msgid "{count, plural, one {# other} other {# others}}"
+msgstr "{count, plural, one {# kişi daha} other {# kişi daha}}"
 
 #. [profile-or-buddy-name] What a person, a class or a role is called.
 #. [profile-or-buddy-name] Where a student writes their name.
@@ -5538,13 +5540,13 @@ msgctxt "GBlpYx"
 msgid "Tell the school"
 msgstr "Okula bildir"
 
-#. A page with what a child has to do and bring for their next day at school. {day} is a weekday or a date.
+#. [day] A page with what a child has to do and bring for their next day at school. {day} is a weekday or a date.
 #: src/components/family/child-doors.tsx
 msgctxt "_RcEsy"
 msgid "For {day}"
 msgstr "{day} için"
 
-#. A page with what a child has to do and bring in the next days.
+#. [next-days] A page with what a child has to do and bring in the next days.
 #: src/components/family/child-doors.tsx
 msgctxt "childComingUp"
 msgid "Coming up"
@@ -5781,13 +5783,13 @@ msgid "Choose other times"
 msgstr "Başka saatler seç"
 
 #. How a meeting happens.
-#: src/components/family/meeting-times.tsx
+#: src/components/family/meeting-place.tsx
 msgctxt "AjFIai"
 msgid "By phone"
 msgstr "Telefonla"
 
 #. How a meeting happens.
-#: src/components/family/meeting-times.tsx
+#: src/components/family/meeting-place.tsx
 msgctxt "JZOc4t"
 msgid "By video"
 msgstr "Görüntülü"
@@ -5814,6 +5816,12 @@ msgstr "Bu saati az önce biri aldı. Başka bir saat seçin."
 msgctxt "Im4sjN"
 msgid "No times are left. Write to the teacher."
 msgstr "Boş saat kalmadı. Öğretmene yazın."
+
+#. [button] A family has a time for a meeting and was looking at the others: goes back to the one they have.
+#: src/components/family/meeting-times.tsx
+msgctxt "MtQq6S"
+msgid "Keep the one I have"
+msgstr "Saatim aynı kalsın"
 
 #: src/components/family/message-view.tsx
 msgctxt "lJ_bVe"
@@ -7704,13 +7712,6 @@ msgctxt "eZR_dc"
 msgid "A code for the board"
 msgstr "Tahta için bir kod"
 
-#. Opens each student's own number and the pictures they log in with, which go with their class's code.
-#: src/components/keys/class-ways.tsx
-#: src/components/keys/keys-page.tsx
-msgctxt "LB1f77"
-msgid "Their numbers and pictures"
-msgstr "Numaraları ve resimleri"
-
 #: src/components/keys/class-ways.tsx
 msgctxt "xkkPDH"
 msgid "Print their cards"
@@ -7951,6 +7952,18 @@ msgctxt "blVFRT"
 msgid "They lost it: cancel it and print another"
 msgstr "Kaybetti: iptal et, yenisini yazdır"
 
+#. Opens each student's own number and the pictures they log in with, which go with their class's code.
+#: src/components/keys/student-keys-title.tsx
+msgctxt "LB1f77"
+msgid "Their numbers and pictures"
+msgstr "Numaraları ve resimleri"
+
+#. Opens each student's own number, which they log in with beside their class's code.
+#: src/components/keys/student-keys-title.tsx
+msgctxt "OA8sTz"
+msgid "Their numbers"
+msgstr "Numaraları"
+
 #: src/components/keys/use-login-card.ts
 msgctxt "J2oHCG"
 msgid "Class code"
@@ -8118,7 +8131,7 @@ msgctxt "wZbu_T"
 msgid "{count, plural, one {# new student} other {# new students}}"
 msgstr "{count, plural, one {# yeni öğrenci} other {# yeni öğrenci}}"
 
-#. Over the box with what a class learns.
+#. [language-label] Over the box with what a class learns.
 #. [language-label] Label for choosing the app language.
 #: src/components/language/class-check-sheet.tsx
 #: src/components/site/site-footer.tsx
@@ -8155,8 +8168,8 @@ msgstr "Haftalık hedef yok"
 
 #: src/components/language/language-cover.tsx
 #: src/components/language/minutes-sheet.tsx
-msgctxt "xZV_vP"
-msgid "From {date}"
+msgctxt "FmIIc5"
+msgid "Starts {date}"
 msgstr "Başlangıç: {date}"
 
 #. On a language class's page, over “This week”: how many of its students practiced all the minutes their teacher asks for.
@@ -8396,7 +8409,7 @@ msgctxt "AlJeBz"
 msgid "Is this file yours to use?"
 msgstr "Bu dosyayı kullanma hakkınız var mı?"
 
-#. Which class something a teacher brought is for, such as “For 7B”.
+#. [class] Which class something a teacher brought is for, such as “For 7B”.
 #: src/components/library/found-in-file.tsx
 msgctxt "kqGWx-"
 msgid "For {name}"
@@ -8482,9 +8495,9 @@ msgstr "Devamı geliyor"
 
 #. What a class does together, with no screens.
 #: src/components/library/item-view.tsx
-msgctxt "ZmlNQ3"
-msgid "Activity"
-msgstr "Etkinlik"
+msgctxt "q9IPvN"
+msgid "Class activity"
+msgstr "Sınıf etkinliği"
 
 #. [heading] Questions a teacher asks the class by voice.
 #: src/components/library/lesson-piece.tsx
@@ -9477,7 +9490,7 @@ msgctxt "VWxxOP"
 msgid "Families can pick a time now"
 msgstr "Aileler artık saat seçebilir"
 
-#. [button] A teacher sends the hours they can meet to a class, such as 7B.
+#. [to-class] On a button. A teacher sends the hours they can meet to a class, such as 7B.
 #: src/components/messages/meetings.tsx
 msgctxt "DqHTdP"
 msgid "Send to {className}"
@@ -9515,6 +9528,7 @@ msgctxt "6mGsEL"
 msgid "Offer {count, plural, one {# hour} other {# hours}}"
 msgstr "{count, plural, one {# saat öner} other {# saat öner}}"
 
+#. [answer-option] One of the answers families choose from.
 #: src/components/messages/new-message.tsx
 msgctxt "g4R7Jz"
 msgid "Answer {number, number}"
@@ -9686,6 +9700,12 @@ msgstr "İletişim"
 msgctxt "Pwn6uN"
 msgid "{relation, select, aunt {{name}, {child}’s aunt} father {{name}, {child}’s father} grandfather {{name}, {child}’s grandfather} grandmother {{name}, {child}’s grandmother} guardian {{name}, {child}’s guardian} mother {{name}, {child}’s mother} teacher {{name}, {child}’s teacher} uncle {{name}, {child}’s uncle} other {{name}, about {child}}}"
 msgstr "{relation, select, aunt {{name}, teyze/hala · {child}} father {{name}, baba · {child}} grandfather {{name}, büyükbaba · {child}} grandmother {{name}, büyükanne · {child}} guardian {{name}, veli · {child}} mother {{name}, anne · {child}} teacher {{name}, öğretmen · {child}} uncle {{name}, amca/dayı · {child}} other {{name}, {child} hakkında}}"
+
+#. To a parent whose words weren't sent. {name} is a teacher who left.
+#: src/components/messages/talk.tsx
+msgctxt "Qoy9hS"
+msgid "{name} doesn’t work at this school anymore."
+msgstr "{name} artık bu okulda çalışmıyor."
 
 #: src/components/messages/talk.tsx
 msgctxt "MmfHIA"
@@ -10512,7 +10532,7 @@ msgctxt "JdATv5"
 msgid "Ask the office to add an adult"
 msgstr "Yetişkin eklemesini okul sekreterliğinden isteyin"
 
-#. Nobody wrote a note about a student yet.
+#. [about-student] Nobody wrote a note about a student yet.
 #: src/components/person/part-body.tsx
 msgctxt "noTeacherNotes"
 msgid "No notes yet"
@@ -10697,7 +10717,7 @@ msgctxt "LemV3-"
 msgid "{knows, number} of {tried, number}"
 msgstr "{knows, number} / {tried, number}"
 
-#. Opens what's different in a class for these students. {names} is one or two.
+#. [students] Opens what's different in a class for these students. {names} is one or two.
 #: src/components/plan/fit-rows.tsx
 msgctxt "qnEWAY"
 msgid "For {names}"
@@ -10714,7 +10734,7 @@ msgctxt "u-g0rd"
 msgid "What they know already"
 msgstr "Zaten bildikleri"
 
-#. When a class would have a topic. {when} is a day and time: Friday at 9:00.
+#. [class-time] When a class would have a topic. {when} is a day and time: Friday at 9:00.
 #: src/components/plan/for-time.tsx
 msgctxt "I-F1gI"
 msgid "For {when}"
@@ -10780,11 +10800,11 @@ msgctxt "9a9-ww"
 msgid "Title"
 msgstr "Başlık"
 
-#. Where a teacher writes a class's plan.
+#. In the empty box where a teacher writes a class's plan.
 #: src/components/plan/own-words.tsx
-msgctxt "ChuNUI"
-msgid "Your plan"
-msgstr "Planınız"
+msgctxt "fVXkcw"
+msgid "Write your plan"
+msgstr "Planınızı yazın"
 
 #. [date-and-time] A day and the time a class starts, such as Thursday at 9:00.
 #: src/components/plan/pick-time.tsx
@@ -10919,9 +10939,9 @@ msgstr "{at, number} / {of, number}, {minutes, number} dk."
 
 #. On a button. Opens how a class does the activity of its plan, one thing after another.
 #: src/components/plan/teach-class.tsx
-msgctxt "HK3ph8"
-msgid "How it works"
-msgstr "Nasıl yapılır"
+msgctxt "lGUePg"
+msgid "See the steps"
+msgstr "Adımları gör"
 
 #. [button] Opens what a teacher says and looks for on a step.
 #: src/components/plan/teach-class.tsx
@@ -11243,7 +11263,7 @@ msgctxt "W7KRfp"
 msgid "See who needs it"
 msgstr "Kimlere gerektiğini gör"
 
-#. Of a skill: what part of its questions a grade got right.
+#. [share] Of a skill: what part of its questions a grade got right, such as “45% right”.
 #: src/components/results/square-view.tsx
 msgctxt "YdKBYX"
 msgid "{share} right"
@@ -13385,12 +13405,6 @@ msgctxt "Ohl0kN"
 msgid "Students’ data"
 msgstr "Öğrenci verileri"
 
-#. The months a school teaches in.
-#: src/components/settings/use-settings-pages.ts
-msgctxt "oC-gQ2"
-msgid "School year"
-msgstr "Öğretim yılı"
-
 #: src/components/setup/agreement-step.tsx
 msgctxt "F1wL1Q"
 msgid "Your school is confirmed"
@@ -14975,9 +14989,9 @@ msgstr "Daha sonra"
 
 #. Said by a screen reader after a topic's name: how many of its lessons.
 #: src/components/student-app/topic-doors.tsx
-msgctxt "gqL52M"
-msgid "{done, number} of {count, number} done"
-msgstr "{done, number} / {count, number} tamamlandı"
+msgctxt "EFVK4r"
+msgid "{done, number} of {total, number} lessons done"
+msgstr "{done, number} / {total, number} ders tamamlandı"
 
 #. On a student's page, when they came every day of this term, and on time.
 #: src/components/student/days-missed.tsx
@@ -15291,6 +15305,7 @@ msgctxt "ju3D1q"
 msgid "{letter} is right"
 msgstr "Doğru cevap {letter}"
 
+#. [answer-option] One of the answers of a teacher's own question.
 #: src/components/tests/own-question-form.tsx
 msgctxt "xr2njY"
 msgid "Answer {letter}"
@@ -15944,8 +15959,8 @@ msgctxt "i-neUC"
 msgid "{count, plural, one {# plan to read} other {# plans to read}}"
 msgstr "{count, plural, one {Okunacak # plan} other {Okunacak # plan}}"
 
-#. On a button. Opens who says they work at a school, to let them in or not.
-#. On a button. Opens what a family asked the school to change.
+#. [button] Opens who says they work at a school, to let them in or not.
+#. [button] Opens what a family asked the school to change.
 #: src/components/today/leaders/use-office-things.tsx
 msgctxt "WJcY6A"
 msgid "Answer {name}"
@@ -16148,12 +16163,6 @@ msgstr "Öğretmenleri başka birini bulana kadar giriş yapamazlar."
 msgctxt "5w4HAJ"
 msgid "No classes coming up"
 msgstr "Yaklaşan ders yok"
-
-#. Ends a list of a few names, such as “Isaac, Kira and 2 others”.
-#: src/components/today/use-content-things.tsx
-msgctxt "aEBTxy"
-msgid "{count, plural, one {# other} other {# others}}"
-msgstr "{count, plural, one {# kişi daha} other {# kişi daha}}"
 
 #. Under a topic somebody planned: a mistake in its plan was put right.
 #: src/components/today/use-content-things.tsx
@@ -16868,12 +16877,6 @@ msgctxt "66cCwR"
 msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
 msgstr "{count, plural, one {öğretmeninin bakacağı # soru} other {öğretmeninin bakacağı # soru}}"
 
-#: src/components/work/audience-field.tsx
-#: src/components/work/use-audience.ts
-msgctxt "BcPekr"
-msgid "Who is it for?"
-msgstr "Kimin için?"
-
 #: src/components/work/check-frame.tsx
 #: src/components/work/check-work.tsx
 msgctxt "UlK0h7"
@@ -17119,6 +17122,12 @@ msgctxt "ODNjPn"
 msgid "Older students"
 msgstr "Daha büyük öğrenciler"
 
+#. [who-gets-it] Which students of a class get some work.
+#: src/components/work/use-audience.ts
+msgctxt "whoGetsWork"
+msgid "Who is it for?"
+msgstr "Kimin için?"
+
 #. Whom work is for. {names} is two first names, and more is never one.
 #: src/components/work/use-audience.ts
 msgctxt "cm2vmj"
@@ -17206,7 +17215,7 @@ msgctxt "8WtKtk"
 msgid "Ask {name} for another try"
 msgstr "{name} yeniden yazsın"
 
-#. [button] Sends a teacher's words about a text to the student who wrote it.
+#. [to-student] On a button. Sends a teacher's words about a text to the student who wrote it.
 #: src/components/writing/check-text.tsx
 msgctxt "1Xoaa3"
 msgid "Send to {name}"
@@ -17214,9 +17223,9 @@ msgstr "Gönder: {name}"
 
 #. How many of the things a text is read for were gone through.
 #: src/components/writing/check-text.tsx
-msgctxt "P0PLlQ"
-msgid "Points"
-msgstr "Ölçütler"
+msgctxt "PA7LLC"
+msgid "Points checked"
+msgstr "İncelenen ölçütler"
 
 #. One part of a bar: how many students' texts do this much of what was asked.
 #: src/components/writing/class-levels.tsx

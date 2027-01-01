@@ -103,7 +103,11 @@ export function LibraryHome({
             <Door
               kind="theirWork"
               open={{ href: OWN_LIBRARY_PATH }}
-              title={t({ description: "What a teacher planned or made.", message: "Yours" })}
+              title={t({
+                description: "[teacher-made] What a teacher planned or made.",
+                id: "teacherMade",
+                message: "Yours",
+              })}
             />
           )}
           {hasQuestions && (
