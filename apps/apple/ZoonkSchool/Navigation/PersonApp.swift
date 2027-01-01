@@ -92,10 +92,10 @@ private struct PlaceRoot: View {
     return place == .today && day.value?.hasClasses == true && !day.lastReadFailed
   }
 
-  /// The school whoever works there finds somebody of from here.
+  /// The school whoever works there finds somebody of from here. Its own page has a field for it.
   private var findsAt: SchoolHere? {
-    guard place != .messages, let school = sessions.here.school, !school.areas.isEmpty,
-      !school.onlyPays
+    guard place != .messages, place != .school, let school = sessions.here.school,
+      !school.areas.isEmpty, !school.onlyPays
     else { return nil }
     return school
   }

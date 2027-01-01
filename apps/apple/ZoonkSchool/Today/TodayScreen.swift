@@ -25,12 +25,14 @@ struct TodayScreen: View {
 
   var body: some View {
     let store = dependencies.today
+    let onlyPays = sessions.here.school?.onlyPays == true
 
     switch person.kind {
     case .student:
       StudentDayPage(day: store.student)
+    // Whoever only pays for the school has their own children first, as any parent does.
     case .family,
-      .adult where person.hasOnlyFamily:
+      .adult where person.hasOnlyFamily || (onlyPays && person.hasFamily):
       if store.isAnotherDays(in: person.schools) {
         AnotherDay(family: store.family)
           .barTitleAfterHero(String(localized: SchoolPlace.today.title))
@@ -40,6 +42,7 @@ struct TodayScreen: View {
 
         DayPage(store.family, beside: familyReads) {
           FamilyDay(day: $0, schools: person.schools, answers: answers, isOnly: true)
+          if onlyPays { Bill(isAlone: false) }
         }
         .bottomBar(note: dependencies.family.told.note(of: only)) {
           FamilyAwayButton(children: children)
@@ -47,17 +50,8 @@ struct TodayScreen: View {
         .hearsWhatWasTold(of: only)
         .asksFamily(answers, store.family)
       }
-    case .adult where sessions.here.school?.onlyPays == true:
-      // What the school pays is all there is for them here, after their own children.
-      if person.hasFamily {
-        DayPage(store.family, beside: familyReads) { _ in
-          FamilyUnderDay(schools: person.schools, answers: answers)
-          Bill(isAlone: false)
-        }
-        .asksFamily(answers, store.family)
-      } else {
-        PlacePage(.today) { Bill(isAlone: true) }
-      }
+    case .adult where onlyPays:
+      PlacePage(.today) { Bill(isAlone: true) }
     case .adult where person.worksAtSchool:
       // A teacher's own children come under their day, from whichever school they go to.
       let classes = school.map { store.schools[$0.id] }

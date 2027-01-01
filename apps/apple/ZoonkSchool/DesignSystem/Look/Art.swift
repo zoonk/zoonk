@@ -50,8 +50,8 @@ struct ArtView: View {
   let art: Art
   let side: CGFloat
   var isWritten = true
-  /// Three overlapped keep to the square, so they're smaller than one alone.
-  var faceShares: [CGFloat] = [0.86, 0.56, 0.4]
+  /// How much of the side one face takes, by how many there are. These keep a row's to the square.
+  var faceShares: [CGFloat] = [0.86, 0.55, 0.38]
 
   var body: some View {
     switch art {

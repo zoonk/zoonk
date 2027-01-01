@@ -76,9 +76,9 @@ private struct SchoolDoors: View {
         ? .kind(.school)
         : .drawing { side in
           AnyView(
-            HStack(spacing: 4) {
+            HStack(spacing: side * 0.06) {
               ForEach(names.prefix(2), id: \.self) {
-                ClassCircle(name: $0, isOnCard: true, size: side * 0.46)
+                ClassCircle(name: $0, isOnCard: true, size: side * 0.72)
               }
             }
             .fixedSize())

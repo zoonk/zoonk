@@ -199,7 +199,7 @@ private struct SaidAwayRow: View {
           ? Text(
             "Coming later", tableName: "Family",
             comment: "A family said their child comes later.")
-          : Text("The school knows", tableName: "Family")
+          : Text("Won’t be at school", tableName: "Family")
       ) {
         RowSymbol("checkmark").foregroundStyle(.success)
       }

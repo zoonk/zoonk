@@ -117,7 +117,9 @@ struct Door: View {
       name: title, isQuiet: isDone, isSmall: sizeClass != .regular,
       ground: isPicked ? Color.success.opacity(0.15) : Color.muted.opacity(0.7)
     ) { side in
-      ArtView(art: art, side: side, isWritten: isWritten)
+      // Together they're wider than another card's picture, so each can be read.
+      ArtView(art: art, side: side, isWritten: isWritten, faceShares: [0.88, 0.68, 0.54])
+        .frame(width: side)
     } corner: {
       corner
     } foot: {
@@ -144,7 +146,7 @@ struct Door: View {
     } else if let count, count.value > 0 {
       CountMark(count: count.value, tone: count.tone)
     } else if isOnWeb {
-      Image(systemName: "arrow.up.right").typeStyle(.smallButton).foregroundStyle(.faint)
+      OutsideMark().typeStyle(.smallButton).foregroundStyle(.faint)
     }
   }
 

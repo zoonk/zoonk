@@ -121,7 +121,8 @@ struct FaceStack: View {
   let size: CGFloat
 
   var body: some View {
-    HStack(spacing: -size * 0.28) {
+    // Any more and a face covers the last letter of the one before it.
+    HStack(spacing: -size * 0.2) {
       ForEach(people.prefix(most)) { person in
         PersonFace(person: person, size: size)
           .background { Circle().fill(Color(.background)).padding(-2) }
