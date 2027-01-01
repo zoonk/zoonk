@@ -865,6 +865,20 @@ describe("records whose time is over", () => {
           .then(foundRow);
       }
 
+      // The first test another student took alone when they joined, called after them.
+      const { classId, classSubjectId, enrollmentId } = world.homeElsewhere;
+
+      await database
+        .insert(tables.assignments)
+        .values({
+          classId,
+          classSubjectId,
+          enrollmentIds: [enrollmentId],
+          kind: "test",
+          rules: { isFirst: true },
+          title: "OTHERNAME",
+        });
+
       await database
         .insert(tables.schoolMessages)
         .values({ aboutId: personId, language: "en", senderId: teacherId, words: "TEACHERWORD" });
@@ -914,6 +928,7 @@ describe("records whose time is over", () => {
     expect(left).toContain("CLASSWORD");
     expect(left).toContain("EARLIERADULT");
     expect(left).not.toContain("OTHERFAMILY");
+    expect(left).not.toContain("OTHERNAME");
     expect(left).not.toContain("FREEWORD");
     expect(left).not.toContain("Noah Reyes");
 

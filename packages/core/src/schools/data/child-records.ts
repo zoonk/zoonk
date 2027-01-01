@@ -80,6 +80,24 @@ async function forgetReceipts(
   return { rowCount: waiting.count + (own.rowCount ?? 0) };
 }
 
+/** A newcomer's own first test has their name in its title, and goes back to being called what the class's is. */
+export function forgetFirstTests(
+  db: SchoolsDb,
+  { ids }: Pick<Forgotten, "ids">,
+): Promise<{ rowCount: number | null }> {
+  return db.execute<object>(sql`
+    UPDATE assignments own SET title = (
+      SELECT given.title FROM assignments given
+      WHERE given.class_subject_id = own.class_subject_id AND given.kind = 'test'
+        AND given.rules ->> 'isFirst' = 'true' AND given.enrollment_ids = '{}'
+      ORDER BY given.created_at DESC LIMIT 1
+    )
+    WHERE own.kind = 'test' AND own.rules ->> 'isFirst' = 'true' AND own.enrollment_ids <> '{}'
+      AND own.enrollment_ids <@ ARRAY(
+        SELECT id FROM enrollments WHERE person_id = ANY(${sql.param([...ids])}::uuid[])
+      )`);
+}
+
 /**
  * What happens in each table when a student is forgotten, in the order it's done. A test writes in every one of
  * them and looks for what's left.
@@ -93,21 +111,7 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
         .set({ story: [] })
         .where(matching.absences({ personId: { in: ids } })),
   },
-  // A newcomer's own first test has their name in its title, and goes back to being called what the class's is.
-  assignments: {
-    forget: (db, { ids }) =>
-      db.execute<object>(sql`
-        UPDATE assignments own SET title = (
-          SELECT given.title FROM assignments given
-          WHERE given.class_subject_id = own.class_subject_id AND given.kind = 'test'
-            AND given.rules ->> 'isFirst' = 'true' AND given.enrollment_ids = '{}'
-          ORDER BY given.created_at DESC LIMIT 1
-        )
-        WHERE own.kind = 'test' AND own.rules ->> 'isFirst' = 'true' AND own.enrollment_ids <> '{}'
-          AND own.enrollment_ids <@ ARRAY(
-            SELECT id FROM enrollments WHERE person_id = ANY(${sql.param([...ids])}::uuid[])
-          )`),
-  },
+  assignments: { forget: forgetFirstTests },
   attendance_marks: "stays",
   attendance_rolls: "stays",
   class_sessions: "nobodys",

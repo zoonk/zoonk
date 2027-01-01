@@ -1,6 +1,7 @@
 import "server-only";
 import { matching, tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
+import { forgetFirstTests } from "./child-records";
 import { forgetBoards } from "./forget-boards";
 import { forgetOldHistory } from "./forget-history";
 import { forgetMessages, listMessageFiles } from "./forget-messages";
@@ -65,6 +66,13 @@ export async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string
     await client.delete(tables.enrollments).where(matching.enrollments(theirs));
 
     const others = { notIn: [...heldAndTheirs, ...inTheirTalks] };
+
+    const gone = await client.query.schoolPeople.findMany({
+      columns: { id: true },
+      where: { id: others },
+    });
+
+    await forgetFirstTests(client, { ids: gone.map(({ id }) => id) });
     await client.delete(tables.recordHolds).where(matching.recordHolds({ personId: others }));
     await client.delete(tables.schoolPeople).where(matching.schoolPeople({ id: others }));
   });
