@@ -5,7 +5,7 @@ import { GiveKinds } from "@/components/work/give-kinds";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
-import { toPicture } from "./demo-plan-story";
+import { toPicture } from "./lesson-picture";
 import { SchoolApp } from "./school-app";
 import {
   CLASS_ID,

@@ -7,7 +7,7 @@ import { StudentDay } from "@/components/student-app/student-day";
 import { type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
-import { toPicture } from "./demo-plan-story";
+import { toPicture } from "./lesson-picture";
 import { SchoolApp, SchoolRoot } from "./school-app";
 import { CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./school-data";
 
