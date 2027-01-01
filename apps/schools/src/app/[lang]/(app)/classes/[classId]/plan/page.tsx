@@ -2,6 +2,7 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassPlanMenu } from "@/components/class-plan/class-plan-menu";
 import { ClassYear } from "@/components/class-plan/class-year";
 import { NextCover } from "@/components/class-plan/next-cover";
+import { NothingPlanned } from "@/components/class-plan/nothing-planned";
 import { PickCurriculum } from "@/components/class-plan/pick-curriculum";
 import { isSameTrack, pickTrack } from "@/components/class-plan/pick-subject";
 import { PlanSubjects } from "@/components/class-plan/plan-subjects";
@@ -113,7 +114,9 @@ async function ClassPlan(props: Props) {
   const coming = ofTrack(plans.coming);
   // Whoever looks after the class and doesn't teach it has nothing to plan.
   const isTheirs = taught.some(({ id, isMine }) => isMine && id === track?.classSubjectId);
-  const hasCover = isTheirs && Boolean(next ?? free);
+  // With no hours and no curriculum there's still a class to give, on its next school day.
+  const isUncharted = plans.uncharted.some((one) => track && isSameTrack(one, track));
+  const hasCover = isTheirs && (next !== null || free !== undefined || isUncharted);
 
   return (
     <PlaceChildPage
@@ -166,7 +169,11 @@ async function ClassPlan(props: Props) {
           subjectId={track.classSubjectId}
         />
       )}
-      {!track && <p className="text-muted-foreground text-base">{t("Nothing planned yet")}</p>}
+      {!track && (
+        <NothingPlanned href={getClassPath(classId)}>
+          {t({ description: "[button] Opens the class's own page.", message: "Open the class" })}
+        </NothingPlanned>
+      )}
     </PlaceChildPage>
   );
 }
