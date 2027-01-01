@@ -120,8 +120,6 @@ private struct StudentDay: View {
     section(LocalizedStringResource("Next lessons", table: "Today"), order.nextLessons) {
       ItemRow(item: $0, opener: opener)
     }
-
-    if let share = day.goal?.value1.share { ClassGoalLine(share: share) }
   }
 
   @ViewBuilder

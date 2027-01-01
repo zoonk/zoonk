@@ -10,11 +10,11 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 
 ## A page
 
-- **The cover is what's now:** one picture, a name, one line, one black button. The button opens or starts something. It never sends anything to anybody and never answers a question: two answers weigh the same and are both plain, and what goes out says to whom ("Give it to 7B", "Send to 26 families").
+- **The cover is what's now:** one picture, a name, one line, one black button. What can be read first opens from the line itself, which ends with a chevron ("Practice, 3 questions ›"). The button opens or starts something. It never sends anything to anybody and never answers a question: two answers weigh the same and are both plain, and what goes out says to whom ("Give it to 7B", "Send to 26 families").
 - **Doors are everything else:** cards with a picture over a name, each its own page. A teacher's class has six, always in this order: Students, Give work, Their work, Ask the class, Plan, Grades. What's rare is in "…", such as its papers to print, and is a door only for whoever does it every day, as the office does.
 - **Bare faces open somebody, cards with a face are to pick.** When both looked the same, a teacher was afraid that opening a student would mark them away.
 - **An empty page is a cover:** its picture without color, what isn't there yet, and the button that makes the first one when the reader can. Never a lone sentence.
-- **What a form doesn't know is asked before it, one thing to a page:** the question is the title, and the first answer fills the others where they're alike. So the check that comes last has nothing empty and its button always works. A dead button that doesn't say why is where a teacher gives up.
+- **What a form doesn't know is asked before it, one thing to a page:** the question is the title, and the first answer fills the others where they're alike. So the check that comes last is a list to read, whose rows open to change something, with nothing empty and a button that always works. A dead button that doesn't say why is where a teacher gives up.
 - **A list that grows all year shows the first ones and "N more",** with what waits for the reader before the rest.
 - **A button says what it does,** never only "Open": "See who", "Make the plan". A family's is in their voice ("Say Ava is away or late"), since "Ava is away or late" read as the school telling them.
 - **A number nobody could guess has its words:** "4 of 26", "12 of 20 min", "29 of 31 here so far". A ring by itself is for one face or one picture, and what a task is at goes on top of it, never under its text, where it reads as a mark.
@@ -28,6 +28,9 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 
 - **A teacher's Today** is the road of the day (their classes as circles on a line) and one cover that follows the clock. A child nobody can find comes before any class. "Did you finish?" is asked only while that class is on; then it waits as a card.
 - **Attendance is never closed.** "24 of 26 here" opens it again wherever it shows, since a child who walks in at 7:50 and stays marked away is a family told something untrue. A health alert is read under the child's name without a press.
+- **A piece of work says what its day is** ("By Friday", "Due Sun, Dec 13", "Given Tuesday"): a day alone read as given, as due and as late.
+- **"Ready in about 10 minutes",** since "Takes" read as the lesson's own length.
+- **While a grade is missing, the black button asks for it,** and "Report cards" is outlined.
 - **Giving work takes two presses,** because the page opens on the best guess, already filled in. The button says what goes out.
 - **"They don't know where Omar is" is an alarm, never an answer,** and "No answer" stands beside it, or a phone that rang out raises one. It stays on every private page of the people responsible until somebody says where Omar was found.
 - **A student isn't always a child, or always without an email.** Universities use this too, and a 15-year-old often has an address. So a student gets in with a class's code and a card or with an email of their own, both offered everywhere, and a rule for children asks the student's age first (`isGrownUp`).

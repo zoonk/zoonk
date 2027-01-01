@@ -2813,7 +2813,7 @@
     { "operation": "keepLessonClock", "body": { "data": { "status": "updated" } } },
     {
       "operation": "finishLesson",
-      "body": { "data": { "finished": { "right": 2, "waiting": 0, "wrong": 1 } } }
+      "body": { "data": { "finished": { "right": 2, "waiting": 0, "wrong": 1 }, "goal": null } }
     },
     {
       "operation": "seeGivenWork",

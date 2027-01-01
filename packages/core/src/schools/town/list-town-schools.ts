@@ -1,9 +1,8 @@
 import { tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { checkOpen } from "../access/check-open";
 import { defineSchoolList } from "../access/define-school-capability";
-import { type SchoolFacts } from "../access/school-facts";
+import { takesAttendance } from "../attendance/takes-attendance";
 import { FEWEST_STUDENTS } from "../results/small-groups";
 import { type Came, countHere, countStudents, findLateStarts } from "./count-schools";
 
@@ -30,11 +29,6 @@ export const hideFew = (count: number) => (count < FEWEST_STUDENTS ? null : coun
 
 export function showCame(came: Came | undefined): z.output<typeof cameSchema> | null {
   return came && came.of >= FEWEST_STUDENTS ? { here: came.here, of: came.of } : null;
-}
-
-/** A school may take attendance another way, and then nobody waits for it here. */
-export function takesAttendance(school: SchoolFacts): boolean {
-  return checkOpen(school, { action: "see", area: "attendance" }) !== "absent";
 }
 
 export const byName = (a: { name: string }, b: { name: string }) =>

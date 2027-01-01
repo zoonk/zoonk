@@ -18,11 +18,20 @@ export function CheckFrame({
   exitHref,
   footer,
   item: { name, personId },
+  menu,
+  progress,
   queue: { index, total, undo },
   side,
   work,
 }: CheckProps & {
   footer: React.ReactNode;
+  /**
+   * The "…", for what's done less often. It stands in place of how far along the pile is, which over one work's own
+   * steps reads as theirs.
+   */
+  menu?: React.ReactNode;
+  /** How far along this one is, when it's read one thing at a time. */
+  progress?: React.ComponentProps<typeof TaskFrame>["progress"];
   /** What there is to say of it, in sight whatever is read of the work. */
   side: React.ReactNode;
   work: React.ReactNode;
@@ -45,7 +54,8 @@ export function CheckFrame({
               variant="ghost"
             />
           )}
-          {total > 1 && (
+          {menu}
+          {total > 1 && !menu && (
             <span className="text-muted-foreground text-sm whitespace-nowrap tabular-nums">
               {t({
                 description: "Which one of several is on the screen, such as 1 of 3.",
@@ -62,6 +72,7 @@ export function CheckFrame({
           <span className="truncate">{name.short}</span>
         </h1>
       }
+      progress={progress}
     >
       <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col lg:grid lg:grid-cols-[3fr_2fr] lg:gap-14 lg:px-8">
         <div

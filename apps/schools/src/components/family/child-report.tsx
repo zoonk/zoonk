@@ -30,6 +30,7 @@ import { KindPicture, SubjectPicture } from "../look/picture";
 import { ResultText, useMarkText } from "../marks/mark-text";
 import { MyYear } from "../marks/my-year";
 import { TermHeading, TermMarks } from "../marks/term-marks";
+import { ChildSoFar } from "./child-so-far";
 import { ReadAloudButton } from "./read-aloud-button";
 import { TestRow } from "./report-test-row";
 
@@ -207,7 +208,10 @@ function LatestTerm({ report, words }: { report: Report; words: Words }) {
   );
 }
 
-/** How a child is doing, for a tired parent to read or hear: each subject, what to do at home, and the rest by its picture. */
+/**
+ * How a child is doing, for a tired parent to read or hear: each subject, what to do at home, and the rest by its
+ * picture. Before any grade, that rest is the page.
+ */
 export function ChildReport({
   days,
   name,
@@ -256,6 +260,10 @@ export function ChildReport({
     },
   };
 
+  if (!term) {
+    return <ChildSoFar days={days} notes={notes} tests={tests} />;
+  }
+
   const open = (sheet: Sheet) => ({ onClick: () => setOpened(sheet) });
 
   return (
@@ -266,7 +274,7 @@ export function ChildReport({
         {tests.length > 0 && <Door kind="test" open={open("tests")} title={sheets.tests.title} />}
         {notes && <Door kind="notes" open={open("notes")} title={sheets.notes.title} />}
         {days && <Door kind="plan" open={open("days")} title={sheets.days.title} />}
-        {report && term && (
+        {report && (
           <Door
             kind="reportCard"
             open={{ href: `/children/${personId}/report/paper` }}

@@ -9,6 +9,7 @@ export function GradePick({
   children,
   disabled = false,
   grades,
+  id,
   label,
   onPick,
   value,
@@ -17,6 +18,8 @@ export function GradePick({
   children?: React.ReactNode;
   disabled?: boolean;
   grades: readonly Grade[];
+  /** For a label that shows over it. */
+  id?: string;
   label: string;
   onPick: (key: string) => void;
   value: string;
@@ -27,6 +30,7 @@ export function GradePick({
     <NativeSelect
       aria-label={label}
       disabled={disabled}
+      id={id}
       onChange={(event) => onPick(event.target.value)}
       value={value}
     >

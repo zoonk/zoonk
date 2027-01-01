@@ -14,9 +14,9 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
-import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { OpenLineButton } from "../look/open-line";
 import { Pager } from "../look/pager";
 import { SchoolCover } from "../look/school-cover";
 import { useStudentNames } from "./student-names";
@@ -26,8 +26,6 @@ const MOST_FACES = 3;
 
 export type StuckGroup = ClassLearningView["groups"][number] & {
   classSubjectId: string;
-  /** Without any, what helps is teaching it again. */
-  hasPractice: boolean;
   skillName: string;
 };
 
@@ -47,20 +45,7 @@ function StuckLine({ group: { choice, skillName } }: { group: StuckGroup }) {
 
   return (
     <Drawer>
-      <DrawerTrigger
-        render={
-          <button
-            className="hover:text-foreground focus-visible:ring-ring/50 hit-area relative rounded-md text-start outline-none focus-visible:ring-[3px]"
-            type="button"
-          />
-        }
-      >
-        {words}
-        <ChevronRightIcon
-          aria-hidden="true"
-          className="ms-0.5 inline-block size-4 align-[-0.1875em] rtl:rotate-180"
-        />
-      </DrawerTrigger>
+      <DrawerTrigger render={<OpenLineButton />}>{words}</DrawerTrigger>
       <DrawerPopup>
         <SheetHeader>
           <DrawerTitle>{choice.question}</DrawerTitle>

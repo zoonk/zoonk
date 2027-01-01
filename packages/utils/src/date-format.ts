@@ -133,14 +133,22 @@ const THIN_SPACES = /[\u2009\u202F]/gu;
 
 /**
  * A timetable's hour ("13:30") as the language writes it. From 7:00 to 18:59 no two hours look alike, so
- * AM and PM go; an evening class keeps them.
+ * AM and PM go; an evening class keeps them, and so do all the hours of a column that has one (`isWhole`).
  */
-export function formatClockTime({ locale, time }: { locale: string; time: string }): string {
-  const isDaytime = time >= "07:00" && time < "19:00";
+export function formatClockTime({
+  isWhole = false,
+  locale,
+  time,
+}: {
+  isWhole?: boolean;
+  locale: string;
+  time: string;
+}): string {
+  const isPlain = !isWhole && time >= "07:00" && time < "19:00";
 
   return getDateFormatter(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
     .formatToParts(new Date(`1970-01-01T${time}:00Z`))
-    .filter(({ type }) => type !== "dayPeriod" || !isDaytime)
+    .filter(({ type }) => type !== "dayPeriod" || !isPlain)
     .map(({ value }) => value)
     .join("")
     .replaceAll(THIN_SPACES, " ")

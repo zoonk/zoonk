@@ -10,7 +10,7 @@ import { getKindPicture } from "../look/kind-stickers";
 
 const SHOWN = 5;
 
-/** The newest first. Somebody who missed many has the rest one press away. */
+/** The newest first, or that there are none. Somebody who missed many has the rest one press away. */
 export function DaysMissed({
   days,
 }: {
@@ -21,6 +21,20 @@ export function DaysMissed({
   const [showsAll, setShowsAll] = useState(false);
   const newest = days.toReversed();
   const shown = showsAll ? newest : newest.slice(0, SHOWN);
+
+  if (days.length === 0) {
+    return (
+      <ListGroup>
+        <PictureRow
+          picture={getKindPicture("nothing")}
+          title={t({
+            description: "On a student's page, when they came every day of this term, and on time.",
+            message: "Here every day",
+          })}
+        />
+      </ListGroup>
+    );
+  }
 
   return (
     <div className="flex flex-col items-start gap-2">

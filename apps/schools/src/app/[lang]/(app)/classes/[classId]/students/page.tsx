@@ -6,7 +6,7 @@ import { AddStudents } from "@/components/classes/add-students";
 import { toClassView } from "@/components/classes/to-class-view";
 import { ClassCircle } from "@/components/look/class-circle";
 import { SchoolCover } from "@/components/look/school-cover";
-import { StudentTiles } from "@/components/look/student-tiles";
+import { StudentWall } from "@/components/look/student-wall";
 import { getClassStudentsPath } from "@/lib/class-paths";
 import { isByNumber } from "@/lib/is-by-number";
 import { getAddStudentPath, getClassPath, getStudentPath } from "@/lib/school-paths";
@@ -73,7 +73,7 @@ async function Students({ params }: Params) {
       {students.length > 0 ? (
         <>
           <StuckCover groups={groups} seen={seen} />
-          <StudentTiles
+          <StudentWall
             label={t("Students")}
             students={students.map(({ alerts, name: called, number, personId }) => ({
               alerts,

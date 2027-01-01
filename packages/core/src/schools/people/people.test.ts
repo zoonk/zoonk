@@ -293,6 +293,43 @@ describe("the people of a school", () => {
     ]);
   });
 
+  it("tells an adult nobody can write to from no adult at all, so the office adds nobody twice", async () => {
+    const { classId, schoolId } = world.home;
+    const asOffice = <T>(act: () => Promise<T>) => world.as("office", act);
+
+    const { personId } = await ready(
+      asOffice(() =>
+        changeSchool(addStudent, {
+          classId,
+          facts: { familyName: "Park", givenName: "Jun" },
+          schoolId,
+          startsOn: "2026-09-16",
+        }),
+      ),
+    );
+
+    const see = () => asOffice(() => askSchool(seePerson, { personId }));
+
+    await expect(see()).resolves.toMatchObject({
+      data: { student: { hasAdults: false, hears: [] } },
+    });
+
+    await ready(
+      asOffice(() =>
+        changeSchool(addGuardian, {
+          ...ALL_RIGHTS,
+          adult: { familyName: "Park", givenName: "Min" },
+          personId,
+          relation: "grandfather",
+        }),
+      ),
+    );
+
+    await expect(see()).resolves.toMatchObject({
+      data: { student: { hasAdults: true, hears: [] } },
+    });
+  });
+
   it("stops an adult at once when custody changes, whatever they had open", async () => {
     const { personId, schoolId } = world.home;
 

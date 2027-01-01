@@ -1,10 +1,11 @@
 "use client";
 
 import { getKindPicture } from "@/components/look/kind-stickers";
+import { KindPicture } from "@/components/look/picture";
 import { ON_COVER_CLASS, SchoolCover } from "@/components/look/school-cover";
 import { useChange } from "@/lib/use-change";
 import { type LanguageWeeks } from "@zoonk/core/schools/language/language-weeks";
-import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
+import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -17,8 +18,7 @@ import { AmountAnswers, DEFAULT_MINUTES } from "./amount-tiles";
 import { MinutesSheet } from "./minutes-sheet";
 import { classProgress } from "./week";
 
-/** A cover has room for three, and its title counts the class. */
-const MOST_FACES = 3;
+const THIN_RING = 5;
 
 /** A class that learns a language: who did this week's minutes, or how many to ask for. */
 export function LanguageCover({
@@ -56,10 +56,6 @@ export function LanguageCover({
       week={week}
     />
   );
-
-  const faces = week.students
-    .slice(0, MOST_FACES)
-    .map(({ name, personId }) => ({ id: personId, name: name.full }));
 
   const seeWho = (
     <LearnLink
@@ -104,7 +100,15 @@ export function LanguageCover({
     <>
       <SchoolCover
         actions={seeWho}
-        art={<CoverFaces people={faces} />}
+        art={
+          <ProgressRing
+            className="size-28 lg:size-36"
+            share={count > 0 ? done / count : 0}
+            strokeWidth={THIN_RING}
+          >
+            <KindPicture className="size-14 lg:size-18" kind="minutes" />
+          </ProgressRing>
+        }
         chip={
           canTeach && (
             <Button
@@ -122,7 +126,12 @@ export function LanguageCover({
         line={isAhead ? t("From {date}", { date: format(starts) }) : t("This week")}
         title={
           count > 0
-            ? t("{done} of {count} did it", { count: String(count), done: String(done) })
+            ? t({
+                description:
+                  "On a language class's page, over “This week”: how many of its students practiced all the minutes their teacher asks for.",
+                message: "{done} of {count} did their minutes",
+                values: { count: String(count), done: String(done) },
+              })
             : none
         }
       />

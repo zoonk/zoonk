@@ -1,6 +1,10 @@
 import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
 
-/** One sticker for each kind of thing, the same on every page. Lessons and topics have their own. */
+/**
+ * One sticker for each kind of thing, the same on every page. Lessons and topics have their own.
+ *
+ * @lintignore Knip doesn't see the script that draws the phones' pictures from this.
+ */
 export const KIND_STICKERS = {
   activity: "fabric scissors",
   ai: "light bulb",
@@ -40,6 +44,7 @@ export const KIND_STICKERS = {
   school: "school building",
   sick: "thermometer",
   somethingElse: "pencil",
+  spreadsheet: "computer",
   talk: "speech bubble",
   test: "exam paper",
   theirWork: "notebook",
@@ -56,7 +61,11 @@ export function getKindPicture(kind: PictureKind) {
   return getSticker(KIND_STICKERS[kind]);
 }
 
-/** By the keys every place gives its subjects. A place's own subject is a book. */
+/**
+ * By the keys every place gives its subjects. A place's own subject is a book.
+ *
+ * @lintignore Knip doesn't see the script that draws the phones' pictures from this.
+ */
 export const SUBJECT_STICKERS: Readonly<Record<string, StickerName>> = {
   art: "paintbrush",
   arts: "paintbrush",
@@ -76,6 +85,11 @@ export const SUBJECT_STICKERS: Readonly<Record<string, StickerName>> = {
   sociology: "quill",
 };
 
+/**
+ * Subjects that are a language, which are the school's own or one it learns.
+ *
+ * @lintignore Knip doesn't see the script that draws the phones' pictures from this.
+ */
 export const LANGUAGE_SUBJECTS: Readonly<Record<string, string>> = {
   english: "en",
   portuguese: "pt",

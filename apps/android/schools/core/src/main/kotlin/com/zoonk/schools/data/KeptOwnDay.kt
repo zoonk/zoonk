@@ -25,7 +25,7 @@ class KeptOwnDay(
     // Who's there and who's coming changes by the minute.
     private val lines =
         KeptRead("own-lines", SeeTalkOutput.serializer(), talk, kept, sessions) {
-            it.copy(asked = null, helper = null, helpers = emptyList(), isAnybodyThere = false)
+            it.copy(asked = null, helpers = emptyList(), isAnybodyThere = false)
         }
 
     /** What the last opening left, before anything is asked of the school. */

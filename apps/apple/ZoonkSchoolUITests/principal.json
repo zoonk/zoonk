@@ -310,7 +310,8 @@
               "seeNotes": true,
               "writeNotes": true
             },
-            "name": { "full": "Freya Holm", "initials": "FH", "kept": "Freya", "short": "Freya" }
+            "name": { "full": "Freya Holm", "initials": "FH", "kept": "Freya", "short": "Freya" },
+            "hasAdults": null
           }
         }
       }

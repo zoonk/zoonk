@@ -2,7 +2,7 @@ import { foundRow } from "@zoonk/db";
 import { activityContentFixtures, drawnSort } from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it } from "vitest";
 import { asSchool } from "../../_test-utils/school-class";
@@ -59,8 +59,23 @@ describe("who in a class needs a hand", () => {
       await finishAs(schoolClass, given, { workId: work.id });
     }
 
+    const stuck = { choice: { picked: wrong?.label }, personIds: { length: 2 }, skillId: skill.id };
+
     await expect(ready(askSchool(seeClassLearning, { classSubjectId }))).resolves.toMatchObject({
-      groups: [{ choice: { picked: wrong?.label }, personIds: { length: 2 }, skillId: skill.id }],
+      groups: [{ ...stuck, hasPractice: false }],
+    });
+
+    // A question for older readers is no practice for them.
+    await itemFixture({ skillId: skill.id });
+
+    await expect(ready(askSchool(seeClassLearning, { classSubjectId }))).resolves.toMatchObject({
+      groups: [{ ...stuck, hasPractice: false }],
+    });
+
+    await itemFixture({ skillId: skill.id, stage: "youngTeens" });
+
+    await expect(ready(askSchool(seeClassLearning, { classSubjectId }))).resolves.toMatchObject({
+      groups: [{ ...stuck, hasPractice: true }],
     });
   });
 });

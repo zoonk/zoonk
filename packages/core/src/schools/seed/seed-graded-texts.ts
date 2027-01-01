@@ -2,6 +2,7 @@ import "server-only";
 import { tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { workInSchool } from "../access/work-in-school";
+import { sealWords } from "../work/own-words";
 import { toJson } from "../work/to-json";
 import { listRubricPoints } from "../writing/rubrics";
 import { TOP_LEVEL } from "../writing/writing-points";
@@ -15,7 +16,14 @@ import {
 } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
 
-type Graded = { className: string; school: SeededSchool; subject: string; teacher: SeededName };
+type Graded = {
+  className: string;
+  school: SeededSchool;
+  subject: string;
+  teacher: SeededName;
+  /** What one of them typed for the last text, and what their teacher wrote back. Everybody else wrote on paper. */
+  typed?: { name: SeededName; reply: string; text: string };
+};
 
 /** The age of a sixth grade, which is all of these. */
 const AGE = 11;
@@ -52,7 +60,7 @@ function levelAt({ nth, point, student }: Record<"nth" | "point" | "student", nu
   return Math.min(first + move, TOP_LEVEL);
 }
 
-async function seedOne({ className, school, subject, teacher }: Graded): Promise<void> {
+async function seedOne({ className, school, subject, teacher, typed }: Graded): Promise<void> {
   const { classes, key, place } = school;
   const language = place === "BR" ? "pt" : "en";
   const students = classes.find(({ name }) => name === className)?.students ?? [];
@@ -110,6 +118,11 @@ async function seedOne({ className, school, subject, teacher }: Graded): Promise
         sentAt: at,
         startedAt: at,
         state: "finished" as const,
+        ...(typed?.name.join(" ") === who.join(" ") &&
+          nth === TEXTS[language].length - 1 && {
+            reply: typed.reply,
+            words: sealWords([typed.text]),
+          }),
       }));
 
       // oxlint-disable-next-line no-await-in-loop -- The same.

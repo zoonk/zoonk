@@ -86,6 +86,7 @@ export function Roster({
       title={title}
     >
       <StudentWall
+        label={t("Students")}
         students={week.students
           .toSorted((a, b) => group(a) - group(b))
           .map((student) => ({

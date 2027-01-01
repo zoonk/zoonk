@@ -16,7 +16,7 @@ import { AwayCover, MissingCovers } from "../../absences/missing-covers";
 import { getKindPicture } from "../../look/kind-stickers";
 import { SchoolCover } from "../../look/school-cover";
 import { WaitingCards, type WaitingThing } from "../../look/waiting-cards";
-import { useClassesDone } from "../../rounds/use-classes-done";
+import { useTookIt } from "../../rounds/use-took-it";
 import { type MyStep } from "../my-steps";
 import { useNow } from "../use-now";
 import { type PrivateCount } from "../use-private-counts";
@@ -55,7 +55,7 @@ export function useAllThings({
   own: LeaderThing[];
   quiet: WaitingThing[];
 } {
-  const sayDone = useClassesDone();
+  const sayTook = useTookIt();
   const own = useLeaderThings({ counts, now, requests, schoolId, schools });
 
   return {
@@ -70,7 +70,7 @@ export function useAllThings({
       })),
       ...tests.map(({ done, of, roundId, title }) => ({
         key: roundId,
-        line: sayDone({ done, of }),
+        line: sayTook({ done, of }),
         open: { href: getRoundPath(roundId) },
         picture: getKindPicture("test"),
         title,

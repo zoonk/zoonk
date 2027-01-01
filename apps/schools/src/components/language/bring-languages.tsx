@@ -2,7 +2,6 @@
 
 import { StepPage, type StepSchool } from "@/components/setup/step-page";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -12,21 +11,40 @@ import { useExtracted } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { bringLanguagesAction } from "./bring-action";
 
-function ReportSteps({ isForSomeone = false }: { isForSomeone?: boolean }) {
+/** Nobody has the reports in hand yet, so how to get them is the page. */
+function ReportSteps() {
   const t = useExtracted();
 
+  const steps = [
+    t({
+      description: "First of three steps to get a class's report from Duolingo for Schools.",
+      message: "Open a class in Duolingo for Schools",
+    }),
+    t({
+      description:
+        "Second of three steps to get a class's report. “Students” and “Export Activity” are what Duolingo for Schools calls them.",
+      message: "In Students, press Export Activity",
+    }),
+    t({
+      description: "Last of three steps to get a class's report from Duolingo for Schools.",
+      message: "Do the same for each class",
+    }),
+  ];
+
   return (
-    <QuietDisclosure label={t("How do I get them?")}>
-      <ol className="flex list-decimal flex-col gap-3 ps-5">
-        <li>{t("Open a class in Duolingo for Schools and go to Students.")}</li>
-        <li>{t("Choose a date range and press Export Activity.")}</li>
-        <li>
-          {isForSomeone
-            ? t("Repeat for each class.")
-            : t("Repeat for each class. Choose all the reports here at once.")}
+    <ol className="divide-border/60 mx-auto flex w-full max-w-sm flex-col divide-y">
+      {steps.map((step, index) => (
+        <li className="flex items-center gap-4 py-4 text-base" key={step}>
+          <span
+            aria-hidden="true"
+            className="bg-muted grid size-9 shrink-0 place-items-center rounded-full font-medium tabular-nums"
+          >
+            {index + 1}
+          </span>
+          {step}
         </li>
-      </ol>
-    </QuietDisclosure>
+      ))}
+    </ol>
   );
 }
 
@@ -52,9 +70,7 @@ export function AskToBring({ names, school }: { names: readonly string[]; school
       school={school}
       title={t("Bring your classes from Duolingo")}
     >
-      <div className="flex flex-col items-center">
-        <ReportSteps isForSomeone />
-      </div>
+      <ReportSteps />
     </StepPage>
   );
 }
@@ -114,7 +130,6 @@ export function BringLanguages({ school }: { school: StepSchool & { id: string }
             </BottomBarActions>
           </BottomBar>
         }
-        line={t("Each class has a report you can download.")}
         picture="worksheet"
         school={school}
         title={t("Bring your classes from Duolingo")}
@@ -131,10 +146,12 @@ export function BringLanguages({ school }: { school: StepSchool & { id: string }
             event.target.value = "";
           }}
         />
-        <div className="flex flex-col items-center gap-2">
-          {error && <p role="alert">{error}</p>}
-          <ReportSteps />
-        </div>
+        <ReportSteps />
+        {error && (
+          <p className="text-center" role="alert">
+            {error}
+          </p>
+        )}
       </StepPage>
     </div>
   );

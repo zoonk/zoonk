@@ -19,6 +19,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Door, Doors } from "../look/doors";
 import { getKindPicture } from "../look/kind-stickers";
+import { OpenLineButton } from "../look/open-line";
 import { SchoolCover } from "../look/school-cover";
 import { AskSubjects } from "./ask-subjects";
 import { PickTeams } from "./pick-teams";
@@ -133,13 +134,9 @@ export function StartWithSet({
             )
           }
           line={
-            <Button
-              className="text-muted-foreground -ms-2 h-9 px-2 text-base font-normal"
-              onClick={() => setOpen("questions")}
-              variant="ghost"
-            >
+            <OpenLineButton aria-haspopup="dialog" onClick={() => setOpen("questions")}>
               {howMany}
-            </Button>
+            </OpenLineButton>
           }
           picture={getKindPicture("askClass")}
           title={set.title}

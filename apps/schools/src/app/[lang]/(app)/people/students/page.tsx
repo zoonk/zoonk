@@ -1,4 +1,4 @@
-import { StudentTiles } from "@/components/look/student-tiles";
+import { StudentWall } from "@/components/look/student-wall";
 import { ClassRow } from "@/components/school/class-row";
 import { PeoplePage } from "@/components/school/people-page";
 import { readClassPeople } from "@/components/school/read-class-people";
@@ -8,8 +8,6 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
 type Props = PageProps<"/[lang]/people/students">;
-
-const NO_ALERTS: readonly string[] = [];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -30,10 +28,9 @@ async function Students({
     <>
       {picked && <ClassRow data={data} path="/people/students" pickedId={picked.id} />}
       {people.length > 0 ? (
-        <StudentTiles
+        <StudentWall
           label={picked?.name ?? t("Students")}
           students={people.map(({ id, name }) => ({
-            alerts: NO_ALERTS,
             href: getStudentPath(id),
             name: { full: name, short: name },
             personId: id,

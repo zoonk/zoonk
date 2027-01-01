@@ -90,7 +90,9 @@ internal fun placesOf(here: PeopleHere): List<Place> {
             else -> null
         },
         Place.Library.takeIf { school.hasLibrary && !school.runsSchool },
-        Place.Messages.takeIf { here.current?.who?.schools?.any { it.isFamily } == true || school.keepsRecords && "messages" in school.areas },
+        Place.Messages.takeIf {
+            here.current?.who?.schools?.any { it.isFamily } == true || (school.keepsRecords && "messages" in school.areas)
+        },
         Place.Results.takeIf { "results" in school.areas && school.kind != WhoAmIOutputSchoolsInner.Kind.SOLO },
     )
 }

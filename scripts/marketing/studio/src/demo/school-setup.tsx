@@ -9,24 +9,21 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
 import { SchoolApp } from "./school-app";
-import { toId, useCast, useSchoolPlace } from "./school-data";
+import { toId, toShownName, useCast, useSchoolPlace } from "./school-data";
 
 const NORTHERN_YEAR = ["2026-08-17", "2027-06-11"] as const;
 const SOUTHERN_YEAR = ["2027-02-08", "2027-12-17"] as const;
 
 const COUNTS = { classes: 18, families: 731, known: 0, staff: 38, students: 412 };
 
-const toPerson = (name: string, className: string) => ({
-  birthDate: null,
-  classes: [className],
-  isHere: false,
-  name,
-});
+/** The first classes of its list, and how many students each has. */
+const CLASSES = { "1A": 24, "1B": 23, "2A": 25, "2B": 24 };
+const NAMES_A_CLASS = 8;
 
-/** A class list that was read, with the only questions it left. */
+/** A class list that was read, before anybody is added. */
 export function ListRead() {
   const { language, place } = useSchoolPlace();
-  const { look, same } = useCast();
+  const { look, students } = useCast();
 
   return (
     <SchoolProviders>
@@ -37,7 +34,14 @@ export function ListRead() {
         school={look}
         schoolId={toId(1)}
         seen={{
-          classes: [],
+          classes: Object.entries(CLASSES).map(([name, count], index) => ({
+            key: name,
+            name,
+            names: students
+              .slice(index * NAMES_A_CLASS, (index + 1) * NAMES_A_CLASS)
+              .map((full) => toShownName(full).short),
+            students: count,
+          })),
           counts: COUNTS,
           doubts: {
             classes: [],
@@ -47,10 +51,7 @@ export function ListRead() {
             noClass: 0,
             pair: null,
             rows: [],
-            samePerson: same.map(([name, again], index) => {
-              const className = ["3A", "8B"][index] ?? "";
-              return { id: name, people: [toPerson(name, className), toPerson(again, className)] };
-            }),
+            samePerson: [],
             sharedName: null,
             teaches: [],
           },

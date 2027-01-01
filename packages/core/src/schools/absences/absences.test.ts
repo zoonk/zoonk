@@ -98,6 +98,12 @@ describe("an absence nobody explained", () => {
     );
   }
 
+  /** What the mother's Today says of Ava. */
+  async function readToday() {
+    const children = await world.as("mother", () => askSchool(listChildren, {}));
+    return children.status === "ready" ? children.data[0]?.today.state : null;
+  }
+
   async function see(place: { day?: string; slot?: number } = {}) {
     const { classId } = world.home;
     const at = { classId, day: TODAY, ...place };
@@ -1159,6 +1165,25 @@ describe("an absence nobody explained", () => {
     await expect(world.as("mother", () => askSchool(listChildren, {}))).resolves.toMatchObject({
       data: [{ today: { at: null, state: "unknown" } }],
     });
+  });
+
+  it("says nobody took attendance only once a child's class began, and not of one whose family said why", async () => {
+    vi.setSystemTime(new Date(`${TODAY}T12:00:00Z`));
+
+    await expect(readToday()).resolves.toBe("unknown");
+
+    vi.setSystemTime(new Date(`${TODAY}T14:30:00Z`));
+
+    await expect(readToday()).resolves.toBe("notTaken");
+
+    wait(12 * 60 * MINUTE);
+
+    await expect(readToday()).resolves.toBe("unknown");
+
+    vi.setSystemTime(new Date(`${TODAY}T14:30:00Z`));
+    await announce(TODAY, TODAY);
+
+    await expect(readToday()).resolves.toBe("unknown");
   });
 
   it("says at night that the school day is over, so nobody reads that their child is still there", async () => {

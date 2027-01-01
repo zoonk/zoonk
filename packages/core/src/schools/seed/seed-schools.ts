@@ -190,7 +190,7 @@ const RIVERBEND: SeededSchool = {
       alert: {
         kind: "allergy",
         name: ["Ben", "Ito"],
-        words: "Peanuts. The pen is in the office, top drawer.",
+        words: "Peanuts. EpiPen in the office, top drawer.",
       },
       className: "6A",
       subject: "math",
@@ -836,7 +836,7 @@ const QUARRY_HILL: SeededSchool = {
       alert: {
         kind: "allergy",
         name: ["Finn", "Maddox"],
-        words: "Bee stings. The pen is in the school bag.",
+        words: "Bee stings. EpiPen in the school bag.",
       },
       className: "6 North",
       subject: "math",
@@ -1205,6 +1205,14 @@ async function seedRiverbendTeam(): Promise<void> {
   ]);
 }
 
+/** A text that came back to Mina, with the words of its teacher. */
+const MINAS_TEXT = {
+  name: ["Mina", "Cho"],
+  reply:
+    "The story about your bus is the part I’ll remember, because it shows why somebody needs a phone. Say what you think in your first sentence next time, so we know where you’re going.",
+  text: "Some people say phones are bad at school and some people say they are good.\n\nLast week my bus broke down and I got home an hour late. I called my mom so nobody got scared. If my phone was at home I would not know what to do.\n\nPhones can also be a problem. In class people look at them and miss what the teacher says. So I think we should bring them, but keep them in our bags until the last bell.",
+} as const;
+
 /**
  * Invented schools in five countries, one of them a town with six. Marina works in two of them and has a
  * daughter in a third. The sign-ins are in the local app guide.
@@ -1277,7 +1285,7 @@ export async function seedSchools(): Promise<void> {
   ]);
 
   await seedGradedTexts([
-    { className: "6A", school: RIVERBEND, subject: "english", teacher: ["Grace", "Lin"] },
+    { ...math, subject: "english", typed: MINAS_TEXT },
     ...TOWN_SCHOOLS.map((school) => ({
       className: "6º A",
       school,
