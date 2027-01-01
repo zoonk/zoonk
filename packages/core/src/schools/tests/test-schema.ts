@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { itemImageSchema } from "../../library/items/item-image";
 import { shaped } from "../access/shaped";
 import { shownNameSchema } from "../day/see-class";
 import { skillCodeSchema } from "../library/skill-codes";
@@ -13,6 +14,8 @@ import { takersSchema } from "./who-takes";
 const choiceTallySchema = z.object({
   count: z.int(),
   isRight: z.boolean(),
+  /** What a child who doesn't read yet touches. Null for an answer somebody reads. */
+  picture: itemImageSchema.nullable(),
   /** Null for true and false, whose words are the app's. */
   text: z.string().nullable(),
 });
@@ -29,6 +32,8 @@ const questionSchema = z.object({
   /** We found its key wrong once the term was closed: the right one, and whose score would move. */
   found: z.object({ moves: z.array(z.string()), right: z.int().nullable() }).nullable(),
   id: z.string(),
+  /** A voice asks it, and its answers are pictures. */
+  isHeard: z.boolean(),
   itemId: z.string().nullable(),
   language: z.string(),
   /** How many answered. */
@@ -75,6 +80,8 @@ export const testSchema = z.object({
   isForAll: z.boolean(),
   isGiven: z.boolean(),
   /** Whoever is asking gave it, so it's theirs to give another class. */
+  /** Whoever takes it doesn't read yet, so it's asked by a voice on a screen, and in no other way. */
+  isHeard: z.boolean(),
   isMine: z.boolean(),
   /** On screens, given and not closed yet, so somebody could still take it. */
   isOpen: z.boolean(),

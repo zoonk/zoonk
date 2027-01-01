@@ -10,37 +10,35 @@ import { CURRICULA_TAG, listPlaceCurricula } from "../curricula/shared-curricula
 import { findPlace } from "../places/find-place";
 import { type Localized } from "../places/place-schema";
 import { type TeachingTrack } from "../teaching/list-teaching";
-import { keepAskable } from "./count-questions";
+import { canWriteFor } from "../work/old-enough";
+import { countAskable } from "./count-questions";
 import { type ListedItem } from "./library-contract";
 import { listGradeItems } from "./shared-items";
 import { nameSubjects, readTracks } from "./teaching-tracks";
 
-type Taught = { curriculum: string; gradeKey: string; skillIds: string[]; subjectKey: string };
+type Taught = { curriculum: string; gradeKey: string; subjectKey: string };
 
-/** The skills behind each grade of each subject of these curricula. */
-async function listGradeSkills(publisherIds: string[]): Promise<Taught[]> {
+/** What these curricula teach in each grade. */
+async function listTaught(publisherIds: string[]): Promise<Taught[]> {
   "use cache";
   cacheLife("catalog");
   cacheTag(CURRICULA_TAG, SCHOOL_LIBRARY_CACHE_TAG);
 
   return readSharedLibrary(async (db) => {
     const { rows } = await db.execute<Taught>(sql`
-      SELECT framework.publisher_id AS curriculum, grade AS "gradeKey", subject AS "subjectKey",
-        array_agg(DISTINCT link.skill_id::text) AS "skillIds"
+      SELECT DISTINCT framework.publisher_id AS curriculum, grade AS "gradeKey", subject AS "subjectKey"
       FROM curriculum_items item
-        JOIN curriculum_frameworks framework ON framework.id = item.framework_id
-        JOIN curriculum_item_skills link ON link.item_id = item.id,
+        JOIN curriculum_frameworks framework ON framework.id = item.framework_id,
         unnest(item.grade_keys) AS grade, unnest(item.subject_keys) AS subject
       WHERE item.is_teachable AND framework.school_id = ${SHARED_LIBRARY}::uuid
-        AND framework.publisher_id = ANY(${sql.param(publisherIds)}::text[])
-      GROUP BY 1, 2, 3`);
+        AND framework.publisher_id = ANY(${sql.param(publisherIds)}::text[])`);
 
     return rows;
   });
 }
 
 export type QuestionShelf = {
-  /** Null when nobody wrote a question for any of its grades yet. */
+  /** Null where nothing official is taught. */
   gradeKey: string | null;
   gradeKeys: string[];
   items: (ListedItem & { questions: number })[];
@@ -91,7 +89,7 @@ function listGradesToShow({
   return [...own, ...before];
 }
 
-/** The official codes of one grade and subject that have questions, starting from what this teacher teaches. */
+/** The official codes of one grade and subject, with how many questions each has, starting from what this teacher teaches. */
 export async function getQuestionShelf({
   grade,
   place: code,
@@ -123,12 +121,12 @@ export async function getQuestionShelf({
   const ageOf = (key: string) =>
     grades.find((one) => one.key === key)?.age ?? ages.get(key) ?? null;
 
-  const taught = await keepAskable({
-    ageOf: ({ gradeKey }) => ageOf(gradeKey),
-    items: await listGradeSkills(
-      toIdKey([...toFollowed(tracks), ...placed.map(({ publisherId }) => publisherId)]),
-    ),
-  });
+  const all = await listTaught(
+    toIdKey([...toFollowed(tracks), ...placed.map(({ publisherId }) => publisherId)]),
+  );
+
+  // Nobody writes for a child younger than the first grade.
+  const taught = all.filter(({ gradeKey }) => canWriteFor(ageOf(gradeKey) ?? 0));
 
   const has = new Set(taught.map(({ gradeKey }) => gradeKey));
 
@@ -167,7 +165,7 @@ export async function getQuestionShelf({
       gradeKey,
       gradeKeys,
       items: list
-        ? await keepAskable({
+        ? await countAskable({
             ageOf: () => ageOf(list.gradeKey),
             items: await listGradeItems({
               curriculum: list.curriculum,

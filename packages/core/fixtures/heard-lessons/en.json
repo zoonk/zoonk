@@ -83,7 +83,8 @@
         }
       ],
       "skill": 1,
-      "parts": [1]
+      "parts": [1],
+      "standsAlone": true
     },
     {
       "kind": "pick",
@@ -131,7 +132,8 @@
         }
       ],
       "skill": 1,
-      "parts": [1]
+      "parts": [1],
+      "standsAlone": true
     },
     {
       "kind": "see",
@@ -192,7 +194,8 @@
         }
       ],
       "skill": 1,
-      "parts": [1]
+      "parts": [1],
+      "standsAlone": true
     }
   ],
   "voice": [

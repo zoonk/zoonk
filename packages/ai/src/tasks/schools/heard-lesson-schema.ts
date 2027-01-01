@@ -2,7 +2,7 @@ import { z } from "zod";
 import { countedThingsSchema } from "../images/counted-things";
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what's heard comes first, then what's seen, then what's touched. */
-const pictureSchema = z.object({
+export const heardPictureRequestSchema = z.object({
   prompt: z.string(),
   alt: z.string(),
   counted: countedThingsSchema.nullable(),
@@ -14,7 +14,7 @@ const seeScreen = z.object({
   kind: z.literal("see"),
   says: z.string(),
   words: z.string().nullable(),
-  picture: pictureSchema,
+  picture: heardPictureRequestSchema,
   ...about,
 });
 
@@ -23,15 +23,17 @@ const pickScreen = z.object({
   says: z.string(),
   words: z.string().nullable(),
   /** What the question is about, when that isn't only its answers. */
-  picture: pictureSchema.nullable(),
+  picture: heardPictureRequestSchema.nullable(),
   options: z.array(
     z.object({
       says: z.string(),
-      picture: pictureSchema,
+      picture: heardPictureRequestSchema,
       isRight: z.boolean(),
       feedback: z.string(),
     }),
   ),
+  /** A child who never met this lesson could be asked it. */
+  standsAlone: z.boolean(),
   ...about,
 });
 
@@ -42,4 +44,5 @@ export const heardLessonSchema = z.object({ screens: z.array(z.union([seeScreen,
 /** A lesson for children who don't read yet: a voice says it, and they answer by touching a picture. */
 export type HeardLesson = z.infer<typeof heardLessonSchema>;
 export type HeardScreen = HeardLesson["screens"][number];
-export type HeardOption = Extract<HeardScreen, { kind: "pick" }>["options"][number];
+export type HeardPick = Extract<HeardScreen, { kind: "pick" }>;
+export type HeardOption = HeardPick["options"][number];

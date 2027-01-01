@@ -15,7 +15,7 @@ import { getPlan } from "../teaching/get-plan";
 import { seeCardTest } from "../tests/see-card-test";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
-import { getYoungest } from "../work/old-enough";
+import { getYoungest, isHeardAt } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { pickStage } from "../work/practice-to-give";
 import { listSkillsNow } from "../work/skills-now";
@@ -245,14 +245,16 @@ export async function getRoom({
         return { status: "notFound" };
       }
 
-      const age = getYoungest(room);
+      const youngest = getYoungest(room);
+      // Whoever doesn't read yet is asked with their own lesson on the board, and never with cards.
+      const age = isHeardAt(youngest) ? null : youngest;
       const topics = await listTopicsNow(room);
 
       const lessonIds = [
         ...new Set([...(await listLessonsNow(room)), ...(await listTopicLessons(topics))]),
       ];
 
-      const [names, pictures, skills] = await Promise.all([
+      const [names, pictures, all] = await Promise.all([
         getLessonNameRows(toIdKey(lessonIds)),
         listLessonPictures(toIdKey(lessonIds)),
         age === null
@@ -267,6 +269,7 @@ export async function getRoom({
             }),
       ]);
 
+      const skills = all.flatMap(({ hasQuestions, ...skill }) => (hasQuestions ? [skill] : []));
       const skill = skills.find(({ id }) => id === skillId) ?? skills[0];
 
       const planned = sessionId

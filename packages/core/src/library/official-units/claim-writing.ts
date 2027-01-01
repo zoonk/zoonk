@@ -18,12 +18,12 @@ import { sumOf } from "@zoonk/utils/number";
 /** What's written of an official item, which is everyone's. */
 export type ItemPiece = Exclude<
   ContentPiece,
-  "languageLesson" | "levelTest" | "ownLesson" | "topicLesson"
+  "languageLesson" | "levelTest" | "ownLesson" | "questions" | "topicLesson"
 >;
 
 /**
  * Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. Nobody has
- * run `writingTask` yet, so its own is worked out from what the same models took for a class.
+ * run `writingTask` or `questions` yet, so each is worked out from what the same models took for as many words.
  */
 const FORECAST_USD: Record<ContentPiece, number> = {
   classPlan: 1,
@@ -31,6 +31,7 @@ const FORECAST_USD: Record<ContentPiece, number> = {
   lessons: 1.65,
   levelTest: 1.1,
   ownLesson: 1,
+  questions: 0.15,
   topicLesson: 1,
   writingTask: 0.35,
 };
@@ -79,6 +80,8 @@ export type WantedItem = WritingKey & {
   isAgain?: boolean;
   minutes: number;
   pieces: ContentPiece[];
+  /** How many, for `questions`, which are written again each time somebody asks. */
+  questions?: number;
   subjectKey: string;
 };
 
@@ -160,9 +163,17 @@ async function findFullLimits({
 }
 
 const OUTLINE_USD = 1.5;
+/** A question that's heard has pictures to draw and lines to voice. */
+const HEARD_QUESTIONS_USD = 0.35;
+
+type Forecast = { minutes?: number; piece: ContentPiece; stage?: ContentStage | null };
 
 /** Three language bands before the first lesson. The outline has no lesson minutes. */
-function forecastPiece({ piece, minutes }: { piece: ContentPiece; minutes?: number }): number {
+function forecastPiece({ minutes, piece, stage }: Forecast): number {
+  if (piece === "questions" && stage === "firstReaders") {
+    return HEARD_QUESTIONS_USD;
+  }
+
   return piece === "languageLesson" && minutes === 0 ? OUTLINE_USD : FORECAST_USD[piece];
 }
 
@@ -189,6 +200,40 @@ export function listFullLimits({
     forecast: sumOf(pieces.map((piece) => FORECAST_USD[piece])),
     limits,
   });
+}
+
+type TakenRow = Pick<
+  ContentWriting,
+  "id" | "itemId" | "language" | "minutes" | "piece" | "set" | "stage" | "state"
+>;
+
+/**
+ * The row somebody has of a piece. A set of questions that's over is nobody's: the next one is another row, with a
+ * payer and a cost of its own.
+ */
+function findTaken({
+  item,
+  piece,
+  taken,
+}: {
+  item: WritingKey;
+  piece: ContentPiece;
+  taken: readonly TakenRow[];
+}): { before: TakenRow | undefined; set: number } {
+  const same = taken.filter(
+    (one) =>
+      one.itemId === item.itemId &&
+      one.language === item.language &&
+      one.piece === piece &&
+      one.stage === item.stage,
+  );
+
+  return piece === "questions"
+    ? {
+        before: same.find(({ state }) => state === "writing"),
+        set: Math.max(0, ...same.map(({ set }) => set)) + 1,
+      }
+    : { before: same[0], set: 1 };
 }
 
 /**
@@ -219,6 +264,7 @@ export async function claimWriting({
         language: true,
         minutes: true,
         piece: true,
+        set: true,
         stage: true,
         state: true,
       },
@@ -226,17 +272,10 @@ export async function claimWriting({
     });
 
     const wanted = items.flatMap(({ isAgain, pieces, ...item }) =>
-      pieces.map((piece) => ({
-        before: taken.find(
-          (one) =>
-            one.itemId === item.itemId &&
-            one.language === item.language &&
-            one.piece === piece &&
-            one.stage === item.stage,
-        ),
-        isAgain,
-        row: { ...item, piece },
-      })),
+      pieces.map((piece) => {
+        const { before, set } = findTaken({ item, piece, taken });
+        return { before, isAgain, row: { ...item, piece, set } };
+      }),
     );
 
     const free = wanted.flatMap(({ before, row }) => (before ? [] : [row]));
@@ -286,13 +325,13 @@ export async function claimWriting({
       tx,
     );
 
-    for (const { id, piece, minutes } of stopped) {
+    for (const { id, minutes, piece, stage } of stopped) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       await tx
         .update(tables.contentWritings)
         .set({
           endedAt: null,
-          forecastUsd: (paid.get(id) ?? 0) + forecastPiece({ minutes, piece }),
+          forecastUsd: (paid.get(id) ?? 0) + forecastPiece({ minutes, piece, stage }),
           state: "writing",
           tries: 0,
         })

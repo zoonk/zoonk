@@ -61,6 +61,7 @@ const lessonSchema = z.object({
         kind: z.literal("pick"),
         options: z.array(optionSchema),
         picture: pictureSchema.nullable(),
+        standsAlone: z.boolean(),
       }),
     ]),
   ),

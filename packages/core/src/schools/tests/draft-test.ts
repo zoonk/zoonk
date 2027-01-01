@@ -6,6 +6,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { findSchoolPlace } from "../schools/school-place";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
+import { isHeardAt } from "../work/old-enough";
 import { toJson } from "../work/to-json";
 import { holdDraftTest, pickWay, toDraftContent } from "./hold-test";
 import { refuseSecondDraft } from "./only-draft";
@@ -79,6 +80,7 @@ export const draftTest = defineSchoolChange({
     const id = randomUUIDv7();
 
     const questions = toGivenQuestions({ askOf: exam?.askOf, asks, byId: actor.personId, loaded });
+    const isHeard = isHeardAt(getYoungestInClass(given));
     const isWithoutCards = setup?.way === "cards" && findSchoolPlace(school).answerCards === false;
 
     await db
@@ -93,6 +95,7 @@ export const draftTest = defineSchoolChange({
         rules: toJson({
           ...setup,
           ...(setup?.way && { way: isWithoutCards ? "paper" : pickWay(school, setup.way) }),
+          ...(isHeard && { way: pickWay(school, "screens") }),
           ...(exam && { exam: madeFromExamSchema.parse(exam) }),
           isFirst,
           levels: toLevels(copied),

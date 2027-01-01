@@ -42,6 +42,11 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: LEADS,
     input: ({ classSubjectId, ownLessonId }) => ({ classSubjectId, lessonId: ownLessonId }),
   },
+  askQuestions: {
+    can: PLANS_MATH,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId }) => ({ about: { classSubjectId }, age: 11, ids: [randomUUID()] }),
+  },
   changeClassPlan: {
     ...onPlan,
     input: ({ sessionId }) => ({ content: BLANK_CLASS, revision: 0, said: "Shorter", sessionId }),
@@ -123,6 +128,11 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
       gradeKey: null,
       plans: [{ ...PLACE, itemId: randomUUID(), planId: null }],
     }),
+  },
+  seeAskedQuestions: {
+    can: PLANS_MATH,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId }) => ({ about: { classSubjectId }, age: 11, ids: [randomUUID()] }),
   },
   seeClassToPlan: {
     can: PLANS_MATH,

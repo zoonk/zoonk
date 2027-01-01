@@ -172,6 +172,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "write-brand-culture": "Writes the lessons on how a company works",
   "write-drawn-lesson": "Writes a drawn lesson's words",
   "write-heard-lesson": "Writes a lesson for children who can't read yet",
+  "write-heard-questions": "Writes more questions for children who can't read yet",
   "write-item-set": "Writes a question set around one passage",
   "write-listening-set": "Writes a listening recording and its questions",
   "write-opening-path": "Writes the lessons that prepare someone for a job",

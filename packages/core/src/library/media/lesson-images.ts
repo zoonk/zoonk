@@ -18,35 +18,34 @@ type PictureOutcome = { status: "generated" | "reused"; mediaAssetId: string };
 
 export type StepImageOutcome = PictureOutcome | { status: "failed" | "none" };
 
-function findStepForImage(stepId: string) {
-  return db.query.steps.findFirst({
-    where: { id: stepId },
-    with: {
-      lesson: {
-        columns: {
-          id: true,
-          language: true,
-          organizationId: true,
-          ownerId: true,
-          stage: true,
-          targetLanguage: true,
-          title: true,
-          visibility: true,
-        },
-        with: {
-          homeChapter: {
-            columns: { title: true },
-            with: { homeCourse: { columns: { title: true }, with: { categories: MAIN_SUBJECT } } },
-          },
-        },
-      },
+/** What of a lesson decides how its pictures are drawn. */
+export const PICTURED_LESSON = {
+  columns: {
+    id: true,
+    language: true,
+    organizationId: true,
+    ownerId: true,
+    stage: true,
+    targetLanguage: true,
+    title: true,
+    visibility: true,
+  },
+  with: {
+    homeChapter: {
+      columns: { title: true },
+      with: { homeCourse: { columns: { title: true }, with: { categories: MAIN_SUBJECT } } },
     },
-  });
+  },
+} as const;
+
+function findStepForImage(stepId: string) {
+  return db.query.steps.findFirst({ where: { id: stepId }, with: { lesson: PICTURED_LESSON } });
 }
 
 type StepForImage = NonNullable<Awaited<ReturnType<typeof findStepForImage>>>;
 
-function getLessonPictureScope(lesson: StepForImage["lesson"]) {
+/** How every picture of a lesson is drawn, and who may see it. */
+export function getLessonPictureScope(lesson: StepForImage["lesson"]) {
   const chapter = lesson.homeChapter;
 
   return {

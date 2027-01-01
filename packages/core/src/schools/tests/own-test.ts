@@ -24,6 +24,8 @@ const testToTakeSchema = z.object({
   isAgain: z.boolean(),
   /** The year's first: each question follows from the last answer, so there's no going back. */
   isFirst: z.boolean(),
+  /** A voice asks it: whoever takes it doesn't read yet. */
+  isHeard: z.boolean(),
   isLarge: z.boolean(),
   minutes: z.int().nullable(),
   /** The moment by the server's clock, which tells what was said first from what was said last. */
@@ -143,6 +145,7 @@ export const seeTestToTake = defineSchoolRead({
     return {
       isAgain: latest !== null && going === null,
       isFirst: rules.isFirst,
+      isHeard: test.content.questions.some(({ heard }) => heard),
       isLarge: sheet?.isLarge ?? false,
       minutes: rules.minutes,
       now: now.toISOString(),

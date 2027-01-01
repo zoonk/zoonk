@@ -1,6 +1,6 @@
 import "server-only";
 import { type BankCandidate, readTestCandidates } from "../../library/items/practice-bank";
-import { listStagesFor } from "../work/old-enough";
+import { listStagesToAsk } from "../work/old-enough";
 import { pickStage } from "../work/practice-to-give";
 
 /** The questions of each skill a class can be asked: its own age's, or an easier age's when there's none. */
@@ -17,7 +17,7 @@ export async function listCandidates({
   const candidates = await readTestCandidates({
     examBlueprintId,
     skillIds,
-    stages: listStagesFor(age),
+    stages: listStagesToAsk(age),
   });
 
   const bySkill = Map.groupBy(candidates, ({ skillId }) => skillId);

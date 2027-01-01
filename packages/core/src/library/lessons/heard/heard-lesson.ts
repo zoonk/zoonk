@@ -283,6 +283,7 @@ export async function saveHeardLesson({
       mathItem: null,
       provenance: { ...provenance, sources },
       skillId: skills[screen.skill - 1]?.id ?? null,
+      standsAlone: screen.kind === "pick" && screen.standsAlone,
     })),
     spec,
     summary: null,

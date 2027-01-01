@@ -12,7 +12,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { readSkillLevels } from "../skills/read-skill-levels";
 import { listRunningTries } from "../tests/list-running-tries";
 import { readClassToGive } from "../work/given-to";
-import { getAgeToSuit, listStagesFor } from "../work/old-enough";
+import { getAgeToSuit, listStagesToAsk } from "../work/old-enough";
 import { type LatestAnswer, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
 
@@ -43,7 +43,7 @@ async function findPractice(group: Group): Promise<Group> {
   const askable =
     age === null
       ? null
-      : await listSkillsToPractice({ skillIds: [skillId], stages: listStagesFor(age) });
+      : await listSkillsToPractice({ skillIds: [skillId], stages: listStagesToAsk(age) });
 
   return { ...group, hasPractice: askable?.has(skillId) ?? false };
 }

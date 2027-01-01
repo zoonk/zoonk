@@ -1,20 +1,21 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
 import { type z } from "zod";
-import { toIdKey } from "../../library/_utils/shared-rows";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
+import { type QuestionsMaking, getQuestionsMaking } from "../library/ask-questions";
 import { type TextToRead, readReadingText } from "../reading/reading-texts";
 import { listTopicsNow } from "../room/topics-now";
 import { getCourseUnits } from "../student/get-my-day";
 import { type ExamToGive, listExamsToGive } from "../tests/official-exams";
 import { type OwnTest, listOwnTests } from "../tests/own-tests";
 import { findLessonToGive } from "./lesson-to-give";
-import { getAgeToSuit, getOldest, isOldEnough, listStagesFor } from "./old-enough";
+import { canBeAsked, getAgeToSuit, getOldest, isOldEnough, listStagesToAsk } from "./old-enough";
 import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
 import { seeToGive } from "./see-to-give";
 import { listSkillsNow } from "./skills-now";
@@ -57,8 +58,8 @@ export type GiveMenu = GiveRoom & {
   lessons: { id: string; minutes: number; picture: LessonIcon | null; title: string }[];
   /** What they gave other classes in this subject, those of the same grades first. */
   ownTests: OwnTest[];
-  /** Practice there are questions for: on what the class did lately, and then on what it's at. */
-  skills: { id: string; name: string; picture: LessonIcon | null }[];
+  /** What to practice: what the class did lately, and then what it's at, those with questions first. */
+  skills: { hasQuestions: boolean; id: string; name: string; picture: LessonIcon | null }[];
   /** What the class is at, with no lesson yet. Empty once there's one to give. */
   topics: { id: string; picture: LessonIcon | null; title: string }[];
 };
@@ -101,8 +102,18 @@ async function listTestsFor({
 
 type Student = Room["students"][number];
 
-function keepOldEnough({ stage, students }: { stage: ContentStage | null; students: Student[] }) {
-  return students.filter(({ age }) => age !== null && isOldEnough({ age, stage }));
+type Suits = typeof isOldEnough;
+
+function keepSuited({
+  stage,
+  students,
+  suits,
+}: {
+  stage: ContentStage | null;
+  students: Student[];
+  suits: Suits;
+}) {
+  return students.filter(({ age }) => age !== null && suits({ age, stage }));
 }
 
 /**
@@ -194,7 +205,12 @@ export async function getGiveMenu({
   });
 }
 
+/** Fewer than these isn't much to practice with. */
+const FEW_QUESTIONS = 3;
+
 export type ToGive = GiveRoom & {
+  /** More questions on the skill that was asked for, when it has few or none. */
+  making: (QuestionsMaking & { picture: LessonIcon | null; title: string }) | null;
   /** False when some are too young for it: `students` then has only the others. */
   isForAll: boolean;
   /** Null when what was asked for can't be given to this class. */
@@ -211,8 +227,16 @@ export type ToGive = GiveRoom & {
     | null;
 };
 
-function toReceivers({ room, stage }: { room: Room; stage: ContentStage | null }) {
-  const students = keepOldEnough({ stage, students: room.students });
+function toReceivers({
+  room,
+  stage,
+  suits,
+}: {
+  room: Room;
+  stage: ContentStage | null;
+  suits: Suits;
+}) {
+  const students = keepSuited({ stage, students: room.students, suits });
   return { ...toRoom(room), isForAll: students.length === room.students.length, students };
 }
 
@@ -246,19 +270,26 @@ export async function getToGive({
       if (skillId && age !== null) {
         const { askedItemIds } = room;
 
-        const [practice, pictures] = await Promise.all([
+        const [practice, pictures, names, making] = await Promise.all([
           getPracticeToGive({ age, askedItemIds, skillId }),
           listSkillPictures([skillId]),
+          getSkillNameRows([skillId]),
+          getQuestionsMaking({ about: { classSubjectId }, age, id: skillId }),
         ]);
+
+        const picture = pictures.get(skillId) ?? null;
+        const [named] = names;
 
         return {
           data: {
-            ...toReceivers({ room, stage: practice?.stage ?? null }),
-            what: practice && {
-              kind: "practice",
-              picture: pictures.get(skillId) ?? null,
-              ...practice,
-            },
+            ...(practice
+              ? toReceivers({ room, stage: practice.stage, suits: canBeAsked })
+              : { ...toRoom(room), isForAll: true }),
+            making:
+              making && named && (practice?.questions.length ?? 0) < FEW_QUESTIONS
+                ? { ...making, picture, title: named.name }
+                : null,
+            what: practice && { kind: "practice", picture, ...practice },
           },
           status: "ready",
         };
@@ -268,7 +299,12 @@ export async function getToGive({
         const text = room.canListen ? await readReadingText(textId) : null;
 
         return {
-          data: { ...toRoom(room), isForAll: true, what: text && { kind: "readAloud", ...text } },
+          data: {
+            ...toRoom(room),
+            isForAll: true,
+            making: null,
+            what: text && { kind: "readAloud", ...text },
+          },
           status: "ready",
         };
       }
@@ -281,8 +317,9 @@ export async function getToGive({
       return {
         data: {
           ...(lesson
-            ? toReceivers({ room, stage: lesson.stage })
+            ? toReceivers({ room, stage: lesson.stage, suits: isOldEnough })
             : { ...toRoom(room), isForAll: true }),
+          making: null,
           what: lesson && {
             kind: "lesson",
             lessonId: lesson.id,
@@ -318,7 +355,7 @@ export async function listSkillsToGive({
     : [
         ...(await listSkillsToPractice({
           skillIds: toIdKey(skillIds),
-          stages: listStagesFor(age),
+          stages: listStagesToAsk(age),
         })),
       ];
 }

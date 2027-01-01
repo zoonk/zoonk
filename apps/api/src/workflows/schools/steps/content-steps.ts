@@ -9,13 +9,7 @@ import { type TakenContent } from "@zoonk/core/schools/content/claim-owed-conten
 import { type HomeTranslation } from "@zoonk/core/schools/content/home-idea";
 import { takeContentWork } from "@zoonk/core/schools/content/take-content-work";
 import { translateHomeIdea } from "@zoonk/core/schools/content/translate-home-idea";
-import {
-  type LanguageRun,
-  type LevelTestRun,
-  type OwnLessonRun,
-  type WritingRun,
-  beginWriting,
-} from "@zoonk/core/schools/content/writing-run";
+import { type ContentRun, beginWriting } from "@zoonk/core/schools/content/writing-run";
 import { type WrittenUnit, storeSchoolUnit } from "@zoonk/core/schools/library/store-unit";
 
 /** What schools need now, and what a run that died left behind. */
@@ -33,9 +27,7 @@ export async function translateHomeIdeaStep(translation: HomeTranslation): Promi
   await translateHomeIdea(translation);
 }
 
-export async function beginWritingStep(
-  key: WritingKey,
-): Promise<LanguageRun | LevelTestRun | OwnLessonRun | WritingRun | null> {
+export async function beginWritingStep(key: WritingKey): Promise<ContentRun | null> {
   "use step";
   return beginWriting(key);
 }

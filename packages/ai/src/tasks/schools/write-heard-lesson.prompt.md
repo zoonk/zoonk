@@ -58,6 +58,12 @@ For each one, in `options`:
 
 A wrong answer is one a child of this age really picks when they haven't got it yet.
 
+# Asked again, without the lesson
+
+The questions of a lesson are also asked in practice and in a test, days later and to children who never met it.
+
+- `standsAlone`, on a `pick`: true when such a child understands it from what its own screen says and shows. False when it counts on something only this lesson showed: "the plant from before", a name it gave somebody, a case it started. Most are true. Never bend a question to make it so: one that grows out of the screen before it is worth more in the lesson.
+
 # For whoever reads it next
 
 - `skill`: the number of the skill the screen is about, from 1.

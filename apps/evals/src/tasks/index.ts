@@ -183,13 +183,13 @@ import { writeClassQuestionsTask } from "./write-class-questions/task";
 import { writeCompanyLessonTask } from "./write-company-lesson/task";
 import { writeDrawnLessonTask } from "./write-drawn-lesson/task";
 import { writeHeardLessonTask } from "./write-heard-lesson/task";
+import { writeHeardQuestionsTask } from "./write-heard-questions/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
 import { writeReportCommentTask } from "./write-report-comment/task";
 import { writeSchoolClassTask } from "./write-school-class/task";
 import { writeTeamPathTask } from "./write-team-path/task";
-import { writeTestQuestionTask } from "./write-test-question/task";
 import { writeToolLessonTask } from "./write-tool-lesson/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
 import { writeWritingTaskTask } from "./write-writing-task/task";
@@ -206,9 +206,9 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeWritingTaskTask,
       reviewWritingTaskTask,
       writeHeardLessonTask,
+      writeHeardQuestionsTask,
       reviewHeardLessonTask,
       judgeTaughtPartsTask,
-      writeTestQuestionTask,
       readAsStudentTask,
       readStudentWritingTask,
       translateSchoolMessageTask,

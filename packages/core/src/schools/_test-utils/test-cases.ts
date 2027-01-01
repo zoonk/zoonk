@@ -27,10 +27,6 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
       workId,
     }),
   },
-  askForQuestion: {
-    ...MAKES,
-    input: ({ given: { assignmentId } }) => ({ assignmentId, skillId: randomUUID() }),
-  },
   beatTest: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },
   changeTest: {
     ...MAKES,

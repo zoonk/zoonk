@@ -263,14 +263,19 @@ export async function swapTestQuestion({
 
 type Drafted = Pick<SeenTest, "askedItemIds" | "classSubjectId" | "questions" | "youngest">;
 
-/** The skills of what's in the test already, then what this class can be asked now, as giving it work offers. */
+/**
+ * The skills of what's in the test already, then what this class can be asked now, as giving it work offers, and the
+ * topic it's at, for a class nobody has written anything for.
+ */
 async function listBankSkills({
   classSubjectId,
   questions,
   youngest: age,
-}: Drafted): Promise<string[]> {
+}: Drafted): Promise<{ skillIds: string[]; topicId: string | null }> {
   const answer = await askSchoolNow(seeToGive, { classSubjectId });
   const room = answer.status === "ready" ? answer.data : null;
+
+  const topics = room ? await listTopicsNow(room) : [];
 
   const now =
     room && age !== null
@@ -278,13 +283,19 @@ async function listBankSkills({
           age,
           lessonIds: room.lessonIds.slice(-RECENT_LESSONS).toReversed(),
           most: MOST_SKILLS,
-          topics: await listTopicsNow(room),
+          topics,
         })
       : [];
 
-  return [
-    ...new Set([...questions.flatMap(({ skillId }) => skillId ?? []), ...now.map(({ id }) => id)]),
-  ];
+  return {
+    skillIds: [
+      ...new Set([
+        ...questions.flatMap(({ skillId }) => skillId ?? []),
+        ...now.map(({ id }) => id),
+      ]),
+    ],
+    topicId: topics[0]?.id ?? null,
+  };
 }
 
 /**
@@ -316,18 +327,20 @@ export async function readTestBank({
 
   const { askedItemIds: asked, exam, questions, youngest: age } = test;
 
-  const skillIds = itemId
-    ? (await listAskableSkills({ age, itemId })).skillIds
+  const { skillIds, topicId } = itemId
+    ? { skillIds: (await listAskableSkills({ age, itemId })).skillIds, topicId: itemId }
     : await listBankSkills(test);
 
   return {
     data: await readQuestionBank({
+      about: { classSubjectId: test.classSubjectId },
       age,
       asked,
       examBlueprintId: exam?.examBlueprintId,
       most,
       skillId,
       skillIds,
+      topicId,
       used: questions.flatMap((question) => question.itemId ?? []),
     }),
     status: "ready",

@@ -56,7 +56,7 @@ describe("the question bank", () => {
 
   it("puts what a teacher picks in the test they're making, and starts one when there's none", async () => {
     const classSubjectId = school.subjectId("6A", "math");
-    const at = { age: 11, classSubjectId, itemId, schoolId: school.schoolId };
+    const at = { age: 11, askedFor: null, classSubjectId, itemId, schoolId: school.schoolId };
     const before = await ready(getItemQuestions(at));
     const [first, second] = before.bank.questions;
 
@@ -91,7 +91,7 @@ describe("the question bank", () => {
 
   it("keeps questions picked at the same moment in one test, each once", async () => {
     const classSubjectId = school.subjectId("6A", "math");
-    const at = { age: 11, classSubjectId, itemId, schoolId: school.schoolId };
+    const at = { age: 11, askedFor: null, classSubjectId, itemId, schoolId: school.schoolId };
     const { bank } = await ready(getItemQuestions(at));
     const [first = "", second = ""] = bank.questions.map((question) => question.itemId ?? "");
 
@@ -109,7 +109,7 @@ describe("the question bank", () => {
   });
 
   it("never shows a student a question with its answer", async () => {
-    const at = { age: 11, itemId, schoolId: school.schoolId };
+    const at = { age: 11, askedFor: null, itemId, schoolId: school.schoolId };
 
     await school.asStudent(ANA, async () => {
       await expect(readItemQuestions(at)).resolves.toStrictEqual({ status: "notFound" });

@@ -31,19 +31,26 @@ const COPIED = {
   setId: { isNull: true },
 } satisfies Filter<"items">;
 
+/** One that's heard has every picture it asked for, since a child answers by touching them. */
+const IS_DRAWN = {
+  RAW: (row) => sql`NOT jsonb_path_exists(${row.content}, '$.**.assetId ? (@ == null)')`,
+} satisfies Filter<"items">;
+
 /** Checked questions of Zoonk's own library, written for these ages, open to anyone and in use. */
 function askableWhere(
   stages: readonly (ContentStage | null)[] = EVERY_STAGE,
   examBlueprintId: string | null = null,
 ) {
-  const byStage = stages.map((stage) =>
-    getItemAudienceFilter({
+  const byStage = stages.map((stage) => {
+    const audience = getItemAudienceFilter({
       bank: lessonBank({ owner: LIBRARY_OWNER, stage }),
       examBlueprintId,
       // A mock's own questions are the ones with the exam's shape.
       includeMockReserve: examBlueprintId !== null,
-    }),
-  );
+    });
+
+    return stage === "firstReaders" ? { AND: [audience, IS_DRAWN] } : audience;
+  });
 
   return {
     AND: [{ OR: byStage }, getPublicItemFilter()],
@@ -79,12 +86,17 @@ export async function readPracticeSkill(
   return { candidates, name: skill.name };
 }
 
-/** A skill open to anyone, as its test questions are written from. */
+/** A skill of everyone's, as its questions are written from. */
 export function readTestSkill(skillId: string) {
   return db.query.skills
     .findFirst({
       columns: { description: true, id: true, language: true, name: true },
-      where: { id: skillId, visibility: "public" },
+      where: {
+        id: skillId,
+        organizationId: { isNull: true },
+        ownerId: { isNull: true },
+        visibility: "public",
+      },
     })
     .then((row) => row ?? null);
 }

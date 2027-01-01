@@ -189,8 +189,8 @@ export type LibraryPage = {
   /** When the class would have it. */
   time: ClassTime | null;
   track: TeachingTrack | null;
-  /** How many the bank has about it, for the class it's opened for. */
-  questions: number;
+  /** How many the bank has about it, for the class it's opened for. Null where nobody writes any. */
+  questions: number | null;
   /** Null when there's a class to give. */
   wait: ItemWait | null;
 };
@@ -342,7 +342,7 @@ export async function getLibraryPage({
       others: others.map((one) => toClassFor(itemId, one)),
       plan,
       planned: track && toClassFor(itemId, track).planned,
-      questions,
+      questions: item.isShared && (age === null || canWriteFor(age)) ? questions : null,
       task,
       time: track && findFreeTime(track),
       track,

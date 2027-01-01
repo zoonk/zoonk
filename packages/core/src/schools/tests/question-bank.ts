@@ -2,7 +2,8 @@ import "server-only";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { findYoungestAsked, keepAskable } from "../library/count-questions";
+import { type AskedFor, type QuestionsMaking, getQuestionsMaking } from "../library/ask-questions";
+import { countAskable, findYoungestAsked } from "../library/count-questions";
 import { listSkillsBehind } from "../library/exam-lists";
 import { type FoundItem, findInLibrary } from "../library/find-in-library";
 import { readLibraryItem } from "../library/teaching-tracks";
@@ -15,18 +16,21 @@ import { showAsked } from "./show-asked";
 import { QUESTIONS_AT_ONCE } from "./test-rules";
 import { type SeenTest } from "./test-schema";
 
-/** Most topics have no question yet, so a search looks further than it shows. */
-export const MOST_LOOKED_AT = 48;
-const MOST_TOPICS = 8;
+export const MOST_TOPICS = 8;
 
-type BankQuestion = Pick<SeenTest["questions"][number], "language" | "support" | "text"> & {
+type BankQuestion = Pick<
+  SeenTest["questions"][number],
+  "isHeard" | "language" | "support" | "text"
+> & {
   /** What it can be answered with, or the one right answer of a question with nothing to pick. */
-  choices: { isRight: boolean; text: string | null }[];
+  choices: Omit<SeenTest["questions"][number]["choices"][number], "count">[];
   itemId: string;
 };
 
 export type QuestionBank = {
   hasMore: boolean;
+  /** More on the skill that was picked, or the first on a topic that has none. Null where nobody writes any. */
+  making: QuestionsMaking | null;
   /** On the skill that was picked, with those the class wasn't asked first. */
   questions: BankQuestion[];
   skillId: string | null;
@@ -35,14 +39,18 @@ export type QuestionBank = {
 
 /** Some of the bank's questions on one of these skills, to read with their answers. */
 export async function readQuestionBank({
+  about = null,
   age,
   asked = [],
   examBlueprintId = null,
   most = QUESTIONS_AT_ONCE,
   skillId: picked,
   skillIds,
+  topicId = null,
   used = [],
 }: {
+  /** Whom more would be written for. */
+  about?: AskedFor | null;
   /** The youngest who'd be asked. Null for nobody in particular. */
   age: number | null;
   /** What the class was asked before, which goes last. */
@@ -51,13 +59,16 @@ export async function readQuestionBank({
   most?: number;
   skillId?: string;
   skillIds: readonly string[];
+  /** The topic they're about, which is asked for itself while nobody found it a skill. */
+  topicId?: string | null;
   /** What's in the test already, which stays out. */
   used?: readonly string[];
 }): Promise<QuestionBank> {
   const skillId = skillIds.find((id) => id === picked) ?? skillIds[0] ?? null;
 
-  const [names, candidates] = await Promise.all([
+  const [names, making, candidates] = await Promise.all([
     getSkillNameRows(toIdKey(skillIds)),
+    getQuestionsMaking({ about, age, id: skillId ?? topicId }),
     age === null || skillId === null
       ? []
       : listCandidates({ age, examBlueprintId, skillIds: [skillId] }),
@@ -74,13 +85,14 @@ export async function readQuestionBank({
 
   return {
     hasMore: inOrder.length > most,
+    making,
     questions: copied.map(({ question }) => {
       const { choices, ...shown } = showAsked(question);
 
       const { right } = readAnswerPair({ answer: null, question });
 
       return {
-        choices: choices.length > 0 ? choices : [{ isRight: true, text: right }],
+        choices: choices.length > 0 ? choices : [{ isRight: true, picture: null, text: right }],
         itemId: question.itemId ?? "",
         language: question.language,
         ...shown,
@@ -94,7 +106,10 @@ export async function readQuestionBank({
   };
 }
 
-/** The skills behind an official code with something to ask these students, or whoever it was written for. */
+/**
+ * The skills behind an official code, those with the most to ask first, for these students or whoever somebody wrote
+ * for. None for a topic nobody has written anything of.
+ */
 export async function listAskableSkills({
   age: asked,
   itemId,
@@ -106,10 +121,12 @@ export async function listAskableSkills({
   const all = behind?.skillIds ?? [];
   const age = asked ?? (await findYoungestAsked(all));
 
-  const askable = await keepAskable({
+  const counted = await countAskable({
     ageOf: () => age,
     items: all.map((id) => ({ id, skillIds: [id] })),
   });
+
+  const askable = counted.toSorted((a, b) => Number(b.questions > 0) - Number(a.questions > 0));
 
   return {
     age,
@@ -131,11 +148,14 @@ export type ItemQuestions = {
 /** The questions about one official code, and the test they'd go into for one of their classes. */
 export async function getItemQuestions({
   age,
+  askedFor,
   classSubjectId,
   itemId,
   schoolId,
 }: {
   age: number | null;
+  /** The class more would be written for, when none of theirs has this topic. */
+  askedFor: string | null;
   classSubjectId: string | null;
   itemId: string;
   schoolId: string;
@@ -159,6 +179,16 @@ export async function getItemQuestions({
   const test = newest && (await askSchool(seeTest, { assignmentId: newest.id }));
   const questions = test?.status === "ready" ? (test.data?.questions ?? []) : [];
 
+  const forClass = classSubjectId ?? askedFor;
+
+  const bank = await readQuestionBank({
+    about: forClass ? { classSubjectId: forClass } : { schoolId },
+    age: askable.age,
+    asked: given?.askedItemIds,
+    skillIds: askable.skillIds,
+    topicId: itemId,
+  });
+
   const data = {
     addsTo:
       given && classSubjectId
@@ -173,11 +203,7 @@ export async function getItemQuestions({
               : null,
           }
         : null,
-    bank: await readQuestionBank({
-      age: askable.age,
-      asked: given?.askedItemIds,
-      skillIds: askable.skillIds,
-    }),
+    bank,
   };
 
   return { data, status: "ready" };
@@ -186,12 +212,15 @@ export async function getItemQuestions({
 /** More of the same, or those on another of its skills. */
 export async function readItemQuestions({
   age,
+  askedFor,
   itemId,
   most,
   schoolId,
   skillId,
 }: {
   age: number | null;
+  /** The class more would be written for. */
+  askedFor: string | null;
   itemId: string;
   most?: number;
   schoolId: string;
@@ -206,7 +235,14 @@ export async function readItemQuestions({
   const { age: youngest, skillIds } = await listAskableSkills({ age, itemId });
 
   return {
-    data: await readQuestionBank({ age: youngest, most, skillId, skillIds }),
+    data: await readQuestionBank({
+      about: askedFor ? { classSubjectId: askedFor } : { schoolId },
+      age: youngest,
+      most,
+      skillId,
+      skillIds,
+      topicId: itemId,
+    }),
     status: "ready",
   };
 }
@@ -215,8 +251,8 @@ export type FoundTopic = Pick<FoundItem, "code" | "credit" | "id" | "title"> & {
   questions: number;
 };
 
-/** Of the official codes a search found, the first with questions for somebody this old. */
-export async function pickAskableTopics({
+/** The official codes a search found, each with how many questions there are for somebody this old. */
+export async function countTopics({
   age,
   found,
 }: {
@@ -225,7 +261,7 @@ export async function pickAskableTopics({
 }): Promise<FoundTopic[]> {
   const behind = await listSkillsBehind(toIdKey(found.map(({ id }) => id)));
 
-  const askable = await keepAskable({
+  const counted = await countAskable({
     ageOf: () => age,
     items: found.map(({ code, credit, id, title }) => ({
       code,
@@ -236,10 +272,10 @@ export async function pickAskableTopics({
     })),
   });
 
-  return askable.slice(0, MOST_TOPICS).map(({ skillIds: _skills, ...topic }) => topic);
+  return counted.slice(0, MOST_TOPICS).map(({ skillIds: _skills, ...topic }) => topic);
 }
 
-/** What a teacher typed while building a test: the official codes it could be, those with questions for its class. */
+/** What a teacher typed while building a test: the official codes it could be, with what each has for its class. */
 export async function findTopicsForTest({
   assignmentId,
   typed,
@@ -261,14 +297,11 @@ export async function findTopicsForTest({
   }
 
   const { place, schoolId } = room.data;
-  const found = await findInLibrary({ most: MOST_LOOKED_AT, place, schoolId, typed });
+  const found = await findInLibrary({ most: MOST_TOPICS, place, schoolId, typed });
 
   if (found.status !== "ready") {
     return found;
   }
 
-  return {
-    data: await pickAskableTopics({ age: test.youngest, found: found.data }),
-    status: "ready",
-  };
+  return { data: await countTopics({ age: test.youngest, found: found.data }), status: "ready" };
 }

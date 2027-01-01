@@ -15037,6 +15037,90 @@
         ],
         "additionalProperties": false
       },
+      "HeardQuestion": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "audioUrl": {
+                  "type": "string",
+                  "description": "Says what the picture is called"
+                },
+                "picture": {
+                  "$ref": "#/components/schemas/QuestionImage"
+                },
+                "reasonAudioUrl": {
+                  "nullable": true,
+                  "description": "Says why it's right or what it is, after the check. Null in a test",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "audioUrl",
+                "picture",
+                "reasonAudioUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "audioUrl": {
+            "type": "string",
+            "description": "Says the question"
+          },
+          "count": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "audioUrl": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "height": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "top": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "audioUrl",
+                "height",
+                "left",
+                "text",
+                "top",
+                "width"
+              ],
+              "additionalProperties": false
+            },
+            "description": "On a picture of things to count, each one in the order it's counted, as shares of the picture. Empty on any other"
+          },
+          "words": {
+            "nullable": true,
+            "description": "The few words the screen shows written",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answers",
+          "audioUrl",
+          "count",
+          "words"
+        ],
+        "additionalProperties": false
+      },
       "Held": {
         "type": "object",
         "properties": {
@@ -38080,6 +38164,15 @@
               "typed"
             ]
           },
+          "heard": {
+            "nullable": true,
+            "description": "Set when a voice asks it and its answers are pictures to touch",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HeardQuestion"
+              }
+            ]
+          },
           "key": {
             "nullable": true,
             "type": "array",
@@ -38183,6 +38276,7 @@
           "citation",
           "entry",
           "format",
+          "heard",
           "key",
           "left",
           "options",
@@ -43511,6 +43605,9 @@
           "isFirst": {
             "type": "boolean"
           },
+          "isHeard": {
+            "type": "boolean"
+          },
           "isLarge": {
             "type": "boolean"
           },
@@ -43584,6 +43681,7 @@
         "required": [
           "isAgain",
           "isFirst",
+          "isHeard",
           "isLarge",
           "minutes",
           "now",
@@ -44699,6 +44797,15 @@
               "typed"
             ]
           },
+          "heard": {
+            "nullable": true,
+            "description": "Set when a voice asks it and its answers are pictures to touch",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HeardQuestion"
+              }
+            ]
+          },
           "key": {
             "nullable": true,
             "type": "array",
@@ -44789,6 +44896,7 @@
           "citation",
           "entry",
           "format",
+          "heard",
           "key",
           "left",
           "options",
@@ -46595,6 +46703,15 @@
               "typed"
             ]
           },
+          "heard": {
+            "nullable": true,
+            "description": "Set when a voice asks it and its answers are pictures to touch",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HeardQuestion"
+              }
+            ]
+          },
           "key": {
             "nullable": true,
             "type": "array",
@@ -46734,6 +46851,7 @@
           "citation",
           "entry",
           "format",
+          "heard",
           "key",
           "left",
           "options",

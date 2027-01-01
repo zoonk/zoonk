@@ -1,12 +1,8 @@
 import "server-only";
 import { findClipUrls } from "../../audio/shared-speech-clips";
-import { layOutCounted } from "../../library/lessons/heard/counted-layout";
+import { placeCounted } from "../../library/lessons/heard/count-places";
 import { listCountLines, listHeardLines } from "../../library/lessons/heard/heard-lines";
-import {
-  type CountedPlace,
-  type PlayableLibraryStep,
-  type PlayableVoice,
-} from "../playable-lesson";
+import { type PlayableLibraryStep, type PlayableVoice } from "../playable-lesson";
 
 type HeardStep = Extract<PlayableLibraryStep, { kind: "check" | "explanation" }>;
 
@@ -15,37 +11,6 @@ function isHeardStep(step: PlayableLibraryStep): step is HeardStep {
 }
 
 type Urls = ReadonlyMap<string, string>;
-
-/** Each thing of the screen's picture a child can touch to count, in the order it's counted. */
-function toCount({
-  language,
-  step: { content },
-  urls,
-}: {
-  language: string;
-  step: HeardStep;
-  urls: Urls;
-}): CountedPlace[] | undefined {
-  const lines = listCountLines({ content, language });
-
-  if (!content.image?.counted || lines.length === 0) {
-    return undefined;
-  }
-
-  const { height, places, side, width } = layOutCounted({
-    canvas: "landscape",
-    groups: content.image.counted.groups,
-  });
-
-  return places.map(({ x, y }, index) => ({
-    audioUrl: urls.get(lines[index] ?? "") ?? null,
-    height: side / height,
-    left: x / width,
-    text: lines[index] ?? "",
-    top: y / height,
-    width: side / width,
-  }));
-}
 
 function toVoice({
   language,
@@ -57,8 +22,9 @@ function toVoice({
   urls: Urls;
 }): PlayableVoice {
   const find = (text: string) => urls.get(text) ?? null;
-  const count = toCount({ language, step, urls });
-  const counting = count && { count };
+  const counted = step.content.image?.counted;
+  const count = counted ? placeCounted({ counted, language, urls }) : [];
+  const counting = count.length > 0 && { count };
 
   return step.kind === "check"
     ? {

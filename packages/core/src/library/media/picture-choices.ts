@@ -11,6 +11,34 @@ import { type ImageAnalytics } from "./_utils/draw-library-image";
 
 type Link = { optionId: string; mediaAssetId: string };
 
+/** Whether somebody who sees only the pictures, in this order, finds the right one. One model call. */
+export async function isPickedByPictures({
+  analytics,
+  pictures,
+  question,
+}: {
+  analytics?: ImageAnalytics;
+  pictures: readonly { isRight: boolean; url: string }[];
+  question: string;
+}): Promise<boolean> {
+  const images = await Promise.all(
+    pictures.map(async ({ url }) => {
+      const file = await readStoredFile({ url });
+
+      const data = await sharp(file.data)
+        .resize({ width: 320, withoutEnlargement: true })
+        .png()
+        .toBuffer();
+
+      return { data, mediaType: "image/png" };
+    }),
+  );
+
+  const { data } = await readPictureChoices({ analytics, images, question });
+  const right = letters[pictures.findIndex(({ isRight }) => isRight)];
+  return data.feature.trim() !== "" && data.pick === right;
+}
+
 export async function checkPictureChoices({
   analytics,
   stepId,
@@ -58,29 +86,16 @@ export async function checkPictureChoices({
     return null;
   }
 
-  const images = await Promise.all(
-    pictures.map(async ({ url }) => {
-      const file = await readStoredFile({ url });
-
-      const data = await sharp(file.data)
-        .resize({ width: 320, withoutEnlargement: true })
-        .png()
-        .toBuffer();
-
-      return { data, mediaType: "image/png" };
-    }),
-  );
-
-  const { data } = await readPictureChoices({
+  const isRight = await isPickedByPictures({
     analytics,
-    images,
+    pictures: pictures.map(({ optionId, url }) => ({
+      isRight: shuffled.some(({ id, isCorrect }) => id === optionId && isCorrect),
+      url,
+    })),
     question: [context, question].filter(Boolean).join("\n"),
   });
 
-  return data.feature.trim() &&
-    data.pick === letters[shuffled.findIndex((option) => option.isCorrect)]
-    ? { content: step.content, pictures }
-    : null;
+  return isRight ? { content: step.content, pictures } : null;
 }
 
 export async function releasePictureChoices({

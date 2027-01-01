@@ -6,10 +6,10 @@ import { getTopicTitle } from "../curricula/topic-title";
 import { getSharedIndexes } from "../library/search-library";
 import {
   type FoundTopic,
-  MOST_LOOKED_AT,
+  MOST_TOPICS,
   type QuestionBank,
+  countTopics,
   listAskableSkills,
-  pickAskableTopics,
   readQuestionBank,
 } from "../tests/question-bank";
 import { type SeenRoundTest, seeRoundTest } from "./see-round";
@@ -44,7 +44,7 @@ export async function readRoundBank({
     return answer;
   }
 
-  const { age, questions } = answer.data;
+  const { age, questions, schoolId } = answer.data;
 
   const skillIds = itemId
     ? (await listAskableSkills({ age, itemId })).skillIds
@@ -53,8 +53,10 @@ export async function readRoundBank({
   return {
     data: await readQuestionBank({
       ...asked,
+      about: { schoolId },
       age,
       skillIds,
+      topicId: itemId,
       used: questions.flatMap((question) => question.itemId ?? []),
     }),
     status: "ready",
@@ -79,11 +81,11 @@ export async function findTopicsForRound({
   const indexes = await getSharedIndexes(curriculum ? [curriculum] : []);
 
   const found = indexes
-    .flatMap((index) => findItems({ grade, index, limit: MOST_LOOKED_AT, subject, typed }))
+    .flatMap((index) => findItems({ grade, index, limit: MOST_TOPICS, subject, typed }))
     .filter(({ grades, subjects }) => grades.includes(grade) && subjects.includes(subject));
 
   return {
-    data: await pickAskableTopics({
+    data: await countTopics({
       age,
       found: found.map(({ code, credit, hidesText, id, shortTitle, text }) => ({
         code,

@@ -20,6 +20,7 @@ const pick = (options: HeardOption[]): HeardScreen => ({
   options,
   picture: null,
   says: "Which one swims?",
+  standsAlone: true,
 });
 
 const good = pick([option("a duck", true), option("a chair")]);
