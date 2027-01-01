@@ -3,6 +3,7 @@
 import { getTestPath } from "@/lib/school-paths";
 import { makeTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type OwnTest } from "@zoonk/core/schools/tests/own-tests";
 import { type GiveMenu } from "@zoonk/core/schools/work/get-to-give";
@@ -61,21 +62,17 @@ function OwnTestCards({
   ));
 }
 
+type Way = { picture: LessonIcon; start: () => void; title: string; words: string };
+
 /** The test still being made, or else a new one. */
 function StartCover({
   busy,
   draft,
-  hasLessons,
-  onStart,
-  title,
+  way,
 }: {
   busy: boolean;
   draft: GiveMenu["testDrafts"][number] | undefined;
-  /** Ours come already picked. */
-  hasLessons: boolean;
-  onStart: () => void;
-  /** What a new one asks about. */
-  title: string;
+  way: Way;
 }) {
   const t = useExtracted();
 
@@ -101,20 +98,12 @@ function StartCover({
       ) : (
         <SchoolCover
           actions={
-            <EnterButton busy={busy} onClick={onStart} size="lg">
-              {hasLessons
-                ? t({
-                    description: "[button] Opens a new test with its questions already picked.",
-                    message: "See the questions",
-                  })
-                : t({
-                    description: "[button] Opens a new test for its teacher to write.",
-                    message: "Write them",
-                  })}
+            <EnterButton busy={busy} onClick={way.start} size="lg">
+              {way.words}
             </EnterButton>
           }
-          picture={getKindPicture("test")}
-          title={title}
+          picture={way.picture}
+          title={way.title}
         />
       )}
     </CoverShelf>
@@ -132,7 +121,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
   const { change, pending } = useChange(useTestReasons());
   const showLength = useTestLength();
   const [showsAll, setShowsAll] = useState(false);
-  const { className, exams, hadFirstTest, hasCourse, hasLessons, languages, ownTests } = menu;
+  const { className, exams, hadFirstTest, hasCourse, hasTaught, languages, ownTests } = menu;
   const { subjectName, testDrafts } = menu;
   const subject = readName({ language, languages, name: subjectName });
   const hasFirst = hadFirstTest || testDrafts.some(({ isFirst }) => isFirst);
@@ -160,64 +149,70 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
     values: { name: className },
   });
 
-  const ownWords = t({
-    description: "A new test whose questions its teacher writes.",
-    message: "Your own questions",
+  const see = t({
+    description: "[button] Opens a new test with its questions already picked.",
+    message: "See the questions",
   });
 
-  const taughtWords = t({
-    description: "A new test on what a class was taught in the last weeks.",
-    message: "What you taught lately",
-  });
+  const own: Way = {
+    picture: getKindPicture("writing"),
+    start: () => make({ startsEmpty: true, title }),
+    title: t({
+      description: "A new test whose questions its teacher writes.",
+      message: "Your own questions",
+    }),
+    words: t({
+      description: "[button] Opens a new test for its teacher to write.",
+      message: "Write them",
+    }),
+  };
+
+  const ready: Way[] = [
+    ...(hasTaught
+      ? [
+          {
+            picture: getKindPicture("test"),
+            start: () => make({ title }),
+            title: t({
+              description: "A new test on what a class was taught in the last weeks.",
+              message: "What you taught lately",
+            }),
+            words: see,
+          },
+        ]
+      : []),
+    ...(hasCourse && !hasFirst
+      ? [
+          {
+            picture: getSticker("seedling"),
+            start: () => make({ isFirst: true, title: firstTitle }),
+            title: firstTitle,
+            words: see,
+          },
+        ]
+      : []),
+  ];
+
+  const [first, ...others] = [...ready, own];
+  const ways = draft ? [first, ...others] : others;
 
   const notGiven = t({
     description: "Under a test its teacher is still making.",
     message: "Not given yet",
   });
 
-  const hasMore =
-    draft !== undefined ||
-    hasLessons ||
-    (hasCourse && !hasFirst) ||
-    exams.length > 0 ||
-    ownTests.length > 0;
-
-  const makeOwn = () => make({ startsEmpty: true, title });
+  const hasMore = ways.length + exams.length + otherDrafts.length + ownTests.length > 0;
 
   return (
     <>
-      <StartCover
-        busy={pending}
-        draft={draft}
-        hasLessons={hasLessons}
-        onStart={() => (hasLessons ? make({ title }) : makeOwn())}
-        title={hasLessons ? taughtWords : ownWords}
-      />
+      <StartCover busy={pending} draft={draft} way={first} />
       {hasMore && (
         <PageSection>
           <PageSectionTitle>{t("Something else")}</PageSectionTitle>
           <PictureCards>
-            {draft && hasLessons && (
-              <PictureCard
-                open={{ onClick: () => make({ title }) }}
-                picture={getKindPicture("test")}
-                title={taughtWords}
-              />
-            )}
-            {(draft || hasLessons) && (
-              <PictureCard
-                open={{ onClick: makeOwn }}
-                picture={getKindPicture("writing")}
-                title={ownWords}
-              />
-            )}
-            {hasCourse && !hasFirst && (
-              <PictureCard
-                open={{ onClick: () => make({ isFirst: true, title: firstTitle }) }}
-                picture={getSticker("seedling")}
-                title={firstTitle}
-              />
-            )}
+            {ways.map(({ picture, start, title: name }) => (
+              <PictureCard key={name} open={{ onClick: start }} picture={picture} title={name} />
+            ))}
             {exams.map(({ key, minutes, name, part, questions, realQuestions }) => (
               <PictureCard
                 key={key}

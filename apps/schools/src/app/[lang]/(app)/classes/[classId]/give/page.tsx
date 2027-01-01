@@ -7,7 +7,7 @@ import { GiveCover } from "@/components/work/give-cover";
 import { GiveKinds, useGivenKindNames } from "@/components/work/give-kinds";
 import { GivePicked } from "@/components/work/give-picked";
 import { LessonShelf, PracticeShelf } from "@/components/work/give-shelves";
-import { GiveSubject } from "@/components/work/give-subject";
+import { GiveSubjects } from "@/components/work/give-subjects";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { GIVEN_KINDS, type GivenKind, getClassPath, getGivePath } from "@/lib/school-paths";
@@ -170,14 +170,6 @@ async function BestGuess({
 
   return (
     <PlaceChildPage
-      action={
-        <GiveSubject
-          classId={classId}
-          current={classSubjectId}
-          languages={languages}
-          subjects={subjects}
-        />
-      }
       back={{ href: getClassPath(classId), label: name }}
       title={t({
         description: "Over what a teacher may give a class. {name} is the class, such as 6A.",
@@ -185,6 +177,12 @@ async function BestGuess({
         values: { name },
       })}
     >
+      <GiveSubjects
+        classId={classId}
+        current={classSubjectId}
+        languages={languages}
+        subjects={subjects}
+      />
       {guess && given && what ? (
         <>
           <GiveCover
