@@ -55,9 +55,7 @@ function HookGuess({
     selectedId,
   };
 
-  const chip = isPageLesson ? (
-    <LessonOpening stepId={step.id} />
-  ) : (
+  const chip = !isPageLesson && (
     <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
       {t({
         description:
@@ -77,6 +75,7 @@ function HookGuess({
           question && (
             <PlayerChoiceScenePrompt>
               {!hasSupport && chip}
+              {isPageLesson && <LessonOpening stepId={step.id} />}
               <LessonQuestion>{question}</LessonQuestion>
             </PlayerChoiceScenePrompt>
           )

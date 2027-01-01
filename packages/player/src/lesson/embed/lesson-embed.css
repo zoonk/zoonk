@@ -55,6 +55,11 @@
     display: none;
   }
 
+  /* The page around it says what it's about, and the answers need the room. */
+  [data-slot="lesson-opening"] {
+    display: none;
+  }
+
   &:not([data-layout="none"]) .embed-words {
     margin-top: var(--gap);
   }
@@ -91,7 +96,7 @@
 
   /* An answer's verdict grows the bar, and never moves what was asked. */
   &[data-layout="asked"] .product-picture {
-    flex: 0 0 min(var(--whole), calc(var(--room) * 0.38));
+    flex: 0 0 min(var(--whole), calc(var(--room) * 0.32));
   }
 
   .bottom-bar {

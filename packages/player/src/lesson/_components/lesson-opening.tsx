@@ -12,7 +12,11 @@ export function LessonOpening({ stepId }: { stepId: string }) {
 
   return (
     state.queue[0] === stepId && (
-      <p aria-hidden="true" className="text-muted-foreground text-base text-pretty">
+      <p
+        aria-hidden="true"
+        className="text-muted-foreground text-base text-pretty"
+        data-slot="lesson-opening"
+      >
         {lesson.title}
       </p>
     )

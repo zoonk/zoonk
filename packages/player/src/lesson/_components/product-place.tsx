@@ -44,7 +44,7 @@ function Opens({ copy, href, label, opens }: Omit<DrawingProps, "kind" | "value"
   }
 
   const Icon = opens === "file" ? FileIcon : GlobeIcon;
-  const className = cn(BOX_CLASS, "relative", opens === "address" && "rounded-full");
+  const className = cn(BOX_CLASS, "relative", opens === "address" && "rounded-3xl");
 
   const inside = (
     <>

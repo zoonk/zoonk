@@ -6,6 +6,7 @@ import {
   type PlayableLibraryStep,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { WholeLesson } from "@zoonk/learner-web/company/whole-lesson";
 import { LessonEmbedShell } from "@zoonk/player/lesson/embed/lesson-embed-shell";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
@@ -133,6 +134,7 @@ function LessonAt({ at, isInside = false, story }: Shown) {
         seePlan: () => "#",
         signUp: "#",
       }}
+      slots={isInside ? undefined : { headerEnd: <WholeLesson lesson={lesson} /> }}
       viewer={{ learnerId: PREVIEW_LEARNER_ID }}
     >
       {isInside ? <LessonEmbedShell /> : <LessonPlayerShell />}
