@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -37,7 +37,7 @@ const partSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     courseId: uuidSchema(),
     /** What the only chapter is called from now on, since people read its name once there are two. */
-    first: z.strictObject({ id: uuidSchema(), title: text }).optional(),
+    first: z.strictObject({ id: uuidSchema(), title: text, was: text }).optional(),
     kind: z.literal("chapter"),
     originalId: uuidSchema().optional(),
     title: text,
@@ -46,6 +46,8 @@ const partSchema = z.discriminatedUnion("kind", [
     chapterId: uuidSchema(),
     kind: z.literal("lesson"),
     originalId: uuidSchema().optional(),
+    /** A page of the company's documents our AI can write it from. */
+    pageId: uuidSchema().optional(),
     title: text,
   }),
 ]);
@@ -96,7 +98,10 @@ function toChange(part: NewCoursePart): object {
       const { first: _first, kind: _kind, ...create } = part;
       return { create, model: "Chapter" };
     }
-    case "lesson":
+    case "lesson": {
+      const { kind: _kind, pageId: _pageId, ...create } = part;
+      return { create, model: "Lesson" };
+    }
     case "teamLesson": {
       const { kind: _kind, ...create } = part;
       return { create, model: "Lesson" };
@@ -120,6 +125,32 @@ function readAdded(change: StoredChange | undefined): Added {
   return change.model === "Chapter"
     ? { lessonId: change.row.lessons[0]?.id }
     : { lessonId: change.id };
+}
+
+/** What our AI writes a lesson from. A page that isn't the company's own, for customers, ties nothing. */
+async function tieToPage({
+  lessonId,
+  organizationId,
+  pageId,
+}: {
+  lessonId: string;
+  organizationId: string;
+  pageId: string;
+}): Promise<void> {
+  const page = await db.query.brandDocumentSources.findFirst({
+    columns: { sourceId: true },
+    where: {
+      document: { archivedAt: { isNull: true }, audience: "public", organizationId },
+      sourceId: pageId,
+    },
+  });
+
+  if (page) {
+    await db
+      .insert(tables.lessonSources)
+      .values({ lessonId, sourceId: page.sourceId })
+      .onConflictDoNothing();
+  }
 }
 
 /**
@@ -160,6 +191,10 @@ export async function addCoursePart({
         requestKey,
       },
       organizationId,
+      seen:
+        part.kind === "chapter" && part.first
+          ? [{ field: "title", id: part.first.id, value: part.first.was }]
+          : undefined,
     }),
   );
 
@@ -174,6 +209,12 @@ export async function addCoursePart({
   });
 
   const [change] = fix ? contentFixChangesSchema.parse(fix.changes) : [];
+  const added = readAdded(change);
 
-  return { ...answer, ...readAdded(change) };
+  if (part.kind === "lesson" && part.pageId && added.lessonId && fix?.organizationId) {
+    const { lessonId } = added;
+    await tieToPage({ lessonId, organizationId: fix.organizationId, pageId: part.pageId });
+  }
+
+  return { ...answer, ...added };
 }

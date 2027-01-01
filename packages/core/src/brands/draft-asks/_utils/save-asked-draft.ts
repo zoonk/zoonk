@@ -30,12 +30,18 @@ export async function saveAskedDraft({
       return { isReady: ask?.state === "ready", organizationId: null };
     }
 
-    const { lessonId, organizationId } = ask;
+    const { kind, lessonId, organizationId } = ask;
+
+    // Its team can name a course's lesson again while our AI writes it.
+    const lesson =
+      kind === "lesson" && lessonId
+        ? await tx.query.lessons.findFirst({ columns: { title: true }, where: { id: lessonId } })
+        : null;
 
     // Someone who started the same lesson by hand meanwhile keeps theirs.
     await tx
       .insert(tables.brandLessonDrafts)
-      .values({ draft: written, id: askId, lessonId, organizationId })
+      .values({ draft: { ...written, ...lesson }, id: askId, lessonId, organizationId })
       .onConflictDoNothing();
 
     await tx

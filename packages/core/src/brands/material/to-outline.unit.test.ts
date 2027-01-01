@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type SourcePage, listSections, orderPages } from "./order-pages";
+import { splitAtHeadings, takeParts } from "./page-parts";
 import { toOutline } from "./to-outline";
 
 const SITE = "https://marlowick.example/learn";
@@ -59,6 +60,14 @@ describe("a course suggested from a company's pages", () => {
     ]);
   });
 
+  it("gives a lesson its own part of a page that says a heading twice", () => {
+    const text = "## Run\n\nFirst.\n\n## Check\n\nIt ran.\n\n## Run\n\nSecond.";
+    const names = splitAtHeadings(text).map(({ name }) => name);
+
+    expect(takeParts(text, names.slice(2))).toBe("## Run\n\nSecond.");
+    expect(takeParts(text, names.slice(0, 2))).toBe("## Run\n\nFirst.\n\n## Check\n\nIt ran.");
+  });
+
   it("keeps every page once, in order, with a split page whole between its lessons", () => {
     const pages = [page("draft"), page("long", [], LONG), page("forgotten"), page("news")];
     const lesson = { from: "", to: "" };
@@ -87,6 +96,10 @@ describe("a course suggested from a company's pages", () => {
         leftOut: [{ page: 4, why: "Only news" }],
         line: "",
         needs: "",
+        pictures: [
+          { page: 2, picture: 1 },
+          { page: 9, picture: 2 },
+        ],
         title: "Invoices",
       },
     });
@@ -100,6 +113,7 @@ describe("a course suggested from a company's pages", () => {
       { pageId: "forgotten", parts: [], title: "forgotten" },
     ]);
 
-    expect(outline.leftOut).toStrictEqual([{ title: "news", why: "Only news" }]);
+    expect(outline.leftOut).toStrictEqual([{ id: "news", title: "news", why: "Only news" }]);
+    expect(outline.pictures).toStrictEqual([{ pageId: "long", picture: 1 }]);
   });
 });

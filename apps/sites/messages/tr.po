@@ -1087,6 +1087,7 @@ msgstr "{people, plural, =0 {son 7 günde öğrenen kişi} one {son 7 günde ö�
 
 #: src/components/dashboard/courses/add-page-lesson.tsx
 #: src/components/dashboard/courses/add-part.tsx
+#: src/components/dashboard/courses/left-out-pages.tsx
 msgctxt "h40kpu"
 msgid "Lesson added"
 msgstr "Ders eklendi"
@@ -1430,6 +1431,17 @@ msgstr "Kapsamı"
 msgctxt "SVwJTM"
 msgid "Export"
 msgstr "Dışa aktar"
+
+#. Under the lessons our AI suggested from a company's docs: the pages of those docs it has no lesson from.
+#: src/components/dashboard/courses/left-out-pages.tsx
+msgctxt "IldniG"
+msgid "Left out"
+msgstr "Ders çıkarılmayan sayfalar"
+
+#: src/components/dashboard/courses/left-out-pages.tsx
+msgctxt "CkcQ6I"
+msgid "Add “{title}”"
+msgstr "“{title}” ekle"
 
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/use-course-edits.ts

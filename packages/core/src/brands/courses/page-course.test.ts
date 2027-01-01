@@ -14,8 +14,9 @@ import { saveLessonDraft } from "../lesson-drafts/save-lesson-draft";
 import { findCompanyCourse, listCompanyCourses } from "../lessons/company-courses";
 import { findLessonEmbed } from "../lessons/embed/find-lesson-embed";
 import { getCompanyLesson } from "../lessons/get-company-lesson";
+import { type CoursePlace, listLessons, readCourse } from "./_test-utils/read-course";
 import { addCoursePart } from "./add-course-part";
-import { type BrandCourseDetail, getBrandCourse } from "./get-brand-course";
+import { type BrandCourseDetail } from "./get-brand-course";
 import { listLessonsToAdd } from "./list-lessons-to-add";
 import { publishCourse } from "./publish-course";
 import { translateCourse } from "./translate-course";
@@ -35,11 +36,9 @@ async function company() {
   return { organizationId, owner, productId: product.id };
 }
 
-type Place = { courseId: string; organizationId: string };
-
 const key = () => crypto.randomUUID();
 
-async function add({ organizationId }: Pick<Place, "organizationId">, part: object) {
+async function add({ organizationId }: Pick<CoursePlace, "organizationId">, part: object) {
   const added = await addCoursePart({ input: { part, requestKey: key() }, organizationId });
 
   if (added.status !== "published") {
@@ -49,21 +48,9 @@ async function add({ organizationId }: Pick<Place, "organizationId">, part: obje
   return added;
 }
 
-async function read(place: Place): Promise<BrandCourseDetail> {
-  const answer = await getBrandCourse(place);
-
-  if (answer.status !== "ready") {
-    throw new Error(`Expected a course, got ${answer.status}`);
-  }
-
-  return answer.course;
-}
-
-const listLessons = ({ chapters }: BrandCourseDetail) => chapters.flatMap(({ lessons }) => lessons);
-
 /** Writes a lesson as its maker does: two pictures, each with its line. */
 async function write(
-  { organizationId }: Pick<Place, "organizationId">,
+  { organizationId }: Pick<CoursePlace, "organizationId">,
   { id, says }: { id: string; says: string },
 ) {
   const opened = await getLessonDraft({ id, organizationId });
@@ -103,11 +90,15 @@ const toPress = (course: BrandCourseDetail, requestKey = key()) => ({
   drafts: Object.fromEntries(
     listLessons(course).flatMap(({ id, state }) => (state.savedAt ? [[id, state.savedAt]] : [])),
   ),
+  lessonIds: listLessons(course).map(({ id }) => id),
   requestKey,
 });
 
-async function press(place: Place) {
-  return publishCourse({ input: toPress(await read(place)), organizationId: place.organizationId });
+async function press(place: CoursePlace) {
+  return publishCourse({
+    input: toPress(await readCourse(place)),
+    organizationId: place.organizationId,
+  });
 }
 
 /** Two chapters: one new lesson and one the page had, then one new lesson. */
@@ -124,7 +115,7 @@ async function outlined() {
   });
 
   const place = { courseId, organizationId };
-  const [first] = (await read(place)).chapters;
+  const [first] = (await readCourse(place)).chapters;
   const chapterId = first?.id ?? "";
 
   const { lessonId: send = "" } = await add(theirs, {
@@ -145,7 +136,7 @@ async function outlined() {
   expect(taken).toMatchObject({ status: "published" });
 
   await add(theirs, { courseId, kind: "chapter", title: "When nobody pays" });
-  const [, second] = (await read(place)).chapters;
+  const [, second] = (await readCourse(place)).chapters;
 
   const { lessonId: remind = "" } = await add(theirs, {
     chapterId: second?.id ?? "",
@@ -164,6 +155,15 @@ async function published() {
   await expect(press(made.place)).resolves.toMatchObject({ status: "published" });
 
   return made;
+}
+
+async function startPortuguese({ courseId, organizationId }: CoursePlace): Promise<CoursePlace> {
+  const started = await translateCourse({
+    input: { courseId, language: "pt", requestKey: key() },
+    organizationId,
+  });
+
+  return { courseId: "courseId" in started ? (started.courseId ?? "") : "", organizationId };
 }
 
 /** As anyone who has the lesson's id reads it. */
@@ -190,7 +190,7 @@ describe("a course on the page, made by hand", () => {
       status: "notReady",
     });
 
-    const slug = (await read(place)).onPage?.address.split("/").at(-1) ?? "";
+    const slug = (await readCourse(place)).onPage?.address.split("/").at(-1) ?? "";
     const find = () => findCompanyCourse({ language: "en", organizationId, slug });
 
     await expect(listTitles(organizationId)).resolves.toStrictEqual(["Add a customer"]);
@@ -222,7 +222,7 @@ describe("a course on the page, made by hand", () => {
       getCompanyLesson({ courseSlug: slug, language: "en", lessonSlug: "send-it", organizationId }),
     ).resolves.toMatchObject({ next: { title: "Add a customer" } });
 
-    expect(listLessons(await read(place)).map(({ state }) => state.status)).toStrictEqual([
+    expect(listLessons(await readCourse(place)).map(({ state }) => state.status)).toStrictEqual([
       "live",
       "live",
       "live",
@@ -235,18 +235,38 @@ describe("a course on the page, made by hand", () => {
     ).resolves.toStrictEqual([]);
   });
 
-  it("goes live once when two people press at once, and never with words one of them hasn't seen", async () => {
-    const { lessons, organizationId, place } = await outlined();
+  it("goes live once when two people press at once, and never with what one of them hasn't seen", async () => {
+    const { lessons, organizationId, place, productId } = await outlined();
     await write(place, { id: lessons.send, says: "It says **Sent**." });
     await write(place, { id: lessons.remind, says: "It says **Reminded**." });
-    const seen = await read(place);
+    const seen = await readCourse(place);
     await write(place, { id: lessons.remind, says: "It says **Asked again**." });
 
     await expect(publishCourse({ input: toPress(seen), organizationId })).resolves.toStrictEqual({
       status: "changed",
     });
 
-    const now = await read(place);
+    // A colleague puts in a lesson the page hides, which only a press that saw it there can show.
+    const before = await readCourse(place);
+    const [first] = before.chapters;
+    const ids = first?.lessons.map(({ id }) => id) ?? [];
+    const off = { hiddenAt: new Date(), organizationId, productId, title: "Not for now" };
+    const hidden = (await pageCourseFixture(off)).lessons[0]?.id ?? "";
+
+    await publishEdits({
+      edits: [
+        { id: first?.id, model: "Chapter", setLessons: [...ids, hidden], was: { setLessons: ids } },
+      ],
+      organizationId,
+    });
+
+    await expect(publishCourse({ input: toPress(before), organizationId })).resolves.toStrictEqual({
+      status: "changed",
+    });
+
+    await expect(open(hidden)).resolves.not.toBeNull();
+
+    const now = await readCourse(place);
 
     const answers = await Promise.all([
       publishCourse({ input: toPress(now), organizationId }),
@@ -306,7 +326,7 @@ describe("a course on the page, made by hand", () => {
 
   it("changes order live, and shows a new lesson once it's published", async () => {
     const { lessons, organizationId, place } = await published();
-    const { chapters, id } = await read(place);
+    const { chapters, id } = await readCourse(place);
     const [first, second] = chapters.map((chapter) => chapter.id);
 
     const outline = [
@@ -358,7 +378,7 @@ describe("a course on the page, made by hand", () => {
 
     await write(place, { id: lessonId, says: "It says **Again**." });
 
-    expect(listLessons(await read(place)).at(-1)).toMatchObject({
+    expect(listLessons(await readCourse(place)).at(-1)).toMatchObject({
       id: lessonId,
       state: { status: "draft" },
     });
@@ -383,14 +403,9 @@ describe("a course on the page, made by hand", () => {
       organizationId,
     });
 
-    const started = await translateCourse({
-      input: { courseId: place.courseId, language: "pt", requestKey: key() },
-      organizationId,
-    });
-
-    const { courseId = "" } = "courseId" in started ? started : {};
-    const inPortuguese = { courseId, organizationId };
-    const outline = await read(inPortuguese);
+    const inPortuguese = await startPortuguese(place);
+    const { courseId } = inPortuguese;
+    const outline = await readCourse(inPortuguese);
 
     expect(listLessons(outline).map(({ originalId }) => originalId)).toStrictEqual([
       lessons.send,
@@ -439,7 +454,7 @@ describe("a course on the page, made by hand", () => {
       expect.objectContaining({ needs, title: "Get paid on time" }),
     );
 
-    const { chapters } = await read(place);
+    const { chapters } = await readCourse(place);
 
     const now = chapters.map(({ id, lessons: rows }) => ({
       chapterId: id,
@@ -467,5 +482,83 @@ describe("a course on the page, made by hand", () => {
     expect(
       course?.chapters.flatMap((chapter) => chapter.lessons.map(({ id }) => id)),
     ).toStrictEqual([said[2]?.id, said[0]?.id, said[1]?.id]);
+  });
+
+  it("can be published in another language after the first one lost a lesson", async () => {
+    const { lessons, organizationId, place } = await published();
+
+    const inPortuguese = await startPortuguese(place);
+
+    await expect(
+      publishBrandChanges({
+        input: { fixes: [{ changes: [{ archive: true, id: lessons.send, model: "Lesson" }] }] },
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    const left = listLessons(await readCourse(inPortuguese));
+
+    expect(left.map(({ originalId }) => originalId)).toStrictEqual([
+      lessons.picked,
+      lessons.remind,
+    ]);
+
+    for (const { id } of left) {
+      // oxlint-disable-next-line no-await-in-loop -- One person writes them one after another.
+      await write(place, { id, says: "Diz **Pronto**." });
+    }
+
+    await expect(press(inPortuguese)).resolves.toMatchObject({ status: "published" });
+  });
+
+  it("keeps two lessons people can open, whatever waits to be written", async () => {
+    const { lessons, organizationId, place } = await published();
+    const [first] = (await readCourse(place)).chapters;
+    await add(place, { chapterId: first?.id, kind: "lesson", title: "Not written yet" });
+
+    const remove = (id: string) =>
+      publishBrandChanges({
+        input: { fixes: [{ changes: [{ archive: true, id, model: "Lesson" }] }] },
+        organizationId,
+      });
+
+    await expect(remove(lessons.send)).resolves.toMatchObject({ status: "published" });
+    await expect(remove(lessons.remind)).resolves.toMatchObject({ status: "invalid" });
+  });
+
+  it("names its first chapter once, whoever adds the second one", async () => {
+    const theirs = await company();
+    const { organizationId, productId } = theirs;
+    const title = "Get paid on time";
+
+    const { courseId = "" } = await add(theirs, {
+      kind: "course",
+      language: "en",
+      productId,
+      title,
+    });
+
+    const [first] = (await readCourse({ courseId, organizationId })).chapters;
+
+    const addSecond = (named: string) =>
+      addCoursePart({
+        input: {
+          part: {
+            courseId,
+            first: { id: first?.id, title: named, was: title },
+            kind: "chapter",
+            title: "When nobody pays",
+          },
+          requestKey: key(),
+        },
+        organizationId,
+      });
+
+    await expect(addSecond("Send it")).resolves.toMatchObject({ status: "published" });
+    await expect(addSecond("Before you send")).resolves.toStrictEqual({ status: "changed" });
+
+    const { chapters } = await readCourse({ courseId, organizationId });
+
+    expect(chapters.map((chapter) => chapter.title)).toStrictEqual(["Send it", "When nobody pays"]);
   });
 });

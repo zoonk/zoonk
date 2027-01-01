@@ -26,6 +26,7 @@ const toSchema = (icons: readonly string[]) =>
     leftOut: z.array(z.object({ page: z.int(), why: z.string() })),
     line: z.string(),
     needs: z.string(),
+    pictures: z.array(z.object({ page: z.int(), picture: z.int() })),
     title: z.string(),
   });
 
@@ -40,6 +41,8 @@ export type SuggestCompanyLessonsParams = {
   language: string;
   /** Each page by its number, with what it holds and its headings. */
   pages: string;
+  /** Pictures sent beside the pages, where no page says what they show. */
+  pictures: readonly { data: Uint8Array; mediaType: string }[];
   product: string;
   task: string;
   analytics?: AiGenerationContext;
@@ -56,6 +59,7 @@ function tidyCourse({
   leftOut,
   line,
   needs,
+  pictures,
   title,
 }: SuggestedCourse): SuggestedCourse {
   return {
@@ -67,6 +71,7 @@ function tidyCourse({
     leftOut: leftOut.map(({ page, why }) => ({ page, why: tidyLine(why) })),
     line: tidyLine(line),
     needs: tidyLine(needs),
+    pictures,
     title: tidyHeading(title),
   };
 }
@@ -80,6 +85,7 @@ export async function suggestCompanyLessons({
   language,
   model = defaultModel,
   pages,
+  pictures,
   product,
   reasoning = defaultReasoning,
   task,
@@ -88,7 +94,7 @@ export async function suggestCompanyLessons({
   const systemPrompt = fillDraftPrompt({
     language,
     template: promptTemplate,
-    variants: { index: index !== "", task: task !== "" },
+    variants: { index: index !== "", pictures: pictures.length > 0, task: task !== "" },
   });
 
   const userPrompt = formatUntrustedInput({
@@ -103,6 +109,7 @@ export async function suggestCompanyLessons({
     analytics,
     assertUsable: (answer) => assertUsable?.(tidyCourse(answer)),
     fallbackModels,
+    files: pictures.map((picture, at) => ({ ...picture, label: `[picture ${at + 1}]` })),
     model,
     reasoning,
     schema: toSchema(icons),

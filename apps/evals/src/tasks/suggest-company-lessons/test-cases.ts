@@ -1,15 +1,23 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { type TestCase } from "@/lib/types";
 import { type SuggestCompanyLessonsParams } from "@zoonk/ai/tasks/brands/suggest-company-lessons";
 import { FIRST_TUTORIAL, POLICY, TUTORIAL, WORDS_ALONE } from "../write-company-lesson/material";
 
-export type CourseCaseInput = Omit<SuggestCompanyLessonsParams, "icons" | "pages"> & {
+export type CourseCaseInput = Omit<SuggestCompanyLessonsParams, "icons" | "pages" | "pictures"> & {
   pages: readonly { text: string; title: string }[];
+  /** Pictures of a help page sent beside the pages, by their numbers in it. */
+  sent?: { folder: string; numbers: readonly number[] };
 };
 
 export type CourseExpected = {
   chapters: { max: number; min: number };
   /** Pages with nothing to do in them, from 1. */
   leavesOut: readonly number[];
+  /** What the pages' example calls itself, which nobody choosing a course knows. */
+  madeUpName?: RegExp;
+  /** The page each picture sent goes with, in the order they're sent. */
+  picturePages?: readonly number[];
   /** Pages that hold more than one lesson can. */
   splits: readonly number[];
 };
@@ -33,6 +41,19 @@ export const part${index + 1} = () => marlowick.portal.render('${half}', ${index
 `;
 
 const MARLOWICK = { company: "Marlowick", language: "en", product: "Marlowick" };
+
+/** Without its pictures, and the icon its headings end in. */
+const MANUAL = readFileSync(
+  path.join(process.cwd(), "data", "help-pages", "kdenlive-en", "page.txt"),
+  "utf8",
+).replaceAll(/^\[picture \d+\]\n|\p{Co}/gmu, "");
+
+/** One chapter of the manual, as a page of its own that no picture is in. */
+function takeChapter(name: string, next?: string): { text: string; title: string } {
+  const start = MANUAL.indexOf(`\n${name}\n`);
+  const end = next ? MANUAL.indexOf(`\n${next}\n`) : undefined;
+  return { text: `# ${MANUAL.slice(start, end).trim()}`, title: name };
+}
 
 export const TEST_CASES: TestCase<CourseExpected, CourseCaseInput>[] = [
   {
@@ -70,6 +91,58 @@ export const TEST_CASES: TestCase<CourseExpected, CourseCaseInput>[] = [
         },
       ],
       task: "Receber em dia sem ficar cobrando",
+    },
+  },
+  {
+    expected: {
+      chapters: { max: 2, min: 1 },
+      leavesOut: [],
+      madeUpName: /pinecone|lantern/iu,
+      splits: [],
+    },
+    id: "en-another-tool",
+    userInput: {
+      ...MARLOWICK,
+      index:
+        "# Invoices from a Laravel shop\n\nBuild Pinecone Lantern, a small shop that bills its customers by itself.",
+      pages: [
+        {
+          text: "# What a queue is for\n\nA shop answers its customer first and does the slow work after. Laravel keeps that work in a queue: a list of jobs that another process takes one by one. When one fails, it's tried again, and the customer never waits for it.",
+          title: "What a queue is for",
+        },
+        {
+          text: "# Start the shop\n\nYou need PHP 8.4 and Composer.\n\n```bash\ncomposer create-project laravel/laravel pinecone-lantern\ncd pinecone-lantern\nphp artisan serve\n```\n\nOpen http://localhost:8000 and you see Laravel's first page.",
+          title: "Start the shop",
+        },
+        {
+          text: "# Add a job\n\n```bash\nphp artisan make:job BillCustomer\n```\n\nOpen `app/Jobs/BillCustomer.php` and give it the order:\n\n```php title=\"app/Jobs/BillCustomer.php\"\npublic function __construct(public Order $order) {}\n\npublic function handle(): void\n{\n    logger('Billing '.$this->order->id);\n}\n```",
+          title: "Add a job",
+        },
+        {
+          text: '# Send the invoice from the job\n\n```bash\ncomposer require marlowick/marlowick-php\n```\n\nReplace the log line:\n\n```php title="app/Jobs/BillCustomer.php"\npublic function handle(Marlowick $marlowick): void\n{\n    $marlowick->invoices->send($this->order->toInvoice());\n}\n```\n\nPlace an order. The invoice is in your Marlowick account a few seconds later.',
+          title: "Send the invoice from the job",
+        },
+      ],
+      task: "",
+    },
+  },
+  {
+    expected: { chapters: { max: 2, min: 1 }, leavesOut: [], picturePages: [5, 1, 3], splits: [] },
+    id: "en-pictures-beside-the-pages",
+    userInput: {
+      company: "KDE",
+      index: "",
+      language: "en",
+      pages: [
+        takeChapter("Adding clips", "Timeline"),
+        takeChapter("Timeline", "Effects"),
+        takeChapter("Effects", "Music"),
+        takeChapter("Music", "Rendering"),
+        takeChapter("Rendering"),
+      ],
+      product: "Kdenlive",
+      sent: { folder: "kdenlive-en", numbers: [16, 3, 11] },
+      task: "",
     },
   },
 ];

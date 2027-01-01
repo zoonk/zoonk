@@ -57,7 +57,9 @@ export function NameChapter({
             kind: "chapter",
             title,
             ...(originalId && { originalId }),
-            ...(asksFirst && { first: { id: first.id, title: firstName.trim() } }),
+            ...(asksFirst && {
+              first: { id: first.id, title: firstName.trim(), was: first.title },
+            }),
           },
         })
       }

@@ -44,7 +44,6 @@ function StartTeamCourseForm({ sheet }: { sheet: SheetState }) {
         if (isComplete && !adding) {
           add({
             message: t("Course added"),
-            onAdded: () => null,
             opens: true,
             part: { ...words, kind: "teamCourse", language },
           });
@@ -125,7 +124,6 @@ function StartPageCourseForm({
       onSend={(title) =>
         productId &&
         add({
-          onAdded: () => null,
           opens: true,
           part: {
             kind: "course",

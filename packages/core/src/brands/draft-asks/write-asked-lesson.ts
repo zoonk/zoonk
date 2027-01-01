@@ -3,9 +3,8 @@ import {
   type CompanyLesson,
   writeCompanyLesson,
 } from "@zoonk/ai/tasks/brands/write-company-lesson";
-import { db, foundRow } from "@zoonk/db";
+import { foundRow } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { readUploadedBlob } from "../../library/sources/upload-blob";
 import { type LessonDraft } from "../lesson-drafts/draft-contract";
 import { UnfitLessonError, checkWrittenDraft } from "../material/check-written-draft";
 import { formatEarlier, formatMaterial } from "../material/format-material";
@@ -13,35 +12,10 @@ import { readMaterial } from "../material/read-material";
 import { toWrittenDraft } from "../material/to-written-draft";
 import { type Failure, fail, readNames, toAnalytics } from "./_utils/ask-place";
 import { findAsk } from "./_utils/draft-ask-row";
+import { openAttachments } from "./_utils/open-attachments";
 import { saveAskedDraft } from "./_utils/save-asked-draft";
 import { type LessonNote } from "./contract";
 import { type AskedMaterial } from "./read-asked-material";
-
-/** The pictures as the lesson will show them, so a ring lands where the model saw it. */
-async function openAttachments({
-  organizationId,
-  pictureIds,
-}: {
-  organizationId: string;
-  pictureIds: readonly string[];
-}) {
-  const rows = await db.query.brandAttachments.findMany({
-    columns: { id: true, url: true },
-    where: { id: { in: [...pictureIds] }, organizationId },
-  });
-
-  const urls = new Map(rows.map(({ id, url }) => [id, url]));
-
-  return Promise.all(
-    pictureIds.map(async (id) => {
-      const { bytes: data, contentType: mediaType } = foundRow(
-        await readUploadedBlob(urls.get(id) ?? ""),
-      );
-
-      return { data, mediaType };
-    }),
-  );
-}
 
 /** Past this the model does without them. Code still says which lines are new. */
 const MOST_EARLIER = 30_000;
@@ -71,6 +45,7 @@ export async function writeAskedLesson({
 
   const [{ company, product, website }, pictures] = await Promise.all([
     readNames({ organizationId, productId: place.productId }),
+    // As the lesson will show them, so a ring lands where the model saw it.
     openAttachments({ organizationId, pictureIds }),
   ]);
 

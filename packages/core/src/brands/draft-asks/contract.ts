@@ -85,7 +85,9 @@ export const draftReportSchema = z.object({
   gone: z.array(z.string()).default([]),
   leftOut: z.array(lessonNoteSchema).default([]),
   /** Pages a suggested course leaves out. */
-  pages: z.array(z.object({ title: z.string(), why: z.string() })).default([]),
+  pages: z.array(z.object({ id: z.string(), title: z.string(), why: z.string() })).default([]),
+  /** The pages of a course each picture its team sent goes with. */
+  pictures: z.array(z.object({ id: z.string(), pageId: z.string() })).default([]),
   /** What's wrong, in the material's own words: what's made up, what's missing or what's needed. */
   said: z.string().default(""),
 });

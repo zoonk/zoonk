@@ -4,7 +4,7 @@ import { splitAtHeadings } from "./page-parts";
 
 type OutlineLesson = {
   pageId: string;
-  /** The headings of its part of the page. None when it has all of it. */
+  /** The names of its parts of the page. None when it has all of it. */
   parts: string[];
   title: string;
 };
@@ -13,9 +13,11 @@ export type Outline = {
   chapters: { lessons: OutlineLesson[]; title: string }[];
   /** A thin icon's name. */
   icon: string;
-  leftOut: { title: string; why: string }[];
+  leftOut: { id: string; title: string; why: string }[];
   line: string;
   needs: string;
+  /** The pages each picture goes with, by its number from 1. */
+  pictures: { pageId: string; picture: number }[];
   title: string;
 };
 
@@ -46,7 +48,7 @@ function dividePage(page: SourcePage, lessons: readonly Placed[]): Placed[] {
   return starts.map((lesson, index) => {
     const from = index === 0 ? 0 : lesson.from;
     const until = starts[index + 1]?.from ?? parts.length;
-    return { ...lesson, parts: parts.slice(from, until).map(({ title }) => title) };
+    return { ...lesson, parts: parts.slice(from, until).map(({ name }) => name) };
   });
 }
 
@@ -124,10 +126,14 @@ export function toOutline({
     chapters: toChapters(suggested, lessons),
     icon: suggested.icon,
     leftOut: [...leftOut].flatMap(([page, why]) =>
-      kept.has(page) || !pages[page] ? [] : [{ title: pages[page].title, why }],
+      kept.has(page) || !pages[page] ? [] : [{ id: pages[page].id, title: pages[page].title, why }],
     ),
     line: suggested.line,
     needs: suggested.needs,
+    pictures: suggested.pictures.flatMap(({ page, picture }) => {
+      const pageId = pages[page - 1]?.id;
+      return pageId ? [{ pageId, picture }] : [];
+    }),
     title: suggested.title,
   };
 }

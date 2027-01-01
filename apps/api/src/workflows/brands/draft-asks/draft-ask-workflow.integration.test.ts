@@ -342,6 +342,7 @@ describe("a lesson our AI drafts for a company", () => {
         leftOut: [],
         line: "An invoice sent from your own code",
         needs: "You need Node.js and a test key",
+        pictures: [],
         title: "Invoices by code",
       }),
     );

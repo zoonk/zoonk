@@ -6,12 +6,13 @@ import { loadDocumentPages } from "../documents/load-document-pages";
 import { findEarlierFiles } from "../material/find-earlier-files";
 import { type MaterialBlock } from "../material/material-contract";
 import { takeParts } from "../material/page-parts";
+import { withoutPictures } from "../material/page-pictures";
 import { readMaterial } from "../material/read-material";
 import { type LessonPlace } from "../material/to-written-draft";
 import { type Failure, fail, getAsk } from "./_utils/ask-place";
 import { pickCoursePages } from "./_utils/course-pages";
 import { type AskRow, findAsk } from "./_utils/draft-ask-row";
-import { openPagePictures, withoutPictures } from "./_utils/open-page-pictures";
+import { openPagePictures } from "./_utils/open-page-pictures";
 import { MATERIAL_LIMITS } from "./contract";
 
 /** Twice the longest page of a course we measured, and what a lesson's price covers. */
@@ -141,7 +142,7 @@ const LESSON_PAGES = {
       columns: { articles: true },
       // A lesson is one page, or a part of one.
       orderBy: { createdAt: "asc" },
-      with: { source: { columns: { extractedText: true, title: true, url: true } } },
+      with: { source: { columns: { extractedText: true, id: true, title: true, url: true } } },
     },
   },
 } as const;
@@ -178,6 +179,7 @@ async function findCourseLessons(courseId: string) {
     lessons: course.courseChapters.flatMap(({ chapter }) =>
       chapter.lessons.map(({ lesson }) => ({
         id: lesson.id,
+        pageIds: lesson.sources.map(({ source }) => source.id),
         pages: lesson.sources.map(({ articles, source }) => ({
           text: takeParts(source.extractedText ?? "", articles),
           title: source.title,
@@ -222,20 +224,17 @@ async function readAbout(suggested: AskRow | null, organizationId: string): Prom
 
   const { documentIds, section } = suggested.input;
   const documents = await loadDocumentPages({ documentIds, organizationId });
+  const { index } = pickCoursePages(documents, section);
 
-  return documents.flatMap((document) => {
-    const { index } = pickCoursePages(document, section);
-
-    return index
-      ? [
-          {
-            text: withoutPictures(index.text).slice(0, MOST_ABOUT),
-            title: index.title,
-            url: index.url,
-          },
-        ]
-      : [];
-  });
+  return index
+    ? [
+        {
+          text: withoutPictures(index.text).slice(0, MOST_ABOUT),
+          title: index.title,
+          url: index.url,
+        },
+      ]
+    : [];
 }
 
 /** What a course's lesson is written from: its own pages, and the files the lessons before left. */
@@ -263,13 +262,16 @@ export async function readLessonMaterial(askId: string): Promise<AskedMaterial |
   }
 
   const material = readMaterial(lesson.pages);
-  const given = suggested?.input.kind === "course" ? suggested.input.pictureIds : [];
 
-  // Code shows itself, and a picture nobody used goes after a month.
+  const fitting = (suggested?.report?.pictures ?? []).filter(({ pageId }) =>
+    lesson.pageIds.includes(pageId),
+  );
+
+  // A picture nobody used goes after a month.
   const own = await db.query.brandAttachments.findMany({
     columns: { id: true },
-    limit: material.blocks.length > 0 ? 0 : MOST_COURSE_PICTURES,
-    where: { id: { in: given }, organizationId },
+    limit: MOST_COURSE_PICTURES,
+    where: { id: { in: fitting.map(({ id }) => id) }, organizationId },
   });
 
   const about = index === 0 ? await readAbout(suggested, organizationId) : [];

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import { toWords } from "@/lib/words";
@@ -13,11 +15,22 @@ import { type CourseCaseInput, type CourseExpected, TEST_CASES } from "./test-ca
 const MAX_TITLE_WORDS = 10;
 const MAX_LINE = 110;
 
-const generate = ({
+async function generate({
   pages,
+  sent = { folder: "", numbers: [] },
   ...input
-}: CourseCaseInput & { model: string; reasoning?: Reasoning; useFallback?: boolean }) =>
-  suggestCompanyLessons({ ...input, icons: COVER_ICONS, pages: mapPages(pages) });
+}: CourseCaseInput & { model: string; reasoning?: Reasoning; useFallback?: boolean }) {
+  const folder = path.join(process.cwd(), "data", "help-pages", sent.folder);
+
+  const pictures = await Promise.all(
+    sent.numbers.map(async (number) => ({
+      data: new Uint8Array(await readFile(path.join(folder, `${number}.webp`))),
+      mediaType: "image/webp",
+    })),
+  );
+
+  return suggestCompanyLessons({ ...input, icons: COVER_ICONS, pages: mapPages(pages), pictures });
+}
 
 const checkCourse: TaskCodeChecks<CourseExpected> = ({ output, testCase }) => {
   const course = JSON.parse(output) as SuggestedCourse;
@@ -66,6 +79,14 @@ const checkCourse: TaskCodeChecks<CourseExpected> = ({ output, testCase }) => {
       passed: course.line.length <= MAX_LINE && course.line !== course.title,
       problem: `Not a line: ${course.line}`,
     },
+    {
+      passed: !expected.madeUpName?.test(course.line),
+      problem: `Names the example: ${course.line}`,
+    },
+    ...(expected.picturePages ?? []).map((page, index) => ({
+      passed: course.pictures.some((one) => one.picture === index + 1 && one.page === page),
+      problem: `Picture ${index + 1} isn't with page ${page}`,
+    })),
   ]);
 };
 

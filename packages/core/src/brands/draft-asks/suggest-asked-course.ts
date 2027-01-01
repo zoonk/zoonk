@@ -26,6 +26,7 @@ import { type Outline, toOutline } from "../material/to-outline";
 import { type Failure, fail, getAsk, readNames, toAnalytics } from "./_utils/ask-place";
 import { pickCoursePages } from "./_utils/course-pages";
 import { findAsk } from "./_utils/draft-ask-row";
+import { openAttachments } from "./_utils/open-attachments";
 import { draftReportSchema } from "./contract";
 
 /** Twice the longest course we measured. A whole help center is many courses. */
@@ -33,11 +34,25 @@ const MOST_PAGES = 80;
 const MOST_INDEX = 6000;
 /** Four times the longest course's map, and what a suggestion's price covers. */
 const MOST_MAP = 160_000;
+/** The same of its words. */
+const MOST_TEXT = 2_000_000;
 
 function assertHasLessons({ chapters }: SuggestedCourse): void {
   if (chapters.every(({ lessons }) => lessons.length === 0)) {
     throw new NoStepsFoundError("No page has a lesson in it");
   }
+}
+
+/** An icon tells a course from the page's others, so each has its own while there are plenty. */
+async function listFreeIcons(organizationId: string): Promise<readonly string[]> {
+  const places = await db.query.academyCourses.findMany({
+    columns: { icon: true },
+    where: { course: { archivedAt: { isNull: true }, organizationId } },
+  });
+
+  const taken = new Set(places.map(({ icon }) => icon));
+  const free = COVER_ICONS.filter((icon) => !taken.has(icon));
+  return free.length * 2 > COVER_ICONS.length ? free : COVER_ICONS;
 }
 
 /** Internal workflow bridge, one model call: the lessons a company's pages can become. */
@@ -51,36 +66,37 @@ export async function suggestAskedCourse({
   const { ask, input } = await getAsk(askId, "course");
   const { organizationId } = ask;
 
-  const [documents, { company, product }] = await Promise.all([
+  const [documents, { company, product }, icons] = await Promise.all([
     loadDocumentPages({ documentIds: input.documentIds, organizationId }),
     readNames({ organizationId, productId: input.productId }),
+    listFreeIcons(organizationId),
   ]);
 
-  const picked = documents.map((document) => pickCoursePages(document, input.section));
-  const pages = picked.flatMap((one) => one.pages);
+  const { index, pages } = pickCoursePages(documents, input.section);
 
   if (pages.length === 0) {
     return fail("unreadable");
   }
 
-  const map = mapPages(pages);
+  const isLong = pages.reduce((sum, { text }) => sum + text.length, 0) > MOST_TEXT;
+  const map = isLong || pages.length > MOST_PAGES ? null : mapPages(pages);
 
-  if (pages.length > MOST_PAGES || map.length > MOST_MAP) {
+  if (map === null || map.length > MOST_MAP) {
     return fail("tooMuch");
   }
+
+  const pictures = await openAttachments({ organizationId, pictureIds: input.pictureIds });
 
   const { data, error } = await safeAsync(() =>
     suggestCompanyLessons({
       analytics: toAnalytics(ask, holdId),
       assertUsable: assertHasLessons,
       company,
-      icons: COVER_ICONS,
-      index: picked
-        .flatMap(({ index }) => index?.text ?? [])
-        .join("\n\n")
-        .slice(0, MOST_INDEX),
+      icons,
+      index: index?.text.slice(0, MOST_INDEX) ?? "",
       language: input.language,
       pages: map,
+      pictures,
       product,
       task: input.title.trim(),
     }),
@@ -106,7 +122,7 @@ const isSaying = (line: string, title: string) => normalizeString(line) !== norm
  */
 export async function saveAskedCourse({
   askId,
-  outline: { chapters, icon, leftOut, line, needs, title: suggested },
+  outline: { chapters, icon, leftOut, line, needs, pictures, title: suggested },
 }: {
   askId: string;
   outline: Outline;
@@ -203,7 +219,13 @@ export async function saveAskedCourse({
         })),
       );
 
-    const report = draftReportSchema.parse({ pages: leftOut });
+    const report = draftReportSchema.parse({
+      pages: leftOut,
+      pictures: pictures.flatMap(({ pageId, picture }) => {
+        const id = input.pictureIds[picture - 1];
+        return id ? [{ id, pageId }] : [];
+      }),
+    });
 
     await tx
       .update(tables.brandDraftAsks)

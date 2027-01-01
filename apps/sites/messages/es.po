@@ -1087,6 +1087,7 @@ msgstr "{people, plural, =0 {estudiantes de los últimos 7 días} one {estudiant
 
 #: src/components/dashboard/courses/add-page-lesson.tsx
 #: src/components/dashboard/courses/add-part.tsx
+#: src/components/dashboard/courses/left-out-pages.tsx
 msgctxt "h40kpu"
 msgid "Lesson added"
 msgstr "Lección agregada"
@@ -1430,6 +1431,17 @@ msgstr "Qué incluye"
 msgctxt "SVwJTM"
 msgid "Export"
 msgstr "Exportar"
+
+#. Under the lessons our AI suggested from a company's docs: the pages of those docs it has no lesson from.
+#: src/components/dashboard/courses/left-out-pages.tsx
+msgctxt "IldniG"
+msgid "Left out"
+msgstr "Sin incluir"
+
+#: src/components/dashboard/courses/left-out-pages.tsx
+msgctxt "CkcQ6I"
+msgid "Add “{title}”"
+msgstr "Agregar “{title}”"
 
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/use-course-edits.ts

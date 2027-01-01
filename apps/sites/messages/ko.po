@@ -1087,6 +1087,7 @@ msgstr "{people, plural, =0 {지난 7일간 학습자} other {지난 7일간 학
 
 #: src/components/dashboard/courses/add-page-lesson.tsx
 #: src/components/dashboard/courses/add-part.tsx
+#: src/components/dashboard/courses/left-out-pages.tsx
 msgctxt "h40kpu"
 msgid "Lesson added"
 msgstr "레슨 추가됨"
@@ -1430,6 +1431,17 @@ msgstr "다루는 내용"
 msgctxt "SVwJTM"
 msgid "Export"
 msgstr "내보내기"
+
+#. Under the lessons our AI suggested from a company's docs: the pages of those docs it has no lesson from.
+#: src/components/dashboard/courses/left-out-pages.tsx
+msgctxt "IldniG"
+msgid "Left out"
+msgstr "다루지 않은 페이지"
+
+#: src/components/dashboard/courses/left-out-pages.tsx
+msgctxt "CkcQ6I"
+msgid "Add “{title}”"
+msgstr "“{title}” 추가"
 
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/use-course-edits.ts

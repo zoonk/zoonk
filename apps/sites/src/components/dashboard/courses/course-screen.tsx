@@ -12,6 +12,7 @@ import { useExtracted } from "next-intl";
 import { LessonLegend } from "../lessons/lesson-row";
 import { CourseActions } from "./course-actions";
 import { CourseFrame, PageCourseFrame } from "./course-frame";
+import { LeftOutPages } from "./left-out-pages";
 import { LessonLines } from "./lesson-lines";
 import { type Editing, OpenEditing } from "./open-editing";
 import { OutlineState } from "./outline-state";
@@ -161,6 +162,7 @@ export function CourseScreen({ address, canEdit, children, saved }: ScreenProps)
           {t("Add a chapter")}
         </Button>
       )}
+      <LeftOutPages canEdit={canEdit} course={course} />
       {sheets.map(({ key, state, subject }) => (
         <OpenEditing editing={subject} edits={edits} key={key} sheet={state} />
       ))}

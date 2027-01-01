@@ -26,7 +26,7 @@ export function useAddPart() {
     courseId?: string;
     /** What the person hears. Left out when what opens says it. */
     message?: string;
-    onAdded: () => void;
+    onAdded?: () => void;
     /** Whether to go on with what's added. */
     opens: boolean;
     part: NewCoursePart;
@@ -36,7 +36,7 @@ export function useAddPart() {
     publish({
       message,
       onPublished: () => {
-        onAdded();
+        onAdded?.();
 
         const joined = courseId ?? added.courseId;
 

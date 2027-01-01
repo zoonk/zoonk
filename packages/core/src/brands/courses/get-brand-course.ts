@@ -10,21 +10,21 @@ import {
   asc,
   db,
   matching,
-  sql,
   tables,
 } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
+import { type LeftOutPage, listLeftOutPages } from "../draft-asks/list-left-out-pages";
 import { toCourseLine } from "../lessons/_utils/course-line";
-import { type CoverChoice, coverChoiceSchema } from "../lessons/cover-icons";
 import {
   type LessonNumbers,
   NUMBERS_DAYS,
   countLessonNumbers,
 } from "../numbers/_utils/lesson-numbers";
 import { UNWRITTEN, readLessonStates } from "./_utils/read-lesson-states";
+import { type CourseOnPage, readOnPage } from "./_utils/read-on-page";
 import { type LessonState } from "./lesson-state";
 
 export type OutlineLesson = {
@@ -70,26 +70,14 @@ export type BrandCourseDetail = {
   description: string;
   id: string;
   language: string;
+  /** Pages of its material that no lesson is from, until it's live. */
+  leftOut: LeftOutPage[];
   /** What someone has by the end of a course on the page. */
   line: string | null;
   /** What people need before it, in a sentence. */
   needs: string | null;
   /** Null for a course only the team opens. */
-  onPage: {
-    address: string;
-    cover: CoverChoice | null;
-    isHidden: boolean;
-    /** Its team published it. Until then nobody finds it. */
-    isLive: boolean;
-    isTranslation: boolean;
-    /** The page's languages it isn't in yet. */
-    openLanguages: string[];
-    /** What hiding and showing it name: the course in the page's main language. */
-    placeId: string;
-    productId: string | null;
-    /** The same course in each language of the page, the main one first. */
-    versions: { id: string; language: string }[];
-  } | null;
+  onPage: CourseOnPage | null;
   /** Whether its lessons are named; `failed` can be asked for again when it's the team's. */
   outline: "failed" | "ready" | "writing";
   teamOnly: boolean;
@@ -102,45 +90,6 @@ function toOutline(status: GenerationStatus | null): BrandCourseDetail["outline"
   }
 
   return status === "failed" ? "failed" : "writing";
-}
-
-/** Where the course stands on the page, which a translation takes from the one it translates. */
-async function readOnPage(courseId: string): Promise<BrandCourseDetail["onPage"]> {
-  const row = await db.query.academyCourses.findFirst({
-    where: { courseId },
-    with: {
-      course: { columns: { slug: true }, with: { organization: { with: { brandSite: true } } } },
-    },
-  });
-
-  if (!row) {
-    return null;
-  }
-
-  const placeId = row.originalId ?? row.courseId;
-
-  const versions = await db.query.academyCourses.findMany({
-    orderBy: (place) => [sql`${place.originalId} asc nulls first`, asc(place.language)],
-    where: {
-      OR: [{ courseId: placeId }, { originalId: placeId }],
-      course: { archivedAt: { isNull: true } },
-    },
-  });
-
-  const original = versions.find((version) => version.courseId === placeId);
-  const offered = row.course.organization?.brandSite?.languages ?? [];
-
-  return {
-    address: `/courses/${row.course.slug}`,
-    cover: coverChoiceSchema.safeParse(original?.icon).data ?? null,
-    isHidden: Boolean(original?.hiddenAt),
-    isLive: row.position !== null,
-    isTranslation: row.originalId !== null,
-    openLanguages: offered.filter((code) => !versions.some(({ language }) => language === code)),
-    placeId,
-    productId: original?.productId ?? null,
-    versions: versions.map(({ courseId: id, language }) => ({ id, language })),
-  };
 }
 
 type MapRow = { id: string; imageUrl: string | null; status: GenerationStatus; structure: unknown };
@@ -277,6 +226,11 @@ async function readTranslated(course: Course, originalId: string): Promise<Outli
   });
 }
 
+const listUsedPages = ({ courseChapters }: Course): string[] =>
+  courseChapters.flatMap(({ chapter }) =>
+    chapter.lessons.flatMap(({ lesson }) => lesson.sources.map(({ sourceId }) => sourceId)),
+  );
+
 export async function getBrandCourse({
   courseId,
   organizationId,
@@ -311,8 +265,11 @@ export async function getBrandCourse({
 
   const now = await getRequestInstant();
 
-  const [onPage, states, numbers, proposed] = await Promise.all([
+  const [onPage, leftOut, states, numbers, proposed] = await Promise.all([
     readOnPage(course.id),
+    academyCourse?.position === null
+      ? listLeftOutPages({ courseId, organizationId: id, usedIds: listUsedPages(course) })
+      : [],
     readLessonStates({ lessonIds, organizationId: id }),
     academyCourse ? countLessonNumbers({ days: NUMBERS_DAYS, now, organizationId: id }) : [],
     lessonIds.length > 0
@@ -352,6 +309,7 @@ export async function getBrandCourse({
       description: course.description ?? "",
       id: course.id,
       language: course.language,
+      leftOut,
       line: toCourseLine(course),
       needs: course.academyCourse?.needs ?? null,
       onPage,
