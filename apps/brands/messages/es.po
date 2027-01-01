@@ -517,15 +517,15 @@ msgstr "Preguntas frecuentes"
 
 #. On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.
 #: src/components/prices.tsx
-msgctxt "8_SZ2Q"
-msgid "Each lesson AI writes from your docs"
-msgstr "Cada lección que prepara la IA con tus documentos"
+msgctxt "N-03Jw"
+msgid "Each lesson from your docs"
+msgstr "Cada lección de tus documentos"
 
 #. Under the price of each lesson AI writes. {price} is what one made from a video of the task costs instead, such as “About $0.20”. Nothing is made until somebody at the company presses.
 #: src/components/prices.tsx
-msgctxt "zBJ3T_"
-msgid "{price} from a video. Only when you press for it, and you see the price first"
-msgstr "A partir de un video: {price}. Solo si lo solicitas y ves el precio antes"
+msgctxt "AW1A49"
+msgid "{price} from a video. AI writes it only when you press, and you see the price first"
+msgstr "A partir de un video: {price}. La IA la escribe solo si lo solicitas, y ves el precio antes"
 
 #. On the prices card, what a company's plan has: no limit on its lessons or on who opens them.
 #: src/components/prices.tsx

@@ -517,15 +517,15 @@ msgstr "よくある質問"
 
 #. On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.
 #: src/components/prices.tsx
-msgctxt "8_SZ2Q"
-msgid "Each lesson AI writes from your docs"
-msgstr "ドキュメントからAIが作成するレッスンごとの料金"
+msgctxt "N-03Jw"
+msgid "Each lesson from your docs"
+msgstr "ドキュメントから作るレッスンごと"
 
 #. Under the price of each lesson AI writes. {price} is what one made from a video of the task costs instead, such as “About $0.20”. Nothing is made until somebody at the company presses.
 #: src/components/prices.tsx
-msgctxt "zBJ3T_"
-msgid "{price} from a video. Only when you press for it, and you see the price first"
-msgstr "動画から作成する場合は{price}。作成を依頼したときだけ、事前に料金を確認できます"
+msgctxt "AW1A49"
+msgid "{price} from a video. AI writes it only when you press, and you see the price first"
+msgstr "動画から作成する場合は{price}。AIが作成するのは依頼したときだけで、料金は事前に確認できます"
 
 #. On the prices card, what a company's plan has: no limit on its lessons or on who opens them.
 #: src/components/prices.tsx

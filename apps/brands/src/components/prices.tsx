@@ -22,12 +22,13 @@ function PriceCard() {
     name: t({
       description:
         "On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.",
-      message: "Each lesson AI writes from your docs",
+      message: "Each lesson from your docs",
     }),
     note: t({
       description:
         "Under the price of each lesson AI writes. {price} is what one made from a video of the task costs instead, such as “About $0.20”. Nothing is made until somebody at the company presses.",
-      message: "{price} from a video. Only when you press for it, and you see the price first",
+      message:
+        "{price} from a video. AI writes it only when you press, and you see the price first",
       values: { price: estimate(BRAND_PRICES.draftFromRecordingAi) },
     }),
     price: estimate(BRAND_PRICES.draftFromMaterialAi),
