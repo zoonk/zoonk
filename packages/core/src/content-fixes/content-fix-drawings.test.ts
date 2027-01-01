@@ -1,8 +1,6 @@
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { answerExplanationFixture } from "@zoonk/testing/fixtures/library-steps";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { isJsonObject } from "@zoonk/utils/json";
 import { headers } from "next/headers";
@@ -109,22 +107,6 @@ describe("a drawn lesson's fix", () => {
     await expect(
       db.$count(tables.lessonDrawings, matching.lessonDrawings({ lessonId: lesson.id })),
     ).resolves.toBe(1);
-  });
-
-  it("puts one of ours that nobody drew yet on its first drawing", async () => {
-    const { program, words } = await drawnLessonFixture();
-    const lesson = await libraryLessonFixture({ contentStatus: "pending" });
-    const skill = await skillFixture();
-    await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
-    await signInProposer();
-
-    const fix = await proposeFix(redraw({ lesson, words }, { program, version: 0 }));
-    await applyFix(fix.id);
-
-    const { drawing, steps } = await currentLesson(lesson.id);
-
-    expect(drawing).toMatchObject({ lessonId: lesson.id, program });
-    expect(new Set(steps.map(({ skillId }) => skillId))).toStrictEqual(new Set([skill.id]));
   });
 
   it("publishes the approved drawing and words, and an undo brings both back after the old screens are gone", async () => {

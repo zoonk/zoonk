@@ -47,7 +47,7 @@ export async function makeDrawingChange(change: unknown): Promise<ChangeResolver
       })
     : null;
 
-  // Of ours, one that was never on a drawing can be put on its first.
+  // One of our own Teams company's can be put on its first drawing: `lessonProblem` refuses any other nobody wrote.
   if (!lesson || (drawingId && !previous)) {
     return refused("setDrawing: this lesson or its drawing isn't there any more.");
   }
