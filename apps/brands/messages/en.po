@@ -20,9 +20,9 @@ msgstr "Zoonk for Brands"
 
 #. The companies' site in search results: what it is and what a company gets.
 #: src/app/[lang]/page.tsx
-msgctxt "_WHQgt"
-msgid "Turn your own pictures into short lessons that show what your product does and how to use it. People open them with no account. See your page before you pay."
-msgstr "Turn your own pictures into short lessons that show what your product does and how to use it. People open them with no account. See your page before you pay."
+msgctxt "7Pbhro"
+msgid "Turn your pictures, help pages and docs into short lessons and courses that show what your product does and how to use it. People open them with no account. See your page before you pay."
+msgstr "Turn your pictures, help pages and docs into short lessons and courses that show what your product does and how to use it. People open them with no account. See your page before you pay."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -30,11 +30,11 @@ msgctxt "oJOH6b"
 msgid "Zoonk for Brands: short lessons that show your product working"
 msgstr "Zoonk for Brands: short lessons that show your product working"
 
-#. Under “Show your product working.” The lessons are on the company's own page and made of its photos and screenshots.
+#. Under “Show your product working.” The lessons are on the company's own page and made of its photos, screenshots and help pages.
 #: src/app/[lang]/page.tsx
-msgctxt "Xa2nSb"
-msgid "Short lessons made of your own pictures. People see why it’s worth it and how to use it."
-msgstr "Short lessons made of your own pictures. People see why it’s worth it and how to use it."
+msgctxt "hFeb9o"
+msgid "Short lessons made from your own pictures and help pages. People see why it’s worth it and how to use it."
+msgstr "Short lessons made from your own pictures and help pages. People see why it’s worth it and how to use it."
 
 #. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
 #: src/app/[lang]/page.tsx
@@ -299,6 +299,30 @@ msgctxt "XfQlGS"
 msgid "People who log in and share with you show you who they are too."
 msgstr "People who log in and share with you show you who they are too."
 
+#. On the companies' site: a company makes a course out of the help pages it already has. <em> marks the part on its own line.
+#: src/components/home-making-ideas.tsx
+msgctxt "B0bSLM"
+msgid "Start from <em>what you have.</em>"
+msgstr "Start from <em>what you have.</em>"
+
+#. Under “Start from what you have.”
+#: src/components/home-making-ideas.tsx
+msgctxt "CK4AD-"
+msgid "Paste a link to your help pages, your docs or an old course. AI turns it into lessons, and you check each one before anyone sees it."
+msgstr "Paste a link to your help pages, your docs or an old course. AI turns it into lessons, and you check each one before anyone sees it."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "HrSaIN"
+msgid "A booking app’s course, made from its help pages: three chapters, three lessons ready and one being written."
+msgstr "A booking app’s course, made from its help pages: three chapters, three lessons ready and one being written."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "JnT1By"
+msgid "A step of one of its lessons: the switch to turn on, and where it is."
+msgstr "A step of one of its lessons: the switch to turn on, and where it is."
+
 #. On the companies' site: how little a company needs to make a lesson. <em> marks the part on its own line.
 #: src/components/home-making-ideas.tsx
 msgctxt "_0tgAS"
@@ -413,11 +437,11 @@ msgctxt "NTnw9x"
 msgid "What if I have no pictures?"
 msgstr "What if I have no pictures?"
 
-#. Answers “What does AI cost?” on the companies' prices page. {video}, {page} and {lesson} are estimates that say so, such as “About $0.10”.
+#. Answers “What does AI cost?” on the companies' prices page. {video}, {material} and {lesson} are estimates that say so, such as “About $0.10”.
 #: src/components/price-questions.tsx
-msgctxt "E-Kbsz"
-msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From a help page with pictures: {page}. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
-msgstr "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From a help page with pictures: {page}. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
+msgctxt "knySL-"
+msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
+msgstr "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
 
 #. A company asking what it pays for the AI that helps it make lessons.
 #: src/components/price-questions.tsx

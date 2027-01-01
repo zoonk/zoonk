@@ -10,7 +10,7 @@ msgstr ""
 #: src/activities/_components/activity-code.tsx
 msgctxt "-py-pG"
 msgid "Mark line {number}"
-msgstr ""
+msgstr "코드 {number}번째 줄 강조"
 
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
@@ -2299,7 +2299,7 @@ msgstr "확인"
 #: src/lesson/controls/replay-action.tsx
 msgctxt "JgLxsC"
 msgid "Start again"
-msgstr ""
+msgstr "다시 시작하기"
 
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx

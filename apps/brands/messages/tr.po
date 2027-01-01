@@ -20,9 +20,9 @@ msgstr "Şirketler için Zoonk"
 
 #. The companies' site in search results: what it is and what a company gets.
 #: src/app/[lang]/page.tsx
-msgctxt "_WHQgt"
-msgid "Turn your own pictures into short lessons that show what your product does and how to use it. People open them with no account. See your page before you pay."
-msgstr "Kendi fotoğraflarını, ürününün ne yaptığını ve nasıl kullanıldığını gösteren kısa derslere dönüştür. İnsanlar hesap açmadan izleyebilir. Ödeme yapmadan önce sayfanı gör."
+msgctxt "7Pbhro"
+msgid "Turn your pictures, help pages and docs into short lessons and courses that show what your product does and how to use it. People open them with no account. See your page before you pay."
+msgstr "Ürününü ne işe yaradığını ve nasıl kullanılacağını anlatan kısa derslere ve kurslara dönüştürmek için fotoğraflarını, yardım sayfalarını ve belgelerini kullan. İnsanlar hesap açmadan bunlara erişebilir. Ödeme yapmadan önce sayfanı gör."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -30,11 +30,11 @@ msgctxt "oJOH6b"
 msgid "Zoonk for Brands: short lessons that show your product working"
 msgstr "Şirketler için Zoonk: ürününü iş başında gösteren kısa dersler"
 
-#. Under “Show your product working.” The lessons are on the company's own page and made of its photos and screenshots.
+#. Under “Show your product working.” The lessons are on the company's own page and made of its photos, screenshots and help pages.
 #: src/app/[lang]/page.tsx
-msgctxt "Xa2nSb"
-msgid "Short lessons made of your own pictures. People see why it’s worth it and how to use it."
-msgstr "Kendi fotoğraflarından kısa dersler. İnsanlar ürününün neden işe yaradığını ve nasıl kullanıldığını görür."
+msgctxt "hFeb9o"
+msgid "Short lessons made from your own pictures and help pages. People see why it’s worth it and how to use it."
+msgstr "Kendi fotoğraflarından ve yardım sayfalarından hazırlanan kısa dersler. İnsanlar ürününün neden değerli olduğunu ve nasıl kullanılacağını görür."
 
 #. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
 #: src/app/[lang]/page.tsx
@@ -141,7 +141,7 @@ msgstr "Rezervasyon uygulamasında çalışan kişiler ve iş ilanları."
 #: src/components/home-examples.tsx
 msgctxt "QpER5B"
 msgid "It looks <em>like your website.</em>"
-msgstr ""
+msgstr "<em>Tıpkı web siten gibi görünüyor.</em>"
 
 #. Names a row of example pages for screen readers.
 #: src/components/home-examples.tsx
@@ -225,49 +225,49 @@ msgstr "Sıradaki adım: robot kolunun kendi ekranı ve basılacak düğmenin et
 #: src/components/home-lesson-ideas.tsx
 msgctxt "5j2BDv"
 msgid "Make it <em>a whole course.</em>"
-msgstr ""
+msgstr "Onu <em>tam bir kursa dönüştür.</em>"
 
 #. Under “Make it a whole course.”
 #: src/components/home-lesson-ideas.tsx
 msgctxt "36YHR1"
 msgid "Put your lessons in order, in chapters. People leave, come back another day, and it opens where they stopped. No account needed."
-msgstr ""
+msgstr "Derslerini üniteler hâlinde sıraya koy. İnsanlar ayrılıp başka bir gün geri geldiğinde, ders kaldıkları yerden açılır. Hesap gerekmez."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "CrEa_1"
 msgid "A roastery’s course on café coffee at home: three chapters, four lessons done, the next one in bold and a button to continue."
-msgstr ""
+msgstr "Evde kafe kahvesi hazırlamayı anlatan bir kavurucunun kursu: üç ünite, tamamlanmış dört ders, sıradaki ders kalın yazıyla ve devam etme düğmesi."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "OSc0kI"
 msgid "The end of a lesson: a check, how far the course has come, and a button to the next lesson."
-msgstr ""
+msgstr "Bir dersin sonu: bir kontrol, kursta ne kadar ilerlediklerini gösteren bilgi ve sıradaki derse geçiş düğmesi."
 
 #. On the companies' site: a lesson plays inside a page of the company's own website, such as a help article. “It” is the lesson. <em> marks the part on its own line.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "dDfjvL"
 msgid "Put it <em>on your own site.</em>"
-msgstr ""
+msgstr "Dersi <em>kendi sitende yayınla.</em>"
 
 #. Under “Put it on your own site.”
 #: src/components/home-lesson-ideas.tsx
 msgctxt "I0220M"
 msgid "Paste one line of code, and the lesson plays inside your help page or your shop, in your own colors and typeface."
-msgstr ""
+msgstr "Bir satır kod ekle; ders, kendi renklerin ve yazı tipinle yardım sayfanda ya da mağazanda açılsın."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "pNr0GP"
 msgid "A roastery’s own shop: this week’s beans, and under them a lesson that asks why your coffee tastes sour."
-msgstr ""
+msgstr "Bir kavurucunun kendi mağazası: bu haftanın kahve çekirdekleri ve hemen altında kahvenin neden ekşi olduğunu soran bir ders."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "z4Xuft"
 msgid "A help page on a booking app’s own website, with a lesson playing between its lines."
-msgstr ""
+msgstr "Rezervasyon uygulamasının kendi web sitesindeki bir yardım sayfası; satırlarının arasında bir ders oynatılıyor."
 
 #. On the companies' site: a company sees the screen where people leave each lesson. <em> marks the part on its own line.
 #: src/components/home-lesson-ideas.tsx
@@ -298,6 +298,30 @@ msgstr "İnsanların istediklerini ve her birini kaç kişinin istediğini gör.
 msgctxt "XfQlGS"
 msgid "People who log in and share with you show you who they are too."
 msgstr "Giriş yapıp ilerlemesini seninle paylaşan kişiler, kim olduklarını da gösterir."
+
+#. On the companies' site: a company makes a course out of the help pages it already has. <em> marks the part on its own line.
+#: src/components/home-making-ideas.tsx
+msgctxt "B0bSLM"
+msgid "Start from <em>what you have.</em>"
+msgstr "Elindekilerle <em>başla.</em>"
+
+#. Under “Start from what you have.”
+#: src/components/home-making-ideas.tsx
+msgctxt "CK4AD-"
+msgid "Paste a link to your help pages, your docs or an old course. AI turns it into lessons, and you check each one before anyone sees it."
+msgstr "Yardım sayfalarına, belgelerine ya da eski bir kursa bağlantı ekle. Yapay zekâ bunları derslere dönüştürür; sen de kimse görmeden önce her birini kontrol edersin."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "HrSaIN"
+msgid "A booking app’s course, made from its help pages: three chapters, three lessons ready and one being written."
+msgstr "Yardım sayfalarından hazırlanan bir rezervasyon uygulaması kursu: üç ünite, hazır üç ders ve hazırlanan bir ders."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "JnT1By"
+msgid "A step of one of its lessons: the switch to turn on, and where it is."
+msgstr "Derslerinden birinin adımı: açılması gereken anahtar ve nerede olduğu."
 
 #. On the companies' site: how little a company needs to make a lesson. <em> marks the part on its own line.
 #: src/components/home-making-ideas.tsx
@@ -413,11 +437,11 @@ msgctxt "NTnw9x"
 msgid "What if I have no pictures?"
 msgstr "Fotoğrafım yoksa ne olur?"
 
-#. Answers “What does AI cost?” on the companies' prices page. {video}, {page} and {lesson} are estimates that say so, such as “About $0.10”.
+#. Answers “What does AI cost?” on the companies' prices page. {video}, {material} and {lesson} are estimates that say so, such as “About $0.10”.
 #: src/components/price-questions.tsx
-msgctxt "E-Kbsz"
-msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From a help page with pictures: {page}. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
-msgstr "Sen istemeden hiçbir işlem yapılmaz; önce fiyatı görürsün. Videondan ders: {video}. Fotoğraflı bir yardım sayfasından: {page}. Ekibin veya bir iş ilanı için hazırladığımız ders: {lesson}. Kendi hazırladığın veya kendi yapay zekânla oluşturduğun dersler bizim yapay zekâmızı kullanmaz."
+msgctxt "knySL-"
+msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
+msgstr "Sen istemedikçe ücret çıkmaz; fiyatı önce görürsün. Videondan hazırlanan bir ders: {video}. Bağlantılarından, dosyalarından ve fotoğraflarından hazırlanan bir ders: {material}. Kursta her dersin ücreti aynıdır. Ekibin ya da bir iş ilanı için hazırladığımız ders: {lesson}. Kendi hazırladığın ya da kendi yapay zekânla oluşturduğun dersler bizimkilerden harcama yapmaz."
 
 #. A company asking what it pays for the AI that helps it make lessons.
 #: src/components/price-questions.tsx
@@ -537,13 +561,13 @@ msgstr "Kendi yapay zekânın yazdığı dersler ve yaptığı değişiklikler"
 #: src/components/prices.tsx
 msgctxt "rsIFJo"
 msgid "Your own colors and typeface"
-msgstr ""
+msgstr "Kendi renklerin ve yazı tipin"
 
 #. On the prices card, what a company can do with its lessons: play them inside pages of its own website.
 #: src/components/prices.tsx
 msgctxt "kY1FEs"
 msgid "Lessons inside your own website"
-msgstr ""
+msgstr "Dersleri kendi web sitende yayınla"
 
 #. On the prices card, what a company gets: its page in the languages it picks.
 #: src/components/prices.tsx

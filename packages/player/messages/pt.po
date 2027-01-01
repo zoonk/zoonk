@@ -10,7 +10,7 @@ msgstr ""
 #: src/activities/_components/activity-code.tsx
 msgctxt "-py-pG"
 msgid "Mark line {number}"
-msgstr ""
+msgstr "Marcar linha {number}"
 
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
@@ -2299,7 +2299,7 @@ msgstr "Entendi"
 #: src/lesson/controls/replay-action.tsx
 msgctxt "JgLxsC"
 msgid "Start again"
-msgstr ""
+msgstr "Começar de novo"
 
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx

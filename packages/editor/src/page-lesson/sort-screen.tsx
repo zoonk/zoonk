@@ -135,7 +135,7 @@ function useGroupExamples() {
     }),
     t({
       description: "Example of a third group, in a lesson on which late invoices to follow up on.",
-      message: "Call",
+      message: "Call them",
     }),
   ];
 }

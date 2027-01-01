@@ -367,31 +367,31 @@ msgstr "Continuer"
 #: src/brands/review-words.ts
 msgctxt "VWGEKN"
 msgid "Before"
-msgstr ""
+msgstr "Avant"
 
 #. Turns to the colors a company's page has on devices in dark mode, to see and change them.
 #: src/brands/review-words.ts
 msgctxt "HVJIRk"
 msgid "Dark mode colors"
-msgstr ""
+msgstr "Couleurs du mode sombre"
 
 #. [typeface] Letters that are all as wide, like a typewriter's.
 #: src/brands/review-words.ts
 msgctxt "oRZOiO"
 msgid "Typewriter"
-msgstr ""
+msgstr "Machine à écrire"
 
 #. [typeface] Simple letters, like most screens.
 #: src/brands/review-words.ts
 msgctxt "pl2Ee4"
 msgid "Plain"
-msgstr ""
+msgstr "Standard"
 
 #. [typeface] Letters like a printed book's.
 #: src/brands/review-words.ts
 msgctxt "gdNE8Q"
 msgid "Bookish"
-msgstr ""
+msgstr "Style livre"
 
 #. Over how a company's page looks today.
 #. In the place of a job's end, while somebody still has it.
@@ -404,18 +404,18 @@ msgstr "Maintenant"
 #: src/brands/review-words.ts
 msgctxt "rLG78F"
 msgid "The look every new page starts with"
-msgstr ""
+msgstr "L’apparence de départ de chaque nouvelle page"
 
 #. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
 #: src/brands/review-words.ts
 msgctxt "gRUaP6"
 msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
-msgstr ""
+msgstr "Page {page}, texte {text}, bouton {button}. Titres en {titleFace}, le reste en {wordFace}."
 
 #: src/brands/review-words.ts
 msgctxt "9_ZxYr"
 msgid "Your colors and typeface"
-msgstr ""
+msgstr "Tes couleurs et ta police"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
@@ -1039,7 +1039,7 @@ msgstr "Commencer"
 #: src/company/course-screen.tsx
 msgctxt "JgLxsC"
 msgid "Start again"
-msgstr ""
+msgstr "Recommencer"
 
 #. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.

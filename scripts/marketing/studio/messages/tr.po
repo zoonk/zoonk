@@ -193,6 +193,7 @@ msgid "Your team"
 msgstr "Ekibin"
 
 #: src/demo/booking-screens.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.D3idYv"
 msgid "Settings"
 msgstr "Ayarlar"
@@ -236,8 +237,10 @@ msgstr "Biri randevu aldığında"
 #. A switch in a made-up booking app: clients pay part of the price when they book.
 #: src/demo/booking-screens.tsx
 #: src/demo/brand-dashboard.tsx
+#: src/demo/brand-from-docs.tsx
 #: src/demo/brand-own-site.tsx
 #: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.Z7RaU5"
 msgid "Ask for a deposit"
 msgstr "Kapora iste"
@@ -283,42 +286,42 @@ msgstr "Onayla"
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.WR2eFV"
 msgid "Café coffee at home"
-msgstr ""
+msgstr "Evde kafe usulü kahve"
 
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.rWretE"
 msgid "Grind right before you brew"
-msgstr ""
+msgstr "Kahveyi demlemeden hemen önce öğüt"
 
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.hrlUzu"
 msgid "Weigh it, don’t guess"
-msgstr ""
+msgstr "Tahmin etme, tart"
 
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.xhsUzq"
 msgid "Fix a cup that tastes sour"
-msgstr ""
+msgstr "Ekşi kahvenin tadını düzelt"
 
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.f6HSH4"
 msgid "Get the cup right"
-msgstr ""
+msgstr "Kahveyi doğru hazırla"
 
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.79oY8S"
 msgid "Steam it until it’s silky"
-msgstr ""
+msgstr "İpeksi olana kadar sütü köpürt"
 
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.9_1kxN"
 msgid "Pour your first heart"
-msgstr ""
+msgstr "İlk kalp desenini yap"
 
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.2ucthN"
 msgid "Master the milk"
-msgstr ""
+msgstr "Sütü ustalıkla köpürt"
 
 #: src/demo/brand-course.tsx
 #: src/demo/brand-pages.tsx
@@ -330,17 +333,17 @@ msgstr "Son çekirdeğe kadar lezzetli kahve"
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.SAKOMh"
 msgid "Clean the machine in a minute"
-msgstr ""
+msgstr "Makineyi bir dakikada temizle"
 
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.0thnSj"
 msgid "Keep it good"
-msgstr ""
+msgstr "Kalitesini koru"
 
 #: src/demo/brand-course.tsx
 msgctxt "brandDemo.g0aViS"
 msgid "From a fresh bag to a cup you’d pay for."
-msgstr ""
+msgstr "Taze kahve paketinden parasını vereceğin bir fincana."
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cKNjZP"
@@ -348,6 +351,7 @@ msgid "Stop people booking at the last minute"
 msgstr "Son dakikada rezervasyon yapılmasını önle"
 
 #: src/demo/brand-dashboard.tsx
+#: src/demo/brand-from-docs.tsx
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.H2G47F"
@@ -440,7 +444,7 @@ msgstr "Ana sayfa"
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.R85gsW"
 msgid "Courses"
-msgstr ""
+msgstr "Kurslar"
 
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-profile.tsx
@@ -457,6 +461,52 @@ msgstr "Diğer"
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "Ara"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.GnFaB2"
+msgid "Say when you’re free"
+msgstr "Ne zaman müsait olduğunu söyle"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.fKTEUv"
+msgid "Block a day off"
+msgstr "Bir gününü boş bırak"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.whqtdx"
+msgid "Set your hours"
+msgstr "Çalışma saatlerini belirle"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.2w9O-R"
+msgid "Stop the no-shows"
+msgstr "Gelmemeleri önle"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.6NuGRj"
+msgid "Put it on your website"
+msgstr "Web sitene ekle"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.2h5Hyo"
+msgid "Share one link everywhere"
+msgstr "Tek bağlantıyı her yerde paylaş"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.WPNUkS"
+msgid "Fill your week"
+msgstr "Haftanı doldur"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.ksIGpw"
+msgid "Run a full calendar"
+msgstr "Takvimini tamamen doldur"
+
+#. The address of a made-up company's help pages.
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.DdFMU-"
+msgid "yourapp.com/help"
+msgstr "yourapp.com/help"
 
 #: src/demo/brand-maker.tsx
 msgctxt "brandDemo.gOpVNW"
@@ -484,24 +534,24 @@ msgstr "Randevuya gelmeyen müşteriler"
 #: src/demo/brand-own-site.tsx
 msgctxt "brandDemo.cxQcTl"
 msgid "Most of them just forgot. Remind them the day before."
-msgstr ""
+msgstr "Çoğu sadece unuttu. Bir gün önceden hatırlat."
 
 #. A made-up web address of a company's site. Keep it as it is.
 #: src/demo/brand-own-site.tsx
 msgctxt "brandDemo.h-4Pq5"
 msgid "yourroastery.com"
-msgstr ""
+msgstr "yourroastery.com"
 
 #: src/demo/brand-own-site.tsx
 msgctxt "brandDemo.lYeFDx"
 msgid "This week’s beans"
-msgstr ""
+msgstr "Bu haftanın kahveleri"
 
 #. A button on a made-up coffee roaster's own shop.
 #: src/demo/brand-own-site.tsx
 msgctxt "brandDemo.ADKef8"
 msgid "Add to cart"
-msgstr ""
+msgstr "Sepete ekle"
 
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
@@ -732,6 +782,39 @@ msgstr "Hatırlatıcılarımı aç"
 msgctxt "brandDemo.yWAe-m"
 msgid "Can’t make it? They pick another time themselves."
 msgstr "Gelemiyor musun? Kendilerine başka bir saat seçiyorlar."
+
+#. A page of a made-up booking app's settings.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.iYc3Ld"
+msgid "Payments"
+msgstr "Ödemeler"
+
+#. A setting of a made-up booking app: part of the price is paid while booking.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.6rZ7c6"
+msgid "Take a deposit"
+msgstr "Kapora al"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.JA-F3E"
+msgid "What you’ll have: people who book and **show up**."
+msgstr "Elde edeceğin şey: rezervasyon yapıp **gelecek** kişiler."
+
+#. A step of a made-up booking app's lesson. The name in bold is the setting “Take a deposit”.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.k4dXc3"
+msgid "Turn on **Take a deposit**. People who pay a little show up."
+msgstr "**Kapora al** ayarını aç. Biraz ödeme yapanlar gelir."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.rvpuN_"
+msgid "Start with **20%**. You can change it for one person."
+msgstr "**%20** ile başla. Bir kişi için değiştirebilirsin."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.hz_jT2"
+msgid "Send your link again. New bookings ask for it."
+msgstr "Bağlantını tekrar gönder. Yeni rezervasyon yapanlar bağlantıyı ister."
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts

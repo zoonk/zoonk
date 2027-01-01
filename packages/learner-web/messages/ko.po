@@ -367,31 +367,31 @@ msgstr "계속하기"
 #: src/brands/review-words.ts
 msgctxt "VWGEKN"
 msgid "Before"
-msgstr ""
+msgstr "변경 전"
 
 #. Turns to the colors a company's page has on devices in dark mode, to see and change them.
 #: src/brands/review-words.ts
 msgctxt "HVJIRk"
 msgid "Dark mode colors"
-msgstr ""
+msgstr "다크 모드 색상"
 
 #. [typeface] Letters that are all as wide, like a typewriter's.
 #: src/brands/review-words.ts
 msgctxt "oRZOiO"
 msgid "Typewriter"
-msgstr ""
+msgstr "고정폭"
 
 #. [typeface] Simple letters, like most screens.
 #: src/brands/review-words.ts
 msgctxt "pl2Ee4"
 msgid "Plain"
-msgstr ""
+msgstr "기본"
 
 #. [typeface] Letters like a printed book's.
 #: src/brands/review-words.ts
 msgctxt "gdNE8Q"
 msgid "Bookish"
-msgstr ""
+msgstr "책 느낌"
 
 #. Over how a company's page looks today.
 #. In the place of a job's end, while somebody still has it.
@@ -404,18 +404,18 @@ msgstr "현재"
 #: src/brands/review-words.ts
 msgctxt "rLG78F"
 msgid "The look every new page starts with"
-msgstr ""
+msgstr "새 페이지의 기본 모습"
 
 #. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
 #: src/brands/review-words.ts
 msgctxt "gRUaP6"
 msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
-msgstr ""
+msgstr "페이지 배경은 {page}, 글자색은 {text}, 버튼색은 {button}이에요. 제목 글꼴은 {titleFace}, 나머지 글꼴은 {wordFace}예요."
 
 #: src/brands/review-words.ts
 msgctxt "9_ZxYr"
 msgid "Your colors and typeface"
-msgstr ""
+msgstr "내 색상과 서체"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
@@ -1039,7 +1039,7 @@ msgstr "시작"
 #: src/company/course-screen.tsx
 msgctxt "JgLxsC"
 msgid "Start again"
-msgstr ""
+msgstr "다시 시작하기"
 
 #. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.

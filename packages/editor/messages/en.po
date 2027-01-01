@@ -910,6 +910,15 @@ msgctxt "ljgKi7"
 msgid "Cases to sort"
 msgstr "Cases to sort"
 
+#. Adds a table to a lesson, for something people look up or compare.
+#. A table in a lesson.
+#: src/page-lesson/add-menu.tsx
+#: src/page-lesson/code-screen.tsx
+#: src/page-lesson/table-field.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "Table"
+
 #. Adds a screen to a lesson with what someone types in a command line and what it prints.
 #: src/page-lesson/add-menu.tsx
 #: src/page-lesson/code-screen.tsx
@@ -1043,7 +1052,9 @@ msgid "Paste your code"
 msgstr "Paste your code"
 
 #. What someone types in a command line, in a lesson.
+#. In a field of the product.
 #: src/page-lesson/code-block-field.tsx
+#: src/page-lesson/place-field.tsx
 msgctxt "rxjOVY"
 msgid "What they type"
 msgstr "What they type"
@@ -1064,6 +1075,7 @@ msgstr "Paste what it prints"
 #: src/page-lesson/code-screen.tsx
 #: src/page-lesson/compare-screen.tsx
 #: src/page-lesson/sort-screen.tsx
+#: src/page-lesson/table-field.tsx
 msgctxt "fYKkB5"
 msgid "Take this one out"
 msgstr "Take this one out"
@@ -1347,6 +1359,13 @@ msgctxt "q4TuIv"
 msgid "Not saved yet. We’ll keep trying, and this device has it meanwhile."
 msgstr "Not saved yet. We’ll keep trying, and this device has it meanwhile."
 
+#. [button] Keeps the part of the picture someone picked.
+#: src/page-lesson/maker-bar.tsx
+#: src/page-lesson/picture-screen.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "Done"
+
 #. [navigation-action] Goes to a list's next page.
 #: src/page-lesson/maker-bar.tsx
 msgctxt "9-Ddtu"
@@ -1357,12 +1376,6 @@ msgstr "Next"
 msgctxt "ppoJwV"
 msgid "That isn’t a picture or a clip. Try a screenshot, a photo or a video."
 msgstr "That isn’t a picture or a clip. Try a screenshot, a photo or a video."
-
-#. Under what to take a picture of, for a step of a lesson.
-#: src/page-lesson/pick-picture.tsx
-msgctxt "ZHBdoR"
-msgid "Add the picture"
-msgstr "Add the picture"
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "1fY6uF"
@@ -1401,12 +1414,6 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Try again"
 
-#. [button] Keeps the part of the picture someone picked.
-#: src/page-lesson/picture-screen.tsx
-msgctxt "JXdbo8"
-msgid "Done"
-msgstr "Done"
-
 #. Shows only a part of a picture.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "RNRpjD"
@@ -1417,6 +1424,90 @@ msgstr "Crop"
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
 msgstr "Add a photo, screenshot or clip"
+
+#. Under the place for a screenshot in a lesson. Draws the button or the field people look for, from its name.
+#: src/page-lesson/picture-screen.tsx
+msgctxt "IhMbwT"
+msgid "No picture? Draw it from its name"
+msgstr "No picture? Draw it from its name"
+
+#. What a step of a lesson draws: an option.
+#: src/page-lesson/place-field.tsx
+msgctxt "18IQXk"
+msgid "An option"
+msgstr "An option"
+
+#. What a step of a lesson draws: keys to press.
+#: src/page-lesson/place-field.tsx
+msgctxt "YFT4rG"
+msgid "Keys"
+msgstr "Keys"
+
+#. What a step of a lesson draws: a page, a menu, a file or an address to open.
+#: src/page-lesson/place-field.tsx
+msgctxt "R1ljej"
+msgid "A page or a file"
+msgstr "A page or a file"
+
+#. What a step of a lesson draws: a button.
+#: src/page-lesson/place-field.tsx
+msgctxt "IEAYDq"
+msgid "A button"
+msgstr "A button"
+
+#. What a step of a lesson draws: words that come up.
+#: src/page-lesson/place-field.tsx
+msgctxt "a014eD"
+msgid "Words"
+msgstr "Words"
+
+#. What a step of a lesson draws: a switch.
+#: src/page-lesson/place-field.tsx
+msgctxt "sVBMTg"
+msgid "A switch"
+msgstr "A switch"
+
+#. What a step of a lesson draws: a field to type in.
+#: src/page-lesson/place-field.tsx
+msgctxt "4LAiRU"
+msgid "A field"
+msgstr "A field"
+
+#. The name of the button, setting or field a step of a lesson is about.
+#: src/page-lesson/place-field.tsx
+msgctxt "4FJLCf"
+msgid "Its name"
+msgstr "Its name"
+
+#. Example of the name of a button in an invoicing product.
+#: src/page-lesson/place-field.tsx
+msgctxt "r3BLNJ"
+msgid "Send invoice"
+msgstr "Send invoice"
+
+#. Where in the product a button or a setting is.
+#: src/page-lesson/place-field.tsx
+msgctxt "-GPoIx"
+msgid "Where it is"
+msgstr "Where it is"
+
+#. Example of where something is in an invoicing product.
+#: src/page-lesson/place-field.tsx
+msgctxt "mPYH9B"
+msgid "Invoices > New"
+msgstr "Invoices > New"
+
+#. Picks what a step of a lesson draws: a button, a field and so on.
+#: src/page-lesson/place-field.tsx
+msgctxt "Ag7O5B"
+msgid "What to draw"
+msgstr "What to draw"
+
+#. Puts a real picture where a step of a lesson has a drawing.
+#: src/page-lesson/place-field.tsx
+msgctxt "WXbhHB"
+msgid "Use a picture"
+msgstr "Use a picture"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -1547,9 +1638,9 @@ msgstr "Remind them"
 
 #. Example of a third group, in a lesson on which late invoices to follow up on.
 #: src/page-lesson/sort-screen.tsx
-msgctxt "f-GKc4"
-msgid "Call"
-msgstr "Call"
+msgctxt "0qil6C"
+msgid "Call them"
+msgstr "Call them"
 
 #. A group in a lesson that has no name yet, by its place.
 #: src/page-lesson/sort-screen.tsx
@@ -1574,6 +1665,42 @@ msgstr "Add a case"
 msgctxt "h08Uwk"
 msgid "The first late one is a slip. The third is a habit."
 msgstr "The first late one is a slip. The third is a habit."
+
+#. A column of a table in a lesson, by its {number}, while it has no name.
+#: src/page-lesson/table-field.tsx
+msgctxt "WptHSS"
+msgid "Column {number}"
+msgstr "Column {number}"
+
+#. Example of a column's name in a table of a product's plans.
+#: src/page-lesson/table-field.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
+#. Example of a column's name in a table of a product's plans.
+#: src/page-lesson/table-field.tsx
+msgctxt "HeWPtN"
+msgid "Invoices a month"
+msgstr "Invoices a month"
+
+#. A cell of a table in a lesson: its {column} and its {row}.
+#: src/page-lesson/table-field.tsx
+msgctxt "ldSyiN"
+msgid "{column}, row {row}"
+msgstr "{column}, row {row}"
+
+#. Adds a row to a table.
+#: src/page-lesson/table-field.tsx
+msgctxt "0VkWFp"
+msgid "Row"
+msgstr "Row"
+
+#. Adds a column to a table.
+#: src/page-lesson/table-field.tsx
+msgctxt "4I730h"
+msgid "Column"
+msgstr "Column"
 
 #. The name of a lesson.
 #: src/page-lesson/title-field.tsx

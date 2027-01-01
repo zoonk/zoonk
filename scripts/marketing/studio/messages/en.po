@@ -193,6 +193,7 @@ msgid "Your team"
 msgstr "Your team"
 
 #: src/demo/booking-screens.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.D3idYv"
 msgid "Settings"
 msgstr "Settings"
@@ -236,8 +237,10 @@ msgstr "When someone books"
 #. A switch in a made-up booking app: clients pay part of the price when they book.
 #: src/demo/booking-screens.tsx
 #: src/demo/brand-dashboard.tsx
+#: src/demo/brand-from-docs.tsx
 #: src/demo/brand-own-site.tsx
 #: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.Z7RaU5"
 msgid "Ask for a deposit"
 msgstr "Ask for a deposit"
@@ -348,6 +351,7 @@ msgid "Stop people booking at the last minute"
 msgstr "Stop people booking at the last minute"
 
 #: src/demo/brand-dashboard.tsx
+#: src/demo/brand-from-docs.tsx
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.H2G47F"
@@ -457,6 +461,52 @@ msgstr "More"
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "Search"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.GnFaB2"
+msgid "Say when you’re free"
+msgstr "Say when you’re free"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.fKTEUv"
+msgid "Block a day off"
+msgstr "Block a day off"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.whqtdx"
+msgid "Set your hours"
+msgstr "Set your hours"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.2w9O-R"
+msgid "Stop the no-shows"
+msgstr "Stop the no-shows"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.6NuGRj"
+msgid "Put it on your website"
+msgstr "Put it on your website"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.2h5Hyo"
+msgid "Share one link everywhere"
+msgstr "Share one link everywhere"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.WPNUkS"
+msgid "Fill your week"
+msgstr "Fill your week"
+
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.ksIGpw"
+msgid "Run a full calendar"
+msgstr "Run a full calendar"
+
+#. The address of a made-up company's help pages.
+#: src/demo/brand-from-docs.tsx
+msgctxt "brandDemo.DdFMU-"
+msgid "yourapp.com/help"
+msgstr "yourapp.com/help"
 
 #: src/demo/brand-maker.tsx
 msgctxt "brandDemo.gOpVNW"
@@ -732,6 +782,39 @@ msgstr "Turn on my reminders"
 msgctxt "brandDemo.yWAe-m"
 msgid "Can’t make it? They pick another time themselves."
 msgstr "Can’t make it? They pick another time themselves."
+
+#. A page of a made-up booking app's settings.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.iYc3Ld"
+msgid "Payments"
+msgstr "Payments"
+
+#. A setting of a made-up booking app: part of the price is paid while booking.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.6rZ7c6"
+msgid "Take a deposit"
+msgstr "Take a deposit"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.JA-F3E"
+msgid "What you’ll have: people who book and **show up**."
+msgstr "What you’ll have: people who book and **show up**."
+
+#. A step of a made-up booking app's lesson. The name in bold is the setting “Take a deposit”.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.k4dXc3"
+msgid "Turn on **Take a deposit**. People who pay a little show up."
+msgstr "Turn on **Take a deposit**. People who pay a little show up."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.rvpuN_"
+msgid "Start with **20%**. You can change it for one person."
+msgstr "Start with **20%**. You can change it for one person."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.hz_jT2"
+msgid "Send your link again. New bookings ask for it."
+msgstr "Send your link again. New bookings ask for it."
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts

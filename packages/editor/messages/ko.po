@@ -68,7 +68,7 @@ msgstr "소셜 링크"
 #: src/changes/use-change-kind-words.ts
 msgctxt "9_ZxYr"
 msgid "Your colors and typeface"
-msgstr ""
+msgstr "내 색상과 서체"
 
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
@@ -896,7 +896,7 @@ msgstr "막대그래프"
 #: src/page-lesson/code-block-field.tsx
 msgctxt "h2vipu"
 msgid "Code"
-msgstr ""
+msgstr "코드"
 
 #. Adds a screen that compares ways of doing something.
 #: src/page-lesson/add-menu.tsx
@@ -908,20 +908,29 @@ msgstr "비교할 방법"
 #: src/page-lesson/add-menu.tsx
 msgctxt "ljgKi7"
 msgid "Cases to sort"
-msgstr ""
+msgstr "분류할 사례"
+
+#. Adds a table to a lesson, for something people look up or compare.
+#. A table in a lesson.
+#: src/page-lesson/add-menu.tsx
+#: src/page-lesson/code-screen.tsx
+#: src/page-lesson/table-field.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "표"
 
 #. Adds a screen to a lesson with what someone types in a command line and what it prints.
 #: src/page-lesson/add-menu.tsx
 #: src/page-lesson/code-screen.tsx
 msgctxt "GAHVEi"
 msgid "Terminal"
-msgstr ""
+msgstr "터미널"
 
 #. Adds a question to a lesson, which people guess before the next screen shows the answer.
 #: src/page-lesson/add-menu.tsx
 msgctxt "lrhtzg"
 msgid "A guess"
-msgstr ""
+msgstr "예상 문제"
 
 #. Adds a question whose answers are two pictures, one of them right.
 #: src/page-lesson/add-menu.tsx
@@ -1034,36 +1043,39 @@ msgstr "이 구간 사용"
 #: src/page-lesson/code-screen.tsx
 msgctxt "gyrIEl"
 msgid "File"
-msgstr ""
+msgstr "파일"
 
 #. In an empty block of program code. They copy it from their own project.
 #: src/page-lesson/code-block-field.tsx
 msgctxt "mKzGRu"
 msgid "Paste your code"
-msgstr ""
+msgstr "코드 붙여넣기"
 
 #. What someone types in a command line, in a lesson.
+#. In a field of the product.
 #: src/page-lesson/code-block-field.tsx
+#: src/page-lesson/place-field.tsx
 msgctxt "rxjOVY"
 msgid "What they type"
-msgstr ""
+msgstr "입력 내용"
 
 #. What a command line shows after a command, in a lesson.
 #: src/page-lesson/code-block-field.tsx
 msgctxt "r_rOX9"
 msgid "What it prints"
-msgstr ""
+msgstr "출력 내용"
 
 #. In the empty place for what a command line shows after a command.
 #: src/page-lesson/code-block-field.tsx
 msgctxt "0GJkco"
 msgid "Paste what it prints"
-msgstr ""
+msgstr "출력 내용 붙여넣기"
 
 #: src/page-lesson/code-block-field.tsx
 #: src/page-lesson/code-screen.tsx
 #: src/page-lesson/compare-screen.tsx
 #: src/page-lesson/sort-screen.tsx
+#: src/page-lesson/table-field.tsx
 msgctxt "fYKkB5"
 msgid "Take this one out"
 msgstr "이 항목 삭제"
@@ -1072,43 +1084,43 @@ msgstr "이 항목 삭제"
 #: src/page-lesson/code-screen.tsx
 msgctxt "ArWRD9"
 msgid "It says"
-msgstr ""
+msgstr "오류 메시지"
 
 #. Over what to do when a command line shows something that went wrong.
 #: src/page-lesson/code-screen.tsx
 msgctxt "e2PGVo"
 msgid "Do this"
-msgstr ""
+msgstr "이렇게 해 보세요"
 
 #. Example of what a command line shows when an invoicing product refuses a key.
 #: src/page-lesson/code-screen.tsx
 msgctxt "9Oh2P0"
 msgid "Wrong key"
-msgstr ""
+msgstr "잘못된 키"
 
 #. Example of what to do when an invoicing product says the key is wrong.
 #: src/page-lesson/code-screen.tsx
 msgctxt "C_cD2v"
 msgid "Copy it again, whole"
-msgstr ""
+msgstr "전체를 다시 복사하세요"
 
 #. Adds a row under a command: what it may say when something goes wrong, and what to do then.
 #: src/page-lesson/code-screen.tsx
 msgctxt "RG51tj"
 msgid "If it goes wrong"
-msgstr ""
+msgstr "오류가 나면"
 
 #. Example of the line over what a program prints, first in a lesson on sending invoices with code.
 #: src/page-lesson/code-screen.tsx
 msgctxt "9lne7z"
 msgid "In five minutes your own code sends this."
-msgstr ""
+msgstr "5분 후면 직접 작성한 코드가 이 내용을 보내요."
 
 #. Example of the line over a piece of code that sends an invoice.
 #: src/page-lesson/code-screen.tsx
 msgctxt "g9Cynx"
 msgid "Say who pays. The rest is filled in for you."
-msgstr ""
+msgstr "누가 결제하는지 알려 주세요. 나머지는 자동으로 입력돼요."
 
 #. Asks what the first picture of a how-to lesson shows: the finished thing people will have.
 #: src/page-lesson/code-screen.tsx
@@ -1121,19 +1133,19 @@ msgstr "마지막에 무엇이 완성되나요?"
 #: src/page-lesson/code-screen.tsx
 msgctxt "KMbBZ-"
 msgid "What should they notice?"
-msgstr ""
+msgstr "무엇을 알아차려야 할까요?"
 
 #. Example of why a piece of code that sends an invoice is the way it is.
 #: src/page-lesson/code-screen.tsx
 msgctxt "nXG92Y"
 msgid "Sent twice, it’s still one invoice."
-msgstr ""
+msgstr "두 번 보내도 청구서는 하나예요."
 
 #. Asks for one line under a piece of program code. It can stay empty.
 #: src/page-lesson/code-screen.tsx
 msgctxt "_fgL4z"
 msgid "Why is it so?"
-msgstr ""
+msgstr "왜 그럴까요?"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "nLUOxl"
@@ -1257,7 +1269,7 @@ msgstr "말하는 순서대로"
 #: src/page-lesson/first-pictures.tsx
 msgctxt "Jub151"
 msgid "Start with what it prints"
-msgstr ""
+msgstr "출력 내용으로 시작하기"
 
 #. Over what people read once they answered a question in a lesson.
 #: src/page-lesson/guess-parts.tsx
@@ -1285,7 +1297,7 @@ msgstr "{name} ({count}명이 여기까지 봄)"
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "aj0Phm"
 msgid "{name}, needs a picture"
-msgstr ""
+msgstr "{name}, 이미지 필요"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "SzGUe4"
@@ -1312,13 +1324,13 @@ msgstr "이어지는 곳"
 #: src/page-lesson/screen-menu.tsx
 msgctxt "JBWS0c"
 msgid "Link"
-msgstr ""
+msgstr "링크"
 
 #. Example of a button in a lesson that opens the keys of an account.
 #: src/page-lesson/link-drawer.tsx
 msgctxt "wIe6-7"
 msgid "Open your keys"
-msgstr ""
+msgstr "키 열기"
 
 #: src/page-lesson/link-drawer.tsx
 #: src/page-lesson/screen-menu.tsx
@@ -1347,6 +1359,13 @@ msgctxt "q4TuIv"
 msgid "Not saved yet. We’ll keep trying, and this device has it meanwhile."
 msgstr "아직 저장되지 않았어요. 계속 저장을 시도할게요. 그동안 이 기기에 보관돼 있어요."
 
+#. [button] Keeps the part of the picture someone picked.
+#: src/page-lesson/maker-bar.tsx
+#: src/page-lesson/picture-screen.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "완료"
+
 #. [navigation-action] Goes to a list's next page.
 #: src/page-lesson/maker-bar.tsx
 msgctxt "9-Ddtu"
@@ -1357,12 +1376,6 @@ msgstr "다음"
 msgctxt "ppoJwV"
 msgid "That isn’t a picture or a clip. Try a screenshot, a photo or a video."
 msgstr "사진이나 클립이 아니에요. 스크린샷, 사진 또는 동영상을 선택해 보세요."
-
-#. Under what to take a picture of, for a step of a lesson.
-#: src/page-lesson/pick-picture.tsx
-msgctxt "ZHBdoR"
-msgid "Add the picture"
-msgstr ""
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "1fY6uF"
@@ -1401,12 +1414,6 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "다시 시도"
 
-#. [button] Keeps the part of the picture someone picked.
-#: src/page-lesson/picture-screen.tsx
-msgctxt "JXdbo8"
-msgid "Done"
-msgstr "완료"
-
 #. Shows only a part of a picture.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "RNRpjD"
@@ -1417,6 +1424,90 @@ msgstr "자르기"
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
 msgstr "사진, 스크린샷 또는 클립 추가"
+
+#. Under the place for a screenshot in a lesson. Draws the button or the field people look for, from its name.
+#: src/page-lesson/picture-screen.tsx
+msgctxt "IhMbwT"
+msgid "No picture? Draw it from its name"
+msgstr "이미지가 없나요? 이름으로 그려 보세요"
+
+#. What a step of a lesson draws: an option.
+#: src/page-lesson/place-field.tsx
+msgctxt "18IQXk"
+msgid "An option"
+msgstr "선택지"
+
+#. What a step of a lesson draws: keys to press.
+#: src/page-lesson/place-field.tsx
+msgctxt "YFT4rG"
+msgid "Keys"
+msgstr "누를 키"
+
+#. What a step of a lesson draws: a page, a menu, a file or an address to open.
+#: src/page-lesson/place-field.tsx
+msgctxt "R1ljej"
+msgid "A page or a file"
+msgstr "페이지 또는 파일"
+
+#. What a step of a lesson draws: a button.
+#: src/page-lesson/place-field.tsx
+msgctxt "IEAYDq"
+msgid "A button"
+msgstr "버튼"
+
+#. What a step of a lesson draws: words that come up.
+#: src/page-lesson/place-field.tsx
+msgctxt "a014eD"
+msgid "Words"
+msgstr "어휘"
+
+#. What a step of a lesson draws: a switch.
+#: src/page-lesson/place-field.tsx
+msgctxt "sVBMTg"
+msgid "A switch"
+msgstr "스위치"
+
+#. What a step of a lesson draws: a field to type in.
+#: src/page-lesson/place-field.tsx
+msgctxt "4LAiRU"
+msgid "A field"
+msgstr "입력란"
+
+#. The name of the button, setting or field a step of a lesson is about.
+#: src/page-lesson/place-field.tsx
+msgctxt "4FJLCf"
+msgid "Its name"
+msgstr "이름"
+
+#. Example of the name of a button in an invoicing product.
+#: src/page-lesson/place-field.tsx
+msgctxt "r3BLNJ"
+msgid "Send invoice"
+msgstr "청구서 보내기"
+
+#. Where in the product a button or a setting is.
+#: src/page-lesson/place-field.tsx
+msgctxt "-GPoIx"
+msgid "Where it is"
+msgstr "위치"
+
+#. Example of where something is in an invoicing product.
+#: src/page-lesson/place-field.tsx
+msgctxt "mPYH9B"
+msgid "Invoices > New"
+msgstr "청구서 > 새로 만들기"
+
+#. Picks what a step of a lesson draws: a button, a field and so on.
+#: src/page-lesson/place-field.tsx
+msgctxt "Ag7O5B"
+msgid "What to draw"
+msgstr "그릴 항목"
+
+#. Puts a real picture where a step of a lesson has a drawing.
+#: src/page-lesson/place-field.tsx
+msgctxt "WXbhHB"
+msgid "Use a picture"
+msgstr "이미지 사용"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -1446,13 +1537,13 @@ msgstr "무엇을 비교하나요?"
 #: src/page-lesson/screen-editor.tsx
 msgctxt "w5528j"
 msgid "What does each late invoice need?"
-msgstr ""
+msgstr "연체된 청구서마다 무엇을 해야 할까요?"
 
 #. Asks for a question people answer by putting cases into groups.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "fPZ8qb"
 msgid "What do they decide?"
-msgstr ""
+msgstr "무엇을 기준으로 나눌까요?"
 
 #. Example of a surprising question that opens a lesson on why an invoicing product is worth it.
 #: src/page-lesson/screen-editor.tsx
@@ -1507,73 +1598,109 @@ msgstr "뒤로 옮기기"
 #: src/page-lesson/sort-screen.tsx
 msgctxt "YtpCv3"
 msgid "A case"
-msgstr ""
+msgstr "사례"
 
 #. Example of a case to sort, in a lesson on which invoices to follow up on.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "Frfm8C"
 msgid "Two days late, first time"
-msgstr ""
+msgstr "처음 연체한 지 이틀"
 
 #. Asks why a case belongs in its group, in a lesson.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "Y2vFzg"
 msgid "Why it goes here"
-msgstr ""
+msgstr "이 그룹에 속하는 이유"
 
 #. Opens what can be done with one case in a lesson.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "47jFnI"
 msgid "More for this case"
-msgstr ""
+msgstr "이 사례의 추가 작업"
 
 #. Moves a case to another of the groups it can be sorted into.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "JAWV6c"
 msgid "Move to {group}"
-msgstr ""
+msgstr "{group}(으)로 이동"
 
 #. Example of a group, in a lesson on which late invoices to follow up on.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "Mmft-L"
 msgid "Wait"
-msgstr ""
+msgstr "기다리기"
 
 #. Example of a second group, in a lesson on which late invoices to follow up on.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "sclSP2"
 msgid "Remind them"
-msgstr ""
+msgstr "알림 보내기"
 
 #. Example of a third group, in a lesson on which late invoices to follow up on.
 #: src/page-lesson/sort-screen.tsx
-msgctxt "f-GKc4"
-msgid "Call"
-msgstr ""
+msgctxt "0qil6C"
+msgid "Call them"
+msgstr "전화하기"
 
 #. A group in a lesson that has no name yet, by its place.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "O4GfIX"
 msgid "group {place}"
-msgstr ""
+msgstr "그룹 {place}"
 
 #. The name of a group that cases are sorted into, in a lesson.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "hYSl0D"
 msgid "Where they go"
-msgstr ""
+msgstr "분류 위치"
 
 #. Adds a case that people sort into this group, in a lesson.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "ecsNpf"
 msgid "Add a case"
-msgstr ""
+msgstr "사례 추가"
 
 #. Example of what people read once they sorted late invoices by what to do about them.
 #: src/page-lesson/sort-screen.tsx
 msgctxt "h08Uwk"
 msgid "The first late one is a slip. The third is a habit."
-msgstr ""
+msgstr "처음 연체한 건 실수예요. 세 번째면 습관이에요."
+
+#. A column of a table in a lesson, by its {number}, while it has no name.
+#: src/page-lesson/table-field.tsx
+msgctxt "WptHSS"
+msgid "Column {number}"
+msgstr "열 {number}"
+
+#. Example of a column's name in a table of a product's plans.
+#: src/page-lesson/table-field.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "계획"
+
+#. Example of a column's name in a table of a product's plans.
+#: src/page-lesson/table-field.tsx
+msgctxt "HeWPtN"
+msgid "Invoices a month"
+msgstr "월간 청구서 수"
+
+#. A cell of a table in a lesson: its {column} and its {row}.
+#: src/page-lesson/table-field.tsx
+msgctxt "ldSyiN"
+msgid "{column}, row {row}"
+msgstr "{column} 열, {row} 행"
+
+#. Adds a row to a table.
+#: src/page-lesson/table-field.tsx
+msgctxt "0VkWFp"
+msgid "Row"
+msgstr "행"
+
+#. Adds a column to a table.
+#: src/page-lesson/table-field.tsx
+msgctxt "4I730h"
+msgid "Column"
+msgstr "열"
 
 #. The name of a lesson.
 #: src/page-lesson/title-field.tsx
@@ -2375,32 +2502,32 @@ msgstr "이 기능이 어떤 도움이 되나요?"
 #: src/page-lesson/use-screen-words.ts
 msgctxt "-MAkvh"
 msgid "Add one more screen. A lesson has at least two."
-msgstr ""
+msgstr "화면을 하나 더 추가해 주세요. 레슨은 화면이 최소 두 개 있어야 해요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "bQLpmB"
 msgid "Put the screen with the answer right after this one."
-msgstr ""
+msgstr "답이 있는 화면을 바로 다음에 놓아 주세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "a-wlP2"
 msgid "Use {min} to {max} cases."
-msgstr ""
+msgstr "경우를 {min}개에서 {max}개까지 사용해 주세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iJ7Z77"
 msgid "Start with only what it prints. The command comes later."
-msgstr ""
+msgstr "처음에는 출력되는 내용만 보여 주세요. 명령어는 그다음에 나와요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "97t5U6"
 msgid "Put a case here."
-msgstr ""
+msgstr "여기에 경우를 추가해 주세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "x88zN4"
 msgid "End on a picture or code. Move this one earlier."
-msgstr ""
+msgstr "마지막은 이미지나 코드로 끝내 주세요. 이 화면을 앞으로 옮겨 주세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "cTNYYV"
@@ -2425,7 +2552,7 @@ msgstr "모든 막대에서 같은 단위를 사용하세요."
 #: src/page-lesson/use-screen-words.ts
 msgctxt "LHiLBU"
 msgid "Start with the result: a picture, or what it prints. Move this one later."
-msgstr ""
+msgstr "결과부터 보여 주세요. 이미지나 출력되는 내용이면 돼요. 이 화면을 뒤로 옮겨 주세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "mcI1gY"
@@ -2445,7 +2572,7 @@ msgstr "한눈에 읽기엔 너무 길어요. 줄여 보세요."
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iPD-iD"
 msgid "Take one out. A lesson has {count} guesses at most, or one sort."
-msgstr ""
+msgstr "하나를 빼 주세요. 레슨에는 예상 문제가 최대 {count}개까지 있거나 분류 문제가 하나 있어야 해요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "EJt_Q7"
@@ -2455,7 +2582,7 @@ msgstr "일부를 삭제하세요. 레슨 화면은 최대 {count}개까지예�
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"
 msgid "The lesson’s own button is here already. Take this link out."
-msgstr ""
+msgstr "레슨 자체 버튼은 이미 여기에 있어요. 이 링크를 빼 주세요."
 
 #. Marks one of two pictures as the right one.
 #: src/page-lesson/which-screen.tsx

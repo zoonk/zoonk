@@ -49,7 +49,7 @@ export async function LeftOut({ draftId }: { draftId: string }) {
         {t({
           description:
             "Opens what our AI left out of the company's pages when it wrote a lesson. {count} is how many commands and files.",
-          message: "{count, number} left out of your pages",
+          message: "Left out of this lesson: {count, number}",
           values: { count: notes.length },
         })}
       </summary>
