@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type Absence, type Filter } from "@zoonk/db";
+import { type Absence, type Filter, asc, desc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -59,7 +59,7 @@ export const seeAlarms = defineSchoolRead({
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
     const alarms = await db.query.absences.findMany({
-      orderBy: { day: "desc", id: "asc" },
+      orderBy: (row) => [desc(row.day), asc(row.id)],
       where: { AND: [listWaiting(today)], state: "alarm" },
       with: { person: WITH_PLACES },
     });

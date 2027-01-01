@@ -17,6 +17,7 @@ import { useCaseReasons } from "./use-case-reasons";
 export function SomethingElse({
   absence: { absenceId, firstName, heard, personId, state, steps },
   adultId,
+  from,
   onClose,
   onClosed,
   seen: { mayOpenFiles, timeZone, today },
@@ -25,13 +26,14 @@ export function SomethingElse({
   absence: WaitingAbsence;
   /** Who said it on the phone. */
   adultId: string | null;
+  /** How many steps the story had when they began to type. */
+  from: number;
   onClose: () => void;
   onClosed: () => void;
   seen: Pick<z.output<typeof seeAbsences.output>, "mayOpenFiles" | "timeZone" | "today">;
   title: string;
 }) {
   const found = useFoundWords(firstName);
-  const [from] = useState(steps);
   const [asksWhere, setAsksWhere] = useState(false);
 
   const { change, pending } = useChange(

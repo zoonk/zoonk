@@ -50,7 +50,12 @@ export function Answers({
     },
   });
 
-  const [writing, setWriting] = useState<{ adultId: string | null; title: string } | null>(null);
+  const [writing, setWriting] = useState<{
+    adultId: string | null;
+    from: number;
+    title: string;
+  } | null>(null);
+
   const isAlarm = state === "alarm";
   const own = calls.find(({ isYou }) => isYou);
   const mine = phones.find(({ adultId }) => adultId === own?.adultId);
@@ -159,7 +164,9 @@ export function Answers({
       {!isAlarm && (
         <ListGroup>
           <PictureRow
-            open={{ onClick: () => setWriting({ adultId: mine?.adultId ?? null, title }) }}
+            open={{
+              onClick: () => setWriting({ adultId: mine?.adultId ?? null, from: steps, title }),
+            }}
             picture={getKindPicture("somethingElse")}
             title={t({
               description: "None of the answers above. Opens a field.",

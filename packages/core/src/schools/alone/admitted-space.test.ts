@@ -195,6 +195,7 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
 
     // The email they logged in with can go, and no other takes its place.
     await expect(saveIris("iris@uni.example")).resolves.toMatchObject({ reason: "tooYoung" });
+
     await ready(saveIris(""));
 
     comeBack();
