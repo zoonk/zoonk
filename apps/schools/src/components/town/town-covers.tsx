@@ -2,11 +2,12 @@
 
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { SchoolCover } from "@/components/look/school-cover";
-import { WaitingCards, type WaitingThing } from "@/components/look/waiting-cards";
+import { WaitingCards, WaitingList, type WaitingThing } from "@/components/look/waiting-cards";
 import { useTestThing } from "@/components/rounds/round-covers";
 import { useNow } from "@/components/today/use-now";
+import { WAITING_PATH } from "@/components/today/waiting-path";
 import { getRoundTestPath } from "@/lib/rounds/round-paths";
-import { SCHOOLS_PATH, getInviteLeadersPath, getTownSchoolPath } from "@/lib/town-paths";
+import { getInviteLeadersPath, getTownSchoolPath } from "@/lib/town-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type TownTests } from "@zoonk/core/schools/rounds/town-tests";
 import { type TownSchool } from "@zoonk/core/schools/town/get-town";
@@ -68,22 +69,28 @@ function SchoolToCall({
   );
 }
 
-/** What a town's office opens on: the one school to call and why, then the tests it gives and what else waits. */
-export function TownCovers({
-  asOf,
-  leaderOf,
-  schools,
-  tests,
-  uninvitedIds,
-}: {
+type TownFacts = {
   asOf: string;
-  /** Who runs the first school to call, by its id. */
-  leaderOf: Partial<Record<string, LeaderToCall>>;
   schools: readonly TownSchool[];
   tests: TownTests | null;
   /** The ones nobody was invited to run yet. */
   uninvitedIds: readonly string[];
-}) {
+};
+
+type NeedySchool = { need: string; school: TownSchool };
+
+function toSchoolThing({ need, school }: NeedySchool): WaitingThing {
+  return {
+    art: <CrestArt school={school} />,
+    key: school.id,
+    line: need,
+    open: { href: getTownSchoolPath(school.id) },
+    title: school.name,
+  };
+}
+
+/** The one school to call first, then what else waits for a town's office, in order. */
+function useTownThings({ asOf, schools, tests, uninvitedIds }: TownFacts) {
   const t = useExtracted();
   const language = useAppLocale();
   const now = useNow(asOf);
@@ -131,16 +138,30 @@ export function TownCovers({
       }),
     ),
     ...(tests?.tests ?? []).map((test) => toTestThing(test)),
-    ...others.map(({ need, school }) => ({
-      art: <CrestArt school={school} />,
-      key: school.id,
-      line: need,
-      open: { href: getTownSchoolPath(school.id) },
-      title: school.name,
-    })),
+    ...others.map((one) => toSchoolThing(one)),
   ];
 
-  const isCounted = schools.some(({ here }) => here);
+  return { first, things };
+}
+
+/** All of it, on a page of its own, with the school Today puts first. */
+export function TownWaiting(facts: TownFacts) {
+  const { first, things } = useTownThings(facts);
+  const all = [...(first ? [toSchoolThing(first)] : []), ...things];
+  return all.length > 0 && <WaitingList things={all} />;
+}
+
+/** What a town's office opens on: the one school to call and why, then the tests it gives and what else waits. */
+export function TownCovers({
+  leaderOf,
+  ...facts
+}: TownFacts & {
+  /** Who runs the first school to call, by its id. */
+  leaderOf: Partial<Record<string, LeaderToCall>>;
+}) {
+  const t = useExtracted();
+  const { first, things } = useTownThings(facts);
+  const isCounted = facts.schools.some(({ here }) => here);
 
   return (
     <CoverShelf>
@@ -164,7 +185,7 @@ export function TownCovers({
           }
         />
       )}
-      <WaitingCards moreHref={SCHOOLS_PATH} things={things} />
+      <WaitingCards moreHref={WAITING_PATH} things={things} />
     </CoverShelf>
   );
 }

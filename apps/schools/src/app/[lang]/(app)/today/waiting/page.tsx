@@ -5,6 +5,7 @@ import { LeaderWaiting } from "@/components/today/leaders/waiting-things";
 import { readOwnDay } from "@/components/today/read-own-day";
 import { EverythingWaiting } from "@/components/today/teacher-day";
 import { WAITING_PATH } from "@/components/today/waiting-path";
+import { TownWaitingList, readTown } from "@/components/town/town-day";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { getTestsLeft } from "@zoonk/core/schools/rounds/get-round";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
@@ -56,7 +57,7 @@ async function Waiting() {
     return <SignInGate next={WAITING_PATH} />;
   }
 
-  const read = await readOwnDay({ current, mine });
+  const [read, town] = await Promise.all([readOwnDay({ current, mine }), readTown(current)]);
 
   if (!current || !read) {
     notFound();
@@ -65,7 +66,10 @@ async function Waiting() {
   return leadsSchool({ current, today: read.own.today }) ? (
     <WaitingForLeader current={current} read={read} />
   ) : (
-    <EverythingWaiting {...read.own} />
+    <>
+      <EverythingWaiting {...read.own} hasMore={town !== null} />
+      {town && <TownWaitingList {...town} />}
+    </>
   );
 }
 

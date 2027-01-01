@@ -244,7 +244,13 @@ export function TeacherDay({
 }
 
 /** All that waits, on a page of its own. What Today puts first is here too: nothing is left out. */
-export function EverythingWaiting(own: OwnDay) {
+export function EverythingWaiting({
+  hasMore = false,
+  ...own
+}: OwnDay & {
+  /** Something else on the page waits for them, so an empty list of their own says nothing. */
+  hasMore?: boolean;
+}) {
   const t = useExtracted();
   const { cover, sheet, things } = useDayParts(own);
 
@@ -256,7 +262,7 @@ export function EverythingWaiting(own: OwnDay) {
         </CoverShelf>
       )}
       {things.length > 0 && <WaitingList things={things} />}
-      {things.length === 0 && cover?.is !== "line" && (
+      {things.length === 0 && cover?.is !== "line" && !hasMore && (
         <CoverShelf>
           <SchoolCover picture={getKindPicture("nothing")} title={t("Nothing waiting for you")} />
         </CoverShelf>
