@@ -699,6 +699,28 @@ describe("records whose time is over", () => {
     const { courseId, files, skillId } = await writeFamily(world, "CHILDWORD");
     keepFiles(files);
 
+    const readPath = () =>
+      workInSchool(schoolId, ({ db: database }) =>
+        database.query.assignments.findMany({
+          columns: { enrollmentIds: true, path: true },
+          where: { path: { isNotNull: true } },
+        }),
+      );
+
+    await workInSchool(schoolId, ({ db: database }) =>
+      database
+        .insert(tables.assignments)
+        .values({
+          classId: world.home.classId,
+          classSubjectId: world.home.classSubjectId,
+          enrollmentIds: [enrollmentId],
+          kind: "practice",
+          path: { answerIds: [], goalSkillId: randomUUID(), id: randomUUID(), position: 0 },
+        }),
+    );
+
+    const given = await readPath();
+
     const theirs = ["CHILDWORD", courseId, skillId];
     const ask = () => world.as("office", () => changeSchool(forgetChildRecords, { personId }));
 
@@ -768,6 +790,9 @@ describe("records whose time is over", () => {
     ).resolves.toBe(0);
 
     expect([...blobs.keys()].filter((path) => path.startsWith("schools/"))).toStrictEqual([]);
+
+    // It has ids and no words, and with nobody named it would be the whole class's.
+    await expect(readPath()).resolves.toStrictEqual(given);
 
     const left = await readEverything(schoolId);
 

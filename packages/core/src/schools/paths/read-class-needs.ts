@@ -22,7 +22,7 @@ type Asked = {
   teaches: boolean;
 };
 
-/** What a class's students stand on in the subjects somebody sees, and the paths they were given. */
+/** What a class's students don't know yet in the subjects somebody sees, and the paths they were given. */
 export async function readClassNeeds({
   actor,
   classId,
@@ -70,7 +70,8 @@ export async function readClassNeeds({
 
   const placed = await placeInSubjects({
     db,
-    standings: levels.filter(({ level }) => level !== null),
+    // What somebody knows needs no path, and is most of what a class was asked.
+    standings: levels.filter(({ level }) => level === "needsHand" || level === "gettingThere"),
     yearId: year.id,
   });
 

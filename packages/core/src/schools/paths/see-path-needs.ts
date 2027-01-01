@@ -183,18 +183,16 @@ export const seePathNeeds = defineSchoolRead({
       },
     });
 
-    const toLearn = standings.filter(({ level }) => level !== "knows");
-
     return {
       answered: await listAnswered({
         db,
         personIds: goals.map(({ personId }) => personId),
-        skillIds: [...goals, ...toLearn].map(({ skillId }) => skillId),
+        skillIds: [...goals, ...standings].map(({ skillId }) => skillId),
       }),
       className: schoolClass.name,
       goals,
       languages: rules.languages,
-      needs: toLearn,
+      needs: standings,
       schoolId: school.id,
       students: students
         .filter(({ personId }) => goals.some((goal) => goal.personId === personId))
