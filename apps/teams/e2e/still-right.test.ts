@@ -51,6 +51,11 @@ test("whoever keeps a course right is asked on their Home, reads it again and sa
 
   await expect(page.getByRole("heading", { name: "“Safe lifting” stays as it is" })).toBeVisible();
 
+  // It was the last thing that waited, and its cover stays until they go on.
+  await page.getByRole("button", { name: "Next" }).click();
+
+  await expect(cover).toHaveCount(0);
+
   await page.reload();
 
   await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
