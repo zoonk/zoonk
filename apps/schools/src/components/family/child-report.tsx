@@ -170,7 +170,51 @@ function TestRow({ test: { outOf, points, skills, title } }: { test: Report["tes
   );
 }
 
+/** One thing to do together, and one to ask about. */
+function AtHome({ atHome }: { atHome: NonNullable<Report["atHome"]> }) {
+  const t = useExtracted();
+
+  return (
+    <section className="bg-success/15 flex items-start gap-4 rounded-xl p-5">
+      <KindPicture className="size-14 shrink-0" kind="home" size={56} />
+      <h2 className="sr-only">{t("At home")}</h2>
+      <div
+        className="flex min-w-0 flex-col gap-2 text-lg leading-snug wrap-anywhere"
+        dir={getTextDirection(atHome.language)}
+        lang={atHome.language}
+      >
+        <p>{atHome.do}</p>
+        <p className="font-medium">{atHome.ask}</p>
+      </div>
+    </section>
+  );
+}
+
 type Sheet = "days" | "earlier" | "notes" | "tests";
+
+function SheetOf({
+  content,
+  name,
+  onClose,
+  title,
+}: {
+  content: React.ReactNode;
+  name: string;
+  onClose: () => void;
+  title: string;
+}) {
+  return (
+    <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
+      <DrawerPopup>
+        <SheetHeader>
+          <DrawerTitle>{title}</DrawerTitle>
+          <DrawerDescription>{name}</DrawerDescription>
+        </SheetHeader>
+        <DrawerContent className="gap-8">{content}</DrawerContent>
+      </DrawerPopup>
+    </Drawer>
+  );
+}
 
 /** How a child is doing, for a tired parent to read or hear: each subject, what to do at home, and the rest by its picture. */
 export function ChildReport({
@@ -226,7 +270,6 @@ export function ChildReport({
   };
 
   const open = (sheet: Sheet) => ({ onClick: () => setOpened(sheet) });
-  const shown = opened && sheets[opened];
 
   return (
     <>
@@ -255,20 +298,7 @@ export function ChildReport({
           </ul>
         </PageSection>
       )}
-      {report?.atHome && (
-        <section className="bg-success/15 flex items-start gap-4 rounded-xl p-5">
-          <KindPicture className="size-14 shrink-0" kind="home" size={56} />
-          <h2 className="sr-only">{t("At home")}</h2>
-          <div
-            className="flex min-w-0 flex-col gap-2 text-lg leading-snug wrap-anywhere"
-            dir={getTextDirection(report.atHome.language)}
-            lang={report.atHome.language}
-          >
-            <p>{report.atHome.do}</p>
-            <p className="font-medium">{report.atHome.ask}</p>
-          </div>
-        </section>
-      )}
+      {report?.atHome && <AtHome atHome={report.atHome} />}
       <Doors>
         {tests.length > 0 && <Door kind="test" open={open("tests")} title={sheets.tests.title} />}
         {notes && <Door kind="notes" open={open("notes")} title={sheets.notes.title} />}
@@ -284,17 +314,7 @@ export function ChildReport({
           <Door kind="grades" open={open("earlier")} title={sheets.earlier.title} />
         )}
       </Doors>
-      {shown && (
-        <Drawer onOpenChange={(isOpen) => !isOpen && setOpened(null)} open>
-          <DrawerPopup>
-            <SheetHeader>
-              <DrawerTitle>{shown.title}</DrawerTitle>
-              <DrawerDescription>{name}</DrawerDescription>
-            </SheetHeader>
-            <DrawerContent className="gap-8">{shown.content}</DrawerContent>
-          </DrawerPopup>
-        </Drawer>
-      )}
+      {opened && <SheetOf name={name} onClose={() => setOpened(null)} {...sheets[opened]} />}
     </>
   );
 }

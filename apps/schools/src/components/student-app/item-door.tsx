@@ -3,33 +3,9 @@
 import { type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { type PictureState } from "@zoonk/learn/_components/picture-card";
 import { Door } from "../look/doors";
-import { type PictureKind, getKindPicture, getSubjectPicture } from "../look/kind-stickers";
+import { type PictureKind, getKindPicture } from "../look/kind-stickers";
+import { getItemPicture } from "./item-picture";
 import { useOpenItem } from "./use-open-item";
-
-const KINDS: Partial<Record<DayItem["kind"], PictureKind>> = {
-  file: "file",
-  practice: "practice",
-  quickCheck: "quickCheck",
-  readAloud: "readAloud",
-  test: "test",
-  writing: "writing",
-};
-
-/** Its own picture, or its kind's, or its subject's: the same one wherever it shows. */
-export function getItemPicture({
-  item: { kind, picture, subject },
-  languages,
-}: {
-  item: Pick<DayItem, "kind" | "picture" | "subject">;
-  languages: readonly string[];
-}) {
-  const own = KINDS[kind];
-
-  return (
-    picture ??
-    (own ? getKindPicture(own) : getSubjectPicture({ languages, subjectKey: subject.key }))
-  );
-}
 
 /** One thing a student opens, by its picture and its name. */
 export function ItemDoor({

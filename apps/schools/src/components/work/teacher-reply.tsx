@@ -11,7 +11,7 @@ import { TeacherWords } from "./teacher-words";
 /** A teacher's words about a lesson or practice, over the answers they read. */
 export async function TeacherReply({
   assignmentId,
-  reply: { answers, isDone, kind, words },
+  reply: { answers, from, isDone, kind, words },
 }: {
   assignmentId: string;
   reply: Omit<OwnReply, "lessonId" | "title">;
@@ -20,7 +20,9 @@ export async function TeacherReply({
 
   return (
     <>
-      <TeacherWords label={t("Your teacher wrote")}>{words}</TeacherWords>
+      <TeacherWords from={from} label={t("Your teacher wrote")}>
+        {words}
+      </TeacherWords>
       {answers.length > 0 && (
         <ListGroup>
           {answers.map(({ id, isRight, question, text }) => (

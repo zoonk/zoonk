@@ -1,5 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { HandIcon } from "lucide-react";
+import { KindPicture } from "../look/picture";
 
 /** What a child does when only a grown-up can help: a hand, and one line. */
 export function HandUp({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -10,8 +10,8 @@ export function HandUp({ children, className }: { children: React.ReactNode; cla
         className,
       )}
     >
-      <span className="flex size-32 items-center justify-center rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-        <HandIcon aria-hidden="true" className="size-16" strokeWidth={1.5} />
+      <span className="bg-warning/15 flex size-44 items-center justify-center rounded-full">
+        <KindPicture className="size-28" kind="askAdult" size={112} />
       </span>
       <div role="status">
         <h1 className="max-w-sm text-3xl font-semibold tracking-tight text-balance">{children}</h1>

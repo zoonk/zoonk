@@ -5,6 +5,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { type PictureKind } from "../look/kind-stickers";
 import { StepBack } from "./step-back";
 import { StepPage } from "./step-page";
 
@@ -19,6 +20,7 @@ export function TextStep({
   inputMode,
   onBack,
   onNext,
+  picture,
   problem = null,
   start = "",
   title,
@@ -33,6 +35,8 @@ export function TextStep({
   /** Left out where it's the first question. */
   onBack?: () => void;
   onNext: (typed: string) => void;
+  /** Over the question. */
+  picture?: PictureKind;
   /** What's wrong with what they typed. */
   problem?: string | null;
   start?: string;
@@ -60,6 +64,7 @@ export function TextStep({
           </BottomBarActions>
         </BottomBar>
       }
+      picture={picture}
       start={onBack && <StepBack onBack={onBack} />}
       title={title}
     >
