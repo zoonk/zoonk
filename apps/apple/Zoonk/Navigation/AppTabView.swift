@@ -9,6 +9,8 @@ struct AppTabView: View {
   @State private var guestID: String?
   /// The last one read, kept while signing in leaves the summary unread.
   @State private var activeGoal: ActiveGoal?
+  @State private var windowWidth: CGFloat = 0
+  @State private var windowControlsWidth: CGFloat = 0
 
   var body: some View {
     frame
@@ -16,7 +18,12 @@ struct AppTabView: View {
       .playsMissionMoments()
       .asksForRating()
       .environment(\.isCoveredByTask, !router.tasks.isEmpty)
-      .environment(\.topTabsWidth, topTabsWidth)
+      .environment(\.topTabsWidth, topTabsWidth(listsGroups: topBarListsGroups))
+      .environment(\.windowControlsWidth, windowControlsWidth)
+      .onGeometryChange(for: CGFloat.self, of: \.size.width) { windowWidth = $0 }
+      .onGeometryChange(for: CGFloat.self, of: \.containerCornerInsets.topLeading.width) {
+        windowControlsWidth = $0
+      }
       .presentsCover(item: router.task(at: 0)) { route in
         PresentedTask(route: route, depth: 0)
       }
@@ -115,6 +122,7 @@ struct AppTabView: View {
         } header: {
           Text(AppTab.practice.title)
         }
+        .defaultVisibility(topBarListsGroups ? .automatic : .hidden, for: .tabBar)
       } else {
         Tab(value: AppTab.practice) {
           TabRoot(tab: .practice, tabBarPlacement: $tabBarPlacement)
@@ -151,6 +159,7 @@ struct AppTabView: View {
         } header: {
           Text(AppTab.statistics.title)
         }
+        .defaultVisibility(topBarListsGroups ? .automatic : .hidden, for: .tabBar)
       }
     }
     // No `defaultTabBarPlacement(.sidebar)`: on the open iPhone Duo a sidebar would take the room
@@ -182,15 +191,18 @@ struct AppTabView: View {
   /// neither their width nor the room it leaves beside them. As iOS 27.2 lays them out, their
   /// titles and the sidebar and search icons at the ends follow the text size from large to extra
   /// extra large, and the rest is padding.
-  private var topTabsWidth: CGFloat {
+  private func topTabsWidth(listsGroups: Bool) -> CGFloat {
     let size = UIContentSizeCategory(min(max(dynamicTypeSize, .large), .xxLarge))
     let body = UIFont.preferredFont(
       forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: size))
     let font = UIFont.systemFont(ofSize: body.pointSize, weight: .medium)
-    var titles = [AppTab.learn, .practice].map { String(localized: $0.title) }
-    titles.append(learner.buddyTabName)
+    var titles = [String(localized: AppTab.learn.title), learner.buddyTabName]
 
-    if showsSidebarPlaces {
+    if listsGroups {
+      titles.append(String(localized: AppTab.practice.title))
+    }
+
+    if listsGroups, showsSidebarPlaces {
       titles.append(String(localized: AppTab.statistics.title))
     }
 
@@ -198,6 +210,18 @@ struct AppTabView: View {
     return titles.reduce(70 + icons) { width, title in
       width + (title as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 32
     }
+  }
+
+  /// Whether the top bar has Practice and Statistics beside Learn. In a small window on iOS 26, whose
+  /// controls take the bar's start, they would push the goal and the account into the overflow menu,
+  /// so there only the sidebar lists them. iOS 27 pins the account and always lists both.
+  private var topBarListsGroups: Bool {
+    if #available(iOS 27, *) {
+      return true
+    }
+
+    let side = (windowWidth - topTabsWidth(listsGroups: true)) / 2
+    return windowControlsWidth == 0 || side - windowControlsWidth >= 114
   }
 
   /// The Practice and Statistics places are a learner's own pages, so someone logged out gets none,
@@ -371,4 +395,6 @@ struct AppSheetView: View {
 extension EnvironmentValues {
   /// How wide the tabs are in the top bar, where `tabBarPlacement` puts them there.
   @Entry var topTabsWidth: CGFloat = 0
+  /// How much of the top bar's start an iPad window's own controls take; 0 in full screen.
+  @Entry var windowControlsWidth: CGFloat = 0
 }

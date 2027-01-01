@@ -10,6 +10,7 @@ struct ShellToolbar: ViewModifier {
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @Environment(\.tabBarPlacement) private var tabBarPlacement
   @Environment(\.topTabsWidth) private var topTabsWidth
+  @Environment(\.windowControlsWidth) private var windowControlsWidth
   @State private var barWidth: CGFloat?
   @State private var hasScreenOptions = false
   @State private var goalRequest = VisitRequest<GoalSwitcher.Outcome>()
@@ -42,7 +43,7 @@ struct ShellToolbar: ViewModifier {
     } else {
       measured(content).toolbar {
         items(
-          goal: goal, account: account(at: .topBarTrailing), level: levelBesideAccount,
+          goal: goal, account: account(at: .topBarTrailing), level: level,
           visitorPlaces: visitorPlaces, logIn: logIn)
       }
     }
@@ -71,7 +72,7 @@ struct ShellToolbar: ViewModifier {
     }
 
     if tabBarPlacement == .topBar {
-      return max(1, (barWidth - topTabsWidth) / 2 - besideNameByTabs)
+      return max(1, (barWidth - topTabsWidth) / 2 - besideNameByTabs - windowControlsWidth)
     }
 
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
@@ -97,6 +98,10 @@ struct ShellToolbar: ViewModifier {
   /// iOS 26 can't pin the account, so a bar short of room would hide it in the overflow menu before
   /// the level. Beside the iPad's tabs the level goes instead: it only opens Statistics, a tab there.
   private var levelFitsBesideAccount: Bool {
+    if #available(iOS 27, *) {
+      return true
+    }
+
     guard tabBarPlacement == .topBar, let barWidth else {
       return true
     }
@@ -147,7 +152,7 @@ struct ShellToolbar: ViewModifier {
         goal
       }
 
-      if learner.summary.value?.level != nil {
+      if learner.summary.value?.level != nil, levelFitsBesideAccount {
         level
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
       }
@@ -217,12 +222,6 @@ struct ShellToolbar: ViewModifier {
       if let level = learner.summary.value?.level {
         LevelButton(level: level, inWords: isLevelInWords)
       }
-    }
-  }
-
-  @ToolbarContentBuilder private var levelBesideAccount: some ToolbarContent {
-    if levelFitsBesideAccount {
-      level
     }
   }
 
