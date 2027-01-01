@@ -63,6 +63,7 @@ import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.TheirFiles
 import com.zoonk.schools.ui.ThingHead
 import com.zoonk.schools.ui.showSchoolMoment
+import com.zoonk.schools.ui.talkName
 import com.zoonk.schools.ui.writtenIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -114,7 +115,8 @@ private fun Talk(
     val said = talk.messages.filter { it.id != question?.id }
     // A question has its own place to write, under its answers.
     val canWrite = talk.canWrite && (question == null || !asked.hasOwnField(question))
-    val title = talk.other?.name ?: schoolName
+    val name = talk.other?.name ?: schoolName
+    val title = talkName(name, talk.children.firstOrNull()?.name, talk.other?.relation)
     val list = rememberLazyListState()
 
     // The newest is at the end, where they write.
@@ -126,7 +128,7 @@ private fun Talk(
         columnWidth = PAGE_WIDTH,
         bottomBar =
             if (canWrite) {
-                { WriteBar(model, title.substringBefore(' ')) }
+                { WriteBar(model, name.substringBefore(' ')) }
             } else {
                 null
             },

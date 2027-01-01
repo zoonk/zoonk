@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -31,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -40,6 +40,7 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListMyMeetingsOutputInner
 import com.zoonk.schools.api.models.OfferMeetingsInputEveningsInner
@@ -121,77 +122,88 @@ internal fun MeetingWeek(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = glyphScale()
             val label = 60.dp * scale
-            val cell = maxOf(48.dp * scale, (maxWidth - label - 20.dp) / 5)
+            val cell = maxOf(52.dp * scale, (maxWidth - label - 20.dp) / 5)
             val names = days.map { formatDate(it, locale, DateStyle.WeekdayDay) }
-            Column(Modifier.horizontalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
-                    Spacer(Modifier.width(label))
-                    for (name in names) {
-                        Text(
-                            name,
-                            Modifier.width(cell),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
+            val hours =
+                (first..last).map {
+                    showClockTime(
+                        days
+                            .first()
+                            .atTime(it, 0)
+                            .toLocalTime()
+                            .toString(),
+                    )
+                }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.width(label), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (time in hours) {
+                        Box(Modifier.height(48.dp), contentAlignment = Alignment.CenterStart) {
+                            Text(time, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                        }
                     }
                 }
-                for (hour in first..last) {
-                    val time =
-                        showClockTime(
-                            days
-                                .first()
-                                .atTime(hour, 0)
-                                .toLocalTime()
-                                .toString(),
-                        )
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(time, Modifier.width(label), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Column(Modifier.horizontalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
                         days.forEachIndexed { index, day ->
-                            val whenHere = day.atTime(hour, 0)
-                            val here = offered[whenHere].orEmpty()
-                            val booked = here.firstOrNull { it.childId != null }
-                            val checked = whenHere in picked
-                            val words = listOfNotNull(names[index], time, booked?.child).joinToString()
-                            val fill =
-                                when {
-                                    checked -> colors.primary
-                                    here.isNotEmpty() -> colors.surfaceContainerHighest
-                                    else -> colors.surfaceContainer
-                                }
-                            Box(
-                                Modifier
-                                    .width(cell)
-                                    .height(48.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(fill)
-                                    .semantics { contentDescription = words }
-                                    .toggleable(
-                                        value = checked || here.isNotEmpty(),
-                                        role = Role.Checkbox,
-                                    ) {
-                                        if (here.isNotEmpty()) {
-                                            onOpen(here)
-                                        } else {
-                                            onPick(
-                                                if (checked) {
-                                                    picked - whenHere
-                                                } else {
-                                                    picked +
-                                                        whenHere
-                                                },
-                                            )
-                                        }
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                if (booked != null) {
-                                    PersonFace(booked.childId ?: booked.id, initialsOf(booked.child.orEmpty()), size = 32.dp)
-                                } else if (checked || here.isNotEmpty()) {
-                                    Icon(
-                                        painterResource(ZoonkR.drawable.ic_check),
-                                        null,
-                                        tint = if (checked) colors.onPrimary else colors.onSurface,
-                                    )
+                            val weekday = weekdayNames(locale).short.getValue(day.dayOfWeek)
+                            Text(
+                                "$weekday\n${formatDate(day, locale, DateStyle.Axis)}",
+                                Modifier.width(cell).clearAndSetSemantics { contentDescription = names[index] },
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
+                    }
+                    for (hour in first..last) {
+                        val time = hours[hour - first]
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            days.forEachIndexed { index, day ->
+                                val whenHere = day.atTime(hour, 0)
+                                val here = offered[whenHere].orEmpty()
+                                val booked = here.firstOrNull { it.childId != null }
+                                val checked = whenHere in picked
+                                val words = listOfNotNull(names[index], time, booked?.child).joinToString()
+                                val fill =
+                                    when {
+                                        checked -> colors.primary
+                                        here.isNotEmpty() -> colors.surfaceContainerHighest
+                                        else -> colors.onSurface.copy(alpha = 0.08f)
+                                    }
+                                Box(
+                                    Modifier
+                                        .width(cell)
+                                        .height(48.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(fill)
+                                        .semantics { contentDescription = words }
+                                        .toggleable(
+                                            value = checked || here.isNotEmpty(),
+                                            role = Role.Checkbox,
+                                        ) {
+                                            if (here.isNotEmpty()) {
+                                                onOpen(here)
+                                            } else {
+                                                onPick(
+                                                    if (checked) {
+                                                        picked - whenHere
+                                                    } else {
+                                                        picked +
+                                                            whenHere
+                                                    },
+                                                )
+                                            }
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (booked != null) {
+                                        PersonFace(booked.childId ?: booked.id, initialsOf(booked.child.orEmpty()), size = 32.dp)
+                                    } else if (checked || here.isNotEmpty()) {
+                                        Icon(
+                                            painterResource(ZoonkR.drawable.ic_check),
+                                            null,
+                                            tint = if (checked) colors.onPrimary else colors.onSurface,
+                                        )
+                                    }
                                 }
                             }
                         }
