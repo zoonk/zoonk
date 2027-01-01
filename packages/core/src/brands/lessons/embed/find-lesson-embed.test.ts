@@ -66,4 +66,26 @@ describe(findLessonEmbed, () => {
       src: expect.stringContaining("/pt/embed/"),
     });
   });
+
+  it("leaves every language with the lesson it says again", async () => {
+    const { organization, product } = await brandSiteFixture({ site: { languages: ["en", "pt"] } });
+    const organizationId = organization.id;
+    const teaches = { lessons: 3, organizationId, productId: product.id };
+    const original = await pageCourseFixture(teaches);
+
+    const translated = await pageCourseFixture({
+      ...teaches,
+      language: "pt",
+      originalId: original.course.id,
+    });
+
+    const [gone, stays] = translated.lessons.map(({ id }) => ({ lessonId: id, organizationId }));
+
+    await db
+      .delete(tables.chapterLessons)
+      .where(eq(tables.chapterLessons.lessonId, foundRow(original.lessons[0]).id));
+
+    await expect(getEmbeddedLesson(foundRow(gone))).resolves.toBeNull();
+    await expect(findLessonEmbed(foundRow(stays))).resolves.not.toBeNull();
+  });
 });

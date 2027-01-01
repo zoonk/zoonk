@@ -9,7 +9,7 @@ export const LIVE_PAGE = {
 export const liveCompanyWhere = (brandSlug: string) =>
   ({ ...getAddressWhere(brandSlug), ...LIVE_PAGE }) satisfies Filter<"organizations">;
 
-export const pageCourseWhere = (organization: Filter<"organizations">) =>
+const pageCourseWhere = (organization: Filter<"organizations">) =>
   ({
     academyCourse: LISTED_COURSE,
     organization: { ...organization, ...LIVE_PAGE },

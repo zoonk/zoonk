@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
+import { hadAddress } from "./_utils/lesson-addresses";
 import {
   type CompanyCourse,
   type CourseLesson,
@@ -70,10 +71,13 @@ function findOriginal(
   { originals, versions }: Found,
   { courseSlug, lessonSlug }: LessonAddress,
 ): string | null {
-  const named = versions
+  const lessons = versions
     .toSorted((one, other) => Number(other.slug === courseSlug) - Number(one.slug === courseSlug))
-    .flatMap((course) => listCourseLessons(course))
-    .find(({ slug }) => lessonSlug === null || slug === lessonSlug);
+    .flatMap((course) => listCourseLessons(course));
+
+  const named =
+    lessons.find(({ slug }) => lessonSlug === null || slug === lessonSlug) ??
+    lessons.find((lesson) => lessonSlug !== null && hadAddress(lesson, lessonSlug));
 
   return (named && originals.get(named.id)) ?? null;
 }
