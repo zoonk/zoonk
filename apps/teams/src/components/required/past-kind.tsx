@@ -191,7 +191,7 @@ export function KindRow({
           })}
         </NativeSelectOption>
       </NativeSelect>
-      <div className="flex basis-full flex-col gap-4">{children}</div>
+      <div className="flex basis-full flex-col gap-4 pt-2">{children}</div>
     </ListRow>
   );
 }
