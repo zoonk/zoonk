@@ -108,12 +108,21 @@
 .st-crumbs {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 8px;
+  gap: 2px 24px;
   margin-bottom: calc(18 * var(--u));
+
+  /* A step that starts a line has its slash out here, past the edge: cut, with room for a focus ring. */
+  clip-path: inset(-100vmax -100vmax -100vmax -6px);
+
+  & > span + span {
+    position: relative;
+  }
 
   /* The slash between steps is drawn, not read. */
   & > span + span::before {
     content: "/" / "";
+    position: absolute;
+    right: 100%;
     margin-right: 8px;
     opacity: 0.6;
   }
