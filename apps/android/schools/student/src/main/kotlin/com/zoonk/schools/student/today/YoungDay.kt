@@ -57,7 +57,7 @@ private data class Choice(
         size: Dp,
         languages: List<String>,
     ) {
-        if (item == null) KindPicture(PictureKind.Plan, size) else item.Picture(size, languages, item.hasWords)
+        if (item == null) KindPicture(PictureKind.Plan, size) else item.Picture(size, languages)
     }
 }
 

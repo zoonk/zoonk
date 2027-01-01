@@ -180,6 +180,7 @@ function LatestTerm({ report, words }: { report: Report; words: Words }) {
   return (
     <>
       <MyYear
+        languages={paper.languages}
         nameOf={nameOf}
         scale={scale}
         student={paper.students[0]}

@@ -148,15 +148,19 @@ internal fun ReadFor(points: List<SeeHandInOutputReadForInner>) {
 
 /** What a teacher made of a text, for the student who wrote it: what works first, beside their own words. */
 @Composable
-internal fun TextReply(reply: SeeHandInOutputReply) {
+internal fun TextReply(
+    reply: SeeHandInOutputReply,
+    prompt: String,
+    text: String,
+    showText: Boolean,
+) {
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     val press = { id: String -> openId = id.takeIf { it != openId } }
-    MarkedText(reply.text, reply.points, openId, press)
     Column {
         reply.points.forEachIndexed { index, point ->
             if (index > 0) HorizontalDivider()
             val pressed =
-                if (point.span == null) {
+                if (!showText || point.span == null) {
                     Modifier
                 } else {
                     Modifier.selectable(openId == point.id, role = Role.Button) { press(point.id) }
@@ -171,6 +175,11 @@ internal fun TextReply(reply: SeeHandInOutputReply) {
                 }
             }
         }
+    }
+    if (prompt.isNotEmpty()) Text(prompt, style = MaterialTheme.typography.titleMedium)
+    if (showText) {
+        val written = reply.text.ifEmpty { text }
+        if (written.isNotEmpty()) MarkedText(written, reply.points, openId, press)
     }
 }
 

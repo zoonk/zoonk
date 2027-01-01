@@ -35,7 +35,7 @@ export function FirstCards({
   return (
     <>
       {shown}
-      {left > 0 && <MoreCard open={{ onClick: showAll }} title={sayMore(left)} />}
+      {left > 0 && <MoreCard chevron={false} open={{ onClick: showAll }} title={sayMore(left)} />}
     </>
   );
 }

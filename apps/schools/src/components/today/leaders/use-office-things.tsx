@@ -2,7 +2,6 @@
 
 import { getFamiliesWaitingPath } from "@/lib/school-paths";
 import { getOwnTownPath } from "@/lib/town-paths";
-import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useExtracted } from "next-intl";
 import { findNotTaken } from "../find-not-taken";
 import { nameSome } from "../name-some";
@@ -52,10 +51,8 @@ export function useOfficeThings() {
               values: { name: first.name },
             })
           : t({ description: "[button] Opens who it is about.", message: "See who" }),
-        art: isOne ? (
-          <PersonFace isNamed person={{ id: first.id, name: first.name }} size="88cqw" />
-        ) : undefined,
         href: isOne ? `/people/invite?ask=${first.id}` : "/people/invite",
+        person: isOne ? { id: first.id, name: first.name } : undefined,
         picture: isOne ? undefined : "helpers",
         title: isOne
           ? t({

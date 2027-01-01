@@ -24,7 +24,8 @@ export function TypeSchool({
   if (!isOpen) {
     return (
       <Button
-        className="-ms-3 self-start"
+        className="self-start"
+        edge="start"
         icon={<PlusIcon aria-hidden="true" />}
         onClick={() => setIsOpen(true)}
         type="button"

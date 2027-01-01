@@ -82,7 +82,7 @@ export function LanguageCover({
           }
           ground="language"
           note={
-            <Button onClick={() => setIsOpen(true)} size="sm" variant="ghost">
+            <Button edge="start" onClick={() => setIsOpen(true)} size="sm" variant="ghost">
               {t("Another amount")}
             </Button>
           }

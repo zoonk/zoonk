@@ -17,7 +17,11 @@ export function useMoreWords() {
 }
 
 /** The last card of a few, where there are more. */
-export function MoreCard({ open, title }: { open: PictureOpen; title: React.ReactNode }) {
+export function MoreCard(
+  props: Pick<React.ComponentProps<typeof PictureCard>, "chevron" | "title"> & {
+    open: PictureOpen;
+  },
+) {
   return (
     <PictureCard
       art={
@@ -25,8 +29,7 @@ export function MoreCard({ open, title }: { open: PictureOpen; title: React.Reac
           <EllipsisIcon aria-hidden="true" className="text-muted-foreground size-[45%]" />
         </span>
       }
-      open={open}
-      title={title}
+      {...props}
     />
   );
 }

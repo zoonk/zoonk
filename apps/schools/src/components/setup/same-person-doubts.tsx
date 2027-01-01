@@ -105,7 +105,12 @@ export function SamePersonDoubts({
         })}
       </ListGroup>
       {doubts.length > shown && (
-        <Button className="self-start" onClick={() => setShown(shown + SHOWN)} variant="ghost">
+        <Button
+          className="self-start"
+          edge="start"
+          onClick={() => setShown(shown + SHOWN)}
+          variant="ghost"
+        >
           {t("Show more")}
         </Button>
       )}

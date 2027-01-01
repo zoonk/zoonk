@@ -24,7 +24,6 @@ import com.zoonk.schools.student.work.ItemDoor
 import com.zoonk.schools.student.work.Picture
 import com.zoonk.schools.student.work.StartButton
 import com.zoonk.schools.student.work.rememberItemOpener
-import com.zoonk.schools.ui.ClassGoalLine
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
@@ -66,7 +65,6 @@ fun ColumnScope.StudentDay(
         return
     }
     DayNow(plan, day.languages, day.today.dayNow(), app, navigator, overview = day)
-    day.goal?.let { ClassGoalLine(it.share.toFloat(), buddies = age != null && age < 13, quiet = true) }
 }
 
 @Composable
@@ -95,15 +93,15 @@ internal fun ColumnScope.DayNow(
     }
     val missed = stringResource(R.string.school_today_away)
     val days = day.catchUp?.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
-    val wrote = stringResource(R.string.school_today_from_teacher)
+    val checked = stringResource(R.string.school_today_from_teacher)
     val cards = mutableListOf<@Composable () -> Unit>()
     if (overview != null && !older && here.hasLessons && ownBuddy() == null) cards.add { PickBuddyCard(app) }
     if (days != null && (first != null || language != null)) {
         cards.add { Door(missed, PictureKind.Missed, line = days) { navigator.open(CatchUpPage) } }
     }
-    day.replies.forEach { item -> cards.add { ItemDoor(item, languages, opener, wrote, letter = true) } }
+    day.replies.forEach { item -> cards.add { ItemDoor(item, languages, opener, checked) } }
     day.due.forEach { item ->
-        cards.add { ItemDoor(item, languages, opener, if (item.hasWords) wrote else due(item), letter = item.hasWords) }
+        cards.add { ItemDoor(item, languages, opener, if (item.hasWords) checked else due(item)) }
     }
     day.tests.forEach { item ->
         cards.add {

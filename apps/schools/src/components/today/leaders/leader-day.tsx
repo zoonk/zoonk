@@ -5,6 +5,7 @@ import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences"
 import { type seeTestsLeft } from "@zoonk/core/schools/rounds/see-tests-left";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
@@ -119,7 +120,7 @@ function CalmCover({ day, hasFamilies }: { day: SchoolDay | null; hasFamilies: b
 
 /** The first thing that waits, when no child does. */
 function ThingCover({ thing }: { thing: LeaderThing }) {
-  const { action, art, href, isNeeded, line, picture, title } = thing;
+  const { action, href, isNeeded, line, person, picture, title } = thing;
 
   return (
     <SchoolCover
@@ -128,7 +129,7 @@ function ThingCover({ thing }: { thing: LeaderThing }) {
           {action}
         </EnterLink>
       }
-      {...(art ? { art } : { picture: picture ?? null })}
+      {...(person ? { art: <CoverFaces people={[person]} /> } : { picture: picture ?? null })}
       ground={isNeeded ? "needed" : "next"}
       line={line}
       title={title}

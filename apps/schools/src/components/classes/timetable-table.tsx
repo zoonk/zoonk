@@ -2,8 +2,10 @@
 
 import { type TimetableRow } from "@zoonk/core/schools/classes/class-timetable";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Input } from "@zoonk/ui/components/input";
 import { cn } from "@zoonk/ui/lib/utils";
+import { formatClockTime } from "@zoonk/utils/date-format";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getSubjectPicture } from "../look/kind-stickers";
@@ -14,10 +16,6 @@ const DASH = "–";
 const PICTURE_SIZE = 96;
 
 type Day = { day: number; name: string };
-
-/** Typed on a computer and picked on a phone, where the browser's own clock is a tap on it. */
-const TIME_CLASS =
-  "w-full px-0 text-center text-xs tabular-nums max-lg:h-7 max-lg:border-transparent max-lg:shadow-none lg:w-fit lg:px-2 lg:text-sm [&::-webkit-calendar-picker-indicator]:hidden";
 
 /** One time of one day: the subject there, and every other to pick from. */
 function SubjectCell({
@@ -71,6 +69,40 @@ function SubjectCell({
   );
 }
 
+/** Typed on a computer. A phone has no room for the browser's own, so it's drawn short, and a tap opens the clock. */
+function TimeBox({
+  isWrong = false,
+  label,
+  onChange,
+  time,
+}: {
+  isWrong?: boolean;
+  label: string;
+  onChange: (time: string) => void;
+  time: string;
+}) {
+  const locale = useAppLocale();
+
+  return (
+    <span className="max-lg:has-[input:focus-visible]:ring-ring/50 relative flex h-7 w-full items-center justify-center rounded-md max-lg:has-[input:focus-visible]:ring-[3px] lg:h-auto lg:w-fit">
+      <span
+        aria-hidden="true"
+        className={cn("text-xs tabular-nums lg:hidden", isWrong && "text-destructive")}
+      >
+        {formatClockTime({ locale, time })}
+      </span>
+      <Input
+        aria-invalid={isWrong || undefined}
+        aria-label={label}
+        className="text-center tabular-nums max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:opacity-0 lg:w-fit lg:px-2 lg:text-sm [&::-webkit-calendar-picker-indicator]:hidden"
+        onChange={({ target }) => target.value && onChange(target.value)}
+        type="time"
+        value={time}
+      />
+    </span>
+  );
+}
+
 function TimeBoxes({
   onChange,
   row: { ends, starts },
@@ -82,23 +114,19 @@ function TimeBoxes({
 
   return (
     <div className="flex flex-col items-center lg:flex-row lg:gap-1">
-      <Input
-        aria-label={t({ description: "The hour a lesson starts.", message: "Starts" })}
-        className={TIME_CLASS}
-        onChange={({ target }) => target.value && onChange({ ends, starts: target.value })}
-        type="time"
-        value={starts}
+      <TimeBox
+        label={t({ description: "The hour a lesson starts.", message: "Starts" })}
+        onChange={(time) => onChange({ ends, starts: time })}
+        time={starts}
       />
       <span aria-hidden="true" className="text-muted-foreground max-lg:hidden">
         {DASH}
       </span>
-      <Input
-        aria-invalid={ends <= starts || undefined}
-        aria-label={t({ description: "The hour a lesson ends.", message: "Ends" })}
-        className={TIME_CLASS}
-        onChange={({ target }) => target.value && onChange({ ends: target.value, starts })}
-        type="time"
-        value={ends}
+      <TimeBox
+        isWrong={ends <= starts}
+        label={t({ description: "The hour a lesson ends.", message: "Ends" })}
+        onChange={(time) => onChange({ ends: time, starts })}
+        time={ends}
       />
     </div>
   );

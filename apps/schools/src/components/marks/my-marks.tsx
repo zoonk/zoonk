@@ -7,6 +7,7 @@ import { type Scale } from "@zoonk/core/schools/places/place-schema";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { isMarked } from "@zoonk/core/schools/places/scale-values";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
@@ -25,6 +26,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { getKindPicture } from "../look/kind-stickers";
 import { SubjectPicture } from "../look/picture";
+import { SchoolCover } from "../look/school-cover";
 import { HowMade } from "./how-made";
 import { ResultText } from "./mark-text";
 import { MyYear, YearForTeacher } from "./my-year";
@@ -137,12 +139,17 @@ export function MyMarks({
 
   if (!marks) {
     return (
-      <p className="text-muted-foreground text-base">
-        {t({
-          description: "A student's page of marks before their teacher shared any.",
-          message: "They show up here when your teacher shares them.",
-        })}
-      </p>
+      <CoverShelf>
+        <SchoolCover
+          ground="unwritten"
+          line={t({
+            description: "A student's page of marks before their teacher shared any.",
+            message: "They show up here when your teacher shares them.",
+          })}
+          picture={getKindPicture("grades")}
+          title={t("Nothing here yet")}
+        />
+      </CoverShelf>
     );
   }
 
@@ -202,6 +209,7 @@ export function MyMarks({
       {current?.key === YEAR && isYearForTeacher && <YearForTeacher words={shownWords} />}
       {current?.key === YEAR && !isYearForTeacher && (
         <MyYear
+          languages={languages}
           nameOf={say}
           scale={scale}
           student={student}
