@@ -360,6 +360,27 @@ describe("a learning path", () => {
     });
   });
 
+  it("keeps what a student said in another teacher's subject from this one", async () => {
+    await answer(AVA, { answers: "WWW", skillId: shelf.goal.id });
+
+    await school.within((db) =>
+      db
+        .update(tables.assignments)
+        .set({ classSubjectId: school.subjectId("6A", "science") })
+        .where(eq(tables.assignments.classId, classId)),
+    );
+
+    const personId = school.personId(AVA);
+
+    await expect(
+      askSchool(seeStudentSkill, { personId, skillId: shelf.goal.id }),
+    ).resolves.toStrictEqual({ data: null, status: "ready" });
+
+    await expect(ready(askSchool(seeStudentWork, { personId }))).resolves.toMatchObject({
+      done: [],
+    });
+  });
+
   it("shows one skill's last answers, the newest first", async () => {
     await answer(AVA, { answers: "RWWW", skillId: shelf.goal.id });
     const personId = school.personId(AVA);

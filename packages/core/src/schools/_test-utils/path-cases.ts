@@ -55,6 +55,11 @@ export const PATH_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: LEADS,
     input: ({ classId, personId }) => ({ classId, personIds: [personId], skillId: randomUUID() }),
   },
+  seeStopQuestions: {
+    can: GIVES,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId }) => ({ classSubjectId, itemIds: [randomUUID()] }),
+  },
   seeStudentSkill: {
     can: SEES_STUDENT,
     canElsewhere: [...LEADS, "counselor"],

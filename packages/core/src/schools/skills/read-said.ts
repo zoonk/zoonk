@@ -74,16 +74,24 @@ function readText({
   );
 }
 
-/** Of these answers, the ones that aren't of a test somebody may not read yet. */
+/**
+ * Of these answers, the ones somebody may read word for word: in a subject that's theirs, and of a test only when
+ * they see the class's work and it's over.
+ */
 export async function listReadable({
   answerIds,
   db,
+  maySeeTests,
   running,
+  subjectKeys,
 }: {
   answerIds: readonly string[];
   db: SchoolsDb;
+  maySeeTests: boolean;
   /** The tries nobody reads yet (`listRunningTries`). */
   running: readonly string[];
+  /** A skill may be asked in several subjects, and in a class the student left. */
+  subjectKeys: readonly string[];
 }): Promise<string[]> {
   const rows =
     answerIds.length === 0
@@ -91,10 +99,28 @@ export async function listReadable({
       : await db.query.workAnswers.findMany({
           columns: { id: true, workId: true },
           where: { id: { in: [...answerIds] } },
+          with: {
+            work: {
+              columns: {},
+              with: {
+                assignment: {
+                  columns: { kind: true },
+                  with: { classSubject: { columns: { subjectKey: true } } },
+                },
+              },
+            },
+          },
         });
 
-  const hidden = new Set(rows.flatMap(({ id, workId }) => (running.includes(workId) ? [id] : [])));
-  return answerIds.filter((id) => !hidden.has(id));
+  const readable = new Set(
+    rows.flatMap(({ id, work: { assignment }, workId }) => {
+      const isTheirs = subjectKeys.includes(assignment.classSubject.subjectKey);
+      const isOpen = assignment.kind !== "test" || (maySeeTests && !running.includes(workId));
+      return isTheirs && isOpen ? [id] : [];
+    }),
+  );
+
+  return answerIds.filter((id) => readable.has(id));
 }
 
 /** These answers as they read, in the order asked for. Whoever calls it knows which ones may be read. */

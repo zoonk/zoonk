@@ -12,6 +12,7 @@ import {
   skillCodeSchema,
   toFollowed,
 } from "../library/skill-codes";
+import { readStudentReach } from "../paths/read-student-reach";
 import { readPlaceNow } from "../people/place-now";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
@@ -84,15 +85,21 @@ export const seeStudentLearning = defineSchoolRead({
     languages: z.array(z.string()),
     subjects: z.array(
       z.object({
+        /** Theirs in the class they're in. Null for one they had only in another. */
+        classSubjectId: z.string().nullable(),
         followed: followedSchema,
         key: z.string(),
+        /** This person may give them a path in it. */
+        mayGive: z.boolean(),
+        /** This person may read what they said about its skills (`seeStudentSkill`). */
+        mayOpen: z.boolean(),
         name: localizedSchema,
         /** What needs a hand first, then what's getting there, then what they know. */
         skills: z.array(skillSchema),
       }),
     ),
   }),
-  run: async ({ db, now, school, teaches }, { personId }) => {
+  run: async ({ actor, db, may, now, school, teaches }, { personId }) => {
     const enrollment = await readPlaceNow(db, { now, personId, school });
 
     if (!enrollment) {
@@ -111,6 +118,8 @@ export const seeStudentLearning = defineSchoolRead({
     });
 
     const inClass = await db.query.classSubjects.findMany({ where: { classId } });
+    const reach = await readStudentReach({ actor, classId, db, may, now, personId, school });
+    const isOpen = schoolClass.year.state === "open";
     const order = new Map(subjects.map(({ key }, index) => [key, index]));
     const names = new Map(subjects.map(({ key, name }) => [key, name]));
 
@@ -125,7 +134,10 @@ export const seeStudentLearning = defineSchoolRead({
             .filter(({ level }) => level === "knows")
             .toSorted((a, b) => b.answeredAt.getTime() - a.answeredAt.getTime());
 
+          const theirs = reach.subjects.find(({ id }) => id === subject?.id);
+
           return {
+            classSubjectId: subject?.id ?? null,
             followed: subject
               ? toFollowed({
                   curriculum: findFollowed({ gradeKey, rules, subject }),
@@ -134,6 +146,8 @@ export const seeStudentLearning = defineSchoolRead({
                 })
               : null,
             key,
+            mayGive: isOpen && theirs?.mayGive === true,
+            mayOpen: theirs !== undefined,
             name: names.get(key) ?? { en: key },
             // Names, codes and pictures come after, since a skill is everyone's.
             skills: [...listToLearn(own), ...known].flatMap(({ level, skillId }) =>

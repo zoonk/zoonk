@@ -6,7 +6,6 @@ import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { findFollowed } from "../classes/find-followed";
-import { readTheirSubjects } from "../day/their-subjects";
 import {
   followedSchema,
   listSkillCodes,
@@ -16,12 +15,15 @@ import {
 import { readPlaceNow } from "../people/place-now";
 import { yearRulesSchema } from "../places/year-schema";
 import { hasLessons } from "../plans/school-plan";
-import { readSaid, saidAnswerSchema } from "../skills/read-said";
+import { listReadable, readSaid, saidAnswerSchema } from "../skills/read-said";
 import { readSkillLevels } from "../skills/read-skill-levels";
 import { placeInSubjects } from "../skills/read-skill-subjects";
-import { SKILL_LEVELS } from "../skills/skill-level";
+import { SKILL_LEVELS, findSkillLevel } from "../skills/skill-level";
+import { listRunningTries } from "../tests/list-running-tries";
+import { toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
 import { isRunning, readPaths } from "./read-paths";
+import { readStudentReach } from "./read-student-reach";
 
 const studentSkillSchema = z.object({
   /** What their level comes from, the newest first. */
@@ -40,6 +42,7 @@ const studentSkillSchema = z.object({
   level: z.enum(SKILL_LEVELS).nullable(),
   name: z.string(),
   picture: lessonIconSchema,
+  today: z.iso.date(),
 });
 
 /** One skill of one student: what they said the last times they were asked about it. */
@@ -91,28 +94,41 @@ export const seeStudentSkill = defineSchoolRead({
     const rules = yearRulesSchema.parse(year.rules);
     const [placed] = await placeInSubjects({ db, standings: [standing], yearId: year.id });
 
-    const subject = placed
-      ? await db.query.classSubjects.findFirst({
-          where: { classId, subjectKey: placed.subjectKey },
-        })
-      : undefined;
-
-    const isGiven = await readTheirSubjects({
-      action: "change",
-      area: "work",
+    const { maySeeTests, subjects } = await readStudentReach({
+      actor,
       classId,
       db,
+      may,
       now,
-      personId: actor.personId,
+      personId,
       school,
     });
 
-    const mayGive =
-      subject &&
-      may("change", "work") &&
-      year.state === "open" &&
-      hasLessons(school.plan) &&
-      isGiven(subject.id);
+    const running = await listRunningTries({
+      db,
+      now,
+      school,
+      teaches,
+      where: { works: { personId } },
+    });
+
+    const answerIds = await listReadable({
+      answerIds: standing.answerIds,
+      db,
+      maySeeTests,
+      running,
+      subjectKeys: subjects.map(({ subjectKey }) => subjectKey),
+    });
+
+    const answers = await readSaid({ answerIds, db, timeZone: school.timeZone });
+
+    if (answers.length === 0) {
+      return null;
+    }
+
+    const subject = subjects.find(({ subjectKey }) => subjectKey === placed?.subjectKey);
+
+    const mayGive = subject?.mayGive && year.state === "open" && hasLessons(school.plan);
 
     const paths = mayGive ? await readPaths({ classId, db, enrollmentIds: [place.id] }) : [];
 
@@ -131,9 +147,11 @@ export const seeStudentSkill = defineSchoolRead({
                 ?.goalSkillId ?? null,
           }
         : null,
-      level: standing.level,
+      // What this person reads of it, so the answers and the level never say two things.
+      level: findSkillLevel(answers.map(({ isRight }) => isRight)),
       name: "",
       picture: null,
+      today: toSchoolDay(now, school.timeZone),
     };
   },
   target: ({ personId }) => ({ person: personId }),

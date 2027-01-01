@@ -2,6 +2,7 @@ import "server-only";
 import { type z } from "zod";
 import { askSchool } from "../access/run-school-capability";
 import { seeClassPaths } from "./see-class-paths";
+import { seeNextStop } from "./see-next-stop";
 import { seeStudentSkill } from "./see-student-skill";
 import { seeStudentWork } from "./see-student-work";
 
@@ -22,6 +23,7 @@ export async function getStudentWork({ personId }: { personId: string }) {
 }
 
 export type StudentWorkView = z.output<typeof seeStudentWork.output>;
+export type { SeenPath } from "./see-student-work";
 
 /** What a student said the last times they were asked about one skill. */
 export async function getStudentSkill(asked: { personId: string; skillId: string }) {
@@ -31,3 +33,13 @@ export async function getStudentSkill(asked: { personId: string; skillId: string
 }
 
 export type StudentSkillView = NonNullable<z.output<typeof seeStudentSkill.output>>;
+
+/** What comes after an activity of whoever is asking. Null for work that's on no path. */
+export async function getNextStop({ assignmentId }: { assignmentId: string }) {
+  "use cache: private";
+
+  const answer = await askSchool(seeNextStop, { assignmentId });
+  return answer.status === "ready" ? answer.data : null;
+}
+
+export type NextStop = NonNullable<z.output<typeof seeNextStop.output>>["next"];

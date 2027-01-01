@@ -8,7 +8,6 @@ import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { readTheirAreas } from "../day/their-subjects";
 import { readPlaceNow } from "../people/place-now";
 import { hasLessons } from "../plans/school-plan";
 import { listReadable, readSaid, saidAnswerSchema } from "../skills/read-said";
@@ -19,6 +18,7 @@ import { WORK_STATE_FIELDS, findWorkState, toSchoolDay } from "../work/given-row
 import { nameLessons } from "../work/name-lessons";
 import { findLatestTry, findReadTry } from "../work/work-decision";
 import { isPathShown, readPaths } from "./read-paths";
+import { readStudentReach } from "./read-student-reach";
 
 /** The newest. What came before is in the class's own work. */
 const MOST_DONE = 60;
@@ -222,19 +222,18 @@ export const seeStudentWork = defineSchoolRead({
 
     const { classId, id: enrollmentId, schoolClass } = place;
     const { timeZone } = school;
-    const theirs = await readTheirAreas({ classId, db, now, personId: actor.personId, school });
 
-    const [isTheirs, isGiven] = [
-      theirs({ area: "learning" }),
-      theirs({ action: "change", area: "work" }),
-    ];
-
-    const subjects = await db.query.classSubjects.findMany({
-      columns: { id: true },
-      where: { classId },
+    const { maySeeTests, subjects } = await readStudentReach({
+      actor,
+      classId,
+      db,
+      may,
+      now,
+      personId,
+      school,
     });
 
-    const subjectIds = subjects.flatMap(({ id }) => (isTheirs(id) ? [id] : []));
+    const subjectIds = subjects.map(({ id }) => id);
     const paths = await readPaths({ classId, db, enrollmentIds: [enrollmentId] });
 
     // A subject's newest stands for it, and one that ended a while ago is only something they did.
@@ -254,29 +253,24 @@ export const seeStudentWork = defineSchoolRead({
     const readable = await listReadable({
       answerIds: shown.flatMap(({ answerIds }) => answerIds),
       db,
+      maySeeTests,
       running,
+      subjectKeys: subjects.map(({ subjectKey }) => subjectKey),
     });
 
     const said = await readSaid({ answerIds: readable, db, timeZone });
-    const mayGive = may("change", "work") && schoolClass.year.state === "open";
+    const isOpen = schoolClass.year.state === "open" && hasLessons(school.plan);
 
     return {
       classId,
-      done: await listDone({
-        db,
-        enrollmentId,
-        maySeeTests: may("see", "work"),
-        now,
-        subjectIds,
-        teaches,
-        timeZone,
-      }),
+      done: await listDone({ db, enrollmentId, maySeeTests, now, subjectIds, teaches, timeZone }),
       paths: shown.map(({ answerIds, classSubjectId, finishedAt, goalSkillId, id, stops }) => ({
         classSubjectId,
         goal: { id: goalSkillId, name: "" },
         id,
         isFinished: finishedAt !== null,
-        mayChange: mayGive && isGiven(classSubjectId) && hasLessons(school.plan),
+        mayChange:
+          isOpen && subjects.some((subject) => subject.id === classSubjectId && subject.mayGive),
         stops: stops.map((stop) => ({ ...stop, picture: null, title: stop.title ?? "" })),
         why: said.filter((one) => answerIds.includes(one.id) && !one.isRight),
       })),
