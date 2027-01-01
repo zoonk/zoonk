@@ -138,24 +138,24 @@ fun TimeOfDayDialog(
 
 /**
  * A dialog that fills the window behind the system bars. The bars show its own surface with no
- * scrim, since [content] pads itself clear of them, and their icons follow the light or dark theme.
+ * scrim, since [content] pads itself clear of them, and their icons follow its theme.
  * It covers the window's snackbars: [content] shows them with a [SnackbarHost] where its layout has
  * room, or they wait until it closes.
  */
 @Composable
 fun FullScreenDialog(
     onDismissRequest: () -> Unit,
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     Dialog(onDismissRequest, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         HoldUntilFoldsRead()
         val view = LocalView.current
-        val light = !isSystemInDarkTheme()
         SideEffect {
             val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
             WindowCompat.getInsetsController(window, view).run {
-                isAppearanceLightStatusBars = light
-                isAppearanceLightNavigationBars = light
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
             }
         }
         SnackbarLayerOver(content)

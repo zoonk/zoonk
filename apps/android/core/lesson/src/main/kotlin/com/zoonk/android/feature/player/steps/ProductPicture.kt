@@ -74,6 +74,7 @@ fun ProductPicture(
     content: ExplanationStepContent?,
     onPress: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    video: PictureVideo? = null,
 ) {
     val frame = content?.pictureFrame ?: PictureArea.Whole
     var failed by remember(image.url) { mutableStateOf(false) }
@@ -90,9 +91,17 @@ fun ProductPicture(
             )
         }
         image.clip?.let { ProductClip(it, frame, Modifier.fillMaxSize()) }
-        content?.pictureRing?.let { ring -> Ring(ring.within(frame), ringName(content.text), onPress) }
+        val ring = content?.pictureRing?.within(frame)
+        ring?.let { Ring(it, ringName(content.text), onPress) }
+        video?.let { WatchVideo(it, isAtLeft = ring?.isInCorner == true) }
     }
 }
+
+/** Under the play button in a picture's bottom right corner, with the ring around it (main's `pickCorner`). */
+private val PictureArea.isInCorner get() = x + width > 1 - CORNER_WIDTH && y + height > 1 - CORNER_HEIGHT
+
+private const val CORNER_WIDTH = 0.24f
+private const val CORNER_HEIGHT = 0.34f
 
 /** What the screen's words call the ringed control: they set its name in bold. */
 internal fun ringName(text: String): String? = BOLD.find(text)?.groupValues?.get(1)

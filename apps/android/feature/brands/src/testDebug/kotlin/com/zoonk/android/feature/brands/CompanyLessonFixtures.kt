@@ -7,10 +7,14 @@ import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.CompanyCourse
 import com.zoonk.api.models.CompanyCourseChapter
 import com.zoonk.api.models.CompanyCourseLesson
+import com.zoonk.api.models.CourseOpening
+import com.zoonk.api.models.CourseOpeningVideo
+import com.zoonk.api.models.CoverPicture
 import com.zoonk.api.models.LessonCover
 import com.zoonk.api.models.NextCompanyLesson
 import com.zoonk.api.models.PlayableLibraryStep
 import kotlinx.serialization.json.JsonPrimitive
+import java.net.URI
 import java.util.UUID
 
 /** An invented company's course, with each kind of screen a lesson of it can have, as the API sends them. */
@@ -33,7 +37,13 @@ internal object CompanyLessonFixtures {
             kind = CompanyCourse.Kind.HOW_TO,
             language = "en",
             line = "A small program that sends every invoice, reminds late customers and tells you who paid.",
-            needs = "You need Node.js and a free Marlowick account.",
+            minutes = 40,
+            needs = "No card needed",
+            opening =
+                CourseOpening(
+                    CoverPicture(frame = null, height = 900, url = "https://marlowick.example/sent.png", width = 1600),
+                    CourseOpeningVideo(URI("https://player.vimeo.com/video/76979871")),
+                ),
             product = BrandCourseProduct(id("Marlowick"), "Marlowick", "marlowick"),
             slug = "send-invoices",
             title = "Send invoices from your own code",
@@ -45,6 +55,9 @@ internal object CompanyLessonFixtures {
             chapters = listOf(CompanyCourseChapter(id("alone"), listOf(CompanyCourseLesson(id("day"), "day", "day")), "day")),
             id = id("single"),
             line = null,
+            minutes = 2,
+            needs = null,
+            opening = null,
             title = "The best day for a reminder",
         )
 
@@ -68,7 +81,7 @@ export async function sendInvoice(customer: string, amount: number) {
 
     private const val RUN = "```bash\nnpx tsx src/send-invoice.ts --customer ana@studio.example --amount 480\n```"
     private const val FIXES =
-        "| It says | Do this |\n| --- | --- |\n| `No key found` | Run `npx marlowick login` again in this folder |\n" +
+        "| You see | Do this |\n| --- | --- |\n| `No key found` | Run `npx marlowick login` again in this folder |\n" +
             "| `Unknown customer` | Add them first |"
 
     private val screens =
@@ -87,18 +100,9 @@ export async function sendInvoice(customer: string, amount: number) {
                     "Give your AI this.\n\n```\nWrite a script that sends an invoice with Marlowick, and stop when one isn’t ready. " +
                         "Ask me for anything you don’t know.\n```",
                 ),
+            "field" to said("Name it so you find it again.\n\n```text title=\"Name of the key\"\nInvoices from my website\n```"),
+            "half" to said("It opens here.\n\n```ts title=\"src/send-invoice.ts\" {5-6}\n$FILE\n```"),
             "table" to said("It may say something else.\n\n$FIXES"),
-            "press" to placed("press", "New key", "Settings", "Keys for developers"),
-            "turn-on" to placed("turnOn", "Remind customers 3 days before", "Reminders", link = LINK),
-            "choose" to placed("choose", "Everyone in my studio", "Settings", "Who can see it"),
-            "type" to placed("type", "Your website", "Settings", "Payments", value = "https://studio.example/paid"),
-            "open-page" to placed("open", "Invoices", "Home"),
-            "open-address" to placed("open", "marlowick.example/keys"),
-            "open-file" to placed("open", ".env.local"),
-            "keys" to placed("keys", "Ctrl+Shift+P"),
-            "open-web" to placed("open", "http://localhost:3000/invoices", "Your browser"),
-            "open-web-long" to
-                placed("open", "https://marlowick.example/settings/developers/keys?project=studio-website-production&tab=new", link = LINK),
             "words" to said("You’ll have a program that sends every invoice and tells you who **paid**."),
             "words-link" to said("Make an account with `marlowick.example`. It’s free until your tenth invoice.", LINK),
             "folded" to
@@ -143,19 +147,6 @@ export async function sendInvoice(customer: string, amount: number) {
         text: String,
         action: String? = null,
     ) = """"kind":"explanation","content":{"text":${JsonPrimitive(text)}${action?.let { ""","action":$it""" }.orEmpty()}}"""
-
-    private fun placed(
-        kind: String,
-        label: String,
-        vararg path: String,
-        value: String? = null,
-        link: String? = null,
-    ): String {
-        val names = path.joinToString(",") { "\"$it\"" }
-        val place = """{"kind":"$kind","label":"$label","path":[$names]${value?.let { ""","value":"$it"""" }.orEmpty()}}"""
-        val action = link?.let { ""","action":$it""" }.orEmpty()
-        return """"kind":"explanation","content":{"text":"This is where it is, **once** for each project.","place":$place$action}"""
-    }
 }
 
 private const val WAYS =

@@ -1217,8 +1217,6 @@ private fun ActionBar(
                 ToolButton(action, width.focusMoveTarget(primaryFocus), trailingIcon = if (barKeys != null) enterHint() else null)
             } else if (records && step != null) {
                 SpokenRecordAction(step, actions, width.focusMoveTarget(primaryFocus))
-            } else if ((step?.content as? StepContent.Explanation)?.content?.ring != null) {
-                RingedContinueButton(onPrimary, width.focusMoveTarget(primaryFocus))
             } else {
                 Button(
                     busy = primary.busy,

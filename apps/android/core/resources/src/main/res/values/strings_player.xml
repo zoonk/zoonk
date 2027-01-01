@@ -216,6 +216,8 @@ Marks the learner's answer as wrong. -->
     <!-- [play-clip] Starts a short silent video -->
     <string name="player_clip_play">Play</string>
     <string name="player_clip_pause">Pause</string>
+    <!-- The play button on a picture, which opens a video of it. %1$s is what the lesson or the course is called. -->
+    <string name="player_watch">Watch: %1$s</string>
     <!-- Read by screen readers before what one way of doing something does well. -->
     <string name="player_way_good_for">Good for:</string>
     <!-- Read by screen readers before where one way of doing something falls short. -->

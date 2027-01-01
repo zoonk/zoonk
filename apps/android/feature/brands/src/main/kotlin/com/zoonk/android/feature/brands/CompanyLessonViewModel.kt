@@ -26,7 +26,6 @@ internal enum class LessonMove {
     SeeAnswer,
     Check,
 
-    PassRing,
     OpenProduct,
 
     Leave,
@@ -40,17 +39,22 @@ internal class CompanyLessonViewModel(
     handle: SavedStateHandle,
     private val brands: BrandsStore,
     private val finished: FinishedLessons,
+    private val left: LeftLessons,
 ) : ViewModel() {
     private val visit = LessonVisit(viewModelScope) { brands.countVisit(address.brandSlug, lesson.id, it) }
 
-    var position by handle.saveable(key = "position") { mutableIntStateOf(0) }
+    private val leftAt = left.read(lesson.id)
+
+    var position by handle.saveable(key = "position") { mutableIntStateOf(leftAt?.position ?: 0) }
         private set
 
-    private var picks by handle.saveable(key = "picks") { mutableStateOf(emptyMap<String, String>()) }
+    private var picks by handle.saveable(key = "picks") { mutableStateOf(leftAt?.picks.orEmpty()) }
 
-    private var sorted by handle.saveable(key = "sorted") { mutableStateOf(emptyMap<String, Map<String, String>>()) }
+    private var sorted by handle.saveable(key = "sorted") { mutableStateOf(leftAt?.sorted.orEmpty()) }
 
-    private var answered by handle.saveable(key = "answered") { mutableStateOf(emptyList<String>()) }
+    private var answered by handle.saveable(key = "answered") { mutableStateOf(leftAt?.answered.orEmpty()) }
+
+    private var isFinished by handle.saveable(key = "isFinished") { mutableStateOf(false) }
 
     val step: LessonStep? get() = lesson.steps.getOrNull(position)
 
@@ -82,7 +86,6 @@ internal class CompanyLessonViewModel(
                 content is StepContent.Guess && !showsAnswer -> LessonMove.SeeAnswer
                 step?.isSort == true && !showsAnswer -> LessonMove.Check
                 action != null -> LessonMove.OpenProduct
-                (content as? StepContent.Explanation)?.content?.ring != null -> LessonMove.PassRing
                 else -> LessonMove.Continue
             }
         }
@@ -119,18 +122,20 @@ internal class CompanyLessonViewModel(
                 if (sorting != null) answered = answered + shown.id
             }
 
-            LessonMove.Continue, LessonMove.PassRing -> {
+            LessonMove.Continue -> {
                 moveTo(position + 1)
             }
 
             LessonMove.OpenProduct, LessonMove.Leave -> {}
         }
+        keepPlace()
     }
 
     fun goBack() {
         if (position == 0) return
         visit.open()
         moveTo(position - 1)
+        keepPlace()
     }
 
     fun openProduct() {
@@ -148,10 +153,21 @@ internal class CompanyLessonViewModel(
     private fun arrive() {
         step?.let { visit.reach(it.id) }
         if (position < lesson.steps.lastIndex || position == 0) return
+        isFinished = true
         finished.keep(lesson.id)
+        left.forget(lesson.id)
         visit.finish()
         next?.let { viewModelScope.launch { it.load() } }
     }
+
+    /** A finished lesson starts over, however far back someone went in it after. */
+    private fun keepPlace() {
+        val shown = step?.takeUnless { isFinished } ?: return
+        left.keep(lesson.id, LeftPlace(shown.id, picks, sorted, answered))
+    }
+
+    private val LeftPlace.position: Int?
+        get() = lesson.steps.indexOfFirst { it.id == stepId }.takeIf { it in 1 until lesson.steps.lastIndex }
 
     override fun onCleared() = leave()
 }
