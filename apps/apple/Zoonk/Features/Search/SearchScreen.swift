@@ -59,10 +59,10 @@ struct SearchScreen: View {
         ? .navigationBarDrawer(displayMode: .always) : .automatic,
       prompt: Self.prompt
     )
-    .task(id: query) {
+    // The goal can arrive after the learner types, and its plan is read only then.
+    .task(id: [query, learner.summary.value?.shownGoal?.id]) {
       await searchCatalog()
     }
-    .loads(searched == nil ? [] : planNames, refreshable: false)
     .catalogDestinations()
     .feedbackSheet(
       isPresented: $isFeedbackPresented, context: FeedbackContext(screen: "command-palette")
@@ -210,16 +210,12 @@ struct SearchScreen: View {
   }
 
   private var text: String? {
-    catalogText(query)
+    catalogText(query.split(whereSeparator: \.isWhitespace).joined(separator: " "))
   }
 
   /// Main looks up the plan, people and the catalog from two characters.
   private var searched: String? {
     text.flatMap { $0.count < 2 ? nil : $0 }
-  }
-
-  private var planNames: [any CachedResource] {
-    [syllabus as (any CachedResource)?, exam].compactMap { $0 }
   }
 
   private var groups: [SearchGroup] {
@@ -271,6 +267,11 @@ struct SearchScreen: View {
       return
     }
 
+    let plan = syllabus
+    let exam = exam
+    async let planLoaded: Void = { await plan?.load() }()
+    async let examLoaded: Void = { await exam?.load() }()
+
     do {
       try await Task.sleep(for: .milliseconds(250))
     } catch {
@@ -281,6 +282,8 @@ struct SearchScreen: View {
     async let names: Void = matchingPeople.load()
     await results.load()
     await names
+    await planLoaded
+    await examLoaded
   }
 
   private func perform(_ action: SearchItem.Action) {
