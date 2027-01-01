@@ -109,13 +109,15 @@ function sizeProblems({ screens }: FileLesson): string[] {
   });
 }
 
-function wordProblems({ ideas, screens }: FileLesson): string[] {
-  const texts = collectJsonStrings({ ideas, screens: screens.map(({ content }) => content) });
-
-  return texts.flatMap((text) => {
+function promiseProblems(words: unknown): string[] {
+  return collectJsonStrings(words).flatMap((text) => {
     const said = PROMISES.map((promise) => promise.exec(text)?.[0]).find(Boolean);
     return said ? [`"${said}" promises what we can't: ${text}`] : [];
   });
+}
+
+function wordProblems({ ideas, screens }: FileLesson): string[] {
+  return promiseProblems({ ideas, screens: screens.map(({ content }) => content) });
 }
 
 function rightAnswerProblems(checks: readonly FileScreen[]): string[] {
@@ -175,6 +177,21 @@ function lastQuestionProblems(questions: FileLesson, language: string): string[]
   ];
 }
 
+type AnyLesson = LessonFile["lessons"][number];
+
+/** What people are taught on a drawing. Its tries and its questions ask, which isn't yet teaching. */
+const TEACHES = /^(?:cases|first|opening|uses)(?:\.|$)/u;
+
+/** The lines of the card a lesson teaches, and with `isAsking` the ones it only asks about too. */
+function coveredIn(lesson: AnyLesson, { isAsking }: { isAsking: boolean }): Set<string> {
+  if ("drawn" in lesson) {
+    const parts = Object.entries(lesson.covers).filter(([at]) => isAsking || TEACHES.test(at));
+    return new Set(parts.flatMap(([, ids]) => ids));
+  }
+
+  return covered(isAsking ? lesson.screens : lesson.screens.filter(({ kind }) => kind !== "check"));
+}
+
 function covered(screens: readonly FileScreen[]) {
   return new Set(screens.flatMap(({ covers }) => covers ?? []));
 }
@@ -185,7 +202,7 @@ function coverProblems(file: LessonFile, card: Requirement): string[] {
   const asked = covered(file.questions.screens);
 
   const named = [
-    ...file.lessons.flatMap((lesson) => [...covered(lesson.screens)]),
+    ...file.lessons.flatMap((lesson) => [...coveredIn(lesson, { isAsking: true })]),
     ...asked,
   ].filter((id) => !taught.includes(id));
 
@@ -201,7 +218,7 @@ function coverProblems(file: LessonFile, card: Requirement): string[] {
       }
 
       // A question about it isn't yet teaching it.
-      const has = covered(lesson.screens.filter(({ kind }) => kind !== "check"));
+      const has = coveredIn(lesson, { isAsking: false });
 
       return covers
         .filter((id) => taught.includes(id) && !has.has(id))
@@ -240,7 +257,9 @@ function repeated(said: readonly Said[], describe: (text: string) => string): st
 
 function repeatProblems(file: LessonFile): string[] {
   const parts = [
-    ...file.lessons.map((lesson) => ({ lesson, path: `lesson ${String(lesson.lesson)}` })),
+    ...file.lessons.flatMap((lesson) =>
+      "drawn" in lesson ? [] : [{ lesson, path: `lesson ${String(lesson.lesson)}` }],
+    ),
     { lesson: file.questions, path: "questions" },
   ];
 
@@ -277,9 +296,10 @@ export function checkLessonFile(file: LessonFile, card: Requirement): string[] {
     ...placeProblems(file, card),
     ...coverProblems(file, card),
     ...file.lessons.flatMap((lesson) =>
-      lessonProblems(lesson, language).map(
-        (problem) => `lesson ${String(lesson.lesson)}: ${problem}`,
-      ),
+      ("drawn" in lesson
+        ? promiseProblems(lesson.drawn.words)
+        : lessonProblems(lesson, language)
+      ).map((problem) => `lesson ${String(lesson.lesson)}: ${problem}`),
     ),
     ...lastQuestionProblems(file.questions, language).map((problem) => `questions: ${problem}`),
     ...repeatProblems(file),

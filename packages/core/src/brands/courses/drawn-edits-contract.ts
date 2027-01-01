@@ -31,17 +31,13 @@ export const drawnEditsSchema = z.strictObject({
 
 export type DrawnEditsInput = z.input<typeof drawnEditsSchema>;
 
-const batchId = z.string();
-
 /** What came of it: what any publish answers, and what only a drawing can (`PublishAnswer`). */
 export const drawnAnswerSchema = z.discriminatedUnion("status", [
   z.object({
-    batchId,
+    batchId: z.string(),
     kept: z.array(z.string()).optional(),
     status: z.enum(["finishing", "limitReached", "preparing", "published"]),
   }),
-  /** The company's own AI suggested it, and a person decides. */
-  z.object({ batchId, status: z.literal("waiting") }),
   z.object({
     status: z.enum([
       "changed",

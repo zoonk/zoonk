@@ -3,6 +3,7 @@ import { type TransactionClient, eq, sql, tables } from "@zoonk/db";
 import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
+import { findTeachableCourse } from "./find-teachable-course";
 import { EDITIONS_IN_ORDER } from "./in-order";
 
 type Given = { organizationId: string; trainingId: string };
@@ -35,6 +36,13 @@ export async function lockKeptCourse(tx: TransactionClient, given: Given) {
   const training = await lockKeptTraining(tx, given);
   const [edition] = training.editions;
   return edition ? { edition, training } : notThere();
+}
+
+/** With what its lessons are and which of them are written. */
+export async function lockTeachableCourse(tx: TransactionClient, given: Given) {
+  const kept = await lockKeptCourse(tx, given);
+  const { organizationId } = given;
+  return { ...kept, course: await findTeachableCourse(tx, { ...kept.edition, organizationId }) };
 }
 
 export async function countWhoTookIt(
