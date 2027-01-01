@@ -56,6 +56,7 @@ async function createLibraryCourse() {
     libraryLessonFixture({
       homeChapterId: chapter.id,
       slug: `electron-shells-${id}`,
+      summary: { ideas: [{ text: `How its shells fill ${id}` }] },
       title: `How do electrons fill the shells ${id}`,
     }),
   ]);
@@ -346,6 +347,9 @@ const CRAWLER = "Mozilla/5.0 (compatible; GPTBot/1.4; +https://openai.com/gptbot
 /** What a page says and tells search engines, whichever version of it this is. */
 function readPage(page: Page) {
   return page.evaluate(() => ({
+    blocks: [...document.querySelectorAll("main :is(h1, p, li > a, li:not(:has(*)))")].map(
+      (block) => block.textContent,
+    ),
     head: {
       canonical: document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
       heading: document.querySelector("h1")?.textContent,
@@ -362,33 +366,36 @@ function readPage(page: Page) {
       ),
       title: document.title,
     },
-    links: [...document.querySelectorAll("a")].map((link) => new URL(link.href).pathname),
-    words: document.body.innerText,
+    links: [
+      ...new Set(
+        [...document.querySelectorAll("a")]
+          .map((link) => new URL(link.href).pathname)
+          .filter((path) => path.startsWith("/b/")),
+      ),
+    ].toSorted(),
+    words: document.body.textContent,
   }));
 }
 
 test.describe("a Library page for a reader that runs no scripts", () => {
   for (const kind of ["chapter", "written lesson", "lesson nobody has asked for yet"] as const) {
-    test(`has the words, links and head a person's page has, for a ${kind}`, async ({
+    test(`has the words, links and head a person's page has, and no others, for a ${kind}`, async ({
       page,
       request,
     }) => {
-      const { chapter, chapterPath, coursePath, id, lessonPath, unwritten, unwrittenPath } =
+      const { chapter, chapterPath, id, lessonPath, unwritten, unwrittenPath, written } =
         await createLibraryCourse();
 
-      const { links, path, words } = {
+      const { path, words } = {
         chapter: {
-          links: [coursePath, lessonPath, unwrittenPath],
           path: chapterPath,
           words: [chapter.description, `Explain why atoms are stable ${id}`, unwritten.title],
         },
         "lesson nobody has asked for yet": {
-          links: [coursePath, chapterPath],
           path: unwrittenPath,
-          words: [unwritten.title, unwritten.description],
+          words: [unwritten.description, `How its shells fill ${id}`, written.title],
         },
         "written lesson": {
-          links: [coursePath, chapterPath, unwrittenPath],
           path: lessonPath,
           words: [
             "Does the electron circle the nucleus like Earth circles the Sun?",
@@ -413,11 +420,12 @@ test.describe("a Library page for a reader that runs no scripts", () => {
       const forCrawlers = await readPage(page);
 
       expect(forCrawlers.head).toStrictEqual(forPeople.head);
+      expect(forCrawlers.links).toStrictEqual(forPeople.links);
 
-      for (const version of [forPeople, forCrawlers]) {
-        expect(version.links).toStrictEqual(expect.arrayContaining(links));
-        expect(words.filter((word) => !version.words.includes(word))).toStrictEqual([]);
-      }
+      const missing = words.filter((word) => !forCrawlers.words.includes(word));
+      const extra = forCrawlers.blocks.filter((said) => !forPeople.words.includes(said));
+
+      expect({ extra, missing }).toStrictEqual({ extra: [], missing: [] });
     });
   }
 

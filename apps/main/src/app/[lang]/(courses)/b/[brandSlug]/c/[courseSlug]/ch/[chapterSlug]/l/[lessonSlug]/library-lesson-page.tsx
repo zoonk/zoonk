@@ -6,7 +6,7 @@ import { getCourseTone } from "@/components/catalog-site/course-tone";
 import { getInstrumentArt } from "@/components/catalog-site/instrument-art";
 import { LessonQuestion, LessonWords } from "@/components/catalog-site/lesson-opening";
 import { LessonRail } from "@/components/catalog-site/lesson-rail";
-import { placeLessons, readShownLessons } from "@/components/catalog-site/library-lessons";
+import { placeOtherLessons, readShownLessons } from "@/components/catalog-site/library-lessons";
 import { CourseProgressScope } from "@/components/catalog/course-progress";
 import { Cast } from "@/components/marketing/poster-art";
 import { NoSessionNote } from "@/components/public/no-account-note";
@@ -60,24 +60,17 @@ async function LessonIdeas({ ideas }: { ideas: string[] }) {
   );
 }
 
-/** The chapter's other lessons: the ones after this, or at its end the ones before. */
 async function ChapterRail({ params, route }: { params: Params; route: LibraryLessonRoute }) {
   const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
-  const placed = placeLessons(route.chapter);
-  const at = placed.findIndex(({ lesson }) => lesson.id === route.lesson.id);
-  const after = placed.slice(at + 1);
-
-  const lessons = await readShownLessons({
-    params,
-    placements: after.length > 0 ? after : placed.slice(0, at),
-  });
+  const { isAfter, placements } = placeOtherLessons(route);
+  const lessons = await readShownLessons({ params, placements });
 
   return (
     <LessonRail
       label={t("Lessons in {chapter}", { chapter: route.chapter.title })}
       lessons={lessons}
       title={
-        after.length > 0
+        isAfter
           ? tMarketing.rich({
               description:
                 "On a lesson's page, over the chapter's next lessons. <em> marks the part on its own line.",

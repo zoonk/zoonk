@@ -1,25 +1,55 @@
-import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
+import { type ShownLesson } from "@/components/catalog-site/library-lessons";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { html, htmlLink } from "@/lib/public/crawler-page";
-import { getLessonHref } from "@/lib/public/public-hrefs";
+import { type PublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
+import { parseRichInline } from "@zoonk/learn/rich-text/rich-text-parser";
 
-/** A chapter's lessons, each with the line on what it teaches. */
+/** A lesson's marks go, except around its formulas: these readers know LaTeX. */
+export function toWords(text: string): string {
+  return parseRichInline(text)
+    .map((segment) =>
+      segment.kind === "math" || segment.kind === "displayMath"
+        ? `$${segment.text}$`
+        : segment.text,
+    )
+    .join("");
+}
+
+export function paragraphs(text: string) {
+  return text.split("\n").flatMap((line) => (line.trim() ? html`<p>${toWords(line)}</p>` : []));
+}
+
+/** How a lesson opens: the words on its first screen, or what that asks. */
+export function screenWords(screen: PublicLibraryLesson["firstScreen"]) {
+  if (screen?.kind === "text") {
+    return paragraphs(screen.text);
+  }
+
+  if (screen?.kind !== "choice") {
+    return [];
+  }
+
+  return html`${paragraphs(screen.question)}
+    <ul>
+      ${screen.options.map(({ text }) => html`<li>${toWords(text)}</li>`)}
+    </ul>`;
+}
+
+/** Lessons with what their cards say, at the addresses search has: in the course's own language. */
 export function lessonList({
-  params,
-  route: { chapter, course },
+  language,
+  lessons,
 }: {
-  params: { brandSlug: string; courseSlug: string };
-  route: LibraryChapterRoute;
+  language: string;
+  lessons: readonly ShownLesson[];
 }) {
-  return html`<ol>
-    ${chapter.lessons.map(({ description, slug, title }) => {
-      const href = getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: slug });
-      const url = getLocalizedUrl({ href, language: course.language });
+  return html`<ul>
+    ${lessons.map(({ href, picture: { description, screen }, title }) => {
+      const words = screen ? screenWords(screen) : paragraphs(description ?? "");
 
       return html`<li>
-        ${htmlLink({ name: title, url })}
-        <p>${description}</p>
+        ${htmlLink({ name: title, url: getLocalizedUrl({ href, language }) })} ${words}
       </li>`;
     })}
-  </ol>`;
+  </ul>`;
 }

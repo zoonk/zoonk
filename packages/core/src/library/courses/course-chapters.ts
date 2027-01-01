@@ -137,16 +137,7 @@ async function getCachedPublicChapters({
                   columns: {},
                   orderBy: { position: "asc" },
                   where: { chapter: { slug: chapterSlug }, lesson: PUBLIC },
-                  with: {
-                    lesson: {
-                      columns: {
-                        ...LESSON_LINK_COLUMNS,
-                        contentStatus: true,
-                        description: true,
-                        homeChapterId: true,
-                      },
-                    },
-                  },
+                  with: { lesson: { columns: { ...LESSON_LINK_COLUMNS, homeChapterId: true } } },
                 },
               },
             },
@@ -195,17 +186,14 @@ export async function getPublicCourseChapter({
   return {
     chapter: {
       ...details,
-      lessons: lessons.map(
-        ({ lesson: { contentStatus, identityKey, targetLanguage, ...lesson } }) => ({
-          ...lesson,
-          estimatedMinutes: getDefaultLessonMinutes({
-            estimatedMinutes: lesson.estimatedMinutes,
-            identityKey,
-            targetLanguage,
-          }),
-          isWritten: contentStatus === "completed",
+      lessons: lessons.map(({ lesson: { identityKey, targetLanguage, ...lesson } }) => ({
+        ...lesson,
+        estimatedMinutes: getDefaultLessonMinutes({
+          estimatedMinutes: lesson.estimatedMinutes,
+          identityKey,
+          targetLanguage,
         }),
-      ),
+      })),
     },
     chapters: course.courseChapters.map(({ chapter: { id, lessonCount, slug, title }, level }) => ({
       band: level,

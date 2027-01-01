@@ -1,55 +1,17 @@
 import { toLessonJsonLd } from "@/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-json-ld";
 import { getLibraryLessonMetadata } from "@/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-metadata";
+import { placeOtherLessons, readShownLessons } from "@/components/catalog-site/library-lessons";
 import { resolveLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { crawlerPage, html, htmlLink, missingCrawlerPage } from "@/lib/public/crawler-page";
 import { getLessonUrls } from "@/lib/public/public-canonical";
 import { getLevelLabels } from "@/lib/public/public-labels";
-import {
-  type PublicLibraryLesson,
-  getPublicLibraryLesson,
-} from "@zoonk/core/library/lessons/get-public-library-lesson";
-import { parseRichInline } from "@zoonk/learn/rich-text/rich-text-parser";
+import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-import { lessonList } from "../../lesson-list";
+import { lessonList, paragraphs, screenWords, toWords } from "../../lesson-words";
 
 type Context =
   RouteContext<"/[lang]/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]">;
-
-/** A lesson's marks go, except around its formulas: these readers know LaTeX. */
-function toWords(text: string): string {
-  return parseRichInline(text)
-    .map((segment) =>
-      segment.kind === "math" || segment.kind === "displayMath"
-        ? `$${segment.text}$`
-        : segment.text,
-    )
-    .join("");
-}
-
-function paragraphs(text: string) {
-  return text.split("\n").flatMap((line) => (line.trim() ? html`<p>${toWords(line)}</p>` : []));
-}
-
-/** What a person reads first: the lesson's opening words or question, or else its line. */
-function opening({ description, firstScreen }: PublicLibraryLesson) {
-  if (firstScreen?.kind === "text") {
-    return paragraphs(firstScreen.text);
-  }
-
-  if (firstScreen?.kind !== "choice") {
-    return html`<p>${description}</p>`;
-  }
-
-  const { context, options, question } = firstScreen;
-  const answers = options.map((option) => html`<li>${toWords(option.text)}</li>`);
-
-  return html`<p>${description}</p>
-    ${paragraphs(context ?? "")}${paragraphs(question)}
-    <ul>
-      ${answers}
-    </ul>`;
-}
 
 /** A lesson for a crawler or an assistant, at the lesson's own address (`page-routes.ts`). */
 export async function GET(_request: Request, { params }: Context) {
@@ -61,14 +23,18 @@ export async function GET(_request: Request, { params }: Context) {
     return missingCrawlerPage({ locale, route });
   }
 
-  // Most lessons are still a name and a line, which their chapter's read has.
-  const written = route.lesson.isWritten
-    ? await getPublicLibraryLesson({ lessonId: route.lesson.id })
-    : null;
+  const [lesson, others] = await Promise.all([
+    getPublicLibraryLesson({ lessonId: route.lesson.id }),
+    readShownLessons({ params: routeParams, ...placeOtherLessons(route) }),
+  ]);
+
+  if (!lesson) {
+    return missingCrawlerPage({ locale, route: { kind: "notFound" } });
+  }
 
   const { chapter, course } = route;
-  const lesson = written ?? route.lesson;
-  const ideas = written?.summary?.ideas.map((idea) => idea.text) ?? [];
+  const { description, firstScreen: screen, summary, title } = lesson;
+  const ideas = summary?.ideas.map((idea) => idea.text) ?? [];
 
   const [t, head, levelLabels, urls] = await Promise.all([
     getExtracted({ locale }),
@@ -83,8 +49,10 @@ export async function GET(_request: Request, { params }: Context) {
         ${htmlLink({ name: chapter.title, url: urls.chapter })}
       </nav>
       <main>
-        <h1>${lesson.title}</h1>
-        ${written ? opening(written) : html`<p>${lesson.description}</p>`}${
+        <h1>${title}</h1>
+        ${screen?.kind === "text" ? "" : html`<p>${description}</p>`}${
+          screen?.kind === "choice" ? paragraphs(screen.context ?? "") : ""
+        }${screenWords(screen)}${
           ideas.length > 0
             ? html`<h2>${t("What you’ll learn")}</h2>
                 <ul>
@@ -93,7 +61,7 @@ export async function GET(_request: Request, { params }: Context) {
             : ""
         }
         <h2>${t("Lessons in {chapter}", { chapter: chapter.title })}</h2>
-        ${lessonList({ params: routeParams, route })}
+        ${lessonList({ language: course.language, lessons: others })}
       </main>`,
     head,
     jsonLd: toLessonJsonLd({ ideas, lesson, levelLabels, route, toWords, urls }),

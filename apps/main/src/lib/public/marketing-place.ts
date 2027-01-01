@@ -15,8 +15,7 @@ export function getMarketingPlace(pathname?: string): MarketingPlace {
     return { section: "pricing" };
   }
 
-  // A lesson nobody has asked for yet opens at `/start` plus its address.
-  if (["/courses", "/b/", "/start/b/"].some((start) => pathname?.startsWith(start))) {
+  if (pathname?.startsWith("/courses") || pathname?.startsWith("/b/")) {
     return { current: "courses", section: "solutions" };
   }
 

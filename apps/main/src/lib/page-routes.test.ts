@@ -14,10 +14,12 @@ const CHROME =
  */
 async function pageOf({
   country,
+  headers,
   path,
   userAgent = CHROME,
 }: {
   country?: string;
+  headers?: Record<string, string>;
   path: string;
   userAgent?: string | null;
 }): Promise<string> {
@@ -28,6 +30,7 @@ async function pageOf({
       headers: {
         ...(country && { "x-vercel-ip-country": country }),
         ...(userAgent && { "user-agent": userAgent }),
+        ...headers,
       },
       nextConfig: { rewrites: async () => ({ afterFiles: [], beforeFiles: [rule], fallback: [] }) },
       url,
@@ -103,10 +106,22 @@ describe("a chapter or a lesson", () => {
     ["Chrome", CHROME],
     ["a Cubot phone", `Mozilla/5.0 (Linux; Android 14; CUBOT KINGKONG 9) ${CHROME}`],
     ["Googlebot", `${CHROME} (compatible; Googlebot/2.1; +http://www.google.com/bot.html)`],
+    ["Googlebot by its short name", "Googlebot/2.1 (+http://www.google.com/bot.html)"],
     ["Google's other crawler", `${CHROME} (compatible; GoogleOther)`],
   ])("is the page people see for %s", async (_reader, userAgent) => {
     await expect(pageOf({ path: LESSON, userAgent })).resolves.toBe(`/en${LESSON}`);
   });
+});
+
+describe("a link that a crawler's browser opens", () => {
+  it.each(["Mozilla/5.0 (compatible; GPTBot/1.4; +x)", "a-script/1.0"])(
+    "gets what the router asked for, from %s",
+    async (userAgent) => {
+      const path = "/b/ai/c/japanese/ch/kana";
+
+      await expect(pageOf({ headers: { rsc: "1" }, path, userAgent })).resolves.toBe(`/en${path}`);
+    },
+  );
 });
 
 describe("one's own page", () => {

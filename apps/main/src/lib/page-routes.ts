@@ -105,6 +105,10 @@ const copyRewrites = SUPPORTED_LOCALES.map((language) => {
   };
 });
 
+/** What the router asks for when a page's links open, which only the page people see answers. */
+const ROUTER = { key: "rsc", type: "header" as const };
+const GOOGLEBOT = { key: "user-agent", type: "header" as const, value: "(.*)Googlebot(.*)" };
+
 /**
  * Readers that take a page's HTML and run nothing: crawlers and assistants, by the way they name
  * themselves, and whatever doesn't say it's a browser. They read nearly every chapter and lesson,
@@ -121,9 +125,15 @@ const CRAWLERS = [
           "(.*)(?:[Bb]ot|[Ss]pider|rawler|rowler|indexer|externalagent|externalfetcher|externalhit|-User)[/;)](.*)",
       },
     ],
-    missing: [{ key: "user-agent", type: "header" as const, value: "(.*)Googlebot(.*)" }],
+    missing: [GOOGLEBOT, ROUTER],
   },
-  { missing: [{ key: "user-agent", type: "header" as const, value: "(.*)Mozilla/(.*)" }] },
+  {
+    missing: [
+      { key: "user-agent", type: "header" as const, value: "(.*)Mozilla/(.*)" },
+      GOOGLEBOT,
+      ROUTER,
+    ],
+  },
 ];
 
 const crawlerRewrites = CRAWLERS.map((reader) => ({
