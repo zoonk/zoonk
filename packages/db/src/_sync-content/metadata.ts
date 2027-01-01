@@ -32,8 +32,7 @@ const CONTENT_TABLES = [
 
 export type ContentTable = (typeof CONTENT_TABLES)[number];
 
-const CATALOG_ORGANIZATIONS =
-  "SELECT id FROM organizations WHERE slug = 'ai' OR kind = 'brand'";
+const CATALOG_ORGANIZATIONS = "SELECT id FROM organizations WHERE slug = 'ai' OR kind = 'brand'";
 
 /** Private rows belong to one learner's goal: they never leave the source or get replaced here. */
 export const PUBLIC_ROWS = "visibility = 'public' AND owner_id IS NULL";
