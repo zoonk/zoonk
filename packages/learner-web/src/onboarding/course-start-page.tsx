@@ -1,4 +1,4 @@
-import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { getVisitedSite } from "@zoonk/core/brands/sites/get-visited-site";
 import {
   COURSE_LIST_CACHE_TAG,
   getAllowanceCacheTag,
@@ -158,7 +158,7 @@ async function loadCourseStart(courseId: string, language: string) {
     listPublishedCourseEditions({ courseId }),
     findCoursePathStart(courseId),
     findGoalStartLimit(),
-    getRequestSite(),
+    getVisitedSite(),
   ]);
 
   // A company's page starts the course it shows, as the company wrote it.
