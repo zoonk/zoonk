@@ -11,8 +11,8 @@ import { useTransition } from "react";
 
 type Answer<Data> = { status: string } & { data?: Data; reason?: string };
 
-/** What each reason to refuse reads as. */
-type Why = Partial<Record<string, string>>;
+/** What each reason to refuse reads as. Null where the page, read again, shows what changed by itself. */
+type Why = Partial<Record<string, string | null>>;
 
 /**
  * Sends one change at a time, and asks for the second step or the reason when it's needed. A refusal says why in the
@@ -63,7 +63,7 @@ export function useChange(
         return;
       }
 
-      const reason = answer?.reason && { ...everywhere, ...why }[answer.reason];
+      const reason = answer?.reason ? { ...everywhere, ...why }[answer.reason] : undefined;
 
       const changedTheirMind =
         answer && (answer.status === "secondStepNeeded" || isWhyNeeded(answer));
@@ -72,6 +72,8 @@ export function useChange(
 
       if (reason) {
         showErrorToast(reason);
+      } else if (reason === null) {
+        router.refresh();
       } else if (!changedTheirMind) {
         onFailed();
       }

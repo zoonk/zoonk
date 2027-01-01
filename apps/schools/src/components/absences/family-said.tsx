@@ -6,6 +6,7 @@ import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences"
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
+import { useEffect, useRef } from "react";
 import { TheirFile } from "../messages/their-file";
 
 type Heard = WaitingAbsence["heard"][number];
@@ -24,27 +25,53 @@ export function useChoiceNames(): Record<NonNullable<Heard["choice"]>, string> {
   };
 }
 
-/** What the family said, each time with who and when. */
+/**
+ * What the family said, each time with who and when. What came while somebody was answering is brought to them, so they
+ * read it before they press again.
+ */
 export function FamilySaid({
+  from = 0,
   heard,
   mayOpenFiles,
+  missedFrom = null,
   timeZone,
   today,
 }: {
+  /** Leaves out what was said before this step. */
+  from?: number;
   heard: readonly Heard[];
   mayOpenFiles: boolean;
+  /** The first step they hadn't seen when they answered. */
+  missedFrom?: number | null;
   timeZone: string;
   today: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const choices = useChoiceNames();
+  const missedRef = useRef<HTMLLIElement>(null);
+
+  const shown = heard.filter(({ step }) => step >= from);
+  const missed = missedFrom === null ? undefined : heard.find(({ step }) => step >= missedFrom);
+  const missedStep = missed?.step;
+
+  useEffect(() => {
+    if (missedStep !== undefined) {
+      missedRef.current?.focus({ preventScroll: true });
+      missedRef.current?.scrollIntoView({ block: "center" });
+    }
+  }, [missedStep]);
 
   return (
     <ul className="flex flex-col gap-3">
-      {heard.map(
-        ({ at, choice, deliveryId, file, hasVoice, isUnsure, name, step, until, words }, index) => (
-          <li className="bg-kind-review/15 flex flex-col gap-1.5 rounded-xl p-5" key={step}>
+      {shown.map(
+        ({ at, choice, deliveryId, file, hasVoice, isUnsure, name, step, until, words }) => (
+          <li
+            className="bg-kind-review/15 focus:ring-ring/50 flex flex-col gap-1.5 rounded-xl p-5 outline-none focus:ring-[3px]"
+            key={step}
+            ref={step === missedStep ? missedRef : undefined}
+            tabIndex={-1}
+          >
             {choice && (
               <span className="text-lg font-semibold">
                 {until
@@ -78,7 +105,7 @@ export function FamilySaid({
                 deliveryId={deliveryId}
                 mayOpen={mayOpenFiles}
                 name={file}
-                number={heard.slice(0, index + 1).filter((one) => one.file).length}
+                number={heard.filter((one) => one.file && one.step <= step).length}
               />
             )}
             <span className="text-muted-foreground text-sm">

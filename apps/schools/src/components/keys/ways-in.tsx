@@ -28,10 +28,12 @@ const EMAIL_ADDRESS = `${new URL(SCHOOLS_URL).host}/email`;
 
 /** Where whoever has an email of their own logs in, and a press that writes them the address. */
 function EmailSheet({
+  addsEmails,
   classId,
   onClose,
   withEmail,
 }: {
+  addsEmails: boolean;
   classId: string;
   onClose: () => void;
   withEmail: number;
@@ -62,11 +64,17 @@ function EmailSheet({
           <p className="font-mono text-xl font-semibold wrap-anywhere">{EMAIL_ADDRESS}</p>
           {withEmail === 0 && (
             <p className="text-muted-foreground">
-              {t({
-                description:
-                  "To a teacher, when no student of a class has an email of their own written down.",
-                message: "Add a student’s email on their page",
-              })}
+              {addsEmails
+                ? t({
+                    description:
+                      "To a teacher, when no student of a class has an email of their own written down.",
+                    message: "Add a student’s email on their page",
+                  })
+                : t({
+                    description:
+                      "To a teacher who can't write a student's email, when no student of a class has one written down.",
+                    message: "Ask the office to add a student’s email",
+                  })}
             </p>
           )}
         </DrawerContent>
@@ -90,12 +98,15 @@ function EmailSheet({
 
 /** The two ways into a class: its code, for the board, and each one's own email. Both are always here. */
 export function WaysIn({
+  addsEmails,
   classId,
   code,
   letsBackIn,
   students,
   withEmail,
 }: {
+  /** They write a student's email themselves, on the student's page. */
+  addsEmails: boolean;
   classId: string;
   code: string | null;
   /** Several can't get in, which is what somebody guessing does, and a new code ends it for all of them. */
@@ -175,7 +186,12 @@ export function WaysIn({
         </PictureCard>
       </PictureCards>
       {isEmailOpen && (
-        <EmailSheet classId={classId} onClose={() => setIsEmailOpen(false)} withEmail={withEmail} />
+        <EmailSheet
+          addsEmails={addsEmails}
+          classId={classId}
+          onClose={() => setIsEmailOpen(false)}
+          withEmail={withEmail}
+        />
       )}
     </CoverShelf>
   );

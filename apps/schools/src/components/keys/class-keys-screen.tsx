@@ -29,7 +29,7 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
   const [openedId, setOpenedId] = useState<string | null>(null);
   const [pictures, setPictures] = useState<ClassPictures>([]);
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
-  const { className, code, school, students } = keys;
+  const { addsEmails, className, code, school, students } = keys;
   const toCard = useLoginCard(students);
   const opened = students.find(({ enrollmentId }) => enrollmentId === openedId);
   const lockedOut = students.filter(({ isLockedOut }) => isLockedOut);
@@ -63,6 +63,7 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
   return (
     <>
       <WaysIn
+        addsEmails={addsEmails}
         classId={classId}
         code={code}
         letsBackIn={lockedOut.length > 1}
