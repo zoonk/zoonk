@@ -104,7 +104,7 @@ const toClass = givenCourseSchema.extend({ classId: uuidSchema() });
 
 /** Gives one of our courses to every class of a grade. */
 export const giveCourseToGrade = defineSchoolChange({
-  alsoChanges: ["classes"],
+  alsoChanges: ["classes", "learning"],
   area: "teaching",
   input: toGrade,
   load: loadCourse,
@@ -133,7 +133,7 @@ export const giveCourseToGrade = defineSchoolChange({
 
 /** Takes back one press that gave a course to a grade, from the classes it changed and nobody changed since. */
 export const takeCourseFromGrade = defineSchoolChange({
-  alsoChanges: ["classes"],
+  alsoChanges: ["classes", "learning"],
   area: "teaching",
   input: z.strictObject({ giftId: uuidSchema(), schoolId: uuidSchema() }),
   name: "takeCourseFromGrade",
@@ -149,7 +149,7 @@ export const takeCourseFromGrade = defineSchoolChange({
 
 /** The same for one class, which its own teacher may do. */
 export const giveCourseToClass = defineSchoolChange({
-  alsoChanges: ["classes"],
+  alsoChanges: ["classes", "learning"],
   area: "teaching",
   input: toClass,
   load: loadCourse,
@@ -179,7 +179,7 @@ export const giveCourseToClass = defineSchoolChange({
 });
 
 export const giveLanguageToClass = defineSchoolChange({
-  alsoChanges: ["classes"],
+  alsoChanges: ["classes", "learning"],
   area: "teaching",
   input: z.strictObject({
     classId: uuidSchema(),
@@ -284,7 +284,7 @@ async function teachOwnCourse({
 }
 
 export const takeCourseFromClass = defineSchoolChange({
-  alsoChanges: ["classes"],
+  alsoChanges: ["classes", "learning"],
   area: "teaching",
   input: z.strictObject({ classId: uuidSchema(), giftId: uuidSchema() }),
   name: "takeCourseFromClass",

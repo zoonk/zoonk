@@ -112,6 +112,7 @@ async function oweFirst({
 }
 
 export const moveLanguageStudent = defineSchoolChange({
+  alsoChanges: ["learning"],
   area: "teaching",
   input: student.extend({ chapterId: uuidSchema().nullable() }),
   isOnPhone: true,

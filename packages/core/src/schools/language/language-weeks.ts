@@ -71,6 +71,7 @@ async function readWeek({
 }
 
 export const setWeeklyMinutes = defineSchoolChange({
+  alsoChanges: ["learning"],
   area: "teaching",
   input: weeklyRule.omit({ from: true }).extend({ classSubjectId: uuidSchema() }).strict(),
   isOnPhone: true,
