@@ -1,10 +1,10 @@
 import "server-only";
-import { db, tables } from "@zoonk/db";
-import { lockCourseHome } from "@zoonk/db/course-home";
+import { tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { findAsk } from "../draft-asks/_utils/draft-ask-row";
+import { withTeamLocked } from "../team/lock-team";
 import { isDraftIdTaken } from "./_utils/draft-id";
 import { hasDraftRoom } from "./_utils/draft-room";
 import { findDraft } from "./_utils/find-draft";
@@ -32,9 +32,8 @@ export async function startLessonDraft({
 
   const { draft, id } = parsed.data;
 
-  const status = await db.transaction(async (tx) => {
-    await lockCourseHome({ homeId: organizationId, transaction: tx });
-
+  // `askForDraft` admits our AI's draft under this lock too, so both never take one place.
+  const status = await withTeamLocked(organizationId, async (tx) => {
     if (await findDraft({ id, organizationId }, tx)) {
       return "started" as const;
     }
