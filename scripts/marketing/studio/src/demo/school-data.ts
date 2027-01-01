@@ -1,3 +1,4 @@
+import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
 import { type Place, findPlace } from "@zoonk/core/schools/places/find-place";
 import { getWords } from "@zoonk/core/schools/places/place-words";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -6,6 +7,20 @@ import { SCHOOLS, type SchoolId } from "./school-frame";
 
 /** The day every picture is taken on: a Thursday in the middle of a school year. */
 export const TODAY = "2027-03-11";
+
+/** A list of people that was read with nothing to ask about it. */
+export const NO_DOUBTS: SeenImport["doubts"] = {
+  classes: [],
+  emails: null,
+  grades: [],
+  language: false,
+  noClass: 0,
+  pair: null,
+  rows: [],
+  samePerson: [],
+  sharedName: null,
+  teaches: [],
+};
 
 /** Who's in the pictures. Everyone is made up. */
 type Cast = {
