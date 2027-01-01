@@ -128,10 +128,18 @@ export async function giveWork(
   return id;
 }
 
-/** Gives what the teacher has just written, with no day to hand it in by. */
-export async function giveForAnyDay(page: Page, title: string) {
-  await page.getByRole("button", { name: "Any day" }).click();
-  await page.getByRole("button", { name: "Give it" }).click();
+/** Gives what the teacher has just written, with no day to hand it in by, and finds it with the class's other work. */
+export async function giveForAnyDay(
+  page: Page,
+  { classId, title }: { classId: string; title: string },
+) {
+  await page.getByRole("button", { name: /^By |^Any day$/u }).click();
+  await page.getByRole("radio", { name: "Any day" }).click();
+  await page.getByRole("button", { name: /^Give it to/u }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/classes/${classId}$`, "u"));
+
+  await page.goto(`/classes/${classId}/work`);
 
   await expect(page.getByRole("link", { name: title })).toBeVisible();
 }

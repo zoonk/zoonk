@@ -284,6 +284,7 @@ async function toInputs(
       lessonDescription: lesson.description,
       lessonTitle: lesson.title,
       level: formatLevels({ band: lesson.level, levels }),
+      readerStage: lesson.stage,
       scene: isSceneLesson(lesson),
       targetLanguage: lesson.targetLanguage,
       unitCanDos: unit?.objectives ?? [],

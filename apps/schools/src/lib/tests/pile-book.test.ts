@@ -24,6 +24,7 @@ const student = (enrollmentId: string) => ({
     kept: enrollmentId,
     short: enrollmentId,
   },
+  personId: enrollmentId,
 });
 
 /** Three questions with circles and six to write fill a page, and the last question is alone on the second. */
@@ -61,6 +62,7 @@ function pageOf(sheet: number, page: number, { isEmpty = false } = {}) {
   const numbers = page === 1 ? [1, 2, 3] : [10];
 
   const read: PageRead = {
+    both: new Set(),
     choices: new Map(numbers.map((number) => [number, isEmpty ? null : 1])),
     nameStrip: null,
     page,

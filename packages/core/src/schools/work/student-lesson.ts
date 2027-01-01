@@ -76,7 +76,21 @@ export async function checkStudentAnswer(
 
   const { result } = outcome;
   const { stepId, workId } = input;
-  const read = result.waitsForTeacher ? await readWaitingAnswer({ stepId, workId }) : null;
+  const { kind } = input.answer;
+
+  const languageLine =
+    !result.checked &&
+    (kind === "reading" || kind === "reply" || kind === "listening" || kind === "typedAnswer");
+
+  const read =
+    result.waitsForTeacher || languageLine
+      ? await readWaitingAnswer({
+          practiceId: result.waitsForTeacher ? undefined : input.attemptId,
+          stepId,
+          workId,
+        })
+      : null;
+
   return { result: read ?? result, status: "checked" };
 }
 

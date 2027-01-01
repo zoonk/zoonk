@@ -16,9 +16,15 @@ test("somebody who asks to join is one press from their invitation on Today", as
     db.insert(tables.schoolJoinAsks).values({ userId: asked.id }).returning().then(foundRow),
   );
 
-  await page.goto("/today");
+  const ask = page.getByRole("link", { name: /Max Stray says they work here/u });
 
-  await page.getByRole("link", { name: /Max Stray says they work here/u }).click();
+  // What Today puts first is in the whole list too.
+  await page.goto("/today/waiting");
+
+  await expect(ask).toBeVisible();
+
+  await page.goto("/today");
+  await ask.click();
 
   const sheet = page.getByRole("dialog", { name: "Max Stray" });
 

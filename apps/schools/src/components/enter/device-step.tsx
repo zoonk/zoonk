@@ -15,7 +15,7 @@ export function DeviceStep({
   const t = useExtracted();
 
   return (
-    <StepPage title={t("Whose device is this?")}>
+    <StepPage picture={null} title={t("Whose device is this?")}>
       <Doors aria-busy={isEntering}>
         <Door
           kind="laptop"

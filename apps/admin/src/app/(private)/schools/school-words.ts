@@ -50,6 +50,9 @@ export function describeNeed(need: CustomerNeed): string {
     case "late":
       return `Payment ${formatCount(need.days, "day")} late`;
 
+    case "letIn":
+      return `Asked to let students in ${daysAgo(need.since)}`;
+
     case "over":
       return `${formatCount(need.people, "student")} over`;
 

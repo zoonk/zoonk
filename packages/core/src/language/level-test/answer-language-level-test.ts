@@ -1,6 +1,5 @@
 import "server-only";
 import { gradedTestAnswer, testEventContext, trackTestEvents } from "../../analytics/test-events";
-import { matchesExpectedAnswer } from "../../library/activities/templates/_utils/grade-interaction";
 import { saveLevelTestProgress } from "./_utils/level-test-records";
 import { toBankAnswer } from "./_utils/level-test-shown-order";
 import {
@@ -11,12 +10,11 @@ import {
 } from "./_utils/level-test-state";
 import { skipSilentListening } from "./_utils/silent-listening";
 import { getLanguageLevelTest } from "./get-language-level-test";
+import { gradeLevelTestAnswer, isValidLevelTestAnswer } from "./level-test-answer";
 import {
   LANGUAGE_LEVEL_TEST_OFFER,
   type LanguageLevelTestView,
   type LevelTestAnswerInput,
-  type LevelTestConfirmation,
-  type LevelTestQuestion,
 } from "./level-test-contract";
 import { levelTestPart } from "./level-test-parts";
 import { countAsked, getNextLevelTestStep } from "./level-test-rules";
@@ -25,35 +23,7 @@ export type AnswerLanguageLevelTestResult =
   | { status: "invalid" | "notFound" | "notLanguage" | "notReady" | "unauthorized" }
   | { status: "ready"; test: LanguageLevelTestView };
 
-type Answer = { input: LevelTestAnswerInput; question: LevelTestConfirmation | LevelTestQuestion };
-
-function isValidLevelTestAnswer({ input, question }: Answer): boolean {
-  const indices = input.answerIndices;
-  const confirmation = "answerIndices" in question;
-
-  return !(
-    (input.audioDeferred && (input.answerIndex !== null || indices || input.skipped)) ||
-    ((input.skipped || input.audioDeferred) && question.skill !== "listening") ||
-    (confirmation && input.answerIndex !== null) ||
-    (!confirmation && indices) ||
-    indices?.some((index) => index >= question.options.length)
-  );
-}
-
-function gradeLevelTestAnswer({ input, question }: Answer): boolean | null {
-  if ("answerIndex" in question) {
-    return input.answerIndex === null ? null : input.answerIndex === question.answerIndex;
-  }
-
-  if (!input.answerIndices) {
-    return null;
-  }
-
-  return matchesExpectedAnswer(
-    { ids: question.answerIndices.map(String), kind: "selection" },
-    { ids: input.answerIndices.map(String), kind: "selection" },
-  );
-}
+type Answer = Parameters<typeof gradeLevelTestAnswer>[0];
 
 type ReadyContext = Extract<Awaited<ReturnType<typeof loadLevelTestContext>>, { status: "ready" }>;
 

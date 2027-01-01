@@ -1,4 +1,5 @@
 import "server-only";
+import { readTaughtWords } from "../../language/words/learn-lesson-words";
 import { loadScreensToFinish } from "../../lesson-player/_utils/completion-steps";
 import { findCompletionLesson } from "../../lesson-player/_utils/lesson-rows";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
@@ -80,7 +81,18 @@ export async function loadGivenScreens({
   version: number;
 }) {
   const played = await loadPlayedVersion({ lessonId, version });
-  return played && loadScreensToFinish({ lesson: played.given, since });
+
+  const words = played?.lesson.targetLanguage
+    ? await readTaughtWords(played.lesson.steps.map((step) => step.id))
+    : [];
+
+  return (
+    played && {
+      words,
+      ...(await loadScreensToFinish({ lesson: played.given, since })),
+      schoolLanguage: Boolean(played.lesson.targetLanguage),
+    }
+  );
 }
 
 export type GivenScreens = NonNullable<Awaited<ReturnType<typeof loadGivenScreens>>>;

@@ -4,6 +4,7 @@ import { PlaceIdentitySkeleton } from "@zoonk/learn/shell/place-identity";
 import { PlaceChildPage, PlaceRootPage } from "@zoonk/learn/shell/place-page";
 import { Suspense } from "react";
 import { OwnHand } from "../safety/own-hand";
+import { BarSearch } from "./find-anything";
 import { SchoolBarAccount } from "./school-account";
 import { SchoolIdentity } from "./school-identity";
 
@@ -21,21 +22,32 @@ async function BarStart() {
   );
 }
 
-async function BarEnd() {
+async function BarEnd({ action }: { action: React.ReactNode }) {
   const mine = await getMySchools();
-  return mine?.kind === "student" ? <OwnHand /> : <SchoolBarAccount />;
+
+  return (
+    <>
+      {action}
+      <BarSearch />
+      {mine?.kind === "student" ? <OwnHand /> : <SchoolBarAccount />}
+    </>
+  );
 }
 
 /** One of the pages the sidebar lists; `PlaceChildPage` draws one opened from it. */
 export function SchoolRootPage({
   action,
+  barAction,
   ...props
-}: Omit<React.ComponentProps<typeof PlaceRootPage>, "account" | "identity">) {
+}: Omit<React.ComponentProps<typeof PlaceRootPage>, "account" | "identity"> & {
+  /** On a phone, beside the glass. */
+  barAction?: React.ReactNode;
+}) {
   return (
     <PlaceRootPage
       account={
         <Suspense fallback={<PlaceBarAccountSkeleton />}>
-          <BarEnd />
+          <BarEnd action={barAction} />
         </Suspense>
       }
       action={

@@ -1,14 +1,14 @@
 import "server-only";
 import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { hasLeft, letsStudentsIn } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
-import { letsInOn } from "../access/school-day";
+import { letsInOn } from "../access/lets-in";
 import { type SchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
 import { type StartedSchoolSession, startStudentSession } from "../sessions/start-school-session";
 import { deriveCode, derivePictures, isSame } from "./derive-key";
+import { findDoor } from "./find-door";
 import { findKeyByCode, findKeyByLink } from "./find-key";
 import { type SignInWay, getSignInWay } from "./grade-way";
 import { readTypedCode } from "./key-code";
@@ -72,17 +72,19 @@ export async function findSignInClass(code: string): Promise<SignInClass | "scho
   }
 
   return workInSchool(found.schoolId, async ({ db, school }) => {
-    if (!letsStudentsIn(school)) {
-      return hasLeft(school) ? "schoolLeft" : null;
-    }
-
     const { classId } = found;
+    const now = new Date();
+    const door = await findDoor({ classId, db, now, school });
+
+    if (door !== "open") {
+      return door === "schoolLeft" ? door : null;
+    }
 
     const { name } = foundRow(
       await db.query.schoolClasses.findFirst({ columns: { name: true }, where: { id: classId } }),
     );
 
-    const students = await listStudents({ classId, db, now: new Date(), school });
+    const students = await listStudents({ classId, db, now, school });
 
     // Its year is over for good, or everyone left.
     if (students.length === 0) {
@@ -192,8 +194,10 @@ async function tryKey({
   return workInSchool(schoolId, async ({ db, school }): Promise<Tried> => {
     const now = new Date();
 
-    if (!letsStudentsIn(school)) {
-      return { status: hasLeft(school) ? "schoolLeft" : "notFound" };
+    const door = await findDoor({ classId, db, now, school });
+
+    if (door !== "open") {
+      return { status: door === "schoolLeft" ? door : "notFound" };
     }
 
     const [student] = await listStudents({ classId, db, now, number, school });
@@ -310,11 +314,16 @@ export async function signInWithCard({
   const read =
     card &&
     (await workInSchool(card.schoolId, async ({ db, school }) => {
-      if (hasLeft(school)) {
+      const now = new Date();
+
+      const place = await db.query.enrollments.findFirst({
+        columns: { classId: true },
+        where: { id: card.enrollmentId },
+      });
+
+      if (place && (await findDoor({ ...place, db, now, school })) === "schoolLeft") {
         return "schoolLeft" as const;
       }
-
-      const now = new Date();
 
       // A card of last year's, or of the class they left, in a drawer or on a street, isn't this child's.
       const enrollment = await db.query.enrollments.findFirst({

@@ -1,192 +1,25 @@
 "use client";
 
-import {
-  emailClassAction,
-  makeClassCardsAction,
-  openClassCodeAction,
-  openClassPicturesAction,
-} from "@/lib/keys-actions";
+import { makeClassCardsAction, openClassPicturesAction } from "@/lib/keys-actions";
 import { useChange } from "@/lib/use-change";
 import { type seeClassKeys } from "@zoonk/core/schools/keys/class-keys";
-import { showCode } from "@zoonk/core/schools/keys/key-code";
 import { type KeyPicture } from "@zoonk/core/schools/keys/key-pictures";
-import {
-  ListGroup,
-  ListRowButton,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLeading,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type CardToPrint } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { SendIcon } from "@zoonk/ui/components/send-icon";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { SCHOOLS_URL } from "@zoonk/utils/url";
-import {
-  CircleAlertIcon,
-  EyeIcon,
-  EyeOffIcon,
-  MailIcon,
-  PrinterIcon,
-  RefreshCwIcon,
-} from "lucide-react";
+import { EyeIcon, EyeOffIcon, PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { CardsToPrint } from "../invite/invitation-cards";
-import { KeyPictureArt, usePictureNames } from "./key-picture";
+import { KeyStudents } from "./key-students";
 import { StudentKeysSheet } from "./student-keys-sheet";
 import { useLoginCard } from "./use-login-card";
+import { WaysIn } from "./ways-in";
 
 export type SeenClassKeys = z.output<typeof seeClassKeys.output>;
-type Student = SeenClassKeys["students"][number];
 type ClassPictures = { enrollmentId: string; pictures: KeyPicture[] }[];
-/** As somebody types it, or writes it on a board. */
-const EMAIL_ADDRESS = `${new URL(SCHOOLS_URL).host}/email`;
-
-/** What goes on the board. The first time, one press makes it. */
-function ClassCode({
-  classId,
-  code,
-  letsBackIn,
-}: {
-  classId: string;
-  code: string | null;
-  /** Several can't get in, which is what somebody guessing does, and a new code ends it for all of them. */
-  letsBackIn: boolean;
-}) {
-  const t = useExtracted();
-  const router = useRouter();
-  const { change, pending } = useChange();
-
-  const open = (isNew: boolean) =>
-    change(() => openClassCodeAction({ classId, isNew }), { onDone: () => router.refresh() });
-
-  return code ? (
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="text-muted-foreground text-sm">{t("Write this on the board")}</h2>
-        <p className="font-mono text-5xl font-semibold tracking-wide sm:text-6xl">
-          {showCode(code)}
-        </p>
-      </div>
-      <Button
-        busy={pending}
-        icon={<RefreshCwIcon aria-hidden="true" />}
-        onClick={() => open(true)}
-        type="button"
-        variant="outline"
-      >
-        {letsBackIn ? t("New code, and let everyone in") : t("New code")}
-      </Button>
-    </div>
-  ) : (
-    <Button
-      busy={pending}
-      className="self-start"
-      onClick={() => open(false)}
-      size="lg"
-      type="button"
-      variant="outline"
-    >
-      {letsBackIn ? t("New code, and let everyone in") : t("Make a code for the board")}
-    </Button>
-  );
-}
-
-/** Where whoever has an email of their own logs in, with nothing to hand out. */
-function EmailWay({ classId, isPrimary }: { classId: string; isPrimary: boolean }) {
-  const t = useExtracted();
-  const { change, pending } = useChange({ justSent: t("They got it a few minutes ago.") });
-
-  const send = () =>
-    change(() => emailClassAction({ classId }), {
-      onDone: ({ students }) =>
-        showSuccessToast(
-          t("{count, plural, one {Sent to # student} other {Sent to # students}}", {
-            count: students,
-          }),
-        ),
-    });
-
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="text-muted-foreground text-sm">{t("With their own email")}</h2>
-        <p className="font-mono text-xl font-semibold wrap-anywhere sm:text-2xl">{EMAIL_ADDRESS}</p>
-      </div>
-      <Button
-        busy={pending}
-        icon={<SendIcon aria-hidden="true" />}
-        onClick={send}
-        size={isPrimary ? "lg" : undefined}
-        type="button"
-        variant={isPrimary ? "default" : "outline"}
-      >
-        {t("Email them the link")}
-      </Button>
-    </div>
-  );
-}
-
-/** Small enough for a row, and named for whoever can't see them. */
-function ChildPictures({ pictures }: { pictures: readonly KeyPicture[] }) {
-  const names = usePictureNames();
-
-  return (
-    <span className="flex shrink-0 items-center gap-2">
-      <span className="sr-only">{pictures.map((name) => names[name]).join(", ")}</span>
-      {pictures.map((name, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- The same picture can come twice.
-        <KeyPictureArt className="size-7" key={index} name={name} />
-      ))}
-    </span>
-  );
-}
-
-function StudentRow({
-  onOpen,
-  pictures,
-  showsEmail,
-  student,
-}: {
-  onOpen: () => void;
-  pictures: readonly KeyPicture[];
-  /** They have an email of their own, and somebody else in the class doesn't. */
-  showsEmail: boolean;
-  student: Student;
-}) {
-  const t = useExtracted();
-  const { isLockedOut, name, number } = student;
-
-  return (
-    <ListRowButton onClick={onOpen}>
-      <ListRowLeading className="w-7 justify-center font-mono text-sm tabular-nums">
-        {number}
-      </ListRowLeading>
-      <ListRowContent className={isLockedOut ? "py-2.5" : undefined}>
-        <ListRowTitle>{name}</ListRowTitle>
-        {isLockedOut && (
-          <ListRowDescription className="text-warning-text flex items-center gap-1.5">
-            <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-            {t("Can’t get in. Open to help")}
-          </ListRowDescription>
-        )}
-      </ListRowContent>
-      {pictures.length > 0 && <ChildPictures pictures={pictures} />}
-      {showsEmail && (
-        <ListRowTrailing>
-          <MailIcon aria-hidden="true" className="size-4" />
-          <span className="sr-only">{t("Has their own email")}</span>
-        </ListRowTrailing>
-      )}
-    </ListRowButton>
-  );
-}
 
 export function ClassKeysScreen({ classId, keys }: { classId: string; keys: SeenClassKeys }) {
   const t = useExtracted();
@@ -229,24 +62,20 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
 
   return (
     <>
-      {(!haveAllEmails || code) && (
-        <ClassCode classId={classId} code={code} letsBackIn={lockedOut.length > 1} />
-      )}
-      {byEmail.length > 0 && <EmailWay classId={classId} isPrimary={haveAllEmails} />}
-      <ListGroup>
-        {[...lockedOut, ...others].map((student) => (
-          <StudentRow
-            key={student.enrollmentId}
-            onOpen={() => setOpenedId(student.enrollmentId)}
-            pictures={
-              pictures.find(({ enrollmentId }) => enrollmentId === student.enrollmentId)
-                ?.pictures ?? []
-            }
-            showsEmail={student.hasEmail && !haveAllEmails}
-            student={student}
-          />
-        ))}
-      </ListGroup>
+      <WaysIn
+        classId={classId}
+        code={code}
+        letsBackIn={lockedOut.length > 1}
+        students={students.length}
+        withEmail={byEmail.length}
+      />
+      <KeyStudents
+        onOpen={setOpenedId}
+        picturesOf={(id) =>
+          pictures.find(({ enrollmentId }) => enrollmentId === id)?.pictures ?? []
+        }
+        students={[...lockedOut, ...others]}
+      />
       {!haveAllEmails && (
         <BottomBar>
           <BottomBarActions
@@ -278,6 +107,8 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
               onClick={printAll}
               size="lg"
               type="button"
+              // Until there's a code, making it is the page's one button.
+              variant={code ? "default" : "outline"}
             >
               {t("Print their cards")}
             </Button>

@@ -110,6 +110,16 @@
   "teamInvitationExpiry": "This invitation works for 7 days.",
   "teamInvitationIntro": "{inviter} invited you to work on {company}’s learning page.",
   "teamInvitationSubject": "Join {company} on Zoonk",
+  "teacherAddressCodeDisclaimer": "Didn’t ask for it? Do nothing.",
+  "teacherAddressCodeIntro": "Type it on Zoonk to show you teach there",
+  "teacherAddressCodeSubject": "{code} is your code for Zoonk",
+  "teacherColleagueAction": "Answer",
+  "teacherColleagueIntro": "{person} ({email}) teaches at {school} and named you as the other adult their students can ask for on Zoonk. Is that okay with you?",
+  "teacherColleagueNote": "Don’t know them? Open it and press “That’s not me”.",
+  "teacherColleagueSubject": "{person} named you for their students",
+  "teacherLetInAction": "Print the login cards",
+  "teacherLetInIntro": "We checked, and your students can log in to Zoonk now. Print a card for each of them, and they start in your next class.",
+  "teacherLetInSubject": "Your students can log in",
   "workEmailCodeIntro": "Your code to add {company}’s logo and link to your job",
   "workEmailCodeSubject": "{code} is your code for {company}"
 }

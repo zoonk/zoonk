@@ -170,7 +170,12 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     await expect(read()).resolves.toStrictEqual(nobody);
 
-    await ready(changeSchool(shareYear, { classId }));
+    const { nextSharing } = await ready(askSchool(seePapers, { classId }));
+
+    await expect(
+      ready(changeSchool(shareYear, { classId, expectedTime: nextSharing.studentSeesAt })),
+    ).resolves.toStrictEqual(nextSharing);
+
     await ready(changeSchool(takeBackYear, { classId }));
 
     const { familySeesAt, studentSeesAt } = await ready(changeSchool(shareYear, { classId }));

@@ -11,6 +11,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { WhomStep } from "./alone/whom-step";
 import { type ChosenSchool } from "./chosen-school";
 import { KindStep, type SchoolKind } from "./kind-step";
 import { NameStep } from "./name-step";
@@ -21,7 +22,7 @@ import { TownStep } from "./town-step";
 import { type FoundSchool } from "./use-official-schools";
 
 type Step =
-  | { at: "kind" | "name" }
+  | { at: "kind" | "name" | "whom" }
   | { at: "ready"; chosen: ChosenSchool }
   | {
       at: "taken";
@@ -50,14 +51,12 @@ function toQuery(chosen: ChosenSchool): Record<string, string> {
     return { name, school: chosen.id, ...(chosen.town && { town: chosen.town }) };
   }
 
-  return from === "typed"
-    ? {
-        name,
-        place: chosen.place,
-        town: chosen.town,
-        ...(chosen.isUniversity && { university: "1" }),
-      }
-    : { name, place: chosen.place };
+  return {
+    name,
+    place: chosen.place,
+    ...(from === "typed" && { town: chosen.town }),
+    ...(chosen.isUniversity && { university: "1" }),
+  };
 }
 
 function findFirstStep({
@@ -149,27 +148,27 @@ export function NewSchool({
   useEffect(() => goOn(), []);
 
   function pickKind(kind: SchoolKind) {
-    if (kind === "alone") {
-      open({
-        from: "alone",
-        name: t({
-          description:
-            "The name a teacher alone starts with in place of a school's. They can change it.",
-          message: "My classes",
-        }),
-        place: country,
-      });
-    } else {
-      setStep({ at: "town", isUniversity: kind === "university" });
-    }
+    setStep(
+      kind === "alone" ? { at: "whom" } : { at: "town", isUniversity: kind === "university" },
+    );
   }
+
+  const openAlone = (isUniversity: boolean) =>
+    open({
+      from: "alone",
+      isUniversity,
+      name: t({
+        description:
+          "The name a teacher alone starts with in place of a school's. They can change it.",
+        message: "My classes",
+      }),
+      place: country,
+    });
 
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- The name is where everyone starts, so it's the default.
   switch (step.at) {
     case "kind":
-      return (
-        <KindStep onBack={() => setStep({ at: "name" })} onPick={pickKind} opening={opening} />
-      );
+      return <KindStep onBack={() => setStep({ at: "name" })} onPick={pickKind} />;
     case "ready":
       return <ReadyStep chosen={step.chosen} onOpen={open} opening={opening} />;
     case "taken":
@@ -182,6 +181,10 @@ export function NewSchool({
           opening={opening}
           schoolId={step.schoolId}
         />
+      );
+    case "whom":
+      return (
+        <WhomStep onBack={() => setStep({ at: "kind" })} onPick={openAlone} opening={opening} />
       );
     case "town":
       return (

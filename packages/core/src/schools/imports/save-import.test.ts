@@ -16,6 +16,7 @@ import { seePerson } from "../people/see-person";
 import { openSchool } from "../schools/open-school";
 import { bring } from "./_test-utils/bring";
 import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
+import { bringList } from "./bring-list";
 import { forgetDueLists } from "./forget-list";
 import {
   answerImport,
@@ -24,6 +25,7 @@ import {
   startImport,
   undoImport,
 } from "./import-capabilities";
+import { openContent } from "./import-content";
 import { type ListAnswers } from "./list-contract";
 import { seeImport } from "./see-import";
 
@@ -956,5 +958,69 @@ describe("a list, later", () => {
     await forgetDueLists({ now: after(31) });
 
     await expect(count()).resolves.toStrictEqual({ due: 0, lists: 0, students: 1 });
+  });
+});
+
+describe("moving a language class", () => {
+  it("keeps no Duolingo accounts and gives several classes one undo", async () => {
+    const { schoolId } = await open("US");
+
+    const files = ["Blue", "Yellow"].map((room, index) => ({
+      bytes: new TextEncoder().encode(
+        `Full name,Classroom,Username,Language,Time Spent Learning,Total XP,Email\n${index === 0 ? "Mia Wong" : "Sofia Silva"},${room},discardme,Spanish,1h 00m,5352,discardme@example.test`,
+      ),
+      name: "class.csv",
+      type: "text/csv",
+    }));
+
+    const brought = await bringList({ schoolId, source: { files, weeks: 2 } });
+
+    if (brought.status !== "ready") {
+      throw new Error(brought.status);
+    }
+
+    const { importId } = brought;
+    const seen = await look(schoolId, importId);
+
+    expect(seen.duolingo).toStrictEqual(
+      ["Blue", "Yellow"].map((name) => ({ minutes: 30, name, targetLanguage: "es" })),
+    );
+
+    expect(seen.counts.students).toBe(2);
+
+    const stored = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.schoolImports.findFirst({ where: { id: importId } }).then(foundRow),
+    );
+
+    expect(JSON.stringify(openContent(stored.content))).not.toMatch(/discardme|5352|1h 00m/u);
+
+    const classes = Object.fromEntries(seen.classes.map(({ key }) => [key, ["7"]]));
+    await changeSchool(answerImport, { answers: { classes }, importId, schoolId });
+
+    const saved = await changeSchool(saveImport, {
+      importId,
+      languages: { Blue: "es", Yellow: "es" },
+      schoolId,
+    });
+
+    expect(saved).toMatchObject({ data: { classes: 2, people: 2 }, status: "ready" });
+
+    const subjects = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.classSubjects.findMany({ columns: { grades: true } }),
+    );
+
+    expect(subjects).toHaveLength(2);
+
+    for (const subject of subjects) {
+      expect(subject.grades).toMatchObject([
+        { language: { stage: "youngTeens", suggest: 30, to: "es" } },
+      ]);
+    }
+
+    await expect(changeSchool(undoImport, { importId, schoolId })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    expect((await readSchool(schoolId)).classes).toHaveLength(0);
   });
 });

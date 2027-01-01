@@ -17,15 +17,18 @@ export function getInvitationUrl({
   email,
   language,
   link,
+  page = "/join",
 }: {
   app: string;
   /** Where it's sent, when it's sent. One that's printed proves nobody's mailbox. */
   email?: string;
   language: string;
   link: string;
+  /** What the link opens. A colleague of a teacher alone answers on a page of their own. */
+  page?: "/colleague" | "/join";
 }): string {
   const locale = getContentLocale(language);
-  const url = new URL(locale ? `/${locale}/join` : "/join", app);
+  const url = new URL(locale ? `/${locale}${page}` : page, app);
   url.hash = email ? `${link}.${signMailbox({ email, link })}` : link;
   return url.toString();
 }
@@ -62,12 +65,14 @@ type Letter = { email: string; language: string } & Pick<
 export async function sendLetters({
   app,
   letters,
+  page,
   schoolId,
   send,
 }: {
   /** The address of the schools app. */
   app: string;
   letters: readonly Letter[];
+  page?: Parameters<typeof getInvitationUrl>[0]["page"];
   schoolId: string;
   send: (letter: Letter & { url: string }) => Promise<void>;
 }): Promise<{ sent: number; unsent: string[] }> {
@@ -80,7 +85,7 @@ export async function sendLetters({
       }
 
       const { error } = await safeAsync(() =>
-        send({ ...letter, url: getInvitationUrl({ app, ...letter }) }),
+        send({ ...letter, url: getInvitationUrl({ app, page, ...letter }) }),
       );
 
       if (error) {

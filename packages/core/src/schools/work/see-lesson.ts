@@ -102,15 +102,25 @@ export const seeGivenLesson = defineSchoolRead({
     const {
       assignment,
       found,
-      loaded: { lesson, rows },
+      loaded: { lesson: full, rows },
     } = player;
 
     const enrollmentId = found.student.id;
     const { answers, round, work } = await readGivenLesson({ assignmentId, db, enrollmentId });
 
+    const asked = { db, enrollmentId, now, school, startedAt: work?.startedAt };
+
+    const heard =
+      full.steps.some((step) => step.kind === "spokenAnswer") &&
+      (await mayUseAi({ ...asked, tool: "readAloud" }));
+
+    const lesson = heard
+      ? full
+      : { ...full, steps: full.steps.filter((step) => step.kind !== "spokenAnswer") };
+
     return {
       given: {
-        isAiOn: await mayUseAi({ db, enrollmentId, now, school, startedAt: work?.startedAt }),
+        isAiOn: await mayUseAi(asked),
         lesson: showGivenLesson({ enrollmentId, lesson, round }),
         run: work && (await toGivenRun({ answers, lesson, rows, work })),
         signing:
@@ -165,8 +175,15 @@ export const seeNextLesson = defineSchoolRead({
       return { lesson: null };
     }
 
-    const { next } = await readOpenLessons({ classSubjectId, db, followed, lessons, personId });
-    return { lesson: next };
+    const { next, open } = await readOpenLessons({
+      classSubjectId,
+      db,
+      followed,
+      lessons,
+      personId,
+    });
+
+    return { lesson: next ?? (Array.isArray(lessons) ? null : (open.at(-1) ?? null)) };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

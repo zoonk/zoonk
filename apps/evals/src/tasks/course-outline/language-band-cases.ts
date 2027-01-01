@@ -42,12 +42,14 @@ function bandCases({
   id,
   language,
   levels = LEVELS,
+  readerStage,
   targetLanguage,
   written,
 }: {
   course: string;
   id: string;
   language: string;
+  readerStage?: "youngTeens";
   levels?: readonly (typeof LEVELS)[number][];
   targetLanguage: string;
   written: string;
@@ -59,14 +61,32 @@ function bandCases({
       - MUST be in ${written}
       ${BAND_EXPECTATIONS[level]}
       ${level === "beginner" && reads ? READING : ""}
+      ${readerStage ? "Every situation is one an eleven-year-old could really be in, with invented details. Nobody is named in the outline or changes roles. Beginners meet a new classmate and ask a different one their name in the second lesson. Keep plans and stories after the first everyday exchanges. No adult jobs or requests for personal information." : ""}
       ${SHARED}
     `,
     id: `${id}-${level}-band`,
-    userInput: { courseTitle: course, language, level, targetLanguage },
+    userInput: { courseTitle: course, language, level, readerStage, targetLanguage },
   }));
 }
 
 export const LANGUAGE_BAND_CASES: LanguageCase[] = [
+  ...bandCases({
+    course: "Spanish",
+    id: "school-en-es",
+    language: "en",
+    readerStage: "youngTeens",
+    targetLanguage: "es",
+    written: "English",
+  }),
+  ...bandCases({
+    course: "Inglês",
+    id: "school-pt-en",
+    language: "pt",
+    levels: ["beginner"],
+    readerStage: "youngTeens",
+    targetLanguage: "en",
+    written: "Brazilian Portuguese",
+  }),
   ...bandCases({
     course: "Alemão",
     id: "pt-german",

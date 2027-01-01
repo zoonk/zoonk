@@ -1,9 +1,10 @@
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import {
   type DateFormat,
   formatIsoDate,
   formatNearDay,
   formatTimeOfDay,
+  formatWeekdayName,
 } from "@zoonk/utils/date-format";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 
@@ -53,6 +54,13 @@ export function showNearDay({ day, locale, today }: Parameters<typeof showComing
   return near === -1
     ? showComingDay({ day, locale, today })
     : formatNearDay({ days: near, locale });
+}
+
+/** "Wed", for under a circle. A day further than a week away is its date: "Jan 14". */
+export function showShortDay({ day, locale, today }: Parameters<typeof showComingDay>[0]): string {
+  return day <= addIsoDays({ day: today, days: DAYS_A_NAME_IS_ENOUGH })
+    ? formatWeekdayName({ locale, weekday: parseIsoDay(day).getUTCDay(), width: "short" })
+    : formatIsoDate({ isoDate: day, locale, today, year: "never" });
 }
 
 /** "Tuesday" for the last few days, and with its date before that. */

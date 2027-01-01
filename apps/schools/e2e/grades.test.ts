@@ -216,3 +216,41 @@ test("a grade typed while an earlier one is read back stays on screen", async ({
   await expect.poll(() => countMarks(schoolId)).toBe(2);
   await expect(second).toHaveValue("90");
 });
+
+test("closing grades and looking at the sharing time both keep results private", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
+
+  // The first of the fixture's three terms has already ended.
+  await page.goto(`/classes/${classId}/grades?term=1`);
+  await addColumn(page, "Quiz");
+  await page.getByRole("textbox", { name: "Student 1, Quiz" }).fill("83");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => countMarks(schoolId)).toBe(1);
+  await page.getByRole("link", { name: "Report cards" }).click();
+
+  const close = /^Close the (?:semester|term)$/u;
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: close }).click();
+  await expect(dialog.getByText(/Nothing is shared yet/u)).toBeVisible();
+  await dialog.getByRole("button", { name: close }).click();
+
+  const review = page.getByRole("button", { name: "Review sharing" });
+  await review.click();
+  await expect(dialog.getByText(/Students see it .+, families /u)).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.reload();
+  await expect(review).toBeVisible();
+
+  const result = await asSchool(schoolId, (client) =>
+    client.query.termResults.findFirst({
+      columns: { closedAt: true, familySeesAt: true, studentSeesAt: true },
+      where: { termKey: "1" },
+    }),
+  );
+
+  expect(result).toEqual({ closedAt: expect.any(Date), familySeesAt: null, studentSeesAt: null });
+});

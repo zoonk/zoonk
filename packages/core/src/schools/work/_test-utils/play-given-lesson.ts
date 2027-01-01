@@ -151,6 +151,14 @@ export async function finishAs(
   }
 
   return asSchool(schoolId, (db) =>
-    finishGivenLesson({ db, given, now, screens, unplayableStepIds, workId }),
+    finishGivenLesson({
+      db,
+      given,
+      now,
+      screens,
+      timeZone: SCHOOL_ZONE,
+      unplayableStepIds,
+      workId,
+    }),
   );
 }

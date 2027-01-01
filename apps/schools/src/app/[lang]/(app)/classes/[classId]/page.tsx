@@ -1,25 +1,29 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ClassDownload } from "@/components/class/class-download";
-import { ClassPage } from "@/components/class/class-page";
-import { ClassSubjects } from "@/components/class/class-subjects";
-import { StuckGroup } from "@/components/class/stuck-group";
-import { StudentList } from "@/components/class/student-list";
-import { AddStudents } from "@/components/classes/add-students";
-import { SubjectsSetup } from "@/components/classes/subjects-setup";
-import { toClassView, toPerson } from "@/components/classes/to-class-view";
-import { isByNumber } from "@/lib/is-by-number";
-import { getClassPath } from "@/lib/school-paths";
-import { getClassSetup, getTeachers } from "@zoonk/core/schools/classes/get-classes";
-import {
-  type ClassLearningView,
-  getClassLearning,
-} from "@zoonk/core/schools/day/get-class-learning";
-import { getClass } from "@zoonk/core/schools/day/get-day";
-import { listSkillsToGive } from "@zoonk/core/schools/work/get-to-give";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { ClassDoors } from "@/components/class/class-doors";
+import { ClassMenu } from "@/components/class/class-menu";
+import { ClassPageSkeleton } from "@/components/class/class-page-skeleton";
+import { NextCover } from "@/components/class/next-cover";
+import { countStuck } from "@/components/class/read-stuck";
+import { type MissingStep, SetupCover } from "@/components/class/setup-cover";
+import { LanguageClassCover } from "@/components/language/language-class-cover";
+import { HereChip } from "@/components/look/here-chip";
+import { SubjectPicture } from "@/components/look/picture";
+import { SubjectRow } from "@/components/look/subject-row";
+import { ThingHead } from "@/components/look/thing-head";
+import { getAddSubjectPath } from "@/lib/class-paths";
+import { readId } from "@/lib/read-query";
+import { getClassPath, getRollPath } from "@/lib/school-paths";
+import { getClassSetup } from "@zoonk/core/schools/classes/get-classes";
+import { getClass, getToday } from "@zoonk/core/schools/day/get-day";
+import { type SeenClass } from "@zoonk/core/schools/day/see-class";
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
+import { listComingLessons } from "@zoonk/core/schools/teaching/get-plan-list";
+import { getClassStages } from "@zoonk/core/schools/writing/get-writing";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -28,37 +32,152 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/classes/[classId]">;
 
-const ROWS = 8;
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t({ description: "A page about one class.", message: "Class" }) };
 }
 
-/** What changes who teaches the class, for whoever keeps it. */
-async function readSetup({ classId, schoolId }: { classId: string; schoolId: string }) {
-  const [language, setup, teachers] = await Promise.all([
-    getAppLocale(),
-    getClassSetup({ classId }),
-    getTeachers({ schoolId }),
-  ]);
+/** A teacher's own day in this class. Null for whoever only looks after it. */
+async function readDay({ id, schoolId, taught }: Pick<SeenClass, "id" | "schoolId" | "taught">) {
+  if (!taught.some(({ isMine }) => isMine)) {
+    return null;
+  }
 
-  return setup.status === "ready" && teachers.status === "ready"
+  const [today, coming] = await Promise.all([getToday(), listComingLessons()]);
+
+  return today.status === "ready"
     ? {
-        schoolClass: toClassView({ language, setup: setup.data }),
-        teachers: teachers.data.teachers.map((teacher) => toPerson(teacher)),
+        asOf: today.data.asOf,
+        coming: coming.filter(({ classId }) => classId === id),
+        meetings: today.data.meetings.filter(({ classId }) => classId === id),
+        school: today.data.schools.find((school) => school.id === schoolId),
+        toCheck: today.data.toCheck.find(({ classId }) => classId === id)?.subjects ?? [],
       }
     : null;
 }
 
-async function Class({ params }: Props) {
-  const [t, { classId }] = await Promise.all([getExtracted(), params]);
+type ClassDay = Awaited<ReturnType<typeof readDay>>;
 
-  if (!isUuid(classId)) {
-    notFound();
+/** A lesson of one subject, or one that stands for the whole class. */
+function isOf(subjectId: string, { classSubjectId }: { classSubjectId: string | null }): boolean {
+  return classSubjectId === null || classSubjectId === subjectId;
+}
+
+/** What a class still lacks, for whoever can say it: who's in it, what it learns, then when it meets. */
+async function findMissing({ id, may, students }: SeenClass): Promise<MissingStep | null> {
+  const setup = may.changeClass ? await getClassSetup({ classId: id }) : null;
+
+  if (setup?.status !== "ready") {
+    return null;
   }
 
-  const answer = await getClass({ classId });
+  const { subjects, takesNames } = setup.data;
+
+  if (takesNames && students.length === 0) {
+    return "students";
+  }
+
+  if (subjects.length === 0) {
+    return "subjects";
+  }
+
+  return subjects.every(({ meets }) => meets.length === 0) ? "hours" : null;
+}
+
+/** The subject the page is about: the one asked for, or else the one that's on or comes next. */
+function pickSubject({
+  asked,
+  day,
+  subjects,
+}: {
+  asked: string | undefined;
+  day: ClassDay;
+  subjects: SeenClass["subjects"];
+}) {
+  const now = day ? Date.parse(day.asOf) : 0;
+  const ahead = day?.meetings.find(({ endsAt }) => endsAt && Date.parse(endsAt) > now);
+  const next = ahead?.classSubjectId ?? day?.coming[0]?.classSubjectId;
+
+  return (
+    subjects.find(({ id }) => id === asked) ?? subjects.find(({ id }) => id === next) ?? subjects[0]
+  );
+}
+
+function countToCheck(day: ClassDay, subjectId: string | undefined): number {
+  return day?.toCheck.find(({ classSubjectId }) => classSubjectId === subjectId)?.count ?? 0;
+}
+
+/** What's next in the subject the page is about. A language's is its week. */
+async function ClassCover({
+  day,
+  seen: { languages, name },
+  subject,
+}: {
+  day: NonNullable<ClassDay>;
+  seen: SeenClass;
+  subject: SeenClass["subjects"][number];
+}) {
+  const language = await getAppLocale();
+  const { id, isLanguage, key } = subject;
+
+  if (isLanguage) {
+    return (
+      <CoverShelf>
+        <LanguageClassCover classSubjectId={id} />
+      </CoverShelf>
+    );
+  }
+
+  return (
+    <NextCover
+      asOf={day.asOf}
+      coming={day.coming.filter((one) => isOf(id, one))}
+      meetings={day.meetings.filter((one) => isOf(id, one))}
+      name={name}
+      school={day.school}
+      subject={{ key, languages, name: readName({ language, languages, name: subject.name }) }}
+    />
+  );
+}
+
+/** For whoever teaches several there: the page is about one at a time. */
+async function Subjects({
+  current,
+  seen: { id: classId, languages, may, subjects },
+}: {
+  current: string;
+  seen: SeenClass;
+}) {
+  const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
+
+  return (
+    <SubjectRow
+      add={
+        may.changeClass
+          ? { href: getAddSubjectPath(classId), label: t("Add a subject") }
+          : undefined
+      }
+      current={current}
+      label={t("Subjects")}
+      subjects={subjects.map(({ id, key, name }) => ({
+        href: getClassPath(classId, id),
+        id,
+        name: readName({ language, languages, name }),
+        picture: <SubjectPicture languages={languages} subjectKey={key} />,
+      }))}
+    />
+  );
+}
+
+async function Class({ params, searchParams }: Props) {
+  const [t, language, { classId }, query] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    params,
+    searchParams,
+  ]);
+
+  const answer = isUuid(classId) ? await getClass({ classId }) : notFound();
 
   if (answer.status === "signedOut") {
     return <SignInGate next={getClassPath(classId)} />;
@@ -69,135 +188,65 @@ async function Class({ params }: Props) {
   }
 
   const { data: seen } = answer;
-  const { may, name, schoolId, students, subjects, taught } = seen;
+  const { attendance, name, schoolId, subjects } = seen;
 
-  const learned = await Promise.all(
-    subjects
-      .filter(({ hasWork }) => hasWork && may.seeLearning)
-      .map(async ({ id }) => ({ id, learning: await getClassLearning({ classSubjectId: id }) })),
-  );
+  const [day, missing, stuck, stages, words, { exports }] = await Promise.all([
+    readDay(seen),
+    findMissing(seen),
+    countStuck(seen),
+    getClassStages({ classId }),
+    getSchoolWords({ language, schoolId }),
+    getMyAreas({ isWide: true, schoolId }),
+  ]);
 
-  const setup = may.changeClass ? await readSetup({ classId, schoolId }) : null;
-
-  // Whoever keeps the class names its teachers there. Anybody else came for a colleague, once there is one.
-  const named = taught.filter(({ teachers }) => teachers !== null);
-  const hasColleagues = named.some(({ isMine }) => !isMine);
-
-  // On a phone, whoever keeps the class came for who teaches it, and its teacher for the students.
-  const subjectList = setup ? (
-    <div className={cn(!setup.schoolClass.isAlone && "max-lg:order-first")}>
-      <SubjectsSetup {...setup} />
-    </div>
-  ) : (
-    hasColleagues && <ClassSubjects languages={seen.languages} taught={named} />
-  );
-
-  // One at a time, whichever of their subjects it's in.
-  const [stuck] = learned
-    .flatMap(({ id, learning }) =>
-      learning?.group ? [{ group: learning.group, id, skills: learning.skills }] : [],
-    )
-    .toSorted((a, b) => b.group.personIds.length - a.group.personIds.length);
-
-  const practice = stuck
-    ? await listSkillsToGive({
-        classSubjectId: stuck.id,
-        personIds: stuck.group.personIds,
-        skillIds: [stuck.group.skillId],
-      })
-    : [];
+  const subject = pickSubject({ asked: readId(query.subject), day, subjects });
 
   return (
-    <ClassPage seen={seen} tab="students">
-      {stuck && (
-        <StuckGroup
-          classSubjectId={stuck.id}
-          group={stuck.group}
-          hasPractice={practice.length > 0}
-          seen={seen}
-          skills={stuck.skills}
+    <PlaceChildPage
+      actions={<ClassMenu mayExport={exports === "change"} seen={seen} />}
+      back={{
+        href: "/classes",
+        label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
+      }}
+      header={
+        <ThingHead
+          readout={
+            // A teacher's cover asks for it while nobody took it.
+            attendance &&
+            (attendance.taken || !day) && (
+              <HereChip
+                href={getRollPath({
+                  classId,
+                  day: attendance.day,
+                  from: "class",
+                  slot: attendance.slot,
+                })}
+                taken={attendance.taken}
+              />
+            )
+          }
+          title={name}
         />
-      )}
-      <div
-        className={cn(
-          "grid items-start gap-9",
-          subjectList && "lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16",
-        )}
-      >
-        <div className="flex min-w-0 flex-col gap-7">
-          {students.length > 0 ? (
-            <StudentList
-              isNumbered={await isByNumber(schoolId)}
-              needs={nameNeeds(learned)}
-              students={students}
-            />
-          ) : (
-            <p className="text-muted-foreground text-sm">{t("No students yet")}</p>
-          )}
-          <div className="flex flex-wrap gap-2 empty:hidden">
-            {setup?.schoolClass.takesNames && <AddStudents schoolClass={setup.schoolClass} />}
-            {students.length > 0 && (
-              <ClassDownload classId={classId} className={name} schoolId={schoolId} />
-            )}
-          </div>
-        </div>
-        {subjectList}
-      </div>
-    </ClassPage>
-  );
-}
-
-type Learned = { learning: ClassLearningView | null };
-
-/** The skills each student needs a hand with, in every subject on this page. */
-function nameNeeds(learned: readonly Learned[]): ReadonlyMap<string, readonly string[]> {
-  const all = learned.flatMap(({ learning }) =>
-    Object.entries(learning?.needs ?? {}).map(([personId, skillIds]) => ({
-      names: skillIds.flatMap((id) => learning?.skills.find((one) => one.id === id)?.name || []),
-      personId,
-    })),
-  );
-
-  return new Map(
-    [...Map.groupBy(all, ({ personId }) => personId)].flatMap(([personId, own]) => {
-      const names = own.flatMap((one) => one.names);
-      return names.length > 0 ? [[personId, names] as const] : [];
-    }),
-  );
-}
-
-function ClassSkeleton({ back }: { back: { href: string; label: string } }) {
-  return (
-    <PlaceChildPage back={back} title={<PendingTitle />}>
-      <div aria-hidden="true" className="flex flex-col gap-5">
-        {Array.from({ length: ROWS }, (_, index) => (
-          <div className="flex items-center gap-3" key={index}>
-            <Skeleton className="size-8 rounded-full" />
-            <Skeleton className="h-4 w-40 rounded-sm" />
-          </div>
-        ))}
-      </div>
+      }
+    >
+      {day && subject && subjects.length > 1 && <Subjects current={subject.id} seen={seen} />}
+      {missing && <SetupCover classId={classId} missing={missing} name={name} />}
+      {!missing && day && subject && <ClassCover day={day} seen={seen} subject={subject} />}
+      <ClassDoors
+        isLearningToWrite={stages.status === "ready" && stages.data !== null}
+        marks={words?.marks ?? null}
+        seen={seen}
+        stuck={stuck}
+        subjectId={subject?.id}
+        toCheck={countToCheck(day, subject?.id)}
+      />
     </PlaceChildPage>
   );
 }
 
-export default async function ClassRoute(props: Props) {
-  const t = await getExtracted();
-
+export default function ClassRoute(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <ClassSkeleton
-          back={{
-            href: "/classes",
-            label: t({
-              description: "The groups of students a school teaches.",
-              message: "Classes",
-            }),
-          }}
-        />
-      }
-    >
+    <Suspense fallback={<ClassPageSkeleton />}>
       <Class {...props} />
     </Suspense>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { showNearDay } from "@/lib/school-clock";
-import { type PlanClass } from "@zoonk/core/schools/teaching/see-plan";
 import {
   ListGroup,
   ListRowBody,
@@ -14,9 +13,9 @@ import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { formatClockTime } from "@zoonk/utils/date-format";
+import { ArrowLeftRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-
-type Time = PlanClass["times"][number];
+import { type PlanTime } from "./plan-parts";
 
 /** "Thursday at 9:00", or the day alone for a class nobody gave a time. */
 export function useTimeName(today: string) {
@@ -37,51 +36,54 @@ export function useTimeName(today: string) {
   };
 }
 
+/** An empty time says nothing, and a busy one says with what. */
 function TimeRow({
-  isTaken,
+  canTrade,
   name,
   onPick,
   taken,
 }: {
-  isTaken: boolean;
+  canTrade: boolean;
   name: string;
   onPick: () => void;
-  /** What's already planned there. */
   taken: string | null;
 }) {
   return (
     <li>
-      <ListRowButton chevron={false} disabled={isTaken} onClick={onPick}>
+      <ListRowButton chevron={false} disabled={taken !== null && !canTrade} onClick={onPick}>
         <ListRowBody>
           <ListRowContent>
             <ListRowTitle className="first-letter:uppercase">{name}</ListRowTitle>
           </ListRowContent>
-          {taken && <ListRowTrailing className="font-sans">{taken}</ListRowTrailing>}
+          {taken && (
+            <ListRowTrailing className="font-sans">
+              {taken}
+              {canTrade && <ArrowLeftRightIcon aria-hidden="true" className="size-4" />}
+            </ListRowTrailing>
+          )}
         </ListRowBody>
       </ListRowButton>
     </li>
   );
 }
 
-/** The class's own next times. One that's taken says with what, and trades places when that's allowed. */
+/** The class's own next times. One that's taken says with what, and trades places with it. */
 export function PickTime({
-  canTrade,
+  canTrade = true,
   current,
   names,
   onClose,
   onPick,
   times,
-  title,
   today,
 }: {
-  /** Whether a plan that's already there can come to this one's time. */
-  canTrade: boolean;
-  current: { day: string; slot: number } | null;
+  /** Whether what's on a taken time can come to this one's. */
+  canTrade?: boolean;
+  current: { day: string; slot: number };
   names: Record<string, string>;
   onClose: () => void;
-  onPick: (time: Time) => void;
-  times: readonly Time[];
-  title: string;
+  onPick: (time: PlanTime) => void;
+  times: readonly PlanTime[];
   today: string;
 }) {
   const t = useExtracted();
@@ -91,15 +93,20 @@ export function PickTime({
     <Drawer onOpenChange={(open) => !open && onClose()} open>
       <DrawerPopup>
         <SheetHeader>
-          <DrawerTitle>{title}</DrawerTitle>
+          <DrawerTitle>
+            {t({
+              description: "[title] Which day and hour a class has a topic.",
+              message: "When?",
+            })}
+          </DrawerTitle>
         </SheetHeader>
         <DrawerContent className="pt-1 pb-4">
           <ListGroup as="ul">
             {times
-              .filter(({ day, slot }) => day !== current?.day || slot !== current.slot)
+              .filter(({ day, slot }) => day !== current.day || slot !== current.slot)
               .map((time) => (
                 <TimeRow
-                  isTaken={time.itemId !== null && !canTrade}
+                  canTrade={canTrade}
                   key={`${time.day}:${time.slot}`}
                   name={nameTime(time)}
                   onPick={() => onPick(time)}

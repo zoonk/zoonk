@@ -116,6 +116,17 @@ const CASES: Record<string, TaskCase> = {
     input: ({ home: { given } }) => ({ attemptId: randomUUID(), number: 0, workId: given.workId }),
     says: "unreadable",
   },
+  sendSpokenLine: {
+    ...STUDENT,
+    files: [noise],
+    input: ({ home: { given } }) => ({
+      attemptId: randomUUID(),
+      durationMs: 1000,
+      stepId: given.stepId,
+      workId: given.workId,
+    }),
+    says: "unreadable",
+  },
   sendTestSheet: {
     ...TEACHER,
     files: [],

@@ -2,7 +2,8 @@ import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { letsStudentsIn } from "../access/grants";
+import { type SchoolsDb } from "../access/in-schools";
+import { isOldEnoughToGetIn, letsStudentsIn } from "../access/lets-in";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFirstName, getFullName } from "../day/shown-name";
 import { schoolMarkSchema } from "../schools/school-mark";
@@ -12,20 +13,34 @@ import { KEY_PICTURES } from "./key-pictures";
 import { MOST_WRONG_TRIES, listKeyStudents, numberStudents } from "./key-students";
 import { ensureKeys, letBackIn, listLiveKeys, stopKeys } from "./live-keys";
 
-/** A practice space keeps no student, and nobody signs in until two people answer when one asks for help. */
-export function mustLetStudentsIn(school: SchoolFacts): void {
-  if (!school.keepsRecords) {
+type Asking = { classId: string; db: SchoolsDb; now: Date; school: SchoolFacts };
+
+const readGrades = ({ classId, db }: Pick<Asking, "classId" | "db">) =>
+  db.query.schoolClasses
+    .findFirst({ columns: { gradeKeys: true }, where: { id: classId } })
+    .then(foundRow);
+
+/**
+ * A practice space keeps no student, and nobody signs in until two people answer when one asks for help. A teacher
+ * alone brings in only a class whose every grade is old enough.
+ */
+export async function mustLetStudentsIn({ classId, db, now, school }: Asking): Promise<void> {
+  if (!school.keepsRecords && !school.admitsStudents) {
     refuse("practiceSpace");
   }
 
-  if (!letsStudentsIn(school)) {
+  if (!(await letsStudentsIn({ db, now, school }))) {
     refuse("needsHelpers");
+  }
+
+  if (!isOldEnoughToGetIn({ ...(await readGrades({ classId, db })), school })) {
+    refuse("tooYoung");
   }
 }
 
 /** Everyone in a class whose students may sign in, each with a number. */
-function numberWhoGetsIn(asked: Parameters<typeof numberStudents>[0]) {
-  mustLetStudentsIn(asked.school);
+async function numberWhoGetsIn(asked: Parameters<typeof numberStudents>[0]) {
+  await mustLetStudentsIn(asked);
   return numberStudents(asked);
 }
 
@@ -39,17 +54,34 @@ async function openCode({
   return key ? deriveCode({ ...key, kind: "classCode" }) : refuse("notFound");
 }
 
-/** What has to happen before this class's students can sign in, or `year` when theirs is over for good. */
-function findMissing({ isClosed, school }: { isClosed: boolean; school: SchoolFacts }) {
+const MISSING = ["age", "ask", "helpers", "records", "year"] as const;
+
+/**
+ * What has to happen before this class's students can sign in, or `year` when theirs is over for good. A teacher alone
+ * asks our team (`ask`), and then only a class that's old enough gets in (`age`).
+ */
+async function findMissing({
+  gradeKeys,
+  isClosed,
+  ...asking
+}: Omit<Asking, "classId"> & { gradeKeys: readonly string[]; isClosed: boolean }): Promise<
+  (typeof MISSING)[number] | null
+> {
+  const { school } = asking;
+
   if (isClosed) {
-    return "year" as const;
+    return "year";
   }
 
-  if (!school.keepsRecords) {
-    return "records" as const;
+  if (await letsStudentsIn(asking)) {
+    return isOldEnoughToGetIn({ gradeKeys, school }) ? null : "age";
   }
 
-  return letsStudentsIn(school) ? null : ("helpers" as const);
+  if (school.kind === "solo") {
+    return "ask";
+  }
+
+  return school.keepsRecords ? "helpers" : "records";
 }
 
 const keyStudentSchema = z.object({
@@ -60,6 +92,7 @@ const keyStudentSchema = z.object({
   isLockedOut: z.boolean(),
   name: z.string(),
   number: z.number().nullable(),
+  personId: z.string(),
   way: z.enum(["card", "pictures"]),
 });
 
@@ -72,7 +105,7 @@ export const seeClassKeys = defineSchoolRead({
     className: z.string(),
     code: z.string().nullable(),
     /** Null when nothing is missing for students to sign in. */
-    missing: z.enum(["helpers", "records", "year"]).nullable(),
+    missing: z.enum(MISSING).nullable(),
     school: schoolMarkSchema,
     students: z.array(keyStudentSchema),
   }),
@@ -80,7 +113,7 @@ export const seeClassKeys = defineSchoolRead({
     const [schoolClass, codes, students] = [
       foundRow(
         await db.query.schoolClasses.findFirst({
-          columns: { name: true },
+          columns: { gradeKeys: true, name: true },
           where: { id: classId },
           with: { year: { columns: { state: true } } },
         }),
@@ -100,9 +133,15 @@ export const seeClassKeys = defineSchoolRead({
     return {
       className: schoolClass.name,
       code: code ? deriveCode(code) : null,
-      missing: findMissing({ isClosed: schoolClass.year.state === "closed", school }),
+      missing: await findMissing({
+        db,
+        gradeKeys: schoolClass.gradeKeys,
+        isClosed: schoolClass.year.state === "closed",
+        now,
+        school,
+      }),
       school,
-      students: students.map(({ emails, gradeKey, id, number, person }) => {
+      students: students.map(({ emails, gradeKey, id, number, person, personId }) => {
         const way = getSignInWay({ gradeKey, school });
         const own = keys.filter(({ enrollmentId, kind }) => enrollmentId === id && kind === way);
 
@@ -115,6 +154,7 @@ export const seeClassKeys = defineSchoolRead({
             own.every(({ stoppedAt }) => stoppedAt !== null),
           name: getFullName(person),
           number,
+          personId,
           way,
         };
       }),
@@ -208,8 +248,8 @@ export const openStudentCard = defineSchoolChange({
   name: "openStudentCard",
   output: z.object({ card: cardSchema, classCode: z.string() }),
   run: async ({ db, now, school, target }, { enrollmentId, isLost }) => {
-    mustLetStudentsIn(school);
     const classId = target.classId ?? refuse("notFound");
+    await mustLetStudentsIn({ classId, db, now, school });
     const classCode = await openCode({ classId, db, now });
 
     if (isLost) {
@@ -233,8 +273,9 @@ export const openStudentPictures = defineSchoolChange({
   input: z.strictObject({ enrollmentId: uuidSchema(), isNew: z.boolean() }),
   name: "openStudentPictures",
   output: z.object({ pictures: z.array(z.enum(KEY_PICTURES)) }),
-  run: async ({ db, now, school }, { enrollmentId, isNew }) => {
-    mustLetStudentsIn(school);
+  run: async ({ db, now, school, target }, { enrollmentId, isNew }) => {
+    const classId = target.classId ?? refuse("notFound");
+    await mustLetStudentsIn({ classId, db, now, school });
 
     if (isNew) {
       await stopKeys({ db, kind: "pictures", now, owner: { enrollmentId } });

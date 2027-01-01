@@ -21,7 +21,7 @@ async function signInToTakeAttendance(device: Parameters<typeof signInTeacher>[0
 
 /**
  * Opens the app, and again with no signal once the phone has what it needs for that, and marks one
- * student as missing.
+ * student as away.
  */
 async function markOffline({
   context,
@@ -149,7 +149,7 @@ test("attendance that isn't sent outlives its teacher logging out, and goes once
   await expect.poll(listMarks).toMatchObject([{ code: "unexcused" }]);
 });
 
-test("a class holds up its cards, and only whoever has none up is missing", async ({
+test("a class holds up its cards, and only whoever has none up is away", async ({
   baseURL,
   context,
   page,
@@ -166,12 +166,12 @@ test("a class holds up its cards, and only whoever has none up is missing", asyn
   await page.goto(`/classes/${classId}/attendance`);
   await page.getByRole("button", { name: "Use their cards" }).click();
 
-  await expect(page.getByText("1 of 3")).toBeVisible();
+  await expect(page.getByText("1 of 3 away")).toBeVisible();
 
-  await page.getByRole("button", { name: "See who’s missing" }).click();
+  await page.getByRole("button", { name: "See who’s away" }).click();
 
   await expect(page.getByRole("checkbox", { name: "Student 3" })).toBeEnabled();
-  await expect(page.getByText("1 of 3")).toBeVisible();
+  await expect(page.getByText("1 of 3 away")).toBeVisible();
   await expect(listMarks()).resolves.toStrictEqual([]);
 
   await page.getByRole("button", { name: "Done" }).click();

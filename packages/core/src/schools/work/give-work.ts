@@ -40,6 +40,9 @@ const written = {
   title: z.string().trim().min(1).max(MAX_TITLE),
 };
 
+/** What they read before they start. */
+const textsFirstSchema = z.array(givenTextSchema).max(MOST_TEXTS).default([]);
+
 const givenWorkSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("lesson"), lessonId: uuidSchema() }),
   z.strictObject({
@@ -53,14 +56,14 @@ const givenWorkSchema = z.discriminatedUnion("kind", [
     kind: z.literal("writing"),
     /** What the teacher will read it for. Empty for a text read without points. */
     rubric: z.array(rubricPointSchema).max(MOST_POINTS).default([]),
-    /** What they read before they write. */
-    texts: z.array(givenTextSchema).max(MOST_TEXTS).default([]),
+    texts: textsFirstSchema,
   }),
   z.strictObject({ kind: z.literal("readAloud"), textId: uuidSchema() }),
   z.strictObject({
     ...written,
     accepts: z.array(z.enum(FILE_ANSWERS)).min(1),
     kind: z.literal("file"),
+    texts: textsFirstSchema,
   }),
 ]);
 
@@ -99,7 +102,7 @@ async function loadText(given: GivenText) {
 }
 
 /** Null when one of the texts to read first isn't there. */
-async function loadWriting(work: Extract<GivenWork, { kind: "writing" }>) {
+async function loadTexts<Work extends { texts: GivenText[] }>(work: Work) {
   const found = await Promise.all(work.texts.map((text) => loadText(text)));
   const texts = found.filter((text) => text !== null);
   return texts.length === found.length ? { ...work, texts } : null;
@@ -115,11 +118,7 @@ async function loadWork(work: GivenWork) {
     return text && { ...text, kind: work.kind };
   }
 
-  if (work.kind === "writing") {
-    return loadWriting(work);
-  }
-
-  return work.kind === "practice" ? loadPractice(work) : work;
+  return work.kind === "practice" ? loadPractice(work) : loadTexts(work);
 }
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof loadWork>>>;
@@ -188,7 +187,10 @@ function toSaved({
       return { content: { author, language: spoken, text, title }, title };
     }
     case "file":
-      return { content: { accepts: loaded.accepts, prompt: loaded.prompt }, title: loaded.title };
+      return {
+        content: { accepts: loaded.accepts, prompt: loaded.prompt, texts: loaded.texts },
+        title: loaded.title,
+      };
     default:
       return loaded satisfies never;
   }

@@ -48,6 +48,7 @@ function nameSchools({ change, isReadOnly = false, read }: Named): SQL {
     SELECT set_config('app.school_ids', ${sql.param(ids)}::uuid[]::text, true),
       set_config('app.school_id', ${change?.id ?? ""}, true),
       set_config('app.keeps_records', ${change?.keepsRecords ? "on" : "off"}, true),
+      set_config('app.admits_students', ${change?.admitsStudents ? "on" : "off"}, true),
       set_config('role', 'zoonk_schools', true),
       CASE WHEN ${isReadOnly} THEN set_config('transaction_read_only', 'on', true) END`;
 }
@@ -135,9 +136,10 @@ export async function besideSchools<T>(
   run: (tx: TransactionClient) => Promise<T>,
 ): Promise<T> {
   const [named] = (
-    await client.execute<{ id: string; ids: string; keeps: string }>(sql`
+    await client.execute<{ admits: string; id: string; ids: string; keeps: string }>(sql`
     SELECT current_setting('app.school_id') AS id, current_setting('app.school_ids') AS ids,
-      current_setting('app.keeps_records') AS keeps, set_config('role', 'none', true)`)
+      current_setting('app.keeps_records') AS keeps, current_setting('app.admits_students') AS admits,
+      set_config('role', 'none', true)`)
   ).rows;
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Every `SchoolsDb` is a transaction, typed down.
@@ -146,7 +148,8 @@ export async function besideSchools<T>(
   // `run` may have written in another school's records.
   await client.execute(sql`
     SELECT set_config('app.school_ids', ${named?.ids ?? "{}"}, true), set_config('app.school_id', ${named?.id ?? ""}, true),
-      set_config('app.keeps_records', ${named?.keeps ?? "off"}, true), set_config('role', 'zoonk_schools', true)`);
+      set_config('app.keeps_records', ${named?.keeps ?? "off"}, true),
+      set_config('app.admits_students', ${named?.admits ?? "off"}, true), set_config('role', 'zoonk_schools', true)`);
 
   return result;
 }
@@ -162,6 +165,7 @@ export async function setUpNewSchool(
   await tx.execute(sql`
     SELECT set_config('app.school_ids', ${sql.param([id])}::uuid[]::text, true),
       set_config('app.school_id', ${id}, true), set_config('app.keeps_records', 'off', true),
+      set_config('app.admits_students', 'off', true),
       set_config('role', 'zoonk_schools', true)`);
 
   await run(tx);

@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t({
       description: "A school's settings: the official curriculum it follows and how it marks.",
-      message: "Curriculum and grading",
+      message: "Grades",
     }),
   };
 }
@@ -99,7 +99,7 @@ export default async function GradingPage() {
     <SettingsPage
       title={t({
         description: "A school's settings: the official curriculum it follows and how it marks.",
-        message: "Curriculum and grading",
+        message: "Grades",
       })}
     >
       <Suspense fallback={<GradingScreenSkeleton />}>

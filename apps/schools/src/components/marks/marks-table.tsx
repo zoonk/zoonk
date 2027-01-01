@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { StudentNumber } from "../class/student-number";
@@ -13,17 +14,20 @@ export function MarksHead(props: React.ComponentProps<"th">) {
   return <th className={HEAD} scope="col" {...props} />;
 }
 
-function NameCell({ student: { hasLeft, name, number } }: { student: GradeStudent }) {
+function NameCell({ student: { hasLeft, name, number, personId } }: { student: GradeStudent }) {
   const t = useExtracted();
 
   return (
     <th
-      className={cn(STICKY, "h-11 max-w-40 truncate font-medium sm:max-w-64")}
+      className={cn(STICKY, "h-14 max-w-40 font-medium sm:max-w-64")}
       scope="row"
       title={name.full}
     >
-      {number !== null && <StudentNumber number={number} />}
-      {name.full}
+      <span className="flex items-center gap-2.5">
+        <PersonFace isNamed size={34} person={{ id: personId, name: name.full }} />
+        {number !== null && <StudentNumber number={number} />}
+        <span className="truncate">{name.full}</span>
+      </span>
       {hasLeft && <span className="sr-only">{t("Left the class")}</span>}
     </th>
   );

@@ -7,21 +7,24 @@ import { isMarked } from "@zoonk/core/schools/places/scale-values";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PlusIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { type CellMove, MarkCell, ShownMark } from "./mark-cell";
 import { ResultText } from "./mark-text";
-import { MarksHead, MarksTable } from "./marks-table";
+import { MarksTable } from "./marks-table";
+import { missingGrades } from "./missing-grade";
 import {
   type GradeColumn,
   type GradeStudent,
   getCellScale,
   getTermScale,
-  isAllBySkill,
+  hasOverall,
   isBySkill,
   toResult,
   toSaved,
 } from "./sheet-view";
+import { ColumnTabs, TermHead } from "./term-head";
 import { type MarkPlace, type TypedPlace, toMarkKey, type useMarkSaver } from "./use-mark-saver";
 import { usePasteMarks } from "./use-paste-marks";
 
@@ -36,61 +39,21 @@ type Term = SeenGrades["terms"][number];
 const STEPS = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] } as const;
 
 /** Puts the keyboard on one mark, by its column and its row. False when it has no box to type in. */
-export function focusMark(
+function focusMark(
   table: HTMLElement | null,
   { column, student }: { column: number; student: number },
 ): boolean {
   // A row starts with the student's name.
   const cell = table?.querySelector("tbody")?.rows[student]?.cells[column + 1];
   const field = cell?.querySelector<HTMLElement>("input, select");
-  field?.focus();
+
+  if (!field?.getClientRects().length) {
+    return false;
+  }
+
+  field.focus();
   field?.scrollIntoView({ block: "nearest", inline: "nearest" });
   return Boolean(field);
-}
-
-/** A column's name, which opens what it is for whoever may change it. */
-function ColumnHead({
-  column,
-  isWide,
-  onOpen,
-}: {
-  column: GradeColumn;
-  isWide: boolean;
-  onOpen: (() => void) | null;
-}) {
-  return (
-    <MarksHead className={cn("px-1 text-end font-medium", isWide ? "min-w-40" : "min-w-20")}>
-      {onOpen ? (
-        <Button
-          aria-haspopup="dialog"
-          className="text-muted-foreground h-11 max-w-36 min-w-0 px-2 text-xs"
-          onClick={onOpen}
-          variant="ghost"
-        >
-          <span className="truncate">{column.title}</span>
-        </Button>
-      ) : (
-        <span className="text-muted-foreground ms-auto block max-w-36 truncate px-2 text-xs">
-          {column.title}
-        </span>
-      )}
-    </MarksHead>
-  );
-}
-
-function AddColumn({ onOpen }: { onOpen: () => void }) {
-  const t = useExtracted();
-
-  return (
-    <Button
-      aria-haspopup="dialog"
-      aria-label={t({ description: "Adds a column to a class's marks.", message: "Add a column" })}
-      icon={<PlusIcon aria-hidden="true" />}
-      onClick={onOpen}
-      size="icon-sm"
-      variant="ghost"
-    />
-  );
 }
 
 /** What one student's term adds up to, which opens how it was made. */
@@ -116,7 +79,7 @@ function ResultCell({
   return (
     <button
       aria-haspopup="dialog"
-      className="mark-box relative min-w-16 text-end"
+      className="mark-box relative min-w-16 text-end text-lg"
       onClick={onOpen}
       type="button"
     >
@@ -124,6 +87,77 @@ function ResultCell({
       <ResultText scale={scale} value={value} />
     </button>
   );
+}
+
+/** To the next box there is that way: whoever left, or doesn't owe a mark, has none. */
+function moveMark({
+  from,
+  to,
+  columns,
+  students,
+  table,
+}: {
+  from: MarkPlace;
+  to: CellMove;
+  columns: readonly GradeColumn[];
+  students: readonly GradeStudent[];
+  table: HTMLDivElement | null;
+}) {
+  const [dx, dy] = STEPS[to];
+  const x = columns.findIndex(({ id }) => id === from.columnId);
+  const y = students.findIndex(({ enrollmentId }) => enrollmentId === from.enrollmentId);
+
+  const onTheWay = Array.from({ length: columns.length + students.length }, (_, index) => ({
+    column: x + dx * (index + 1),
+    student: y + dy * (index + 1),
+  }));
+
+  onTheWay.some((place) => focusMark(table, place));
+}
+
+type TableData = {
+  columns: readonly GradeColumn[];
+  students: readonly GradeStudent[];
+  term: Term;
+  table: React.RefObject<HTMLDivElement | null>;
+};
+
+function usePickedColumn({
+  columns,
+  students,
+  table,
+  term,
+  hasResult,
+}: TableData & { hasResult: boolean }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [seen, setSeen] = useState(() => columns.map((one) => one.id));
+
+  if (columns.length !== seen.length) {
+    setSeen(columns.map((one) => one.id));
+    const added = columns.find((one) => !seen.includes(one.id));
+
+    if (added) {
+      setPicked(added.id);
+    }
+  }
+
+  const active = columns.find(({ id }) => id === picked)?.id ?? (hasResult ? null : columns[0]?.id);
+  const [first] = active === null ? missingGrades({ columns, students, termKey: term.key }) : [];
+
+  const missing = first
+    ? () => {
+        setPicked(first.column.id);
+
+        requestAnimationFrame(() =>
+          focusMark(table.current, {
+            column: columns.indexOf(first.column),
+            student: students.indexOf(first.student),
+          }),
+        );
+      }
+    : null;
+
+  return { active, missing, pick: setPicked };
 }
 
 /** One term: a column for each thing that counts, and the result as it's typed. */
@@ -134,38 +168,22 @@ export function TermTable({
   onOpen,
   picker,
   save,
+  saved,
   students,
   table,
   term,
   words,
-}: ReturnType<typeof useMarkSaver> & {
-  columns: readonly GradeColumn[];
-  grades: SeenGrades;
-  onOpen: (sheet: OpenedSheet) => void;
-  picker: React.ReactNode;
-  students: readonly GradeStudent[];
-  table: React.RefObject<HTMLDivElement | null>;
-  term: Term;
-  words: Words;
-}) {
+}: ReturnType<typeof useMarkSaver> &
+  TableData & {
+    grades: SeenGrades;
+    onOpen: (sheet: OpenedSheet) => void;
+    picker: React.ReactNode;
+    words: Words;
+  }) {
   const { may, scales } = grades;
   const mayChangeColumns = may.changeMarks && !term.hasClosed && columns.length > 0;
 
-  // Where each skill has its own level, there's nothing for them to add up to.
-  const addsUp = !isAllBySkill(grades) || columns.some(({ weight }) => weight > 0);
-
-  // Before the first mark there's only the class.
-  const hasResult =
-    addsUp &&
-    (columns.length > 0 ||
-      students.some(({ terms }) => {
-        const own = terms[term.key];
-        return own && (own.hasComment || own.value !== null);
-      }));
-
-  /** Words take more room than a number, or than a habit's letter. */
-  const isWide = ({ kind }: GradeColumn) =>
-    kind !== "habit" && Object.values(scales).some((scale) => scale.kind === "levels");
+  const hasResult = hasOverall({ columns, grades, students, term });
 
   const toTyped = (student: GradeStudent, columnId: string, typed: TypedMark): TypedPlace => ({
     columnId,
@@ -177,20 +195,6 @@ export function TermTable({
   });
 
   const paste = usePasteMarks({ columns, grades, save, students, termKey: term.key, toTyped });
-
-  /** To the next box there is that way: whoever left, or doesn't owe a mark, has none. */
-  const move = (from: MarkPlace, to: CellMove) => {
-    const [dx, dy] = STEPS[to];
-    const x = columns.findIndex(({ id }) => id === from.columnId);
-    const y = students.findIndex(({ enrollmentId }) => enrollmentId === from.enrollmentId);
-
-    const onTheWay = Array.from({ length: columns.length + students.length }, (_, index) => ({
-      column: x + dx * (index + 1),
-      student: y + dy * (index + 1),
-    }));
-
-    onTheWay.some((place) => focusMark(table.current, place));
-  };
 
   const drawResult = (student: GradeStudent) => {
     const scale = getTermScale({ scales, student, termKey: term.key });
@@ -231,7 +235,7 @@ export function TermTable({
           hasLetters={column.kind === "habit"}
           isFailed={mine.get(toMarkKey(place))?.isFailed ?? false}
           label={label}
-          onMove={(to) => move(place, to)}
+          onMove={(to) => moveMark({ columns, from: place, students, table: table.current, to })}
           onPaste={(text) => paste(place, text)}
           onType={(typed) => save([toTyped(student, column.id, typed)])}
           scale={scale}
@@ -252,42 +256,72 @@ export function TermTable({
     );
   };
 
+  const t = useExtracted();
+  const { active, pick, missing } = usePickedColumn({ columns, hasResult, students, table, term });
+  const overall = t({ description: "A student's result for the term.", message: "Overall" });
+
   return (
-    <MarksTable
-      head={
-        <>
-          {columns.map((column) => (
-            <ColumnHead
-              column={column}
-              isWide={isWide(column)}
-              key={column.id}
-              onOpen={mayChangeColumns ? () => onOpen({ column, is: "column" }) : null}
-            />
-          ))}
-          {mayChangeColumns && (
-            <MarksHead className="w-11 ps-1 text-end font-medium">
-              <AddColumn onOpen={() => onOpen({ is: "add" })} />
-            </MarksHead>
-          )}
-          {hasResult && <MarksHead>{words.term}</MarksHead>}
-        </>
-      }
-      label={words.marks}
-      picker={picker}
-      ref={table}
-      students={students}
-    >
-      {(student) => (
-        <>
-          {columns.map((column) => (
-            <td className="mark-cell" key={column.id}>
-              {drawCell(student, column)}
-            </td>
-          ))}
-          {mayChangeColumns && <td />}
-          {hasResult && <td className="text-end whitespace-nowrap">{drawResult(student)}</td>}
-        </>
+    <>
+      <ColumnTabs
+        active={active}
+        columns={columns}
+        onPick={pick}
+        overall={hasResult ? overall : null}
+        onAdd={mayChangeColumns ? () => onOpen({ is: "add" }) : null}
+      />
+      {may.changeMarks && active === null && missing && (
+        <Button
+          variant="ghost"
+          className="text-warning-foreground hidden self-start portrait:max-md:inline-flex"
+          onClick={missing}
+        >
+          {t("See what’s missing")}
+        </Button>
       )}
-    </MarksTable>
+      <MarksTable
+        head={
+          <TermHead
+            active={active}
+            columns={columns}
+            grades={grades}
+            students={students}
+            term={term}
+            overall={hasResult ? overall : null}
+            onOpen={mayChangeColumns ? onOpen : null}
+          />
+        }
+        label={words.marks}
+        picker={picker}
+        ref={table}
+        students={students}
+      >
+        {(student) => (
+          <>
+            {columns.map((column) => (
+              <td
+                className={cn("mark-cell", active !== column.id && "portrait:max-md:hidden")}
+                key={column.id}
+              >
+                {drawCell(student, column)}
+                {saved.has(
+                  toMarkKey({ columnId: column.id, enrollmentId: student.enrollmentId }),
+                ) && (
+                  <CheckIcon
+                    aria-label={t("Saved")}
+                    className="text-success pointer-events-none absolute inset-s-1 top-1/2 size-4 -translate-y-1/2"
+                  />
+                )}
+              </td>
+            ))}
+            {mayChangeColumns && <td className="portrait:max-md:hidden" />}
+            {hasResult && (
+              <td className={cn("text-end whitespace-nowrap", active && "portrait:max-md:hidden")}>
+                {drawResult(student)}
+              </td>
+            )}
+          </>
+        )}
+      </MarksTable>
+    </>
   );
 }

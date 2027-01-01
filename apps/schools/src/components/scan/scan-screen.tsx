@@ -13,6 +13,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { PagesLeft } from "./pages-left";
+import { ScanAsks } from "./scan-asks";
 import { ScanPanel } from "./scan-panel";
 import { SheetOverlay } from "./sheet-overlay";
 import { usePile } from "./use-pile";
@@ -27,11 +29,12 @@ const TRY_AGAIN_MS = 8000;
 export function ScanScreen({ assignmentId, paper }: { assignmentId: string; paper: TestPile }) {
   const t = useExtracted();
   const pile = usePile({ assignmentId, pile: paper });
-  const { asked, isAllRead, pagesOf } = pile;
+  const { asked, isAllRead, missing, pagesOf } = pile;
+  const [isLeaving, setIsLeaving] = useState(false);
   const toRead = useMemo(() => ({ pages: pagesOf, test: paper.number }), [pagesOf, paper.number]);
   const [files, setFiles] = useState<File[]>([]);
   const isReadingFile = files.length > 0;
-  const isOn = asked === null && !isReadingFile && !isAllRead;
+  const isOn = asked === null && !isLeaving && !isReadingFile && !isAllRead;
   const { retry, state, videoRef } = useCamera({ isOn });
   // What was read with no line goes as soon as there is one.
   useTryAgain({ everyMs: TRY_AGAIN_MS, send: sendWaitingSheets });
@@ -93,9 +96,17 @@ export function ScanScreen({ assignmentId, paper }: { assignmentId: string; pape
         hasCamera={state === "asking" || state === "live"}
         isReadingFile={isReadingFile}
         onFiles={setFiles}
+        onLeave={missing.length > 0 ? () => setIsLeaving(true) : null}
         pile={pile}
-        students={paper.students}
       />
+      <ScanAsks pile={pile} students={paper.students} />
+      {isLeaving && !asked && (
+        <PagesLeft
+          assignmentId={assignmentId}
+          missing={missing}
+          onRead={() => setIsLeaving(false)}
+        />
+      )}
     </div>
   );
 }

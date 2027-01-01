@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { takesBoardPhotos } from "../access/lets-in";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
@@ -17,7 +18,7 @@ import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
 import { getDayAhead } from "./day-ahead";
-import { type OwnPlan, ownClassSchema, readOwnPlan } from "./own-plan";
+import { type OwnPlan, getOwnWords, ownClassSchema, readOwnPlan } from "./own-plan";
 import { aboutPlan, gradeKeySchema, onPlan, placeSchema, readPlannedClass } from "./plan-place";
 import { type PlanReview, readReview } from "./plan-review";
 
@@ -46,6 +47,8 @@ export const classSchema = z
     /** The school has our plans and lessons. Without them a class has its topic, its day and what was taught. */
     hasLessons: z.boolean(),
     languages: z.array(z.string()),
+    /** Somebody who was away can see the board's photos. */
+    letsStudentsIn: z.boolean(),
     place: z.string(),
     readsPlans: z.boolean(),
     room: z.array(roomThingSchema),
@@ -124,6 +127,7 @@ async function readPlanClass({
     gradeName: grade?.name ?? { en: key },
     hasLessons: hasLessons(school.plan),
     languages: rules.languages,
+    letsStudentsIn: takesBoardPhotos(school),
     place: school.place,
     readsPlans: school.settings.readsPlans,
     room: roomSchema.parse(room).has ?? [],
@@ -215,6 +219,8 @@ export const planSchema = z.object({
   state: classStateSchema,
   /** Whether there's an earlier copy to go back to. */
   undoes: z.boolean(),
+  /** What its teacher wrote themselves, for a class with no plan of ours. */
+  words: z.string(),
 });
 export type SeenPlan = z.output<typeof planSchema>;
 
@@ -325,6 +331,7 @@ export const seePlan = defineSchoolRead({
       starts: time?.starts ?? null,
       state: row.state,
       undoes: before !== undefined,
+      words: getOwnWords(own, row.itemIds),
     };
   },
   target: aboutPlan,

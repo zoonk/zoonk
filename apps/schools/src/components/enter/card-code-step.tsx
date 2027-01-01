@@ -5,7 +5,6 @@ import { StepPage } from "@/components/setup/step-page";
 import { type SignInClass } from "@zoonk/core/schools/keys/sign-in-student";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { getKindPicture } from "../look/kind-stickers";
 import { LetterCode } from "./letter-code";
 
 /** An older student without a camera types what's printed under their name. */
@@ -29,7 +28,7 @@ export function CardCodeStep({
 
   return (
     <StepPage
-      picture={getKindPicture("loginCard")}
+      picture="loginCard"
       school={school}
       start={<StepBack onBack={onBack} />}
       title={t("What’s the code on your card?")}

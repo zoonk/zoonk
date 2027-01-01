@@ -1,8 +1,9 @@
-import { canOpenSettings, canSearch } from "@/lib/can-open";
+import { canOpenSettings, canSearch, runsSchool } from "@/lib/can-open";
 import { getChildSchools } from "@/lib/child-schools";
-import { getCurrentSchool } from "@/lib/current-school";
+import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { listTrainingCourses } from "@zoonk/core/courses/training-courses";
 import { getAlarms } from "@zoonk/core/schools/absences/get-absences";
+import { getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
@@ -11,8 +12,8 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Suspense } from "react";
 import { AlarmBar } from "../absences/alarm-bar";
 import { SchoolSearch } from "../search/school-search";
-import { SearchButton } from "../search/search-button";
 import { isYoung } from "../student-app/student-ages";
+import { SideSearch } from "./find-anything";
 import { OwnSchoolOnly } from "./own-school-only";
 import { SchoolSideAccount } from "./school-account";
 import { SchoolIdentity } from "./school-identity";
@@ -37,6 +38,21 @@ async function readMyMarks(schoolId: string): Promise<string | undefined> {
   return words?.myMarks;
 }
 
+/** A teacher's one class, which their menu opens. */
+async function readOnlyClass(current: CurrentSchool | null): Promise<string | undefined> {
+  if (
+    !current?.areas.classes ||
+    current.school.kind === "network" ||
+    runsSchool(current.areas, current.school)
+  ) {
+    return undefined;
+  }
+
+  const answer = await getClasses({ schoolId: current.school.id });
+  const [only, ...others] = answer.status === "ready" ? answer.data.classes : [];
+  return others.length === 0 ? only?.id : undefined;
+}
+
 async function getMenu(): Promise<SchoolMenu> {
   const [current, mine] = await Promise.all([getCurrentSchool(), getMySchools()]);
   const isStudent = mine?.kind === "student";
@@ -49,14 +65,14 @@ async function getMenu(): Promise<SchoolMenu> {
     hasMessages:
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
     hasResults: current?.areas.results !== undefined,
-    isAlone: current?.school.kind === "solo",
     isStudent,
-    isTown: current?.school.kind === "network",
     isYoung: isYoung(me?.age ?? null),
+    kind: current?.school.kind,
     myMarks:
       isStudent && current && !current.school.hasLessons
         ? await readMyMarks(current.school.id)
         : undefined,
+    onlyClassId: await readOnlyClass(current),
   };
 }
 
@@ -74,8 +90,7 @@ async function getChildMenus(): Promise<Record<string, SchoolMenu>> {
           hasLessons,
           hasMessages: true,
           hasResults: areas.results !== undefined,
-          isAlone: kind === "solo",
-          isTown: kind === "network",
+          kind,
         };
 
         return [childId, menu] as const;
@@ -91,18 +106,6 @@ async function Navigation({ at }: { at: "side" | "tabs" }) {
     <SchoolSideNavigation {...menu} byChild={byChild} />
   ) : (
     <SchoolTabBar {...menu} byChild={byChild} />
-  );
-}
-
-async function SideSearch() {
-  const [menu, childSchools] = await Promise.all([getMenu(), getChildSchools()]);
-
-  return (
-    canSearch(menu) && (
-      <OwnSchoolOnly childIds={Object.keys(childSchools)}>
-        <SearchButton />
-      </OwnSchoolOnly>
-    )
   );
 }
 

@@ -22,13 +22,8 @@ import { seeNewClass } from "./classes/see-new-class";
 import { setClassHours } from "./classes/set-class-hours";
 import { listTeachers, setClassTeacher, setSubjectTeacher, setTeaching } from "./classes/teachers";
 import { seeTeachingChoices } from "./classes/teaching-choices";
+import { LANGUAGE_AND_COURSE_CAPABILITIES } from "./courses/course-capabilities";
 import { listCourseGrades } from "./courses/course-shelf";
-import {
-  giveCourseToClass,
-  giveCourseToGrade,
-  takeCourseFromClass,
-  takeCourseFromGrade,
-} from "./courses/give-course";
 import { DATA_CAPABILITIES } from "./data/data-capabilities";
 import { addBoardPhoto, removeBoardPhoto, seeBoardPhoto, seeBoardPhotos } from "./day/board-photos";
 import { listToday } from "./day/list-today";
@@ -58,6 +53,7 @@ import {
 import { emailClass } from "./keys/email-class";
 import { listLockedOut } from "./keys/locked-out";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
+import { dismissSpokenLine } from "./language/say-line";
 import { dropLateChange, keepLateChange, seeLateChanges } from "./late/late-changes";
 import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
@@ -143,6 +139,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   addContact,
   addGuardian,
   addStudent,
+  dismissSpokenLine,
   answerGivenLesson,
   answerImport,
   askToCorrectAlert,
@@ -203,10 +200,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeTeachingChoices,
   setTeaching,
   listCourseGrades,
-  giveCourseToClass,
-  giveCourseToGrade,
-  takeCourseFromClass,
-  takeCourseFromGrade,
   seeSchoolTools,
   switchSchoolTool,
   bringCurriculum,
@@ -293,6 +286,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   startPractice,
   takeBackWork,
   ...ASK_CAPABILITIES,
+  ...LANGUAGE_AND_COURSE_CAPABILITIES,
   ...DATA_CAPABILITIES,
   ...HAND_IN_CAPABILITIES,
   ...INVITATION_CAPABILITIES,

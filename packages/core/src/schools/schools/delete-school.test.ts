@@ -126,6 +126,12 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
       .insert(tables.contacts)
       .values({ ...about, address: "a@example.test", channel: "email" });
 
+    await client.insert(tables.studentCourses).values({ ...about, courseId: randomUUID() });
+
+    await client
+      .insert(tables.studentWords)
+      .values({ ...about, language: "es", text: "hola", wordId: randomUUID() });
+
     await client.insert(tables.studentEmails).values({ ...about, address: "s@example.test" });
 
     await client

@@ -9,7 +9,15 @@ import { type SchoolSettings, readSchoolSettings } from "../schools/school-setti
 declare const opened: unique symbol;
 
 /** What a change needs to know of its school. Only this file makes one, from the school's own row. */
-export type OpenSchool = { id: string; keepsRecords: boolean } & { [opened]: true };
+export type OpenSchool = {
+  /**
+   * Our team approved a teacher alone, in a place whose law lets one bring students in. It opens a student's way in and
+   * nothing else a school keeps.
+   */
+  admitsStudents: boolean;
+  id: string;
+  keepsRecords: boolean;
+} & { [opened]: true };
 
 export type SchoolFacts = OpenSchool &
   Pick<School, "color" | "crestUrl" | "kind" | "name" | "parentId" | "place" | "timeZone"> & {
@@ -32,11 +40,20 @@ export type SchoolFacts = OpenSchool &
 
 type SchoolRow = School & { parent: Pick<School, "confirmedAt" | "name"> | null };
 
+function readAdmitsStudents({ admitsStudentsAt, kind, place }: SchoolRow): boolean {
+  return (
+    kind === "solo" &&
+    admitsStudentsAt !== null &&
+    findPlace({ code: place }).privacy?.teacherAlone !== undefined
+  );
+}
+
 function toFacts({ now, plan, row }: { now: Date; plan: SchoolPlan; row: SchoolRow }): SchoolFacts {
   const isConfirmed = Boolean(row.confirmedAt ?? row.parent?.confirmedAt);
   const chosen = readSchoolSettings(row.settings);
 
   const facts: Omit<SchoolFacts, typeof opened> = {
+    admitsStudents: readAdmitsStudents(row),
     aiStop: readAiStop({ now, plan, stored: row.aiStop, timeZone: row.timeZone }),
     chosen,
     color: row.color,

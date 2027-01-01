@@ -1,0 +1,167 @@
+"use client";
+import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
+import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
+import { PlusIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { MarksHead } from "./marks-table";
+import { type GradeColumn, type GradeStudent, getCellScale } from "./sheet-view";
+import { type OpenedSheet } from "./term-table";
+
+type Choices = {
+  active: string | null | undefined;
+  columns: readonly GradeColumn[];
+  overall: string | null;
+};
+/** A column's name, which opens what it is for whoever may change it. */
+function ColumnHead({
+  column,
+  isWide,
+  selected,
+  scale,
+  onOpen,
+}: {
+  column: GradeColumn;
+  isWide: boolean;
+  selected: boolean;
+  scale: string | null;
+  onOpen: (() => void) | null;
+}) {
+  return (
+    <MarksHead
+      className={cn(
+        "px-1 text-end font-medium",
+        !selected && "portrait:max-md:hidden",
+        isWide ? "w-40 min-w-32" : "w-32 min-w-24",
+      )}
+    >
+      {onOpen ? (
+        <Button
+          aria-haspopup="dialog"
+          className="text-muted-foreground h-auto max-w-36 min-w-0 px-2 text-sm"
+          onClick={onOpen}
+          variant="ghost"
+        >
+          <span className="truncate">{column.title}</span>
+        </Button>
+      ) : (
+        <span className="text-muted-foreground ms-auto block max-w-36 truncate px-2 text-xs">
+          {column.title}
+        </span>
+      )}
+      {scale && <span className="text-muted-foreground block px-2 pb-2 text-xs">{scale}</span>}
+    </MarksHead>
+  );
+}
+
+function AddColumn({ onOpen }: { onOpen: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <Button
+      aria-haspopup="dialog"
+      aria-label={t({ description: "Adds a column to a class's marks.", message: "Add a column" })}
+      icon={<PlusIcon aria-hidden="true" />}
+      onClick={onOpen}
+      size="icon-sm"
+      variant="ghost"
+    />
+  );
+}
+
+export function ColumnTabs({
+  active,
+  columns,
+  overall,
+  onAdd,
+  onPick,
+}: Choices & { onAdd: (() => void) | null; onPick: (id: string | null) => void }) {
+  return (
+    columns.length > 0 && (
+      <div className="scroll-fade-x hidden items-center gap-1 overflow-x-auto portrait:max-md:flex">
+        {overall && (
+          <Button
+            aria-pressed={active === null}
+            onClick={() => onPick(null)}
+            variant={active === null ? "secondary" : "ghost"}
+          >
+            {overall}
+          </Button>
+        )}
+        {columns.map(({ id, title }) => (
+          <Button
+            key={id}
+            aria-pressed={active === id}
+            onClick={() => onPick(id)}
+            variant={active === id ? "secondary" : "ghost"}
+          >
+            {title}
+          </Button>
+        ))}
+        {onAdd && <AddColumn onOpen={onAdd} />}
+      </div>
+    )
+  );
+}
+
+export function TermHead({
+  active,
+  columns,
+  grades,
+  students,
+  term,
+  overall,
+  onOpen,
+}: Choices & {
+  grades: SeenGrades;
+  students: readonly GradeStudent[];
+  term: SeenGrades["terms"][number];
+  onOpen: ((sheet: OpenedSheet) => void) | null;
+}) {
+  const t = useExtracted();
+  const { scales } = grades;
+  /** Words take more room than a number, or than a habit's letter. */
+  const isWide = ({ kind }: GradeColumn) =>
+    kind !== "habit" && Object.values(scales).some((scale) => scale.kind === "levels");
+
+  const outOf = (column: GradeColumn) => {
+    const limits = new Set(
+      students
+        .map((student) => getCellScale({ grades, kind: column.kind, student, termKey: term.key }))
+        .map((scale) => (scale?.kind === "number" ? scale.max : null)),
+    );
+
+    const [max] = limits;
+    return max && limits.size === 1 ? t("Out of {max}", { max }) : null;
+  };
+
+  return (
+    <>
+      {columns.map((column) => (
+        <ColumnHead
+          column={column}
+          selected={active === column.id}
+          scale={outOf(column)}
+          isWide={isWide(column)}
+          key={column.id}
+          onOpen={onOpen ? () => onOpen({ column, is: "column" }) : null}
+        />
+      ))}
+      {onOpen && (
+        <MarksHead className="w-11 ps-1 text-end font-medium portrait:max-md:hidden">
+          <AddColumn onOpen={() => onOpen({ is: "add" })} />
+        </MarksHead>
+      )}
+      {overall && (
+        <MarksHead
+          className={cn(
+            "text-muted-foreground w-28 px-2 text-end text-sm font-medium",
+            active && "portrait:max-md:hidden",
+          )}
+        >
+          {overall}
+        </MarksHead>
+      )}
+    </>
+  );
+}

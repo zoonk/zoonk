@@ -3,63 +3,25 @@
 import { SchoolLink } from "@/components/app/school-link";
 import { getTestPath } from "@/lib/school-paths";
 import { getWaitingSheets, subscribeToSheets } from "@/offline/waiting-sheets";
-import { type TestPile } from "@zoonk/core/schools/tests/see-pile";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { FileXIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useSyncExternalStore } from "react";
-import { AskBlank, AskOwner, AskRow } from "./ask-person";
 import { FileButton } from "./file-button";
 import { ShownSheet, StrangerNote } from "./shown-sheet";
 import { type Pile } from "./use-pile";
 
-/** What the sheet in front of the camera said, or what a person has to say about it. */
+/** What the sheet in front of the camera said, or what to do before the first one. */
 function NowRead({
   isWaiting,
-  pile,
-  students,
+  pile: { read, shown, stranger },
 }: {
   /** The camera is on and nothing else is being read. */
   isWaiting: boolean;
   pile: Pile;
-  students: TestPile["students"];
 }) {
   const t = useExtracted();
-  const { asked, read, shown, stranger, unread } = pile;
-
-  if (asked && !asked.enrollmentId) {
-    return (
-      <AskOwner
-        nameStrip={asked.read.nameStrip}
-        onForget={pile.onForget}
-        onOwner={pile.onOwner}
-        students={unread}
-      />
-    );
-  }
-
-  const [doubt] = asked?.doubts ?? [];
-  const owner = students.find(({ enrollmentId }) => enrollmentId === asked?.enrollmentId);
-
-  if (asked?.isBlank) {
-    return (
-      <AskBlank name={owner?.name.full ?? ""} onBlank={pile.onBlank} onLeaveOut={pile.onLeaveOut} />
-    );
-  }
-
-  if (asked && doubt) {
-    return (
-      <AskRow
-        doubt={doubt}
-        key={doubt.number}
-        name={owner?.name.short}
-        onForget={pile.onForget}
-        onRow={pile.onRow}
-      />
-    );
-  }
 
   if (stranger) {
     return <StrangerNote stranger={stranger} />;
@@ -76,26 +38,6 @@ function NowRead({
           ? t("Hold the phone over the next test")
           : t("Hold the phone over the first test")}
       </p>
-    )
-  );
-}
-
-/** Whose test isn't whole yet. A page left at the bottom of a bag is found now, or never. */
-function MissingPages({ missing }: { missing: Pile["missing"] }) {
-  const t = useExtracted();
-
-  return (
-    missing.length > 0 && (
-      <ul className="flex max-h-24 flex-col gap-1 overflow-y-auto text-sm">
-        {missing.flatMap(({ name, pages, sheet }) =>
-          pages.map((page) => (
-            <li className="flex items-center gap-2" key={`${sheet}:${page}`}>
-              <FileXIcon aria-hidden="true" className="text-warning-text size-4 shrink-0" />
-              {t("{name}: page {page, number} is missing", { name: name.full, page })}
-            </li>
-          )),
-        )}
-      </ul>
     )
   );
 }
@@ -117,12 +59,15 @@ function PileProgress({
   return (
     <div className="flex flex-wrap items-center gap-4">
       <div className="flex min-w-40 flex-1 flex-col gap-2">
-        <Meter className="h-2">
+        <Meter className="h-2.5">
           <MeterFill className="bg-success" share={read.of > 0 ? read.count / read.of : 0} />
         </Meter>
-        <span className="text-muted-foreground flex justify-between font-mono text-sm tabular-nums">
-          <span>{t("{count, number} read", { count: read.count })}</span>
-          <span>{read.of}</span>
+        <span className="text-sm font-medium tabular-nums">
+          {t({
+            description: "How many of a class's paper tests were read, of all of them.",
+            message: "{count, number} of {of, number} read",
+            values: { count: read.count, of: read.of },
+          })}
         </span>
       </div>
       {!isAllRead && (
@@ -134,19 +79,21 @@ function PileProgress({
 
 export function ScanPanel({
   assignmentId,
+  onLeave,
   pile,
-  students,
   ...progress
 }: Omit<React.ComponentProps<typeof PileProgress>, "pile"> & {
   assignmentId: string;
+  /** Asks about the pages still to read before any result. Null when there's none. */
+  onLeave: (() => void) | null;
   pile: Pile;
-  students: TestPile["students"];
 }) {
   const t = useExtracted();
   const waiting = useSyncExternalStore(subscribeToSheets, getWaitingSheets, getWaitingSheets);
   const { asked, isAllRead, read, refused } = pile;
 
   // Somebody is away on most test days, so the way on doesn't wait for the last one.
+  const words = <TaskActionLabel>{t("See how it went")}</TaskActionLabel>;
   const isMostRead = read.count >= read.of / 2 && read.count > 0;
 
   return (
@@ -158,10 +105,8 @@ export function ScanPanel({
         <NowRead
           isWaiting={!isAllRead && progress.hasCamera && !progress.isReadingFile}
           pile={pile}
-          students={students}
         />
-        {!asked && <MissingPages missing={pile.missing} />}
-        {!asked && <PileProgress pile={pile} {...progress} />}
+        <PileProgress pile={pile} {...progress} />
         {waiting.length > 0 && !navigator.onLine && (
           <p className="text-muted-foreground text-sm">
             {t("Saved on this device. It sends when there’s internet.")}
@@ -179,9 +124,15 @@ export function ScanPanel({
       {isMostRead && !asked && !progress.isReadingFile && (
         <TaskActionBar>
           <TaskActions>
-            <EnterLink className="w-full" href={getTestPath(assignmentId)} link={SchoolLink}>
-              <TaskActionLabel>{t("See how it went")}</TaskActionLabel>
-            </EnterLink>
+            {onLeave ? (
+              <EnterButton className="w-full" onClick={onLeave}>
+                {words}
+              </EnterButton>
+            ) : (
+              <EnterLink className="w-full" href={getTestPath(assignmentId)} link={SchoolLink}>
+                {words}
+              </EnterLink>
+            )}
           </TaskActions>
         </TaskActionBar>
       )}

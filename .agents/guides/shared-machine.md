@@ -13,7 +13,7 @@ Agents working in parallel share the machine's memory, disk and devices. Read th
 
 ## When the machine is busy, run on GitHub
 
-Run locally by default. With two jobs ahead in the line, whole suites (`pnpm test`, `pnpm e2e:api`, `pnpm e2e:main`, `pnpm e2e:sites` and Android's `build`, `test`, `lint` and `check` without overrides) print their GitHub command instead of waiting. A focused run still queues. Reuse a passing PR check when it covers the same suite and revision.
+Run locally by default. With two jobs ahead in the line, whole suites (`pnpm test`, `pnpm e2e:api`, `pnpm e2e:main`, `pnpm e2e:sites` and Android's `build`, `test`, `lint` and `check` without overrides) print their GitHub command instead of waiting. A focused run still queues. A pushed branch needs no PR: `gh workflow run code-quality.yml --ref <branch>`, or `vitest.yml` or `e2e-*.yml`. Reuse a passing PR check when it covers the same suite and revision.
 
 A hosted Mac minute [costs many times a Linux one](https://docs.github.com/en/billing/reference/actions-runner-pricing). Apple PRs check Swift formatting and ZoonkCore purity and run Core tests when their inputs change. Iterate locally with the queued `make -C apps/apple` targets `test-core`, `test-mac`, `test` or `ui-test`, narrowing with `ONLY_TESTING`. Batch checks that need GitHub on the same revision and simulator, using separate capture paths. Cancel only runs a newer one replaces for the same purpose. Keep the [final Apple checks](../../apps/apple/AGENTS.md#verification).
 

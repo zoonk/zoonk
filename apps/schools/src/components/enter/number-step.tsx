@@ -25,9 +25,14 @@ export function NumberStep({
   const t = useExtracted();
 
   return (
-    <StepPage school={current.school} title={t("What’s your number?")}>
+    <StepPage
+      art={classes.length > 1 ? undefined : <ClassCircle name={current.name} size={72} />}
+      picture={null}
+      school={current.school}
+      title={t("What’s your number?")}
+    >
       <div className="flex flex-col gap-5">
-        {classes.length > 1 ? (
+        {classes.length > 1 && (
           <div className="flex flex-wrap gap-2">
             {classes.map(({ code, name }) => (
               <button
@@ -41,10 +46,6 @@ export function NumberStep({
               </button>
             ))}
           </div>
-        ) : (
-          <span className="flex justify-center">
-            <ClassCircle name={current.name} size={72} />
-          </span>
         )}
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(3.75rem,1fr))] gap-3">
           {current.numbers.map((picked) => (

@@ -52,6 +52,9 @@ export const diarySchema = z.strictObject({
   source: sourceSchema.optional(),
 });
 
+/** Under it a law about children asks for a parent or a school, in every country we read. */
+const YOUNGEST_ALONE = 13;
+
 const keepSchema = z.strictObject({
   months: z.int().positive().nullable().describe("Null for as long as the school uses Zoonk"),
   source: sourceSchema.optional().describe("The law that asks for it, when one does"),
@@ -128,7 +131,15 @@ export const placeFileSchema = schoolChangesSchema.extend({
   name: z.string().optional().describe("Only for a region: Intl names countries"),
   parent: z.string().nullable(),
   privacy: z
-    .strictObject({ source: sourceSchema })
+    .strictObject({
+      source: sourceSchema,
+      teacherAlone: z
+        .strictObject({ from: z.int().min(YOUNGEST_ALONE), source: sourceSchema })
+        .optional()
+        .describe(
+          "From what age a student may be let in by a teacher alone, once our team approved that teacher. Set only where the law clearly allows it with no parent and no school. Read live, and without it nobody asks",
+        ),
+    })
     .optional()
     .describe("Set once this place's privacy rules were read. Without it, no student records"),
   readingPace: z

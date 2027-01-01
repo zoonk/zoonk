@@ -1,6 +1,6 @@
 "use client";
 
-import { getGradesPath } from "@/lib/school-paths";
+import { getReportsPath } from "@/lib/school-paths";
 import { type ClassPapers } from "@zoonk/core/schools/marks/get-marks";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -21,28 +21,10 @@ import { YearBar } from "./year-bar";
 import { YearLeft } from "./year-left";
 
 const WHOLE_YEAR = "";
-/** A class's report cards as they print, one at a time, and what's left before its year is closed. */
-export function PapersScreen({
-  allClassIds,
-  firstPersonId,
-  papers,
-  words,
-}: {
-  /** Every class of the school, for whoever prints them all. */
-  allClassIds: readonly string[];
-  /** Whose is shown first. */
-  firstPersonId?: string;
-  papers: ClassPapers;
-  /** In the reader's language, while the paper stays in the school's. */
-  words: Words;
-}) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const { classId, closedTerms, facts } = papers;
-  const { className, languages, students, template, terms } = facts;
 
+function paperTerm({ papers, firstTerm }: { papers: ClassPapers; firstTerm?: string }) {
+  const { students, template, terms } = papers.facts;
   const isYearly = template.every === "year";
-  const [picked, setPicked] = useState<string | null>(null);
 
   // One teacher's grades are there to print before the others close theirs. A term nobody closed has no card.
   const withGrades = terms.filter(({ key }) =>
@@ -52,6 +34,37 @@ export function PapersScreen({
   const lastWithGrades = withGrades.at(-1);
 
   const first = isYearly || papers.year.isClosed ? WHOLE_YEAR : (lastWithGrades?.key ?? WHOLE_YEAR);
+
+  const termKey =
+    !isYearly && withGrades.some((term) => term.key === firstTerm) ? (firstTerm ?? first) : first;
+
+  return { isYearly, termKey, withGrades };
+}
+
+/** A class's report cards as they print, one at a time, and what's left before its year is closed. */
+export function PapersScreen({
+  allClassIds,
+  firstTerm,
+  firstPersonId,
+  papers,
+  words,
+}: {
+  /** Every class of the school, for whoever prints them all. */
+  allClassIds: readonly string[];
+  /** Whose is shown first. */
+  firstTerm?: string;
+  firstPersonId?: string;
+  papers: ClassPapers;
+  /** In the reader's language, while the paper stays in the school's. */
+  words: Words;
+}) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const { classId, closedTerms, facts } = papers;
+  const { className, languages, students, terms } = facts;
+
+  const { withGrades, isYearly, termKey: first } = paperTerm({ firstTerm, papers });
+  const [picked, setPicked] = useState<string | null>(null);
   const termKey = picked ?? first;
 
   const [index, setIndex] = useState(() =>
@@ -63,7 +76,7 @@ export function PapersScreen({
 
   const [isPrinting, setIsPrinting] = useState(false);
   const student = students[index];
-  const back = { href: getGradesPath({ classId }), label: className };
+  const back = { href: getReportsPath({ classId, termKey: firstTerm }), label: t("Report cards") };
   const isWholeYear = closedTerms.length === terms.length;
 
   if (!student) {

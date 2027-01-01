@@ -2,8 +2,8 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { libraryItemSchema } from "./library-contract";
-import { findLibraryItem, toLibraryItem } from "./shared-items";
+import { libraryItemSchema, namedItemSchema } from "./library-contract";
+import { NAMED_BY, findLibraryItem, toItemName, toLibraryItem } from "./shared-items";
 
 /** One item of a curriculum a school brought itself, which only its people read. */
 export const listOwnItem = defineSchoolList({
@@ -11,10 +11,14 @@ export const listOwnItem = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ itemId: uuidSchema(), schoolId: uuidSchema() }),
   name: "listOwnItem",
-  output: z.object({ item: libraryItemSchema.nullable() }),
+  output: z.object({
+    item: libraryItemSchema.nullable(),
+    /** The library's name for its picture, which is read outside the school. */
+    picture: z.string().nullable(),
+  }),
   run: async ({ reach }, { itemId }) => {
     const row = await findLibraryItem(reach, itemId);
-    return { item: row && toLibraryItem(row) };
+    return { item: row && toLibraryItem(row), picture: row?.picture ?? null };
   },
 });
 
@@ -25,6 +29,8 @@ const searchedSchema = z.object({
   id: z.string(),
   otherCodes: z.array(z.string()),
   parent: z.string().nullable(),
+  /** The library's name for it. */
+  picture: z.string().nullable(),
   shortTitle: z.string().nullable(),
   subjects: z.array(z.string()),
   teachable: z.boolean(),
@@ -53,11 +59,33 @@ export const listOwnItems = defineSchoolList({
         id: row.id,
         otherCodes: row.otherCodes,
         parent: row.parentId,
+        picture: row.picture,
         shortTitle: row.shortTitle,
         subjects: row.subjectKeys,
         teachable: row.isTeachable,
         text: row.text,
       })),
     };
+  },
+});
+
+/** What stands for these in a list, when a school of theirs brought them or a teacher wrote them. */
+export const listOwnItemNames = defineSchoolList({
+  area: "teaching",
+  from: () => "everySchool",
+  input: z.strictObject({ itemIds: z.array(uuidSchema()) }),
+  name: "listOwnItemNames",
+  output: z.object({
+    /** With the library's name for its picture. */
+    items: z.array(namedItemSchema.extend({ picture: z.string().nullable() })),
+  }),
+  run: async ({ reach }, { itemIds }) => {
+    const rows = await reach.curriculumItems.findMany({
+      columns: { code: true, id: true, picture: true, shortTitle: true, text: true },
+      where: { id: { in: itemIds } },
+      with: { framework: NAMED_BY },
+    });
+
+    return { items: rows.map((row) => ({ ...toItemName(row), picture: row.picture })) };
   },
 });
