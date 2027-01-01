@@ -223,6 +223,9 @@
     "Languages" : {
       "comment" : "[language-subject] Course category for languages."
     },
+    "Last exam: %@" : {
+      "comment" : "Under an exam's name, when no date of its next one is known: the year it was last held. In Portuguese such an exam can also be a “concurso”."
+    },
     "Law" : {
       "comment" : "Course category for law."
     },

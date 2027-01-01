@@ -60,6 +60,13 @@ const noticeFields = {
   examDateExpected: z
     .boolean()
     .meta({ description: "The document calls the day probable, so it can still move" }),
+  lastYear: z
+    .int()
+    .nullable()
+    .meta({
+      description:
+        "With no exam day ahead, the year it was last held, which says how old its pay and its subjects are; null otherwise",
+    }),
   noticeUrl: z.string().nullable().meta({ description: "The official notice, on its own site" }),
   parts: z
     .array(examPagePartSchema)
@@ -71,13 +78,6 @@ const noticeFields = {
         "What the notice says the job pays before taxes someone who starts in it; null when it doesn't say, when the exam fills no job, and until the notice was checked for it",
     }),
   worth: examWorthSchema,
-  year: z
-    .int()
-    .nullable()
-    .meta({
-      description:
-        "The year of the edition the notice is for, which says how old its pay and its subjects are; null when it doesn't say",
-    }),
 };
 
 const examPageJobSchema = z

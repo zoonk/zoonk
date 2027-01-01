@@ -19,6 +19,7 @@ import { type ExamPage, type ExamPageJob, type ExamPageSubject } from "./exam-pa
 type Subject = ExamStructure["subjects"][number];
 
 const MIN_HEADINGS = 2;
+const YEAR_DIGITS = 4;
 
 function listTopics({ topicGroups = [], topics }: Subject): string[] {
   return topicGroups.length >= MIN_HEADINGS ? topicGroups.map((group) => group.name) : topics;
@@ -110,15 +111,13 @@ function listOwnSubjects(structure: ExamStructure): Subject[] {
 /** The next day a document names, confirmed or probable; never one worked out from an older edition. */
 function findNamedDay({
   edition,
-  now,
   structure,
+  today,
 }: {
   edition: ExamEdition;
-  now: Date;
   structure: ExamStructure;
+  today: string;
 }): Pick<ExamPage, "examDate" | "examDateExpected"> {
-  const { today } = getExamCalendarDay({ edition, now });
-
   const { days, estimated } = getPlanExamDays({
     blueprint: { edition, structure },
     details: {},
@@ -132,6 +131,29 @@ function findNamedDay({
   return estimated && !probable
     ? { examDate: null, examDateExpected: false }
     : { examDate: date, examDateExpected: estimated };
+}
+
+function toYear(isoDate: string): number {
+  return Number(isoDate.slice(0, YEAR_DIGITS));
+}
+
+/** The year of its last exam day gone by, or of an edition from an earlier year that names none. */
+function findLastYear({
+  edition: { dates, year },
+  today,
+}: {
+  edition: ExamEdition;
+  today: string;
+}): number | null {
+  const held = dates
+    .filter(({ date, kind }) => kind === "exam" && date <= today)
+    .map(({ date }) => toYear(date));
+
+  if (held.length > 0) {
+    return Math.max(...held);
+  }
+
+  return year !== null && year < toYear(today) ? year : null;
 }
 
 /** What one of the exam's jobs, phases or papers asks, which can be an option of a notice read for all. */
@@ -165,17 +187,20 @@ function readEntry({
     toPart({ label, name, structure, subjects, taken: pick?.subjects[0] }),
   );
 
+  const { today } = getExamCalendarDay({ edition, now });
+  const day = findNamedDay({ edition, structure, today });
+
   return {
     board: reading.board,
-    ...findNamedDay({ edition, now, structure }),
+    ...day,
     id,
+    lastYear: day.examDate ? null : findLastYear({ edition, today }),
     name: entryName,
     noticeUrl: toPublicUrl(edition.noticeUrl),
     parts: pageParts,
     pay: getEntryPay({ pick, reading }),
     questions: countEntryQuestions({ edition, parts: pageParts, structure }),
     worth: listSubjectWorth(structure),
-    year: edition.year,
   };
 }
 
@@ -258,12 +283,12 @@ export function toExamPage({
     // One notice still calls the day they share probable, so it can move.
     examDateExpected: examDate !== null && jobs.some((job) => job.examDateExpected),
     jobs,
+    lastYear: getShared(jobs.map((job) => job.lastYear)),
     noticeUrl: getShared(jobs.map((job) => job.noticeUrl)),
     parts: jobs.flatMap((job) =>
       job.parts.map((part) => ({ ...part, name: joinNames([job.name, part.name]) })),
     ),
     pay: getSharedObject(jobs.map(({ pay }) => pay)),
     worth: getSharedObject(jobs.map(({ worth }) => worth)) ?? [],
-    year: getShared(jobs.map(({ year }) => year)),
   };
 }

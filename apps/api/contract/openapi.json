@@ -50534,6 +50534,13 @@
             "type": "boolean",
             "description": "The document calls the day probable, so it can still move"
           },
+          "lastYear": {
+            "nullable": true,
+            "description": "With no exam day ahead, the year it was last held, which says how old its pay and its subjects are; null otherwise",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "noticeUrl": {
             "nullable": true,
             "description": "The official notice, on its own site",
@@ -50562,13 +50569,6 @@
             },
             "description": "What the exam's subjects count in a plan, the most first, which is where it starts. A subject whose own count the notice leaves out takes an even part of its test's, or what past exams asked. Empty when that isn't known of every subject, or when they all count the same"
           },
-          "year": {
-            "nullable": true,
-            "description": "The year of the edition the notice is for, which says how old its pay and its subjects are; null when it doesn't say",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
           "jobs": {
             "type": "array",
             "items": {
@@ -50581,11 +50581,11 @@
           "board",
           "examDate",
           "examDateExpected",
+          "lastYear",
           "noticeUrl",
           "parts",
           "pay",
           "worth",
-          "year",
           "jobs"
         ],
         "additionalProperties": false
@@ -50778,6 +50778,13 @@
             "type": "boolean",
             "description": "The document calls the day probable, so it can still move"
           },
+          "lastYear": {
+            "nullable": true,
+            "description": "With no exam day ahead, the year it was last held, which says how old its pay and its subjects are; null otherwise",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "noticeUrl": {
             "nullable": true,
             "description": "The official notice, on its own site",
@@ -50806,13 +50813,6 @@
             },
             "description": "What the exam's subjects count in a plan, the most first, which is where it starts. A subject whose own count the notice leaves out takes an even part of its test's, or what past exams asked. Empty when that isn't known of every subject, or when they all count the same"
           },
-          "year": {
-            "nullable": true,
-            "description": "The year of the edition the notice is for, which says how old its pay and its subjects are; null when it doesn't say",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
           "id": {
             "type": "string",
             "description": "The same in every language: a goal for this job has it as its `examJobId`"
@@ -50834,11 +50834,11 @@
           "board",
           "examDate",
           "examDateExpected",
+          "lastYear",
           "noticeUrl",
           "parts",
           "pay",
           "worth",
-          "year",
           "id",
           "name",
           "questions"

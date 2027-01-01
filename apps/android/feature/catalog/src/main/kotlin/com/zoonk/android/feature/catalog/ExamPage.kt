@@ -39,7 +39,6 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatMoney
 import com.zoonk.android.ui.format.formattingLocale
@@ -96,27 +95,33 @@ internal fun examPay(pay: ExamPay?): String? {
     )
 }
 
+/** Main's `readLastExam`: when it was last held, in words, for an exam with no day ahead. */
+@Composable
+internal fun lastExam(year: Long?): String? = year?.let { stringResource(R.string.catalog_exam_last, it.toString()) }
+
 /** What an exam's page, or one of its jobs, says of it; nothing shows when its notice says none of it. */
 internal class ExamFactWords(
-    val job: String?,
-    val pay: String?,
-    val day: String?,
-    val board: String?,
-    year: Long?,
+    val job: String? = null,
+    val pay: String? = null,
+    val day: String? = null,
+    val lastExam: String? = null,
+    val board: String? = null,
 ) {
-    /** With no day ahead, the year beside who runs it says which edition all of it is from. */
-    val organizer = board?.let { factsLine(it, year?.toString().takeIf { day == null }) }
-    val isEmpty = listOfNotNull(job, pay, day, organizer).isEmpty()
+    val isEmpty = listOfNotNull(job, pay, day, lastExam, board).isEmpty()
 }
 
-/** Main's `ExamFacts`: what it's for, what that pays, when the exam is and who runs it, each only when the official notice says so. */
+/** Main's `ExamFacts`: what it's for, what that pays, when the exam is, or was last, and who runs it, each only when the official notice says so. */
 @Composable
 internal fun ExamFacts(words: ExamFactWords) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         words.job?.let { ExamFact(R.drawable.ic_work, label = null, it) }
         words.pay?.let { ExamFact(R.drawable.ic_payments, label = null, it) }
-        words.day?.let { ExamFact(R.drawable.ic_calendar_month, stringResource(R.string.catalog_exam_date), it) }
-        words.organizer?.let { ExamFact(R.drawable.ic_account_balance, stringResource(R.string.catalog_exam_board), it) }
+        if (words.day != null) {
+            ExamFact(R.drawable.ic_calendar_month, stringResource(R.string.catalog_exam_date), words.day)
+        } else if (words.lastExam != null) {
+            ExamFact(R.drawable.ic_calendar_month, label = null, words.lastExam)
+        }
+        words.board?.let { ExamFact(R.drawable.ic_account_balance, stringResource(R.string.catalog_exam_board), it) }
     }
 }
 
@@ -230,11 +235,10 @@ private fun SyllabusJob(
             val noticeUrl = job.noticeUrl.takeIf { exam.noticeUrl == null }
             val words =
                 ExamFactWords(
-                    job = null,
                     pay = examPay(job.pay.takeIf { exam.pay == null }),
                     day = if (exam.examDate == null) examDay(job.examDate, job.examDateExpected) else null,
+                    lastExam = lastExam(job.lastYear.takeIf { exam.lastYear == null }),
                     board = job.board.takeIf { exam.board == null },
-                    year = job.year,
                 )
 
             if (!words.isEmpty) ExamFacts(words)

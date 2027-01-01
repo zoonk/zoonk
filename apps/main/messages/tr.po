@@ -2858,6 +2858,12 @@ msgctxt "marketing.ggLQ85"
 msgid "Expected {date}"
 msgstr "Beklenen tarih: {date}"
 
+#. Under an exam's name, when no date of its next one is known: the year it was last held. In Portuguese such an exam can also be a “concurso”.
+#: src/components/catalog-site/exam-day.tsx
+msgctxt "marketing.eqYlkr"
+msgid "Last exam: {year}"
+msgstr "Son sınav: {year}"
+
 #: src/components/catalog-site/exam-facts.tsx
 msgctxt "marketing.xuAlmp"
 msgid "Exam date"

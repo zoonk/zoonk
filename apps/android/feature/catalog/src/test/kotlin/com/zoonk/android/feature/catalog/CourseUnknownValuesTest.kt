@@ -45,10 +45,7 @@ class CourseUnknownValuesTest {
     fun aPayForANewPeriodIsLeftOut() {
         val shown = ShownWords(compose)
 
-        fun saysNothing(pay: ExamPay) =
-            shown.isEmpty {
-                ExamFacts(ExamFactWords(job = null, pay = examPay(pay.copy(currency = "BRL")), day = null, board = null, year = null))
-            }
+        fun saysNothing(pay: ExamPay) = shown.isEmpty { ExamFacts(ExamFactWords(pay = examPay(pay.copy(currency = "BRL")))) }
 
         assertTrue(saysNothing(unknownValue("ExamPay.per")))
         assertFalse(saysNothing(knownValue("ExamPay.per")))

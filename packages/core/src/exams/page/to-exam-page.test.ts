@@ -2,6 +2,7 @@ import { db, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
+import { type ExamEdition } from "../../library/exams/blueprint-contract";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { loadExamEntries } from "../../library/exams/load-exam-entries";
 import { toExamPage } from "./to-exam-page";
@@ -9,6 +10,23 @@ import { toExamPage } from "./to-exam-page";
 async function readPage(examId: string) {
   const exam = foundRow((await loadExamEntries({ examId, language: "en" })) ?? undefined);
   return toExamPage({ exam, now: new Date() });
+}
+
+function examDay(date: string): ExamEdition["dates"][number] {
+  const citation = { passage: "…", sourceId: "n" };
+  return { citation, date, kind: "exam", label: "Exam", startTime: null };
+}
+
+/** When the page says an exam with this edition is next, and was last. */
+async function readDays(edition: Partial<ExamEdition>) {
+  const { examId } = await examBlueprintFixture({
+    edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, ...edition },
+    language: "en",
+    structure: blueprintStructure({ subjects: [subject("Law")] }),
+  });
+
+  const { examDate, lastYear } = await readPage(examId);
+  return { examDate, lastYear };
 }
 
 describe(toExamPage, () => {
@@ -102,6 +120,25 @@ describe(toExamPage, () => {
           { name: "Clerk", onlyFor: [] },
         ],
       },
+    ]);
+  });
+
+  it("says when the exam was last held, and only while no day is ahead", async () => {
+    const thisYear = new Date().getFullYear();
+    const ahead = `${thisYear + 1}-11-08`;
+
+    await expect(
+      Promise.all([
+        readDays({ year: 2024 }),
+        readDays({ dates: [examDay("2025-11-09"), examDay("2025-11-16")], year: 2025 }),
+        readDays({ dates: [examDay("2025-11-09"), examDay(ahead)], year: 2025 }),
+        readDays({ year: thisYear }),
+      ]),
+    ).resolves.toStrictEqual([
+      { examDate: null, lastYear: 2024 },
+      { examDate: null, lastYear: 2025 },
+      { examDate: ahead, lastYear: null },
+      { examDate: null, lastYear: null },
     ]);
   });
 

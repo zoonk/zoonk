@@ -200,6 +200,7 @@ function SyllabusJob({ exam, job }: { exam: ExamPage; job: ExamPageJob }) {
             ...job,
             board: exam.board ? null : job.board,
             examDate: exam.examDate ? null : job.examDate,
+            lastYear: exam.lastYear ? null : job.lastYear,
             pay: exam.pay ? null : job.pay,
           }}
         />

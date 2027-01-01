@@ -12,6 +12,17 @@ func examDayWords(_ date: String?, expected: Bool) -> String? {
     : day
 }
 
+/// Main's `readLastExam`: when it was last held, in words, for an exam with no day ahead.
+func lastExamWords(_ year: Int?) -> String? {
+  year.map {
+    String(
+      localized: "Last exam: \(String($0))", table: "Courses",
+      comment:
+        "Under an exam's name, when no date of its next one is known: the year it was last held. In Portuguese such an exam can also be a “concurso”."
+    )
+  }
+}
+
 /// Main's `readExamPay`: what an exam's job pays, in words, as its notice says it.
 func examPayWords(_ pay: ExamPage.Pay?) -> String? {
   guard let pay else { return nil }
@@ -47,34 +58,30 @@ func examPayWords(_ pay: ExamPage.Pay?) -> String? {
   }
 }
 
-/// Main's `ExamFacts`: what it's for, what that pays, when the exam is and who runs it, each only
-/// when the official notice says so. With no day ahead, the year beside who runs it says which
-/// edition all of it is from.
+/// Main's `ExamFacts`: what it's for, what that pays, when the exam is, or was last, and who runs
+/// it, each only when the official notice says so.
 struct ExamFacts: View {
+  let board: String?
   let day: String?
   let job: String?
-  let organizer: String?
+  let lastExam: String?
   let pay: String?
 
   init(exam: ExamPage) {
+    board = exam.board
     day = examDayWords(exam.examDate, expected: exam.examDateExpected)
     job = exam.onlyJob?.name
-    organizer = Self.organizer(exam.board, year: exam.year, day: day)
+    lastExam = lastExamWords(exam.lastYear)
     pay = examPayWords(exam.pay)
   }
 
   /// What only this job's notice says: the page already says what every job shares.
   init(job: ExamPage.Job, of exam: ExamPage) {
+    board = exam.board == nil ? job.board : nil
     day = exam.examDate == nil ? examDayWords(job.examDate, expected: job.examDateExpected) : nil
     self.job = nil
-    organizer = exam.board == nil ? Self.organizer(job.board, year: job.year, day: day) : nil
+    lastExam = exam.lastYear == nil ? lastExamWords(job.lastYear) : nil
     pay = exam.pay == nil ? examPayWords(job.pay) : nil
-  }
-
-  private static func organizer(_ board: String?, year: Int?, day: String?) -> String? {
-    board.map { board in
-      [board, day == nil ? year.map(String.init) : nil].compactMap(\.self).joined(separator: " · ")
-    }
   }
 
   var body: some View {
@@ -93,15 +100,17 @@ struct ExamFacts: View {
           "Exam date", tableName: "Courses",
           comment: "Read aloud before an exam's date"),
         value: day)
+    } else if let lastExam {
+      ExamFact(symbol: "calendar", value: lastExam)
     }
 
-    if let organizer {
+    if let board {
       ExamFact(
         symbol: "building.columns",
         label: Text(
           "Run by", tableName: "Courses",
           comment: "Before the name of the organization that runs an exam."),
-        value: organizer)
+        value: board)
     }
   }
 }

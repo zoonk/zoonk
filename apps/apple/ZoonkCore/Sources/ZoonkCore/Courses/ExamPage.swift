@@ -12,6 +12,8 @@ public struct ExamPage: Codable, Equatable, Sendable {
   /// The jobs, phases or papers the exam is taken for; empty when the exam is one. Beside them, the
   /// other facts are the ones they all share, and nil for the rest.
   public let jobs: [Job]
+  /// With no exam day ahead, the year it was last held; nil otherwise.
+  public let lastYear: Int?
   public let noticeURL: URL?
   public let parts: [Part]
   /// What the job pays someone who starts in it; nil when the notice doesn't say.
@@ -19,22 +21,21 @@ public struct ExamPage: Codable, Equatable, Sendable {
   /// What the subjects count, the most first, which is where a plan starts; empty when the notice
   /// doesn't say it of every one, or when they all count the same.
   public let worth: [SubjectWorth]
-  /// The year of the edition all of it is from; nil when the notice doesn't say.
-  public let year: Int?
 
   public init(
-    board: String?, examDate: String?, examDateExpected: Bool, jobs: [Job] = [], noticeURL: URL?,
-    parts: [Part], pay: Pay? = nil, worth: [SubjectWorth] = [], year: Int? = nil
+    board: String?, examDate: String?, examDateExpected: Bool, jobs: [Job] = [],
+    lastYear: Int? = nil, noticeURL: URL?, parts: [Part], pay: Pay? = nil,
+    worth: [SubjectWorth] = []
   ) {
     self.board = board
     self.examDate = examDate
     self.examDateExpected = examDateExpected
     self.jobs = jobs
+    self.lastYear = lastYear
     self.noticeURL = noticeURL
     self.parts = parts
     self.pay = pay
     self.worth = worth
-    self.year = year
   }
 
   /// What its subjects count, or those of the first of its jobs, phases or papers that says it.
@@ -63,6 +64,7 @@ public struct ExamPage: Codable, Equatable, Sendable {
     public let examDateExpected: Bool
     /// The same in every language: a goal for this job has it as its `examJobID`.
     public let id: String
+    public let lastYear: Int?
     /// As its notice names it, which starting it sends.
     public let name: String
     public let noticeURL: URL?
@@ -71,24 +73,23 @@ public struct ExamPage: Codable, Equatable, Sendable {
     /// How many questions its notice says it has in all.
     public let questions: Int?
     public let worth: [SubjectWorth]
-    public let year: Int?
 
     public init(
-      board: String?, examDate: String?, examDateExpected: Bool, id: String, name: String,
-      noticeURL: URL?, parts: [Part], pay: Pay? = nil, questions: Int?,
-      worth: [SubjectWorth] = [], year: Int? = nil
+      board: String?, examDate: String?, examDateExpected: Bool, id: String,
+      lastYear: Int? = nil, name: String, noticeURL: URL?, parts: [Part], pay: Pay? = nil,
+      questions: Int?, worth: [SubjectWorth] = []
     ) {
       self.board = board
       self.id = id
       self.examDate = examDate
       self.examDateExpected = examDateExpected
+      self.lastYear = lastYear
       self.name = name
       self.noticeURL = noticeURL
       self.parts = parts
       self.pay = pay
       self.questions = questions
       self.worth = worth
-      self.year = year
     }
   }
 

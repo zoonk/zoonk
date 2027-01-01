@@ -265,8 +265,8 @@ private fun CourseHero(
                     job = exam.onlyJob?.name,
                     pay = examPay(exam.pay),
                     day = examDay(exam.examDate, exam.examDateExpected),
+                    lastExam = lastExam(exam.lastYear),
                     board = exam.board,
-                    year = exam.year,
                 )
             if (!words.isEmpty) {
                 Spacer(Modifier.size(16.dp))
