@@ -87,31 +87,36 @@ function toSeen({
   return waiting ? seen : { ...seen, marks: toList(putTaps({ as: "was", marks, taps })) };
 }
 
-/** What this attendance can't say: a child's health with no signal, or who's here while nobody asked. */
+/** Whose attendance it is, and what it can't say: a child's health with no signal, or who's here while nobody asked. */
 function RollNote({
+  called,
   isKept,
   isUnasked,
 }: {
+  /** The class, where the way back doesn't say it. */
+  called: string | null;
   isKept: boolean;
   /** Read by somebody who can't take it, who'd see a class where everybody came. */
   isUnasked: boolean;
 }) {
   const t = useExtracted();
 
-  if (isKept) {
-    return (
-      <span className="text-warning-text flex items-center gap-1.5 font-medium">
-        <WifiOffIcon aria-hidden="true" className="size-4 shrink-0" />
-        {t({
-          description:
-            "On a teacher's attendance with no signal: what everyone must know about a child, such as an allergy, can't be shown.",
-          message: "Health alerts need the internet",
-        })}
-      </span>
-    );
-  }
-
-  return isUnasked && t("Not taken yet");
+  return (
+    <>
+      {called && <span className="block">{called}</span>}
+      {isKept && (
+        <span className="text-warning-text flex items-center gap-1.5 font-medium">
+          <WifiOffIcon aria-hidden="true" className="size-4 shrink-0" />
+          {t({
+            description:
+              "On a teacher's attendance with no signal: what everyone must know about a child, such as an allergy, can't be shown.",
+            message: "Health alerts need the internet",
+          })}
+        </span>
+      )}
+      {!isKept && isUnasked && t("Not taken yet")}
+    </>
+  );
 }
 
 /**
@@ -240,11 +245,11 @@ export function AttendanceScreen({
       className="gap-5"
       readout={isOpen && <AwayReadout away={students.length - here} of={students.length} />}
       subtitle={
-        <>
-          {/* The way back says which class it is, unless that's Today. */}
-          {from === "today" && <span className="block">{className}</span>}
-          <RollNote isKept={isKept} isUnasked={isOpen && !canChange && !base.isTaken} />
-        </>
+        <RollNote
+          called={from === "today" ? className : null}
+          isKept={isKept}
+          isUnasked={isOpen && !canChange && !base.isTaken}
+        />
       }
       title={isOpen ? t("Who’s away?") : t("Attendance")}
     >
