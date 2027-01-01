@@ -40,7 +40,11 @@ const EDGES_CLASS = "mx-auto w-full max-w-6xl px-(--page-gutter) lg:px-8";
 export function CompanyPageHeader({ className, ...props }: ComponentProps<"header">) {
   return (
     <header
-      className={cn(EDGES_CLASS, "flex h-16 shrink-0 items-center gap-6", className)}
+      className={cn(
+        EDGES_CLASS,
+        "flex min-h-16 shrink-0 flex-wrap items-center gap-x-6 gap-y-2 py-2",
+        className,
+      )}
       {...props}
     />
   );

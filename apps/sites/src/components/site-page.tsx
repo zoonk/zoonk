@@ -22,7 +22,10 @@ export function SitePageFrame({ children, site }: { children: React.ReactNode; s
           </>
         )}
         <CompanyPageHeader>
-          <CompanyHomeLink />
+          {/* With very large text, what's beside the name goes under it. */}
+          <div className="flex min-w-24 flex-1 lg:min-w-0 lg:flex-none">
+            <CompanyHomeLink />
+          </div>
           {site.claimed && <SiteNavigation />}
         </CompanyPageHeader>
         {children}
