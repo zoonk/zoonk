@@ -4,13 +4,11 @@ import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import { type NextCompanyLesson } from "@zoonk/core/brands/lessons/contract";
 import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 import { type StepContentByKind } from "@zoonk/core/library/steps/contract/step-contract";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import {
   TASK_WRAPPING_ACTION_CLASS,
   TaskActionBar,
   TaskActionLabel,
   TaskActions,
-  TaskBody,
 } from "@zoonk/learn/_components/task-layout";
 import { ReturnLink } from "@zoonk/learn/shell/return-link";
 import { OutsideLink } from "@zoonk/player/lesson/controls/product-action";
@@ -20,6 +18,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Link } from "../i18n/navigation";
 import { CourseLessons } from "./course-lessons";
+import { LessonDone } from "./lesson-done";
 import { getLessonHref } from "./lesson-href";
 import { type LessonVisit } from "./lesson-visit";
 import { useCourseProgress } from "./use-course-progress";
@@ -83,30 +82,6 @@ export function LessonNext({ company, home, next }: Place) {
   );
 }
 
-function End({
-  actions,
-  children,
-  title,
-}: {
-  actions: React.ReactNode;
-  children?: React.ReactNode;
-  /** What's done. Null where a list ticks it. */
-  title: string | null;
-}) {
-  return (
-    <>
-      <TaskBody>
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <DoneMark className="size-12" />
-          {title && <p className="text-title text-balance">{title}</p>}
-          {children}
-        </div>
-      </TaskBody>
-      <TaskActionBar>{actions}</TaskActionBar>
-    </>
-  );
-}
-
 /** How many lessons before the one just finished, and after it, say where in the course it was. */
 const AROUND = { after: 2, before: 1 };
 
@@ -141,8 +116,24 @@ function CourseLessonEnd({
   );
 
   return (
-    <End
-      actions={
+    <>
+      <LessonDone title={next ? null : course.title}>
+        {next && (
+          <div className="w-full max-w-sm text-start" lang={course.language}>
+            <CourseLessons
+              course={course}
+              home={home}
+              lessons={progress.lessons.slice(
+                Math.max(0, at - AROUND.before),
+                at + 1 + AROUND.after,
+              )}
+              nextId={progress.lessons[at + 1]?.id ?? null}
+              progress={progress}
+            />
+          </div>
+        )}
+      </LessonDone>
+      <TaskActionBar>
         <TaskActions secondary={second}>
           {next && (
             <EnterLink {...main} href={getLessonHref({ ...next, home })} link={NextLessonLink}>
@@ -155,21 +146,8 @@ function CourseLessonEnd({
             </EnterLink>
           )}
         </TaskActions>
-      }
-      title={next ? null : course.title}
-    >
-      {next && (
-        <div className="mt-2 w-full max-w-sm text-start" lang={course.language}>
-          <CourseLessons
-            course={course}
-            home={home}
-            lessons={progress.lessons.slice(Math.max(0, at - AROUND.before), at + 1 + AROUND.after)}
-            nextId={progress.lessons[at + 1]?.id ?? null}
-            progress={progress}
-          />
-        </div>
-      )}
-    </End>
+      </TaskActionBar>
+    </>
   );
 }
 
@@ -181,13 +159,13 @@ export function LessonEnd({
   return isCourse(course) ? (
     <CourseLessonEnd {...props} course={course} />
   ) : (
-    <End
-      actions={
+    <>
+      <LessonDone title={title} />
+      <TaskActionBar>
         <TaskActions>
           <LessonNext {...props} />
         </TaskActions>
-      }
-      title={title}
-    />
+      </TaskActionBar>
+    </>
   );
 }

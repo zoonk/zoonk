@@ -17,12 +17,14 @@ export const PRODUCT_ACTION = { label: "Try the switch", url: "https://lamps.exa
 export const RINGED = "Wall switch";
 
 async function writtenLesson({
+  action,
   chapterId,
   language,
   organizationId,
   originalId,
   title,
 }: {
+  action: typeof PRODUCT_ACTION | null;
   chapterId: string;
   language: string;
   organizationId: string;
@@ -56,7 +58,7 @@ async function writtenLesson({
       position: 0,
     }),
     libraryStepFixture({
-      content: { action: PRODUCT_ACTION, text: "The lamp is on." },
+      content: { ...(action && { action }), text: "The lamp is on." },
       lessonId: lesson.id,
       position: 1,
     }),
@@ -82,6 +84,7 @@ async function readOriginal(courseId: string) {
 }
 
 export async function pageCourseFixture({
+  action = PRODUCT_ACTION,
   chapters = 1,
   hiddenAt = null,
   kind = "howTo",
@@ -94,6 +97,8 @@ export async function pageCourseFixture({
   title = "Turn on a lamp",
   topicId = null,
 }: {
+  /** What each lesson's last screen opens. */
+  action?: typeof PRODUCT_ACTION | null;
   /** Each with as many `lessons`. */
   chapters?: number;
   hiddenAt?: Date | null;
@@ -140,6 +145,7 @@ export async function pageCourseFixture({
       return Promise.all(
         Array.from({ length: lessons }, async (_lesson, index) => {
           const lesson = await writtenLesson({
+            action,
             chapterId: chapter.id,
             language,
             organizationId,

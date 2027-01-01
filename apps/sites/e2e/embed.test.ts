@@ -118,6 +118,31 @@ test("the code a team copies plays its lesson inside another site, which keeps i
   await expect(reader.cookies()).resolves.toStrictEqual([]);
 });
 
+test("a lesson with no product to open ends on what's done inside another site, and plays again", async ({
+  context,
+}) => {
+  const company = await visitedCompany({ name: "Larch Lamps" });
+
+  const { lessons } = await pageCourseFixture({
+    action: null,
+    organizationId: company.organizationId,
+    productId: company.product.id,
+  });
+
+  const { id, title } = foundRow(lessons[0]);
+  const src = `${company.url}/en/embed/${id}`;
+  const frame = frameOf(await openArticle({ code: `<iframe src="${src}"></iframe>`, context }));
+
+  await frame.getByRole("button", { exact: true, name: RINGED }).click();
+  await frame.getByRole("button", { name: "Continue" }).click();
+
+  await expect(frame.getByRole("main").getByText(title)).toBeVisible();
+
+  await frame.getByRole("button", { name: "Start again" }).click();
+
+  await expect(frame.getByRole("button", { exact: true, name: RINGED })).toBeVisible();
+});
+
 test("a lesson that left says so inside the page that holds it, and leads to the company's others", async ({
   context,
 }) => {

@@ -21,6 +21,7 @@
     "./lesson/company-lesson.css": "./src/lesson/company-lesson.css",
     "./lesson/company-screens": "./src/lesson/company-screens.ts",
     "./lesson/controls/product-action": "./src/lesson/controls/product-action.tsx",
+    "./lesson/controls/replay-action": "./src/lesson/controls/replay-action.tsx",
     "./lesson/embed/lesson-embed-shell": "./src/lesson/embed/lesson-embed-shell.tsx",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",
