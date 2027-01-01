@@ -200,8 +200,7 @@ private fun ClassHome(
     val learned = rememberLearned(seen, app)
     val stuck =
         learned.values
-            .flatMap { it.groups }
-            .flatMap { it.personIds }
+            .flatMap { it.needs.keys }
             .distinct()
             .size
     val checks =
