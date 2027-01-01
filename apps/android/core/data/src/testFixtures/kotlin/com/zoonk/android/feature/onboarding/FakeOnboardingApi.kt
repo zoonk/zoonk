@@ -168,7 +168,7 @@ fun setupView(
             ",",
         ) {
             "\"$it\""
-        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":[],"examDays":null,"examJobs":[],"examSubjects":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
+        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":[],"examDays":null,"examJobs":[],"examSubjects":[],"examWorth":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
             ",",
         ) { "\"$it\"" }}],
          "canTailor":false,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
