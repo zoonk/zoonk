@@ -76,7 +76,7 @@ async function workElsewhere(page: Page, person: { email: string; name: string }
 
   await page.goto(`/c/${works.address}`);
 
-  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 }
 
 async function joinBy({
@@ -214,7 +214,7 @@ test("an owner answers a customer first, then has it in their group chat and see
   const price = page.getByRole("dialog", { name: "Bring your team in" });
 
   await expect(price.getByText("$15 a month")).toBeVisible();
-  await expect(price.getByRole("switch", { name: "Practice chats" })).toBeChecked();
+  await expect(price.getByRole("switch", { name: "Practice by chat" })).toBeChecked();
   await expect(price.getByRole("button", { name: "Add a card" })).toBeVisible();
 
   await startPaying(company);

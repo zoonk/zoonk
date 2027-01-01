@@ -1,8 +1,6 @@
-import { CompanyName } from "@/components/steps/company-name";
-import { StepPage } from "@/components/steps/step-page";
 import { UseAnotherAccount } from "@zoonk/learner-web/components/use-another-account";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
+import { DoorPage } from "./door-page";
 
 /** For whoever is logged in with an email this company doesn't open for. */
 export function OtherAccount({
@@ -11,7 +9,7 @@ export function OtherAccount({
   signedInAs,
   title,
 }: {
-  company: React.ComponentProps<typeof CompanyName>;
+  company: React.ComponentProps<typeof DoorPage>["company"];
   /** Where they log in with the right one. */
   nextHref: string;
   signedInAs: string;
@@ -20,18 +18,12 @@ export function OtherAccount({
   const t = useExtracted();
 
   return (
-    <StepPage
-      bar={
-        <BottomBar>
-          <BottomBarActions>
-            <UseAnotherAccount loginHref={nextHref} />
-          </BottomBarActions>
-        </BottomBar>
-      }
-      mark={<CompanyName {...company} />}
-      title={<span className="wrap-anywhere">{title}</span>}
+    <DoorPage
+      company={company}
+      line={t("You’re logged in as {email}.", { email: signedInAs })}
+      title={title}
     >
-      <p className="wrap-anywhere">{t("You’re logged in as {email}.", { email: signedInAs })}</p>
-    </StepPage>
+      <UseAnotherAccount loginHref={nextHref} />
+    </DoorPage>
   );
 }

@@ -14,6 +14,7 @@ import { findWhoCanAct } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 import { becomeOwner } from "../people/become-owner";
 import { ACCOUNT_GONE, isClosedOnceSettled } from "../people/keep-owned";
+import { type DrawnFace } from "../people/person-look-contract";
 import { type OpenedStay } from "../people/stays";
 import { bringBackPerson } from "../people/take-out";
 import { enterPlace, theirPlace } from "./_utils/enter-place";
@@ -37,6 +38,8 @@ export type Joined =
   | { status: "ended" | "nameNeeded" | "unauthorized" };
 
 type Asking = {
+  /** One they picked as they asked, in place of their account\'s photo. */
+  face?: DrawnFace | null;
   account: Account;
   groupId?: string | null;
   linkId?: string | null;
@@ -73,6 +76,7 @@ async function join(
   tx: TransactionClient,
   {
     account,
+    face,
     groupId = null,
     linkId = null,
     locale,
@@ -116,7 +120,14 @@ async function join(
   const person = foundRow(
     await client
       .insert(tables.teamsPeople)
-      .values({ email: account.email, language: locale, linkId, name: given, userId: account.id })
+      .values({
+        drawnFace: face,
+        email: account.email,
+        language: locale,
+        linkId,
+        name: given,
+        userId: account.id,
+      })
       .returning(),
   );
 
@@ -206,10 +217,12 @@ export async function readJoinLink(token: string): Promise<JoinLink | null> {
 
 /** Nothing of the company opens before somebody says yes. */
 export async function joinWithLink({
+  face,
   locale,
   name,
   token,
 }: {
+  face?: DrawnFace | null;
   locale: SupportedLocale;
   name: string;
   token: string;
@@ -231,6 +244,7 @@ export async function joinWithLink({
       ? { status: "ended" }
       : join(tx, {
           account,
+          face,
           groupId,
           linkId,
           locale,
@@ -320,10 +334,12 @@ async function takeOver(tx: TransactionClient, asking: Asking): Promise<Joined> 
  */
 export async function joinByDomain({
   address,
+  face,
   locale,
   name,
 }: {
   address: string;
+  face?: DrawnFace | null;
   locale: SupportedLocale;
   name: string;
 }): Promise<Joined> {
@@ -343,7 +359,7 @@ export async function joinByDomain({
 
   const joined = await db.transaction(async (tx): Promise<Joined> => {
     const isClosed = await isClosedOnceSettled(tx, organizationId);
-    const asking = { account, locale, name, now: new Date(), organizationId };
+    const asking = { account, face, locale, name, now: new Date(), organizationId };
 
     if (!isClosed) {
       return join(tx, asking);

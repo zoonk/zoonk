@@ -1,5 +1,5 @@
+import { DoorSkeleton } from "@/components/join/door-page";
 import { Leaving } from "@/components/leaving/leaving";
-import { StepSkeleton } from "@/components/steps/step-page";
 import { getMyCompany } from "@/lib/my-company";
 import { getLeaving } from "@/lib/my-learning";
 import { missing } from "@/lib/ready-or-missing";
@@ -39,13 +39,14 @@ async function Mine({ params }: Pick<Props, "params">) {
       certificates={certificates.filter((certificate) => certificate !== null)}
       company={company}
       day={toIsoDay(seen.data.leavesOn)}
+      hasPasskey={seen.data.hasPasskey}
     />
   );
 }
 
 export default function LeavingPage({ params }: Props) {
   return (
-    <Suspense fallback={<StepSkeleton />}>
+    <Suspense fallback={<DoorSkeleton />}>
       <Mine params={params} />
     </Suspense>
   );

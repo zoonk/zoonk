@@ -45,13 +45,6 @@ function toMonth(
   };
 }
 
-const PAGES = new Map(
-  MONTHS.map(({ days: [from] }) => [
-    toId(Date.parse(from)),
-    [{ amountCents: 0, isDue: false, url: "#" }],
-  ]),
-);
-
 export function BillingPage() {
   const t = useExtracted("teamDemo");
   const currency = useBillCurrency();
@@ -72,7 +65,7 @@ export function BillingPage() {
         )}
         <PageSection>
           <PageSectionTitle>{t("Bills")}</PageSectionTitle>
-          <PastBills bills={bills} company={ADDRESS} pages={PAGES} received={[]} />
+          <PastBills bills={bills} company={ADDRESS} received={[]} />
         </PageSection>
         <ListGroup>
           <Row icon={CreditCardIcon} opens>

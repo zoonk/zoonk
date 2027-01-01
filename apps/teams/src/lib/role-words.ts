@@ -8,10 +8,13 @@ export function useRoleWords(): Record<RoleRow, { can: string; name: string }> {
 
   return {
     leads: {
-      can: t("Their team: who’s done, what’s hard, giving"),
+      can: t({
+        description: "What somebody who leads a team at a company may do.",
+        message: "Gives to their own people",
+      }),
       name: t({
         description: "What somebody is at a company: they lead a team.",
-        message: "Leads",
+        message: "Leads a team",
       }),
     },
     learns: {
@@ -22,25 +25,34 @@ export function useRoleWords(): Record<RoleRow, { can: string; name: string }> {
       }),
     },
     owns: {
-      can: t("The bill and closing the company"),
-      name: t({
+      can: t({
         description:
-          "What somebody is at a company, beside “Leads” and “Learns”: they’re its owner.",
+          "What a company's owner may do that nobody else may: its bill, and closing it.",
+        message: "Pays, and can close it",
+      }),
+      name: t({
+        description: "What somebody is at a company, beside “Leads a team”: they’re its owner.",
         message: "Owns it",
       }),
     },
     runs: {
-      can: t("Everything, except the bill"),
+      can: t({
+        description: "What somebody who runs a company's training may do.",
+        message: "Everything but the bill",
+      }),
       name: t({
         description: "What somebody is at a company: they run its training.",
-        message: "Runs it",
+        message: "Runs training",
       }),
     },
     writes: {
-      can: t("Makes courses, sees nobody’s record"),
+      can: t({
+        description: "What somebody who writes a company's courses never sees: people's records.",
+        message: "Never sees who did what",
+      }),
       name: t({
         description: "What somebody is at a company: they write its courses.",
-        message: "Writes",
+        message: "Makes courses",
       }),
     },
   };

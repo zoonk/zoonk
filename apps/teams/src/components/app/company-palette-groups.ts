@@ -47,7 +47,7 @@ const NOTHING: CompanySearch = {
 function usePages(company: MyCompany, words: string): PaletteItem[] {
   const t = useExtracted();
   const places = useCompanyPlaces();
-  const inSettings = useSettingsPlaces(company);
+  const inSettings = useSettingsPlaces();
   const { address, role } = company;
 
   const toPage = ({ icon, label, path }: { icon: LucideIcon; label: string; path: string }) => {

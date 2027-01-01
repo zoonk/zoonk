@@ -31,7 +31,7 @@ async function openCompany(page: Page): Promise<{ address: string; name: string 
 
   await page.getByRole("link", { name: "Later" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 
   return { address: new URL(page.url()).pathname.split("/").at(-1) ?? "", name };
 }
@@ -107,7 +107,7 @@ async function addEveryone(page: Page) {
   // With somebody left out it says how many come.
   await page.getByRole("button", { name: /^Add (?:everyone|\d+ (?:person|people))$/u }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 }
 
 /** What the email that leaves carries. */
@@ -151,7 +151,7 @@ test("somebody opens a company, and a colleague comes in by a link", async ({
 
   await colleague.goto(`/c/${address}`);
 
-  await expect(colleague.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(colleague.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
   await expect(colleague.getByRole("link", { name: "People" })).toHaveCount(0);
 });
 
@@ -224,7 +224,7 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
 
   await ivy.getByRole("button", { name: "Start" }).click();
 
-  await expect(ivy.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(ivy.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 
   await ivy.goto(`/i/${token}`);
 
@@ -236,9 +236,9 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
 
   await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}$`, "u"));
 
-  await ivy.goto(`/en/c/${address}/courses`);
+  await ivy.goto(`/en/c/${address}/practice`);
 
-  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/courses$`, "u"));
+  await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/practice$`, "u"));
 });
 
 test("an invitation opens for its own email alone, and a list lets in whoever asked with theirs", async ({
@@ -264,7 +264,7 @@ test("an invitation opens for its own email alone, and a list lets in whoever as
 
   await noah.goto(`/c/${address}`);
 
-  await expect(noah.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(noah.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 
   await page.goto(`/c/${address}/people`);
 

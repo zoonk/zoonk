@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, inArray, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
@@ -124,6 +124,7 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
       return { trainingId: world.refunds.trainingId };
     }),
   ],
+  listRoles: [placedIn({ emailDomain: "finch.example" })],
   listSentCertificates: [
     inOwnWorld(async ({ db: client, organizationId, people }) => {
       await client
@@ -187,6 +188,15 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
     }),
   ],
   seeHome: [
+    /** Two start together, one of them with a face they picked. */
+    inOwnWorld(async ({ db: client, people }) => {
+      await client
+        .update(tables.teamsPeople)
+        .set({ firstDay: addDays(new Date(), 2) })
+        .where(inArray(tables.teamsPeople.id, [people.leo.id, people.marcus.id]));
+
+      return {};
+    }),
     inOwnWorld(async ({ db: client, forklifts }) => {
       await client.delete(tables.teamsNotes);
       await client.delete(tables.teamsProposals);

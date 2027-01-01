@@ -13,7 +13,7 @@ import { seeHeldInvitations } from "@zoonk/core/teams/people/send-invitations";
 import { readHistory } from "@zoonk/core/teams/settings/history";
 import { readNotice } from "@zoonk/core/teams/settings/notice";
 import { seeNotice } from "@zoonk/core/teams/settings/own-notice";
-import { type RoleRow, listRolePeople, listRoles } from "@zoonk/core/teams/settings/roles";
+import { type GivenRole, listRolePeople, listRoles } from "@zoonk/core/teams/settings/roles";
 import { readyOrMissing } from "./ready-or-missing";
 
 /** What each page shows is one capability's answer, read for one person and ready before their tap. */
@@ -65,7 +65,7 @@ export async function getRoles(company: string) {
   return readyOrMissing(await askTeams(listRoles, { company, input: {} }));
 }
 
-export async function getRolePeople(company: string, role: Exclude<RoleRow, "learns">) {
+export async function getRolePeople(company: string, role: GivenRole) {
   "use cache: private";
   return readyOrMissing(await askTeams(listRolePeople, { company, input: { role } }));
 }

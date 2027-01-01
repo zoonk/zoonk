@@ -5,10 +5,15 @@ import { type WorkingHours } from "@zoonk/core/teams/messages/working-hours";
 import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@zoonk/ui/components/dropdown-menu";
 import { Input } from "@zoonk/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { formatWeekdayName } from "@zoonk/utils/date-format";
-import { XIcon } from "lucide-react";
+import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
 import { changeHoursAction } from "./hours-actions";
@@ -70,11 +75,13 @@ function HoursRow({
   };
 
   return (
-    <fieldset className="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b py-5 first:pt-0">
+    <fieldset className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
       <legend className="sr-only">{name}</legend>
-      <span aria-hidden="true" className="w-full font-medium">
-        {name}
-      </span>
+      {hasOthers && (
+        <span aria-hidden="true" className="w-full text-sm font-medium">
+          {name}
+        </span>
+      )}
       <ChoiceChips className="grid w-full grid-cols-7 gap-1 sm:flex sm:w-auto sm:gap-1.5">
         {DAYS.map((day) => (
           <ChoiceChip
@@ -149,8 +156,8 @@ export function Hours({
     change(() => changeHoursAction({ company, input: { groupId, hours } }));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col">
+    <>
+      <div className="flex flex-col gap-7">
         <HoursRow
           company={company}
           groupId={null}
@@ -180,28 +187,31 @@ export function Hours({
         )}
       </div>
       {others.length > 0 && (
-        <NativeSelect
-          aria-label={t({
-            description: "Picks a team to give working hours of its own.",
-            message: "A team with other hours",
-          })}
-          disabled={pending}
-          onChange={(event) => event.target.value && add(event.target.value)}
-          value=""
-        >
-          <NativeSelectOption value="">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                busy={pending}
+                className="self-start"
+                icon={<PlusIcon aria-hidden="true" />}
+                variant="outline"
+              />
+            }
+          >
             {t({
               description: "Picks a team to give working hours of its own.",
               message: "A team with other hours",
             })}
-          </NativeSelectOption>
-          {others.map(({ id, name }) => (
-            <NativeSelectOption key={id} value={id}>
-              {name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {others.map(({ id, name }) => (
+              <DropdownMenuItem key={id} onClick={() => add(id)}>
+                {name}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
-    </div>
+    </>
   );
 }

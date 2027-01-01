@@ -90,6 +90,7 @@
     "./components/learner/learner-summary-seed": "./src/components/learner/learner-summary-seed.tsx",
     "./components/learner/learner-summary-sync": "./src/components/learner/learner-summary-sync.tsx",
     "./components/learner/signed-in-hint-script": "./src/components/learner/signed-in-hint-script.tsx",
+    "./components/list-detail-split": "./src/components/list-detail-split.tsx",
     "./components/login-bar-link": "./src/components/login-bar-link.tsx",
     "./components/on-demand-menu": "./src/components/on-demand-menu.tsx",
     "./components/speech/learner-speech-provider": "./src/components/speech/learner-speech-provider.tsx",

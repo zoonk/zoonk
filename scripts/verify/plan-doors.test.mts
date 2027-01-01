@@ -51,6 +51,7 @@ const NOT_LIVED: Readonly<Record<string, string>> = {
   markNoticeRead: "That somebody read the company's notice",
   openCompany: "A life begins with a company that's open",
   openTeamsCompany: "The same, by our team",
+  pickFace: "The face somebody picks for themselves",
   pickLanguage: "The language somebody reads",
   renamePerson: "How the company calls somebody",
   sayAway: "Days somebody isn't asked for anything. They count as before",

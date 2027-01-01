@@ -3,6 +3,7 @@ import { type TeamsProof, db, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { io } from "next/cache";
 import { normalizeCertificateCode } from "../../certificates/certificate-contract";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import {
   type PrintedField,
   getCertificateFields,
@@ -11,7 +12,8 @@ import {
 } from "../../requirements/certificate-fields";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
-import { everyCompanyDb, systemDb } from "../access/system-db";
+import { type SystemDb, everyCompanyDb, systemDb } from "../access/system-db";
+import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { getCompanyDay } from "../required/_utils/today";
 import { companyPartSchema } from "../required/company-part";
 import { toPlace } from "../required/law-reader";
@@ -35,6 +37,8 @@ export type Certificate = {
   missing: PrintedField[];
   name: string;
   passed: boolean;
+  /** Its course's. */
+  picture: LessonIcon | null;
   replacedBy: string | null;
   source: "here" | "inPerson";
   taught: { at: string | null; by: string | null; qualification: string | null };
@@ -74,6 +78,18 @@ function readTeacher(taught: Certificate["taught"], lead: Certificate["technical
     : { ...taught, by: lead.name, qualification: lead.qualification };
 }
 
+async function readCoursePicture(client: SystemDb, { trainingId }: TeamsProof) {
+  const training = trainingId
+    ? await client.query.teamsTrainings.findFirst({
+        columns: PICTURED_TRAINING,
+        where: { id: trainingId },
+      })
+    : null;
+
+  const pictureOf = await readPictures([training]);
+  return pictureOf(training);
+}
+
 /**
  * For anybody who types the code, for as long as the record is kept. It says what the paper says and whether
  * it's still good: never how somebody signed in, nor anything about who else has one. What was only told to
@@ -95,7 +111,7 @@ export async function readCertificate(
   const { organizationId, source } = proof;
   const client = systemDb(db, organizationId);
 
-  const [company, organization, text, correction] = await Promise.all([
+  const [company, organization, text, correction, picture] = await Promise.all([
     client.query.teamsCompanies.findFirst().then(foundRow),
     db.query.organizations
       .findFirst({ columns: { logo: true, name: true }, where: { id: organizationId } })
@@ -107,6 +123,7 @@ export async function readCertificate(
       columns: { code: true },
       where: { correctsId: proof.id },
     }),
+    readCoursePicture(client, proof),
   ]);
 
   const card: LawCard | null = proof.cardId ? findLawCard(proof.cardId) : null;
@@ -133,6 +150,7 @@ export async function readCertificate(
     missing: listMissingFields(fields, { jobTitle, minutes, taught: readTeacher(said, lead) }),
     name: proof.personName,
     passed: proof.result === "passed",
+    picture,
     replacedBy: correction?.code ?? null,
     source,
     taught: said,

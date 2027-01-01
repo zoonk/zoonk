@@ -4,18 +4,28 @@ import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { byName } from "./_utils/by-name";
+import { personLookSchema } from "./person-look-contract";
 
 const MAX_NAME = 80;
 
 const nameSchema = z.string().trim().min(1).max(MAX_NAME);
 const groupSchema = z.object({ id: uuidSchema(), name: z.string() });
+const faceSchema = groupSchema.extend({ look: personLookSchema });
+
+/** As many as a team shows overlapped. */
+const FACES = 4;
 
 export const listGroups = defineTeamsRead({
   input: z.strictObject({}),
   name: "listGroups",
   needs: "leads",
   output: z.array(
-    groupSchema.extend({ leads: z.array(groupSchema), people: z.int().nonnegative() }),
+    groupSchema.extend({
+      /** The first few, whoever leads it before the others. */
+      faces: z.array(faceSchema),
+      leads: z.array(groupSchema),
+      people: z.int().nonnegative(),
+    }),
   ),
   reach: "people",
   run: async ({ db }) => {
@@ -28,14 +38,25 @@ export const listGroups = defineTeamsRead({
       },
     });
 
-    return groups.toSorted(byName).map(({ id, name, people }) => ({
-      id,
-      leads: people
-        .filter(({ leads }) => leads)
-        .map(({ person }) => person)
-        .toSorted(byName),
-      name,
-      people: people.length,
+    const teams = groups.toSorted(byName).map(({ id, name, people }) => {
+      const sorted = people.toSorted((a, b) => byName(a.person, b.person));
+      const leads = sorted.filter((own) => own.leads).map(({ person }) => person);
+      const others = sorted.filter((own) => !own.leads).map(({ person }) => person);
+
+      return {
+        faces: [...leads, ...others].slice(0, FACES),
+        id,
+        leads,
+        name,
+        people: people.length,
+      };
+    });
+
+    const lookOf = await db.findLooks(teams.flatMap(({ faces }) => faces.map(({ id }) => id)));
+
+    return teams.map((team) => ({
+      ...team,
+      faces: team.faces.map((person) => ({ ...person, look: lookOf(person.id) })),
     }));
   },
   tool: false,

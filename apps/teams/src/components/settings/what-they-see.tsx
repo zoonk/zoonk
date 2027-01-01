@@ -7,117 +7,124 @@ import {
   ONLY_PERSON_SEES,
   type OnlyPersonSees,
 } from "@zoonk/core/teams/what-company-sees";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { type Ground, getGround } from "@zoonk/learn/_components/ground";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
+import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { SendIcon } from "@zoonk/ui/components/send-icon";
-import {
-  AwardIcon,
-  BookOpenIcon,
-  CalendarCheckIcon,
-  CalendarOffIcon,
-  CircleCheckBigIcon,
-  ClockIcon,
-  MailIcon,
-  MessageCircleQuestionIcon,
-  MessagesSquareIcon,
-  ScaleIcon,
-  TargetIcon,
-  UsersIcon,
-} from "lucide-react";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { cn } from "@zoonk/ui/lib/utils";
 
-const ICONS: Record<
-  CompanySees | OnlyPersonSees,
-  React.ComponentType<React.ComponentProps<"svg">>
-> = {
-  answers: BookOpenIcon,
-  askedByLaw: ScaleIcon,
-  email: MailIcon,
-  excused: CalendarOffIcon,
-  given: CalendarCheckIcon,
-  minutes: ClockIcon,
-  ownLearning: TargetIcon,
-  practice: MessagesSquareIcon,
-  proof: AwardIcon,
-  questions: MessageCircleQuestionIcon,
-  sent: SendIcon,
-  teamLevel: UsersIcon,
-  tests: CircleCheckBigIcon,
+type Seen = CompanySees | OnlyPersonSees;
+
+const STICKERS: Record<Seen, StickerName> = {
+  answers: "pencil",
+  askedByLaw: "balance scale",
+  email: "envelope",
+  excused: "sticky note",
+  face: "camera",
+  given: "calendar",
+  minutes: "clock",
+  ownLearning: "globe",
+  practice: "speech bubble",
+  proof: "certificate",
+  questions: "light bulb",
+  sent: "hand",
+  teamLevel: "pie chart",
+  tests: "exam paper",
 };
 
-function Lines({
-  lines,
-}: {
-  /** `theirs` is what's there of this person, where that's one thing. */
-  lines: readonly { id: CompanySees | OnlyPersonSees; theirs?: string; words: string }[];
-}) {
-  return (
-    <ListGroup as="ul">
-      {lines.map(({ id, theirs, words }) => {
-        const LineIcon = ICONS[id];
+const STICKER_SIZE = 36;
 
-        return (
-          <li key={id}>
-            <ListRow>
-              <ListRowIcon>
-                <LineIcon aria-hidden="true" />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{words}</ListRowTitle>
-                {theirs && <ListRowDescription>{theirs}</ListRowDescription>}
-              </ListRowContent>
-            </ListRow>
+/** Side by side wherever both fit, in Settings' narrower column too. */
+const SIDES = { gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 17rem), 1fr))" };
+
+/** `theirs` is what's there of this person, where that's one thing. */
+type Line = { id: Seen; theirs?: string; words: string };
+
+function Side({
+  ground,
+  lines,
+  mark,
+  title,
+}: {
+  ground: Ground;
+  lines: readonly Line[];
+  mark: React.ReactNode;
+  title: string;
+}) {
+  const { className, style } = getGround(ground);
+
+  return (
+    <section className={cn("flex flex-col gap-5 rounded-xl p-5", className)} style={style}>
+      <h2 className="text-section flex items-center gap-3">
+        {mark}
+        {title}
+      </h2>
+      <ul className="flex flex-col gap-3">
+        {lines.map(({ id, theirs, words }) => (
+          <li className="flex items-center gap-3" key={id}>
+            <LessonPicture
+              className="size-9 shrink-0"
+              picture={getSticker(STICKERS[id])}
+              size={STICKER_SIZE}
+            />
+            <span className="flex min-w-0 flex-col text-sm text-pretty">
+              {words}
+              {theirs && <span className="text-muted-foreground text-xs">{theirs}</span>}
+            </span>
           </li>
-        );
-      })}
-    </ListGroup>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 /**
  * Both sides, drawn from the list that decides what the company's pages can show at all. What stays with the person
- * comes first and stands out: it's what somebody new worries about.
+ * comes first: it's what somebody new worries about.
  */
 export async function WhatTheySee({
   askedByLaw,
-  companyName,
+  company,
   line,
 }: {
   /** What the company said of whoever reads this. */
   askedByLaw?: readonly LawCard["name"][];
-  companyName: string;
+  company: { color: string | null; logo: string | null; name: string };
   line: string | null;
 }) {
   const locale = await getAppLocale();
-  const words = await getSeesWords({ companyName, locale });
+  const words = await getSeesWords({ companyName: company.name, locale });
   const said = askedByLaw?.map((name) => readWords(name, locale)).join(", ");
+  const { color, logo, name } = company;
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       {line && <p className="max-w-prose whitespace-pre-line">{line}</p>}
-      <div className="grid items-start gap-10 lg:grid-cols-2">
-        <section className="bg-muted flex flex-col gap-3 rounded-2xl px-5 pt-5 pb-2">
-          <h2 className="text-xl font-semibold tracking-[-0.02em]">{words.onlyYouTitle}</h2>
-          <Lines lines={ONLY_PERSON_SEES.map((id) => ({ id, words: words.onlyYou[id] }))} />
-        </section>
-        <PageSection className="lg:pt-5">
-          <PageSectionTitle>{words.theyTitle}</PageSectionTitle>
-          <Lines
-            lines={COMPANY_SEES.map((id) => ({
-              id,
-              ...(id === "askedByLaw" && { theirs: said }),
-              words: words.they[id],
-            }))}
-          />
-        </PageSection>
+      <div className="grid gap-4" style={SIDES}>
+        <Side
+          ground="neutral"
+          lines={ONLY_PERSON_SEES.map((id) => ({ id, words: words.onlyYou[id] }))}
+          mark={
+            <LessonPicture
+              className="size-9 shrink-0"
+              picture={getSticker("fingerprint")}
+              size={STICKER_SIZE}
+            />
+          }
+          title={words.onlyYouTitle}
+        />
+        <Side
+          ground={{ company: color }}
+          lines={COMPANY_SEES.map((id) => ({
+            id,
+            ...(id === "askedByLaw" && { theirs: said }),
+            words: words.they[id],
+          }))}
+          mark={<CompanyMark className="size-9" color={color} logo={logo} name={name} />}
+          title={words.theyTitle}
+        />
       </div>
-    </>
+    </div>
   );
 }
