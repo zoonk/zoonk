@@ -117,13 +117,16 @@ function AskedSkills({
 }) {
   const t = useExtracted();
   const toShare = useFormatShare();
-  const [least] = skills;
-  const href = canSeeStudents && least ? toPath[least.skillId] : undefined;
-  const isFirst = least !== undefined && href !== undefined && isLow(least.share);
+
+  const least = canSeeStudents
+    ? skills.find(({ isFine, share }) => isLow(share) && !isFine)
+    : undefined;
+
+  const href = least && toPath[least.skillId];
 
   return (
     <CoverShelf>
-      {isFirst && (
+      {least && href && (
         <SchoolCover
           actions={
             <EnterLink href={href} size="lg">
@@ -144,13 +147,16 @@ function AskedSkills({
         />
       )}
       <SkillCards
-        skills={(isFirst ? skills.slice(1) : skills).map(({ name, picture, share, skillId }) => ({
-          href: canSeeStudents ? toPath[skillId] : undefined,
-          id: skillId,
-          name,
-          picture,
-          share,
-        }))}
+        skills={skills
+          .filter((one) => one !== least)
+          .map(({ isFine, name, picture, share, skillId }) => ({
+            href: canSeeStudents ? toPath[skillId] : undefined,
+            id: skillId,
+            isFine: isFine ?? false,
+            name,
+            picture,
+            share,
+          }))}
         subjectKey={subjectKey}
       />
     </CoverShelf>

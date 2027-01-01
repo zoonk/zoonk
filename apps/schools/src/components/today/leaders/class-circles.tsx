@@ -13,6 +13,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { type CircleState, ClassCircle } from "../../look/class-circle";
+import { useHereWords } from "../../look/use-here-words";
 import { useNow } from "../use-now";
 
 type ClassDay = SchoolDay["classes"][number];
@@ -53,6 +54,7 @@ export function ClassCircles({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const sayHere = useHereWords();
   const now = useNow(asOf);
 
   if (!day || classes.length === 0) {
@@ -70,12 +72,7 @@ export function ClassCircles({
         </PageSectionTitle>
         <PageSectionDetail>
           {isToday
-            ? came &&
-              t({
-                description: "How many students are at school today, of how many were expected.",
-                message: "{here, number} of {of, number} here",
-                values: came,
-              })
+            ? came && sayHere({ ...came, isSoFar: classes.some((one) => one.came === null) })
             : formatIsoDate({ isoDate: day, locale, today, weekday: true })}
         </PageSectionDetail>
       </PageSectionHeader>

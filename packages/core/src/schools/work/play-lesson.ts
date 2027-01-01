@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { libraryLessonCompletionInputSchema } from "../../lesson-player/completion-input-contract";
@@ -12,6 +13,7 @@ import { shaped } from "../access/shaped";
 import { readCourseHome } from "../courses/find-course";
 import { isCourseOf } from "../courses/followed-course";
 import { oweSchoolWork } from "../due/school-due";
+import { classGoalSchema, readClassGoal } from "../goal/class-goal";
 import { answerLesson } from "./answer-given-lesson";
 import { lessonAnswerInput, lessonAnswerOutput, loadAnsweredScreen } from "./answer-lesson";
 import { findClassCourse, readOpenLessons } from "./class-course";
@@ -242,6 +244,8 @@ export const finishLesson = defineSchoolChange({
   output: z.object({
     /** Null when an answer they gave never arrived, so the lesson goes back to it. */
     finished: z.object(finishedLessonFields).nullable(),
+    /** What their class does together this week, with this lesson in it. Null when it has nothing, or isn't over. */
+    goal: classGoalSchema.nullable(),
   }),
   run: async (
     { db, loaded, now, school },
@@ -264,11 +268,16 @@ export const finishLesson = defineSchoolChange({
       return refuse("notForYou");
     }
 
-    return {
-      after: {},
-      before: null,
-      output: { finished: outcome.status === "finished" ? outcome.finished : null },
-    };
+    if (outcome.status !== "finished") {
+      return { after: {}, before: null, output: { finished: null, goal: null } };
+    }
+
+    const { classId } = foundRow(
+      await db.query.works.findFirst({ columns: { classId: true }, where: { id: workId } }),
+    );
+
+    const goal = await readClassGoal({ classId, db, now, timeZone: school.timeZone });
+    return { after: {}, before: null, output: { finished: outcome.finished, goal } };
   },
   target: ({ workId }) => ({ work: workId }),
 });

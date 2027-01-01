@@ -57,6 +57,8 @@ data class GivenLesson(
 /** What comes after a lesson: the subject's next one or, after the last, the certificate. */
 data class LessonAfter(
     val finished: FinishLessonOutputFinished,
+    /** How far the class is this week, from 0 to 1, with this lesson in it. */
+    val goal: Float? = null,
     val next: NextLesson? = null,
     val certificate: TakeCertificateOutput? = null,
 )
@@ -206,8 +208,9 @@ class LiveGivenLessonApi(
                 skippedWritingStepIds = skippedWriting.takeIf { it.isNotEmpty() },
                 unplayableStepIds = unplayable.takeIf { it.isNotEmpty() },
             )
-        val finished = api.ask(session) { learning.finishLesson(sent, UUID.randomUUID()) }.data.finished ?: return null
-        return LessonAfter(finished).after(session, given)
+        val saved = api.ask(session) { learning.finishLesson(sent, UUID.randomUUID()) }.data
+        val finished = saved.finished ?: return null
+        return LessonAfter(finished, saved.goal?.share?.toFloat()).after(session, given)
     }
 
     /** The lesson is saved either way: what comes next can fail and only then goes unsaid. */

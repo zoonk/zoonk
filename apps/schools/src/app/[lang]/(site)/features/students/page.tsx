@@ -87,7 +87,7 @@ async function GoalIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A student’s work done for the day, and the class close to its goal.",
+              message: "The end of a student’s lesson, and the class close to its goal.",
             })}
             at={[110, 60, 380, -4]}
             cut={385}

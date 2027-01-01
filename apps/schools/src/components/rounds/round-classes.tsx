@@ -8,7 +8,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
 import { SchoolCrest } from "../class/school-crest";
-import { useClassesDone } from "./use-classes-done";
+import { useTookIt } from "./use-took-it";
 
 type Progress = NonNullable<RoundPage["progress"]>;
 type Row = Progress["rows"][number];
@@ -35,7 +35,7 @@ function Crest({ school }: { school: RoundPage["schools"][number] | undefined })
  */
 export function RoundClasses({ page }: { page: RoundPage & { progress: Progress } }) {
   const t = useExtracted();
-  const sayDone = useClassesDone();
+  const sayTook = useTookIt();
 
   const {
     progress: { notIn, rows },
@@ -66,7 +66,7 @@ export function RoundClasses({ page }: { page: RoundPage & { progress: Progress 
               state={isDone ? "done" : "ready"}
               title={row.name}
             >
-              {isTown && !isDone && sayDone(row)}
+              {isTown && !isDone && sayTook(row)}
             </PictureCard>
           );
         })}

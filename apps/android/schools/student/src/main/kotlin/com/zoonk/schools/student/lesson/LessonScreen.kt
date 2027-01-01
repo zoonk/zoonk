@@ -216,12 +216,11 @@ private fun LessonEnd(
 ) {
     val after = model.after ?: return PageLoading()
     val goal: @Composable () -> Unit = {
-        val today by app.today.student.collectShown()
         val age =
             LocalPeopleHere.current.current
                 ?.who
                 ?.age
-        today.value?.goal?.let { ClassGoalLine(it.share.toFloat(), buddies = age != null && age < 13) }
+        after.goal?.let { ClassGoalLine(it, buddies = age != null && age < 13) }
     }
     val certificate = after.certificate
     val next = after.next

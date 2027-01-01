@@ -8,7 +8,6 @@ import { listLessonPictures } from "../../library/lessons/list-lesson-pictures";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readSharedLibrary } from "../access/shared-library";
-import { classGoalSchema, seeClassGoal } from "../goal/class-goal";
 import { listItemNames } from "../library/shared-items";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { listLessonsOfItems } from "../work/class-place";
@@ -88,8 +87,6 @@ export async function getMyLibrary(mine: MyWork): Promise<Library> {
 const myDaySchema = z.object({
   day: studentDaySchema,
   events: myWorkSchema.shape.events,
-  /** What their class does together this week. */
-  goal: classGoalSchema.nullable(),
   languages: myWorkSchema.shape.languages,
   today: myWorkSchema.shape.today,
 });
@@ -105,23 +102,10 @@ export async function getMyDay(): Promise<SchoolAnswer<z.output<typeof myDaySche
   }
 
   const { data: mine } = answer;
-  const { classId, events, languages, today } = mine;
+  const { events, languages, today } = mine;
+  const library = await getMyLibrary(mine);
 
-  const [library, goal] = await Promise.all([
-    getMyLibrary(mine),
-    classId ? askSchool(seeClassGoal, { classId }) : null,
-  ]);
-
-  return {
-    data: {
-      day: planDay({ library, mine }),
-      events,
-      goal: goal?.status === "ready" ? goal.data : null,
-      languages,
-      today,
-    },
-    status: "ready",
-  };
+  return { data: { day: planDay({ library, mine }), events, languages, today }, status: "ready" };
 }
 
 export const openMyDay = defineSchoolTask({

@@ -2,12 +2,12 @@ import { showTimeOfDay } from "@/lib/school-clock";
 import { type FamilyChild } from "@zoonk/core/schools/families/list-children";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { CalendarOffIcon, ClockIcon, HouseIcon } from "lucide-react";
+import { CalendarOffIcon, CircleDashedIcon, ClockIcon, HouseIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /**
  * Whether a child is at school, as a class said it, with its time: never when they came in, which nobody wrote down.
- * Nothing until a class has said something.
+ * Nothing before their class begins.
  */
 export async function TodayLine({
   timeZone,
@@ -60,6 +60,13 @@ export async function TodayLine({
     noClasses: {
       icon: <CalendarOffIcon aria-hidden="true" className="size-4" />,
       words: t("No classes today"),
+    },
+    notTaken: {
+      icon: <CircleDashedIcon aria-hidden="true" className="size-4" />,
+      words: t({
+        description: "Classes whose attendance nobody took yet.",
+        message: "No attendance yet",
+      }),
     },
   }[state];
 

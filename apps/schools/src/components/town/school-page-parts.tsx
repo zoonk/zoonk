@@ -3,7 +3,7 @@
 import { ClassCircle } from "@/components/look/class-circle";
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { ThingHead } from "@/components/look/thing-head";
-import { useTookIt } from "@/components/rounds/round-covers";
+import { useTookIt } from "@/components/rounds/use-took-it";
 import { useNow } from "@/components/today/use-now";
 import { getRoundPath } from "@/lib/rounds/round-paths";
 import { type TownTests } from "@zoonk/core/schools/rounds/town-tests";
@@ -19,6 +19,8 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SchoolCrest } from "../class/school-crest";
+import { useHereWords } from "../look/use-here-words";
+import { isSoFar } from "./is-so-far";
 
 type Leader = NonNullable<SeenTownSchool["leaders"]>[number];
 
@@ -115,6 +117,7 @@ export function SchoolHead({
 /** A school's classes from the first grade on, each as its circle with how many of it are here. */
 export function SchoolClasses({ school }: { school: SeenTownSchool }) {
   const t = useExtracted();
+  const sayHere = useHereWords();
   const now = useNow(school.asOf);
   const { classes, grades, here, lateAt } = school;
   const order = grades.map(({ key }) => key);
@@ -128,11 +131,7 @@ export function SchoolClasses({ school }: { school: SeenTownSchool }) {
         </PageSectionTitle>
         <PageSectionDetail>
           {here
-            ? t({
-                description: "How many students are at school today, of how many were expected.",
-                message: "{here, number} of {of, number} here",
-                values: { here: here.here, of: here.of },
-              })
+            ? sayHere({ ...here, isSoFar: isSoFar(school) })
             : isLate &&
               t({
                 description: "Classes whose attendance nobody took yet.",

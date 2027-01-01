@@ -13,6 +13,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { ON_COVER_CLASS } from "../look/school-cover";
+import { MeetingPlace } from "./meeting-times";
 import { QuestionPanel } from "./question-panel";
 import { type ShownSchool } from "./school-line";
 
@@ -84,10 +85,13 @@ export function MeetTogether({
           size={40}
         />
         <ul className="flex flex-col gap-1">
-          {times.map(({ deliveryId, time, who }) => (
-            <li className="flex min-h-11 items-center gap-5" key={deliveryId}>
+          {times.map(({ deliveryId, how, place, time, who }) => (
+            <li className="flex min-h-11 items-start gap-5 py-1.5" key={deliveryId}>
               <span className="min-w-20 text-lg font-semibold tabular-nums">{time}</span>
-              <span className="text-lg wrap-anywhere">{who}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-lg wrap-anywhere">{who}</span>
+                <MeetingPlace how={how} place={place} />
+              </span>
             </li>
           ))}
         </ul>

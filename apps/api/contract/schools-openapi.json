@@ -14404,10 +14404,19 @@
               "wrong"
             ],
             "additionalProperties": false
+          },
+          "goal": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassGoal"
+              }
+            ]
           }
         },
         "required": [
-          "finished"
+          "finished",
+          "goal"
         ],
         "additionalProperties": false
       },
@@ -20683,6 +20692,7 @@
                     "here",
                     "late",
                     "noClasses",
+                    "notTaken",
                     "unknown"
                   ]
                 }
@@ -20950,6 +20960,18 @@
             },
             "timeZone": {
               "type": "string"
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "inPerson",
+                "phone",
+                "video"
+              ]
+            },
+            "place": {
+              "nullable": true,
+              "type": "string"
             }
           },
           "required": [
@@ -20959,7 +20981,9 @@
             "slotId",
             "startsAt",
             "teacher",
-            "timeZone"
+            "timeZone",
+            "how",
+            "place"
           ],
           "additionalProperties": false
         }
@@ -22785,14 +22809,6 @@
               "additionalProperties": false
             }
           },
-          "goal": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ClassGoal"
-              }
-            ]
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -22808,7 +22824,6 @@
         "required": [
           "day",
           "events",
-          "goal",
           "languages",
           "today"
         ],
@@ -39872,12 +39887,17 @@
                     "phone",
                     "video"
                   ]
+                },
+                "place": {
+                  "nullable": true,
+                  "type": "string"
                 }
               },
               "required": [
                 "id",
                 "startsAt",
-                "how"
+                "how",
+                "place"
               ],
               "additionalProperties": false
             }
@@ -40878,6 +40898,10 @@
                   "additionalProperties": false
                 }
               },
+              "hasAdults": {
+                "nullable": true,
+                "type": "boolean"
+              },
               "hears": {
                 "nullable": true,
                 "type": "array",
@@ -40920,6 +40944,7 @@
             "required": [
               "alerts",
               "classes",
+              "hasAdults",
               "hears",
               "may",
               "name"

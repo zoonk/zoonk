@@ -140,7 +140,7 @@ private struct ChildMark: View {
     case .noClasses:
       words(
         LocalizedStringResource("No classes today", table: "Today"), symbol: "calendar.badge.minus")
-    case .unknown, .unrecognized:
+    case .notTaken, .unknown, .unrecognized:
       Image(systemName: "circle.dashed")
         .foregroundStyle(.mutedForeground)
         .accessibilityLabel(Text("Not known yet", tableName: "Today"))

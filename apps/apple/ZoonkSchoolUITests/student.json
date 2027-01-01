@@ -37,7 +37,6 @@
       "body": {
         "data": {
           "events": [],
-          "goal": { "share": 1 },
           "languages": ["en"],
           "today": "2026-12-24",
           "day": {

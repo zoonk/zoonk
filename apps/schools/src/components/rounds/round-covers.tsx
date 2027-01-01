@@ -10,22 +10,11 @@ import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
 import { useExtracted } from "next-intl";
+import { useTookIt } from "./use-took-it";
 
 type Tests = Awaited<ReturnType<typeof getTownTests>>["tests"];
 
 const THIN_RING = 5;
-
-/** How many classes took a test, of all that have it. It never says which one hasn't. */
-export function useTookIt() {
-  const t = useExtracted();
-
-  return ({ done, of }: { done: number; of: number }) =>
-    t({
-      description: "How many classes took a test, of all that have it.",
-      message: "{done, number} of {of, plural, one {# class} other {# classes}} took it",
-      values: { done, of },
-    });
-}
 
 /** A test many classes are taking, as a card among what waits. */
 export function useTestThing() {

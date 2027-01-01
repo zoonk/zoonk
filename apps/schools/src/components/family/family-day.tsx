@@ -40,16 +40,16 @@ async function readFamilyAway() {
         href: AWAY_PATH,
         label: t({
           description:
-            "[button] A parent with several children says that one won't come to school, or comes later.",
-          message: "Somebody’s away or late",
+            "[button] A parent with several children tells the school that one won't come, or comes later.",
+          message: "Say who’s away or late",
         }),
       }
     : {
         href: getAwayPath(first.id),
         label: t({
           description:
-            "[button] A parent says that their only child at school, {name}, won't come, or comes later.",
-          message: "{name} is away or late",
+            "[button] A parent tells the school that their only child there, {name}, won't come, or comes later.",
+          message: "Say {name} is away or late",
           values: { name: first.name },
         }),
       };
