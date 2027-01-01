@@ -1,7 +1,7 @@
 "use client";
 
 import { ActionRow } from "@/components/action-row";
-import { useDayWords } from "@/components/given/day";
+import { useDueWords, usePlainDate } from "@/components/given/day";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { useAway } from "@/components/people/away-sheet";
 import { useChange } from "@/components/use-change";
@@ -28,9 +28,10 @@ type Shown = { person: TrainingPerson; today: Date };
 /** Each fact of theirs about this training, a sentence a line. */
 function useFacts({ person, today }: Shown): string[] {
   const t = useExtracted();
-  const words = useDayWords(today);
+  const toDate = usePlainDate(today);
+  const toDue = useDueWords(today);
   const leftWords = useWhatsLeftWords();
-  const dayOf = (day: string) => words(new Date(day), "sentence");
+  const dayOf = (day: string) => toDate(new Date(day));
 
   if (person.kind === "covered") {
     return [
@@ -79,12 +80,11 @@ function useFacts({ person, today }: Shown): string[] {
 
   return [
     dueOn &&
-      new Date(dueOn) >= today &&
       t({
         description:
-          "The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.",
+          "The day something is for, over its title. {day} is “today”, a weekday such as “Friday” or a date such as “January 15”.",
         message: "By {day}",
-        values: { day: dayOf(dueOn) },
+        values: { day: toDue(new Date(dueOn), "sentence") },
       }),
     left && leftWords[left],
     !left &&

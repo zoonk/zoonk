@@ -1,6 +1,6 @@
 "use client";
 
-import { useDayWords } from "@/components/given/day";
+import { useDayWords, useDueWords } from "@/components/given/day";
 import { MonthFlag, MonthRoad, MonthStop, type MonthStopState } from "@/components/look/month-road";
 import { PracticeFace } from "@/components/look/practice-face";
 import { SettleCard } from "@/components/look/settle-card";
@@ -46,19 +46,21 @@ function toStopFace({ day, kind, person, who }: ShownMonthItem): React.ReactNode
 
 function useWhen(today: Date): (item: ShownMonthItem) => string | undefined {
   const locale = useAppLocale();
-  const dayOf = useDayWords(today);
+  const toDay = useDayWords(today);
+  const toDue = useDueWords(today);
 
   return ({ at, doneOn, dueOn }) => {
-    // A day that went by isn't said.
-    const day = doneOn ?? dueOn;
+    if (doneOn) {
+      return toDay(doneOn);
+    }
 
-    if (!day || (!doneOn && day < today)) {
+    if (!dueOn) {
       return;
     }
 
-    return [dayOf(day), !doneOn && at && formatTimeOfDay({ locale, time: at })]
-      .filter(Boolean)
-      .join(" ");
+    // The hour of a day that went by isn't one for today.
+    const hour = at && dueOn >= today && formatTimeOfDay({ locale, time: at });
+    return [toDue(dueOn), hour].filter(Boolean).join(" ");
   };
 }
 
@@ -113,7 +115,7 @@ export function TheirRoad({
 }) {
   const t = useExtracted();
   const whenOf = useWhen(today);
-  const dayOf = useDayWords(today);
+  const toDue = useDueWords(today);
   const [open, setOpen] = useState<OpenStop | null>(null);
   const mine = findMyStop({ items, me, today });
   const next = items.find(({ doneOn }) => !doneOn);
@@ -152,7 +154,7 @@ export function TheirRoad({
           );
         })}
         <MonthFlag
-          day={dayOf(lastDay)}
+          day={toDue(lastDay)}
           isReached={!next}
           title={t({ description: "A new person's first weeks at work.", message: "First month" })}
         />

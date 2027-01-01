@@ -21,7 +21,7 @@ export function GivenLine({
       dueOn &&
       t({
         description:
-          "The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.",
+          "The day something is for, over its title. {day} is “today”, a weekday such as “Friday” or a date such as “January 15”.",
         message: "By {day}",
         values: { day: toDay(dueOn, "sentence") },
       })
@@ -43,7 +43,7 @@ export function GivenLine({
           })
         : t({
             description:
-              "Under a course: the coworker who gave it, and the day it's for, such as “From Leo, by Wednesday”.",
+              "Under a course: the coworker who gave it, and the day it's for, such as “From Leo, by Wednesday” or “From Leo, by today”.",
             message: "{hasDay, select, yes {From {name}, by {day}} other {From {name}}}",
             values: {
               day: dueOn ? toDay(dueOn, "sentence") : "",

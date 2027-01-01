@@ -1095,7 +1095,7 @@ msgctxt "zSyU9Z"
 msgid "{count, plural, one {# month after they start} other {# months after they start}}"
 msgstr "{count, plural, one {# mese dopo l’inizio} other {# mesi dopo l’inizio}}"
 
-#. When a course is for. {day} is a date, such as Jan 8, or a weekday.
+#. When a course is for. {day} is “today”, a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/approve/for-whom.tsx
 msgctxt "jQX32w"
 msgid "by {day}"
@@ -2696,7 +2696,7 @@ msgctxt "khicIo"
 msgid "Remind {count, plural, one {# person} other {# people}}"
 msgstr "{count, plural, one {Ricordalo a # persona} other {Ricordalo a # persone}}"
 
-#. A message was written outside people's work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. A message was written outside people's work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/courses/going/remind.tsx
 msgctxt "tNZ9qN"
 msgid "It leaves {when}"
@@ -3849,7 +3849,7 @@ msgctxt "dVwB3J"
 msgid "{done, number} of {total, number}"
 msgstr "{done, number} su {total, number}"
 
-#. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
+#. The day something is for, over its title. {day} is “today”, a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/given/given-line.tsx
 #: src/components/required/training-person.tsx
 msgctxt "A7P3Er"
@@ -3862,7 +3862,7 @@ msgctxt "J5l9Nq"
 msgid "From {name}, for today"
 msgstr "Da {name}, per oggi"
 
-#. Under a course: the coworker who gave it, and the day it's for, such as “From Leo, by Wednesday”.
+#. Under a course: the coworker who gave it, and the day it's for, such as “From Leo, by Wednesday” or “From Leo, by today”.
 #: src/components/given/given-line.tsx
 msgctxt "S5vTey"
 msgid "{hasDay, select, yes {From {name}, by {day}} other {From {name}}}"
@@ -3932,7 +3932,13 @@ msgctxt "DAUzcC"
 msgid "Take it back"
 msgstr "Togli"
 
-#. [date-and-time] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time.
+#. When an email leaves, inside a sentence such as “It leaves today at 9:00 AM”. {time} is a time.
+#: src/components/hears/use-leaves-at.ts
+msgctxt "z_h36D"
+msgid "today at {time}"
+msgstr "oggi alle {time}"
+
+#. [date-and-time] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time. Any word your language needs before a day goes here: “am Montag um 9:00”, “el lunes a las 9:00”.
 #: src/components/hears/use-leaves-at.ts
 msgctxt "glROtB"
 msgid "{day} at {time}"
@@ -3944,7 +3950,7 @@ msgctxt "HjE08m"
 msgid "Work hours"
 msgstr "Orario di lavoro"
 
-#. After something was given or written to people of a company, outside their work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. After something was given or written to people of a company, outside their work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/hears/use-tell-sent.tsx
 msgctxt "15bRzN"
 msgid "{count, plural, one {The email leaves {when}} other {The emails leave {when}}}"
@@ -4312,7 +4318,7 @@ msgctxt "Tv-_2u"
 msgid "Excused"
 msgstr "Esonero"
 
-#. On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is a day such as “Friday” or “January 13”.
+#. On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is “today”, a weekday such as “Friday” or a date such as “January 13”.
 #: src/components/home/use-given-items.tsx
 msgctxt "LSsyc9"
 msgid "Yours, by {day}"
@@ -4393,7 +4399,7 @@ msgctxt "K9wo0L"
 msgid "{name} wants to show you a practice"
 msgstr "{name} vuole mostrarti un’esercitazione"
 
-#. Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by, such as Friday.
+#. Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by: “today”, a weekday such as “Friday” or a date.
 #: src/components/home/use-people-items.tsx
 msgctxt "lkWJNd"
 msgid "For {name}, who starts soon. By {day}"
@@ -4411,7 +4417,7 @@ msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, one {# persona entrerà quando la tua formula sarà attiva} many {# di persone entreranno quando la tua formula sarà attiva} other {# persone entreranno quando la tua formula sarà attiva}}"
 
-#. Under a training only a person can teach. {day} is the day people need it by, such as Friday or January 7.
+#. Under a training only a person can teach. {day} is the day people need it by: “today”, a weekday such as “Friday” or a date such as “January 7”.
 #: src/components/home/use-required-items.tsx
 msgctxt "LEkqqx"
 msgid "Somebody teaches it, by {day}"
@@ -5969,7 +5975,7 @@ msgctxt "S7_5f1"
 msgid "{done, number} of {people, number}"
 msgstr "{done, number} su {people, number}"
 
-#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a day such as “Monday” or “January 7”.
+#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is “today”, a weekday such as “Monday” or a date such as “January 7”.
 #: src/components/look/thing-head.tsx
 msgctxt "boNMn9"
 msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, by {day}"
@@ -7441,7 +7447,7 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "Persone del team {team}"
 
-#. Over a company's people, after some were added outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. Over a company's people, after some were added outside work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/people/held-invitations.tsx
 msgctxt "IYkxag"
 msgid "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}"
@@ -7465,7 +7471,7 @@ msgctxt "hW3LKV"
 msgid "Invited on {day}"
 msgstr "Data dell’invito: {day}"
 
-#. On the page of somebody new. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. On the page of somebody new. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/people/invited-line.tsx
 msgctxt "fvPWfe"
 msgid "Their invitation leaves {when}"

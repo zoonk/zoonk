@@ -1,7 +1,7 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { useDayWords } from "@/components/given/day";
+import { useDayWords, usePlainDate } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
 import { CertificateRow } from "@/components/results/certificate-row";
@@ -32,7 +32,7 @@ type KeptRecord = LeftPerson["records"][number];
 /** Until when a law may ask for it, or the day we'd have to know to say. */
 function useStays(stays: KeptRecord["stays"], today: Date): string | null {
   const t = useExtracted();
-  const words = useDayWords(today);
+  const toDate = usePlainDate(today);
 
   if (!stays) {
     return null;
@@ -52,7 +52,7 @@ function useStays(stays: KeptRecord["stays"], today: Date): string | null {
     description:
       "Under a record of somebody's training: a law asks the company to keep it. {day} is a date.",
     message: "The law asks for it until {day}",
-    values: { day: words(stays.until, "sentence") },
+    values: { day: toDate(stays.until) },
   });
 }
 

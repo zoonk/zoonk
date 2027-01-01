@@ -31,7 +31,7 @@ export function useRequiredItems({ company, today }: OnHome) {
         key: id,
         line: t({
           description:
-            "Under a training only a person can teach. {day} is the day people need it by, such as Friday or January 7.",
+            "Under a training only a person can teach. {day} is the day people need it by: “today”, a weekday such as “Friday” or a date such as “January 7”.",
           message: "Somebody teaches it, by {day}",
           values: { day: toDay(dueOn, "sentence") },
         }),

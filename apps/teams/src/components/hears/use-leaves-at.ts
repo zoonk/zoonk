@@ -20,17 +20,26 @@ export function useLeavesAt() {
     const day = toIsoDay(leavesAt);
     const isNear = daysBetween(new Date(today), new Date(day)) < A_WEEK;
 
-    return t({
-      description:
-        "[date-and-time] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time.",
-      message: "{day} at {time}",
-      values: {
-        day: isNear ? formatWeekday(leavesAt) : formatDate(day, "sentence", { weekday: true }),
-        time: formatTimeOfDay({
-          locale,
-          time: leavesAt.toISOString().slice(CLOCK_START, CLOCK_END),
-        }),
-      },
+    const time = formatTimeOfDay({
+      locale,
+      time: leavesAt.toISOString().slice(CLOCK_START, CLOCK_END),
     });
+
+    return day === today
+      ? t({
+          description:
+            "When an email leaves, inside a sentence such as “It leaves today at 9:00 AM”. {time} is a time.",
+          message: "today at {time}",
+          values: { time },
+        })
+      : t({
+          description:
+            "[date-and-time] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time. Any word your language needs before a day goes here: “am Montag um 9:00”, “el lunes a las 9:00”.",
+          message: "{day} at {time}",
+          values: {
+            day: isNear ? formatWeekday(leavesAt) : formatDate(day, "sentence", { weekday: true }),
+            time,
+          },
+        });
   };
 }

@@ -12,11 +12,26 @@ function getYear(away: number): "always" | "never" {
   return Math.abs(away) < DAYS_WITHOUT_YEAR ? "never" : "always";
 }
 
-export function useDayWords(today: Date) {
-  const t = useExtracted();
+/** Always the date, for a sentence that no language writes with “today”: “Done on January 5”, “Away until Jan 5”. */
+export function usePlainDate(today: Date) {
   const locale = useAppLocale();
 
-  return (day: Date, role: DateRole = "row"): string => {
+  return (day: Date, role: DateRole = "sentence"): string =>
+    formatIsoDate({
+      isoDate: toIsoDay(day),
+      locale,
+      role,
+      today: toIsoDay(today),
+      year: getYear(daysBetween(today, day)),
+    });
+}
+
+function useNearWords(today: Date) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const toDate = usePlainDate(today);
+
+  return (day: Date, role: DateRole): string => {
     const away = daysBetween(today, day);
 
     if (away === 0) {
@@ -30,20 +45,23 @@ export function useDayWords(today: Date) {
       return formatWeekdayName({ locale, weekday: day.getUTCDay(), width });
     }
 
-    return formatIsoDate({
-      isoDate: toIsoDay(day),
-      locale,
-      role,
-      today: toIsoDay(today),
-      year: getYear(away),
-    });
+    return toDate(day, role);
   };
 }
 
-/** The day something is for. One that passed is for today: nothing here says somebody is late. */
+/** A day on its own: “Today”, “Fri” or “Jan 5”. */
+export function useDayWords(today: Date) {
+  const words = useNearWords(today);
+  return (day: Date): string => words(day, "row");
+}
+
+/**
+ * The day something is for, on its own or after “by”: “by today”, “by Friday”, “by January 15”. One that passed is
+ * for today: nothing here says somebody is late.
+ */
 export function useDueWords(today: Date) {
-  const words = useDayWords(today);
-  return (day: Date, role?: DateRole): string => words(latest(day, today), role);
+  const words = useNearWords(today);
+  return (day: Date, role: DateRole = "row"): string => words(latest(day, today), role);
 }
 
 export function useDateWords(today: Date) {

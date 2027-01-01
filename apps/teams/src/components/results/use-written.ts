@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { useDueWords } from "@/components/given/day";
 import { useExtracted } from "next-intl";
 
 /** A day that passed isn't said: it's theirs to do, and never late. */
@@ -7,7 +7,7 @@ export function useWritten(
   today: Date,
 ): string {
   const t = useExtracted();
-  const words = useDayWords(today);
+  const toDue = useDueWords(today);
 
   const ask = t({
     description: "Ends a short message from whoever leads somebody.",
@@ -28,7 +28,7 @@ export function useWritten(
           description:
             "Begins a short message from whoever leads somebody. {title} is a course and {day} a weekday or a date.",
           message: "Hi! “{title}” is for {day}.",
-          values: { day: words(dueOn, "sentence"), title },
+          values: { day: toDue(dueOn, "sentence"), title },
         })
       : t({
           description:

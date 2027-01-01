@@ -104,7 +104,7 @@ export function useGivenItem(onHome: OnHome) {
     return dueOn
       ? t({
           description:
-            "On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is a day such as “Friday” or “January 13”.",
+            "On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is “today”, a weekday such as “Friday” or a date such as “January 13”.",
           message: "Yours, by {day}",
           values: { day: toDay(dueOn, "sentence") },
         })

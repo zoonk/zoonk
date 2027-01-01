@@ -1,7 +1,7 @@
 "use client";
 
 import { useCompany } from "@/components/app/company-context";
-import { useDayWords } from "@/components/given/day";
+import { usePlainDate } from "@/components/given/day";
 import { useLanguageName } from "@/components/given/given-title";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { HardSubjects, Helped, Said } from "@/components/results/progress";
@@ -216,7 +216,7 @@ export function AboutIt({
   const t = useExtracted();
   const format = useFormatter();
   const { canTeach, hard, helped, keeper, news, said, today, trainingId } = seen;
-  const toDay = useDayWords(today);
+  const toDate = usePlainDate(today);
   const isClosed = useCompany()?.current.isClosed === true;
   const [opened, setOpened] = useState<"hard" | "news" | "said" | null>(null);
   const close = () => setOpened(null);
@@ -280,7 +280,7 @@ export function AboutIt({
               description:
                 "Beside how many people know what changed in a course. {day} is when they were told, such as “Dec 12”.",
               message: "{day} change",
-              values: { day: toDay(news.on) },
+              values: { day: toDate(news.on, "row") },
             })}
             open={{ onClick: () => setOpened("news") }}
           >

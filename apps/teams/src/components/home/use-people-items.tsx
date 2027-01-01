@@ -142,7 +142,7 @@ export function useNewPersonItem({ company, ground, today }: OnHome) {
       line: isBefore
         ? t({
             description:
-              "Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by, such as Friday.",
+              "Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by: “today”, a weekday such as “Friday” or a date.",
             message: "For {name}, who starts soon. By {day}",
             values: { day: toDay(dueOn, "sentence"), name },
           })

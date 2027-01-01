@@ -1,6 +1,6 @@
 "use client";
 
-import { useDayWords } from "@/components/given/day";
+import { useDueWords } from "@/components/given/day";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { listShortNames } from "@/components/people/short-names";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
@@ -12,7 +12,8 @@ import { TrainingPersonSheet } from "./training-person";
 /** Under a face only what's theirs alone: the day everybody shares is under the training's name. */
 function useDetail({ day, today }: { day: string | null; today: Date }) {
   const t = useExtracted();
-  const words = useDayWords(today);
+  const toDue = useDueWords(today);
+  const shared = day && toDue(new Date(day));
 
   const detailOf = (person: TrainingPerson): string | null => {
     if (person.kind === "covered") {
@@ -29,8 +30,8 @@ function useDetail({ day, today }: { day: string | null; today: Date }) {
           });
     }
 
-    const { dueOn } = person;
-    return dueOn && dueOn !== day && new Date(dueOn) >= today ? words(new Date(dueOn)) : null;
+    const own = person.dueOn && toDue(new Date(person.dueOn));
+    return own === shared ? null : own;
   };
 
   return detailOf;

@@ -36,7 +36,7 @@ export function useTellSent(company: string) {
       leavesAt &&
         t({
           description:
-            "After something was given or written to people of a company, outside their work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.",
+            "After something was given or written to people of a company, outside their work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.",
           message: "{count, plural, one {The email leaves {when}} other {The emails leave {when}}}",
           values: { count: people, when: toLeavesAt(leavesAt) },
         }),

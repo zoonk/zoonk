@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { useDueWords } from "@/components/given/day";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { useEvery } from "@/components/required/use-rule-words";
 import {
@@ -44,7 +44,7 @@ function WhoGets({ everyMonths, people, whoeverJoins }: Given) {
 
 function ByWhen({ by, today }: { by: By; today: Date }) {
   const t = useExtracted();
-  const words = useDayWords(today);
+  const toDue = useDueWords(today);
 
   if (by.kind === "monthsIn") {
     return t({
@@ -56,9 +56,10 @@ function ByWhen({ by, today }: { by: By; today: Date }) {
 
   return by.kind === "day"
     ? t({
-        description: "When a course is for. {day} is a date, such as Jan 8, or a weekday.",
+        description:
+          "When a course is for. {day} is “today”, a weekday such as “Friday” or a date such as “January 15”.",
         message: "by {day}",
-        values: { day: words(new Date(by.day)) },
+        values: { day: toDue(new Date(by.day), "sentence") },
       })
     : t({
         description: "When a course is for, counted from each person's first day at work.",
