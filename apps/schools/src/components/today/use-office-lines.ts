@@ -14,7 +14,7 @@ export function useDrawPlans() {
       : [
           {
             action: t({
-              description: "On a button. Opens the teachers' plans somebody has to read.",
+              description: "[button] Opens the teachers' plans somebody has to read.",
               message: "Read them",
             }),
             end: String(count),
@@ -71,7 +71,7 @@ export function useDrawLate() {
 
   return ({ id, late }: WaitingSchool): DrawnLine[] =>
     [...Map.groupBy(late, ({ by }) => by)].map(([name, own]) => ({
-      action: t({ description: "On a button. Opens one thing that waits.", message: "See it" }),
+      action: t({ description: "[button] Opens one thing that waits.", message: "See it" }),
       end: nameSome([...new Set(own.map(({ className }) => className))]),
       href: `/today/late?school=${id}`,
       quantity: null,

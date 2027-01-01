@@ -40,6 +40,24 @@ export async function chapterCoversWorkflow({
   return covers ? saveChapterCoversStep(covers) : "skipped";
 }
 
+/** Writes the covers these chapters miss, in runs of their own. */
+export async function startChapterCovers({
+  analytics,
+  chapterIds,
+  guestId,
+}: Omit<ChapterCoversInput, "chapterId"> & { chapterIds: readonly string[] }): Promise<void> {
+  await settle(
+    "chapterCoversStart",
+    chapterIds.map((chapterId) =>
+      startOnce(
+        chapterCoversWorkflow,
+        [{ analytics, chapterId, guestId }],
+        getChapterCoversToken(chapterId),
+      ),
+    ),
+  );
+}
+
 type GoalCoversInput = { goalId: string; platform?: AnalyticsPlatform | null };
 
 /** @public Tests run it whole. */
@@ -54,17 +72,7 @@ export async function goalCoversWorkflow({ goalId, platform }: GoalCoversInput):
 
   const { chapterIds, guestId, userId } = ahead;
   const analytics = { distinctId: userId, goalId, platform };
-
-  await settle(
-    "chapterCoversStart",
-    chapterIds.map((chapterId) =>
-      startOnce(
-        chapterCoversWorkflow,
-        [{ analytics, chapterId, guestId }],
-        getChapterCoversToken(chapterId),
-      ),
-    ),
-  );
+  await startChapterCovers({ analytics, chapterIds, guestId });
 }
 
 /**

@@ -1,4 +1,5 @@
 "use client";
+import { getKindPicture } from "@/components/look/kind-stickers";
 import { SchoolCover } from "@/components/look/school-cover";
 import { openNextLesson } from "@/lib/lesson/student-lesson-requests";
 import { getLessonPath } from "@/lib/school-paths";
@@ -29,11 +30,13 @@ export function StudentLesson({
   classSubjectId,
   courseId,
   language,
+  name,
   seen,
 }: {
   classSubjectId: string;
   courseId: string;
   language: string;
+  name?: string;
   seen: z.output<typeof seeMyLanguage.output>;
 }) {
   const t = useExtracted();
@@ -114,7 +117,6 @@ export function StudentLesson({
         {...review}
         classSubjectId={classSubjectId}
         courseId={courseId}
-        language={language}
         onAnswer={(meaning, result) => setReview({ ...review, choice: meaning, result })}
         continueReview={continueReview}
       />
@@ -154,13 +156,13 @@ export function StudentLesson({
   return (
     <SchoolCover
       ground="language"
-      tag={language}
       title={
         shouldCheck
           ? t("Where do you start?")
           : (lesson?.title ?? t("Your first lesson is on its way"))
       }
-      picture={lesson?.picture ?? null}
+      line={name}
+      picture={lesson?.picture ?? getKindPicture("talk")}
       chip={target > 0 && <PracticeRing minutes={minutes} target={target} />}
       actions={
         shouldCheck ? (
@@ -188,7 +190,6 @@ function ReviewQuestion({
   result,
   choice,
   word,
-  language,
   onAnswer,
   continueReview,
 }: {
@@ -198,7 +199,6 @@ function ReviewQuestion({
   result: Review | null;
   choice: string | null;
   word: Word;
-  language: string;
   onAnswer: (meaning: string, result: Review) => void;
   continueReview: (word: Word | null, opener: boolean) => void;
 }) {
@@ -207,9 +207,8 @@ function ReviewQuestion({
 
   return (
     <SchoolCover
-      picture={null}
+      picture={getKindPicture("talk")}
       ground="language"
-      tag={language}
       title={word.text}
       actions={
         <>

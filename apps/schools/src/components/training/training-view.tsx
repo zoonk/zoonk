@@ -37,7 +37,15 @@ export function TrainingView({
     ].join(", ");
 
   if (courses.length + certificates.length === 0) {
-    return <p className="text-muted-foreground text-base">{t("Nothing here yet")}</p>;
+    return (
+      <CoverShelf>
+        <SchoolCover
+          ground="calm"
+          picture={getKindPicture("training")}
+          title={t("Nothing here yet")}
+        />
+      </CoverShelf>
+    );
   }
 
   return (

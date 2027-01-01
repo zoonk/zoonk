@@ -53,28 +53,31 @@ const missedClassSchema = z
   .meta({ id: "MissedClass" });
 export type MissedClass = z.output<typeof missedClassSchema>;
 
-export const studentDaySchema = z.object({
-  /** What the class did on the days they weren't here, in order. Null when nothing is left of it. */
-  catchUp: z
-    .array(
-      z.object({
-        /** What there's only to look at. */
-        classes: z.array(missedClassSchema),
-        day: z.string(),
-        items: z.array(dayItemSchema),
-      }),
-    )
-    .nullable(),
-  due: z.array(dayItemSchema),
-  /** A teacher has the class open on `top` right now, so it comes before anything they missed. */
-  isInClass: z.boolean(),
-  /** The next lesson of each subject, when there's nothing else to do. */
-  next: z.array(dayItemSchema),
-  replies: z.array(dayItemSchema),
-  /** The languages they learn at their own pace. What's next in one is asked of the language itself. */
-  speaking: z.array(z.object({ courseId: z.string(), subject: ownSubjectSchema })),
-  tests: z.array(dayItemSchema),
-  /** The one thing to do now. */
-  top: dayItemSchema.nullable(),
-});
+/** What there is to do, in everything they're taught or in one subject. */
+export const studentDaySchema = z
+  .object({
+    /** What the class did on the days they weren't here, in order. Null when nothing is left of it. */
+    catchUp: z
+      .array(
+        z.object({
+          /** What there's only to look at. */
+          classes: z.array(missedClassSchema),
+          day: z.string(),
+          items: z.array(dayItemSchema),
+        }),
+      )
+      .nullable(),
+    due: z.array(dayItemSchema),
+    /** A teacher has the class open on `top` right now, so it comes before anything they missed. */
+    isInClass: z.boolean(),
+    /** The next lesson of each subject, when there's nothing else to do. */
+    next: z.array(dayItemSchema),
+    replies: z.array(dayItemSchema),
+    /** The languages they learn at their own pace. What's next in one is asked of the language itself. */
+    speaking: z.array(z.object({ courseId: z.string(), subject: ownSubjectSchema })),
+    tests: z.array(dayItemSchema),
+    /** The one thing to do now. */
+    top: dayItemSchema.nullable(),
+  })
+  .meta({ id: "StudentDay" });
 export type StudentDay = z.output<typeof studentDaySchema>;

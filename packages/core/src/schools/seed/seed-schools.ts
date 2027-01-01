@@ -1321,7 +1321,7 @@ export async function seedSchools(): Promise<void> {
   ]);
 
   await seedRiverbendTeam();
-  await seedSpanish(RIVERBEND);
+  const spoken = await seedSpanish(RIVERBEND);
   await seedUniversity();
   await seedClassYear(YEAR_AT_JARDIM);
   await seedClassYear({ className: "6.º A", school: ACACIAS });
@@ -1358,7 +1358,7 @@ export async function seedSchools(): Promise<void> {
     { course: "check-in-class:pt", key: JARDIM.key, minutes: [7], who: ["Marina", "Alves"] },
   ]);
 
-  await seedPictures([...units, ...heard]);
+  await seedPictures([...units, ...heard, ...spoken]);
 
   // One classes are taking now, a town's and a school's own.
   for (const round of ROUNDS) {

@@ -1,15 +1,19 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { cacheLife } from "next/cache";
 import { z } from "zod";
 import { listTrainingCoursesById } from "../../courses/training-courses";
-import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { type CourseUnit } from "../../library/courses/load-course-lessons";
+import { loadLanguagePath } from "../../library/courses/load-language-path";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { seeMyLanguage } from "../language/placement";
 import { defineSchoolTask } from "../phone/define-school-task";
-import { dayItemSchema, ownSubjectSchema } from "./day-contract";
+import { dayItemSchema, ownSubjectSchema, studentDaySchema } from "./day-contract";
 import { getMyLibrary } from "./get-my-day";
 import { listMyWork, myWorkSchema } from "./list-my-work";
-import { openCourse, toLessonItem } from "./plan-day";
+import { openCourse, planDay, toItem, toLessonItem } from "./plan-day";
+import { type LessonState, planTopics, subjectTopicSchema } from "./plan-subject";
 
 const mySubjectsSchema = z.object({
   languages: myWorkSchema.shape.languages,
@@ -59,28 +63,18 @@ export async function getMySubjects(): Promise<SchoolAnswer<z.output<typeof mySu
   return { data: { languages: mine.languages, subjects }, status: "ready" };
 }
 
-const subjectLessonSchema = z.object({
-  /** Null for one the class hasn't reached. */
-  item: dayItemSchema.nullable(),
-  key: z.string(),
-  picture: lessonIconSchema,
-  state: z.enum(["ahead", "done", "next", "open"]),
-  title: z.string(),
-});
-export type SubjectLesson = z.output<typeof subjectLessonSchema>;
-
 const mySubjectPageSchema = z.object({
+  /** The same as their Today, in this one subject. */
+  day: studentDaySchema,
   /** The course they finished, whose certificate is theirs. Null before that. */
   finishedCourseId: uuidSchema().nullable(),
   languages: myWorkSchema.shape.languages,
-  /** Work of the subject that isn't one of its lessons, newest first. */
-  others: z.array(dayItemSchema.extend({ isDone: z.boolean() })),
-  /** The course of a language they learn at their own pace. Null for any other subject. */
-  speakingCourseId: uuidSchema().nullable(),
   subject: ownSubjectSchema,
-  units: z.array(
-    z.object({ id: z.string(), lessons: z.array(subjectLessonSchema), title: z.string() }),
-  ),
+  today: myWorkSchema.shape.today,
+  /** The one they're on, a few ahead, then those they had, newest first. */
+  topics: z.array(subjectTopicSchema),
+  /** What they handed in that isn't a lesson of the course, newest first. */
+  work: z.array(dayItemSchema),
 });
 export type MySubjectPage = z.output<typeof mySubjectPageSchema>;
 
@@ -95,7 +89,49 @@ async function findFinishedCourse(opened: ReturnType<typeof openCourse>): Promis
   return course?.isWhole && course.lessons.every(({ id }) => done.has(id)) ? course.id : null;
 }
 
-/** One subject in the course's own order: what's done, what's next and what the class hasn't reached. */
+/** Every lesson of a language's course, written or not. Its outline may be a few minutes old. */
+async function getLanguageUnits(courseId: string): Promise<CourseUnit[]> {
+  "use cache";
+  cacheLife("minutes");
+
+  const path = await loadLanguagePath(courseId);
+  const byChapter = Map.groupBy(path?.lessons ?? [], ({ chapterId }) => chapterId);
+
+  return [...byChapter].map(([id, lessons]) => ({
+    id,
+    lessons: lessons.map(({ id: lessonId, minutes, picture, title }) => ({
+      id: lessonId,
+      minutes,
+      picture,
+      title,
+    })),
+    title: lessons[0]?.chapterTitle ?? "",
+  }));
+}
+
+/** Where a student is in a language, which is for the language itself to say. */
+async function readLanguageTopics({
+  classSubjectId,
+  courseId,
+}: {
+  classSubjectId: string;
+  courseId: string;
+}) {
+  const [answer, units] = await Promise.all([
+    askSchool(seeMyLanguage, { classSubjectId, courseId }),
+    getLanguageUnits(courseId),
+  ]);
+
+  const mine = answer.status === "ready" ? answer.data : null;
+
+  return {
+    lessonOn: mine?.lessonOn ?? null,
+    next: mine?.lesson?.review === false ? mine.lesson.id : null,
+    units,
+  };
+}
+
+/** One subject as they'd meet it on Today, then its topics and what they handed in. */
 export async function getMySubject({
   classSubjectId,
 }: {
@@ -109,91 +145,70 @@ export async function getMySubject({
     return answer;
   }
 
-  const { data: mine } = answer;
-  const subject = mine.subjects.find(({ id }) => id === classSubjectId);
+  const subject = answer.data.subjects.find(({ id }) => id === classSubjectId);
 
   if (!subject) {
     return { status: "notFound" };
   }
 
+  const mine = {
+    ...answer.data,
+    subjects: [subject],
+    work: answer.data.work.filter((given) => given.classSubjectId === subject.id),
+  };
+
   const library = await getMyLibrary(mine);
   const opened = openCourse({ library, mine, subject });
-  const isOpen = new Set(opened?.open.map(({ id }) => id));
 
-  const inCourse = new Set(
-    opened?.course.units.flatMap(({ lessons }) => lessons.map(({ id }) => id)),
-  );
+  const language =
+    opened && subject.language
+      ? await readLanguageTopics({ classSubjectId, courseId: opened.courseId })
+      : null;
 
-  const getState = (id: string): SubjectLesson["state"] => {
-    if (opened?.doneLessonIds.includes(id)) {
+  const units = language?.units ?? opened?.course.units ?? [];
+  const next = language ? language.next : opened?.next?.id;
+  const done = new Set(opened?.doneLessonIds);
+  const open = new Set(language ? [] : opened?.open.map(({ id }) => id));
+  const inCourse = new Set(units.flatMap(({ lessons }) => lessons.map(({ id }) => id)));
+
+  const getState = (id: string): LessonState => {
+    if (done.has(id)) {
       return "done";
     }
 
-    // Where they are in a language is for the language itself to say.
-    if (subject.language) {
+    if (!mine.isYearOpen) {
       return "ahead";
     }
 
-    if (opened?.next?.id === id) {
+    if (next === id) {
       return "next";
     }
 
-    return isOpen.has(id) && mine.isYearOpen ? "open" : "ahead";
+    return open.has(id) ? "open" : "ahead";
   };
 
-  const others = mine.work
-    .filter(
-      ({ classSubjectId: id, isGiven, isOpen: canTake, kind, lessonId }) =>
-        id === subject.id &&
-        isGiven &&
-        kind !== "quickCheck" &&
-        // A test shows while they can take it. How it went is with their marks.
-        (kind !== "test" || canTake) &&
-        !(lessonId && inCourse.has(lessonId)),
-    )
-    .toReversed();
+  const handedIn = mine.work.filter(
+    ({ isDone, isGiven, kind, lessonId }) =>
+      isDone && isGiven && kind !== "quickCheck" && !(lessonId && inCourse.has(lessonId)),
+  );
 
   return {
     data: {
+      day: planDay({ library, mine }),
       finishedCourseId: await findFinishedCourse(opened),
       languages: mine.languages,
-      others: others.map((given) => ({
-        dueOn: given.dueOn,
-        hasWords: given.repliedAt !== null,
-        isAgain: given.kind === "test" && given.isDone,
-        isDone: given.isDone,
-        isMissed: false,
-        isOpen: true,
-        isStarted: given.isStarted,
-        key: given.id,
-        kind: given.kind,
-        minutes: null,
-        opens: { assignmentId: given.id },
-        opensOn: given.opensOn,
-        picture: library.lessons.get(given.lessonId ?? "")?.picture ?? null,
-        subject,
-        title: given.title ?? (given.lessonId && library.lessons.get(given.lessonId)?.title) ?? "",
-      })),
-      speakingCourseId: subject.language ? subject.courseId : null,
       subject,
-      units: (opened?.course.units ?? []).map(({ id, lessons, title }) => ({
-        id,
-        lessons: lessons.map((lesson) => {
-          const state = getState(lesson.id);
-
-          return {
-            item:
-              state === "ahead" || !opened
-                ? null
-                : toLessonItem({ courseId: opened.courseId, lesson, library, mine, subject }),
-            key: lesson.id,
-            picture: lesson.picture,
-            state,
-            title: lesson.title,
-          };
-        }),
-        title,
-      })),
+      today: mine.today,
+      topics: opened
+        ? planTopics({
+            getState,
+            lessonOn: language ? language.lessonOn : (next ?? null),
+            toItem: (lesson) =>
+              toLessonItem({ courseId: opened.courseId, lesson, library, mine, subject }),
+            units,
+          })
+        : [],
+      work: handedIn.toReversed().map((given) => toItem({ given, library, subject })),
     },
     status: "ready",
   };
