@@ -111,9 +111,11 @@ export function ClassCheckRow({
   );
 
   return onOpen ? (
-    <ListRowButton onClick={onOpen}>{row}</ListRowButton>
+    <ListRowButton className="py-1.5" onClick={onOpen}>
+      {row}
+    </ListRowButton>
   ) : (
-    <ListRow>
+    <ListRow className="py-1.5">
       {row}
       <ListRowChevronSpace />
     </ListRow>

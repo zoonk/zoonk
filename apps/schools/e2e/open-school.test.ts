@@ -116,9 +116,9 @@ test("the office answers what a list doesn't say, one page at a time, before it 
   await page.getByRole("textbox", { name: "What’s Sofia2007’s name?" }).fill("Sofia Reyes");
   await go.click();
 
-  await expect(page.getByRole("heading", { name: /^When was .*Leo.* born\?$/u })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "When were they born?" })).toBeVisible();
 
-  await page.getByLabel(/^When .*Leo.* was born$/u).fill("2015-03-31");
+  await page.getByLabel("When PARK, Leo was born").fill("2015-03-31");
   await go.click();
 
   await expect(page.getByRole("heading", { name: "Are these the same person?" })).toBeVisible();

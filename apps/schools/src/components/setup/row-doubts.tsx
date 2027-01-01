@@ -100,17 +100,12 @@ export function BirthDatesDoubt({ asking, doubts }: { asking: Asking; doubts: Do
   const t = useExtracted();
   const formId = useId();
   const [typed, setTyped] = useState<Partial<Record<string, string>>>({});
-  const [only, ...others] = doubts;
 
   return (
     <ListQuestion
       asking={asking}
       send={{ form: formId, isReady: true }}
-      title={
-        only && others.length === 0
-          ? t("When was {name} born?", { name: only.name })
-          : t("When were they born?")
-      }
+      title={t("When were they born?")}
     >
       <form
         id={formId}
