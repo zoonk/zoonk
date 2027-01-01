@@ -29,6 +29,7 @@ import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { OnlyTests } from "./only-tests";
 import { OwnWork } from "./own-work";
 
 type Props = PageProps<"/[lang]/classes/[classId]/give">;
@@ -100,30 +101,6 @@ async function KindShelf({ kind, ...to }: For & { kind: "lesson" | "practice" | 
     <Shelf {...to} kind={kind}>
       {shelf}
     </Shelf>
-  );
-}
-
-async function OnlyTests({
-  classId,
-  classSubjectId,
-  seen: { languages, name },
-  subjects,
-}: For & { seen: SeenClass; subjects: SeenClass["subjects"] }) {
-  const [t, menu] = await Promise.all([getExtracted(), getGiveMenu({ classSubjectId })]);
-
-  return (
-    <PlaceChildPage
-      back={{ href: getClassPath(classId, classSubjectId), label: name }}
-      title={t({ description: "Something a teacher may give a class.", message: "A test" })}
-    >
-      <GiveSubjects
-        classId={classId}
-        current={classSubjectId}
-        languages={languages}
-        subjects={subjects}
-      />
-      <GiveTest classSubjectId={classSubjectId} menu={readyOrMissing(menu) ?? notFound()} />
-    </PlaceChildPage>
   );
 }
 
@@ -212,6 +189,7 @@ async function BestGuess({
 
   const { canListen, lessons, skills, topics } = menu;
   const targets = guess && what ? guess.personIds : forIds;
+
   const kinds = (
     <GiveKinds
       classId={classId}
@@ -294,6 +272,7 @@ async function BestGuess({
 async function Give({ params, searchParams }: Props) {
   const [{ classId }, query] = await Promise.all([params, searchParams]);
   const { dueOn, personIds } = readGiveTo(query);
+
   const [lessonId, skillId, textId, taskId] = [
     readId(query.lesson),
     readId(query.skill),
@@ -304,17 +283,10 @@ async function Give({ params, searchParams }: Props) {
   const make = GIVEN_KINDS.find((kind) => kind === query.make);
 
   const asked = readId(query.subject);
-  const next = getGivePath({
-    classId,
-    dueOn,
-    personIds,
-    subjectId: asked,
-    lessonId,
-    skillId,
-    textId,
-    taskId,
-    make,
-  });
+
+  const work = { lessonId, make, skillId, taskId, textId };
+  const next = getGivePath({ ...work, classId, dueOn, personIds, subjectId: asked });
+
   const answer = await getClass({ classId });
 
   if (answer.status === "signedOut") {
@@ -323,6 +295,7 @@ async function Give({ params, searchParams }: Props) {
 
   const seen = readyOrMissing(answer);
   const subjects = seen.subjects.filter(({ mayGiveWork }) => mayGiveWork);
+
   const { id: classSubjectId } =
     subjects.find(({ id }) => id === asked) ?? subjects[0] ?? notFound();
 
@@ -341,10 +314,6 @@ async function Give({ params, searchParams }: Props) {
   }
 
   // A school without our lessons gives tests with its own questions, so they're the whole page.
-  if (!seen.hasLessons && personIds.length > 0) {
-    notFound();
-  }
-
   if (!seen.hasLessons) {
     return <OnlyTests {...to} seen={seen} subjects={subjects} />;
   }

@@ -33,8 +33,8 @@ export function LessonShelf({
             key={id}
             open={{
               href: getGivePath({
-                dueOn,
                 classId,
+                dueOn,
                 lessonId: id,
                 personIds,
                 subjectId: classSubjectId,
@@ -88,8 +88,8 @@ export function PracticeShelf({
           key={id}
           open={{
             href: getGivePath({
-              dueOn,
               classId,
+              dueOn,
               personIds,
               skillId: id,
               subjectId: classSubjectId,

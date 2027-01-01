@@ -5,7 +5,7 @@ import { type ClassBoard } from "../day/board-photos";
 import { toInstant } from "../day/school-time";
 import { type ListedItem } from "../library/library-contract";
 import { listUnitsOf } from "../library/list-units";
-import { listPlanAudiences, pickPlan } from "../library/shared-items";
+import { pickPlan } from "../library/shared-items";
 import { type Localized } from "../places/place-schema";
 import {
   type ClassTime,
@@ -13,7 +13,7 @@ import {
   type Teaching,
   type TeachingTrack,
 } from "./list-teaching";
-import { readTopics } from "./read-topics";
+import { readComingTopics, readTopics } from "./read-topics";
 import { getTeachingAhead } from "./teaching-ahead";
 import {
   type NextItem,
@@ -276,22 +276,7 @@ export async function listComingLessons({ classId }: { classId?: string } = {}):
 
   const { schools, tracks } = answer.data;
 
-  const upcoming = tracks.map(({ times, planned }) =>
-    times.filter(
-      ({ day, isOver, slot }) =>
-        !isOver &&
-        !planned.some((plan) => plan.day === day && plan.slot === slot && plan.state !== "planned"),
-    ),
-  );
-  const unpinned = tracks.flatMap(({ planned }, index) =>
-    planned.flatMap(({ day, itemIds, planId }) =>
-      day === upcoming[index]?.[0]?.day && !planId ? itemIds : [],
-    ),
-  );
-  const [{ items: itemsOf, names }, available] = await Promise.all([
-    readTopics(tracks),
-    listPlanAudiences([...new Set(unpinned)].toSorted()),
-  ]);
+  const { available, items: itemsOf, names, upcoming } = await readComingTopics(tracks);
 
   const lessons = tracks.flatMap((track, index): ComingLesson[] => {
     const ahead = upcoming[index] ?? [];
@@ -308,6 +293,7 @@ export async function listComingLessons({ classId }: { classId?: string } = {}):
         const titles = names.filter(({ id }) => plan.itemIds.includes(id));
 
         const itemId = plan.itemIds[0] ?? "";
+
         const written =
           plan.planId ??
           pickPlan({
@@ -354,6 +340,7 @@ export async function listComingLessons({ classId }: { classId?: string } = {}):
   });
 
   const zones = new Map(schools.map(({ id, timeZone }) => [id, timeZone]));
+
   const whenOf = ({ schoolId, time }: ComingLesson) => {
     if (!time) {
       return "9999";
@@ -361,6 +348,7 @@ export async function listComingLessons({ classId }: { classId?: string } = {}):
 
     const { day, starts } = time;
     const timeZone = zones.get(schoolId);
+
     return starts && timeZone
       ? toInstant({ day, time: starts, timeZone }).toISOString()
       : `${day}T99`;

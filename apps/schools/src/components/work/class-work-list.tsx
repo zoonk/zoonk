@@ -46,8 +46,16 @@ function InRing({ given: { done, of } }: { given: Given }) {
   );
 }
 
-/** Nobody gave this class anything yet, so giving is the page. */
-export function NothingGiven({ classId, mayGive }: { classId: string; mayGive: boolean }) {
+/** Nobody gave this class anything yet, so giving is the page. Without our lessons all there is to give is a test. */
+export function NothingGiven({
+  classId,
+  hasLessons,
+  mayGive,
+}: {
+  classId: string;
+  hasLessons: boolean;
+  mayGive: boolean;
+}) {
   const t = useExtracted();
 
   return (
@@ -56,16 +64,18 @@ export function NothingGiven({ classId, mayGive }: { classId: string; mayGive: b
         actions={
           mayGive && (
             <EnterLink href={getGivePath({ classId })} size="lg">
-              {t({
-                description: "[button] A teacher gives a class something to do.",
-                message: "Give work",
-              })}
+              {hasLessons
+                ? t({
+                    description: "[button] A teacher gives a class something to do.",
+                    message: "Give work",
+                  })
+                : t("New test")}
             </EnterLink>
           )
         }
         ground="next"
-        picture={getKindPicture("giveWork")}
-        title={t("Nothing given yet")}
+        picture={getKindPicture(hasLessons ? "giveWork" : "test")}
+        title={hasLessons ? t("Nothing given yet") : t("No tests yet")}
       />
     </CoverShelf>
   );

@@ -86,17 +86,19 @@ export function GiveCover({
   const { give, isGiving, problem } = useGiveWork({ classId });
   const t = useExtracted();
   const sayHow = useHow();
+
   const { audience, dueOn, edited, giving, setAudience, setDueOn, these, to } = useGiveDraft({
     forIds,
     given,
     work: {
       classId,
-      subjectId: classSubjectId,
       lessonId: what.kind === "lesson" ? what.lessonId : undefined,
       skillId: what.kind === "practice" ? what.skillId : undefined,
+      subjectId: classSubjectId,
       textId: what.kind === "readAloud" ? what.id : undefined,
     },
   });
+
   const how = sayHow(what);
 
   return (

@@ -20,6 +20,7 @@ import { getEmptyTime } from "@zoonk/core/schools/teaching/plan-item";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { normalizeString } from "@zoonk/utils/string";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -106,9 +107,24 @@ async function AnotherTopic(props: Props) {
 
   if (!time) {
     const subjectId = classSubjectId;
+
     return (
       <PlaceChildPage
         back={{ href: getClassPlanPath(classId, { gradeKey, subjectId }), label: name }}
+        bar={
+          query.day && (
+            <BottomBar>
+              <BottomBarActions>
+                <EnterLink
+                  href={getAnotherTopicPath({ classId, find, gradeKey, subjectId })}
+                  size="lg"
+                >
+                  {t("Another time")}
+                </EnterLink>
+              </BottomBarActions>
+            </BottomBar>
+          )
+        }
         title={
           query.day
             ? t("There’s already a plan at that time.")
@@ -116,14 +132,10 @@ async function AnotherTopic(props: Props) {
         }
       >
         {find && <p>{find}</p>}
-        {query.day && (
-          <EnterLink href={getAnotherTopicPath({ classId, find, gradeKey, subjectId })} size="lg">
-            {t("Another time")}
-          </EnterLink>
-        )}
       </PlaceChildPage>
     );
   }
+
   const at = { day: time.day, gradeKey, slot: time.slot, subjectId: classSubjectId };
   const year = plans.year.find((one) => one.track === track);
   const all = year?.units.flatMap(({ items }) => items) ?? [];

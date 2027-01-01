@@ -1,6 +1,7 @@
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { type LanguageOptions } from "./language-options";
+import { type ReaderOptions } from "./list-readers";
 
 /** A class that comes without one: the report may name a language we don't teach. */
 export const NO_LANGUAGE = "none";
@@ -48,7 +49,7 @@ export function ReaderField({
   room,
 }: {
   onChange: (code: string) => void;
-  readers: LanguageOptions;
+  readers: ReaderOptions;
   room: string;
 }) {
   const t = useExtracted();

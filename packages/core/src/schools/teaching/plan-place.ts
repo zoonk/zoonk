@@ -19,6 +19,13 @@ export const placeSchema = z.strictObject({
 });
 export type PlanPlace = z.output<typeof placeSchema>;
 
+export const planTimeSchema = placeSchema.extend({
+  ends: z.string().nullable(),
+  /** What another plan there is about. Null for a free time. */
+  itemId: z.string().nullable(),
+  starts: z.string().nullable(),
+});
+
 /** A class of several grades plans each on its own. */
 export const gradeKeySchema = z.string().nullable();
 

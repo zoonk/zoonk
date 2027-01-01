@@ -108,6 +108,7 @@ export function getShowLessonPath({
   subjectId: string;
 }) {
   const topic = typeof from === "object" && "itemId" in from ? from : null;
+
   return `/classes/${classId}/show/${lessonId}${toQuery({
     ...toGiveQuery(to ?? {}),
     ...(topic && {

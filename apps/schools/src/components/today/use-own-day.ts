@@ -43,6 +43,7 @@ export function useOwnDay({
   const next = pickNext({ coming, day, meetings, now, schools: today.schools });
   const router = useRouter();
   const refreshed = useRef<string | null>(null);
+
   const exhausted = next
     ? ""
     : coming
