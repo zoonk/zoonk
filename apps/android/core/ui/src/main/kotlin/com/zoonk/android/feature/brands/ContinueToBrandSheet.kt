@@ -116,8 +116,6 @@ fun ContinueToBrandSheet(
                     if (name == null && user.image != null) AccountAvatar(user, markWidth) else SeenIcon(R.drawable.ic_mail)
                 }
                 ListDivider()
-                SeenRow(stringResource(R.string.brands_sees_asks, company.name)) { SeenIcon(R.drawable.ic_chat_bubble) }
-                ListDivider()
                 if (isHiring) {
                     SeenRow(stringResource(R.string.brands_sees_jobs)) { SeenIcon(R.drawable.ic_work) }
                     ListDivider()

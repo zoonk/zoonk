@@ -56,7 +56,7 @@ export async function sendFreshnessCommandAction(formData: FormData): Promise<St
     };
   }
 
-  revalidatePath(target.kind === "exam" ? `/exams/${targetId}` : `/sources/${targetId}`);
+  revalidatePath(target.kind === "exam" ? `/exams/jobs/${targetId}` : `/sources/${targetId}`);
 
   return { approval: null, error: null };
 }

@@ -187,26 +187,32 @@ export const brFood: Requirement = {
   lessons: [
     {
       covers: ["illnesses", "contaminants"],
+      picture: "bacterium",
       title: { en: "How food makes people sick", pt: "Como a comida deixa alguém doente" },
     },
     {
       covers: ["personal-hygiene"],
+      picture: "hand",
       title: { en: "Hands, hair and uniform", pt: "Mãos, cabelo e uniforme" },
     },
     {
       covers: ["handling"],
+      picture: "meat",
       title: { en: "Raw here, cooked there", pt: "Cru de um lado, pronto do outro" },
     },
     {
       covers: ["handling"],
+      picture: "thermometer",
       title: { en: "Hot, cold and thawing", pt: "Quente, frio e descongelamento" },
     },
     {
       covers: ["cleaning"],
+      picture: "bucket",
       title: { en: "Clean first, then disinfect", pt: "Primeiro limpar, depois desinfetar" },
     },
     {
       covers: ["good-practices", "procedures"],
+      picture: "open book",
       title: { en: "The kitchen’s manual", pt: "O manual da cozinha" },
     },
   ],

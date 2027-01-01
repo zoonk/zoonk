@@ -35,18 +35,20 @@ async function answerHook(page: Page) {
 }
 
 async function readExplanation(page: Page) {
-  await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
+  await expect(page.getByText("A cloud, not a little ball").last()).toBeVisible();
 
   const next = primary(page, /^Continue/u);
   await next.click();
 }
 
 async function followWorkedExample(page: Page) {
-  await expect(page.getByText("Reading the cloud")).toBeVisible();
+  await expect(page.getByText("Reading the cloud").last()).toBeVisible();
 
   await primary(page, /^Next step/u).click();
 
-  await expect(page.getByText("The darkest part sits just around the nucleus.")).toBeVisible();
+  await expect(
+    page.getByText("The darkest part sits just around the nucleus.").last(),
+  ).toBeVisible();
 
   await primary(page, /^Next step/u).click();
 
@@ -58,7 +60,7 @@ async function followWorkedExample(page: Page) {
 }
 
 async function answerCheckWithKeys(page: Page) {
-  await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
+  await expect(page.getByText('What does the electron "cloud" show?').last()).toBeVisible();
 
   const right = page.getByRole("radio", { name: "Where the electron is most likely to be found" });
   await pressAnswerKey(page, right);
@@ -82,7 +84,7 @@ async function answerTyped(page: Page) {
 
 /** With nothing to listen to instead, the speaking screen leaves the lesson, which still finishes. */
 async function leaveSpokenOut(page: Page) {
-  await expect(page.getByText("The electron is a cloud")).toBeVisible();
+  await expect(page.getByText("The electron is a cloud").last()).toBeVisible();
 
   await page.getByRole("button", { name: "Screen options" }).click();
   await page.getByRole("menuitem", { name: "I can’t talk now" }).click();
@@ -200,7 +202,10 @@ test.describe("Library lesson player", () => {
     const map = page.getByRole("main").getByRole("heading", { name: "Lesson map" });
 
     await expect(map).toBeVisible();
-    await expect(page.getByText("A population is one species living in one place.")).toBeVisible();
+
+    await expect(
+      page.getByText("A population is one species living in one place.").last(),
+    ).toBeVisible();
 
     await primary(page, /^Continue/u).click();
 
@@ -322,7 +327,7 @@ test.describe("Library lesson player", () => {
     await page.unroute("**/api/steps/*/checks");
     await page.reload();
 
-    await expect(page.getByText("Reading it")).toBeVisible();
+    await expect(page.getByText("Reading it").last()).toBeVisible();
 
     expect(
       await db.$count(
@@ -392,7 +397,7 @@ test.describe("Library lesson player", () => {
 
     await page.reload();
 
-    await expect(page.getByText("Reading it")).toBeVisible();
+    await expect(page.getByText("Reading it").last()).toBeVisible();
 
     await page.getByRole("button", { name: "Previous screen" }).click();
 
@@ -401,7 +406,7 @@ test.describe("Library lesson player", () => {
     await expectVerdict(page, "Correct!");
     await primary(page, /^Continue/u).click();
 
-    await expect(page.getByText("Reading it")).toBeVisible();
+    await expect(page.getByText("Reading it").last()).toBeVisible();
 
     await primary(page, /^Continue/u).click();
     await rightOption.click();

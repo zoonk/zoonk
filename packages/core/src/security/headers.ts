@@ -17,19 +17,32 @@ const PUBLIC_APP_PERMISSIONS_POLICY = [
   "magnetometer=()",
 ].join(", ");
 
-const PUBLIC_APP_SECURITY_HEADERS = [
-  {
-    headers: [
-      { key: "Strict-Transport-Security", value: "max-age=63072000" },
-      { key: "X-Frame-Options", value: "DENY" },
-      { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "Permissions-Policy", value: PUBLIC_APP_PERMISSIONS_POLICY },
-    ],
-    source: "/:path*",
-  },
-] satisfies RouteHeaders[];
+const COMMON_HEADERS: ResponseHeader[] = [
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Permissions-Policy", value: PUBLIC_APP_PERMISSIONS_POLICY },
+];
 
-/** @public */
-export async function getPublicAppSecurityHeaders() {
-  return PUBLIC_APP_SECURITY_HEADERS;
+/**
+ * No page of ours opens in anyone's frame but the ones at `framed`, a pattern of a whole path past
+ * its first `/`. `X-Frame-Options` has no value that allows a frame, so those go without it.
+ *
+ * @public
+ */
+export function getPublicAppSecurityHeaders({ framed }: { framed?: string } = {}): RouteHeaders[] {
+  return [
+    { headers: COMMON_HEADERS, source: "/:path*" },
+    {
+      headers: [{ key: "X-Frame-Options", value: "DENY" }],
+      source: framed ? `/:path((?!${framed}$).*)` : "/:path*",
+    },
+    ...(framed
+      ? [
+          {
+            headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
+            source: `/:path(${framed})`,
+          },
+        ]
+      : []),
+  ];
 }

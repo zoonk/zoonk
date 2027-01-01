@@ -44,6 +44,7 @@ import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseResource
+import com.zoonk.api.models.ExamPage
 import com.zoonk.api.models.FeedbackSubmissionContext
 
 @Composable
@@ -74,7 +75,17 @@ fun CourseScreen(
         detail,
         state,
         title,
-        AppRoute.CourseStart(route.courseId),
+        // An exam with several jobs asks which.
+        AppRoute.CourseStart(
+            route.courseId,
+            job =
+                state.value
+                    ?.course
+                    ?.exam
+                    ?.jobs
+                    ?.singleOrNull()
+                    ?.name,
+        ),
         report,
         shareUrl = state.value?.course?.shareUrl(),
     ) { value, layout -> courseBlocks(app, navigator, value, started, layout) }
@@ -162,7 +173,7 @@ private fun courseBlocks(
         }
 
         if (!beside && !layout.twoPages) {
-            add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
+            add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId, exam) })
         }
     }
 }
@@ -246,9 +257,10 @@ private fun CourseHero(
         val country = course.contentCountry?.let { stringResource(R.string.country_content_value, it.name) }
         val exam = course.exam
         if (exam != null) {
-            if (exam.examDate != null || exam.board != null) {
+            val day = examDay(exam.examDate, exam.examDateExpected)
+            if (day != null || exam.board != null) {
                 Spacer(Modifier.size(16.dp))
-                ExamFacts(exam)
+                ExamFacts(day, exam.board)
             }
         } else if (professionals || country != null) {
             Spacer(Modifier.size(8.dp))
@@ -258,7 +270,7 @@ private fun CourseHero(
         Spacer(Modifier.size(16.dp))
         PlanLine(startsHere = false)
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, course.id.toString(), showTryLesson = showTryLesson)
+        StartActions(app, navigator, course.id.toString(), exam = exam, showTryLesson = showTryLesson)
     }
 }
 
@@ -350,6 +362,7 @@ private fun CourseClosing(
     app: AppContainer,
     navigator: AppNavigator,
     courseId: String,
+    exam: ExamPage?,
 ) {
     val follows = followsCourse(app, courseId)
 
@@ -366,6 +379,6 @@ private fun CourseClosing(
         }
 
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, courseId)
+        StartActions(app, navigator, courseId, exam = exam)
     }
 }

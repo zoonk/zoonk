@@ -14,6 +14,7 @@ const withIntl = createNextIntlPlugin({
         "../../../apps/main/messages",
         "../../../apps/teams/messages",
         "../../../packages/company-prices/messages",
+        "../../../packages/editor/messages",
         "../../../packages/learner-web/messages",
         "../../../packages/player/messages",
         "../../../packages/learn/messages",

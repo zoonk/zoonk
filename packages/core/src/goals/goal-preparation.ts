@@ -16,7 +16,7 @@ export async function oweGoalPreparation(
 }
 
 /** A shared plan and a catalog course already hold what research would find. */
-function needsResearch(
+export function needsResearch(
   goal: Pick<
     Goal,
     "details" | "examBlueprintId" | "kind" | "primaryCourseId" | "replacesGoalId" | "sourcePlanId"

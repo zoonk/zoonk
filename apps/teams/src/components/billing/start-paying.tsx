@@ -131,7 +131,15 @@ function AskOwner({
             save(
               () => askOwnerAction({ company, words }),
               () => {
-                showSuccessToast(t("Sent to {name}", { name: owner }));
+                showSuccessToast(
+                  t({
+                    description:
+                      "[sent-to-person] What they wrote went to whoever owns the company. {name} is that person.",
+                    message: "Sent to {name}",
+                    values: { name: owner },
+                  }),
+                );
+
                 onDone();
               },
             );

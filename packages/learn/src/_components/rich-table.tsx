@@ -16,13 +16,18 @@ function getCellClass(align: MarkdownTableAlign | undefined) {
 function ColumnHeader({
   align,
   children,
+  isOfTwo,
 }: {
   align: MarkdownTableAlign | undefined;
   children: React.ReactNode;
+  /** Two columns leave even the smallest phone room for both names on one line. */
+  isOfTwo: boolean;
 }) {
   return (
     <th className={cn(getCellClass(align), "narrow-words font-semibold")} scope="col">
-      <SpokenMath>{children}</SpokenMath>
+      <span className={cn("block", isOfTwo && "w-max max-w-28 min-w-full")}>
+        <SpokenMath>{children}</SpokenMath>
+      </span>
     </th>
   );
 }
@@ -55,7 +60,7 @@ export function RichTable<TCell>({
                 const key = `head-${index}`;
 
                 return (
-                  <ColumnHeader align={align[index]} key={key}>
+                  <ColumnHeader align={align[index]} isOfTwo={header.length === 2} key={key}>
                     {renderCell(cell)}
                   </ColumnHeader>
                 );

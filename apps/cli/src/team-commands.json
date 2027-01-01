@@ -73,11 +73,14 @@
     "options": [
       {
         "choices": [
-          "lesson"
+          "code",
+          "howTo",
+          "lesson",
+          "why"
         ],
         "name": "guide",
         "type": "string",
-        "about": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out"
+        "about": "How to make one: code, howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out"
       },
       {
         "name": "models",

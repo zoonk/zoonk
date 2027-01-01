@@ -109,14 +109,19 @@ export const gbFraud: Requirement = {
   id: "gb-fraud",
   languages: ["en"],
   lessons: [
-    { covers: ["the-offense"], title: { en: "When the company gains from a lie" } },
-    { covers: ["kinds"], title: { en: "A claim we can’t back up" } },
-    { covers: ["pressure"], title: { en: "The target you can’t reach" } },
+    {
+      covers: ["the-offense"],
+      picture: "stacked coins",
+      title: { en: "When the company gains from a lie" },
+    },
+    { covers: ["kinds"], picture: "receipt", title: { en: "A claim we can’t back up" } },
+    { covers: ["pressure"], picture: "stock chart", title: { en: "The target you can’t reach" } },
     {
       covers: ["procedures", "speak-up", "prevention-plan"],
+      picture: "megaphone",
       title: { en: "Something looks off: say so" },
     },
-    { covers: ["managers"], title: { en: "If somebody tells you" } },
+    { covers: ["managers"], picture: "ear", title: { en: "If somebody tells you" } },
   ],
   name: { en: "Fraud prevention" },
   needs: [

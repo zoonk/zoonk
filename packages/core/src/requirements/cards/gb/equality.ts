@@ -111,16 +111,29 @@ export const gbEquality: Requirement = {
   id: "gb-equality",
   languages: ["en"],
   lessons: [
-    { covers: ["who-is-protected"], title: { en: "The nine things the law protects" } },
-    { covers: ["discrimination"], title: { en: "The fair rule that isn’t fair" } },
-    { covers: ["harassment"], title: { en: "“It was only a joke”" } },
-    { covers: ["adjustments"], title: { en: "A small change, and they can do the job" } },
+    {
+      covers: ["who-is-protected"],
+      picture: "shield",
+      title: { en: "The nine things the law protects" },
+    },
+    {
+      covers: ["discrimination"],
+      picture: "balance scale",
+      title: { en: "The fair rule that isn’t fair" },
+    },
+    { covers: ["harassment"], picture: "speech bubble", title: { en: "“It was only a joke”" } },
+    {
+      covers: ["adjustments"],
+      picture: "wheelchair symbol",
+      title: { en: "A small change, and they can do the job" },
+    },
     {
       covers: ["complain", "policy"],
       from: [{ article: "0808 800 0082", text: EASS.id }],
+      picture: "megaphone",
       title: { en: "How to speak up here" },
     },
-    { covers: ["managers"], title: { en: "If you lead people" } },
+    { covers: ["managers"], picture: "compass rose", title: { en: "If you lead people" } },
   ],
   name: { en: "Equality and inclusion" },
   needs: [

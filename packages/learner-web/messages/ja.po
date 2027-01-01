@@ -13,7 +13,6 @@ msgid "We couldn’t sign you in."
 msgstr "ログインできませんでした。"
 
 #: src/api/auth-callback-route.ts
-#: src/company/request-actions.tsx
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/lesson-guest-gate.tsx
 #: src/lesson/lesson-stage.tsx
@@ -60,7 +59,9 @@ msgid "All brands"
 msgstr "すべての企業"
 
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
+#. Over how a company's page will look, above how it looks now.
 #: src/brands/brand-newness.tsx
+#: src/brands/look-words.ts
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"
@@ -121,6 +122,77 @@ msgctxt "cPIKU2"
 msgid "Following"
 msgstr "フォロー中"
 
+#: src/brands/look-words.ts
+#: src/company/course-screen.tsx
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "続ける"
+
+#. Over how a company's page looked.
+#: src/brands/look-words.ts
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr "変更前"
+
+#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
+#: src/brands/look-words.ts
+msgctxt "HVJIRk"
+msgid "Dark mode colors"
+msgstr "ダークモードの色"
+
+#. [typeface] Letters that are all as wide, like a typewriter's.
+#: src/brands/look-words.ts
+msgctxt "oRZOiO"
+msgid "Typewriter"
+msgstr "等幅"
+
+#. [typeface] Simple letters, like most screens.
+#: src/brands/look-words.ts
+msgctxt "pl2Ee4"
+msgid "Plain"
+msgstr "標準"
+
+#. [typeface] Letters like a printed book's.
+#: src/brands/look-words.ts
+msgctxt "gdNE8Q"
+msgid "Bookish"
+msgstr "書籍風"
+
+#. Over how a company's page looks today.
+#. In the place of a job's end, while somebody still has it.
+#: src/brands/look-words.ts
+#: src/people/own/role-sheet.tsx
+msgctxt "tgvES0"
+msgid "Now"
+msgstr "現在"
+
+#: src/brands/look-words.ts
+msgctxt "rLG78F"
+msgid "The look every new page starts with"
+msgstr "新しいページの初期デザイン"
+
+#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
+#: src/brands/look-words.ts
+msgctxt "gRUaP6"
+msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
+msgstr "ページは{page}、テキストは{text}、ボタンは{button}の色です。タイトルには{titleFace}、それ以外には{wordFace}の書体を使っています。"
+
+#: src/brands/look-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr "色と書体"
+
+#. Over what a screen reader says about a lesson's picture, for people who can't see it.
+#: src/brands/review-words.ts
+msgctxt "9hnvEl"
+msgid "Read aloud to people who can’t see the picture"
+msgstr "画像が見えない人向けの読み上げテキスト"
+
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
@@ -170,6 +242,12 @@ msgctxt "lessonCourse"
 msgid "Course"
 msgstr "コース"
 
+#. In a change to a company's page: the small picture beside a lesson's title in the list of lessons.
+#: src/brands/review-words.ts
+msgctxt "hl9bd4"
+msgid "Cover"
+msgstr "カバー画像"
+
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
 msgid "What customers already know"
@@ -208,6 +286,12 @@ msgctxt "Qa6Aho"
 msgid "Highlighted"
 msgstr "強調表示"
 
+#. Over who a company's lesson is for: “People deciding” or “People who have it”.
+#: src/brands/review-words.ts
+msgctxt "nsF93G"
+msgid "Who it’s for"
+msgstr "こんな方におすすめ"
+
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
@@ -236,11 +320,22 @@ msgctxt "itemName"
 msgid "Name"
 msgstr "名前"
 
+#: src/brands/review-words.ts
+msgctxt "6AlBRQ"
+msgid "What people need first"
+msgstr "まず必要なこと"
+
 #. Where a document comes from, such as a website.
 #: src/brands/review-words.ts
 msgctxt "dM-p3_"
 msgid "From"
 msgstr "出典"
+
+#. In a change that adds a lesson to a company's page: the lesson it says in one more language.
+#: src/brands/review-words.ts
+msgctxt "qEB0E-"
+msgid "Translates"
+msgstr "翻訳版"
 
 #. [job-pay] What a job pays.
 #: src/brands/review-words.ts
@@ -402,10 +497,7 @@ msgctxt "44aBGX"
 msgid "About the company"
 msgstr "企業について"
 
-#. Names a company's list of courses.
 #: src/brands/review-words.ts
-#: src/company/course-finder.tsx
-#: src/company/product-uses.tsx
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "R85gsW"
 msgid "Courses"
@@ -467,12 +559,6 @@ msgstr "採用の流れ"
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "トピック"
-
-#. In a change to a product's page: the things people do with it, such as “Get paid on time”.
-#: src/brands/review-words.ts
-msgctxt "85shNN"
-msgid "What people do with it"
-msgstr "商品でできること"
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
@@ -539,6 +625,11 @@ msgstr "作成する新しい画像"
 msgctxt "l2Ozjx"
 msgid "New recording to make"
 msgstr "作成する新しい録音"
+
+#: src/brands/review-words.ts
+msgctxt "gxv26g"
+msgid "The lesson’s first picture"
+msgstr "レッスンの最初の画像"
 
 #: src/brands/review-words.ts
 msgctxt "uJYdoS"
@@ -674,6 +765,18 @@ msgstr "パートタイム"
 msgctxt "ahBCor"
 msgid "Temporary"
 msgstr "有期雇用"
+
+#. A lesson for people who have the company's product.
+#: src/brands/review-words.ts
+msgctxt "CzuD6g"
+msgid "People who have it"
+msgstr "製品を利用中の人"
+
+#. A lesson for people deciding if they want the product.
+#: src/brands/review-words.ts
+msgctxt "BDKpdZ"
+msgid "People deciding"
+msgstr "製品を検討中の人"
 
 #: src/brands/review-words.ts
 msgctxt "b11WUZ"
@@ -909,32 +1012,41 @@ msgctxt "learnPage"
 msgid "Learn"
 msgstr "学ぶ"
 
-#: src/company/course-card.tsx
-#: src/company/job-sections.tsx
-#: src/people/use-skill-words.ts
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {#レッスン}}"
+#. Sends a company what a visitor of its page wants to know or do, in the words they typed. {company} is its name.
+#: src/company/ask-company.tsx
+msgctxt "SI5uCM"
+msgid "Send this to {company}"
+msgstr "{company}に送る"
 
-#. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
-#: src/company/course-finder.tsx
-msgctxt "HO9CY2"
-msgid "No course on this yet."
-msgstr "この内容のコースはまだありません。"
+#. [sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
+#: src/company/ask-company.tsx
+msgctxt "Ae2Nl1"
+msgid "Sent to {company}"
+msgstr "{company}に送信済み"
 
-#. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
-#: src/company/course-finder.tsx
-msgctxt "xmtnm9"
-msgid "Start here"
-msgstr "ここで始める"
+#: src/company/ask-company.tsx
+msgctxt "qmok0Y"
+msgid "That didn’t go through. Try again."
+msgstr "うまくいきませんでした。もう一度お試しください。"
 
-#: src/company/course-finder.tsx
-#: src/frame/learn-sidebar-links.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "検索"
+#. Over the field at the end of a company's page, for someone who didn't find what they came for.
+#: src/company/ask-company.tsx
+msgctxt "C9SkPE"
+msgid "Looking for something else?"
+msgstr "ほかにお探しのものはありますか？"
 
-#. [start-button] Starts a course from its page.
+#. The main button on the page of a company that teaches nothing yet: opens its own website. {website} is like “acme.com”.
+#: src/company/company-lessons.tsx
+msgctxt "_VXN2t"
+msgid "Visit {website}"
+msgstr "{website}を見る"
+
+#. Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company.
+#: src/company/company-lessons.tsx
+msgctxt "RrfQpL"
+msgid "No lesson on this yet."
+msgstr "この内容のレッスンはまだありません。"
+
 #. [start-button] Button that starts a learning activity.
 #: src/company/course-screen.tsx
 #: src/lesson/lesson-stage.tsx
@@ -942,6 +1054,12 @@ msgstr "検索"
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "始める"
+
+#. The button of a course someone finished, which plays it from its first lesson.
+#: src/company/course-screen.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr "最初から始める"
 
 #. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.
@@ -961,26 +1079,11 @@ msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "右にスクロールする"
 
-#. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
 #: src/company/finder-field.tsx
+#: src/company/start-on-zoonk.tsx
 msgctxt "uS3qEu"
 msgid "What do you want to do?"
 msgstr "何をしたいですか？"
-
-#: src/company/finder-field.tsx
-msgctxt "mibtMa"
-msgid "Add a file or link"
-msgstr "ファイルまたはリンクを追加"
-
-#: src/company/finder-field.tsx
-#: src/company/job-understood.tsx
-#: src/company/request-actions.tsx
-#: src/components/auth-gate.tsx
-#: src/lesson/guest-plan-start.tsx
-#: src/plan/plan-goal-start.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "学習計画を作る"
 
 #. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
@@ -1034,7 +1137,6 @@ msgid "Create a free account"
 msgstr "無料アカウントを作成する"
 
 #: src/company/job-plan.tsx
-#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "学習計画を開始できませんでした。もう一度お試しください。"
@@ -1088,16 +1190,28 @@ msgctxt "6-_dOC"
 msgid "Learned here"
 msgstr "ここで学習済み"
 
-#. The button beside “Build my plan”, for a person to correct what we understood of what they want.
+#: src/company/job-sections.tsx
+#: src/company/lesson-row.tsx
+#: src/people/use-skill-words.ts
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {#レッスン}}"
+
 #: src/company/job-understood.tsx
-#: src/company/request-actions.tsx
 msgctxt "An59dM"
 msgid "Fix something"
 msgstr "内容を修正する"
 
-#. Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help.
 #: src/company/job-understood.tsx
-#: src/company/request-client.tsx
+#: src/company/start-on-zoonk.tsx
+#: src/components/auth-gate.tsx
+#: src/lesson/guest-plan-start.tsx
+#: src/plan/plan-goal-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "学習計画を作る"
+
+#: src/company/job-understood.tsx
 msgctxt "z0Gr_R"
 msgid "Here’s what we understood"
 msgstr "このように理解しました"
@@ -1115,6 +1229,29 @@ msgstr "求人"
 msgctxt "9YazHG"
 msgid "Company"
 msgstr "企業"
+
+#. The button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.
+#: src/company/lesson-end.tsx
+msgctxt "54CX_3"
+msgid "Next: {title}"
+msgstr "次：{title}"
+
+#. The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.
+#: src/company/lesson-end.tsx
+msgctxt "BO17zl"
+msgid "More from {company}"
+msgstr "{company}のほかのレッスン"
+
+#. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
+#: src/company/lesson-list.tsx
+msgctxt "DedT4t"
+msgid "Courses by Zoonk"
+msgstr "Zoonkが作成したコース"
+
+#: src/company/lesson-row.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr "完了"
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx
@@ -1153,23 +1290,17 @@ msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "削除"
 
-#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
-#: src/company/product-uses.tsx
-msgctxt "TJ_eKs"
-msgid "How to use {product}"
-msgstr "{product}の使い方"
+#. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
+#: src/company/product-part.tsx
+msgctxt "sRVBW8"
+msgid "Quick lessons"
+msgstr "クイックレッスン"
 
-#. Over the last courses on a product's page, after the ones for each thing people do with it.
-#: src/company/product-uses.tsx
-msgctxt "iteS1w"
-msgid "More courses"
-msgstr "ほかのコース"
-
-#. On the page of a company that has no courses yet.
+#. On the page of a company or a product nobody has made a lesson about yet.
 #: src/company/profile-empties.tsx
-msgctxt "BDHWkf"
-msgid "No courses yet"
-msgstr "コースはまだありません"
+msgctxt "q7sJ6u"
+msgid "No lessons yet"
+msgstr "レッスンはまだありません"
 
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
@@ -1230,76 +1361,24 @@ msgctxt "dHiIW_"
 msgid "People at {name} show up once they add it to their page."
 msgstr "プロフィールに追加すると、{name}の利用者がここに表示されます。"
 
-#: src/company/request-actions.tsx
-msgctxt "-JBw-b"
-msgid "Change it"
-msgstr "変更する"
+#: src/company/whole-lesson-text.tsx
+#: src/components/copy-button.tsx
+#: src/people/own/share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "コピーしました"
 
-#: src/company/request-actions.tsx
-msgctxt "ejW4yn"
-msgid "Learn it on Zoonk"
-msgstr "Zoonkで学ぶ"
+#. A button over a company's whole lesson, which copies its words and its code as text.
+#: src/company/whole-lesson-text.tsx
+msgctxt "EfBYTs"
+msgid "Copy lesson"
+msgstr "レッスンをコピー"
 
-#. Title when nothing a company makes helps with what a person wants. {company} is its name, like “Halden Bikes”.
-#: src/company/request-client.tsx
-msgctxt "9tnhuB"
-msgid "This one goes beyond {company}"
-msgstr "これは{company}の範囲を超えています"
-
-#. Title over the box when what a person wrote or sent doesn't say what they want to do.
-#: src/company/request-client.tsx
-msgctxt "MPTY0B"
-msgid "What do you want to be able to do?"
-msgstr "何ができるようになりたいですか？"
-
-#: src/company/request-client.tsx
-msgctxt "Szrsbi"
-msgid "We can’t help with this one"
-msgstr "こちらには対応できません"
-
-#: src/company/request-client.tsx
-msgctxt "L_vuR0"
-msgid "We couldn’t read this"
-msgstr "読み取れませんでした"
-
-#. Title while we look at the photo a person sent a company.
-#: src/company/request-client.tsx
-msgctxt "Y9WKrn"
-msgid "Looking at your photo"
-msgstr "写真を確認しています…"
-
-#. Title while we work out which of a company's products help with what a person wants.
-#: src/company/request-client.tsx
-msgctxt "mBf2KD"
-msgid "Finding what will help"
-msgstr "役立つものを探しています…"
-
-#. Title over the box that puts back what a person wrote to a company, for them to change it.
-#: src/company/request-client.tsx
-msgctxt "Ub1lE8"
-msgid "What should we change?"
-msgstr "どこを変更しますか？"
-
-#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
-#: src/company/use-problem-box.ts
-msgctxt "L1B2he"
-msgid "This one isn’t here anymore. Pick another, or write your own."
-msgstr "これはもうありません。別のものを選ぶか、自分で入力してください。"
-
-#. Over somebody's own photo for their page.
-#. A switch over what others see.
-#: src/company/use-problem-box.ts
-#: src/people/own/own-header.tsx
-#: src/people/own/photo-sheet.tsx
-#: src/people/own/what-people-see.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "写真"
-
-#: src/company/use-problem-box.ts
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "ファイル"
+#. A small button at the top of a company's lesson, which opens all its screens on one page.
+#: src/company/whole-lesson.tsx
+msgctxt "NTqutM"
+msgid "See the whole lesson"
+msgstr "レッスン全体を見る"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx
@@ -1420,12 +1499,6 @@ msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "コピー"
 
-#: src/components/copy-button.tsx
-#: src/people/own/share-sheet.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "コピーしました"
-
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx
 msgctxt "nF8bKj"
@@ -1537,11 +1610,6 @@ msgctxt "useAnotherAccount.xULGyE"
 msgid "Use another account"
 msgstr "別のアカウントを使う"
 
-#: src/components/use-load-failed.ts
-msgctxt "hjea_j"
-msgid "That didn’t load. Try again."
-msgstr "読み込めませんでした。もう一度試してください。"
-
 #: src/essay/answer-page.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -1619,6 +1687,11 @@ msgstr "新しい目標"
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "メニュー"
+
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "検索"
 
 #: src/frame/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
@@ -1729,15 +1802,6 @@ msgstr "一時停止中"
 msgctxt "Iqgfb9"
 msgid "Quick explanation"
 msgstr "クイック解説"
-
-#: src/home/home-page.tsx
-#: src/home/home-setup.tsx
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "続ける"
 
 #: src/home/home-setup.tsx
 msgctxt "TZTNNl"
@@ -2325,6 +2389,15 @@ msgctxt "aRVbYX"
 msgid "Add a line about you"
 msgstr "ひとことを追加"
 
+#. Over somebody's own photo for their page.
+#. A switch over what others see.
+#: src/people/own/own-header.tsx
+#: src/people/own/photo-sheet.tsx
+#: src/people/own/what-people-see.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr "写真"
+
 #. Opens, and is over, everything on somebody's own public page.
 #: src/people/own/own-menu-open.tsx
 #: src/people/own/publish-sheet.tsx
@@ -2662,12 +2735,6 @@ msgstr "学校"
 msgctxt "n5QvJy"
 msgid "Start date"
 msgstr "開始日"
-
-#. In the place of a job's end, while somebody still has it.
-#: src/people/own/role-sheet.tsx
-msgctxt "tgvES0"
-msgid "Now"
-msgstr "現在"
 
 #. When a job or a course ended.
 #: src/people/own/role-sheet.tsx

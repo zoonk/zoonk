@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 struct BrandsAPI: BrandsAPIClient {
@@ -55,12 +56,72 @@ struct BrandsAPI: BrandsAPIClient {
     }
   }
 
-  func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse {
+  func lesson(at place: CompanyLessonPlace, language: String) async throws -> CompanyLesson {
     try await clients.perform(token: nil) { client in
-      switch try await client.getBrandCourse(
+      switch try await client.getCompanyLesson(
+        path: .init(brandSlug: place.brandSlug, courseSlug: place.courseSlug),
+        query: .init(language: language, lesson: place.lessonSlug))
+      {
+      case .ok(let response): return CompanyLesson(try response.body.json)
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func course(slug: String, brandSlug: String, language: String) async throws -> CompanyCourse {
+    try await clients.perform(token: nil) { client in
+      switch try await client.getCompanyCourse(
         path: .init(brandSlug: brandSlug, courseSlug: slug), query: .init(language: language))
       {
-      case .ok(let response): return BrandCourse(try response.body.json)
+      case .ok(let response): return CompanyCourse(try response.body.json.course)
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func lessonWords(slug: String, language: String) async throws -> CompanyLessonWords {
+    try await clients.perform(token: nil) { client in
+      switch try await client.listCompanyLessonWords(
+        path: .init(brandSlug: slug), query: .init(language: language))
+      {
+      case .ok(let response):
+        return CompanyLessonWords(
+          Dictionary(
+            try response.body.json.lessons.map {
+              ($0.id, .init(lines: $0.lines, words: $0.words, code: $0.code))
+            },
+            uniquingKeysWith: { first, _ in first }))
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func count(
+    _ moment: CompanyLessonVisit.Moment, lessonID: String, brandSlug: String, token: String?
+  ) async throws {
+    let time = await BackgroundTime("Lesson visit")
+    defer { Task { await time.end() } }
+
+    _ = try await clients.perform(token: token) { client in
+      try await client.countLessonVisit(
+        path: .init(brandSlug: brandSlug, lessonId: lessonID),
+        body: .json(
+          .init(
+            finished: moment.finished ? true : nil, opened: moment.opened ? true : nil,
+            reached: moment.reached.isEmpty ? nil : moment.reached,
+            wentOn: moment.wentOn ? true : nil)))
+    }
+  }
+
+  func ask(_ words: String, brandSlug: String, language: String) async throws {
+    try await clients.perform(token: nil) { client in
+      switch try await client.askCompany(
+        path: .init(brandSlug: brandSlug), body: .json(.init(language: language, words: words)))
+      {
+      case .noContent: return
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
       }
@@ -276,7 +337,9 @@ extension Brand {
 
 extension FollowedBrand.News {
   fileprivate init(_ item: Components.Schemas.BrandNews) {
-    self.init(title: item.title, courseID: item.courseId, openingSlug: item.openingSlug)
+    self.init(
+      title: item.title, courseID: item.courseId, openingSlug: item.openingSlug,
+      lessonSlug: item.lessonSlug)
   }
 }
 extension FollowedBrand {
@@ -316,7 +379,8 @@ extension BrandProfile {
       brand: Brand(profile), site: profile.url.flatMap(URL.init(string:)),
       links: profile.links.compactMap(URL.init(string:)),
       products: profile.products.map(ProductSummary.init),
-      finder: BrandCourseFinder(
+      finder: BrandFinder(
+        lessons: profile.companyCourses.map(CompanyCourse.init),
         courses: profile.allCourses.map(BrandCourse.init),
         topics: profile.topics.map { BrandTopic(id: $0.id, name: $0.name) }),
       hasJobs: profile.hasJobs)
@@ -325,19 +389,12 @@ extension BrandProfile {
 
 extension BrandProduct {
   fileprivate init(_ product: Components.Schemas.BrandProduct) {
-    let courses = product.courses.map(BrandCourse.init)
-    let indexed = Dictionary(courses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    let placed = Set(product.howTo + product.uses.flatMap(\.courseIds))
     self.init(
       summary: ProductSummary(product), brand: Brand(product.brand),
       website: URL(string: product.website), helpURL: product.helpUrl.flatMap(URL.init(string:)),
-      about: product.about,
-      uses: product.uses.map { use in
-        ProductUse(
-          id: use.id, title: use.title, line: use.line,
-          courses: use.courseIds.compactMap { indexed[$0] })
-      }, more: courses.filter { !placed.contains($0.id) },
-      howTo: product.howTo.compactMap { indexed[$0] },
+      finder: BrandFinder(
+        lessons: product.companyCourses.map(CompanyCourse.init),
+        courses: product.courses.map(BrandCourse.init), topics: []),
       updates: product.updates.map {
         ProductUpdate(
           id: $0.id, title: $0.title, publishedAt: $0.publishedAt, isMonthOnly: $0.isMonthOnly,
@@ -349,11 +406,76 @@ extension BrandProduct {
 extension BrandCourse {
   fileprivate init(_ course: Components.Schemas.BrandCourse) {
     self.init(
+      id: course.id, title: course.title, line: course.line,
+      imageURL: course.imageUrl.flatMap(URL.init(string:)), lessonCount: course.lessonCount,
+      productID: course.product.id, productName: course.product.name, topicID: course.topicId)
+  }
+}
+
+extension CompanyCourse {
+  fileprivate init(_ course: Components.Schemas.CompanyCourse) {
+    self.init(
       id: course.id, slug: course.slug, title: course.title, line: course.line,
-      imageURL: course.imageUrl.flatMap(URL.init(string:)), lessons: course.lessons,
-      lessonCount: course.lessonCount, productID: course.product.id,
-      productName: course.product.name, topicID: course.topicId, isHowTo: course.isHowTo,
-      byZoonk: course.byZoonk)
+      needs: course.needs, minutes: course.minutes,
+      opening: course.opening.flatMap { Opening($0.value1) }, cover: Cover(course.cover),
+      language: course.language,
+      chapters: course.chapters.map { chapter in
+        Chapter(
+          id: chapter.id, title: chapter.title,
+          lessons: chapter.lessons.map { Lesson(id: $0.id, slug: $0.slug, title: $0.title) })
+      }, productID: course.product.id, productName: course.product.name, topicID: course.topicId)
+  }
+}
+
+extension CompanyCourse.Opening {
+  fileprivate init?(_ opening: Components.Schemas.CourseOpening) {
+    guard let picture = CompanyCourse.Picture(opening.picture) else { return nil }
+    self.init(
+      picture: picture,
+      video: opening.video.flatMap { URL(string: $0.url) }.map(ProductVideo.init(url:)))
+  }
+}
+
+extension CompanyCourse.Cover {
+  fileprivate init?(_ cover: Components.Schemas.LessonCover) {
+    if let line = cover.icon {
+      self = .icon(line)
+    } else if let picture = cover.picture.flatMap({ CompanyCourse.Picture($0.value1) }) {
+      self = .picture(picture)
+    } else {
+      return nil
+    }
+  }
+}
+
+extension CompanyCourse.Picture {
+  fileprivate init?(_ picture: Components.Schemas.CoverPicture) {
+    guard let url = URL(string: picture.url) else { return nil }
+    self.init(
+      url: url,
+      size: picture.width.flatMap { width in
+        picture.height.map { CGSize(width: width, height: $0) }
+      },
+      frame: picture.frame.map {
+        PictureArea(x: $0.x, y: $0.y, width: $0.width, height: $0.height)
+      } ?? .whole)
+  }
+}
+
+extension CompanyLesson {
+  fileprivate init(_ page: Components.Schemas.CompanyLesson) {
+    let course = CompanyCourse(page.course)
+
+    self.init(
+      id: page.lesson.id, title: course.isCourse ? page.lesson.title : course.title,
+      steps: page.lesson.steps, brand: Brand(page.brand), course: course,
+      next: page.next.map { next in
+        let next = next.value1
+        return Next(
+          at: CompanyLessonPlace(
+            brandSlug: page.brand.slug, courseSlug: next.courseSlug, lessonSlug: next.lessonSlug),
+          title: next.title)
+      })
   }
 }
 

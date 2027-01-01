@@ -138,10 +138,12 @@ export const usHarassmentOtherStates: Requirement = {
   lessons: [
     {
       covers: ["what-it-is"],
+      picture: "magnifying glass",
       title: { en: "What harassment is, and what it isn’t", es: "Qué es acoso y qué no lo es" },
     },
     {
       covers: ["examples"],
+      picture: "smartphone",
       title: {
         en: "Jokes, messages and after-work drinks",
         es: "Bromas, mensajes y salidas después del trabajo",
@@ -149,6 +151,7 @@ export const usHarassmentOtherStates: Requirement = {
     },
     {
       covers: ["customers"],
+      picture: "storefront",
       title: { en: "The customer isn’t always right", es: "El cliente no siempre tiene la razón" },
     },
     {
@@ -157,9 +160,14 @@ export const usHarassmentOtherStates: Requirement = {
         { article: "1-800-669-4000", text: EEOC_FILING.id },
         { article: "180 or 300 days", text: EEOC_TIME_LIMITS.id },
       ],
+      picture: "megaphone",
       title: { en: "How to report it here", es: "Cómo denunciarlo aquí" },
     },
-    { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
+    {
+      covers: ["managers"],
+      picture: "compass rose",
+      title: { en: "If you lead people", es: "Si tienes gente a cargo" },
+    },
   ],
   name: { en: "Harassment at work", es: "Acoso en el trabajo" },
   needs: [

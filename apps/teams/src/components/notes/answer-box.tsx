@@ -30,7 +30,8 @@ export function AnswerBox({
         <Label htmlFor={id}>
           {from
             ? t({
-                description: "Label of the answer to a colleague. {name} is who gets it.",
+                description:
+                  "[reply-to] Label of the answer to a colleague. {name} is who gets it.",
                 message: "Answer {name}",
                 values: { name: from },
               })

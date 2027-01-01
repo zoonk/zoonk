@@ -43,6 +43,7 @@ A company trains its own people on any subject. This is the signed-in app, in `[
 - **Under it, whoever runs training or leads a team has the days ahead** (`seeDaysAhead`), side by side, never stacked. Who has what is on a team's page and a course's, never a table on Home.
 - **Somebody to practice with has one script** (`PersonScript`), read and changed in one place. A draft's page shows only what to check.
 - **One press spends, and says about how much beside it,** never in its label. Enter in a field, a step forward and naming a course's lessons cost nothing (`writeCourse` is the press).
+- **A law is a course** (`LawBody`): its lessons, four facts at the side and one button, with everything else it says in one sheet (`AllItAsks`). What only the company can do is one card, the next, and how many more (`YourPart`).
 - **What's in somebody's way stands first** (`SettleCard`), above who has done it. A reminder names whom it goes to and leaves out whoever can't do it yet.
 - **A card says its name and at most one thing more.** No sentence under a title in a list: the rest is one press away, on a page or a sheet that does one thing.
 - **It holds for three people and for 5,000:** past what fits a screen, teams stand for people and a search finds one.

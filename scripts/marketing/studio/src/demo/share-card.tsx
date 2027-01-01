@@ -23,7 +23,10 @@ export function ShareCard({
         </span>
         <Headline
           as="p"
-          className={cn("absolute bottom-14 left-16 text-[84px]!", headlineClassName)}
+          className={cn(
+            "absolute bottom-14 left-16 text-[calc(84px*var(--fit))]!",
+            headlineClassName,
+          )}
         >
           {headline}
         </Headline>

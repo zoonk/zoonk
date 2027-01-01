@@ -61,6 +61,13 @@ export const examChoiceViewSchema = z
         shortName: z.string().nullable(),
       }),
     ),
+    replacesOthers: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          "True when its options are different exams, such as a selection's jobs: the choices listed after it belong to the picked one, so a client asks none of them once the learner picks another",
+      }),
     required: z
       .boolean()
       .meta({

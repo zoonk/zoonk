@@ -2,7 +2,8 @@ import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { brandRequestPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getBrandRequest } from "@zoonk/core/brands/problems/get-brand-request";
+import { toStoreRequest } from "@/lib/store-brand-requests";
+import { getOldRequest } from "@zoonk/core/brands/lessons/old-app-request";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function readRequest(
@@ -10,9 +11,11 @@ async function readRequest(
   context: RouteContext<"/v1/brand-requests/[requestId]">,
 ) {
   const { requestId } = await readPathParams(context, brandRequestPathParamsSchema);
-  const result = await getBrandRequest({ requestId });
+  const kept = await getOldRequest(requestId);
 
-  return result.status === "ready" ? NextResponse.json(result.request) : accessError(result.status);
+  return kept.status === "ready"
+    ? NextResponse.json(toStoreRequest(kept.request))
+    : accessError(kept.status);
 }
 
 export const GET = withApiErrorBoundary("/v1/brand-requests/[requestId]", readRequest);

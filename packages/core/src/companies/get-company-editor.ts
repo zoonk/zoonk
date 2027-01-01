@@ -4,7 +4,7 @@ import {
   BRAND_READ_SCOPE,
   type BrandScope,
 } from "@zoonk/auth/brand-access-contract";
-import { asc, db } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type BrandActor, toBrandActor } from "../brands/_utils/brand-actor";
 import { findBrandSubscription } from "../brands/sites/subscription";
 import { type BrandRole } from "../brands/team/roles";
@@ -109,29 +109,6 @@ export async function getToolEditor({
     needsPlan: false,
     proposes,
     role,
-  });
-
-  return editor.status === "subscriptionNeeded" ? { status: "forbidden" } : editor;
-}
-
-/**
- * Internal workflow bridge. The first owner of a company with a public page, for what its team asked for and a run
- * finishes without them.
- */
-export async function getOwnerEditor(
-  organizationId: string,
-): Promise<CompanyEditor | CompanyRefusal> {
-  const owner = await db.query.members.findFirst({
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: { organizationId, role: "owner" },
-  });
-
-  const caller = owner && { clientId: DASHBOARD_CLIENT, organizationId, userId: owner.userId };
-
-  const editor = await toEditor(caller ?? { status: "notFound" }, {
-    needsPlan: false,
-    proposes: false,
-    role: "owner",
   });
 
   return editor.status === "subscriptionNeeded" ? { status: "forbidden" } : editor;

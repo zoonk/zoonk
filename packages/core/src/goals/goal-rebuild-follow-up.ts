@@ -91,11 +91,13 @@ async function oweRebuild({
   otherChanges,
   db: client,
   goal,
+  unasked,
 }: {
   audience?: GoalAudienceChoice;
   otherChanges: boolean;
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
+  unasked?: boolean;
 }): Promise<void> {
   await oweFollowUps({
     db: client,
@@ -104,6 +106,7 @@ async function oweRebuild({
         input: {
           ...(audience && { audience, ...(otherChanges && { otherChanges: true as const }) }),
           goalId: goal.id,
+          ...(unasked && { unasked: true as const }),
         },
         kind: "rebuildGoalCurriculum",
       },
@@ -115,13 +118,16 @@ async function oweRebuild({
 export async function oweGoalCurriculumRebuild({
   db: client,
   goal,
+  unasked,
 }: {
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
+  /** The learner didn't ask for it, such as when staff merge two notices, so it costs them nothing. */
+  unasked?: true;
 }): Promise<void> {
   const pending = await readGoalRebuildRequest({ db: client, goal });
 
-  await oweRebuild({ audience: pending?.audience, db: client, goal, otherChanges: true });
+  await oweRebuild({ audience: pending?.audience, db: client, goal, otherChanges: true, unasked });
 }
 
 /** Runs under the learner lock. Clearing the audience keeps rebuilds owed for other changes. */
@@ -175,6 +181,7 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
         db: tx,
         goal,
         otherChanges: includesOtherChanges(owed.input),
+        unasked: isJsonObject(owed.input) && owed.input.unasked === true,
       });
 
       const retried = foundRow(await tx.query.followUps.findFirst({ where }));

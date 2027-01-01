@@ -35,7 +35,7 @@ extension PageStep {
 
 struct PageMissionRow: View {
   @Environment(SessionStore.self) private var session
-  private let size = 24.0
+  @Environment(\.learnMarkSize) private var size
   let mission: PageMission
   let open: () -> Void
   var body: some View {

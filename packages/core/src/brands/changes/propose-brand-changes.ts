@@ -8,6 +8,7 @@ import {
 import { openLessonsProposal } from "../../teams/proposals/propose";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
+import { lacksPlanForTool } from "./_utils/plan-needed";
 import {
   type SubmitRefusal,
   prepareChanges,
@@ -17,7 +18,8 @@ import {
 } from "./_utils/submit-changes";
 import { getReviewUrl } from "./review-url";
 
-type Refusal = BrandRefusal | SubmitRefusal | { status: "subscriptionNeeded" };
+type PlanNeeded = { status: "subscriptionNeeded" };
+type Refusal = BrandRefusal | PlanNeeded | SubmitRefusal;
 
 type ProposeResult = Refusal | { batchId: string; reviewUrl: string; status: "proposed" };
 
@@ -30,7 +32,6 @@ async function propose(
   read: (actor: CompanyAuthor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<ProposeResult> {
   const actor = await getCompanyEditor({
-    needsPlan: true,
     organizationId,
     role: "member",
     toolScope: BRAND_PROPOSE_SCOPE,
@@ -42,7 +43,17 @@ async function propose(
 
   const submission = await read(actor);
 
-  const result = "status" in submission ? submission : await submitChanges(actor, submission);
+  const result =
+    "status" in submission
+      ? submission
+      : await submitChanges<PlanNeeded>(actor, submission, async (fixes) =>
+          (await lacksPlanForTool(
+            actor,
+            fixes.map(({ fix }) => fix),
+          ))
+            ? { status: "subscriptionNeeded" }
+            : null,
+        );
 
   const batchId = result.status === "stored" ? result.batchId : null;
   logBrandChange({ action, actor, batchId, outcome: result.status });
@@ -96,7 +107,6 @@ export async function checkBrandChanges({
   organizationId?: string;
 }): Promise<CheckResult> {
   const actor = await getCompanyEditor({
-    needsPlan: true,
     organizationId,
     role: "member",
     toolScope: BRAND_READ_SCOPE,
@@ -113,6 +123,16 @@ export async function checkBrandChanges({
   }
 
   const prepared = await prepareChanges(actor, submission);
+
+  if (
+    prepared.status === "ready" &&
+    (await lacksPlanForTool(
+      actor,
+      prepared.fixes.map(({ fix }) => fix),
+    ))
+  ) {
+    return { status: "subscriptionNeeded" };
+  }
 
   return prepared.status === "ready"
     ? {

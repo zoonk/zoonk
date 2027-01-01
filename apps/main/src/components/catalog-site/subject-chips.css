@@ -1,0 +1,8 @@
+@reference "@zoonk/learner-web/styles/theme.css";
+
+/* One row to swipe under a wide screen. */
+@media (width < 64rem) {
+  .st-subjects {
+    @apply scroll-fade-x;
+  }
+}

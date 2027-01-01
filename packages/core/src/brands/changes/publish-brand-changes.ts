@@ -2,26 +2,21 @@ import "server-only";
 import { type Filter, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
-import {
-  type CompanyEditor,
-  getCompanyEditor,
-  getOwnerEditor,
-} from "../../companies/get-company-editor";
+import { type CompanyEditor, getCompanyEditor } from "../../companies/get-company-editor";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
-import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
 import { holdsRole } from "../team/roles";
-import { readLacksPlan } from "./_utils/lacks-plan";
+import { authorScope } from "./_utils/change-scope";
 import { logBrandChange } from "./_utils/log-change";
+import { lacksPlan, toFixes } from "./_utils/plan-needed";
 import {
   type EditedField,
   type SeenField,
   type Submission,
   type SubmitRefusal,
-  authorScope,
   findChangedSince,
   needsAdmin,
   readChanges,
@@ -75,15 +70,13 @@ async function publishOwn(actor: CompanyEditor, batchId: string): Promise<Publis
     return { message: `No changes of yours in ${batchId}.`, status: "notFound" };
   }
 
-  const changes = fixes.flatMap((fix) => contentFixChangesSchema.parse(fix.changes));
+  const read = toFixes(fixes);
 
-  if (needsAdmin(changes) && !holdsRole(actor.role, "admin")) {
+  if (needsAdmin(read.flatMap(({ changes }) => changes)) && !holdsRole(actor.role, "admin")) {
     return { status: "forbidden" };
   }
 
-  const lacksPlan = await readLacksPlan(actor);
-
-  if (lacksPlan(changes)) {
+  if (await lacksPlan(actor, read)) {
     return { status: "subscriptionNeeded" };
   }
 
@@ -128,10 +121,13 @@ async function publish(
     "status" in submission
       ? submission
       : await submitChanges<Unstored>(actor, submission, async (fixes) => {
-          const lacksPlan = await readLacksPlan(actor);
-
           // Before anything is stored, so a refused edit leaves nothing waiting for its pictures.
-          if (lacksPlan(fixes.flatMap(({ fix }) => fix.changes))) {
+          if (
+            await lacksPlan(
+              actor,
+              fixes.map(({ fix }) => fix),
+            )
+          ) {
             return { status: "subscriptionNeeded" };
           }
 
@@ -190,18 +186,6 @@ export async function publishSubmission({
 }): Promise<PublishResult> {
   const actor = await getPublisher(organizationId);
   return publish({ action: "publish", actor }, () => submission);
-}
-
-/** Internal workflow bridge: a change the company's team asked for, which a run finishes for its owner. */
-export async function publishForOwner({
-  input,
-  organizationId,
-}: {
-  input: unknown;
-  organizationId: string;
-}): Promise<PublishResult> {
-  const actor = await getOwnerEditor(organizationId);
-  return publish({ action: "publish", actor }, (owner) => readChanges(owner, input));
 }
 
 /** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */

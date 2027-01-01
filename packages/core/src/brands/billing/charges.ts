@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import {
@@ -10,21 +11,24 @@ import {
   db,
   eq,
   foundRow,
+  matching,
   sql,
   tables,
 } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
+import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { isSaidAgain } from "../../teams/languages/language-pair";
 import {
   FINISHED_LESSON_MICROS,
   MICROS_PER_CENT,
+  PERSON_DAY_FINISHES,
   toFinishKey,
   toWorkKey,
 } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { noteBill } from "./_utils/note-bill";
-import { findNextPeriod, getLimitInDollars } from "./_utils/period";
-import { changeHold, endHold, lockHold, spendHold } from "./holds";
+import { findNextPeriod, getLimitInDollars, openPeriod } from "./_utils/period";
+import { changeHold, endHold, findRoom, lockHold, spendHold } from "./holds";
 
 /** The hold's own bill, or the same plan's next one when it went on into another month while the work ran. */
 async function findChargePeriod(
@@ -109,6 +113,22 @@ function toWork({ product }: BillTerms, { workKey }: BrandHold): BrandChargeWork
   return workKey.startsWith(toWorkKey("call", "")) ? "help" : "newLesson";
 }
 
+/** Under the bill's lock, once its line is written: the month's sum grows and its owners hear of it. */
+async function addToBill(
+  tx: TransactionClient,
+  { micros, periodId, terms }: { micros: number; periodId: string; terms: BillTerms },
+): Promise<void> {
+  const period = foundRow(
+    await tx
+      .update(tables.brandPeriods)
+      .set({ settledMicros: sql`${tables.brandPeriods.settledMicros} + ${micros}` })
+      .where(eq(tables.brandPeriods.id, periodId))
+      .returning(),
+  );
+
+  await noteBill(tx, { period, terms });
+}
+
 type Line = {
   kind: BrandChargeKind;
   lessonId?: string | null;
@@ -171,15 +191,7 @@ async function addLine(
     await endHold(tx, { hold: charged, now });
   }
 
-  const billed = foundRow(
-    await tx
-      .update(tables.brandPeriods)
-      .set({ settledMicros: sql`${tables.brandPeriods.settledMicros} + ${amountMicros}` })
-      .where(eq(tables.brandPeriods.id, period.id))
-      .returning(),
-  );
-
-  await noteBill(tx, { period: billed, terms });
+  await addToBill(tx, { micros: amountMicros, periodId: period.id, terms });
 }
 
 /**
@@ -267,6 +279,69 @@ export async function giveBackUnused(holdId: string): Promise<void> {
       await endHold(tx, { hold, now: new Date() });
     }
   });
+}
+
+/** Counted under the bill's lock, so lessons finished at once can't pass it together. */
+async function hasFinishedEnough(
+  tx: TransactionClient,
+  { now, organizationId, userId }: { now: Date; organizationId: string; userId: string },
+): Promise<boolean> {
+  const billed = await tx.$count(
+    tables.brandFinishes,
+    matching.brandFinishes({
+      billed: true,
+      finishedAt: { gte: getUsagePeriodStarts(now).day },
+      organizationId,
+      userId,
+    }),
+  );
+
+  return billed >= PERSON_DAY_FINISHES;
+}
+
+/**
+ * Under the bill's lock, in the write that saves a named person's first finish of a lesson on the
+ * company's page. Nothing was held when they opened it, so it's billed only while the plan is live
+ * and the month has room for all of it. False when the company doesn't pay, now or later. The line's
+ * key is made up, so the bill names nobody.
+ */
+export async function billPageFinish(
+  tx: TransactionClient,
+  {
+    lessonId,
+    now,
+    organizationId,
+    userId,
+  }: { lessonId: string; now: Date; organizationId: string; userId: string },
+): Promise<boolean> {
+  const period = await openPeriod(tx, { now, organizationId });
+
+  if (!period || (await hasFinishedEnough(tx, { now, organizationId, userId }))) {
+    return false;
+  }
+
+  const micros = FINISHED_LESSON_MICROS;
+  const { isFull, terms } = await findRoom(tx, { micros, now, organizationId, period });
+
+  if (isFull) {
+    await noteBill(tx, { period, terms });
+    return false;
+  }
+
+  await tx
+    .insert(tables.brandCharges)
+    .values({
+      amountMicros: BigInt(micros),
+      kind: "lesson",
+      lessonId,
+      occurredAt: now,
+      organizationId,
+      periodId: period.id,
+      sourceKey: randomUUID(),
+    });
+
+  await addToBill(tx, { micros, periodId: period.id, terms });
+  return true;
 }
 
 /**

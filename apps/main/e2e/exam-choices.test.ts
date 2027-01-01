@@ -1,12 +1,16 @@
-import { type Filter, db, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { isJsonObject } from "@zoonk/utils/json";
 import { blueprintStructure } from "../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { expect, test } from "./fixtures";
+import { followRun } from "./generation-run";
 import { createTap, deliverTap } from "./late-tap";
 import { asPersona } from "./learn-personas";
+import { ANSWERED, createMappedGoal, findExamWithChoice } from "./onboarding-fixtures";
 
 const LANGUAGES = "Linguagens";
 const FOREIGN = "Língua Estrangeira";
@@ -130,6 +134,65 @@ test("a new exam goal asks which option the learner takes, saves it for the plan
     page.getByRole("heading", { name: "Which subjects do you already know well?" }),
   ).toBeVisible();
 });
+
+async function finishedLessonFixture(userId: string) {
+  const { lesson } = await playableLessonFixture({ steps: ["check"] });
+  await learningEventFixture({ contentIds: { lessonId: lesson.id }, userId });
+  return lesson.id;
+}
+
+async function setNoticeWait(goalId: string, noticeWaitUntil: Date | null) {
+  await db.update(tables.plans).set({ noticeWaitUntil }).where(eq(tables.plans.goalId, goalId));
+}
+
+for (const { finished, when } of [
+  { finished: false, when: "for lesson 1" },
+  { finished: true, when: "for the plan after lesson 1" },
+]) {
+  test(`a choice research finds while the learner waits ${when} is asked with its options`, async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = await createMappedGoal(noProgressUser.id);
+
+    await db
+      .update(tables.goals)
+      .set({
+        details: { answered: [...ANSWERED, "placement", "target"], examName: "FE" },
+        generationRunId: goal.id,
+        kind: "exam",
+        openingLessonId: finished ? await finishedLessonFixture(noProgressUser.id) : null,
+        title: "Pass the FE exam",
+      })
+      .where(eq(tables.goals.id, goal.id));
+
+    await setNoticeWait(goal.id, new Date(Date.now() + 30 * 60_000));
+
+    await followRun({
+      events: [{ status: "completed", step: "createPlan" }],
+      page,
+      runId: goal.id,
+      status: "completed",
+    });
+
+    await page.goto(`/start/${goal.id}`);
+
+    await expect(page.getByText("Reading the exam’s official documents")).toBeVisible();
+
+    await findExamWithChoice(goal.id);
+    await setNoticeWait(goal.id, null);
+
+    await page.getByRole("radio", { name: "Mechanical" }).click();
+
+    await expect(page.getByRole("button", { exact: true, name: "Decide later" })).toBeHidden();
+
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    await expect
+      .poll(() => loadPicks(goal.id))
+      .toStrictEqual([{ group: "Discipline", subjects: ["Mechanical"] }]);
+  });
+}
 
 test("a choice on Learn leaves one Undo, which can be retried after a failed save", async ({
   browser,

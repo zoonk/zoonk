@@ -45,8 +45,8 @@ enum class PlaceIcon(
     /** lucide Brain, SF brain. */
     Level(R.drawable.ic_neurology, R.drawable.ic_neurology),
 
-    /** lucide Zap, SF bolt; Material's filled bolt is the same drawing. */
-    Energy(R.drawable.ic_bolt, R.drawable.ic_bolt),
+    /** lucide BatteryMedium, SF battery.75percent. */
+    Energy(R.drawable.ic_battery_full, R.drawable.ic_battery_full),
 
     /** lucide CalendarCheck, SF calendar.badge.checkmark: the days studied, as its row on the overview. */
     Activity(R.drawable.ic_event_available, R.drawable.ic_event_available),

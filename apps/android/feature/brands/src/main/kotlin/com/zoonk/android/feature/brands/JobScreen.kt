@@ -86,7 +86,7 @@ fun JobScreen(
         val plan =
             viewModel {
                 CompanyPlanViewModel(createSavedStateHandle()) { agreed, place ->
-                    app.brandRequests.prepare(job.copy(slug = place ?: job.slug), agreed, language)
+                    app.jobPlans.prepare(job.copy(slug = place ?: job.slug), agreed, language)
                 }
             }
         val known by app.brands.knownLines[shown.id].collectShown()

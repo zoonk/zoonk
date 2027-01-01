@@ -1,22 +1,22 @@
 import "server-only";
-import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { inWaves } from "@zoonk/utils/waves";
-import { saveNamedChoices } from "../../exams/choices/save-linked-choices";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import {
   refreshGoalTestSummary,
   refreshTestSummary,
 } from "../../learner/placement/_utils/test-sitting";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
+import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { courseFollowersFilter } from "../products/course-release";
 import { readsProductPage } from "../products/product-pages";
 import { linkGoalSources } from "../sources/link-goal-sources";
 import { followSourceRedirects, giveSources } from "../sources/own-sources";
-import { examStructureSchema } from "./blueprint-contract";
-import { readTestedLanguage } from "./blueprint-language";
 import { isOtherCountryExam } from "./exam-country";
 import { readExamJob } from "./exam-job";
-import { toLearnerBlueprint } from "./words/learner-exam";
+import { WITH_EXAM, toExamReading } from "./exam-reading";
+import { linkGoalNotice } from "./link-goal-notice";
 
 export function countActiveExamGoals(examBlueprintId: string): Promise<number> {
   return db.$count(tables.goals, matching.goals({ examBlueprintId, status: "active" }));
@@ -26,10 +26,34 @@ export function countActiveExamGoals(examBlueprintId: string): Promise<number> {
 export async function hasExamPage(examBlueprintId: string): Promise<boolean> {
   const pages = await db.$count(
     tables.courses,
-    matching.courses({ examBlueprintId, isPublished: true }),
+    matching.courses({ exam: { readings: { id: examBlueprintId } }, isPublished: true }),
   );
 
   return pages > 0;
+}
+
+const GOALS_CHECKED = 50;
+
+/**
+ * Learners booking their own day get nothing from the organizer's timetable. With no learner yet,
+ * the exam's page still tells strangers when it is.
+ */
+export async function needsOrganizerDays(examBlueprintId: string): Promise<boolean> {
+  const goals = await db.query.goals.findMany({
+    columns: { details: true },
+    limit: GOALS_CHECKED,
+    orderBy: { id: "asc" },
+    where: { examBlueprintId, kind: "exam", status: "active" },
+  });
+
+  if (goals.length === 0) {
+    return hasExamPage(examBlueprintId);
+  }
+
+  return goals.some(
+    (goal) =>
+      !isBookedExam({ details: isJsonObject(goal.details) ? goal.details : {}, kind: "exam" }),
+  );
 }
 
 export function countNextEditionGoals({
@@ -111,17 +135,20 @@ export async function hasActiveProductGoals(productId: string): Promise<boolean>
 /**
  * Also takes the options of the notice's choices that the learner's stated position or answers
  * name. Returns false without linking a notice of another country than the one the learner gave, or
- * one found for a job they have since corrected.
+ * one found for a job they have since corrected or picked another instead of.
  */
 export async function linkGoalToExamBlueprint({
   examBlueprintId,
   goalId,
   job,
+  replaces,
 }: {
   examBlueprintId: string;
   goalId: string;
   /** The job the exam was looked for, when it was looked for one. */
   job?: string | null;
+  /** The notice the goal was on when the search for this one began. */
+  replaces?: string | null;
 }): Promise<boolean> {
   const goal = await db.query.goals.findFirst({ columns: { userId: true }, where: { id: goalId } });
 
@@ -134,56 +161,32 @@ export async function linkGoalToExamBlueprint({
     async (tx) => {
       await lockSourceBlueprint(tx, examBlueprintId);
 
-      const [blueprint, current] = await Promise.all([
-        tx.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+      const [notice, current] = await Promise.all([
+        tx.query.examBlueprints.findFirst({ where: { id: examBlueprintId }, with: WITH_EXAM }),
         tx.query.goals.findFirst({ where: { id: goalId }, with: { plan: true } }),
       ]);
+
+      const blueprint = notice && toExamReading(notice);
 
       if (
         !current ||
         !blueprint ||
         isOtherCountryExam({ blueprint, goal: current }) ||
-        (job !== undefined && readExamJob(current) !== job)
+        (job !== undefined && readExamJob(current) !== job) ||
+        (replaces !== undefined &&
+          current.examBlueprintId !== null &&
+          ![examBlueprintId, replaces].includes(current.examBlueprintId))
       ) {
         return unchanged(false);
       }
 
-      const read = await toLearnerBlueprint(
-        { blueprint, language: current.language, wording: "store" },
-        tx,
-      );
-
-      const structure = examStructureSchema.safeParse(read.structure).data;
-      const targetLanguage = readTestedLanguage(blueprint.structure);
-
-      const language =
-        current.kind === "exam" && targetLanguage ? targetLanguage : current.targetLanguage;
-
-      const linked =
-        current.examBlueprintId !== examBlueprintId || current.targetLanguage !== language;
-
-      if (linked) {
-        foundRow(
-          await tx
-            .update(tables.goals)
-            .set({ examBlueprintId, targetLanguage: language })
-            .where(eq(tables.goals.id, goalId))
-            .returning({ id: tables.goals.id }),
-        );
-      }
-
-      const picked = await saveNamedChoices(tx, {
+      const changed = await linkGoalNotice(tx, {
         goal: current,
-        moving: current.examBlueprintId !== examBlueprintId,
-        structure,
+        reading: blueprint,
+        wording: "store",
       });
 
-      if (!linked && !picked) {
-        return unchanged(true);
-      }
-
-      await refreshTestSummary({ goalId, tx });
-      return true;
+      return changed ? true : unchanged(true);
     },
   );
 }
@@ -200,8 +203,8 @@ export async function unlinkGoalFromSharedExam(goalId: string): Promise<void> {
     async (tx) => {
       const updated = await tx
         .update(tables.goals)
-        .set({ examBlueprintId: null })
-        .where(matching.goals({ examBlueprint: { visibility: "public" }, id: goalId }));
+        .set({ examBlueprintId: null, examId: null })
+        .where(matching.goals({ exam: { visibility: "public" }, id: goalId }));
 
       if (!updated.rowCount) {
         return unchanged(null);

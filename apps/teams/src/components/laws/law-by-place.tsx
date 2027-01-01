@@ -12,7 +12,30 @@ import { LawPlace, LawPlacePicks, LawPlaces } from "./law-places";
 import { type OfLaw, useLawQuestions } from "./law-questions";
 import { useLawPlaceName } from "./law-words";
 
-function LawSources({ card, texts }: { card: LawCard; texts: readonly string[] }) {
+function LawTexts({ card, texts }: { card: LawCard; texts: readonly string[] }) {
+  const t = useExtracted();
+  const shown = listLawTexts(card).filter(({ id }) => texts.includes(id));
+
+  return (
+    <details className="teams-law-texts">
+      <summary>
+        {t({
+          description:
+            "Row that opens the official pages, on government sites, that a law's card is from.",
+          message: "{count, plural, one {# official page} other {# official pages}}",
+          values: { count: shown.length },
+        })}
+      </summary>
+      {shown.map(({ id, title, url }) => (
+        <a href={url} key={id}>
+          {title}
+        </a>
+      ))}
+    </details>
+  );
+}
+
+function LawSources({ card }: { card: LawCard }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const isoDate = card.texts[0]?.readOn ?? "";
@@ -37,15 +60,6 @@ function LawSources({ card, texts }: { card: LawCard; texts: readonly string[] }
               "We read the official texts on {date} and show what they say. This isn’t legal advice.",
             values: words,
           })}
-      <span className="teams-law-texts">
-        {listLawTexts(card)
-          .filter(({ id }) => texts.includes(id))
-          .map(({ id, title, url }) => (
-            <a href={url} key={id}>
-              {title}
-            </a>
-          ))}
-      </span>
     </p>
   );
 }
@@ -63,6 +77,8 @@ function PlaceQuestions(props: OfLaw & { isFirst: boolean }) {
     </>
   );
 }
+
+const REST = "rest";
 
 function useViews(card: LawCard): (LawView & { id: string; name: string })[] {
   const t = useExtracted();
@@ -83,7 +99,7 @@ function useViews(card: LawCard): (LawView & { id: string; name: string })[] {
     .filter(({ places }) => places.length === 0)
     .map((view) => ({
       ...view,
-      id: "rest",
+      id: REST,
       name: t({
         description:
           "Last of the places to pick on a page about a law, after such as “Germany” and “France”: the law is seen for any other.",
@@ -105,17 +121,18 @@ function findFirst(views: ReturnType<typeof useViews>, locale: string) {
   return theirs ?? views.find(({ places }) => places.length === 0) ?? first;
 }
 
-/** What the page opens on, with its name where others can be picked. */
+/** What the page opens on, with its place where it's one of several. What holds anywhere else names none. */
 export function useFirstView(card: LawCard) {
   const locale = useAppLocale();
   const views = useViews(card);
   const first = findFirst(views, locale);
-  return { name: views.length > 1 ? first?.name : undefined, rules: first?.rules };
+  const isNamed = views.length > 1 && first?.id !== REST;
+  return { name: isNamed ? first?.name : undefined, rules: first?.rules };
 }
 
 const TITLE_ID = "questions-title";
 
-export function LawQuestions({ card, course }: Omit<OfLaw, "view">) {
+export function LawQuestions({ card }: Pick<OfLaw, "card">) {
   const t = useExtracted();
   const locale = useAppLocale();
   const views = useViews(card);
@@ -149,7 +166,8 @@ export function LawQuestions({ card, course }: Omit<OfLaw, "view">) {
             )}
             {views.map(({ id, rules }) => (
               <LawPlace id={id} key={id}>
-                <LawSources card={card} texts={rules.texts} />
+                <LawSources card={card} />
+                <LawTexts card={card} texts={rules.texts} />
               </LawPlace>
             ))}
           </div>
@@ -158,7 +176,6 @@ export function LawQuestions({ card, course }: Omit<OfLaw, "view">) {
               <LawPlace id={view.id} key={view.id}>
                 <PlaceQuestions
                   card={readCardIn(card, view.rules.place)}
-                  course={course}
                   isFirst={view.id === first}
                   view={view}
                 />

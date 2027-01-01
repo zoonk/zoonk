@@ -508,40 +508,27 @@ msgstr "La cuenta de Zoonk de la persona propietaria anterior se cerró, así qu
 
 #. Button in an email to a company's owners. Opens the courses we wrote for them.
 #: src/lib/brands/new-owner-email.ts
-#: src/lib/brands/setup-email.ts
 msgctxt "SKLK32"
 msgid "See your academy"
 msgstr "Ver la academia"
 
-#. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
-#: src/lib/brands/setup-email.ts
-msgctxt "3HRWWL"
-msgid "We wrote your courses. Only you can see them until you go live."
-msgstr "Preparamos los cursos de su empresa. Solo ustedes pueden verlos hasta que los publiquen."
-
-#. Email subject. {company} is the company whose courses are written.
-#: src/lib/brands/setup-email.ts
-msgctxt "luw6Cx"
-msgid "The {company} academy is ready"
-msgstr "La academia de {company} está lista"
-
-#. Email to a company's owners who started making its academy a day ago and stopped halfway.
+#. Email to a company's owners who started making its page a day ago and stopped halfway.
 #: src/lib/brands/setup-email.ts
 msgctxt "a2qO9Q"
 msgid "Everything you added is saved. Go on from where you stopped."
 msgstr "Todo lo que agregaron está guardado. Continúen desde donde se quedaron."
 
-#. Button in an email to a company's owners. Opens the step where they stopped making its academy.
+#. Button in an email to a company's owners. Opens the step where they stopped making its page.
 #: src/lib/brands/setup-email.ts
 msgctxt "RTVXrA"
 msgid "Go on"
 msgstr "Continuar"
 
-#. Email subject. {company} is a company whose academy isn't open to its customers yet.
+#. Email subject. {company} is a company whose page isn't open to its customers yet.
 #: src/lib/brands/setup-email.ts
-msgctxt "XrTxP9"
-msgid "The {company} academy isn’t live yet"
-msgstr "La academia de {company} aún no está disponible"
+msgctxt "kNHAZv"
+msgid "The {company} page isn’t live yet"
+msgstr "La página de {company} aún no está activa"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

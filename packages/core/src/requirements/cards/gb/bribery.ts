@@ -86,11 +86,23 @@ export const gbBribery: Requirement = {
   id: "gb-bribery",
   languages: ["en"],
   lessons: [
-    { covers: ["what-it-is"], title: { en: "A favour with strings attached" } },
-    { covers: ["gifts"], title: { en: "Two tickets to the final" } },
-    { covers: ["officials"], title: { en: "“A little something to speed it up”" } },
-    { covers: ["others"], title: { en: "The agent who gets things done" } },
-    { covers: ["speak-up", "procedures"], title: { en: "Ask before you accept" } },
+    {
+      covers: ["what-it-is"],
+      picture: "banknote",
+      title: { en: "A favour with strings attached" },
+    },
+    { covers: ["gifts"], picture: "movie ticket", title: { en: "Two tickets to the final" } },
+    {
+      covers: ["officials"],
+      picture: "stacked coins",
+      title: { en: "“A little something to speed it up”" },
+    },
+    { covers: ["others"], picture: "handshake", title: { en: "The agent who gets things done" } },
+    {
+      covers: ["speak-up", "procedures"],
+      picture: "speech bubble",
+      title: { en: "Ask before you accept" },
+    },
   ],
   name: { en: "Bribery and gifts" },
   needs: [

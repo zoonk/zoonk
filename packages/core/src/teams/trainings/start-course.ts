@@ -3,7 +3,7 @@ import { lockCourseHome } from "@zoonk/db/course-home";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { createAnswerCourse } from "../../brands/problems/answer-course";
+import { createWrittenCourse } from "../../brands/written-courses/written-course";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { type TeamsActor } from "../access/teams-actor";
@@ -66,14 +66,11 @@ async function makeCourse(
     words: string;
   },
 ): Promise<Started> {
-  await createAnswerCourse({
-    asked: {
+  await createWrittenCourse({
+    brief: {
       language,
       need: { summary: words || title, title },
       organizationId,
-      ownerId: null,
-      products: [],
-      provenance: null,
       teamId: organizationId,
     },
     target: { id: courseId, kind: "team" },

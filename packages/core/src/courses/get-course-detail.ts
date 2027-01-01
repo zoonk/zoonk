@@ -6,6 +6,7 @@ import { inSessionReadingScript } from "../language/reading-script/_utils/learne
 import { listCourseLevels } from "../library/courses/course-levels";
 import { getLibraryCourse } from "../library/courses/get-library-course";
 import { getCourseById } from "./get-course-by-id";
+import { findKeptExamPage } from "./kept-exam-page";
 import { listPublishedCourseEditions } from "./list-published-course-editions";
 
 export async function getCourseDetail({ courseId }: { courseId: string }) {
@@ -16,6 +17,12 @@ export async function getCourseDetail({ courseId }: { courseId: string }) {
 
   if (!course) {
     return null;
+  }
+
+  const kept = await findKeptExamPage(course);
+
+  if (kept) {
+    return getCourseDetail({ courseId: kept.id });
   }
 
   const contentCountry = outline?.contentCountry ?? null;

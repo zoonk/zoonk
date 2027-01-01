@@ -35,7 +35,9 @@ import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.PendingPicture
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
+import com.zoonk.android.ui.components.PlainBars
 import com.zoonk.android.ui.components.PrivatePicture
+import com.zoonk.android.ui.components.isPlain
 import com.zoonk.android.ui.richtext.findCodeFenceLines
 import com.zoonk.android.ui.richtext.findMarkdownTableLines
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
@@ -104,14 +106,18 @@ internal fun DescribedPicture(alt: String) {
     }
 }
 
-/** [compact] on a screen that asks something, so a map keeps its legend beside it and the question stays in view. */
+/**
+ * [compact] on a screen that asks something, so a map keeps its legend beside it and the question stays in view. [isPlain] on
+ * a company's page, whose screen says in one line what its bars mean.
+ */
 @Composable
 fun LessonStepVisual(
     visual: StepVisual?,
     compact: Boolean = false,
+    isPlain: Boolean = false,
 ) {
     val shown = remember(visual) { visual?.recode<StepVisual, LessonVisual>() } ?: return
-    LessonVisual(shown, compact = compact)
+    if (isPlain && shown is LessonVisual.Chart && shown.isPlain) PlainBars(shown) else LessonVisual(shown, compact = compact)
 }
 
 /**

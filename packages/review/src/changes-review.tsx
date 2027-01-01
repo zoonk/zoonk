@@ -1,8 +1,9 @@
 import { type ReviewedChange } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, PlusIcon } from "lucide-react";
 import { ChangeItem, NewLesson } from "./change-item";
 import { Note } from "./labeled";
+import { LessonBoard, listBoardScreens } from "./lesson-board";
 import { NewMediaList } from "./new-media";
 import { type ReviewWords } from "./review-words";
 
@@ -66,7 +67,11 @@ export function ChangesReview({
         .filter((change) => !isRewrite(change))
         .map((change) => (
           <div className="flex flex-col gap-2" key={change.id}>
-            <ChangeReview change={change} words={words} />
+            {listBoardScreens(change).length > 0 ? (
+              <NewPageLesson change={change} words={words} />
+            ) : (
+              <ChangeReview change={change} words={words} />
+            )}
             <StatusNote notes={notes} status={change.status} />
           </div>
         ))}
@@ -82,15 +87,56 @@ function readNewLesson(items: ReviewedChange["items"]) {
     : [];
 }
 
+function NewPageLesson({ change, words }: { change: ReviewedChange; words: ReviewWords }) {
+  const title = change.title ?? words.presence.created;
+
+  return (
+    <article className="@container flex flex-col gap-4 border-t pt-6">
+      <h2 className="text-section flex gap-2">
+        <span className="flex h-lh shrink-0 items-center">
+          <PlusIcon aria-hidden="true" className="text-muted-foreground size-5" />
+        </span>
+        <span className="sr-only">{words.presence.created}</span>
+        <span className="min-w-0 wrap-anywhere">{title}</span>
+      </h2>
+      <LessonBoard
+        facts={change.items.filter(({ kind }) => kind !== "presence" && kind !== "screen")}
+        screens={listBoardScreens(change)}
+        title={title}
+        words={words}
+      />
+      <Drawing change={change} words={words} />
+    </article>
+  );
+}
+
+function Drawing({
+  change: { media, newMedia },
+  words,
+}: {
+  change: Pick<ReviewedChange, "media" | "newMedia">;
+  words: ReviewWords;
+}) {
+  return (
+    <>
+      <NewMediaList change={{ media, newMedia }} words={words} />
+      {(media === "failed" || media === "waiting") && (
+        <Note icon={ImageIcon}>{media === "failed" ? words.drawingFailed : words.drawing}</Note>
+      )}
+    </>
+  );
+}
+
 /** One change as the people who read it will see it, with what goes struck out and what's new marked. */
 function ChangeReview({
-  change: { items, media, newMedia, title, unit },
+  change: { items, media, newMedia, status, title, unit },
   words,
 }: {
   change: ReviewedChange;
   words: ReviewWords;
 }) {
-  const heading = title ?? words.units[unit];
+  const isLook = items.length > 0 && items.every((item) => item.kind === "look");
+  const heading = title ?? (isLook ? words.look.title : words.units[unit]);
   const lesson = readNewLesson(items);
   const told = items.filter((item) => !lesson.some((entry) => entry === item));
 
@@ -108,14 +154,16 @@ function ChangeReview({
         </h2>
       )}
       {told.map((item, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- a change's items never reorder
-        <ChangeItem item={item} key={index} words={words} />
+        <ChangeItem
+          isDecided={status !== "approved" && status !== "proposed"}
+          item={item}
+          // oxlint-disable-next-line react/no-array-index-key -- a change's items never reorder
+          key={index}
+          words={words}
+        />
       ))}
       {lesson.length > 0 && <NewLesson items={lesson} words={words} />}
-      <NewMediaList change={{ media, newMedia }} words={words} />
-      {(media === "failed" || media === "waiting") && (
-        <Note icon={ImageIcon}>{media === "failed" ? words.drawingFailed : words.drawing}</Note>
-      )}
+      <Drawing change={{ media, newMedia }} words={words} />
     </article>
   );
 }

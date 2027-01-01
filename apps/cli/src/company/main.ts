@@ -18,6 +18,7 @@ import { buildRequest } from "./build-request.ts";
 import { GROUPS, type Group, findCommand, toFlag } from "./commands.ts";
 import { COMPANY_HELP, GROUP_HELP, describeCommand } from "./help.ts";
 import { VERSION, update } from "./update.ts";
+import { UPLOAD_HELP, readPictures, uploadPictures } from "./upload.ts";
 
 const COMPANIES_PATH = "/v1/companies";
 
@@ -59,12 +60,13 @@ function parseCommandLine(sent: string[]) {
         api: { type: "string" },
         brand: { type: "string" },
         help: { short: "h", type: "boolean" },
+        still: { type: "string" },
         team: { type: "string" },
         version: { short: "v", type: "boolean" },
       },
     });
 
-    const { api, brand, help, team, version, ...given } = values;
+    const { api, brand, help, still, team, version, ...given } = values;
 
     return {
       api: typeof api === "string" ? api : undefined,
@@ -74,6 +76,7 @@ function parseCommandLine(sent: string[]) {
       },
       given: { ...given, ...off } as Record<string, boolean | string | undefined>,
       help: help === true,
+      still: typeof still === "string" ? still : undefined,
       version: version === true,
       words: positionals,
     };
@@ -175,12 +178,33 @@ function printJson(body: unknown) {
   process.stdout.write(`${JSON.stringify(body, null, 2)}\n`);
 }
 
-async function runGroup(
-  place: LoginPlace,
-  { asked, given, group, help, words }: ReturnType<typeof parseCommandLine> & { group: Group },
-) {
+type Line = ReturnType<typeof parseCommandLine> & { group: Group };
+
+async function runUpload(place: LoginPlace, { asked, group, help, still, words }: Line) {
+  if (help) {
+    process.stdout.write(UPLOAD_HELP);
+    return;
+  }
+
+  const files = readPictures({ files: words.slice(1), still });
+  const company = encodeURIComponent(await pickCompany(place, { asked: asked.brand, group }));
+
+  const post = (path: string, body: Record<string, unknown>) =>
+    send(place, { body, method: "POST", path: `${COMPANIES_PATH}/${company}${path}` });
+
+  printJson(await uploadPictures({ files, post }));
+}
+
+async function runGroup(place: LoginPlace, line: Line) {
+  const { asked, given, group, help, words } = line;
+
   if (words[0] === "list" && !help) {
     printJson({ companies: await listCompanies(place, group) });
+    return;
+  }
+
+  if (group.name === "brand" && words[0] === "upload") {
+    await runUpload(place, line);
     return;
   }
 

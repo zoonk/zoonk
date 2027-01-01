@@ -56,7 +56,6 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   z.object({ input: z.object({ courseId: uuidSchema() }), kind: z.literal("writeBrandCourse") }),
   z.object({ input: z.object({ batchId: uuidSchema() }), kind: z.literal("rewriteLessons") }),
   z.object({ input: z.object({ organizationId: uuidSchema() }), kind: z.literal("readJobsPage") }),
-  z.object({ input: z.object({ organizationId: uuidSchema() }), kind: z.literal("writeAcademy") }),
   z.object({ input: z.object({ lessonId: uuidSchema() }), kind: z.literal("writeSentenceOrders") }),
   z.object({
     input: z.object({
@@ -124,6 +123,8 @@ export const followUpSchema = z.discriminatedUnion("kind", [
       audience: z.enum(["general", "practitioner"]).optional(),
       goalId: uuidSchema(),
       otherChanges: z.literal(true).optional(),
+      /** Set by a write the learner didn't ask for, so no try of it takes from their allowance. */
+      unasked: z.literal(true).optional(),
     }),
     kind: z.literal("rebuildGoalCurriculum"),
   }),
@@ -229,6 +230,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ documentId: uuidSchema(), skipUnread: z.boolean().optional() }),
     kind: z.literal("readBrandDocument"),
   }),
+  z.object({ input: z.object({ askId: uuidSchema() }), kind: z.literal("draftCompanyLesson") }),
   z.object({ input: teamsJobSchema, kind: z.literal("teams") }),
   z.object({ input: z.object({}), kind: z.literal("endWebPlusBesideStore") }),
   z.object({

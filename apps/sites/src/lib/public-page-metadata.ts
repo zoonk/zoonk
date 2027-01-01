@@ -2,6 +2,7 @@ import "server-only";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
+import { getMarkdownAlternate } from "@zoonk/page-markdown/site";
 import { getPageAlternates } from "@zoonk/utils/page-alternates";
 import { SHARE_CARD_SIZE } from "@zoonk/utils/share-card";
 import { type Metadata } from "next";
@@ -13,21 +14,23 @@ import { getSiteLanguages } from "./site";
  * names the company.
  */
 export async function getPublicPageMetadata({
-  course,
   description,
   fullTitle = false,
+  hasText = false,
   path,
   paths,
+  shared = {},
   site,
   title,
 }: {
-  /** The slug of the course its share picture names, instead of the company's page. */
-  course?: string;
   description?: string;
   fullTitle?: boolean;
+  /** An AI agent reads it as text at the same address with `.md`. */
+  hasText?: boolean;
   path: string;
   /** Where the page is in each language that has it, for one whose address changes with the language. */
   paths?: Record<string, string>;
+  shared?: Record<string, string>;
   site: LiveSite;
   title: string;
 }): Promise<Metadata> {
@@ -38,16 +41,24 @@ export async function getPublicPageMetadata({
   }
 
   const locale = await getAppLocale();
+  const languages = getSiteLanguages(site).filter((language) => !paths || paths[language]);
+  const [main = locale] = languages;
+
+  const at = (language: string) =>
+    `https://${site.canonicalHost}${getPathname({ href: paths?.[language] ?? path, locale: language })}`;
 
   const alternates = getPageAlternates({
-    at: (language) =>
-      `https://${site.canonicalHost}${getPathname({ href: paths?.[language] ?? path, locale: language })}`,
-    locale,
-    locales: getSiteLanguages(site).filter((language) => !paths || paths[language]),
+    at,
+    // A page shown in a language it isn't written in is found at the one it is.
+    locale: !paths || paths[locale] ? locale : main,
+    locales: languages,
   });
 
   return {
-    alternates,
+    alternates: {
+      ...alternates,
+      ...(hasText && { types: getMarkdownAlternate(alternates.canonical) }),
+    },
     description,
     openGraph: {
       description,
@@ -57,7 +68,7 @@ export async function getPublicPageMetadata({
           alt: site.name,
           url: getPathname({
             forcePrefix: true,
-            href: { pathname: "/share-card", query: course ? { course } : {} },
+            href: { pathname: "/share-card", query: shared },
             locale,
           }),
         },

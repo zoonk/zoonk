@@ -26,19 +26,19 @@ import { getLearnerToday } from "./_utils/understanding-view";
 import { type MaterialIntent } from "./onboarding-contract";
 import { formatReadingMaterial } from "./reading-material";
 
+export { type ExamCandidate } from "../../library/exams/find-exam";
 export {
-  type ExamCandidate,
   type ExamLookup,
   type ExamMatch,
   type FoundExam,
   type StoredExam,
   type StoredExamSearch,
   decideStoredExam,
-  readMatchedExam,
   searchExamDates,
   searchStoredExam,
+  searchStoredJob,
 } from "./_utils/exam-facts";
-export { readWordedExam } from "./_utils/worded-exam";
+export { readStoredExam } from "./_utils/worded-exam";
 
 /** System-workflow input only, after prepareGoalUnderstandingRun authorized the learner; does not read a session. */
 export type UnderstandingRunDraft = {

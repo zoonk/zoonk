@@ -21,6 +21,9 @@ public final class AppCache {
     session.profileChanged = { [weak self] in
       self?.invalidate([.userSession])
     }
+    session.photoChangedElsewhere = { [weak self] in
+      self?.invalidate([.myPage, .pageMission])
+    }
   }
 
   /// A fetch returning nil is empty too.

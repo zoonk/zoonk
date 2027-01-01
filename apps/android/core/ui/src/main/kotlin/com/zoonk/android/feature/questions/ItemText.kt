@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -49,6 +50,8 @@ internal sealed interface ItemBlock {
     data class Code(
         val code: String,
         val language: String?,
+        val marked: List<IntRange> = emptyList(),
+        val title: String? = null,
     ) : ItemBlock
 }
 
@@ -99,7 +102,7 @@ fun ItemText(
                 }
 
                 is ItemBlock.Code -> {
-                    CodeBlock(block.code, block.language)
+                    CodeBlock(block.code, block.language, marked = block.marked, title = block.title)
                 }
             }
         }
@@ -133,6 +136,9 @@ fun itemLine(text: String): SpokenText = richText(remember(text) { parseItemLine
 @Composable
 fun spokenItemLine(text: String): String = itemLine(text).let { it.spoken ?: it.text.text }
 
+/** True where the screen says its question itself, with what it's about first, so the title doesn't say it too. */
+val LocalScreenIsSaid = compositionLocalOf { false }
+
 /**
  * The question itself, with its math, as a TalkBack heading; quiet once it's graded. A verdict's reveal scrolls it away whole ([keptWhole]).
  */
@@ -143,13 +149,14 @@ fun QuestionTitle(
     graded: Boolean = false,
 ) {
     val style = MaterialTheme.typography.titleLarge.copy(lineHeight = 27.sp)
+    val isSaid = LocalScreenIsSaid.current
     Column(modifier.keptWhole()) {
         RichText(
             text = text,
             modifier =
                 Modifier.semantics {
                     heading()
-                    liveRegion = LiveRegionMode.Polite
+                    if (!isSaid) liveRegion = LiveRegionMode.Polite
                 },
             style = if (graded) style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant) else style,
         )
@@ -169,7 +176,7 @@ internal fun parseItemText(text: String): List<ItemBlock> {
 
         val fence = readCodeFence(lines, index)
         if (fence != null) {
-            blocks += ItemBlock.Code(fence.code, fence.language)
+            blocks += ItemBlock.Code(fence.code, fence.language, fence.marked, fence.title)
             index = fence.end
             continue
         }

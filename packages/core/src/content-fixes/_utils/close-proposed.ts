@@ -1,5 +1,6 @@
 import "server-only";
 import { type Filter, db, matching, tables } from "@zoonk/db";
+import { releaseAttachments } from "../../brands/attachments/_utils/hold-attachments";
 import { type FixScope, ofScope } from "./fix-scope";
 
 /**
@@ -18,19 +19,18 @@ export async function closeProposed({
   userId: string;
   where: Filter<"contentFixes">;
 }): Promise<number> {
-  const count =
-    (
-      await db
-        .update(tables.contentFixes)
-        .set({
-          approvalChallenge: null,
-          approvalExpiresAt: null,
-          decidedAt: new Date(),
-          deciderId: userId,
-          status,
-        })
-        .where(matching.contentFixes({ AND: [where, { ...ofScope(scope), status: "proposed" }] }))
-    ).rowCount ?? 0;
+  const closed = await db
+    .update(tables.contentFixes)
+    .set({
+      approvalChallenge: null,
+      approvalExpiresAt: null,
+      decidedAt: new Date(),
+      deciderId: userId,
+      status,
+    })
+    .where(matching.contentFixes({ AND: [where, { ...ofScope(scope), status: "proposed" }] }))
+    .returning({ batchId: tables.contentFixes.batchId });
 
-  return count;
+  await releaseAttachments([...new Set(closed.map(({ batchId }) => batchId))]);
+  return closed.length;
 }

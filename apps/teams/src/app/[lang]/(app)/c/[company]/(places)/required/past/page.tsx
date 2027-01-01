@@ -1,7 +1,7 @@
 import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { BringPast } from "@/components/required/bring-past";
-import { PastLists } from "@/components/required/past-lists";
+import { PastShelf, WaitingList } from "@/components/required/past-lists";
 import { getMyPlace } from "@/lib/my-company";
 import { getPastLists } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
@@ -25,13 +25,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Past({ params }: Pick<Props, "params">) {
   const { address } = await getMyPlace({ params, place: "required" });
+  const lists = await getPastLists(address);
 
   return (
     <>
+      <WaitingList company={address} lists={lists} />
       <FreshVisit>
         <BringPast company={address} />
       </FreshVisit>
-      <PastLists company={address} lists={await getPastLists(address)} />
+      <PastShelf company={address} lists={lists} />
     </>
   );
 }
@@ -40,7 +42,6 @@ export default async function PastPage({ params }: Props) {
   return (
     <CompanyChildPage
       back={{ label: await getRequiredTitle(), path: "/required" }}
-      measure="column"
       params={params}
       title={await getTitle()}
     >

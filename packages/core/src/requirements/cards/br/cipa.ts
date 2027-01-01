@@ -88,24 +88,44 @@ export const brCipa: Requirement = {
   id: "br-cipa",
   languages: ["pt"],
   lessons: [
-    { covers: ["committee"], title: { en: "What the CIPA does", pt: "O que a CIPA faz" } },
+    {
+      covers: ["committee"],
+      picture: "meeting table",
+      title: { en: "What the CIPA does", pt: "O que a CIPA faz" },
+    },
     {
       covers: ["workplace"],
+      picture: "magnifying glass",
       title: { en: "Look at your workplace", pt: "Olhar para o seu local de trabalho" },
     },
     {
       covers: ["accidents"],
+      picture: "bandage",
       title: { en: "Accidents and illnesses from work", pt: "Acidentes e doenças do trabalho" },
     },
     {
       covers: ["hygiene"],
+      picture: "wrench",
       title: { en: "Take the risk away first", pt: "Primeiro, eliminar o risco" },
     },
-    { covers: ["investigation"], title: { en: "Why did it happen?", pt: "Por que aconteceu?" } },
-    { covers: ["laws"], title: { en: "What the law guarantees", pt: "O que a lei garante" } },
-    { covers: ["harassment"], title: { en: "Harassment and violence", pt: "Assédio e violência" } },
+    {
+      covers: ["investigation"],
+      picture: "puzzle piece",
+      title: { en: "Why did it happen?", pt: "Por que aconteceu?" },
+    },
+    {
+      covers: ["laws"],
+      picture: "law book",
+      title: { en: "What the law guarantees", pt: "O que a lei garante" },
+    },
+    {
+      covers: ["harassment"],
+      picture: "hand",
+      title: { en: "Harassment and violence", pt: "Assédio e violência" },
+    },
     {
       covers: ["inclusion"],
+      picture: "wheelchair symbol",
       title: { en: "Work that fits everybody", pt: "Um trabalho em que todo mundo cabe" },
     },
   ],

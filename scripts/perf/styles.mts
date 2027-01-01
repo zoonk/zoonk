@@ -5,6 +5,8 @@ import { AtRule, type ChildNode, type Declaration, type Node, Rule, parse } from
 const LARGE_APP_CSS_BYTES = 75_000;
 // Main's app pages, which block on two sheets: the base, kept across releases, and the app's utilities.
 const MAIN_APP_CSS_BYTES = 77_500;
+// A company's lesson, the one page drawn whole with the lesson player, whose own sheets it blocks on too. Every other lesson streams the player after its shell.
+const PAGE_LESSON_CSS_BYTES = 78_500;
 // Main's public pages, which block on the base and `public-site.css`, only what public pages can draw.
 const PUBLIC_PAGE_CSS_BYTES = 60_000;
 // A company's pages, whose interactive piece is always a formula model, never the whole activity registry.
@@ -14,6 +16,7 @@ const PERSON_PAGE_CSS_BYTES = 10_000;
 // The blog and the sign-in pages, which scan only the kit files they import.
 const DEFAULT_CSS_BYTES = 30_000;
 const FONT_BYTES = 32_000;
+const PAGE_LESSON = /\/b\/[^/]+\/lessons\//u;
 const RULE_PREVIEW = 60;
 const SHOWN_PROBLEMS = 10;
 
@@ -60,6 +63,10 @@ function cssLimit({ app, html, where }: { app: string; html?: string; where: str
     where === "_not-found.html" ||
     where.replaceAll(sep, "/").endsWith("/plan-link/[planId].html") ||
     where.endsWith(`${sep}public-site.css`);
+
+  if (app === "main" && PAGE_LESSON.test(where.replaceAll(sep, "/"))) {
+    return PAGE_LESSON_CSS_BYTES;
+  }
 
   if (app === "main" || app === "teams") {
     return publicPage ? PUBLIC_PAGE_CSS_BYTES : MAIN_APP_CSS_BYTES;

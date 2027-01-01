@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { formatExamName } from "../../../exams/exam-name";
 import { readTestedLanguage } from "../blueprint-language";
+import { WITH_EXAM, toExamReading } from "../exam-reading";
 import { dateSourceWords } from "./exam-publication";
 import { type ExamText } from "./exam-text";
 import {
@@ -22,12 +23,16 @@ export async function loadMissing(
   { examBlueprintId, incoming, language }: ExamLanguage,
   db: TransactionClient,
 ) {
-  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
+  const notice = await db.query.examBlueprints.findFirst({
+    where: { id: examBlueprintId },
+    with: WITH_EXAM,
+  });
 
-  if (!blueprint) {
+  if (!notice) {
     return null;
   }
 
+  const blueprint = toExamReading(notice);
   const languages = { blueprintLanguage: blueprint.language, language };
   const official = incoming ?? toExamText(blueprint);
 

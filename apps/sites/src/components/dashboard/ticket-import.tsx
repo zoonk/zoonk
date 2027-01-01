@@ -23,7 +23,7 @@ import { useState, useTransition } from "react";
 type Answer = Awaited<ReturnType<typeof importTicketsAction>>;
 type Imported = Extract<Answer, { status: "imported" }>;
 
-export function useTicketFailureWords() {
+function useTicketFailureWords() {
   const t = useExtracted();
 
   return (status?: Exclude<Answer, Imported>["status"]): string => {

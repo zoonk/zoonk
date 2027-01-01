@@ -40,16 +40,20 @@ struct RichTextBlocks: View {
   let marks: RichTextMarks?
   /// For the words only, as main's heading holds a question's paragraphs and not its code.
   let wordTraits: AccessibilityTraits
+  /// Its code has a button that copies it, for what someone takes to their own editor.
+  let canCopy: Bool
   let inline: (String) -> RichInline
 
   init(
     _ text: String, mark: String? = nil, marks: RichTextMarks? = nil,
-    wordTraits: AccessibilityTraits = [], inline: @escaping (String) -> RichInline
+    wordTraits: AccessibilityTraits = [], canCopy: Bool = false,
+    inline: @escaping (String) -> RichInline
   ) {
     self.text = text
     self.mark = mark
     self.marks = marks
     self.wordTraits = wordTraits
+    self.canCopy = canCopy
     self.inline = inline
   }
 
@@ -73,12 +77,22 @@ struct RichTextBlocks: View {
             .accessibilityAddTraits(wordTraits)
         case .table(let header, let alignments, let rows):
           RichTable(header: header, alignments: alignments, rows: rows, inline: inline)
-        case .code(let code, let language):
-          CodeBlock(code: code, language: language)
+        case .code(let code):
+          if output(at: index, in: blocks) == nil {
+            CodeBlock(code, output: output(at: index + 1, in: blocks), canCopy: canCopy)
+          }
         }
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  /// What a terminal prints goes with the commands right above it.
+  private func output(at index: Int, in blocks: [RichTextBlock]) -> String? {
+    guard blocks.indices.contains(index), index > 0, case .code(let output) = blocks[index],
+      output.isOutput, case .code(let above) = blocks[index - 1], above.commands != nil
+    else { return nil }
+    return output.code
   }
 
   private func list(
@@ -164,34 +178,16 @@ struct RichTable: View {
   }
 
   private var cells: some View {
-    Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
-      GridRow {
-        ForEach(Array(header.enumerated()), id: \.offset) { index, cell in
-          self.cell(cell, column: index, style: .body.weight(.semibold))
-            .gridColumnAlignment(alignments[index].horizontal)
-            .background {
-              GeometryReader {
-                Color.clear.preference(key: HeaderHeight.self, value: $0.size.height)
-              }
-            }
-        }
-      }
-
-      ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-        Divider()
-
-        GridRow {
-          ForEach(Array(row.enumerated()), id: \.offset) { index, cell in
-            self.cell(cell, column: index, style: .body)
-          }
-        }
-      }
-    }
-    // A row's cells are as tall as their own lines, so the header's fill spans its tallest cell.
-    .backgroundPreferenceValue(HeaderHeight.self) { height in
+    TableLayout(columns: header.count) {
       Color.muted
-        .frame(height: height)
-        .frame(maxHeight: .infinity, alignment: .top)
+      ForEach(rows.indices, id: \.self) { _ in Divider() }
+
+      ForEach(Array(header.enumerated()), id: \.offset) { index, cell in
+        self.cell(cell, column: index, style: .body.weight(.semibold))
+      }
+      ForEach(Array(rows.joined().enumerated()), id: \.offset) { index, cell in
+        self.cell(cell, column: index % header.count, style: .body)
+      }
     }
   }
 
@@ -199,6 +195,10 @@ struct RichTable: View {
     RichInlineText(inline(markup))
       .typeStyle(alignments[column] == .leading ? style : style.monospacedDigit())
       .fixedSize(horizontal: false, vertical: true)
+      .frame(
+        maxWidth: .infinity,
+        alignment: Alignment(horizontal: alignments[column].horizontal, vertical: .top)
+      )
       .padding(.vertical, cellPadding)
       .padding(.leading, column == 0 ? edgePadding : cellPadding)
       .padding(.trailing, column == header.count - 1 ? edgePadding : cellPadding)
@@ -210,11 +210,69 @@ struct RichTable: View {
   }
 }
 
-private struct HeaderHeight: PreferenceKey {
-  static let defaultValue: CGFloat = 0
+/// A table's columns and rows: what lies behind each row (the header's fill, a rule over every other),
+/// then the cells, row by row. Every row is as tall as its cells at the width their columns end up
+/// with. `Grid` sizes a row before that, which leaves an empty line under it.
+private struct TableLayout: Layout {
+  let columns: Int
 
-  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-    value = max(value, nextValue())
+  func sizeThatFits(
+    proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) -> CGSize {
+    let widths = widths(of: subviews, in: proposal.width)
+    return CGSize(
+      width: widths.reduce(0, +),
+      height: rows(of: subviews).map { height(of: $0, widths) }.reduce(0, +))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    let widths = widths(of: subviews, in: bounds.width)
+    var corner = bounds.origin
+
+    for (row, ground) in zip(rows(of: subviews), subviews) {
+      let height = height(of: row, widths)
+      ground.place(at: corner, proposal: ProposedViewSize(width: bounds.width, height: height))
+
+      for (cell, width) in zip(row, widths) {
+        cell.place(at: corner, proposal: ProposedViewSize(width: width, height: nil))
+        corner.x += width
+      }
+
+      corner = CGPoint(x: bounds.minX, y: corner.y + height)
+    }
+  }
+
+  private func rows(of subviews: Subviews) -> [Subviews.SubSequence] {
+    let count = subviews.count / (columns + 1)
+    return (0..<count).map { row in
+      let start = count + row * columns
+      return subviews[start..<start + columns]
+    }
+  }
+
+  private func height(of row: Subviews.SubSequence, _ widths: [CGFloat]) -> CGFloat {
+    zip(row, widths)
+      .map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }
+      .max() ?? 0
+  }
+
+  /// The same share each. A column that needs less leaves the rest to the others, and what nobody needs
+  /// is shared again.
+  private func widths(of subviews: Subviews, in room: CGFloat?) -> [CGFloat] {
+    let rows = rows(of: subviews)
+    var widths = (0..<columns).map { column in
+      rows.map { $0[$0.startIndex + column].sizeThatFits(.unspecified).width }.max() ?? 0
+    }
+    guard let room, room.isFinite else { return widths }
+
+    var left = room
+    for (taken, column) in widths.indices.sorted(by: { widths[$0] < widths[$1] }).enumerated() {
+      widths[column] = min(widths[column], left / CGFloat(columns - taken))
+      left -= widths[column]
+    }
+    return widths.map { $0 + left / CGFloat(columns) }
   }
 }
 

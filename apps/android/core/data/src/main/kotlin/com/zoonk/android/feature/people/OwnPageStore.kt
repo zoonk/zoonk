@@ -115,7 +115,13 @@ class OwnPageStore(
             pending.update { edits -> edits.filter { it.session == session } + listOfNotNull(held) }
             var outcome: PageOutcome = PageOutcome.Failed
             try {
-                turn.withLock { if (cache.session.current == session) outcome = write(change).pageOutcome() }
+                turn.withLock {
+                    if (cache.session.current == session) {
+                        val saved = write(change)
+                        if (saved is MutationResult.Done) cache.session.showPhoto(session, saved.value.page.photoUrl)
+                        outcome = saved.pageOutcome()
+                    }
+                }
                 outcome
             } finally {
                 // The page saved with it already shows it, so nothing blinks between the two.

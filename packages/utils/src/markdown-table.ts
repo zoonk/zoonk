@@ -61,7 +61,13 @@ function readTableStart(lines: readonly string[], index: number): MarkdownTableA
  * written right under a table as one more row; writers mean it as text.
  */
 function findRowsEnd(lines: readonly string[], index: number): number {
-  return isRow(lines[index]) ? findRowsEnd(lines, index + 1) : index;
+  let end = index;
+
+  while (isRow(lines[end])) {
+    end += 1;
+  }
+
+  return end;
 }
 
 function toCells(line: string, count: number): string[] {
@@ -102,7 +108,7 @@ type FoundTable = { end: number; start: number; table: MarkdownTable };
  * Like the players: after a table, the search carries on from its last row, so a body row is never
  * read as a new header, and a line of code is never a table.
  */
-function readMarkdownTables(lines: readonly string[]): FoundTable[] {
+export function readMarkdownTables(lines: readonly string[]): FoundTable[] {
   const code = findCodeFenceLines(lines);
 
   return lines.reduce<FoundTable[]>((found, _, index) => {

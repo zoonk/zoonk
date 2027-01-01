@@ -3,14 +3,10 @@ import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { examEditionSchema } from "../../library/exams/blueprint-contract";
 import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { findMeantExamDays } from "../kept-month";
-import {
-  type EditionExamDays,
-  getExamEditionDays,
-  readExamMonth,
-  readExamYear,
-} from "./exam-edition-days";
+import { type EditionExamDays, getExamEditionDays } from "./exam-edition-days";
 import { countSittingDays } from "./exam-sitting-days";
 import { SITTING_CHOICES, hasSeveralSittings, listOpenSittings } from "./exam-sittings";
+import { readExamMonth, readExamYear } from "./named-exam-time";
 
 export function getExamCalendarDay({ edition, now }: { edition: unknown; now: Date }): {
   today: string;
@@ -40,6 +36,7 @@ export function getPlanExamDays({
     examMonth: readExamMonth(details),
     examYear: readExamYear(details),
     from,
+    goalDate,
     registrationFrom: today,
     sittingDays: countSittingDays(structure),
   });

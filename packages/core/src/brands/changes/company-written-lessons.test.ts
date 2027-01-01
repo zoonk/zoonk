@@ -1,31 +1,18 @@
-import { generateLessonCovers } from "@zoonk/ai/tasks/lessons/lesson-covers";
-import { type Lesson, db, foundRow, sameAs, tables } from "@zoonk/db";
+import { type Lesson, db, eq, foundRow, sameAs, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
-import { listCharges, payingCompany } from "../../_test-utils/company-learner";
-import { mockSiteSession } from "../../_test-utils/mock-session";
-import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
-import { checkLessonStep } from "../../lesson-player/check-lesson-step";
-import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
-import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
+import { payingCompany } from "../../_test-utils/company-learner";
 import { claimLibraryGeneration } from "../../library/claims/generation-claim";
 import { completeLessonContent } from "../../library/generation/lesson-generation-state";
 import { currentSteps } from "../../library/lessons/_test-utils/current-steps";
-import { draftChapterCovers, saveChapterCovers } from "../../library/lessons/lesson-cover-writing";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { listCoversAhead } from "../../lookahead/covers-ahead";
-import { LISTED_COURSE } from "../academy/listed-course";
 import { LESSON_GUIDE } from "../capabilities/_utils/lesson-guide";
-import { startBrandPlan } from "../problems/start-brand-plan";
-import { startBrandRequest } from "../problems/start-brand-request";
-import { saveConsent } from "../sites/_utils/save-consent";
 import { approveBrandChanges } from "./decide-brand-changes";
 import { getBrandChangeReview } from "./get-brand-change-review";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
-import { publishBrandChanges, undoBrandChanges } from "./publish-brand-changes";
+import { undoBrandChanges } from "./publish-brand-changes";
 
 vi.mock("@zoonk/ai/tasks/lessons/lesson-covers", () => ({ generateLessonCovers: vi.fn() }));
 
@@ -49,6 +36,7 @@ const OUTLINE = { description: "What a loan bike needs.", title: "Before you len
 function course(lessons: object[], extra: object = {}) {
   return {
     create: {
+      audience: "team",
       chapters: [{ description: "Get the bike ready.", lessons, title: "Before you ride" }],
       description: "Everything before a first ride.",
       language: "en",
@@ -136,84 +124,6 @@ function claim(lessonId: string) {
   return claimLibraryGeneration({ id: lessonId, target: "lessonContent", workflowRunId: RUN });
 }
 
-/** Someone picks it on the company's page, by what it helps with. */
-async function customerOf({ organization, organizationId }: Company, words: string) {
-  const [user, problem] = await Promise.all([
-    userFixture(),
-    db.query.brandProblems
-      .findFirst({
-        where: { course: { academyCourse: LISTED_COURSE }, organizationId, title: words },
-      })
-      .then(foundRow),
-  ]);
-
-  // Its notice comes before anything else there.
-  await saveConsent({ organizationId, userId: user.id });
-  mockSiteSession({ organizationId, userId: user.id });
-
-  const asked = await startBrandRequest({
-    brandSlug: organization.slug,
-    input: { language: "en", problemId: problem.id },
-  });
-
-  const requestId = "request" in asked ? asked.request.id : "";
-  const started = await startBrandPlan({ agreed: true, requestId });
-  const goalId = "goal" in started ? started.goal.id : "";
-  await prepareCourseGoalPlan({ goalId });
-  return { goalId, user };
-}
-
-async function writeCoversAhead(goalId: string): Promise<number> {
-  const ahead = await listCoversAhead(goalId);
-  const chapterIds = ahead?.chapterIds ?? [];
-
-  for (const chapterId of chapterIds) {
-    // oxlint-disable-next-line no-await-in-loop -- Each chapter's draft is saved before the next.
-    const covers = await draftChapterCovers({
-      analytics: { goalId },
-      chapterId,
-      guestId: ahead?.guestId ?? null,
-      workflowRunId: RUN,
-    });
-
-    if (covers) {
-      // oxlint-disable-next-line no-await-in-loop -- The same.
-      await saveChapterCovers(covers);
-    }
-  }
-
-  return chapterIds.length;
-}
-
-/** Answers every question, the first time wrong, then finishes. */
-async function study({ goalId, lessonId }: { goalId: string; lessonId: string }) {
-  const started = await startLibraryLesson({ input: { goalId, timeZone: "UTC" }, lessonId });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a run, got ${started.status}`);
-  }
-
-  const { runId } = started.run;
-  const steps = await currentSteps(lessonId);
-  const check = steps.find((step) => step.kind === "check");
-
-  for (const optionId of ["b", "a"]) {
-    // oxlint-disable-next-line no-await-in-loop -- One answer after the other, as a person gives them.
-    await checkLessonStep({
-      input: {
-        answer: { kind: "check", optionId },
-        attemptId: crypto.randomUUID(),
-        durationMs: 4000,
-        runId,
-        timeZone: "UTC",
-      },
-      stepId: check?.id ?? "",
-    });
-  }
-
-  return completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId });
-}
-
 async function payingBrand(): Promise<Company> {
   const site = await payingCompany();
   const owner = await userFixture();
@@ -221,6 +131,11 @@ async function payingBrand(): Promise<Company> {
   await db
     .insert(tables.members)
     .values({ organizationId: site.organizationId, role: "owner", userId: owner.id });
+
+  await db
+    .update(tables.brandSites)
+    .set({ toolsSeeTeam: true })
+    .where(eq(tables.brandSites.organizationId, site.organizationId));
 
   return { ...site, owner };
 }
@@ -230,7 +145,7 @@ function withScreens(list: unknown[]) {
 }
 
 describe("lessons a company's own AI writes", () => {
-  it("are ready once approved, and bill only a finish and the cover we write", async () => {
+  it("are ready once approved, with nothing left for our AI to write", async () => {
     const theirs = await payingBrand();
     const batchId = await suggest(theirs, course([screens]));
     await signInAs(theirs.owner);
@@ -270,73 +185,14 @@ describe("lessons a company's own AI writes", () => {
 
     await expect(claim(lesson.id)).resolves.toBe("completed");
 
-    const { goalId, user } = await customerOf(theirs, "Your first ride");
-
-    const cover = {
-      coverLine: "The saddle sits low, and every hill hurts.",
-      setTitle: "Fit the bike",
-    };
-
-    vi.mocked(generateLessonCovers).mockResolvedValue({
-      ...taskResult([{ line: cover.coverLine, picture: null, setTitle: cover.setTitle }]),
-      coursePicture: null,
-    });
-
-    await expect(writeCoversAhead(goalId)).resolves.toBe(1);
-    await expect(findLesson(theirs)).resolves.toMatchObject(cover);
-
-    const renamed = { description: "Set it once.", title: "Set the saddle" };
-    const rename = { id: lesson.id, model: "Lesson", set: renamed };
-
-    await signInAs(theirs.owner);
-
-    await publishBrandChanges({
-      input: { fixes: [{ changes: [rename] }] },
-      organizationId: theirs.organizationId,
-    });
-
-    await approve(
-      theirs,
-      await suggest(theirs, { ...rename, set: { title: "Set the saddle right" } }),
-    );
-
-    await expect(findLesson(theirs)).resolves.toMatchObject({
-      ...cover,
-      description: renamed.description,
-      title: "Set the saddle right",
-    });
-
-    await expect(writeCoversAhead(goalId)).resolves.toBe(0);
-
-    expect(generateLessonCovers).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        analytics: expect.objectContaining({ holdId: expect.any(String) }),
-      }),
-    );
-
-    mockSiteSession({ organizationId: theirs.organizationId, userId: user.id });
-
-    await expect(study({ goalId, lessonId: lesson.id })).resolves.toMatchObject({
-      status: "completed",
-    });
-
-    const [holds, charges, owed] = await Promise.all([
-      db.query.brandHolds.findMany({ where: { organizationId: theirs.organizationId } }),
-      listCharges(theirs.organizationId),
+    await expect(
       db.query.followUps.findMany({
         where: {
           kind: { in: ["makeChapterMindMap", "writeLesson", "writeSecondTake"] },
-          userId: { in: [theirs.owner.id, user.id] },
+          userId: theirs.owner.id,
         },
       }),
-    ]);
-
-    // Making a plan sets a little aside too, and so does the cover. None is for writing the lesson.
-    const held = new Set(holds.map((hold) => hold.workKey.split(":")[0]));
-
-    expect(held).toStrictEqual(new Set(["finish", "goal", "system"]));
-    expect(charges.map((charge) => charge.kind)).toStrictEqual(["lesson"]);
-    expect(owed).toStrictEqual([]);
+    ).resolves.toStrictEqual([]);
   });
 
   it("never write over a lesson ours is writing, nor ours over theirs", async () => {

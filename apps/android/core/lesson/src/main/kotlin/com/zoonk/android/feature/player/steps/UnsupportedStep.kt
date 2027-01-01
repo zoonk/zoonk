@@ -13,7 +13,7 @@ import com.zoonk.android.ui.components.UpdateButton
 
 /** A screen this version can't show: Continue passes it without counting against the learner, and an update lets them do it. */
 @Composable
-internal fun UnsupportedStepView() {
+fun UnsupportedStepView() {
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         StopMessage(
             R.drawable.ic_mobile_arrow_down,

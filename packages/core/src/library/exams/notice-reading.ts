@@ -4,7 +4,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { type ConfirmedReading, toConfirmedReading } from "./blueprint-confirmed";
 import { type ReadingProblem, examEditionSchema, examStructureSchema } from "./blueprint-contract";
-import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
+import { type ExamIdentity, findExamReading } from "./exam-identity";
 import { listOpenProblems } from "./reading-check";
 
 /** `confirmed`: the subjects and choices the stored reading of this same notice holds. */
@@ -22,10 +22,7 @@ export async function findNoticeReading({
   sourceId: string;
 }): Promise<NoticeReading> {
   const [blueprint, source] = await Promise.all([
-    findExamBlueprintByKey({
-      identityKey: buildExamIdentityKey(identity),
-      language: identity.language,
-    }),
+    findExamReading(identity),
     db.query.sources.findFirst({ columns: { contentHash: true }, where: { id: sourceId } }),
   ]);
 
@@ -65,10 +62,7 @@ export async function setAsideNoticeReading({
   problems: ReadingProblem[];
   sourceHash: string;
 }): Promise<string | null> {
-  const blueprint = await findExamBlueprintByKey({
-    identityKey: buildExamIdentityKey(identity),
-    language: identity.language,
-  });
+  const blueprint = await findExamReading(identity);
 
   if (!blueprint) {
     return null;

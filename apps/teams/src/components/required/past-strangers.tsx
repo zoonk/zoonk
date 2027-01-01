@@ -7,9 +7,11 @@ import {
   ListGroup,
   ListRowButton,
   ListRowContent,
+  ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useFewFirst } from "./use-few-first";
@@ -51,6 +53,9 @@ export function PastStrangers({
       <ListGroup>
         {shown.map((stranger) => (
           <ListRowButton key={stranger.id} onClick={() => setAsked(stranger)}>
+            <ListRowLeading>
+              <PersonFace isNamed person={stranger} size={32} />
+            </ListRowLeading>
             <ListRowContent>
               <ListRowTitle className="wrap-anywhere">{stranger.name}</ListRowTitle>
             </ListRowContent>

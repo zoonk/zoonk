@@ -75,8 +75,12 @@ public enum ActivityNumberFormat {
   }
 
   /// Main's `formatLocalizedNumber` with `percent`.
-  public static func percent(_ ratio: Double, digits: Int, locale: Locale) -> String {
-    display(ratio) { $0.formatted(share(digits: digits, locale: locale)) }
+  public static func percent(
+    _ ratio: Double, digits: Int, signed: Bool = false, locale: Locale
+  ) -> String {
+    let style = share(digits: digits, locale: locale)
+      .sign(strategy: signed ? .always(includingZero: false) : .automatic)
+    return display(ratio) { $0.formatted(style) }
   }
 
   public static func displayDigits(_ value: Double, unit: String? = nil) -> Int {

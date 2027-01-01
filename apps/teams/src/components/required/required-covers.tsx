@@ -15,7 +15,20 @@ import { useNoCourseLabel } from "./no-course";
 import { RequiredDay } from "./required-day";
 
 type Seen = z.output<typeof listRequired.output>;
-type Training = Seen["trainings"][number];
+export type RequiredTraining = Seen["trainings"][number];
+type Training = RequiredTraining;
+
+/** Under a cover: a person teaches it. */
+export function InPerson() {
+  const noCourse = useNoCourseLabel();
+
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <PresentationIcon aria-hidden="true" className="size-3.5 shrink-0" />
+      <span className="truncate">{noCourse("inPerson")}</span>
+    </span>
+  );
+}
 
 function CoverState({
   training: { all, done, isGiven, isWaiting, taught },
@@ -41,21 +54,27 @@ function CoverState({
     return <PeopleMeter done={done} total={all} />;
   }
 
-  if (taught !== "here") {
-    return (
-      <span className="flex min-w-0 items-center gap-1.5">
-        {taught === "inPerson" && (
-          <PresentationIcon aria-hidden="true" className="size-3.5 shrink-0" />
-        )}
-        <span className="truncate">{noCourse(taught)}</span>
-      </span>
-    );
-  }
+  return taught === "inPerson" ? (
+    <InPerson />
+  ) : (
+    (noCourse(taught) ??
+      t({
+        description: "Under a course the company set up and gave to nobody.",
+        message: "Not given yet",
+      }))
+  );
+}
 
-  return t({
-    description: "Under a course the company set up and gave to nobody.",
-    message: "Not given yet",
-  });
+/** Where it stands, and the nearest day it's for. */
+export function TrainingState({ today, training }: { today: string; training: Training }) {
+  return (
+    <>
+      <CoverState training={training} />
+      {training.nextOn && !training.isWaiting && (
+        <RequiredDay day={training.nextOn} today={today} />
+      )}
+    </>
+  );
 }
 
 /** What needs the company first, then the nearest day. */
@@ -83,10 +102,7 @@ export function RequiredCovers({
           picture={training.picture}
           title={training.title}
         >
-          <CoverState training={training} />
-          {training.nextOn && !training.isWaiting && (
-            <RequiredDay day={training.nextOn} today={today} />
-          )}
+          <TrainingState today={today} training={training} />
         </CourseCover>
       ))}
     </CourseShelf>

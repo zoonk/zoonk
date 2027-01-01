@@ -10,10 +10,8 @@ import { logout } from "@zoonk/learner-web/lib/logout";
 import { useOpenStop } from "@zoonk/learner-web/lib/session/use-stop-taps";
 import { CommandList } from "@zoonk/ui/components/command";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import {
-  MIN_QUERY_LENGTH,
-  useCommandPaletteSearch,
-} from "@zoonk/ui/hooks/use-command-palette-search";
+import { MIN_QUERY_LENGTH } from "@zoonk/ui/hooks/use-command-palette";
+import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";

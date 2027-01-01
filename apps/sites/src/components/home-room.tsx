@@ -1,4 +1,5 @@
 import { CompanyPageRoom, PrivatePageBar } from "@zoonk/ui/patterns/company-page/company-page";
+import { CompanyLook } from "./company-look";
 import { ReadingWebsite } from "./setup/reading-website";
 
 /**
@@ -9,14 +10,16 @@ export function HomeRoom() {
   return (
     <>
       <div className="in-data-[private-page=setup]:hidden">
-        <CompanyPageRoom
-          bar={
-            <PrivatePageBar
-              aria-hidden="true"
-              className="hidden in-data-[private-page=made]:flex"
-            />
-          }
-        />
+        <CompanyLook>
+          <CompanyPageRoom
+            bar={
+              <PrivatePageBar
+                aria-hidden="true"
+                className="hidden in-data-[private-page=made]:flex"
+              />
+            }
+          />
+        </CompanyLook>
       </div>
       <div className="hidden in-data-[private-page=setup]:block">
         <ReadingWebsite />

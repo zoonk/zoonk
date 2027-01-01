@@ -7,6 +7,11 @@ import { Buddy } from "@zoonk/ui/components/buddy";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
+  CompanyPage,
+  CompanyPageHeader,
+  CompanyPageName,
+} from "@zoonk/ui/patterns/company-page/company-page";
+import {
   BookOpenIcon,
   DumbbellIcon,
   EllipsisIcon,
@@ -14,17 +19,16 @@ import {
   type LucideIcon,
   MenuIcon,
   MessageCircleQuestionIcon,
-  PaperclipIcon,
   RouteIcon,
   SearchIcon,
   UsersIcon,
-  XIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
-import { STAND_INS, type StandIn } from "../../../../../apps/brands/src/lib/stand-ins";
+import { StandInLook } from "./stand-in-look";
+import { STAND_INS, type StandIn } from "./stand-ins";
 
-function useCompanyName(company: StandIn): string {
+export function useCompanyName(company: StandIn): string {
   const t = useExtracted("brandDemo");
 
   const names: Record<StandIn, string> = {
@@ -44,7 +48,7 @@ export function CompanyMark({ className, company }: { className: string; company
   return (
     <span
       className={cn(
-        "flex items-center justify-center rounded-[22%] text-white dark:inset-ring dark:inset-ring-white/15",
+        "flex items-center justify-center rounded-[22%] text-white inset-ring inset-ring-[light-dark(transparent,rgb(255_255_255/0.15))]",
         className,
       )}
       style={{ background: color }}
@@ -54,25 +58,29 @@ export function CompanyMark({ className, company }: { className: string; company
   );
 }
 
-function CompanyName({ company }: { company: StandIn }) {
+export function CompanyName({ company }: { company: StandIn }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <CompanyMark className="size-7" company={company} />
-      <span className="text-sm font-semibold">{useCompanyName(company)}</span>
+    <span className="flex min-w-0 items-center gap-2.5 text-sm font-semibold">
+      <CompanyMark className="size-7 shrink-0" company={company} />
+      <span className="leading-tight text-balance">{useCompanyName(company)}</span>
     </span>
   );
 }
 
-/** A screen a phone tall, whose capture is all of it. */
-export function BrandScreen({ children }: { children: ReactNode }) {
+/** A screen a phone tall, whose capture is all of it. One of a company's own pages names it, and wears its look. */
+export function BrandScreen({ children, company }: { children: ReactNode; company?: StandIn }) {
+  const screen = (
+    <div
+      className="bg-background text-foreground flex h-dvh flex-col overflow-hidden"
+      data-slot="demo-content"
+    >
+      {children}
+    </div>
+  );
+
   return (
     <DemoLearnProvider>
-      <div
-        className="bg-background text-foreground flex h-dvh flex-col overflow-hidden"
-        data-slot="demo-content"
-      >
-        {children}
-      </div>
+      {company ? <StandInLook company={company}>{screen}</StandInLook> : screen}
     </DemoLearnProvider>
   );
 }
@@ -82,25 +90,31 @@ export function SiteFrame({ children, company }: { children: ReactNode; company:
   const t = useExtracted("brandDemo");
 
   return (
-    <BrandScreen>
-      <header className="flex h-16 shrink-0 items-center justify-between px-4">
-        <CompanyName company={company} />
-        <span className="flex shrink-0 items-center gap-1">
-          <span className={buttonVariants({ size: "sm", variant: "outline" })}>{t("Log in")}</span>
-          <span className={buttonVariants({ edge: "end", size: "icon-bar", variant: "ghost" })}>
-            <MenuIcon aria-hidden="true" className="size-5" />
+    <BrandScreen company={company}>
+      <CompanyPage>
+        <CompanyPageHeader>
+          <CompanyPageName>
+            <CompanyName company={company} />
+          </CompanyPageName>
+          <span className="flex shrink-0 items-center gap-1">
+            <span className={buttonVariants({ size: "bar", variant: "outline" })}>
+              {t("Log in")}
+            </span>
+            <span className={buttonVariants({ edge: "end", size: "icon-bar", variant: "ghost" })}>
+              <MenuIcon aria-hidden="true" className="size-5" />
+            </span>
           </span>
-        </span>
-      </header>
-      {children}
+        </CompanyPageHeader>
+        {children}
+      </CompanyPage>
     </BrandScreen>
   );
 }
 
-/** One step of starting: the company's name over one title. */
+/** One of a company's own pages, under its name alone. */
 export function StepFrame({ children, company }: { children: ReactNode; company: StandIn }) {
   return (
-    <BrandScreen>
+    <BrandScreen company={company}>
       <header className="flex h-16 shrink-0 items-center px-4">
         <CompanyName company={company} />
       </header>
@@ -109,7 +123,7 @@ export function StepFrame({ children, company }: { children: ReactNode; company:
   );
 }
 
-export function Face({ className, name }: { className?: string; name: string }) {
+function Face({ className, name }: { className?: string; name: string }) {
   const initials = name
     .split(" ")
     .slice(0, 2)
@@ -164,21 +178,30 @@ function Tabs({ tabs }: { tabs: Tab[] }) {
 function AppFrame({
   children,
   company,
+  isTask = false,
   person,
   tabs,
 }: {
   children: ReactNode;
   company: StandIn;
+  isTask?: boolean;
   person: string;
   tabs: Tab[];
 }) {
   return (
     <BrandScreen>
-      <header className="flex h-14 shrink-0 items-center justify-between px-4">
-        <CompanyName company={company} />
-        <Face name={person} />
-      </header>
-      <main className="flex min-h-0 flex-1 flex-col gap-8 overflow-hidden px-4 pt-2">
+      {!isTask && (
+        <header className="flex h-14 shrink-0 items-center justify-between px-4">
+          <CompanyName company={company} />
+          <Face name={person} />
+        </header>
+      )}
+      <main
+        className={cn(
+          "flex min-h-0 flex-1 flex-col gap-8 overflow-hidden px-4",
+          isTask ? "pt-6" : "pt-2",
+        )}
+      >
         {children}
       </main>
       <Tabs tabs={tabs} />
@@ -189,23 +212,32 @@ function AppFrame({
 /** The company's side: its dashboard. */
 export function DashboardFrame({
   children,
+  company = "booking",
   current,
+  isTask,
 }: {
   children: ReactNode;
-  current: "courses" | "more" | "people" | "problems";
+  company?: StandIn;
+  current: "courses" | "questions";
+  isTask?: boolean;
 }) {
   const t = useExtracted("brandDemo");
 
   return (
     <AppFrame
-      company="booking"
+      company={company}
+      isTask={isTask}
       person="Mira Okafor"
       tabs={[
         { icon: HomeIcon, label: t("Home") },
-        { current: current === "problems", icon: MessageCircleQuestionIcon, label: t("Problems") },
+        {
+          current: current === "questions",
+          icon: MessageCircleQuestionIcon,
+          label: t("Questions"),
+        },
         { current: current === "courses", icon: BookOpenIcon, label: t("Courses") },
-        { current: current === "people", icon: UsersIcon, label: t("People") },
-        { current: current === "more", icon: EllipsisIcon, label: t("More") },
+        { icon: UsersIcon, label: t("People") },
+        { icon: EllipsisIcon, label: t("More") },
       ]}
     >
       {children}
@@ -231,81 +263,5 @@ export function PlanFrame({ children }: { children: ReactNode }) {
     >
       {children}
     </AppFrame>
-  );
-}
-
-function PhotoChip({ name }: { name: string }) {
-  return (
-    <span className="bg-muted flex h-9 w-fit max-w-full items-center gap-1.5 rounded-md pr-1 pl-3 text-sm">
-      <span className="size-5 rounded-sm bg-[linear-gradient(135deg,#7d8794,#3b4350)]" />
-      <span className="truncate">{name}</span>
-      <span className={buttonVariants({ size: "icon-sm", variant: "ghost" })}>
-        <XIcon aria-hidden="true" />
-      </span>
-    </span>
-  );
-}
-
-/** The one field over a company's courses, which finds one or is sent, with a photo, to get a plan. */
-export function FinderField({ photo, typed }: { photo?: string; typed?: string }) {
-  const t = useExtracted("brandDemo");
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="border-input rounded-lg border">
-        <p className="h-control flex items-center gap-2 pr-1 pl-3">
-          <SearchIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
-          <span className={cn("min-w-0 flex-1 truncate", !typed && "text-muted-foreground")}>
-            {typed ?? t("What do you want to do?")}
-          </span>
-          <span
-            className={buttonVariants({
-              className: "text-muted-foreground",
-              size: "icon-bar",
-              variant: "ghost",
-            })}
-          >
-            <PaperclipIcon aria-hidden="true" />
-          </span>
-        </p>
-        {photo && (
-          <div className="px-2 pb-2">
-            <PhotoChip name={photo} />
-          </div>
-        )}
-      </div>
-      {typed && <span className={buttonVariants({ size: "lg" })}>{t("Build my plan")}</span>}
-    </div>
-  );
-}
-
-/** The box a company asks for a course in, with an example of one. */
-export function CourseBox({
-  example,
-  label,
-  submit,
-}: {
-  example: string;
-  label: string;
-  submit: string;
-}) {
-  return (
-    <div className="border-input bg-card flex w-full flex-col gap-4 rounded-2xl border p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)]">
-      <p className="min-h-14 text-lg leading-7 font-medium tracking-[-0.01em]">
-        {label} <span className="text-muted-foreground font-normal">{example}</span>
-      </p>
-      <span className="flex items-center justify-between gap-2">
-        <span
-          className={buttonVariants({
-            className: "text-muted-foreground -ml-2",
-            size: "icon-bar",
-            variant: "ghost",
-          })}
-        >
-          <PaperclipIcon aria-hidden="true" />
-        </span>
-        <span className={buttonVariants({ size: "bar" })}>{submit}</span>
-      </span>
-    </div>
   );
 }

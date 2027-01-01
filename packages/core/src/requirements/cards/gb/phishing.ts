@@ -77,12 +77,17 @@ export const gbPhishing: Requirement = {
   id: "gb-phishing",
   languages: ["en"],
   lessons: [
-    { covers: ["spot"], title: { en: "The message in a hurry" } },
-    { covers: ["check", "new-tricks"], title: { en: "Before you click or pay" } },
-    { covers: ["sign-in"], title: { en: "Sign-ins nobody can steal" } },
+    { covers: ["spot"], picture: "stopwatch", title: { en: "The message in a hurry" } },
+    {
+      covers: ["check", "new-tricks"],
+      picture: "hand cursor",
+      title: { en: "Before you click or pay" },
+    },
+    { covers: ["sign-in"], picture: "fingerprint", title: { en: "Sign-ins nobody can steal" } },
     {
       covers: ["report", "place-to-report"],
       from: [{ article: "7726 and 0300 123 2040", text: GOV_REPORT_SCAMS.id }],
+      picture: "megaphone",
       title: { en: "Clicked? Tell us now" },
     },
   ],

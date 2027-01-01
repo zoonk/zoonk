@@ -150,14 +150,17 @@ export const deEqualTreatment: Requirement = {
   lessons: [
     {
       covers: ["reasons"],
+      picture: "fingerprint",
       title: { de: "Was keine Rolle spielen darf", en: "What must never matter" },
     },
     {
       covers: ["direct-and-hidden"],
+      picture: "balance scale",
       title: { de: "Die Regel, die nur fair aussieht", en: "The rule that only looks fair" },
     },
     {
       covers: ["harassment"],
+      picture: "speech bubble",
       title: { de: "Wenn der Spaß aufhört", en: "When it stops being fun" },
     },
     {
@@ -166,12 +169,18 @@ export const deEqualTreatment: Requirement = {
         { article: "Abs. 1", text: STGB_184I.id },
         { article: "116 016", text: HILFETELEFON.id },
       ],
+      picture: "hand",
       title: { de: "Sexuelle Belästigung", en: "Sexual harassment" },
     },
-    { covers: ["job-applicants"], title: { de: "Fair einstellen", en: "Hiring fairly" } },
+    {
+      covers: ["job-applicants"],
+      picture: "application form",
+      title: { de: "Fair einstellen", en: "Hiring fairly" },
+    },
     {
       covers: ["your-rights", "protect", "act", "complaints", "notice-board"],
       from: [{ article: "Abs. 1, drei Monate", text: ARBGG_61B.id }],
+      picture: "megaphone",
       title: { de: "So beschwerst du dich hier", en: "How to complain here" },
     },
   ],

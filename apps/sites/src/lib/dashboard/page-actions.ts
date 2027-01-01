@@ -1,5 +1,8 @@
 "use server";
 
+import { addFont } from "@zoonk/core/brands/look/add-font";
+import { MOST_FONT_FILES } from "@zoonk/core/brands/look/font-limits";
+import { readLookAgain } from "@zoonk/core/brands/look/read-look-again";
 import { changeBrandLogo } from "@zoonk/core/brands/pages/change-brand-logo";
 import { addProductPicture } from "@zoonk/core/brands/products/add-product-picture";
 import { showChange } from "@zoonk/core/cache/show-change";
@@ -33,4 +36,27 @@ export async function addProductPictureAction(input: Unchecked<{ file: File; pro
 
   const { file, productId } = parsed.data;
   return addProductPicture({ image: new Uint8Array(await file.arrayBuffer()), productId });
+}
+
+/** Keeps the files of one typeface, for the look someone publishes with it. */
+export async function addFontAction(input: Unchecked<File[]>) {
+  const parsed = z.array(z.instanceof(File)).min(1).max(MOST_FONT_FILES).safeParse(input);
+
+  if (!parsed.success) {
+    return { status: "tooMany" as const };
+  }
+
+  const files = await Promise.all(
+    parsed.data.map(async (file) => ({
+      bytes: new Uint8Array(await file.arrayBuffer()),
+      name: file.name,
+    })),
+  );
+
+  return addFont({ files });
+}
+
+/** What the company's website looks like now. Nothing is published. */
+export async function readLookAgainAction() {
+  return readLookAgain();
 }

@@ -43,7 +43,7 @@ export function TeamBox({
         <BoxSubmit>
           {t({
             description:
-              "The button beside “Our team needs …”: it shows the course for what was typed, before any account.",
+              "[see-work] The button beside “Our team needs …”: it shows the course for what was typed, before any account.",
             message: "See it",
           })}
         </BoxSubmit>

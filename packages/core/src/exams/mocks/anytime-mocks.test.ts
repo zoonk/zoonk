@@ -13,7 +13,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
-import { buildExamIdentityKey } from "../../library/exams/exam-identity";
+import { findSharedReading, toReadingIdentity } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
 import { awardMilestonesIn } from "../../milestones/award-milestones";
 import { parsePlanGraph } from "../../plans/path/plan-state";
@@ -479,24 +479,12 @@ describe("mocks taken any time", () => {
 
     expect(before.adapt?.skip?.lessons).toBe(1);
 
-    const identity = {
-      board: null,
-      country: "BR",
-      language: goal.language,
-      name: `Mock exam ${crypto.randomUUID()}`,
-      ownerId: null,
-      role: null,
-    };
-
     const [blueprint, source] = await Promise.all([
-      db
-        .update(tables.examBlueprints)
-        .set({ identityKey: buildExamIdentityKey(identity), name: identity.name })
-        .where(eq(tables.examBlueprints.id, goal.examBlueprintId!))
-        .returning()
-        .then(foundRow),
+      findSharedReading(goal.examBlueprintId!).then(foundRow),
       sourceFixture(),
     ]);
+
+    const identity = toReadingIdentity(blueprint);
 
     const content = readBlueprintContent(blueprint);
     const { structure } = content;

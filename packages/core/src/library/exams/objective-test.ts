@@ -42,15 +42,28 @@ function statesObjectiveQuestions({ edition, structure }: BlueprintContent): boo
   );
 }
 
+type Subject = BlueprintContent["structure"]["subjects"][number];
+
+function saysWhatItAsks({ questions, topics, weight }: Subject): boolean {
+  return topics.length > 0 || questions !== null || weight !== null;
+}
+
+/**
+ * Nothing says what the objective test asks. A reading that lists the test itself as a subject
+ * found no subjects for it, so names beside it with no topics, questions or weight, such as the
+ * jobs a news article announces, don't count as its subjects.
+ */
 export function isObjectiveTestUnread(content: BlueprintContent): boolean {
-  const { subjects } = content.structure;
+  const { structure } = content;
+  const { subjects } = structure;
+  const named = subjects.filter((subject) => !namesOnlyObjectiveTest(subject));
+  const listsTest = named.length < subjects.length;
 
   return (
     subjects.length > 0 &&
-    !subjects.some(
+    !named.some(
       (subject) =>
-        !namesOnlyObjectiveTest(subject) &&
-        isQuestionSubject({ structure: content.structure, subject }),
+        isQuestionSubject({ structure, subject }) && (!listsTest || saysWhatItAsks(subject)),
     ) &&
     statesObjectiveQuestions(content)
   );

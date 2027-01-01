@@ -181,8 +181,8 @@ extension AppRoute {
       BrandScreen(slug: slug, tab: tab, topic: topic)
     case .product(let slug, let brandSlug, let tab):
       ProductScreen(slug: slug, brandSlug: brandSlug, tab: tab)
-    case .brandCourse(let slug, let brandSlug):
-      BrandCourseScreen(slug: slug, brandSlug: brandSlug)
+    case .companyCourse(let slug, let brandSlug):
+      CompanyCourseScreen(slug: slug, brandSlug: brandSlug)
     case .job(let slug, let brandSlug):
       JobScreen(slug: slug, brandSlug: brandSlug)
     case .catalog:
@@ -251,10 +251,10 @@ extension AppRoute {
       GoalSetupScreen(goalId: goalId, tailor: tailor)
     case .missionDone(let moments):
       MissionDoneScreen(moments: moments)
-    case .ask(let ask):
-      AskScreen(ask: ask)
-    case .courseStart(let courseId, let chapterId):
-      CourseStartScreen(courseId: courseId, chapterId: chapterId)
+    case .companyLesson(let place):
+      CompanyLessonScreen(place: place)
+    case .courseStart(let courseId, let chapterId, let job):
+      CourseStartScreen(courseId: courseId, chapterId: chapterId, job: job)
     case .explain(let goalId):
       ExplainScreen(goalId: goalId)
     case .planLink(let planId):

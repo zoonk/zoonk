@@ -1,6 +1,6 @@
 "use client";
 
-import { LIST_FILES, useSendFile } from "@/components/steps/drop-list";
+import { LIST_FILES, useSendFile } from "@/components/steps/list-files";
 import { useChange } from "@/components/use-change";
 import { readListAction } from "@/lib/actions/company-actions";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -59,9 +59,14 @@ export function useSendList(company: string) {
 export function ListSheet({
   isReading,
   onClose,
+  placeholder,
   sendFile,
   sendText,
-}: ReturnType<typeof useSendList> & { onClose: () => void }) {
+}: ReturnType<typeof useSendList> & {
+  onClose: () => void;
+  /** An example of its lines. Left out, they're people to bring. */
+  placeholder?: string;
+}) {
   const t = useExtracted();
   const [text, setText] = useState("");
 
@@ -82,11 +87,14 @@ export function ListSheet({
             autoFocus
             className="min-h-40"
             onChange={(event) => setText(event.target.value)}
-            placeholder={t({
-              description:
-                "The empty field's example of a list of people, one on each line: a name, an email and a team. Use names and an address people write in this language, and keep the two lines.",
-              message: "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com",
-            })}
+            placeholder={
+              placeholder ??
+              t({
+                description:
+                  "The empty field's example of a list of people, one on each line: a name, an email and a team. Use names and an address people write in this language, and keep the two lines.",
+                message: "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com",
+              })
+            }
             value={text}
           />
         </DrawerContent>

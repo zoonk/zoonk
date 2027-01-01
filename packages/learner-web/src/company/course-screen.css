@@ -1,0 +1,80 @@
+.course-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.course-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.course-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+/* Under its words where there's no bar for it. */
+.course-start {
+  min-width: 11rem;
+  margin-top: 0.5rem;
+}
+
+@media (width < 64rem) {
+  .course-start {
+    display: none;
+  }
+}
+
+/* A tall one stays low enough for the lessons to show. */
+.course-opening {
+  --tallest: 16rem;
+
+  position: relative;
+  max-width: 100%;
+}
+
+/* What the course leads to stays beside everything in it. */
+@media (width >= 64rem) {
+  .course-page {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    gap: 5rem;
+  }
+
+  .course-lead {
+    position: sticky;
+    top: 2.5rem;
+    align-self: start;
+    gap: 1.25rem;
+  }
+
+  .course-lead h1 {
+    font-size: 2.25rem;
+    line-height: 1.1;
+  }
+
+  .course-line {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+
+  .course-chapters {
+    gap: 2.25rem;
+  }
+
+  .course-opening {
+    --tallest: 19rem;
+
+    margin-top: 1.25rem;
+  }
+}
+
+@media (width >= 80rem) {
+  .course-page {
+    grid-template-columns: minmax(0, 31rem) minmax(0, 1fr);
+  }
+}

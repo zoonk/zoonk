@@ -157,6 +157,8 @@ const lessonSchema = z.strictObject({
    * these again every week too, since a phone or a deadline in a lesson changes with them.
    */
   from: z.array(sourceSchema).min(1).optional(),
+  /** What it's about, by the library's own name for it (`LIBRARY_PICTURES`), so it has one before it's written. */
+  picture: z.string().min(1),
   title: wordsSchema,
 });
 

@@ -3,10 +3,10 @@
 import { type GrammarTip } from "@zoonk/core/library/steps/contract/step-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
-import { useExtracted } from "next-intl";
 import { NumberedLine, listNumber } from "../../_components/numbered-line";
 import { getChangedWords } from "../../_utils/changed-words";
 import { ChangedLine } from "../changed-line";
+import { useTipLeads } from "./use-tip-leads";
 
 type TipStep = GrammarTip["steps"][number];
 type TipSize = "lesson" | "row";
@@ -43,7 +43,7 @@ function TipMistake({
   size: TipSize;
   step: TipStep;
 }) {
-  const t = useExtracted();
+  const leads = useTipLeads();
   const sentence = step.parts.map((part) => part.text).join("");
   const changed = getChangedWords({ answer: mistake, correct: sentence });
 
@@ -51,22 +51,14 @@ function TipMistake({
     <ul className="flex flex-col gap-1">
       <ChangedLine
         lang={language}
-        lead={t({
-          description:
-            "[spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.",
-          message: "Wrong",
-        })}
+        lead={leads.wrong}
         parts={changed.answer}
         result="wrong"
         size={size}
       />
       <ChangedLine
         lang={language}
-        lead={t({
-          description:
-            "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.",
-          message: "Correct version",
-        })}
+        lead={leads.correct}
         parts={changed.correct}
         result="right"
         size={size}

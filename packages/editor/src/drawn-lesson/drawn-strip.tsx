@@ -14,7 +14,7 @@ import {
   PencilLineIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useCurrentInView } from "../lesson/use-current-in-view";
 
 const TILE_CLASS =
   "press bg-muted/40 focus-visible:ring-ring/50 relative flex h-16 w-22 items-center justify-center overflow-hidden rounded-lg border ring-offset-background ring-offset-2 outline-none focus-visible:ring-3 aria-[current]:border-transparent aria-[current]:ring-foreground aria-[current]:ring-2";
@@ -68,13 +68,7 @@ function Tile({
   place: DrawnPlace;
 }) {
   const t = useExtracted();
-  const tile = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (isCurrent) {
-      tile.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-  }, [isCurrent]);
+  const tile = useCurrentInView(isCurrent);
 
   return (
     <button

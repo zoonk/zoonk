@@ -31,9 +31,12 @@
   --foreground: oklch(0.185 0.004 286);
   --primary: oklch(0.185 0.004 286);
   --primary-foreground: oklch(0.985 0.001 106);
+  --primary-hover: color-mix(in oklab, var(--primary) 80%, transparent);
   --muted: oklch(0.96 0.002 106);
   --muted-foreground: oklch(0.505 0.012 286);
   --success: oklch(0.66 0.14 252);
+  /* How far something got. A company's page draws it in the company's color, never in the one that says right. */
+  --progress: var(--success);
   --border: oklch(0 0 0 / 7%);
   --input: oklch(0 0 0 / 13%);
   --ring: var(--color-primary);

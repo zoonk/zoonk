@@ -1,4 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
+import { healthPrivacyLessons } from "./health-privacy-lessons";
 import {
   HIPAA_ACCESS_2026,
   HIPAA_BREACH,
@@ -190,32 +191,7 @@ export const usHealthPrivacy: Requirement = {
   ],
   id: "us-health-privacy",
   languages: ["es"],
-  lessons: [
-    {
-      covers: ["what-is-protected"],
-      title: { en: "This is health information", es: "Esto es información de salud" },
-    },
-    {
-      covers: ["only-what-is-needed"],
-      title: { en: "Only what the task needs", es: "Solo lo que necesita la tarea" },
-    },
-    {
-      covers: ["everyday-care"],
-      title: { en: "Hallways, screens and paper", es: "Pasillos, pantallas y papeles" },
-    },
-    {
-      covers: ["patient-rights", "faster-access"],
-      title: { en: "When a patient asks", es: "Cuando un paciente pregunta" },
-    },
-    {
-      covers: ["security"],
-      title: { en: "Your sign-in is yours alone", es: "Tu cuenta es solo tuya" },
-    },
-    {
-      covers: ["breaches", "privacy-policies", "sanctions"],
-      title: { en: "Something got out: tell us now", es: "Algo se filtró: avisa ahora" },
-    },
-  ],
+  lessons: healthPrivacyLessons,
   name: { en: "Health information and privacy", es: "Información de salud y privacidad" },
   needs: [
     {

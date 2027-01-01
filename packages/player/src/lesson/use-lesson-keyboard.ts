@@ -25,6 +25,7 @@ export function useLessonKeyboard() {
     if (
       (screen.step?.kind === "activity" && OWN_ENTER_TEMPLATES.has(screen.step.content.template)) ||
       hasOwnAction ||
+      screen.isLast ||
       isPaused ||
       state.phase === "completed"
     ) {

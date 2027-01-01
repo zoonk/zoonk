@@ -270,12 +270,14 @@ function listLeaves({ after, before }: Sides<unknown>): Leaf[] {
 function isStructure({ after, before, path }: Leaf): boolean {
   const isAdded = (before.parents.at(-1) ?? null) === null;
   const key = keyOf(path);
+  const isLabelAgain = key === "rule" && entry(after.parents.at(-1), "label") === after.value;
   const isActivity = key === "template" && entry(after.parents.at(-1), PARTS) !== undefined;
 
   return (
-    isAdded &&
-    !path.includes(PARTS) &&
-    (STRUCTURE.has(key) || isActivity || path.includes(QUOTED_BASIS))
+    isLabelAgain ||
+    (isAdded &&
+      !path.includes(PARTS) &&
+      (STRUCTURE.has(key) || isActivity || path.includes(QUOTED_BASIS)))
   );
 }
 

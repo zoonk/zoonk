@@ -3,7 +3,7 @@ import { LawList } from "@/components/required/law-list";
 import { getMyPlace } from "@/lib/my-company";
 import { getSettings } from "@/lib/reads";
 import { readPlaceParam } from "@/lib/required-paths";
-import { getLawList } from "@/lib/required-reads";
+import { getLawList, getRequired } from "@/lib/required-reads";
 import { getLawsTitle, getRequiredTitle } from "@/lib/required-words";
 import { companyFactsSchema } from "@zoonk/core/teams/company/company-facts";
 import { type Metadata } from "next";
@@ -20,13 +20,20 @@ async function Laws({ params, searchParams }: Props) {
     searchParams,
   ]);
 
-  const [list, settings] = await Promise.all([
+  const [list, settings, { today, trainings }] = await Promise.all([
     getLawList(address, readPlaceParam(query)),
     getSettings(address),
+    getRequired(address),
   ]);
 
   return (
-    <LawList company={address} facts={companyFactsSchema.strip().parse(settings)} list={list} />
+    <LawList
+      company={address}
+      facts={companyFactsSchema.strip().parse(settings)}
+      going={trainings}
+      list={list}
+      today={today}
+    />
   );
 }
 

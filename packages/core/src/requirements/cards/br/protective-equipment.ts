@@ -120,15 +120,22 @@ export const brProtectiveEquipment: Requirement = {
   lessons: [
     {
       covers: ["parts", "protects-from"],
+      picture: "hard hat",
       title: { en: "What each one protects", pt: "O que cada um protege" },
     },
     {
       covers: ["limits"],
+      picture: "warning triangle",
       title: { en: "Where the protection ends", pt: "Até onde vai a proteção" },
     },
-    { covers: ["fit"], title: { en: "Put it on and adjust it", pt: "Vestir e ajustar" } },
+    {
+      covers: ["fit"],
+      picture: "oval mirror",
+      title: { en: "Put it on and adjust it", pt: "Vestir e ajustar" },
+    },
     {
       covers: ["clean", "replace"],
+      picture: "bucket",
       title: { en: "Clean it, store it, swap it", pt: "Limpar, guardar e trocar" },
     },
   ],

@@ -4,6 +4,7 @@ import { collectJsonStrings } from "@zoonk/utils/json";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { SETTLED_NOTICE } from "../../library/sources/settled-notice";
+import { noteGoneLines } from "../draft-asks/note-gone-lines";
 import { listPaidDocuments } from "./_utils/paid-documents";
 
 const MAX_FAILURES = 3;
@@ -37,7 +38,10 @@ export async function listChangedPages(documentId: string): Promise<string[]> {
   return sources.map((source) => source.id);
 }
 
-/** The company's own written lessons that read an older text of the page. */
+/**
+ * The company's own written lessons that read an older text of the page. One on its public page shows
+ * the product as someone pictured it, so only a person changes it.
+ */
 function readOlderText({
   contentHash,
   organizationId,
@@ -45,7 +49,7 @@ function readOlderText({
 }: Pick<ChangedPage, "contentHash" | "organizationId" | "sourceId">) {
   return {
     contentStatus: "completed",
-    homeChapter: { homeCourse: { archivedAt: { isNull: true } } },
+    homeChapter: { homeCourse: { academyCourse: false, archivedAt: { isNull: true } } },
     organizationId,
     setAsideAt: { isNull: true },
     steps: { ...CURRENT_STEPS, sources: { contentHash: { ne: contentHash }, sourceId } },
@@ -65,7 +69,8 @@ export type ChangedPage = {
 
 /**
  * Internal workflow bridge: what changed on a page and which lessons were written from its older text.
- * Null when nobody has to look, which settles the change.
+ * Null when nobody has to look, which settles the change. A lesson on the company's page is only
+ * noted, by code, for its team to read.
  */
 export async function loadChangedPage(sourceId: string): Promise<ChangedPage | null> {
   const source = await db.query.sources.findFirst({ where: { ...OWES_CHECK, id: sourceId } });
@@ -75,6 +80,7 @@ export async function loadChangedPage(sourceId: string): Promise<ChangedPage | n
   }
 
   const { contentHash, organizationId, unnoticedRevision } = source;
+  await noteGoneLines({ change: source.unnoticedChanges, organizationId, sourceId });
 
   const lessons = await db.query.lessons.findMany({
     columns: { id: true },
