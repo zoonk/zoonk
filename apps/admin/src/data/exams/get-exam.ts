@@ -54,6 +54,8 @@ export async function getExam(examId: string) {
 
   return {
     ...exam,
+    // With the ones whose learner hasn't said which job is theirs.
+    goals: [...goals.values()].reduce((sum, total) => sum + total, 0),
     readings: exam.readings.map((reading) => ({
       ...reading,
       goals: goals.get(reading.id) ?? 0,

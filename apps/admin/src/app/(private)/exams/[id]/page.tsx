@@ -40,8 +40,12 @@ async function ExamDetailContent({ params }: Pick<PageProps<"/exams/[id]">, "par
   return (
     <>
       <AdminDetailHeader
-        actions={<ExamPageAction exam={exam} size="bar" />}
-        facts={[countryName(exam.country)]}
+        actions={
+          exam.pages.some((page) => page.isPublished) ? null : (
+            <ExamPageAction exam={exam} size="bar" />
+          )
+        }
+        facts={[countryName(exam.country), `${exam.goals} ${exam.goals === 1 ? "goal" : "goals"}`]}
         menu={exam.ownerId ? null : <ExamMenu examId={exam.id} examName={exam.name} />}
         parents={EXAM_PARENTS}
         title={exam.name}
