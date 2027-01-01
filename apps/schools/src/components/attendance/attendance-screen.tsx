@@ -239,7 +239,13 @@ export function AttendanceScreen({
       }
       className="gap-5"
       readout={isOpen && <AwayReadout away={students.length - here} of={students.length} />}
-      subtitle={<RollNote isKept={isKept} isUnasked={isOpen && !canChange && !base.isTaken} />}
+      subtitle={
+        <>
+          {/* The way back says which class it is, unless that's Today. */}
+          {from === "today" && <span className="block">{className}</span>}
+          <RollNote isKept={isKept} isUnasked={isOpen && !canChange && !base.isTaken} />
+        </>
+      }
       title={isOpen ? t("Who’s away?") : t("Attendance")}
     >
       {cards.seen && <LazyRollCamera onSeen={cards.see} seen={cards.seen} students={students} />}
