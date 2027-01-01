@@ -216,7 +216,7 @@ private struct ReportPartSheet: View {
     DetailsSheet(title: Text(page.part.title)) {
       if let details = dependencies.family.child(page.childID).value {
         switch page.part {
-        case .days: DaysAtSchool(read: details.days)
+        case .days: DaysAtSchool(read: details.days, title: nil)
         case .earlier:
           if let report = details.report {
             ForEach(report.terms.dropFirst(), id: \.key) { TermMarks(report: report, term: $0) }

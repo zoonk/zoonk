@@ -11,17 +11,15 @@ struct DaysAtSchool: View {
   @State private var showsAll = false
 
   let read: StudentDays
+  /// Nil where the page or the sheet says it already.
+  var title: Text? = Text("Days at school", tableName: "School")
 
   var body: some View {
     if read.days.contains(where: { ![.ahead, .notTaken, .unrecognized].contains($0.state) }) {
       Section {
         missed(read)
       } header: {
-        SectionTitle(Text("Days at school", tableName: "School")) {
-          if let term = read.term {
-            Text(verbatim: SchoolSubject.name(term.additionalProperties, in: read.languages))
-          }
-        }
+        if let title { SectionTitle(title) }
       }
     }
   }
@@ -44,9 +42,11 @@ struct DaysAtSchool: View {
     }
 
     ForEach(shown, id: \.date) { day in
-      ListRow(PlanDate.text(day.date, today: days[0].date, weekday: true)) {
-        EmptyView()
-      } trailing: {
+      AccessibilityStack(alignment: .center, spacing: 12) {
+        ArtView(art: .kind(day.state == .away ? .home : .late), side: 36)
+        Text(verbatim: PlanDate.text(day.date, today: days[0].date, weekday: true))
+          .typeStyle(.rowTitle)
+          .frame(maxWidth: .infinity, alignment: .leading)
         Group {
           if day.state == .away {
             Text(
@@ -57,7 +57,9 @@ struct DaysAtSchool: View {
           }
         }
         .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
       }
+      .accessibilityElement(children: .combine)
     }
 
     if days.count > shown.count {
