@@ -4,6 +4,7 @@ import { addDays } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { type GivenBy } from "../../giving/_utils/give-contract";
+import { readToday } from "../../people/_utils/read-today";
 import { payloadSchema } from "../../proposals/proposal-contract";
 import { changeLawSchedule } from "../../required/add-law";
 import { tickDuty } from "../../required/tick-duty";
@@ -200,6 +201,17 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
         .update(tables.teamsWorks)
         .set({ doneOn: null, dueOn: addDays(new Date(), 3) })
         .where(eq(tables.teamsWorks.trainingId, refunds.trainingId));
+
+      return {};
+    }),
+    /** They start today. */
+    inOwnWorld(async ({ db: client, people }) => {
+      const { today } = await readToday(client, new Date());
+
+      await client
+        .update(tables.teamsPeople)
+        .set({ firstDay: today })
+        .where(inArray(tables.teamsPeople.id, [people.leo.id, people.marcus.id]));
 
       return {};
     }),
