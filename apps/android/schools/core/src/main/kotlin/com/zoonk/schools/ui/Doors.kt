@@ -18,6 +18,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -102,6 +106,43 @@ fun Doors(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) = SchoolGrid(144.dp, 12.dp, modifier, content)
+
+/** One extra card takes the place of “1 more”. Each list keeps its own expansion across navigation. */
+@Composable
+fun <T> FirstCards(
+    cards: List<T>,
+    most: Int = 11,
+    card: @Composable (T) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val count = if (!expanded && cards.size > most + 1) most else cards.size
+    for (index in 0 until count) card(cards[index])
+    if (count < cards.size) MoreCard(cards.size - count) { expanded = true }
+}
+
+@Composable
+fun MoreCard(
+    count: Int,
+    onClick: () -> Unit,
+) {
+    Door(
+        stringResource(R.string.school_look_more, count),
+        art = { size ->
+            Box(
+                Modifier.size(size * 0.7f).background(MaterialTheme.colorScheme.surface, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(ZoonkR.drawable.ic_more_horiz),
+                    contentDescription = null,
+                    modifier = Modifier.size(size * 0.45f),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        onClick = onClick,
+    )
+}
 
 @Composable
 fun Door(

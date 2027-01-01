@@ -48,6 +48,7 @@ import com.zoonk.schools.student.work.ItemDoor
 import com.zoonk.schools.student.work.rememberItemOpener
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.FirstCards
 import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SubjectPicture
@@ -88,7 +89,7 @@ internal fun SubjectScreen(
         }
         if (earlier.isNotEmpty()) {
             SectionHeader(stringResource(R.string.school_subject_earlier))
-            Doors { earlier.forEach { TopicDoor(it, subject, navigator) } }
+            Doors { FirstCards(earlier) { TopicDoor(it, subject, navigator) } }
         }
     }
 }
@@ -203,7 +204,7 @@ internal fun HandedInScreen(
     ) { subject ->
         if (subject.work.isEmpty()) Text(stringResource(R.string.school_nothing_yet))
         Doors {
-            subject.work.forEach { item ->
+            FirstCards(subject.work) { item ->
                 ItemDoor(
                     item,
                     subject.languages,

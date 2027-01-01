@@ -2,15 +2,8 @@ package com.zoonk.schools.student.today
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -35,6 +28,7 @@ import com.zoonk.schools.ui.ClassGoalLine
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.FirstCards
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
@@ -43,7 +37,6 @@ import com.zoonk.schools.ui.showNearDay
 import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
-import com.zoonk.android.R as ZoonkR
 import com.zoonk.schools.api.models.StudentDay as Day
 
 @Composable
@@ -175,17 +168,9 @@ internal fun ColumnScope.DayNow(
             SchoolCover(stringResource(R.string.school_today_nothing_coming), PictureKind.Nothing)
         }
     }
-    var expanded by rememberSaveable { mutableStateOf(false) }
     if (cards.isNotEmpty() || after != null) {
         Doors {
-            if (!expanded && cards.size > 4) {
-                cards.take(3).forEach { it() }
-                Door(stringResource(R.string.school_look_more, cards.size - 3), art = {
-                    Icon(painterResource(ZoonkR.drawable.ic_more_horiz), null, Modifier.size(it * 0.6f))
-                }) { expanded = true }
-            } else {
-                cards.forEach { it() }
-            }
+            FirstCards(cards, most = 3) { it() }
             after?.invoke()
         }
     }
