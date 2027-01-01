@@ -200,6 +200,8 @@ final class LessonPromptAudio {
   private(set) var prompt: URL?
   @ObservationIgnored private var task: Task<Void, Never>?
 
+  var isPlaying: Bool { playing != nil || playingLine != nil }
+
   /// The screen in view, or the prompt it shows, changed: the last prompt stops and this one plays
   /// once, on its own. `line`: one to say, heard before it's said; once it's judged (`isSaid`), only
   /// when the learner asks.
@@ -493,8 +495,21 @@ private struct MultipleChoiceView: View {
   }
 }
 
+extension LanguageExercise {
+  /// Main's `definesWords`: a lesson in the learner's own language asks what a word means, since
+  /// there's nothing to translate.
+  static func asksForWord(in target: String?, readBy learner: String) -> LocalizedStringResource {
+    let base = { (code: String) in Locale.Language(identifier: code).languageCode }
+    return target.map(base) == base(learner)
+      ? LocalizedStringResource("Which one means this?", table: "Player")
+      : LocalizedStringResource("Translate", table: "Player")
+  }
+}
+
 private struct TranslationView: View {
+  @Environment(\.contentLocale) private var contentLocale
   @Environment(\.lessonAudio) private var audio
+  @Environment(\.lessonLanguage) private var lessonLanguage
 
   let exercise: LanguageExercise
   let context: LessonStepContext
@@ -507,7 +522,8 @@ private struct TranslationView: View {
       case .screen:
         Chip(
           Text(
-            "Translate", tableName: "Player"))
+            LanguageExercise.asksForWord(
+              in: lessonLanguage, readBy: contentLocale.identifier(.bcp47))))
         LessonQuestionText(text: word.translation)
       case .turn:
         options(word)

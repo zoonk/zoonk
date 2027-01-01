@@ -13,24 +13,30 @@ struct AccountToolbarButton: View {
   }
 
   var body: some View {
-    // The bar draws a label's title in place of an icon that isn't an image, so the avatar is the
-    // button's label and its name is spoken.
     Button(action: action) {
-      AccountAvatar(user: named, size: 28)
+      Label {
+        Text("Account", tableName: "Account", comment: "Accessibility label for the account button")
+      } icon: {
+        AccountAvatar(user: named, size: 28, isInBar: true)
+      }
     }
-    .accessibilityLabel(
-      Text("Account", tableName: "Account", comment: "Accessibility label for the account button"))
   }
 }
 
 struct AccountAvatar: View {
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.displayScale) private var displayScale
+  @Environment(\.imageLoader) private var images
+
   private let initials: String?
   private let imageURL: URL?
+  private let isInBar: Bool
   let size: CGFloat
 
-  init(user: AccountUser?, size: CGFloat) {
+  init(user: AccountUser?, size: CGFloat, isInBar: Bool = false) {
     initials = user.map { Self.initials(of: $0.preferredName) }
     imageURL = user?.image.flatMap(URL.init(string:))
+    self.isInBar = isInBar
     self.size = size
   }
 
@@ -38,6 +44,7 @@ struct AccountAvatar: View {
     let initials = Self.initials(of: name)
     self.initials = initials.isEmpty ? nil : initials
     imageURL = image.flatMap(URL.init(string:))
+    isInBar = false
     self.size = size
   }
 
@@ -49,18 +56,41 @@ struct AccountAvatar: View {
   }
 
   var body: some View {
-    Group {
-      if let imageURL {
-        AsyncImage(url: imageURL) { phase in
-          switch phase {
-          case .success(let image):
-            image.resizable().scaledToFill()
-          case .empty, .failure:
-            fallback
-          @unknown default:
-            fallback
-          }
+    if let imageURL, let images {
+      // The photo is public, so its request carries no session.
+      ArtworkImage(loader: images, token: nil, url: imageURL) { phase in
+        if case .loaded(let photo) = phase {
+          avatar(photo)
+        } else {
+          avatar(nil)
         }
+      }
+    } else {
+      avatar(nil)
+    }
+  }
+
+  /// In a bar the circle is drawn into one image, because a Mac's bar keeps only a label's picture
+  /// or words: a photo would make the button as wide as its file, and initials would lose the circle.
+  @ViewBuilder
+  private func avatar(_ photo: Image?) -> some View {
+    if isInBar, let image = drawn(circle(photo)) {
+      Image(uiImage: image)
+    } else {
+      circle(photo)
+    }
+  }
+
+  private func drawn(_ content: some View) -> UIImage? {
+    let renderer = ImageRenderer(content: content.environment(\.colorScheme, colorScheme))
+    renderer.scale = displayScale
+    return renderer.uiImage?.withRenderingMode(.alwaysOriginal)
+  }
+
+  private func circle(_ photo: Image?) -> some View {
+    Group {
+      if let photo {
+        photo.resizable().scaledToFill()
       } else {
         fallback
       }

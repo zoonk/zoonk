@@ -97,7 +97,7 @@ test.describe("A visitor from a public lesson page", () => {
     await expect(page).toHaveURL(/\/learn\/[0-9a-f-]{36}/u);
 
     await expect(
-      page.getByText("It spreads out into a cloud of places where it could be."),
+      page.getByText("It spreads out into a cloud of places where it could be.").last(),
     ).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();

@@ -22,6 +22,7 @@ import {
   startedRun,
 } from "../_test-utils/render-lesson-player";
 import { chooseScreenOption } from "../_test-utils/screen-options";
+import { shownText } from "../_test-utils/shown-text";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, teachingStep } from "../preview/preview-steps";
 
@@ -240,7 +241,7 @@ describe("Hands-on practice", () => {
 
     await button(/^Continue/u).click();
 
-    await expect.element(page.getByText(/What does the electron/u)).toBeVisible();
+    await expect.element(shownText(/What does the electron/u)).toBeVisible();
   });
 
   it("leaves speaking open before asking for the microphone and continues to the next check", async () => {
@@ -262,7 +263,7 @@ describe("Hands-on practice", () => {
     renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
     await chooseScreenOption("I can’t talk now");
 
-    await expect.element(page.getByText(/What does the electron/u)).toBeVisible();
+    await expect.element(shownText(/What does the electron/u)).toBeVisible();
     expect(microphone).not.toHaveBeenCalled();
 
     expect(checkStep).toHaveBeenLastCalledWith(

@@ -11,6 +11,7 @@ import {
   startedRun,
 } from "../_test-utils/render-lesson-player";
 import { reopenAnswered } from "../_test-utils/reopen-answered";
+import { shownText } from "../_test-utils/shown-text";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
@@ -412,7 +413,7 @@ describe("coming back to a lesson", () => {
       takeNavigationStart: () => true,
     });
 
-    await expect.element(page.getByText("Reading it")).toBeVisible();
+    await expect.element(shownText("Reading it")).toBeVisible();
   });
 
   it("makes Try again the lesson end's main action when the save never reached the server", async () => {

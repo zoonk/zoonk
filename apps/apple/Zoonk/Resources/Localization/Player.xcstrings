@@ -707,7 +707,11 @@
     },
     "Write in %@" : {
       "comment" : "Asks a language learner to write a line, in the same tone as “Write your answer”. The placeholder is the language they're learning."
-    }
+    },
+    "They say:" : {
+      "comment" : "[spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation."
+    },
+    "Which one means this?" : {}
   },
   "version" : "1.0"
 }
