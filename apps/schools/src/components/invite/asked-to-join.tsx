@@ -12,6 +12,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
@@ -62,6 +63,7 @@ export function AskedToJoin({
       <ListGroup>
         {asks.map((ask) => (
           <ListRow className="flex-wrap items-center gap-y-0 pb-3 sm:pb-0" key={ask.id}>
+            <PersonFace isNamed person={{ id: ask.id, name: ask.name }} />
             <ListRowContent className="basis-52 py-2.5">
               <ListRowTitle>{ask.name}</ListRowTitle>
               <ListRowDescription className="wrap-anywhere">{ask.email}</ListRowDescription>
