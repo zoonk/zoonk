@@ -55,12 +55,15 @@ function getHeading({ items, subject, title }: MessageWords): string | null {
 }
 
 function renderItems(items: NonNullable<MessageWords["items"]>): string {
-  return items
+  const list = items
     .map(({ day, title }) => {
       const under = day ? `<span style="color:${MUTED}">${escapeHtml(day)}</span>` : "";
       return `<p style="margin:0 0 16px"><strong style="display:block;font-size:17px;line-height:1.35;font-weight:600;text-wrap:balance">${escapeHtml(title)}</strong>${under}</p>`;
     })
     .join("");
+
+  // What's beside a month isn't in it, so the list stands apart from the words over it.
+  return `<div style="margin-top:24px">${list}</div>`;
 }
 
 function render({
@@ -76,7 +79,10 @@ function render({
   const title = getHeading(words);
 
   const paragraphs = lines
-    .map((line) => `<p style="margin:0 0 12px">${escapeHtml(line).replaceAll("\n", "<br />")}</p>`)
+    .map(
+      (line) =>
+        `<p style="margin:0 0 12px;text-wrap:pretty">${escapeHtml(line).replaceAll("\n", "<br />")}</p>`,
+    )
     .join("");
 
   const heading =
