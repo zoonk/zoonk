@@ -108,11 +108,11 @@
 .st-crumbs {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 24px;
+  gap: 2px calc(20px + 0.5em);
   margin-bottom: calc(18 * var(--u));
 
-  /* A step that starts a line has its slash out here, past the edge: cut, with room for a focus ring. */
-  clip-path: inset(-100vmax -100vmax -100vmax -6px);
+  /* A step that starts a line has its slash out here, past the edge: cut, short of the links' tap area. */
+  clip-path: inset(-100vmax -100vmax -100vmax -10px);
 
   & > span + span {
     position: relative;
@@ -123,7 +123,7 @@
     content: "/" / "";
     position: absolute;
     right: 100%;
-    margin-right: 8px;
+    margin-right: 10px;
     opacity: 0.6;
   }
 }
@@ -738,7 +738,7 @@
   line-height: 26px;
   font-weight: 600;
   letter-spacing: -0.028em;
-  text-wrap: pretty;
+  text-wrap: balance;
   overflow-wrap: anywhere;
   outline: none;
 
