@@ -5,6 +5,8 @@ import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it } from "vitest";
 import { deleteSetup, putUnseenAway } from "./setup-content";
 
+const find = (id = "") => db.query.lessons.findFirst({ where: { id } });
+
 describe(putUnseenAway, () => {
   it("leaves a lesson people find in a course of the page there, when the rest is deleted for good", async () => {
     const [{ organization, product }, hidden] = await Promise.all([
@@ -30,8 +32,6 @@ describe(putUnseenAway, () => {
       .values({ chapterId, lessonId: shared?.id ?? "", position: 9 });
 
     await db.transaction((tx) => putUnseenAway(tx, { from: organization.id, to: hidden.id }));
-
-    const find = (id = "") => db.query.lessons.findFirst({ where: { id } });
 
     await expect(find(own?.id)).resolves.toMatchObject({ organizationId: hidden.id });
 

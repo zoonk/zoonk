@@ -209,6 +209,7 @@ export async function deleteSetup(
   await tx
     .delete(tables.lessons)
     .where(matching.lessons({ homeChapter: { homeCourse: courses }, organizationId }));
+
   await tx.delete(tables.chapters).where(matching.chapters({ homeCourse: courses }));
   await tx.delete(tables.courses).where(matching.courses(courses));
   await tx.delete(tables.items).where(eq(tables.items.organizationId, organizationId));
