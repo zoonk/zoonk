@@ -220,7 +220,7 @@ test.describe("Starting a course from its page", () => {
     await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
   });
 
-  test("leaving the level question goes back to the page it opened from, or to the course", async ({
+  test("leaving the start goes back to the page it opened from, or to the course", async ({
     page,
   }) => {
     const { chapterPath, course, coursePath } = await createOutlinedCourse();
@@ -231,7 +231,7 @@ test.describe("Starting a course from its page", () => {
         await page.goto(from);
         await page.getByRole("link", { name: "Start course" }).first().click();
 
-        await expect(page.getByRole("radio")).toHaveCount(5);
+        await expect(page).toHaveURL((url) => url.pathname === `/start/course/${course.id}`);
 
         await testLeave(page).click();
 
@@ -241,6 +241,9 @@ test.describe("Starting a course from its page", () => {
 
     const shared = await page.context().newPage();
     await shared.goto(`/start/course/${course.id}`);
+
+    await expect(shared.getByRole("radio")).toHaveCount(5);
+
     await testLeave(shared).click();
 
     await expect(shared).toHaveURL((url) => url.pathname === coursePath);
