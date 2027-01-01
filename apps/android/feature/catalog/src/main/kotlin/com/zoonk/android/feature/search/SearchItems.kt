@@ -17,6 +17,7 @@ import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.CatalogSearchResponse
 import com.zoonk.api.models.ExamMockSummary
+import com.zoonk.api.models.GoalProgressGoal
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -117,13 +118,14 @@ internal fun searchGroups(
 
     val searched =
         if (searching) {
-            val plan = planGroup(query, sources.syllabus)
+            val found = SearchFound(query, sources.syllabus, sources.catalog)
+            val isLanguage = sources.syllabus?.goal?.kind == GoalProgressGoal.Kind.LANGUAGE
             listOf(
-                plan,
+                planGroup(found, isLanguage),
                 mocksGroup(query, sources.mocks),
                 peopleGroup(sources.people),
                 brandsGroup(sources.catalog),
-                catalogGroup(query, sources.catalog, plan.items.map { it.id }.toSet()),
+                catalogGroup(found),
             )
         } else {
             emptyList()
@@ -468,31 +470,20 @@ private fun settingsItems(isLoggedIn: Boolean): List<SearchItem> {
     )
 }
 
-/** A chapter whose lessons are still being written has no page yet. */
 @Composable
 private fun planGroup(
-    query: String,
-    syllabus: PathSyllabus?,
+    found: SearchFound,
+    isLanguage: Boolean,
 ): SearchGroup {
-    val subjects = syllabus?.subjects.orEmpty()
-    val language = syllabus?.goal?.kind?.value == "language"
-    val subjectItems =
-        subjects
-            .filter { matchesSearch(query, "${it.name} ${it.shortName}") }
-            .take(MAX_PLAN_SUBJECTS)
-            .map { SearchItem("subject-${it.key}", it.name, SearchAction.Open(AppRoute.Subject(it.key)), R.drawable.ic_stacks) }
-    val chapterItems =
-        subjects
-            .flatMap { subject ->
-                subject.chapters.mapNotNull { chapter ->
-                    val chapterId = chapter.chapterId?.toString() ?: return@mapNotNull null
-                    val route = if (language) AppRoute.LanguageUnit(chapterId) else AppRoute.Chapter(chapterId)
-                    SearchItem(chapterId, chapter.title, SearchAction.Open(route), R.drawable.ic_menu_book, subject.shortName)
-                        .takeIf { matchesSearch(query, chapter.title) }
-                }
-            }.take(MAX_PLAN_CHAPTERS)
+    val subjects =
+        found.subjects.map { SearchItem("subject-${it.key}", it.name, SearchAction.Open(AppRoute.Subject(it.key)), R.drawable.ic_stacks) }
+    val chapters =
+        found.chapters.map {
+            val route = if (isLanguage) AppRoute.LanguageUnit(it.id) else AppRoute.Chapter(it.id)
+            SearchItem(it.id, it.title, SearchAction.Open(route), R.drawable.ic_menu_book, it.subject)
+        }
 
-    return SearchGroup("plan", stringResource(R.string.search_group_plan), subjectItems + chapterItems)
+    return SearchGroup("plan", stringResource(R.string.search_group_plan), subjects + chapters)
 }
 
 @Composable
@@ -518,51 +509,25 @@ private fun mocksGroup(
     return SearchGroup("mocks", stringResource(R.string.search_group_mocks), items)
 }
 
-/**
- * Main's ranking: courses as the API ranks them, then chapters whose titles hold the query, then
- * (for a query long enough to mean something) those that matched on their description. A chapter
- * the plan's results already show isn't listed again; [shownInPlan] are their ids.
- */
 @Composable
-private fun catalogGroup(
-    query: String,
-    results: CatalogSearchResponse?,
-    shownInPlan: Set<String>,
-): SearchGroup {
-    val longQuery = normalizeSearch(query).length >= MIN_DESCRIPTION_QUERY_LENGTH
-
-    fun <T> ranked(
-        items: List<T>,
-        title: (T) -> String,
-    ) = items.filter { matchesSearch(query, title(it)) } +
-        if (longQuery) items.filterNot { matchesSearch(query, title(it)) } else emptyList()
-
-    val courses =
-        results?.courses.orEmpty().map {
-            SearchItem(
-                "course-${it.id}",
-                it.title,
-                SearchAction.Open(AppRoute.CatalogCourse(it.id.toString())),
-                R.drawable.ic_library_books,
-            )
-        }
-    val chapters =
-        ranked(results?.chapters.orEmpty().filter { it.id.toString() !in shownInPlan }) { it.title }.map {
-            SearchItem(
-                "chapter-${it.id}",
-                it.title,
-                SearchAction.Open(AppRoute.CatalogChapter(it.id.toString(), it.courseId.toString())),
-                R.drawable.ic_menu_book,
-                it.courseTitle,
-            )
-        }
-
-    return SearchGroup(
+private fun catalogGroup(found: SearchFound): SearchGroup =
+    SearchGroup(
         "catalog",
         stringResource(R.string.search_group_catalog),
-        (courses + chapters).sortedByDescending { matchesSearch(query, it.label) },
+        found.catalog.map {
+            if (it.isCourse) {
+                SearchItem("course-${it.id}", it.title, SearchAction.Open(AppRoute.CatalogCourse(it.id)), R.drawable.ic_library_books)
+            } else {
+                SearchItem(
+                    "chapter-${it.id}",
+                    it.title,
+                    SearchAction.Open(AppRoute.CatalogChapter(it.id, it.courseId)),
+                    R.drawable.ic_menu_book,
+                    it.course,
+                )
+            }
+        },
     )
-}
 
 /** Whoever has what's typed in their name, with what they do. */
 @Composable
@@ -635,7 +600,4 @@ private val PLACE_GROUPS = setOf("pages", "goals", "explanations")
 private val ASKED_GROUPS = setOf(PEOPLE_GROUP, BRANDS_GROUP, "catalog", FALLBACK_GROUP)
 private val COMBINING_ACCENTS = Regex("[\\u0300-\\u036f]")
 private val SPACES = Regex("\\s+")
-private const val MAX_PLAN_SUBJECTS = 4
-private const val MAX_PLAN_CHAPTERS = 6
 private const val MAX_MOCKS = 6
-private const val MIN_DESCRIPTION_QUERY_LENGTH = 5
