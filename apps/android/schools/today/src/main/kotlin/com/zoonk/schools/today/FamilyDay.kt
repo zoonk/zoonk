@@ -27,8 +27,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListChildrenOutputInner
@@ -36,6 +39,7 @@ import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.FamilyDay
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.ShownSchool
@@ -63,46 +67,56 @@ internal fun FamilyDay(
     isOnly: Boolean,
 ) {
     on.questions(day)
+    val schoolOf: (ListChildrenOutputInner) -> WhoAmIOutputSchoolsInner? = { child -> schools.firstOrNull { it.id == child.schoolId } }
+    val only = day.children.singleOrNull().takeIf { isOnly }
+    if (only != null) {
+        ChildSection(only, schoolOf(only), showSchool = true, onOpen = null)
+        on.child(only, day.questions.map { it.deliveryId }.toSet())
+        return
+    }
     val severalSchools = day.children.distinctBy { it.schoolId }.size > 1
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        day.children.forEach { child ->
+            key(child.id) { ChildSection(child, schoolOf(child), severalSchools) { on.onOpenChild(child.id) } }
+        }
+    }
+}
+
+/** Says who won't be at school, where a phone's thumb is. Once no child has a day with classes left, there's nothing to say. */
+@Composable
+internal fun FamilyAwayBar(
+    day: FamilyDay,
+    onAway: (childId: String) -> Unit,
+) {
     val eligible = day.children.filter { it.nextClassDay != null }
+    if (eligible.isEmpty()) return
+    val only = eligible.singleOrNull()
     var choosing by rememberSaveable { mutableStateOf(false) }
-    if (choosing && eligible.size > 1) {
+    if (choosing && only == null) {
         TitledSheet(title = stringResource(R.string.school_family_who_away), onDismiss = { choosing = false }) {
             Doors {
                 eligible.forEach { child ->
                     Door(child.name, art = { PersonFace(child.id, child.initials, size = it) }) {
                         choosing = false
-                        on.onAway(child.id)
+                        onAway(child.id)
                     }
                 }
             }
         }
     }
-    val isOneChild = isOnly && day.children.size == 1
-    day.children.forEach { child ->
-        key(child.id) {
-            val open = { on.onOpenChild(child.id) }
-            ChildSection(
-                child,
-                schools.firstOrNull { it.id == child.schoolId },
-                severalSchools || isOneChild,
-                onOpen = open.takeUnless { isOneChild },
-            )
-            if (isOneChild) on.child(child, day.questions.map { it.deliveryId }.toSet())
-        }
-    }
-    if (!isOneChild && eligible.isNotEmpty()) {
-        OutlinedButton(
-            onClick = { if (eligible.size == 1) on.onAway(eligible.single().id) else choosing = !choosing },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                if (eligible.size == 1) {
-                    stringResource(R.string.school_family_name_away, eligible.single().name)
-                } else {
-                    stringResource(R.string.school_family_somebody_away)
-                },
-            )
+    BottomBar(columnWidth = PAGE_WIDTH) {
+        TaskActionBar {
+            TaskActions { main ->
+                OutlinedButton(onClick = { if (only == null) choosing = true else onAway(only.id) }, modifier = main) {
+                    Text(
+                        if (only == null) {
+                            stringResource(R.string.school_family_somebody_away)
+                        } else {
+                            stringResource(R.string.school_family_name_away, only.name)
+                        },
+                    )
+                }
+            }
         }
     }
 }

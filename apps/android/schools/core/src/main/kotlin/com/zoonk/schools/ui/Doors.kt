@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
@@ -74,11 +75,12 @@ fun CountMark(
     }
 }
 
+/** As many across as fit at [least], every one as wide as the others and as tall as its row. */
 @Composable
-internal fun SchoolGrid(
+fun SchoolGrid(
     least: Dp,
     gap: Dp,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Layout(content, modifier.fillMaxWidth()) { tiles, constraints ->
@@ -120,6 +122,32 @@ fun <T> FirstCards(
     if (count < cards.size) MoreCard(cards.size - count) { expanded = true }
 }
 
+/** The first rows of a list that grows all year, and how many more a press shows. */
+@Composable
+fun <T> FirstRows(
+    rows: List<T>,
+    most: Int,
+    row: @Composable (T) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val count = if (!expanded && rows.size > most + 1) most else rows.size
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        for (index in 0 until count) row(rows[index])
+        if (count < rows.size) {
+            ListRow(
+                headline = { Text(stringResource(R.string.school_look_more, rows.size - count)) },
+                onClick = { expanded = true },
+                leading = {
+                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                        MoreArt(32.dp, MaterialTheme.colorScheme.surfaceContainerHigh)
+                    }
+                },
+                chevron = false,
+            )
+        }
+    }
+}
+
 @Composable
 fun MoreCard(
     count: Int,
@@ -127,21 +155,24 @@ fun MoreCard(
 ) {
     Door(
         stringResource(R.string.school_look_more, count),
-        art = { size ->
-            Box(
-                Modifier.size(size * 0.7f).background(MaterialTheme.colorScheme.surface, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(ZoonkR.drawable.ic_more_horiz),
-                    contentDescription = null,
-                    modifier = Modifier.size(size * 0.45f),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
+        art = { size -> MoreArt(size * 0.7f, MaterialTheme.colorScheme.surface) },
         onClick = onClick,
     )
+}
+
+@Composable
+private fun MoreArt(
+    size: Dp,
+    ground: Color,
+) {
+    Box(Modifier.size(size).background(ground, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(
+            painterResource(ZoonkR.drawable.ic_more_horiz),
+            contentDescription = null,
+            modifier = Modifier.size(size * 0.64f),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable

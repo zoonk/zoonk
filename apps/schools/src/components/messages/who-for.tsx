@@ -136,12 +136,13 @@ function WhoForSheet({
         ))}
       </div>
       <FaceWall className="justify-between">
-        {students.map(({ name, personId }) => (
+        {students.map(({ fullName, name, personId }) => (
           <FaceWallPerson
             isPicked={chosen.has(personId)}
             key={personId}
+            label={name}
             open={{ onClick: () => press(personId) }}
-            person={{ id: personId, name }}
+            person={{ id: personId, name: fullName }}
           />
         ))}
       </FaceWall>
@@ -202,7 +203,9 @@ export function WhoFor({
         <FaceStack
           isNamed
           most={3}
-          people={people.slice(0, 3).map(({ name, personId }) => ({ id: personId, name }))}
+          people={people
+            .slice(0, 3)
+            .map(({ fullName, personId }) => ({ id: personId, name: fullName }))}
           size={32}
         />
         <ChevronsUpDownIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />

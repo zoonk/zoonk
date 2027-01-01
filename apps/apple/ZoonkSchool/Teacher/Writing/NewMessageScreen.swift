@@ -257,7 +257,8 @@ private struct Writing: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         if !isStacked {
           FaceStack(
-            people: people.prefix(3).map { FacePerson(id: $0.id, name: $0.name) }, size: 32)
+            people: recipients.students.filter { one in people.contains { $0.id == one.personId } }
+              .prefix(3).map { FacePerson(id: $0.personId, name: $0.fullName) }, size: 32)
         }
       }
       .disclosureSelect()
@@ -389,7 +390,7 @@ private struct WhoseFamilies: View {
         FaceWall(
           people: recipients.students.map { student in
             FaceWall.Person(
-              id: student.personId, name: Self.shown(student.name),
+              id: student.personId, name: Self.shown(student),
               isPicked: chosen.contains(student.personId)
             ) { press(student.personId) }
           }
@@ -425,8 +426,10 @@ private struct WhoseFamilies: View {
     who = .picked
   }
 
-  private static func shown(_ name: String) -> ShownName {
-    ShownName(full: name, initials: FacePerson.initials(of: name), kept: name, short: name)
+  private static func shown(_ student: MessageRecipients.StudentsPayloadPayload) -> ShownName {
+    ShownName(
+      full: student.fullName, initials: FacePerson.initials(of: student.fullName),
+      kept: student.name, short: student.name)
   }
 
   /// What they have in common, such as "3 without “Chapter 2”".

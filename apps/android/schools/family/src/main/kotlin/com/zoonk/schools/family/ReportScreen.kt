@@ -1,10 +1,13 @@
 package com.zoonk.schools.family
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +34,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.ResourceScaffold
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListChildrenOutputInner
@@ -40,7 +44,6 @@ import com.zoonk.schools.api.models.SharedPart
 import com.zoonk.schools.api.models.SharedSubject
 import com.zoonk.schools.api.models.SharedTerm
 import com.zoonk.schools.api.models.SharedTest
-import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.ChildDetails
 import com.zoonk.schools.data.share
@@ -52,11 +55,9 @@ import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PictureKind
-import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.YearResult
 import com.zoonk.schools.ui.readName
-import com.zoonk.schools.ui.shown
 import com.zoonk.schools.ui.writtenIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
@@ -85,7 +86,6 @@ fun ReportScreen(
     app: SchoolsContainer,
     childId: UUID,
     child: ListChildrenOutputInner,
-    school: WhoAmIOutputSchoolsInner?,
     output: AudioOutput,
     onOpenPaper: (title: String) -> Unit,
     onBack: () -> Unit,
@@ -101,7 +101,7 @@ fun ReportScreen(
             if (report == null) {
                 PageTitleRow(title)
             } else {
-                Report(report, title, { SchoolLine(school?.shown, child.className) }, output)
+                Report(report, title, output)
             }
             details.writing?.let { Writing(it, child.languages, output) { workId, name -> app.workFileUrl(workId.toString(), name) } }
             ReportDoors(details, child, onOpenPaper)
@@ -177,18 +177,14 @@ private fun ReportDoors(
 private fun Report(
     report: OpenReportOutput,
     title: String,
-    from: @Composable () -> Unit,
     output: AudioOutput,
 ) {
     val language = currentLocale().language
     val term = report.terms.firstOrNull()
     val heard = term?.subjects.orEmpty().mapNotNull { report.said(term!!, it) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        PageTitleRow(title, verticalAlignment = Alignment.CenterVertically) {
-            heard.firstOrNull()?.let { first -> ReadAloudButton(output, first.language, heard.map { it.words }) }
-        }
-        from()
+    PageTitleRow(title, verticalAlignment = Alignment.CenterVertically) {
+        heard.firstOrNull()?.let { first -> ReadAloudButton(output, first.language, heard.map { it.words }) }
     }
     YearResult(report.paper, report.scale) { subject, year ->
         ListRow(
@@ -206,14 +202,18 @@ private fun Report(
         }
     }
     report.atHome?.let { home ->
-        QuestionPanel(needed = false) {
-            val label = stringResource(R.string.school_family_at_home)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.semantics { contentDescription = label }) { KindPicture(PictureKind.Home, 56.dp) }
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(home.`do`, style = MaterialTheme.typography.bodyLarge.writtenIn(home.language))
-                    Text(home.ask, style = MaterialTheme.typography.titleMedium.writtenIn(home.language))
-                }
+        val label = stringResource(R.string.school_family_at_home)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f), RoundedCornerShape(ZoonkRadius.xl))
+                .padding(20.dp),
+            Arrangement.spacedBy(16.dp),
+        ) {
+            Box(Modifier.semantics { contentDescription = label }) { KindPicture(PictureKind.Home, 56.dp) }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(home.`do`, style = MaterialTheme.typography.bodyLarge.writtenIn(home.language))
+                Text(home.ask, style = MaterialTheme.typography.titleMedium.writtenIn(home.language))
             }
         }
     }

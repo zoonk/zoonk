@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -141,6 +142,7 @@ fun StudentFaces(
     }
 }
 
+/** Somebody to pick among others. Picked, their face turns to ink and has a check. */
 @Composable
 fun StudentChoice(
     personId: String,
@@ -151,19 +153,48 @@ fun StudentChoice(
     enabled: Boolean = true,
     onToggle: () -> Unit,
 ) {
-    FaceTile(
-        initials,
-        short,
-        name,
-        "",
-        checked,
-        FaceTone.Plain,
-        enabled,
-        onToggle,
-        mark = ZoonkR.drawable.ic_check.takeIf { checked },
-        personId = personId,
-    )
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .toggleable(checked, enabled = enabled, role = Role.Checkbox) { onToggle() }
+            .clearAndSetSemantics { contentDescription = name }
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(FACE_ROOM), contentAlignment = Alignment.Center) {
+            val face = FACE_ROOM * 0.82f
+            if (checked) {
+                Face(initials, size = face, color = colors.onSurface, contentColor = colors.surface)
+                FaceCheck(FACE_ROOM, ground = colors.onSurface, ink = colors.surface)
+            } else {
+                PersonFace(personId, initials, size = face)
+            }
+        }
+        Text(short, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+    }
 }
+
+private val FACE_ROOM = 60.dp
+
+@Composable
+private fun BoxScope.FaceCheck(
+    size: Dp,
+    ground: Color,
+    ink: Color,
+) = Icon(
+    painterResource(ZoonkR.drawable.ic_check),
+    contentDescription = null,
+    modifier =
+        Modifier
+            .align(Alignment.BottomEnd)
+            .size(size * 0.36f)
+            .background(ground, CircleShape)
+            .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+            .padding(size * 0.08f),
+    tint = ink,
+)
 
 @Composable
 fun FaceTile(
@@ -245,20 +276,7 @@ fun ProgressFace(
     } else {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             PersonFace(personId, initials, size = face)
-            if (share != null) {
-                Icon(
-                    painterResource(ZoonkR.drawable.ic_check),
-                    contentDescription = null,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(size * 0.36f)
-                            .background(MaterialTheme.colorScheme.tertiary, CircleShape)
-                            .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
-                            .padding(size * 0.08f),
-                    tint = MaterialTheme.colorScheme.onTertiary,
-                )
-            }
+            if (share != null) FaceCheck(size, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary)
         }
     }
 }
@@ -283,7 +301,7 @@ fun FaceResult(
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ProgressFace(personId, initials, share, 60.dp)
+        ProgressFace(personId, initials, share, FACE_ROOM)
         Text(name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
         line?.let {
             Text(

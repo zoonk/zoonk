@@ -3,6 +3,7 @@ package com.zoonk.schools.family
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -52,8 +53,11 @@ import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
@@ -66,6 +70,7 @@ import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.initialsOf
+import com.zoonk.schools.ui.isWideCover
 import com.zoonk.schools.ui.showSchoolMoment
 import com.zoonk.schools.ui.writtenIn
 import java.util.UUID
@@ -167,11 +172,20 @@ internal fun QuestionPanel(
             needed -> MaterialTheme.zoonk.warning.copy(alpha = 0.16f)
             else -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)
         }
-    Column(
-        Modifier.fillMaxWidth().background(ground, RoundedCornerShape(24.dp)).padding(20.dp),
-        Arrangement.spacedBy(16.dp),
-        content = content,
-    )
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val margin = pageMargin()
+        val surface =
+            if (isWideCover()) {
+                Modifier.fillMaxWidth().background(ground, RoundedCornerShape(ZoonkRadius.xl)).padding(32.dp)
+            } else {
+                Modifier
+                    .bleed(margin)
+                    .fillMaxWidth()
+                    .background(ground)
+                    .padding(horizontal = margin, vertical = 24.dp)
+            }
+        Column(surface, Arrangement.spacedBy(16.dp), content = content)
+    }
 }
 
 @Composable
@@ -286,27 +300,19 @@ private fun AfterAnswer(
             isToRead -> message.answer?.words
             else -> null
         }
-    OutlinedCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
-        Row(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-            if (isAlarm) {
-                Icon(
-                    painterResource(ZoonkR.drawable.ic_call),
-                    contentDescription = null,
-                    Modifier.size(28.dp),
-                    tint = MaterialTheme.zoonk.warning,
-                )
-            } else {
-                DoneMark(Modifier.size(28.dp))
-            }
-            Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-                Text(said, style = MaterialTheme.typography.titleMedium.writtenIn(message.language))
-                detail?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-                if (papers > 0) {
-                    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(ZoonkR.drawable.ic_attach_file), contentDescription = null, Modifier.size(18.dp), tint = quiet)
-                        Text(papers.toString(), color = quiet, style = MaterialTheme.typography.bodyLarge)
-                    }
+    Row(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(12.dp)) {
+        if (isAlarm) {
+            Icon(painterResource(ZoonkR.drawable.ic_call), contentDescription = null, Modifier.size(28.dp))
+        } else {
+            DoneMark(Modifier.size(28.dp))
+        }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+            Text(said, style = MaterialTheme.typography.titleLarge.writtenIn(message.language))
+            detail?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            if (papers > 0) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(ZoonkR.drawable.ic_attach_file), contentDescription = null, Modifier.size(16.dp))
+                    Text(papers.toString(), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }

@@ -1,5 +1,7 @@
 package com.zoonk.schools.today
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,7 +62,7 @@ fun TodayScreen(
         when (who.kind) {
             WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier, content = studentDay)
 
-            WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, who.schools, family, isOnly = true) }
+            WhoAmIOutput.Kind.FAMILY -> OnlyFamilyDay(who, store, family, modifier)
 
             WhoAmIOutput.Kind.ADULT -> AdultDay(who, store, attendance, navigator, family, modifier)
 
@@ -150,7 +152,7 @@ private fun AdultDay(
         }
 
         hasFamily -> {
-            OwnDay(store.family, modifier) { FamilyDay(it, who.schools, family, isOnly = true) }
+            OnlyFamilyDay(who, store, family, modifier)
         }
 
         else -> {
@@ -158,6 +160,15 @@ private fun AdultDay(
         }
     }
 }
+
+/** A parent who doesn't also work at a school. */
+@Composable
+private fun OnlyFamilyDay(
+    who: WhoAmIOutput,
+    store: TodayStore,
+    family: FamilyOnToday,
+    modifier: Modifier,
+) = OwnDay(store.family, modifier, bar = { FamilyAwayBar(it, family.onAway) }) { FamilyDay(it, who.schools, family, isOnly = true) }
 
 /** Joining a school and opening one are the web's. */
 @Composable
@@ -181,6 +192,8 @@ private fun <T : Any> OwnDay(
     modifier: Modifier,
     /** What else the page shows, read again with it. */
     beside: List<Resource<*>> = emptyList(),
+    /** Stays at the bottom while the page scrolls. */
+    bar: @Composable (T) -> Unit = {},
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
     val state by day.collectShown()
@@ -190,8 +203,9 @@ private fun <T : Any> OwnDay(
 
     PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, modifier.fillMaxSize()) {
         ResourceContent(state, onRetry = refresh) { shown ->
-            PageColumn {
-                content(shown)
+            Column {
+                Box(Modifier.weight(1f)) { PageColumn { content(shown) } }
+                bar(shown)
             }
         }
     }

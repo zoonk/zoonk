@@ -5,6 +5,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -154,6 +155,7 @@ internal fun ReadAloudButton(
     OutlinedIconButton(
         onClick = { if (isOn) voice.stop() else voice.play(language, lines, fetch) },
         modifier = modifier.size(56.dp),
+        shape = CircleShape,
     ) { ReadAloudIcon(icon, stringResource(label)) }
 }
 

@@ -80,7 +80,7 @@ internal fun WhoFor(
         headline = { Text(pluralStringResource(R.plurals.school_writing_count, count, count)) },
         supporting = { Text(names, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         leading = { ClassCircle(recipients.className, size = 44.dp, isNamed = true) },
-        trailing = { FaceStack(people.take(3).map { SchoolPerson(it.personId, it.name) }, size = 64.dp) },
+        trailing = { FaceStack(people.take(3).map { SchoolPerson(it.personId, it.fullName) }, size = 64.dp) },
         onClick = { isPicking = true },
     )
     if (isPicking) {
@@ -132,7 +132,7 @@ private fun PickStudents(
             for (student in recipients.students) {
                 val id = student.personId
                 val checked = id in chosen
-                StudentChoice(id, student.name, checked) {
+                StudentChoice(id, student.fullName, checked, short = student.name) {
                     draft =
                         when {
                             group == ALL -> listOf(id)
