@@ -135,8 +135,7 @@ private fun Roll(
                 IconButton(onClick = model::openCards) { Icon(painterResource(R.drawable.ic_qr_code_scanner), contentDescription = label) }
             }
             val day = formatDate(roll.day.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDayShort, roll.today.toJavaLocalDate())
-            val shown = factsLine(roll.className, day)
-            if (isOffline) Text(shown) else AnotherDay(roll, shown, onPick = { model.open(it, slot = null) })
+            if (isOffline) Text(day) else AnotherDay(roll, day, onPick = { model.open(it, slot = null) })
         },
         bottomBar =
             if (mayTake) {
@@ -269,7 +268,11 @@ private fun Title(
                 )
             }
         }
-        slot?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
+        Text(
+            factsLine(roll.className, slot),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

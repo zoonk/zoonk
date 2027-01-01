@@ -84,6 +84,7 @@
     <string name="school_family_away_more">Say more</string>
     <string name="school_family_away_send">Tell the school</string>
     <string name="school_family_away_known">The school knows</string>
+    <string name="school_family_away_told">Won’t be at school</string>
     <string name="school_family_away_asked">The school asked you about this day. Answer their message.</string>
     <string name="school_family_away_already_known">The school already knows about that day.</string>
     <string name="school_family_away_no_classes">There’s no school on those days.</string>

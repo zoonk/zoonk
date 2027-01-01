@@ -39,7 +39,7 @@ import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.DayRows
-import com.zoonk.schools.ui.FaceStack
+import com.zoonk.schools.ui.FacesPicture
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.Pager
@@ -137,7 +137,7 @@ internal fun ClassStudents(
                 nameStudents(people.map { it.short }),
                 PictureKind.Practice,
                 ground = CoverGround.Needed,
-                art = { FaceStack(people, it) },
+                art = { FacesPicture(people, it, onCover = true) },
                 line = if (choice == null) stuck else null,
                 chip = {
                     if (choice != null && stuck != null) {

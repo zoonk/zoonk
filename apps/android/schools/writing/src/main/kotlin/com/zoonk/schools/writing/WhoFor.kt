@@ -86,7 +86,7 @@ internal fun WhoFor(
         leading = {
             ClassCircle(recipients.className, size = 44.dp, isNamed = true, plainColor = MaterialTheme.colorScheme.surface)
         },
-        trailing = { FaceStack(people.take(3).map { SchoolPerson(it.personId, it.fullName) }, size = 64.dp) },
+        trailing = { FaceStack(people.map { SchoolPerson(it.personId, it.fullName) }, 28.dp) },
         onClick = { isPicking = true },
     )
     if (isPicking) {

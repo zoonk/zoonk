@@ -341,7 +341,7 @@ private fun SaidAway(
             leading = { DoneMark() },
             supporting =
                 listRowDescription(
-                    stringResource(if (said.comesLater) R.string.school_family_away_later else R.string.school_family_away_known),
+                    stringResource(if (said.comesLater) R.string.school_family_away_later else R.string.school_family_away_told),
                 ),
             trailing =
                 if (said.canTakeBack) {

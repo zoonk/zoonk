@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.LetterMark
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeSchoolDayOutputClassesInner
 import java.time.Instant
@@ -199,7 +200,7 @@ fun DayRoad(
                         stop.time?.let {
                             Text(
                                 it,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.zoonkType.data,
                                 color =
                                     if (index ==
                                         now

@@ -76,10 +76,7 @@ fun TodayScreen(
                 if (bill == null) {
                     AdultDay(who, store, attendance, navigator, family, modifier)
                 } else if (who.schools.any { it.isFamily }) {
-                    OwnDay(store.family, modifier) {
-                        FamilyDay(it, who.schools, family, isOnly = false)
-                        bill(false)
-                    }
+                    OnlyFamilyDay(who, store, family, modifier) { bill(false) }
                 } else {
                     Box(modifier) { PageColumn { bill(true) } }
                 }
@@ -182,14 +179,18 @@ private fun AdultDay(
     }
 }
 
-/** A parent who doesn't also work at a school. */
+/** A parent who doesn't also work at a school, or only pays for it, which comes after. */
 @Composable
 private fun OnlyFamilyDay(
     who: WhoAmIOutput,
     store: TodayStore,
     family: FamilyOnToday,
     modifier: Modifier,
-) = OwnDay(store.family, modifier, bar = { FamilyAwayBar(it, family.onAway) }) { FamilyDay(it, who.schools, family, isOnly = true) }
+    after: @Composable () -> Unit = {},
+) = OwnDay(store.family, modifier, bar = { FamilyAwayBar(it, family.onAway) }) {
+    FamilyDay(it, who.schools, family, isOnly = true)
+    after()
+}
 
 /** Joining a school and opening one are the web's. */
 @Composable

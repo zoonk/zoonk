@@ -50,7 +50,7 @@ import com.zoonk.schools.today.withOwn
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
-import com.zoonk.schools.ui.FaceStack
+import com.zoonk.schools.ui.FacesPicture
 import com.zoonk.schools.ui.HereChip
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
@@ -321,7 +321,7 @@ private fun ClassHome(
             Door(
                 stringResource(R.string.school_place_students),
                 PictureKind.LoginCard,
-                art = if (students.isEmpty()) null else { size -> FaceStack(students, size) },
+                art = if (students.isEmpty()) null else { size -> FacesPicture(students, size) },
                 count = stuck,
                 countLabel = pluralStringResource(R.plurals.school_class_need_count, stuck, stuck),
                 needed = stuck > 0,

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -63,7 +64,7 @@ import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
-import com.zoonk.schools.ui.FaceStack
+import com.zoonk.schools.ui.FacesPicture
 import com.zoonk.schools.ui.FoundStudent
 import com.zoonk.schools.ui.InBrowserIcon
 import com.zoonk.schools.ui.LocalPeopleHere
@@ -117,11 +118,14 @@ internal fun StaffActions(
     navigator: SchoolNavigator,
 ) {
     val web = rememberOpenSchoolPage()
-    if (navigator.place == Place.Today && "teaching" in school.areas) {
+    val day by app.today.teacher.collectShown()
+    if (navigator.place == Place.Today && day.value?.hasClasses == true) {
         IconButton({ web("week") }) {
             Icon(painterResource(ZoonkR.drawable.ic_calendar_month), stringResource(R.string.school_today_week))
         }
     }
+    // The school's own page has the field for it.
+    if (navigator.place == Place.School) return
     var finding by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.school_place_search)
     IconButton({ finding = true }) { Icon(painterResource(ZoonkR.drawable.ic_search), title) }
@@ -277,9 +281,9 @@ internal fun SchoolIndex(
                             null
                         } else {
                             { size ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(Modifier.wrapContentWidth(unbounded = true), Arrangement.spacedBy(size * 0.06f)) {
                                     for (one in classes.take(2)) {
-                                        ClassCircle(one.name, size = size * 0.46f, plainColor = MaterialTheme.colorScheme.surface)
+                                        ClassCircle(one.name, size = size * 0.72f, plainColor = MaterialTheme.colorScheme.surface)
                                     }
                                 }
                             }
@@ -315,7 +319,7 @@ private fun PeopleDoor(
             }
         }
     val faces = everybody?.people.orEmpty().map { SchoolPerson(it.id, it.name) }
-    Door(stringResource(title), line = count?.toString().orEmpty(), art = { FaceStack(faces, it) }, inBrowser = true, onClick = onOpen)
+    Door(stringResource(title), line = count?.toString().orEmpty(), art = { FacesPicture(faces, it) }, inBrowser = true, onClick = onOpen)
 }
 
 /** Looks like the field it opens. */

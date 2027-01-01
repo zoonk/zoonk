@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -106,22 +107,38 @@ data class SchoolPerson(
     val alerts: List<String> = emptyList(),
 )
 
+/** How much of a picture's side one face takes, when there's one, two or three. */
+private val ON_CARD = listOf(0.88f, 0.68f, 0.54f)
+private val ON_COVER = listOf(0.9f, 0.82f, 0.7f)
+
+/** The first few of these people where a picture goes. Together they're wider than one, so each can be read. */
+@Composable
+fun FacesPicture(
+    people: List<SchoolPerson>,
+    side: Dp,
+    onCover: Boolean = false,
+) {
+    val last = people.size.coerceIn(1, ON_CARD.size) - 1
+    val edge = side * (if (onCover) ON_COVER else ON_CARD)[last]
+    // A wide cover's picture has a part of it.
+    FaceStack(people, minOf(edge, 200.dp / (1f + last * (1f - OVERLAP))))
+}
+
 @Composable
 fun FaceStack(
     people: List<SchoolPerson>,
-    size: Dp = 72.dp,
+    edge: Dp,
 ) {
-    val faces = people.take(3)
-    val edge = size / (1f + (faces.size - 1).coerceAtLeast(0) * (1f - OVERLAP))
     val outline = MaterialTheme.colorScheme.surface
-    Row(horizontalArrangement = Arrangement.spacedBy(edge * -OVERLAP)) {
-        for (person in faces) {
+    Row(Modifier.wrapContentWidth(unbounded = true), Arrangement.spacedBy(edge * -OVERLAP)) {
+        for (person in people.take(ON_CARD.size)) {
             PersonFace(person.id, initialsOf(person.name), Modifier.border(2.dp, outline, CircleShape), edge)
         }
     }
 }
 
-private const val OVERLAP = 0.28f
+/** Any more and a face covers the last letter of the one before it. */
+private const val OVERLAP = 0.2f
 
 @Composable
 fun FaceGrid(
