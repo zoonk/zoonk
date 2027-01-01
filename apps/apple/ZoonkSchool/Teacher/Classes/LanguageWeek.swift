@@ -415,10 +415,12 @@ private struct PracticeDays: View {
 
     HStack(alignment: .bottom, spacing: 8) {
       ForEach(days, id: \.date) { day in
+        let minutes =
+          (1..<60).contains(day.seconds)
+          ? String(localized: "<1", table: "Teacher") : "\(day.seconds / 60)"
+
         VStack(spacing: 8) {
-          if day.seconds > 0 {
-            Text(verbatim: day.seconds < 60 ? "<1" : "\(day.seconds / 60)").typeStyle(.data)
-          }
+          if day.seconds > 0 { Text(verbatim: minutes).typeStyle(.data) }
           RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
             .fill(day.seconds > 0 ? Color(.foreground) : .muted)
             .frame(height: day.seconds > 0 ? max(4, 72 * Double(day.seconds) / Double(most)) : 4)
@@ -429,13 +431,8 @@ private struct PracticeDays: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: PlanDate.weekdayName(day.date)))
-        .accessibilityValue(
-          day.seconds > 0 && day.seconds < 60
-            ? Text(
-              "less than one minute", tableName: "Teacher",
-              comment: "VoiceOver: how long a student practiced on one day.")
-            : Text(verbatim: LanguageWords.minutes(day.seconds / 60)))
+        .accessibilityLabel(
+          Text("\(PlanDate.weekdayName(day.date)), \(minutes) min", tableName: "Teacher"))
       }
     }
     .frame(maxWidth: 384)
