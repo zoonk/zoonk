@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -6,9 +7,12 @@ import { addAnswers } from "../_test-utils/add-answers";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool } from "../_test-utils/sign-in";
+import { loadTestCurriculum } from "../_test-utils/test-curriculum";
 import { ready } from "../_test-utils/test-school";
 import { askSchool } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
+import { changeSharedLibrary } from "../access/shared-library";
+import { listGradeItems } from "../library/shared-items";
 import { type SeededName } from "../seed/seeded-ids";
 import { takeClassReport } from "./export-class-report";
 import { takeSchoolReport } from "./export-results";
@@ -221,5 +225,148 @@ describe("one term of a class", () => {
       activities: null,
       studentSkills: null,
     });
+  });
+
+  it("opens on the last term with any work, which a test nobody gave yet isn't", async () => {
+    vi.setSystemTime(new Date("2026-08-12T15:00:00Z"));
+    await school.signIn();
+    const before = await report();
+
+    await school.within((db) =>
+      db
+        .insert(tables.assignments)
+        .values({ ...place(), createdAt: new Date("2026-08-11T15:00:00Z"), kind: "test" }),
+    );
+
+    await expect(report()).resolves.toMatchObject({ termKey: before?.termKey, took: 1 });
+  });
+
+  it("counts whoever was in the class when a term ended, after they left and after the year closes", async () => {
+    const [first = ""] = ((await report())?.terms ?? []).map(({ key }) => key);
+
+    await school.within(async (db) => {
+      await db
+        .update(tables.enrollments)
+        .set({ endsOn: new Date("2026-06-01") })
+        .where(eq(tables.enrollments.id, school.enrollmentId(BO)));
+
+      await db.update(tables.schoolYears).set({ state: "closed" });
+    });
+
+    await expect(report(first)).resolves.toMatchObject({ students: 3, took: 2 });
+    await expect(report()).resolves.toMatchObject({ students: 2, took: 1 });
+  });
+
+  it("names each student's skill by their own grade's code, and a mixed class's by both", async () => {
+    const curriculum = randomUUID();
+
+    await loadTestCurriculum({
+      curriculum,
+      items: [
+        { code: "M5", grade: "5", id: `${curriculum}.5` },
+        { code: "M6", grade: "6", id: `${curriculum}.6` },
+      ],
+    });
+
+    const items = await Promise.all(
+      ["5", "6"].map((gradeKey) => listGradeItems({ curriculum, gradeKey, subjectKey: "math" })),
+    );
+
+    await changeSharedLibrary((client) =>
+      client
+        .insert(tables.curriculumItemSkills)
+        .values(
+          items.flat().map(({ id: itemId }) => ({ itemId, linkedBy: "test", share: 1, skillId })),
+        ),
+    );
+
+    const grades = ["5", "6"];
+
+    await school.within(async (db) => {
+      await db.update(tables.schoolClasses).set({ gradeKeys: grades });
+
+      await db
+        .update(tables.classSubjects)
+        .set({ grades: grades.map((grade) => ({ curriculum, grade })) });
+
+      await db
+        .update(tables.enrollments)
+        .set({ gradeKey: "5" })
+        .where(eq(tables.enrollments.id, school.enrollmentId(BO)));
+    });
+
+    const now = await report();
+    const [first = ""] = (now?.terms ?? []).map(({ key }) => key);
+
+    const listCodes = (seen: typeof now) =>
+      seen?.skills.map(({ codes }) => codes.map((one) => one.code));
+
+    // Only Ana, in grade 6, answered this term.
+    expect(listCodes(now)).toStrictEqual([["M6"]]);
+    expect(listCodes(await report(first))).toStrictEqual([["M5", "M6"]]);
+
+    await school.signInAgain();
+
+    const file = await ready(
+      takeClassReport({
+        classId: place().classId,
+        language: "en",
+        subjectId: null,
+        termKey: first,
+      }),
+    );
+
+    expect(file.studentSkills.map(({ codes, student }) => [student, codes])).toStrictEqual([
+      ["Ana Cole", "M6"],
+      ["Bo Diaz", "M5"],
+    ]);
+  });
+
+  it("files a test by its last try, and the day by the school's own clock", async () => {
+    // Ten at night in São Paulo is already tomorrow in UTC.
+    await answer(BO, "RRR", new Date("2026-05-21T01:00:00Z"));
+    await answer(CY, "WWW", new Date("2026-05-21T01:00:00Z"));
+
+    await school.within(async (db) => {
+      const ofCy = { enrollmentId: school.enrollmentId(CY), personId: school.personId(CY) };
+      const tried = foundRow(await db.query.works.findFirst({ where: ofCy }));
+
+      await db
+        .update(tables.assignments)
+        .set({ kind: "test" })
+        .where(eq(tables.assignments.id, tried.assignmentId));
+
+      await db
+        .insert(tables.works)
+        .values({
+          ...ofCy,
+          assignmentId: tried.assignmentId,
+          classId: place().classId,
+          state: "finished",
+          try: 2,
+        });
+    });
+
+    await school.signInAgain();
+
+    const file = await ready(
+      takeClassReport({
+        classId: place().classId,
+        language: "en",
+        subjectId: null,
+        termKey: (await report())?.termKey ?? "",
+      }),
+    );
+
+    expect(file.activities.find(({ student }) => student === "Cy Evans")).toMatchObject({
+      isDone: true,
+      of: 0,
+      right: 0,
+    });
+
+    expect(file.studentSkills.map(({ lastOn, student }) => [student, lastOn])).toStrictEqual([
+      ["Ana Cole", "2026-05-20"],
+      ["Bo Diaz", "2026-05-20"],
+    ]);
   });
 });

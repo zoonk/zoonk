@@ -6,7 +6,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { type listClassmates } from "../attendance/expected-students";
 import { countHands } from "../room/tally-room";
 import { listRoundTakers } from "../rounds/round-takers";
-import { listRunningTries } from "../tests/list-running-tries";
+import { listUncountedTries } from "../tests/list-uncounted-tries";
 import { listRunOut, whereDone } from "../work/done-work";
 import { toSchoolDay } from "../work/given-rows";
 
@@ -50,7 +50,7 @@ type Given = Pick<
   | "roundTestId"
   | "rules"
   | "title"
->;
+> & { doneIds: string[] };
 
 /** A test is drafted days before its own. */
 export const dayOf = (given: Given, timeZone: string) =>
@@ -58,18 +58,6 @@ export const dayOf = (given: Given, timeZone: string) =>
     (given.kind === "test" ? (given.dueAt ?? given.opensAt) : null) ?? given.createdAt,
     timeZone,
   );
-
-/** What a class was given in its year, but for how a young child writes, which is a check and not their work. */
-export function listGiven(db: SchoolsDb, classSubjectIds: string[]): Promise<Given[]> {
-  return db.query.assignments.findMany({
-    columns: { content: false },
-    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-    where: {
-      OR: [{ givenById: { isNotNull: true } }, { kind: { ne: "writing" } }],
-      classSubjectId: { in: classSubjectIds },
-    },
-  });
-}
 
 /** Who did each of these, by enrollment. */
 async function readDone(
@@ -87,7 +75,40 @@ async function readDone(
   return new Map(rows.map(({ doneIds, id }) => [id, doneIds]));
 }
 
-/** What each got right of what they were asked the first time, in their last try. */
+/**
+ * What a class worked on in its year, and who did it. What nobody gave, such as the class's next lesson or a test still
+ * being drafted, is work once somebody did it. How a young child writes is a check and not their work.
+ */
+export async function listGiven({
+  classSubjectIds,
+  db,
+  now,
+}: {
+  classSubjectIds: string[];
+  db: SchoolsDb;
+  now: Date;
+}): Promise<Given[]> {
+  const rows = await db.query.assignments.findMany({
+    columns: { content: false },
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+    where: {
+      OR: [{ givenById: { isNotNull: true } }, { kind: { ne: "writing" } }],
+      classSubjectId: { in: classSubjectIds },
+    },
+  });
+
+  const done = await readDone(db, { ids: rows.map(({ id }) => id), now });
+
+  return rows.flatMap((row) => {
+    const doneIds = done.get(row.id) ?? [];
+    return row.givenById !== null || doneIds.length > 0 ? [{ ...row, doneIds }] : [];
+  });
+}
+
+/**
+ * What each got right of what they answered the first time: in the last try of a test, and of anything else in the last
+ * one they ended, since another go they're having takes nothing back. Only a test has an answer with nothing in it.
+ */
 async function readScores({
   db,
   ids,
@@ -101,7 +122,13 @@ async function readScores({
   school: SchoolFacts;
   teaches: boolean;
 }): Promise<Map<string, Piece["scores"]>> {
-  const running = await listRunningTries({ db, now, school, teaches, where: { id: { in: ids } } });
+  const uncounted = await listUncountedTries({
+    db,
+    now,
+    school,
+    teaches,
+    where: { id: { in: ids } },
+  });
 
   const { rows } = await db.execute<{
     enrollmentId: string;
@@ -109,17 +136,21 @@ async function readScores({
     of: number;
     right: number;
   }>(sql`
-    SELECT DISTINCT ON (work.assignment_id, work.enrollment_id)
-      work.assignment_id AS id, work.enrollment_id AS "enrollmentId", own.of, own.right
-    FROM works work
-      CROSS JOIN LATERAL (
-        SELECT count(*)::int AS of, (count(*) FILTER (WHERE answer.verdict = 'right'))::int AS "right"
-        FROM work_answers answer
-        WHERE answer.work_id = work.id AND answer.round = 1 AND answer.verdict IN ('right', 'wrong')
-      ) own
-    WHERE work.assignment_id = ANY (${sql.param(ids)}::uuid[])
-      AND work.id <> ALL (${sql.param(running)}::uuid[]) AND own.of > 0
-    ORDER BY work.assignment_id, work.enrollment_id, work.try DESC`);
+    SELECT last.assignment_id AS id, last.enrollment_id AS "enrollmentId", own.of, own.right
+    FROM (
+      SELECT DISTINCT ON (work.assignment_id, work.enrollment_id)
+        work.assignment_id, work.enrollment_id, work.id, given.kind
+      FROM works work JOIN assignments given ON given.id = work.assignment_id
+      WHERE work.assignment_id = ANY (${sql.param(ids)}::uuid[])
+        AND work.id <> ALL (${sql.param(uncounted)}::uuid[])
+      ORDER BY work.assignment_id, work.enrollment_id,
+        (given.kind <> 'test' AND work.state = 'started'), work.try DESC
+    ) last CROSS JOIN LATERAL (
+      SELECT count(*)::int AS of, (count(*) FILTER (WHERE answer.verdict = 'right'))::int AS "right"
+      FROM work_answers answer
+      WHERE answer.work_id = last.id AND answer.round = 1 AND answer.verdict IN ('right', 'wrong')
+    ) own
+    WHERE own.of > 0 OR last.kind = 'test'`);
 
   return new Map(
     [...Map.groupBy(rows, ({ id }) => id)].map(([id, own]) => [
@@ -147,7 +178,6 @@ export async function readPieces({
   withScores: boolean;
 }): Promise<Piece[]> {
   const ids = given.map(({ id }) => id);
-  const done = await readDone(db, { ids, now });
 
   const scores = withScores
     ? await readScores({ db, ids, now, school, teaches })
@@ -158,38 +188,39 @@ export async function readPieces({
     given.flatMap(({ id, roundTestId }) => (roundTestId ? [id] : [])),
   );
 
-  const pieces = given.map((one): Piece & { isGiven: boolean } => {
-    const named = takers.get(one.id) ?? new Set(one.enrollmentIds);
-    const isForAll = named.size === 0 && !one.roundTestId;
+  return given
+    .flatMap((one): Piece[] => {
+      const named = takers.get(one.id) ?? new Set(one.enrollmentIds);
+      const isForAll = named.size === 0 && !one.roundTestId;
 
-    const forIds = students
-      .filter(
-        ({ enrollmentId, gradeKey }) =>
-          named.has(enrollmentId) || (isForAll && (one.gradeKey ?? gradeKey) === gradeKey),
-      )
-      .map(({ enrollmentId }) => enrollmentId);
+      const forIds = students
+        .filter(
+          ({ enrollmentId, gradeKey }) =>
+            named.has(enrollmentId) || (isForAll && (one.gradeKey ?? gradeKey) === gradeKey),
+        )
+        .map(({ enrollmentId }) => enrollmentId);
 
-    const did = new Set(done.get(one.id));
+      const did = new Set(one.doneIds);
+      const doneIds = forIds.filter((id) => did.has(id));
+      const isTheirs = (one.givenById === null ? doneIds : forIds).length > 0;
 
-    return {
-      classSubjectId: one.classSubjectId,
-      day: dayOf(one, school.timeZone),
-      doneIds: forIds.filter((id) => did.has(id)),
-      forIds,
-      hands: one.kind === "quickCheck" ? countHands(one) : 0,
-      id: one.id,
-      isGiven: one.givenById !== null,
-      kind: one.kind,
-      lessonId: one.lessonId,
-      pathId: pathSchema.safeParse(one.path).data?.id ?? null,
-      scores: scores.get(one.id) ?? new Map<string, { of: number; right: number }>(),
-      title: one.title ?? "",
-    };
-  });
-
-  // What nobody gave, such as the class's next lesson or a test still being drafted, is work once somebody did it.
-  return pieces
-    .filter(({ doneIds, forIds, isGiven }) => (isGiven ? forIds : doneIds).length > 0)
-    .map(({ isGiven: _isGiven, ...piece }) => piece)
+      return isTheirs
+        ? [
+            {
+              classSubjectId: one.classSubjectId,
+              day: dayOf(one, school.timeZone),
+              doneIds,
+              forIds,
+              hands: one.kind === "quickCheck" ? countHands(one) : 0,
+              id: one.id,
+              kind: one.kind,
+              lessonId: one.lessonId,
+              pathId: pathSchema.safeParse(one.path).data?.id ?? null,
+              scores: scores.get(one.id) ?? new Map<string, { of: number; right: number }>(),
+              title: one.title ?? "",
+            },
+          ]
+        : [];
+    })
     .toSorted((a, b) => b.day.localeCompare(a.day));
 }

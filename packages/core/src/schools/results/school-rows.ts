@@ -3,6 +3,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { workInSchool } from "../access/work-in-school";
 import { byClassName } from "../classes/class-order";
 import { nameCourses } from "../classes/name-courses";
+import { type Followed } from "../library/skill-codes";
 import { type Localized } from "../places/place-schema";
 import { readName } from "../places/read-name";
 import { type ClassTerm, readClassTerm } from "./read-class-term";
@@ -184,7 +185,7 @@ export async function* readClasses({
 }
 
 type GradeSkill = {
-  followed: ClassTerm["subjects"][number]["followed"];
+  followed: Followed[];
   gettingThere: Set<string>;
   gradeKey: string;
   knows: Set<string>;
@@ -209,7 +210,7 @@ async function addSkills(classes: AsyncIterable<ClassTerm>): Promise<GradeSkill[
         const key = `${gradeKey}:${subject.key}:${skillId}`;
 
         const own = found.get(key) ?? {
-          followed: subject.followed,
+          followed: [subject.followed.get(gradeKey) ?? null],
           gettingThere: new Set(),
           gradeKey,
           knows: new Set(),

@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { ready } from "../_test-utils/test-school";
 import { askSchool } from "../access/run-school-capability";
 import { seeResultSkills, seeStuckStudents } from "./see-skills";
 
@@ -113,5 +114,27 @@ describe("the skills of one grade in one subject", () => {
 
     await expect(listStuck(hard)).resolves.toStrictEqual(["Ana Reis"]);
     await expect(listStuck(fine)).resolves.toStrictEqual([]);
+  });
+
+  it("looks at whoever was in the grade when the term ended, whatever happened since", async () => {
+    const square = { gradeKey: "6", schoolId: school.schoolId, subjectKey: "math", termKey: "1" };
+
+    vi.setSystemTime(new Date("2027-02-10T18:00:00Z"));
+    await school.signIn();
+
+    await school.within((db) =>
+      db
+        .update(tables.enrollments)
+        .set({ endsOn: new Date("2027-01-29") })
+        .where(eq(tables.enrollments.id, school.enrollmentId(["Ana", "Reis"]))),
+    );
+
+    const seen = await ready(askSchool(seeResultSkills, square));
+
+    expect(seen.skills.find(({ skillId }) => skillId === hard)).toMatchObject({ isFine: false });
+
+    await expect(
+      ready(askSchool(seeStuckStudents, { ...square, skillId: hard })),
+    ).resolves.toMatchObject({ students: [{ name: "Ana Reis" }] });
   });
 });

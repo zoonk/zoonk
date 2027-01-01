@@ -1,3 +1,4 @@
+import { type SchoolYear } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -79,7 +80,10 @@ export const askedResultsSchema = inSchool.extend({
   termKey: z.string().nullable().describe("The last one that began"),
 });
 
-export type OpenYear = { id: string; rules: YearRules; terms: YearRules["terms"] };
+export type OpenYear = Pick<SchoolYear, "endsOn" | "id" | "startsOn" | "state"> & {
+  rules: YearRules;
+  terms: YearRules["terms"];
+};
 
 /** The year a school is in and its terms so far. Null before its first one. */
 export async function readResultsYear({
@@ -101,7 +105,7 @@ export async function readResultsYear({
 
   const rules = yearRulesSchema.parse(year.rules);
   const terms = rules.terms.filter(({ starts }) => starts <= toIsoDay(day));
-  return { id: year.id, rules, terms: terms.length > 0 ? terms : rules.terms.slice(0, 1) };
+  return { ...year, rules, terms: terms.length > 0 ? terms : rules.terms.slice(0, 1) };
 }
 
 const PERCENT = 100;

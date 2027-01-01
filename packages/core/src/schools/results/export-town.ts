@@ -111,7 +111,7 @@ export const listTownRows = defineSchoolList({
     skills: z.array(
       townRowSchema.extend({
         codes: z.array(skillCodeSchema),
-        followed: followedSchema,
+        followed: z.array(followedSchema),
         name: z.string(),
         skillId: z.string(),
       }),
@@ -158,7 +158,7 @@ export const listTownRows = defineSchoolList({
               {
                 ...row,
                 codes: [],
-                followed: findFollowedInPlace({ ...row, day, rules }),
+                followed: [findFollowedInPlace({ ...row, day, rules })],
                 name: "",
                 skillId,
               },

@@ -5,8 +5,9 @@ import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
+import { getSchoolDay, openOnDay, pickPlacesNow } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { inAnyClassNow } from "../attendance/expected-students";
 import { byClassAndName } from "../classes/class-order";
 import { getFullName, getInitials } from "../day/shown-name";
 import {
@@ -35,7 +36,7 @@ const square = z.strictObject({
 
 const MOST_SKILLS = 40;
 
-/** Who needed a hand with each of these skills when the term ended, or needs one now, among the grade's students. */
+/** Who needed a hand with each of these skills when the term ended, or needs one now, of whoever was in the grade then. */
 async function readStuck({
   db,
   gradeKey,
@@ -55,9 +56,12 @@ async function readStuck({
 }) {
   const { timeZone } = school;
 
+  const next = year.terms[year.terms.indexOf(term) + 1];
+  const day = next ? parseIsoDay(term.ends) : getSchoolDay({ now, timeZone });
+
   const enrollments = await db.query.enrollments.findMany({
     where: {
-      AND: [openOn({ now, schools: [school] })],
+      AND: [next ? openOnDay(day) : inAnyClassNow({ now, timeZone, year })],
       gradeKey,
       kind: "main",
       schoolClass: { yearId: year.id },
@@ -65,8 +69,7 @@ async function readStuck({
     with: { person: true, schoolClass: { columns: { id: true, name: true } } },
   });
 
-  const places = pickPlacesNow(enrollments, getSchoolDay({ now, timeZone }));
-  const next = year.terms[year.terms.indexOf(term) + 1];
+  const places = pickPlacesNow(enrollments, day);
 
   const standings = await readSkillLevels({
     db,

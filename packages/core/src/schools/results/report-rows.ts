@@ -1,8 +1,8 @@
 import "server-only";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { nameCourses } from "../classes/name-courses";
 import { readName } from "../places/read-name";
 import { type SkillLevel } from "../skills/skill-level";
+import { toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
 import { type ClassTerm } from "./read-class-term";
 import { type Piece } from "./read-pieces";
@@ -98,35 +98,43 @@ export async function listClassSkills(term: ClassTerm, language: string): Promis
     .toSorted((a, b) => a.subject.localeCompare(b.subject) || a.skill.localeCompare(b.skill));
 }
 
-/** Each student's skills, in the class's own order. */
+/** Each student's skills, in the class's own order, with the codes of their own grade. */
 export async function listStudentSkills(
-  { className, skills, standings, students, ...term }: ClassTerm,
+  { className, skills, standings, students, timeZone, ...term }: ClassTerm,
   language: string,
 ): Promise<StudentRow[]> {
   const subjects = await nameSubjects(term, language);
+  const grades = new Set(students.map(({ gradeKey }) => gradeKey));
 
   const named = await nameSkills(
-    skills.map(({ classSubjectId, skillId }) => ({
-      followed: term.subjects.find(({ id }) => id === classSubjectId)?.followed ?? null,
-      skillId,
-      subjectId: classSubjectId,
-    })),
+    [...grades].flatMap((gradeKey) =>
+      skills.map(({ classSubjectId, skillId }) => {
+        const subject = term.subjects.find(({ id }) => id === classSubjectId);
+
+        return {
+          followed: [subject?.followed.get(gradeKey) ?? null],
+          gradeKey,
+          skillId,
+          subjectId: classSubjectId,
+        };
+      }),
+    ),
   );
 
-  const byId = new Map(named.map((skill) => [skill.skillId, skill]));
+  const byId = new Map(named.map((skill) => [`${skill.gradeKey}:${skill.skillId}`, skill]));
   const byPerson = Map.groupBy(standings, ({ personId }) => personId);
 
-  return students.flatMap(({ name, personId }) =>
+  return students.flatMap(({ gradeKey, name, personId }) =>
     (byPerson.get(personId) ?? [])
       .flatMap(({ answerIds, answeredAt, level, right, skillId }) => {
-        const skill = byId.get(skillId);
+        const skill = byId.get(`${gradeKey}:${skillId}`);
 
         return skill
           ? [
               {
                 className,
                 codes: toCodes(skill.codes),
-                lastOn: toIsoDay(answeredAt),
+                lastOn: toSchoolDay(answeredAt, timeZone),
                 level,
                 of: answerIds.length,
                 right,

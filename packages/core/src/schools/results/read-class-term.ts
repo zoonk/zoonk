@@ -29,10 +29,12 @@ export type ClassTerm = {
   standings: SkillStanding[];
   /** Whoever was in the class on the term's last day, or is now. */
   students: Classmates;
-  subjects: { followed: Followed; id: string; key: string; name: Localized }[];
+  /** With what each of the class's grades follows in it. */
+  subjects: { followed: ReadonlyMap<string, Followed>; id: string; key: string; name: Localized }[];
   term: Term;
   /** The ones that began, first to last. */
   terms: Term[];
+  timeZone: string;
 };
 
 /** The term somebody asked for, or the last one the class was given anything in, which a new term isn't yet. */
@@ -134,16 +136,16 @@ export async function readClassTerm({
   const { timeZone } = school;
   const today = toIsoDay(getSchoolDay({ now, timeZone }));
   const terms = rules.terms.filter(({ starts }) => starts <= today);
-  const [gradeKey = ""] = gradeKeys;
 
   const subjects = orderSubjects(all, rules)
     .filter(({ id }) => isTheirs(id))
     .map((subject) => ({
-      followed: toFollowed({
-        curriculum: findFollowed({ gradeKey, rules, subject }),
-        gradeKey,
-        rules,
-      }),
+      followed: new Map(
+        gradeKeys.map((gradeKey) => {
+          const curriculum = findFollowed({ gradeKey, rules, subject });
+          return [gradeKey, toFollowed({ curriculum, gradeKey, rules })];
+        }),
+      ),
       id: subject.id,
       key: subject.subjectKey,
       name: rules.subjects.find(({ key }) => key === subject.subjectKey)?.name ?? {
@@ -152,7 +154,7 @@ export async function readClassTerm({
     }));
 
   const asked = subjects.filter(({ id }) => !subjectId || id === subjectId).map(({ id }) => id);
-  const given = await listGiven(db, asked);
+  const given = await listGiven({ classSubjectIds: asked, db, now });
 
   const term = pickTerm({
     asked: termKey,
@@ -171,10 +173,9 @@ export async function readClassTerm({
   const students = await listClassmates({
     db,
     school,
-    where:
-      next && year.state !== "closed"
-        ? inClassOn({ classId, day: parseIsoDay(term.ends) })
-        : inClassNow({ classId, now, timeZone, year }),
+    where: next
+      ? inClassOn({ classId, day: parseIsoDay(term.ends) })
+      : inClassNow({ classId, now, timeZone, year }),
   });
 
   const pieces = await readPieces({
@@ -220,5 +221,6 @@ export async function readClassTerm({
     subjects,
     term,
     terms,
+    timeZone,
   };
 }

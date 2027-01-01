@@ -1,3 +1,4 @@
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
@@ -6,7 +7,12 @@ import { type SchoolActor, defineSchoolRead } from "../access/define-school-capa
 import { nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirAreas } from "../day/their-subjects";
-import { followedSchema, listSkillCodes, skillCodeSchema } from "../library/skill-codes";
+import {
+  type Followed,
+  followedSchema,
+  listSkillCodes,
+  skillCodeSchema,
+} from "../library/skill-codes";
 import { pictureSkills } from "../library/skill-pictures";
 import { localizedSchema } from "../places/place-schema";
 import { SKILL_LEVELS } from "../skills/skill-level";
@@ -73,7 +79,7 @@ const reportSchema = z.object({
     z.object({
       ...levelCounts,
       codes: z.array(skillCodeSchema),
-      followed: followedSchema,
+      followed: z.array(followedSchema),
       name: z.string(),
       skillId: z.string(),
     }),
@@ -125,8 +131,9 @@ function toLines(pieces: readonly Piece[]): ClassReport["pieces"] {
 }
 
 /** How many stand at each level of a skill, for every one somebody has a level on. */
-export function countLevels({ skills, standings, subjects }: ClassTerm) {
+export function countLevels({ skills, standings, students, subjects }: ClassTerm) {
   const bySkill = Map.groupBy(standings, ({ skillId }) => skillId);
+  const gradeOf = new Map(students.map(({ gradeKey, personId }) => [personId, gradeKey]));
 
   return skills
     .map(({ classSubjectId, skillId }) => {
@@ -135,8 +142,11 @@ export function countLevels({ skills, standings, subjects }: ClassTerm) {
       const at = (level: (typeof SKILL_LEVELS)[number]) =>
         own.filter((one) => one.level === level).length;
 
+      const grades = new Set(own.map(({ personId }) => gradeOf.get(personId)));
+      const followed = subjects.find(({ id }) => id === classSubjectId)?.followed ?? [];
+
       return {
-        followed: subjects.find(({ id }) => id === classSubjectId)?.followed ?? null,
+        followed: [...followed].flatMap(([gradeKey, one]) => (grades.has(gradeKey) ? [one] : [])),
         gettingThere: at("gettingThere"),
         knows: at("knows"),
         needsHand: at("needsHand"),
@@ -154,31 +164,40 @@ const shareKnown = ({
 }: Pick<ClassReport["skills"][number], "gettingThere" | "knows" | "needsHand">) =>
   knows / (gettingThere + knows + needsHand);
 
-/** Each skill with its name and its official codes, which are everyone's. One that lost its name goes. */
-export async function nameSkills<
-  Skill extends { followed: z.output<typeof followedSchema>; skillId: string },
->(
+/**
+ * Each skill with its name and its official codes, which are everyone's: of each grade it's shown for, since the same
+ * skill has another code a year later. One that lost its name goes.
+ */
+export async function nameSkills<Skill extends { followed: readonly Followed[]; skillId: string }>(
   skills: readonly Skill[],
 ): Promise<(Skill & Pick<ClassReport["skills"][number], "codes" | "name">)[]> {
-  const lists = Map.groupBy(skills, ({ followed }) => JSON.stringify(followed));
+  const asked = skills.flatMap(({ followed, skillId }) =>
+    followed.map((one) => ({ key: JSON.stringify(one), one, skillId })),
+  );
+
+  const lists = [...Map.groupBy(asked, ({ key }) => key)];
 
   const [rows, ...codes] = await Promise.all([
     getSkillNameRows(toIdKey(skills.map(({ skillId }) => skillId))),
-    ...[...lists.values()].map((own) =>
+    ...lists.map(([, own]) =>
       listSkillCodes({
-        followed: own[0]?.followed ?? null,
+        followed: own[0]?.one ?? null,
         skillIds: toIdKey(own.map(({ skillId }) => skillId)),
       }),
     ),
   ]);
 
   const names = new Map(rows.map(({ id, name }) => [id, name]));
-  const codesOf = new Map([...lists.keys()].map((key, index) => [key, codes[index]]));
+  const codesOf = new Map(lists.map(([key], index) => [key, codes[index]]));
 
   return skills.flatMap((skill) => {
     const name = names.get(skill.skillId);
-    const own = codesOf.get(JSON.stringify(skill.followed))?.get(skill.skillId) ?? [];
-    return name ? [{ ...skill, codes: own, name }] : [];
+
+    const own = skill.followed.flatMap(
+      (one) => codesOf.get(JSON.stringify(one))?.get(skill.skillId) ?? [],
+    );
+
+    return name ? [{ ...skill, codes: uniqueBy(own, ({ itemId }) => itemId), name }] : [];
   });
 }
 
@@ -249,7 +268,7 @@ export const seeReportSkill = defineSchoolRead({
       className: z.string(),
       skill: z.object({
         codes: z.array(skillCodeSchema),
-        followed: followedSchema,
+        followed: z.array(followedSchema),
         name: z.string(),
         picture: lessonIconSchema,
         skillId: z.string(),
