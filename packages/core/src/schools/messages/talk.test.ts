@@ -225,10 +225,10 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     const [letter, , direct] = await listCopies(OLAF);
     const open = (id = "") => as("ida", () => askSchool(seeThread, { deliveryId: id }));
 
-    await expect(open(direct?.id)).resolves.toMatchObject({
-      data: { messages: { length: 3 } },
-      status: "ready",
-    });
+    for (const one of [letter, direct]) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other reads better when it fails.
+      await expect(open(one?.id)).resolves.toMatchObject({ data: { messages: { length: 3 } } });
+    }
 
     await school.within((db) =>
       db
@@ -239,14 +239,9 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
 
     await expect(open(direct?.id)).resolves.toMatchObject({ status: "notFound" });
 
-    // What Ida sent to the whole class is still hers, with the answer it got.
+    // What Ida sent to the whole class is still hers, with what they picked and not what they wrote.
     await expect(open(letter?.id)).resolves.toMatchObject({
-      data: {
-        messages: [
-          { words: "Can your child come on the trip?" },
-          { words: "We can't pay for it." },
-        ],
-      },
+      data: { messages: [{ answer: { choice: "no" }, words: "Can your child come on the trip?" }] },
     });
   });
 

@@ -6,7 +6,7 @@ import { type SchoolReach } from "../access/reach";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName, getInitials, mapFirstNames } from "../day/shown-name";
 import { composeMessage } from "./compose-message";
-import { getSides, toConversationKey } from "./conversation";
+import { toConversationKey } from "./conversation";
 import { readAnswer, readAsks, readTranslations } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
 import { getPastDay, pickLanguage } from "./read-message";
@@ -230,15 +230,8 @@ async function readTalks({ personIds, reach }: Mine): Promise<Talk[]> {
 
   return [...lastOf].map(([talkId, row]) => {
     const first = firstOf.get(talkId) ?? row;
-    // To the staff a letter to many opens only itself, so what was said since opens the conversation.
-    const isLetter = first.message.aboutId === null && !own.has(getSides(first).adultId);
-
-    return {
-      id: isLetter ? row.id : first.id,
-      isNew: isNew.has(talkId),
-      key: toConversationKey({ first, own }),
-      row,
-    };
+    const key = toConversationKey({ first, own });
+    return { id: first.id, isNew: isNew.has(talkId), key, row };
   });
 }
 
