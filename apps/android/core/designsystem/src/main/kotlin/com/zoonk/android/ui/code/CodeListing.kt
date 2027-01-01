@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -74,6 +76,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -626,6 +629,8 @@ fun CodeFrame(
     holdsFields: Boolean = false,
     /** A panel's room over its first line. */
     top: Dp = PANEL_PADDING_Y,
+    /** In a wide frame too. */
+    wraps: Boolean = false,
     content: @Composable ColumnScope.(wraps: Boolean) -> Unit,
 ) {
     val panel = variant == CodeFrameVariant.Panel
@@ -649,7 +654,7 @@ fun CodeFrame(
                 .then(if (panel) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh) else Modifier)
                 .focusRing(focused, shape),
         ) {
-            val wrapped = maxWidth < WRAPS_BELOW
+            val wrapped = wraps || maxWidth < WRAPS_BELOW
 
             // The panel's start padding stays outside what scrolls, so the numbers stay put at its edge.
             val start = if (panel) PANEL_PADDING else 0.dp
@@ -686,8 +691,9 @@ fun CodeFrame(
 
 /**
  * A program with its lines numbered (main's `CodeListing`), which is off for a part of a file, whose lines have other numbers
- * there. `language` is a fence's name for it, or null. The lines in [marked] are what matters in it, and with [folds] a long file's
- * lines far from them wait behind a row that opens them where they are.
+ * there. `language` is a fence's name for it, or null. The lines in [marked] are what matters in it, and where someone [canCopy], each
+ * part of them has a button of its own and a long file's other lines wait behind a row that opens them where they are. Its lines
+ * wrap in a wide frame too, since nothing on a screen someone reads runs off the edge.
  */
 @Composable
 fun CodeListing(
@@ -701,7 +707,7 @@ fun CodeListing(
     stopPerLine: Boolean = false,
     marked: List<IntRange> = emptyList(),
     isNumbered: Boolean = true,
-    folds: Boolean = false,
+    canCopy: Boolean = false,
     top: Dp = PANEL_PADDING_Y,
     /** What the first line's end leaves free, under a button. */
     firstLineEnd: Dp = 0.dp,
@@ -712,9 +718,11 @@ fun CodeListing(
     val spoken = rememberSpokenCode()
     val deepest = lines.maxOfOrNull(::indentOf) ?: 0
     var opened by rememberSaveable(code, marked.toString()) { mutableStateOf(emptyList<Int>()) }
-    val folded = if (folds) listFolds(lines.size, marked).filter { it.first !in opened } else emptyList()
+    val folded = if (canCopy) listFolds(lines.size, marked).filter { it.first !in opened } else emptyList()
+    // With everything marked, the file's own button copies the same.
+    val copied = if (canCopy && marked.none { 1 in it && lines.size in it }) marked else emptyList()
 
-    CodeFrame(label, modifier, variant, stopPerLine = stopPerLine, top = top) { wraps ->
+    CodeFrame(label, modifier, variant, stopPerLine = stopPerLine, top = top, wraps = canCopy) { wraps ->
         lines.forEachIndexed { index, tokens ->
             val number = index + 1
             val fold = folded.find { number in it }
@@ -722,37 +730,64 @@ fun CodeListing(
                 if (number == fold.first) FoldedLines(fold.count(), onOpen = { opened = opened + number })
                 return@forEachIndexed
             }
-            CodeLine(
-                number.takeIf { isNumbered },
-                digits,
-                tone = toneOf(number),
-                marked = marked.any { number in it },
-                state = stateOf(number),
-                spoken = spoken.line(codeLineText(tokens), number),
-            ) {
-                CodeLineText(
-                    tokens,
-                    wraps,
-                    Modifier.weight(1f, fill = wraps).padding(end = if (index == 0) firstLineEnd else 0.dp),
-                    snippet = !isNumbered,
-                    column = column,
-                    deepest = deepest,
-                )
+            val part = copied.find { it.first == number }
+            val lineEnd = if (part == null) 0.dp else PART_COPY_ROOM
+            Box {
+                CodeLine(
+                    number.takeIf { isNumbered },
+                    digits,
+                    tone = toneOf(number),
+                    marked = marked.any { number in it },
+                    state = stateOf(number),
+                    spoken = spoken.line(codeLineText(tokens), number),
+                ) {
+                    CodeLineText(
+                        tokens,
+                        wraps,
+                        Modifier.weight(1f, fill = wraps).padding(end = if (index == 0) maxOf(firstLineEnd, lineEnd) else lineEnd),
+                        snippet = !isNumbered,
+                        column = column,
+                        deepest = deepest,
+                    )
+                }
+                part?.let {
+                    CopyPart(
+                        code
+                            .lines()
+                            .drop(number - 1)
+                            .take(it.count())
+                            .joinToString("\n"),
+                    )
+                }
             }
         }
     }
 }
 
-/** Stays in view while the code scrolls sideways, as the numbers do. */
+/** At the end of a part's first line, no taller than it. */
+@Composable
+private fun BoxScope.CopyPart(lines: String) {
+    val line = MaterialTheme.zoonkType.code.lineHeight
+    CopyCode(
+        lines,
+        Modifier.align(Alignment.TopEnd).layout { measurable, _ ->
+            val button = measurable.measure(Constraints.fixed(PART_COPY_ROOM.roundToPx(), PART_COPY_HEIGHT.roundToPx()))
+            layout(button.width, 0) { button.place(0, (line.roundToPx() - button.height) / 2) }
+        },
+        label = R.string.richtext_code_copy_lines,
+    )
+}
+
+private val PART_COPY_ROOM = 36.dp
+private val PART_COPY_HEIGHT = 32.dp
+
 @Composable
 private fun FoldedLines(
     count: Int,
     onOpen: () -> Unit,
 ) {
-    val scroll = LocalCodeScroll.current
     Row(
         Modifier
-            .then(if (scroll == null) Modifier else Modifier.graphicsLayer { translationX = scroll.state.value.toFloat() })
             .clip(RoundedCornerShape(ZoonkRadius.md))
             .clickable(role = Role.Button, onClick = onOpen)
             .heightIn(min = FOLD_HEIGHT)

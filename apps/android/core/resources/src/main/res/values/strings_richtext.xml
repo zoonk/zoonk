@@ -4,6 +4,8 @@
     <string name="richtext_code">Code</string>
     <!-- The button on a block of program code, which copies the code. -->
     <string name="richtext_code_copy">Copy</string>
+    <!-- The button on the marked lines of a file of program code, which copies only those. -->
+    <string name="richtext_code_copy_lines">Copy these lines</string>
     <!-- The button on a block of program code, right after it copied the code. -->
     <string name="richtext_code_copied">Copied</string>
     <!-- Opens the lines of a file that a step isn't about, where they are. {count} is how many. -->

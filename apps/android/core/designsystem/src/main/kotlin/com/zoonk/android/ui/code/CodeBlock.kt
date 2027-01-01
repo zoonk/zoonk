@@ -1,6 +1,7 @@
 package com.zoonk.android.ui.code
 
 import android.content.ClipData
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -120,7 +121,7 @@ fun CodeBlock(
                         top = top,
                         firstLineEnd = firstLineEnd,
                         // What can be copied is there to be used, so what it's about comes first.
-                        folds = canCopy,
+                        canCopy = canCopy,
                     )
                 } else {
                     Terminal(
@@ -210,10 +211,11 @@ private fun Terminal(
 fun CopyCode(
     code: String,
     modifier: Modifier = Modifier,
+    @StringRes label: Int = R.string.richtext_code_copy,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val label = stringResource(R.string.richtext_code)
+    val clipName = stringResource(R.string.richtext_code)
     var copies by remember(code) { mutableIntStateOf(0) }
     val isCopied = copies > 0
 
@@ -227,7 +229,7 @@ fun CopyCode(
     IconButton(
         onClick = {
             scope.launch {
-                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, code)))
+                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(clipName, code)))
                 copies++
             }
         },
@@ -236,7 +238,7 @@ fun CopyCode(
     ) {
         Icon(
             painterResource(if (isCopied) R.drawable.ic_check else R.drawable.ic_content_copy),
-            contentDescription = stringResource(if (isCopied) R.string.richtext_code_copied else R.string.richtext_code_copy),
+            contentDescription = stringResource(if (isCopied) R.string.richtext_code_copied else label),
             modifier = Modifier.size(20.dp * glyphScale()),
         )
     }
