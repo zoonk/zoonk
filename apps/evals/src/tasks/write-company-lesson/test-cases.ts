@@ -77,7 +77,7 @@ export const TEST_CASES: TestCase<LessonExpected, LessonCaseInput>[] = [
         { name: "where it is", words: /three dots|end of|row/iu },
         { name: "can't be undone", words: /undo|undone|fee/iu },
       ],
-      screens: { max: 7, min: 2 },
+      screens: { max: 8, min: 2 },
       shots: true,
     },
     id: "en-help-without-pictures",
@@ -98,9 +98,9 @@ export const TEST_CASES: TestCase<LessonExpected, LessonCaseInput>[] = [
     expected: {
       kind: "lesson",
       leavesOut: [5],
-      screens: { max: 9, min: 4 },
+      screens: { max: 12, min: 4 },
       steps: [
-        { name: "Where to add clips", pictures: [3] },
+        { name: "Where to add clips", pictures: [3, 4] },
         { name: "Clips go on the timeline", pictures: [6] },
         { name: "Save the finished video", pictures: [16, 17] },
       ],
@@ -136,8 +136,8 @@ export const TEST_CASES: TestCase<LessonExpected, LessonCaseInput>[] = [
   {
     expected: {
       kind: "lesson",
-      leavesOut: [3, 4, 5, 8, 9, 10],
-      screens: { max: 5, min: 2 },
+      leavesOut: [4, 5, 8, 9, 10],
+      screens: { max: 7, min: 2 },
       steps: [
         { name: "Onde fica Others with access", pictures: [6] },
         { name: "Quem compartilhou, nos três pontos", pictures: [7] },

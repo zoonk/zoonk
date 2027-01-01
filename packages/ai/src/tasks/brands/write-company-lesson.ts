@@ -7,7 +7,10 @@ import { runObjectTask } from "../_utils/run-object-task";
 import { areaSchema, fillDraftPrompt, tidyHeading, tidyLine, tidyPress } from "./drafted-lesson";
 import promptTemplate from "./write-company-lesson.prompt.md";
 
-/** The pick of the task it replaces, whose three cases are in this one's suite, until the rest ran. */
+/**
+ * Terra passes nearly as many checks for a tenth of the price, but on real pages it skipped the traps
+ * people fall in and opened without the result, and one lesson in four couldn't be kept.
+ */
 const defaultModel = "anthropic/claude-opus-5.6";
 const defaultReasoning: Reasoning = "low";
 const fallbackModels = [{ model: "openai/gpt-6.1-terra", reasoning: "low" }] as const;

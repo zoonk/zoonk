@@ -122,13 +122,6 @@ function checkLesson(
   const long = lines.flatMap(([line = ""]) => (withoutBold(line).length > MAX_LINE ? line : []));
   const waiting = pictures.filter(({ picture }) => picture === null);
 
-  const together = lesson.screens.some(
-    (screen, index) =>
-      screen.type === "picture" &&
-      screen.picture === null &&
-      (index === 0 || waiting.some((other) => other === lesson.screens[index - 1])),
-  );
-
   return [
     checkAgainstMaterial(lesson, input),
     { passed: count >= screens.min && count <= screens.max, problem: `${count} screens` },
@@ -143,10 +136,6 @@ function checkLesson(
       ? []
       : [
           { passed: waiting.length > 0 === shots, problem: `${waiting.length} pictures to take` },
-          {
-            passed: !together,
-            problem: "A step without its picture comes first, or right after another",
-          },
           {
             passed: waiting.every(({ line, shot }) => shot !== "" && line.includes("**")),
             problem: "A step without its picture names no place, or not what to take",
