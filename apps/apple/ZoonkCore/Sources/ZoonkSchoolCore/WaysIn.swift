@@ -32,12 +32,17 @@ public struct ClassNumbers: Hashable, Sendable {
 
   public let code: String
   public let name: String
+  /// Somebody in it gets in with an email of their own.
+  public let hasEmails: Bool
   public let students: [Student]
   public let school: School
 
-  public init(code: String, name: String, students: [Student], school: School) {
+  public init(
+    code: String, name: String, hasEmails: Bool, students: [Student], school: School
+  ) {
     self.code = code
     self.name = name
+    self.hasEmails = hasEmails
     self.students = students
     self.school = school
   }

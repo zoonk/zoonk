@@ -45,7 +45,9 @@ describe("a class's year", () => {
     }
 
     expect(list.data.coming.map(({ title }) => title)).toStrictEqual(["Trip to the river"]);
+
     const [next] = await listComingLessons({ classId });
+
     expect(next?.lesson).toMatchObject({ isWritten: false, title: "Trip to the river" });
     expect(week.data.classes[0]?.title).toBe("Trip to the river");
     // Monday is taken, and what the curriculum asks first is still what comes next.
@@ -134,6 +136,7 @@ describe("a class's year", () => {
     await ready(teach(MONDAY));
 
     const shelf = await getSubjectShelf({
+      isForGrownUps: false,
       place: "US-TX",
       schoolId: school.schoolId,
       subject: "math",

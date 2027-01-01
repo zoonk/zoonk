@@ -9,7 +9,7 @@ import { FitRows } from "./fit-rows";
  */
 export async function PlanFit({
   page: { content, item, otherLanguages, shared },
-  schoolClass: { classSubjectId, students: classSize, taughtItemIds },
+  schoolClass: { classSubjectId, gradeKey, students: classSize, taughtItemIds },
 }: {
   page: PlanPage;
   schoolClass: PlanClass;
@@ -29,6 +29,7 @@ export async function PlanFit({
       ahead={content.plan.ahead}
       // When it's most of the class, it's how the class goes, and nobody's name.
       behind={behind.length * 2 < classSize ? behind : []}
+      gradeKey={gradeKey}
       harder={content.plan.behind}
       itemId={item.id}
       language={shared.language}

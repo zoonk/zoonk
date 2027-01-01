@@ -137,7 +137,7 @@ export async function giveForAnyDay(
   await page.getByRole("radio", { name: "Any day" }).click();
   await page.getByRole("button", { name: /^Give it to/u }).click();
 
-  await expect(page).toHaveURL(new RegExp(`/classes/${classId}$`, "u"));
+  await expect(page).toHaveURL((url) => url.pathname.endsWith(`/classes/${classId}`));
 
   await page.goto(`/classes/${classId}/work`);
 

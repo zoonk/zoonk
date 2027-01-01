@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { findPlace } from "../places/find-place";
+import { isGrownUp } from "../places/grown-ups";
 import { localizedSchema } from "../places/place-schema";
 import { holdRoles } from "../roles/role-rules";
 import { getLastPictureGrade, listSchoolGrades } from "./grade-way";
@@ -15,13 +16,14 @@ export const seeSignInSettings = defineSchoolRead({
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSignInSettings",
   output: z.object({
+    /** None at a university, where nobody is young enough to tap pictures. */
     grades: z.array(gradeSchema),
     languages: z.array(z.string()),
     /** The last grade that taps pictures. Null when every grade types its card's code. */
     picturesUpTo: z.string().nullable(),
   }),
   run: async ({ school }) => ({
-    grades: listSchoolGrades(school),
+    grades: listSchoolGrades(school).filter((grade) => !isGrownUp(grade)),
     languages: findPlace({ changes: school.settings.place, code: school.place }).languages,
     picturesUpTo: getLastPictureGrade(school),
   }),

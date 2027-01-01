@@ -23,12 +23,14 @@ type Group = { areas: readonly SchoolArea[]; title: string };
 
 /** Every part of the records, the ones a school day needs first. Each saves as it's picked. */
 export function RoleAreas({
+  hasFamilies,
   isTheirs,
   marks,
   own,
   role: { access: saved, name, reach, role },
   schoolId,
 }: {
+  hasFamilies: boolean;
   /** The reader has this role, so what it loses they lose too. */
   isTheirs: boolean;
   marks: string;
@@ -38,7 +40,19 @@ export function RoleAreas({
   schoolId: string;
 }) {
   const t = useExtracted();
-  const names = useAreaNames(marks);
+  const areaNames = useAreaNames(marks);
+
+  // A student at a university answers for themselves, so what's kept of how to reach them is their own.
+  const names = hasFamilies
+    ? areaNames
+    : {
+        ...areaNames,
+        contacts: t({
+          description: "How a school reaches its students and staff.",
+          message: "Phones and addresses",
+        }),
+      };
+
   const { change } = useSettingChange(useRoleProblems());
   const [access, show] = useOptimistic(saved);
   const { ask, asked, dialog } = useSure(save);
@@ -49,10 +63,15 @@ export function RoleAreas({
       title: t({ description: "What happens in the classroom.", message: "In class" }),
     },
     { areas: ["notes", "care", "health"], title: t("About each student") },
-    {
-      areas: ["people", "classes", "contacts", "custody", "messages", "keys"],
-      title: t("People and families"),
-    },
+    hasFamilies
+      ? {
+          areas: ["people", "classes", "contacts", "custody", "messages", "keys"],
+          title: t("People and families"),
+        }
+      : {
+          areas: ["people", "classes", "contacts", "keys"],
+          title: t({ id: "schoolPeople", message: "People" }),
+        },
     {
       areas: ["settings", "roles", "history", "exports", "money", "rounds"],
       title: t({ description: "How the school itself is run.", message: "The school" }),

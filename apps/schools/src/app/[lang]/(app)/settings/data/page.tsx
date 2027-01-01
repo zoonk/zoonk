@@ -27,7 +27,11 @@ export default async function DataPage() {
         <SchoolOnly can={canTakeRecords} next="/settings/data">
           {({ school, areas }) => (
             <div className="flex flex-col gap-7">
-              <DataView keepsRecords={school.keepsRecords} schoolId={school.id} />
+              <DataView
+                hasFamilies={school.hasFamilies}
+                keepsRecords={school.keepsRecords}
+                schoolId={school.id}
+              />
               <ListGroup className="empty:hidden">
                 {areas.history !== undefined && <SettingPageLink setting="history" />}
               </ListGroup>

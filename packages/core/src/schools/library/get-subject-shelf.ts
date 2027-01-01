@@ -11,6 +11,13 @@ import { listTrackItems, nameSubjects, readOwnItems, readTracks } from "./teachi
 
 type Offered = { curriculum: string; grade: string; subject: string };
 
+type Asked = {
+  /** A university's teachers have only what it brought: no country lists what grown-ups learn. */
+  isForGrownUps: boolean;
+  place: string;
+  schoolId: string;
+};
+
 export type LibrarySubject = {
   /** Whether they teach it. */
   isMine: boolean;
@@ -34,15 +41,15 @@ export type SubjectShelf = {
 
 /** What each grade of each subject can be taught from, in a place or at one school. */
 async function listOffered({
+  isForGrownUps,
   own,
   place,
   tracks,
-}: {
+}: Omit<Asked, "schoolId"> & {
   own: readonly SearchedItem[];
-  place: string;
   tracks: readonly TeachingTrack[];
 }): Promise<Offered[]> {
-  const placed = await listPlaceCurricula(place);
+  const placed = isForGrownUps ? [] : await listPlaceCurricula(place);
   const known = new Set(placed.map(({ publisherId }) => publisherId));
   const followed = [...new Set(tracks.flatMap(({ curriculum }) => curriculum ?? []))];
   // A class can follow another place's.
@@ -61,7 +68,7 @@ async function listOffered({
   return [...ofSchool, ...official];
 }
 
-async function readShelves({ place: code, schoolId }: { place: string; schoolId: string }) {
+async function readShelves({ isForGrownUps, place: code, schoolId }: Asked) {
   const answer = await readTracks(schoolId);
 
   if (answer.status !== "ready") {
@@ -80,16 +87,18 @@ async function readShelves({ place: code, schoolId }: { place: string; schoolId:
   ]);
 
   return {
-    data: { gradeNames, names, offered: await listOffered({ own, place: code, tracks }), tracks },
+    data: {
+      gradeNames,
+      names,
+      offered: await listOffered({ isForGrownUps, own, place: code, tracks }),
+      tracks,
+    },
     status: "ready" as const,
   };
 }
 
 /** The subjects the library has something for: theirs first, and then the rest in the place's order. */
-export async function listLibrarySubjects(asked: {
-  place: string;
-  schoolId: string;
-}): Promise<SchoolAnswer<LibrarySubject[]>> {
+export async function listLibrarySubjects(asked: Asked): Promise<SchoolAnswer<LibrarySubject[]>> {
   "use cache: private";
 
   const answer = await readShelves(asked);
@@ -130,11 +139,9 @@ export async function getSubjectShelf({
   grade,
   subject,
   ...asked
-}: {
+}: Asked & {
   /** The one they picked. Without it, the grade they teach. */
   grade?: string;
-  place: string;
-  schoolId: string;
   subject: string;
 }): Promise<SchoolAnswer<SubjectShelf>> {
   "use cache: private";

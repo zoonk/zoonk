@@ -21,6 +21,7 @@ export const wordsSchema = z
     date: label,
     decision: label,
     diary: label,
+    enterMarks: label,
     finalMark: label,
     grade: label,
     guardian: label,

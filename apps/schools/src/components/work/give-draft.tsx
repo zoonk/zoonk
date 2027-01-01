@@ -68,7 +68,7 @@ export function useGiveDraft({
     const picked = students
       .filter(({ enrollmentId }) => ids?.includes(enrollmentId))
       .map(({ personId }) => personId);
-    if (ids === null || picked.length === ids.length) {
+    if (ids === null || (picked.length > 0 && picked.length === ids.length)) {
       update({ personIds: picked });
     }
   }
@@ -77,6 +77,7 @@ export function useGiveDraft({
     audience,
     dueOn,
     edited,
+    hasDestination: requested.dueOn !== undefined || personIds.length > 0,
     giving: audience?.length === 0 ? null : nameGiving(audience),
     setAudience,
     setDueOn: (day: string | null) => update({ dueOn: day }),

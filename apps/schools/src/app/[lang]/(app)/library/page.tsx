@@ -43,12 +43,12 @@ async function Found({ find, school: { id: schoolId, place } }: { find: string; 
   );
 }
 
-async function Home({ school: { id: schoolId, place } }: { school: School }) {
+async function Home({ school: { id: schoolId, isForGrownUps, place } }: { school: School }) {
   const language = await getAppLocale();
 
   const [home, subjects, questions, training] = await Promise.all([
     getLibraryHome({ schoolId }),
-    listLibrarySubjects({ place, schoolId }),
+    listLibrarySubjects({ isForGrownUps, place, schoolId }),
     getQuestionShelf({ grade: undefined, place, schoolId, subject: undefined }),
     getTraining({ language, schoolId }),
   ]);

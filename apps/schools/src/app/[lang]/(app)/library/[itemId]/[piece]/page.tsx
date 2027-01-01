@@ -8,7 +8,7 @@ import { WrittenWith } from "@/components/library/written-with";
 import { PrintPage, SheetView } from "@/components/plan/sheet-view";
 import { canUseLibrary } from "@/lib/can-open";
 import { type CurrentSchool } from "@/lib/current-school";
-import { readId } from "@/lib/read-query";
+import { readId, readPlanPlace } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { type ItemPiece, getItemPath, getPiecePath } from "@/lib/school-paths";
 import { type LibraryPage, getLibraryPage } from "@zoonk/core/schools/library/get-library";
@@ -89,27 +89,26 @@ async function Questions({
 }
 
 async function Piece({
-  gradeKey,
+  at,
   itemId,
   piece,
   planId,
   school,
-  subjectId,
 }: {
-  gradeKey: string | undefined;
+  at: ReturnType<typeof readPlanPlace> & { subjectId: string | undefined };
   itemId: string;
   piece: ItemPiece;
   planId: string | undefined;
   school: School;
-  subjectId: string | undefined;
 }) {
+  const { gradeKey, subjectId } = at;
   const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
 
   const page = readyOrMissing(
-    await getLibraryPage({ classSubjectId: subjectId, itemId, schoolId: school.id }),
+    await getLibraryPage({ classSubjectId: subjectId, gradeKey, itemId, schoolId: school.id }),
   );
 
-  const back = { href: getItemPath({ itemId, subjectId }), label: page.item.title };
+  const back = { href: getItemPath({ ...at, itemId }), label: page.item.title };
 
   if (piece === "questions") {
     return (
@@ -118,7 +117,7 @@ async function Piece({
   }
 
   if (piece === "lesson") {
-    return <LessonPiece back={back} page={page} />;
+    return <LessonPiece at={at} back={back} page={page} />;
   }
 
   // Another version is only shown for the item it's about.
@@ -163,17 +162,12 @@ async function PieceOf({ params, searchParams }: Props) {
   const itemId = readId(askedItem) ?? notFound();
   const piece = PIECES.find((one) => one === askedPiece) ?? MOVED[askedPiece] ?? notFound();
 
+  const at = { ...readPlanPlace(query), subjectId: readId(query.class) };
+  const planId = readId(query.plan);
   return (
-    <SchoolOnly can={canUseLibrary} next={getPiecePath({ itemId, piece })}>
+    <SchoolOnly can={canUseLibrary} next={getPiecePath({ ...at, itemId, piece, planId })}>
       {({ school }) => (
-        <Piece
-          gradeKey={typeof query.grade === "string" ? query.grade : undefined}
-          itemId={itemId}
-          piece={piece}
-          planId={readId(query.plan)}
-          school={school}
-          subjectId={readId(query.class)}
-        />
+        <Piece at={at} itemId={itemId} piece={piece} planId={planId} school={school} />
       )}
     </SchoolOnly>
   );

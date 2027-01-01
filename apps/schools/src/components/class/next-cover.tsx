@@ -13,7 +13,7 @@ import { getSubjectPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { GetReady, StartClass } from "../today/class-actions";
 import { FinishCover } from "../today/day-cover";
-import { type DayStep, getStep, hasBegun, isUntaken } from "../today/pick-now";
+import { type DayStep, getStep, isUntaken } from "../today/pick-now";
 import { useNow } from "../today/use-now";
 import { useOwnDay } from "../today/use-own-day";
 
@@ -26,30 +26,6 @@ type Next = {
   /** One of today's. Null when the next is on another day. */
   meeting: TodayMeeting | null;
 };
-
-/** What's on, then what's over and owes its attendance, then what comes next. */
-function pickNext({
-  coming,
-  day: { current, untaken },
-  findComing,
-  now,
-}: Pick<ReturnType<typeof useOwnDay>, "day" | "findComing"> & {
-  coming: readonly ComingLesson[];
-  now: number;
-}): Next {
-  const [first = null] = current;
-  const [owed] = untaken;
-
-  if (owed && !(first && hasBegun(first, now))) {
-    return { coming: findComing(owed), isOwed: true, meeting: owed };
-  }
-
-  return {
-    coming: first ? findComing(first) : (coming.find(({ time }) => time) ?? null),
-    isOwed: false,
-    meeting: first,
-  };
-}
 
 /** The same button as on Today. The class is open already, so with nothing to suggest it's the way to plan it. */
 function NextAction({
@@ -162,13 +138,17 @@ export function NextCover({
 }) {
   const now = useNow(asOf);
   const today = { meetings, schools: school ? [school] : [] };
-  const { day, dayAt, findComing, onSaid } = useOwnDay({ coming, now, today });
-  const next = pickNext({ coming, day, findComing, now });
-  const { isOwed, meeting } = next;
+  const { dayAt, findComing, next: chosen, onSaid } = useOwnDay({ coming, now, today });
 
-  if (!meeting && !next.coming) {
+  if (!chosen) {
     return null;
   }
+
+  const next =
+    chosen.is === "class"
+      ? { coming: findComing(chosen.meeting), isOwed: chosen.isOwed, meeting: chosen.meeting }
+      : { coming: chosen.coming, isOwed: false, meeting: null };
+  const { isOwed, meeting } = next;
 
   const topic = toTopic({ next, subject });
   // Over with nobody's word on who was there is attendance, however long ago it was.
