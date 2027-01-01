@@ -21,6 +21,31 @@ function Tried({ team, id }: { id: string; team: Team }) {
   return of ? <PeopleMeter done={of.done} total={of.given} /> : null;
 }
 
+/** Opens the practice's own page: who tried it, and giving it. */
+function PageCard({
+  children,
+  company,
+  practice: { id, person, says, starts },
+}: {
+  children: React.ReactNode;
+  company: string;
+  practice: Pick<Company["yours"][number], "id" | "person" | "says" | "starts">;
+}) {
+  const who = useWho();
+
+  return (
+    <PracticeCard
+      mood={starts}
+      open={{ href: getSituationPagePath({ company, situationId: id }) }}
+      person={person}
+      says={says}
+      who={who(person)}
+    >
+      {children}
+    </PracticeCard>
+  );
+}
+
 /** What waits for them past the first, then whoever they can practice with whenever they like. */
 export function MyCards({
   company,
@@ -68,17 +93,10 @@ export function MyCards({
       ))}
       {team
         .filter(({ id }) => !mine.has(id))
-        .map(({ id, person, says, starts }) => (
-          <PracticeCard
-            key={id}
-            mood={starts}
-            open={{ href: getSituationPagePath({ company, situationId: id }) }}
-            person={person}
-            says={says}
-            who={who(person)}
-          >
-            <Tried id={id} team={team} />
-          </PracticeCard>
+        .map((practice) => (
+          <PageCard company={company} key={practice.id} practice={practice}>
+            <Tried id={practice.id} team={team} />
+          </PageCard>
         ))}
     </>
   );
@@ -92,7 +110,6 @@ export function CompanyCards({
   yours,
 }: Pick<Company, "ready" | "yours"> & { company: string; team: Team }) {
   const t = useExtracted();
-  const who = useWho();
 
   const sorted = [
     ...yours.filter(({ isDraft }) => isDraft),
@@ -101,16 +118,9 @@ export function CompanyCards({
 
   return (
     <>
-      {sorted.map(({ id, isDraft, person, says, starts }) => (
-        <PracticeCard
-          key={id}
-          mood={starts}
-          open={{ href: getSituationPagePath({ company, situationId: id }) }}
-          person={person}
-          says={says}
-          who={who(person)}
-        >
-          {isDraft ? (
+      {sorted.map((practice) => (
+        <PageCard company={company} key={practice.id} practice={practice}>
+          {practice.isDraft ? (
             <CourseChip>
               {t({
                 description: "Beside a conversation to practice that isn't ready to give yet.",
@@ -118,9 +128,9 @@ export function CompanyCards({
               })}
             </CourseChip>
           ) : (
-            <Tried id={id} team={team} />
+            <Tried id={practice.id} team={team} />
           )}
-        </PracticeCard>
+        </PageCard>
       ))}
       {ready.map(({ id, person, says, starts }) => (
         <ReadyCard

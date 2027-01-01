@@ -8,6 +8,7 @@ import { anEmail } from "../_test-utils/an-email";
 import { ask, get } from "../_test-utils/ask-teams";
 import { makeBrazilianClass } from "../_test-utils/brazilian-class";
 import { sheetOf } from "../_test-utils/files-of";
+import { giveEveryone } from "../_test-utils/give-everyone";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeCompanySettings } from "../company/change-company";
@@ -1261,12 +1262,7 @@ describe("a law that changes", () => {
       .set({ state: "ready" })
       .where(eq(tables.teamsTrainings.id, trainingId));
 
-    const assignment = foundRow(
-      await world.db
-        .insert(tables.teamsAssignments)
-        .values({ forEveryone: true, kind: "training", trainingId })
-        .returning(),
-    );
+    const assignment = await giveEveryone(world, trainingId);
 
     await world.db
       .insert(tables.teamsWorks)
@@ -1318,12 +1314,7 @@ describe("a law that changes", () => {
       .where(eq(tables.teamsTrainings.id, trainingId))
       .returning();
 
-    const assignment = foundRow(
-      await world.db
-        .insert(tables.teamsAssignments)
-        .values({ forEveryone: true, kind: "training", trainingId })
-        .returning(),
-    );
+    const assignment = await giveEveryone(world, trainingId);
 
     const { id: workId } = foundRow(
       await world.db

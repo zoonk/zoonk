@@ -7,6 +7,7 @@ import { z } from "zod";
 import { drawingPartsSchema } from "../../content-fixes/handlers/lesson-screens/schema";
 import { drawingBookSchema } from "../../library/drawings/drawing-contract";
 
+/** @internal */
 export const DRAWN_LESSONS = join(import.meta.dirname, "drawn");
 
 /** In place of the drawing's id, which each database gives its own. */
@@ -51,7 +52,11 @@ export function readDrawnLesson(key: string): DrawnLessonFile {
   return drawnLessonFileSchema.parse(JSON.parse(file));
 }
 
-/** Keeps what came out of a lesson beside what it's made from, with nothing in it that's one database's own. */
+/**
+ * Keeps what came out of a lesson beside what it's made from, with nothing in it that's one database's own.
+ *
+ * @internal
+ */
 export function saveDrawnLesson(
   key: string,
   {
