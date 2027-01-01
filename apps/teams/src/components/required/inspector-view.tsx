@@ -16,7 +16,6 @@ import { useExtracted } from "next-intl";
 import { FileRecords } from "./file-records";
 import { InspectorLinks, ShareProof } from "./inspector-links";
 import { DoneDuties } from "./proof-document";
-import { ProofFilters } from "./proof-filters";
 
 type Kept = InspectorFile["trainings"][number];
 type Training = { id: string; picture: LessonIcon | null; title: string };
@@ -93,7 +92,6 @@ function OneTraining({
 export function InspectorView({
   company,
   file,
-  groups,
   links,
   shown,
   today,
@@ -101,7 +99,6 @@ export function InspectorView({
 }: {
   company: string;
   file: InspectorFile;
-  groups: React.ComponentProps<typeof ProofFilters>["groups"];
   links: React.ComponentProps<typeof InspectorLinks>["links"];
   shown: ShownProof;
   today: string;
@@ -116,13 +113,6 @@ export function InspectorView({
 
   return (
     <>
-      <ProofFilters
-        company={company}
-        groups={groups}
-        shown={shown}
-        today={today}
-        trainings={trainings}
-      />
       {kept.length === 0 && (
         <p className="text-muted-foreground text-sm">
           {t({
@@ -139,7 +129,7 @@ export function InspectorView({
       {links.length > 0 && <InspectorLinks company={company} links={links} />}
       <BottomBar>
         <BottomBarActions secondary={<ShareProof company={company} shown={shown} />}>
-          <EnterLink href={getProofFilePath(company, shown)}>
+          <EnterLink href={getProofFilePath({ company, shown })}>
             {t({
               description:
                 "A button. Opens the whole file of training records, to print it or save it.",

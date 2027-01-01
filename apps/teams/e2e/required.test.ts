@@ -124,10 +124,10 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await expect(inspector.getByText("Carla M. Mendes")).toHaveCount(0);
 });
 
-/** Each training with the record of one person. */
+/** Each training with the record of one person. Without a law, it's only kept by its own name. */
 async function keepRecords(
   address: string,
-  records: readonly { cardId: string; personName: string; title: string }[],
+  records: readonly { cardId: string | null; personName: string; title: string }[],
 ): Promise<void> {
   const { organizationId } = foundRow(
     await db.query.teamsCompanies.findFirst({ where: { address } }),
@@ -135,16 +135,17 @@ async function keepRecords(
 
   await Promise.all(
     records.map(async ({ cardId, personName, title }) => {
-      const [training, person] = await Promise.all([
-        db
+      const person = foundRow(
+        await db.query.teamsPeople.findFirst({ where: { name: personName, organizationId } }),
+      );
+
+      const training =
+        cardId &&
+        (await db
           .insert(tables.teamsTrainings)
           .values({ cardId, organizationId, state: "ready", title })
           .returning()
-          .then(foundRow),
-        db.query.teamsPeople
-          .findFirst({ where: { name: personName, organizationId } })
-          .then(foundRow),
-      ]);
+          .then(foundRow));
 
       await db
         .insert(tables.teamsProofs)
@@ -156,27 +157,29 @@ async function keepRecords(
           personName,
           source: "inPerson",
           title,
-          trainingId: training.id,
+          trainingId: training ? training.id : null,
         });
     }),
   );
 }
 
-test("what a company prints or shares for one training has nobody else's records", async ({
+test("what a company prints for one training has nobody else's records", async ({
   baseURL,
   context,
   page,
 }) => {
   const address = await openOwnCompany({ baseURL, context });
+  const drill = "Fire/smoke drill, 100%";
 
   await keepRecords(address, [
     { cardId: "us-forklifts", personName: "Maya Torres", title: "Forklifts" },
     { cardId: "us-ai-at-work", personName: "Carla Mendes", title: "AI at work" },
+    { cardId: null, personName: "Carla Mendes", title: drill },
   ]);
 
   await page.goto(`/c/${address}/required/inspector`);
 
-  // Everything was open first, and is what each of the next addresses showed.
+  // Everything is what was open first, and never what the next address shows.
   await expect(page.getByRole("link", { name: /^AI at work/u })).toBeVisible();
 
   await page.getByLabel("Which training").selectOption({ label: "Forklifts" });
@@ -185,16 +188,22 @@ test("what a company prints or shares for one training has nobody else's records
 
   await page.getByRole("link", { name: "Print or save" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: /training records/u })).toBeVisible();
+  const papers = page.getByRole("heading", { level: 2 });
+
+  await expect(papers).toHaveText(["Forklifts"]);
   await expect(page.getByRole("row", { name: /Maya Torres/u })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "AI at work" })).toBeHidden();
+
+  await page.getByRole("switch", { name: "Add signatures, tests and every lesson" }).click();
+
+  await expect(page.getByText(/^Each line says what was kept/u)).toBeVisible();
+  await expect(papers).toHaveText(["Forklifts"]);
 
   await page.getByRole("link", { name: "Proof for an inspector" }).click();
-  await page.getByLabel("Which training").selectOption({ label: "AI at work" });
+  await page.getByLabel("Which training").selectOption({ label: "Everything required" });
+  await page.getByRole("link", { name: drill }).click();
   await page.getByRole("link", { name: "Print or save" }).click();
 
-  await expect(page.getByRole("row", { name: /Carla Mendes/u })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Forklifts" })).toBeHidden();
+  await expect(papers).toHaveText([drill]);
 });
 
 /** Zoonk's own course on it, with every lesson written. */
