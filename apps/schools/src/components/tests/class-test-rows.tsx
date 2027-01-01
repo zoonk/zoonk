@@ -60,15 +60,12 @@ export function ClassTestRows({
   const language = useAppLocale();
   const sayLine = useLine();
   const namesSubject = new Set(tests.map(({ subjectKey }) => subjectKey)).size > 1;
-  const inOrder = NEEDS.flatMap((needs) => tests.filter((test) => test.needs === needs)).slice(
-    0,
-    most,
-  );
+  const inOrder = NEEDS.flatMap((needs) => tests.filter((test) => test.needs === needs));
 
   return (
     <CoverShelf>
       <PictureCards>
-        {inOrder.map((test) => {
+        {inOrder.slice(0, most).map((test) => {
           const { className, id, needs, school, subjectName, title } = test;
 
           return (

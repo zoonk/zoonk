@@ -81,9 +81,8 @@ async function findMissing({
   if (school.kind === "solo") {
     // Asking wouldn't open a class that's too young, so nobody is sent to.
     const asked = { ...school, admitsStudents: true };
-    const isTooYoung =
-      readAgeAlone(school) !== null && !isOldEnoughToGetIn({ gradeKeys, school: asked });
-    return isTooYoung ? "age" : "ask";
+    const mayAsk = readAgeAlone(school) !== null;
+    return mayAsk && !isOldEnoughToGetIn({ gradeKeys, school: asked }) ? "age" : "ask";
   }
 
   return school.keepsRecords ? "helpers" : "records";

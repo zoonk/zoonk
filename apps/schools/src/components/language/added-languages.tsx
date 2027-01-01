@@ -3,7 +3,7 @@
 import { ClassCircle } from "@/components/look/class-circle";
 import { Door, Doors } from "@/components/look/doors";
 import { StepBack } from "@/components/setup/step-back";
-import { StepPage } from "@/components/setup/step-page";
+import { StepPage, type StepSchool } from "@/components/setup/step-page";
 import { useImportChange } from "@/components/setup/use-import-change";
 import { getClassKeysPath } from "@/lib/class-paths";
 import { getClassPath } from "@/lib/school-paths";
@@ -16,9 +16,11 @@ import { useState } from "react";
 
 export function AddedLanguages({
   about,
+  school,
   seen,
 }: {
   about: { schoolId: string; importId: string };
+  school: StepSchool;
   seen: SeenImport;
 }) {
   const t = useExtracted();
@@ -39,6 +41,7 @@ export function AddedLanguages({
       start={printing && <StepBack onBack={() => setPrinting(false)} />}
       title={printing ? t("Which class?") : t("Your classes are here")}
       picture={printing ? "loginCard" : "wall"}
+      school={school}
       wide
     >
       <Doors>
