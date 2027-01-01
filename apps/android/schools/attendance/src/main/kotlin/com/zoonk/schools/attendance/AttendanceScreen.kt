@@ -156,7 +156,7 @@ private fun Roll(
                             }
                         }
                     }
-                    Said(roll, marks, base.isTaken, picked) { code -> picked?.let { model.mark(base, it.enrollmentId, code) } }
+                    if (picked != null) Said(roll, marks, picked) { model.mark(base, picked.enrollmentId, it) }
                     TaskActions { main ->
                         Button(
                             onClick = {
@@ -182,6 +182,14 @@ private fun Roll(
             wide("title") {
                 Column(Modifier.padding(bottom = 14.dp), Arrangement.spacedBy(16.dp)) {
                     Title(roll, title, missing)
+                    // Somebody who can't take it would see a class where everybody came.
+                    if (roll.isOpen && !mayTake && !base.isTaken) {
+                        Text(
+                            stringResource(R.string.school_attendance_not_taken),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                     if (isOffline && roll.isOpen && !mayTake) {
                         Text(stringResource(R.string.school_attendance_alerts_offline), color = MaterialTheme.zoonk.warningText)
                     }
@@ -362,48 +370,30 @@ private fun Found(students: List<SeeRollOutputStudentsInner>) {
     }
 }
 
-/** Late, or a reason, for whoever was tapped last. Its room is always there, so the button under it never moves. */
+/** Late, or a reason, for whoever was tapped last. */
 @Composable
 private fun Said(
     roll: SeeRollOutput,
     marks: RollMarks,
-    isTaken: Boolean,
-    picked: SeeRollOutputStudentsInner?,
+    picked: SeeRollOutputStudentsInner,
     onPick: (SeeRollOutputCodesInner) -> Unit,
 ) {
     // Beside large words there's no room for a name.
     val isLarge = LocalDensity.current.fontScale > LARGE_TEXT
     if (isLarge) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 104.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
-            if (picked == null) {
-                if (!isTaken) NotTaken()
-            } else {
-                PickedName(picked)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Codes(roll, marks, picked, onPick) }
-            }
+        Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            PickedName(picked)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Codes(roll, marks, picked, onPick) }
         }
     } else {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            if (picked == null) {
-                if (!isTaken) NotTaken()
-            } else {
-                PickedName(picked, Modifier.weight(1f))
-                Codes(roll, marks, picked, onPick)
-            }
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            PickedName(picked, Modifier.weight(1f))
+            Codes(roll, marks, picked, onPick)
         }
     }
 }
 
 private const val LARGE_TEXT = 1.3f
-
-@Composable
-private fun NotTaken() {
-    Text(
-        stringResource(R.string.school_attendance_not_taken),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
 
 @Composable
 private fun PickedName(

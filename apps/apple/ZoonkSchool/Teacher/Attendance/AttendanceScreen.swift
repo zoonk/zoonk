@@ -51,7 +51,6 @@ private struct AttendanceScreen: View {
 private struct RollView: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.stacksContent) private var isStacked
   @State private var isSayingWhy = false
   @State private var isReadingCards = false
   private let faceWidth = FaceWidth()
@@ -130,12 +129,13 @@ private struct RollView: View {
     .modifier(
       TakingBar(
         isShown: mayTake,
-        note: BarNote {
-          VStack(alignment: .leading, spacing: 8) {
-            health
-            said
-          }
-        }
+        note: hasNote
+          ? BarNote {
+            VStack(alignment: .leading, spacing: 8) {
+              health
+              said
+            }
+          } : nil
       ) { finish() }
     )
     .toolbar {
@@ -288,18 +288,15 @@ private struct RollView: View {
       .announcesStatus(said)
   }
 
-  /// Late, or a reason, for whoever was tapped last. Its room is always there, so the button under it
-  /// never moves, but for the largest words, which would leave the students none.
-  private var said: some View {
-    ZStack(alignment: .leading) {
-      if !isStacked {
-        SaidRow(
-          name: roll.students.first?.name.short ?? "", quick: roll.quickCodes, reason: nil,
-          code: nil, languages: roll.languages, hasReasons: true, pick: { _ in }, why: {}
-        )
-        .hidden()
-      }
+  /// With nobody tapped and nothing everyone must know, the bar is its button alone.
+  private var hasNote: Bool {
+    picked != nil || base.waiting?.wasTried == true || isOffline
+      || !model.alerts.late(in: roll).isEmpty
+  }
 
+  /// Late, or a reason, for whoever was tapped last.
+  private var said: some View {
+    Group {
       if let picked {
         SaidRow(
           name: picked.name.short, quick: roll.quickCodes,
@@ -323,7 +320,7 @@ private struct RollView: View {
 
 private struct TakingBar: ViewModifier {
   let isShown: Bool
-  let note: BarNote
+  let note: BarNote?
   let finish: () -> Void
 
   func body(content: Content) -> some View {
