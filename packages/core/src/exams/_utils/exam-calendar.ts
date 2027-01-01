@@ -7,7 +7,7 @@ import {
   type ExamEdition,
   examEditionSchema,
 } from "../../library/exams/blueprint-contract";
-import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
+import { daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDay } from "../view/exam-view-contract";
 import {
@@ -135,6 +135,10 @@ export function isUnchosenEstimate({
   );
 }
 
+/** An organizer moves a sitting by weeks. One further from the estimate is another sitting. */
+const MAX_MOVED_DAYS = 60;
+
+/** The confirmed days of the sitting an estimate was for; none when only another sitting is out. */
 function findOfficialSitting({
   edition,
   goalDate,
@@ -149,9 +153,13 @@ function findOfficialSitting({
   const oneDatePerCandidate = edition?.oneDatePerCandidate ?? false;
   const official = toExamDays({ dates, oneDatePerCandidate, sittingDays });
 
-  return (findNearestSitting({ date: goalDate, days: official }) ?? []).map((day) =>
-    toExamDay(day),
+  const sitting = findNearestSitting({ date: goalDate, days: official }) ?? [];
+
+  const isMoved = sitting.some(
+    (day) => Math.abs(daysBetween(fromIsoDate(goalDate), fromIsoDate(day.date))) <= MAX_MOVED_DAYS,
   );
+
+  return isMoved ? sitting.map((day) => toExamDay(day)) : [];
 }
 
 /**

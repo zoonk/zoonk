@@ -330,6 +330,29 @@ describe(getExamCalendar, () => {
     });
   });
 
+  it("never ends an exam expected in December because March's sitting passed", () => {
+    const march = withBasis(examBlueprint({ days: ["2027-03-14"], year: 2027 }), [
+      "2027-03-14",
+      "2027-07-04",
+    ]);
+
+    const edition = march.edition as { expectedFrom: object };
+
+    const blueprint = {
+      ...march,
+      edition: {
+        ...edition,
+        expectedFrom: { ...edition.expectedFrom, notices: toBasisDays(["2026-12-13"]) },
+      },
+    };
+
+    expect(getExamCalendar({ blueprint, goal: goalOn("2027-12-12") })).toMatchObject({
+      days: [{ date: "2027-12-12" }],
+      estimated: true,
+      stageDays: [],
+    });
+  });
+
   it("never takes the notice's sitting for the exam's when the learner prepares for a later one", () => {
     const blueprint = withBasis(examBlueprint({ days: ["2027-03-14"], year: 2027 }), [
       "2027-03-14",
