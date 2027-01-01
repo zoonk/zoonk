@@ -8,6 +8,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { getPageLanguage } from "../../i18n/page-language";
 import { sendFromBrowser } from "../api/browser-api";
+import { readRefusedLimit } from "../api/refused-limit";
 
 /**
  * Past this, a stalled connection says it didn't save instead of spinning: the API answers far
@@ -73,5 +74,7 @@ export async function answerOnboarding({
     return { onboarding, onboardingMissions, status: "saved" };
   }
 
-  return isRefusal(response.status) ? { status: "refused" } : { status: "failed" };
+  return isRefusal(response.status)
+    ? { limit: readRefusedLimit({ body, status: response.status }), status: "refused" }
+    : { status: "failed" };
 }

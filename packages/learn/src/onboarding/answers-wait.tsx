@@ -1,7 +1,10 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { type HelpLimit, HelpLimitNotice } from "../_components/help-limit-notice";
 import { AnswersSaveError, ChangeSaveError } from "../_components/save-error";
+import { useLearnRoutes } from "../learn-context";
+import { LearnLink } from "../learn-link";
 import { type FlowState, isWaitingForAnswers } from "./_utils/answered-step";
 import { OnboardingActions, OnboardingPrimaryButton } from "./onboarding-frame";
 import { StepLoading } from "./steps/step-parts";
@@ -26,6 +29,12 @@ export function AnswersWait({ failed, onRetry }: { failed: boolean; onRetry: () 
   );
 }
 
+function AnswerLimit({ limit }: { limit: HelpLimit }) {
+  const routes = useLearnRoutes();
+
+  return <HelpLimitNotice limit={limit} linkComponent={LearnLink} routes={routes} />;
+}
+
 /** Nothing when nothing failed, so the bar keeps no room for it. A gate's own bar holds Try again. */
 export function getStepFailure({ onRetry, state }: { onRetry: () => void; state: FlowState }) {
   const { failed, failures, refused } = state.queue;
@@ -39,5 +48,9 @@ export function getStepFailure({ onRetry, state }: { onRetry: () => void; state:
     );
   }
 
-  return refused?.step === state.current ? <ChangeSaveError /> : null;
+  if (refused?.step !== state.current) {
+    return null;
+  }
+
+  return refused.limit ? <AnswerLimit limit={refused.limit} /> : <ChangeSaveError />;
 }

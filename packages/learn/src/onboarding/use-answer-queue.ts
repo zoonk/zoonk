@@ -98,7 +98,10 @@ export function useAnswerQueue({
       setLeaving(null);
 
       if (outcome?.status === "refused") {
-        setState((previous) => refuseAnswer({ id: answer.id, state: previous }));
+        setState((previous) =>
+          refuseAnswer({ id: answer.id, limit: outcome.limit, state: previous }),
+        );
+
         return;
       }
 

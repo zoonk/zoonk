@@ -58,7 +58,7 @@ function refuseNext(state: FlowState): FlowState {
     throw new Error("Nothing to send");
   }
 
-  return refuseAnswer({ id: next.id, state: markSending({ id: next.id, state }) });
+  return refuseAnswer({ id: next.id, limit: null, state: markSending({ id: next.id, state }) });
 }
 
 const level = { level: "basic", question: "level" } as const;
@@ -257,6 +257,7 @@ describe("a save that doesn't land", () => {
 
     const refused = refuseAnswer({
       id: sent?.id ?? 0,
+      limit: null,
       state: markSending({ id: sent?.id ?? 0, state: savedCountry }),
     });
 

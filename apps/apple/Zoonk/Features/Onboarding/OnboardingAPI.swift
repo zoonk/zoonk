@@ -72,6 +72,15 @@ enum OnboardingError: Error, Equatable, Sendable {
   case unreadable(title: String)
   case failed(APIError)
 
+  /// The limit that refused it, for the notice every limit shares.
+  var helpLimit: HelpLimit? {
+    switch self {
+    case .limit(let limit): limit.help
+    case .signUpRequired: .signUpRequired
+    default: nil
+    }
+  }
+
   /// The server's own answer, as opposed to a request that may or may not have reached it.
   var isAnswer: Bool {
     if case .failed = self {
@@ -545,6 +554,10 @@ struct OnboardingAPI: Sendable {
     switch output {
     case .ok(let response):
       return try response.body.json.known
+    case .code402(let response):
+      throw Self.error(try response.body.json)
+    case .forbidden(let response):
+      throw Self.error(try response.body.json)
     case .unprocessableContent:
       throw OnboardingError.refused
     case .unauthorized:

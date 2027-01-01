@@ -144,6 +144,26 @@ final class OnboardingStoreTests: XCTestCase {
     }
   }
 
+  func testAnAnswerALimitRefusedKeepsTheLimitForItsNotice() async throws {
+    let limits: [(HTTPResponse.Status, HelpLimit)] = [
+      (.init(code: 402), .limitReached(period: .day, tier: .free)),
+      (.forbidden, .limitReached(period: .total, tier: .guest)),
+    ]
+    let answer = try JSONDecoder().decode(
+      OnboardingAnswer.self, from: Data(#"{"question":"target","target":"Analyst"}"#.utf8))
+
+    for (status, limit) in limits {
+      let store = makeStore(transport: RefusedAnswerTransport(status: status))
+
+      do {
+        _ = try await store.answer(answer, goalID: Self.goalID)
+        XCTFail("The answer was taken")
+      } catch let refusal as OnboardingError {
+        XCTAssertEqual(refusal.helpLimit, limit)
+      }
+    }
+  }
+
   func testBackKeepsOnlyAnExplicitCountryAndPrefersTheAnswerStillSaving() throws {
     var setup = try view()
     for kind in [Components.Schemas.PathGoal.KindPayload.learn, .exam] {
@@ -630,6 +650,23 @@ final class OnboardingStoreTests: XCTestCase {
         #"""
         {"profile":{"memoryEnabled":true,"questions":[]},"bookedExam":false,"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":null,"generationId":"follower-run","goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"rebuild":"none","regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"guide":{"aboutYouQuestions":0,"firstGoal":true,"goalAnswers":[],"lesson":{"hold":null,"preparationMinutes":null,"state":"ready","title":null},"planQuestions":0,"questionsLater":false,"steps":[{"key":"goal","state":"done"},{"key":"personalize","state":"done"},{"key":"lesson","state":"current"},{"key":"plan","state":"todo"}],"testMinutes":null},"required":[],"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":[],"timeChoices":[],"canTailor":false}
         """#.utf8))
+  }
+}
+
+private struct RefusedAnswerTransport: ClientTransport {
+  let status: HTTPResponse.Status
+
+  func send(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    let limit =
+      status == .forbidden
+      ? #"{"period":"total","resource":"aiSpend","tier":"guest"}"#
+      : #"{"period":"day","resource":"aiSpend","tier":"free"}"#
+
+    return jsonResponse(
+      #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"Limit","details":{"limit":\#(limit)}}}"#,
+      status: status)
   }
 }
 

@@ -22,6 +22,12 @@ async function jobExamGoal(examBlueprintId: string | null = null) {
   });
 }
 
+async function guestJobExamGoal() {
+  const goal = await jobExamGoal();
+  await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, goal.userId));
+  return goal;
+}
+
 function answerJob(goal: Goal, target: string | null) {
   return saveAnswerInputs({ goal, input: { question: "target", target } });
 }
@@ -133,12 +139,7 @@ describe("the job an exam is for", () => {
   });
 
   it("takes a guest's changes after the first answer from the day guests share, until theirs is used", async () => {
-    const goal = await jobExamGoal();
-
-    await db
-      .update(tables.users)
-      .set({ isAnonymous: true })
-      .where(eq(tables.users.id, goal.userId));
+    const goal = await guestJobExamGoal();
 
     const statuses: string[] = [];
 
@@ -162,6 +163,26 @@ describe("the job an exam is for", () => {
       NEW_ATTEMPT_COST_MICROS.research,
       NEW_ATTEMPT_COST_MICROS.research,
     ]);
+  });
+
+  it("takes a guest's first change from the day guests share when research didn't wait for it", async () => {
+    const goal = await guestJobExamGoal();
+
+    await db
+      .update(tables.goals)
+      .set({
+        details: { examName: "Banco Central", examTarget: "position", targetPosition: "Técnico" },
+      })
+      .where(eq(tables.goals.id, goal.id));
+
+    await expect(answerJob(goal, "Analista")).resolves.toMatchObject({ status: "saved" });
+
+    await expect(
+      db.query.usageRecords.findMany({
+        columns: { guestSpendMicros: true },
+        where: { kind: "assist", userId: goal.userId },
+      }),
+    ).resolves.toStrictEqual([{ guestSpendMicros: NEW_ATTEMPT_COST_MICROS.research }]);
   });
 
   it("keeps the saved job and its exam when a change is refused", async () => {

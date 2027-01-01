@@ -1,12 +1,14 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import com.zoonk.android.feature.profile.profileQuestion
+import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.ApiJson
 import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingStep
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
@@ -53,6 +55,8 @@ internal data class AnswerQueue(
     val given: List<QueuedAnswer> = emptyList(),
     val nextId: Int = 1,
     val refusedAnswer: QueuedAnswer? = null,
+    /** The limit that refused it, when one did. */
+    @Transient val refusedLimit: Limit? = null,
     /** The answer out now; one at a time, the oldest first. */
     val sending: Int? = null,
     /** An answer that decides what follows: its screen stays until it's saved. */
@@ -212,7 +216,10 @@ internal fun SetupFlow.unsent(): SetupFlow = copy(queue = queue.copy(sending = n
  * A refused answer leaves the queue and its question comes back with what was sent; the answers after it wait
  * until that question is answered again.
  */
-internal fun SetupFlow.refused(id: Int): SetupFlow {
+internal fun SetupFlow.refused(
+    id: Int,
+    limit: Limit? = null,
+): SetupFlow {
     val answer = queue.answers.find { it.id == id } ?: return this
     val back = history.indexOf(answer.step)
     return copy(
@@ -222,6 +229,7 @@ internal fun SetupFlow.refused(id: Int): SetupFlow {
             queue.copy(
                 answers = queue.answers - answer,
                 refusedAnswer = answer,
+                refusedLimit = limit,
                 sending = null,
                 waitingOn = null,
             ),

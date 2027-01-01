@@ -84,6 +84,8 @@ import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.LimitNotice
+import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.NotFoundMessage
@@ -314,7 +316,7 @@ fun GoalSetupScreen(
                             supportingPane = fold == null && !testSplits && (testing == null || bookFold == null),
                             foldAside = testing?.asking == null,
                             aside = { view?.let { PlanSoFar(it.goal, it.instrument) } },
-                            failure = setupFailure(vm, step, onReportAnswers),
+                            failure = setupFailure(vm, step, navigator, onReportAnswers),
                         ),
                     LocalStepPressGuard provides stepGuard,
                 ) {
@@ -763,13 +765,26 @@ private fun MenuText(
 private fun setupFailure(
     vm: GoalSetupViewModel,
     step: PathOnboardingStep?,
+    navigator: AppNavigator,
     onReport: () -> Unit,
 ): (@Composable () -> Unit)? {
     val queue = vm.flow.queue
     val refused = queue.refusedAnswer?.takeIf { it.step == step }
+    val limit = queue.refusedLimit?.takeIf { refused != null }
     return when {
         queue.failed -> {
             { SaveErrorText(queue.failures, onRetry = vm::retry, onReport = onReport) }
+        }
+
+        limit != null -> {
+            {
+                LimitNotice(
+                    limit,
+                    LimitSubject.Help,
+                    onCreateAccount = { navigator.open(AppRoute.Login) },
+                    onSubscribe = { navigator.open(AppRoute.Subscription) },
+                )
+            }
         }
 
         refused != null || (vm.saveFailed && step != PathOnboardingStep.PLAN) -> {

@@ -65,6 +65,23 @@ describe("saving an onboarding answer with a deadline", () => {
     );
   });
 
+  it("keeps the limit that refused an answer, since answering again can't pass it", async () => {
+    vi.resetModules();
+    const { answerOnboarding } = await import("./answer-onboarding");
+
+    getSession.mockResolvedValue({ data: { session: { token: "session" } } });
+    vi.stubGlobal("document", { documentElement: { lang: "en" } });
+
+    const limit = { period: "day", resource: "aiSpend", tier: "free" };
+    const error = { code: "USAGE_LIMIT_REACHED", details: { limit }, message: "Limit reached" };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error }, { status: 402 })));
+
+    await expect(answerOnboarding(answer)).resolves.toStrictEqual({
+      limit: { period: "day", status: "limitReached", tier: "free" },
+      status: "refused",
+    });
+  });
+
   it("treats a stalled error response body as a failed save that can be retried", async () => {
     vi.resetModules();
     const { answerOnboarding } = await import("./answer-onboarding");

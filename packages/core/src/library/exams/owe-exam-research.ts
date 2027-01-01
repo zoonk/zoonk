@@ -70,7 +70,9 @@ export async function oweExamIdentityResearch(
   const movedCountry = after.contentCountry !== before.contentCountry;
   const movedJob = readExamJob(after) !== readExamJob(before);
 
-  if (isIdentityOwed(after) || !(isIdentityOwed(before) || movedCountry || movedJob)) {
+  const waited = isIdentityOwed(before);
+
+  if (isIdentityOwed(after) || !(waited || movedCountry || movedJob)) {
     return { status: "allowed" };
   }
 
@@ -80,7 +82,7 @@ export async function oweExamIdentityResearch(
     return { status: "allowed" };
   }
 
-  const decision = await claimExamResearch({ goal: after, tx });
+  const decision = await claimExamResearch({ goal: after, tx, waited });
 
   if (decision.status !== "allowed") {
     return decision;
