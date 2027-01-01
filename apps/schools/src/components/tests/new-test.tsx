@@ -19,7 +19,14 @@ import { useExtracted } from "next-intl";
 import { useTestReasons } from "./use-test-reasons";
 
 /** Starts a test of one of their classes, from what was taught in it. Somebody with several says which. */
-export function NewTest({ classes }: { classes: readonly ClassToTest[] }) {
+export function NewTest({
+  classes,
+  isMain = false,
+}: {
+  classes: readonly ClassToTest[];
+  /** On a cover, where it's the one thing to do. */
+  isMain?: boolean;
+}) {
   const t = useExtracted();
   const router = useRouter();
   const language = useAppLocale();
@@ -44,6 +51,8 @@ export function NewTest({ classes }: { classes: readonly ClassToTest[] }) {
       { onDone: ({ assignmentId }) => router.push(getTestPath(assignmentId)) },
     );
 
+  const variant = isMain ? "default" : "outline";
+
   const inside = (
     <>
       <PlusIcon aria-hidden="true" data-icon="inline-start" />
@@ -57,7 +66,7 @@ export function NewTest({ classes }: { classes: readonly ClassToTest[] }) {
 
   if (others.length === 0) {
     return (
-      <Button busy={pending} onClick={() => make(only)} size="lg" variant="outline">
+      <Button busy={pending} onClick={() => make(only)} size="lg" variant={variant}>
         {inside}
       </Button>
     );
@@ -67,7 +76,7 @@ export function NewTest({ classes }: { classes: readonly ClassToTest[] }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button busy={pending} size="lg" variant="outline" />}>
+      <DropdownMenuTrigger render={<Button busy={pending} size="lg" variant={variant} />}>
         {inside}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

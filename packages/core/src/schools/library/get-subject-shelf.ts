@@ -110,6 +110,21 @@ export async function listLibrarySubjects(asked: {
   };
 }
 
+/** With nothing for the grade they teach, the last one before it, or the first there is. */
+function findNearestGrade({
+  all,
+  gradeKeys,
+  wanted: [first = ""],
+}: {
+  /** Every grade of the place, from the youngest. */
+  all: readonly string[];
+  gradeKeys: readonly string[];
+  wanted: readonly string[];
+}): string | undefined {
+  const before = all.slice(0, Math.max(0, all.indexOf(first)));
+  return gradeKeys.findLast((key) => before.includes(key)) ?? gradeKeys[0];
+}
+
 /** One subject's year for a grade, by unit: what's written, and what their own classes had. */
 export async function getSubjectShelf({
   grade,
@@ -139,10 +154,11 @@ export async function getSubjectShelf({
     (a, b) => Number(b.subjectKey === subject) - Number(a.subjectKey === subject),
   );
 
+  const wanted = [grade, ...taught.map((track) => track.gradeKey)].flatMap((key) => key ?? []);
+
   const gradeKey =
-    [grade, ...taught.map((track) => track.gradeKey)].find(
-      (key) => key !== undefined && gradeKeys.includes(key),
-    ) ?? gradeKeys[0];
+    wanted.find((key) => gradeKeys.includes(key)) ??
+    findNearestGrade({ all: [...gradeNames.keys()], gradeKeys, wanted });
 
   if (!gradeKey) {
     return { status: "notFound" };

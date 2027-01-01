@@ -50,22 +50,25 @@ export function nameClasses(plans: PlanList["coming"]): Record<string, string> {
   return Object.fromEntries(plans.map(({ plan, track }) => [plan.id, track.className]));
 }
 
-/** What a teacher planned, tested and had made, a shelf each. */
-export function OwnLibrary({
-  lessons,
-  plans: { coming, past, today },
-  tests,
-}: {
+const listPlans = ({ coming, past }: Pick<PlanList, "coming" | "past">) => [
+  ...coming,
+  ...past.filter(({ plan }) => plan.itemIds.length > 0),
+];
+
+type Own = {
   lessons: readonly OwnLibraryLesson[];
   plans: Pick<PlanList, "coming" | "past" | "today">;
   tests: readonly ClassTest[];
-}) {
-  const t = useExtracted();
-  const plans = [...coming, ...past.filter(({ plan }) => plan.itemIds.length > 0)];
+};
 
-  if (plans.length + tests.length + lessons.length === 0) {
-    return <p className="text-muted-foreground text-base">{t("Nothing yet")}</p>;
-  }
+export function isOwnLibraryEmpty({ lessons, plans, tests }: Own): boolean {
+  return listPlans(plans).length + tests.length + lessons.length === 0;
+}
+
+/** What a teacher planned, tested and had made, a shelf each. */
+export function OwnLibrary({ lessons, plans: { coming, past, today }, tests }: Own) {
+  const t = useExtracted();
+  const plans = listPlans({ coming, past });
 
   return (
     <>

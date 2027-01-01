@@ -109,17 +109,16 @@ async function wishForItem({
   const found =
     item !== null &&
     (await workInSchool(work.schoolId, async ({ db, school }) => ({
-      asked: await readAskedItem({ db, itemId: work.rowId, now, school }),
+      asked: await readAskedItem({ db, item, itemId: work.rowId, now, school }),
       school,
     })));
 
   return found
     ? {
-        asked: found.asked.flatMap(({ neededOn, track }) =>
-          item.gradeKeys.includes(track.gradeKey)
-            ? [{ neededOn, track: { ...track, subjectKey: pickSubject(item, track) } }]
-            : [],
-        ),
+        asked: found.asked.map(({ neededOn, track }) => ({
+          neededOn,
+          track: { ...track, subjectKey: pickSubject(item, track) },
+        })),
         payment: await findPayment({ now, school: found.school }),
         piecesFor: (stage) => listPieces(item, stage),
       }

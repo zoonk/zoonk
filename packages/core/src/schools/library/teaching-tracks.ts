@@ -56,6 +56,11 @@ export function followsItem(item: LibraryItem, track: TeachingTrack): boolean {
   );
 }
 
+/** A class can go back to an earlier grade's topic of its subject, or ahead to a later one's. */
+export function canHaveItem(item: LibraryItem, track: TeachingTrack): boolean {
+  return item.isOffered && track.curriculum !== null && item.subjectKeys.includes(track.subjectKey);
+}
+
 /** What somebody teaches at one school with our library. It isn't there without our lessons. */
 export async function readTeachingWithLessons(schoolId: string): Promise<SchoolAnswer<Teaching>> {
   const [answer, own] = await Promise.all([
