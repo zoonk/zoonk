@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,9 +52,9 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.GoalRing
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.SelectionChip
@@ -176,23 +178,34 @@ internal fun LanguageCover(
                 stringResource(R.string.school_language_none)
             }
         val ahead = amount > 0 && report.starts > week.from && asked.isEmpty()
+        // Until somebody has minutes to do, the title says how many they'll be.
+        val line =
+            when {
+                asked.isNotEmpty() -> weekly
+                ahead -> starts
+                else -> stringResource(R.string.school_language_current)
+            }
         SchoolCover(
             week.done(weekly),
             PictureKind.Minutes,
             ground = CoverGround.Language,
-            line =
-                if (ahead) {
-                    starts
-                } else {
-                    stringResource(R.string.school_language_current)
-                },
+            line = line.takeUnless { report.canTeach },
             art = { size ->
                 val done = asked.count { it.minutes >= it.target }
                 GoalRing(done.toFloat() / asked.size.coerceAtLeast(1), size = size) {
                     KindPicture(PictureKind.Minutes, size * 0.72f)
                 }
             },
-            chip = { if (report.canTeach) OutlinedButton({ edit = true }) { Text(weekly) } },
+            chip = {
+                if (report.canTeach) {
+                    TextButton(
+                        { edit = true },
+                        trailingIcon = { Icon(painterResource(ZoonkR.drawable.ic_unfold_more), null, Modifier.size(18.dp)) },
+                        edge = ButtonEdge.Start,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                    ) { Text(line) }
+                }
+            },
         ) { CoverButton(stringResource(R.string.school_class_week), onClick = open) }
     }
     if (edit && report.canTeach) {

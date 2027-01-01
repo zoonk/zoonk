@@ -1,11 +1,12 @@
 package com.zoonk.schools.family
 
 import android.content.pm.PackageManager
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +41,7 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TextButton
@@ -228,12 +231,22 @@ private fun QuestionCard(
     val more = if (words) "" else question.words
     QuestionPanel(question.kind == "absence") {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            if (from != null) {
-                PersonFace(from.id, from.initials)
-            } else if (school != null) {
-                SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = 40.dp)
+            Row(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .then(if (from == null) Modifier else Modifier.clickable(role = Role.Button) { onOpenTalk(question.deliveryId) }),
+                Arrangement.spacedBy(12.dp),
+                Alignment.CenterVertically,
+            ) {
+                if (from != null) {
+                    PersonFace(from.id, from.initials)
+                } else if (school != null) {
+                    SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = 40.dp)
+                }
+                Text(who, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+                if (from != null) ListRowChevron()
             }
-            Text(who, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             ReadAloudButton(
                 app.sound,
                 question.language,
@@ -268,16 +281,7 @@ private fun QuestionCard(
             }
         }
         model.problem?.let { InlineFailure(stringResource(it.words())) }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (from != null) {
-                TextButton({ onOpenTalk(question.deliveryId) }, Modifier.weight(1f, fill = false)) {
-                    Text(stringResource(R.string.school_family_write_name, from.name.substringBefore(' ')))
-                }
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
-            pager()
-        }
+        Row(Modifier.fillMaxWidth(), Arrangement.End) { pager() }
     }
 }
 

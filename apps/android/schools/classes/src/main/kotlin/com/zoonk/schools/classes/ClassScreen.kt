@@ -235,7 +235,7 @@ private fun ClassHome(
             .distinct()
             .size
     val checks =
-        if (may.seeWork) {
+        if (teaches && may.seeWork) {
             val work = remember(seen.id) { app.tests.work(seen.id) }
             val state by work.collectShown()
             state.value
@@ -246,7 +246,7 @@ private fun ClassHome(
             0
         }
     PageColumn {
-        if (seen.subjects.size > 1) {
+        if (teaches && seen.subjects.size > 1) {
             SubjectRow(
                 seen.subjects.map { one ->
                     RoadStop(one.id, one.name.readName(language, seen.languages), art = { SubjectPicture(one.key, it, seen.languages) }) {

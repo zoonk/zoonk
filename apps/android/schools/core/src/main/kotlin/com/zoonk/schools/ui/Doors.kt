@@ -149,6 +149,7 @@ fun Door(
     title: String?,
     kind: PictureKind = PictureKind.Lesson,
     line: String? = null,
+    isLineNeeded: Boolean = false,
     picture: LessonIcon? = null,
     art: (@Composable (Dp) -> Unit)? = null,
     count: Int = 0,
@@ -190,7 +191,7 @@ fun Door(
                 Text(
                     it,
                     Modifier.padding(top = 4.dp),
-                    color = colors.onSurfaceVariant,
+                    color = if (isLineNeeded) MaterialTheme.zoonk.warningText else colors.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center,
                 )

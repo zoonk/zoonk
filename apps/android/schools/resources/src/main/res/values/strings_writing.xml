@@ -46,6 +46,8 @@
     <!-- [answer-option] One of the answers families choose from. -->
     <string name="school_writing_answer">Answer %1$d</string>
     <string name="school_writing_add_answer">Add an answer</string>
+    <!-- How many of a class's students have no adult who gets messages, before one is sent. -->
+    <string name="school_writing_no_adult_count" tools:ignore="PluralsCandidate">Nobody gets messages for %1$d students</string>
     <!-- %1$s is the names of students with no adult who gets messages. -->
     <string name="school_writing_no_adult_for">Nobody gets messages for %1$s</string>
     <string name="school_writing_class_changed">This class changed. Look at who it’s for again.</string>

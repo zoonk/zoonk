@@ -210,10 +210,12 @@ internal fun StudentScreen(
                         learned?.subjects?.firstOrNull { subject ->
                             subject.toLearn.isNotEmpty() && group?.subjects.orEmpty().any { it.key == subject.key && it.mayGiveWork }
                         }
-                    if (student.hears?.isEmpty() == true) {
+                    // Whoever can't change it reads it on the family's card, and the cover is what they can do.
+                    val isSilent = student.hears?.isEmpty() == true
+                    if (isSilent && canReach) {
                         if (student.hasAdults == false) {
                             NoAdult(addAdult)
-                        } else if (canReach) {
+                        } else {
                             SchoolCover(
                                 stringResource(R.string.school_student_unreached),
                                 PictureKind.Message,
@@ -221,13 +223,6 @@ internal fun StudentScreen(
                             ) {
                                 CoverButton(stringResource(R.string.school_student_choose_contacts)) { web("people/$id/family") }
                             }
-                        } else {
-                            SchoolCover(
-                                stringResource(R.string.school_student_unreached),
-                                PictureKind.Message,
-                                ground = CoverGround.Needed,
-                                line = stringResource(R.string.school_student_ask_email),
-                            )
                         }
                     } else if (group != null && next != null) {
                         val skill = next.toLearn.first()
@@ -276,6 +271,8 @@ internal fun StudentScreen(
                             Door(
                                 stringResource(R.string.school_student_family),
                                 PictureKind.Home,
+                                line = if (isSilent && !canReach) stringResource(R.string.school_student_silent) else null,
+                                isLineNeeded = true,
                             ) { navigator.open(StudentDetail(page, DetailOf.Family)) }
                         }
                         if (group?.may?.seeMarks ==
