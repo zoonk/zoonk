@@ -136,6 +136,31 @@ describe(findCourses, () => {
     });
   });
 
+  it("finds a lesson that says it word for word beside a course that needs it", () => {
+    const own = indexCourses({
+      courses: [
+        { ...course({ line: "You need an API key", title: "Ask a model" }), said: say("") },
+        {
+          ...course({ title: "Email your buyers" }),
+          said: {
+            code: [],
+            lines: ["Make a key next.", "Copy the API key it shows."],
+            words: toSearchWords("Make a key next. Copy the API key it shows."),
+          },
+        },
+        { ...course({ title: "Press a key" }), said: say("Any key goes on.") },
+      ],
+      topics: [],
+    });
+
+    const found = findCourses({ index: own, language: "en", words: "api key" });
+
+    expect(found.map(({ course: { title }, line }) => [title, line])).toStrictEqual([
+      ["Ask a model", null],
+      ["Email your buyers", "Copy the API key it shows."],
+    ]);
+  });
+
   it("finds nothing for what no course is about", () => {
     expect(find("fix my bicycle")).toStrictEqual([]);
   });

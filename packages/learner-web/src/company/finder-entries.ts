@@ -43,7 +43,9 @@ export function toFinderEntries({
         about: [product.name, line ?? "", needs ?? ""],
         id,
         lesson: null,
-        said: (isCourse(course) ? null : words.get(inside[0]?.id ?? "")) ?? NOTHING_SAID,
+        said: isCourse(course)
+          ? { ...NOTHING_SAID, lines: [line, needs].filter((said) => said !== null) }
+          : (words.get(inside[0]?.id ?? "") ?? NOTHING_SAID),
         title,
       };
 

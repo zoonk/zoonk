@@ -148,7 +148,7 @@ export function indexCourses<Course extends Findable>({
 }
 
 /** What a course is called says more of what it's about than anything else it holds, and its code the least. */
-const WEIGHTS = { asTyped: 2, code: 0.25, said: 1, title: 2 };
+const WEIGHTS = { asTyped: 2, code: 0.25, said: 1, saidAsTyped: 1, title: 2 };
 
 /**
  * The courses about what someone typed, the closest first. Each word counts by how few courses have
@@ -165,11 +165,12 @@ export function findCourses<Course>({
   words: string;
 }): {
   course: Course;
-  /** The first thing it says about that, when its name doesn't. */ line: string | null;
+  /** What it says about that, when its name doesn't. */ line: string | null;
 }[] {
   const fillers = FILLER_WORDS[language];
   const typed = [...new Set(toTellingWords(words, fillers))];
   const asTyped = toSearchWords(words);
+  const phrase = asTyped.length > 1 ? words.trim().toLocaleLowerCase(language) : null;
 
   const has = (
     written: readonly string[],
@@ -211,6 +212,21 @@ export function findCourses<Course>({
 
   const whole = weights.reduce((sum, weight) => sum + weight, 0);
 
+  /** For what it says word for word, of itself or on a screen. */
+  const toPhraseShare = ({ all, lines }: Indexed<Course>): number => {
+    if (phrase === null) {
+      return 0;
+    }
+
+    if (all.includes(` ${asTyped.join(" ")} `)) {
+      return WEIGHTS.asTyped;
+    }
+
+    return lines.some((line) => line.toLocaleLowerCase(language).includes(phrase))
+      ? WEIGHTS.saidAsTyped
+      : 0;
+  };
+
   const scored = index
     .map((entry) => {
       const said = typed.reduce(
@@ -218,25 +234,24 @@ export function findCourses<Course>({
         0,
       );
 
-      const isAsTyped = asTyped.length > 1 && entry.all.includes(` ${asTyped.join(" ")} `);
-      return { entry, score: said + (isAsTyped ? whole * WEIGHTS.asTyped : 0) };
+      return { entry, score: said === 0 ? 0 : said + whole * toPhraseShare(entry) };
     })
     .filter(({ score }) => score > 0);
 
   const best = Math.max(0, ...scored.map(({ score }) => score));
 
+  /** The screen that says all of it, or else the first that says any. */
   const findLine = ({ lines, title }: Indexed<Course>): string | null => {
     const unnamed = typed.filter((word, place) => !has(title, { place, word }));
 
-    return (
-      (unnamed.length > 0 &&
-        lines.find((line) => {
-          const said = toSearchWords(line);
+    const says = (line: string) => {
+      const said = toSearchWords(line);
+      return (word: string) => has(said, { isSaid: true, place: typed.indexOf(word), word });
+    };
 
-          return unnamed.some((word) =>
-            has(said, { isSaid: true, place: typed.indexOf(word), word }),
-          );
-        })) ||
+    return (
+      (unnamed.length > 1 && lines.find((line) => unnamed.every(says(line)))) ||
+      (unnamed.length > 0 && lines.find((line) => unnamed.some(says(line)))) ||
       null
     );
   };
