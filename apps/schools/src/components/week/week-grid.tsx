@@ -76,6 +76,10 @@ export function WeekGrid({
         isOneClass={!hasClasses}
         isTarget={dragged !== null && takes({ from: dragged, to: shown })}
         key={toPlaceKey(shown)}
+        isOneSubject={tracks.every(
+          ({ classId, classSubjectId }) =>
+            classId !== track.classId || classSubjectId === track.classSubjectId,
+        )}
         label={hasClasses ? track.className : subjectName}
         languages={languages}
         onDrag={(isOn) => onDrag(isOn && canMove(shown) ? shown : null)}

@@ -213,7 +213,11 @@ async function Class({ params, searchParams }: Props) {
         <ThingHead
           readout={
             attendance && (
-              <ClassHere attendance={attendance} classId={classId} isAsked={day !== null} />
+              <ClassHere
+                attendance={attendance}
+                classId={classId}
+                isAsked={day !== null && !subject?.isLanguage}
+              />
             )
           }
           title={name}
