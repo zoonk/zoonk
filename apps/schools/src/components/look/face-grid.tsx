@@ -166,7 +166,6 @@ export function FaceTile({
         {...SCREEN_ENTER}
         aria-checked={checked}
         aria-disabled={disabled || undefined}
-        aria-label={[name.full, note, ...alerts].filter(Boolean).join(", ")}
         className={getTileClass(tone)}
         data-face={id}
         data-name={name.full}
@@ -176,7 +175,14 @@ export function FaceTile({
         tabIndex={-1}
         type="button"
       >
-        <TileFace alerts={alerts} mark={mark} name={name} personId={personId} tone={tone} />
+        <TileFace
+          alerts={alerts}
+          mark={mark}
+          name={name}
+          personId={personId}
+          spoken={[name.full, note, ...alerts]}
+          tone={tone}
+        />
       </button>
     </li>
   );

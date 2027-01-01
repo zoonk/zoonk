@@ -30,6 +30,7 @@ export function TileFace({
   name,
   number = null,
   personId,
+  spoken,
   tone,
 }: {
   alerts: readonly string[];
@@ -40,12 +41,15 @@ export function TileFace({
   /** Theirs in the class, where the school calls it by its numbers. */
   number?: number | null;
   personId: string;
+  /** What a screen reader says of them, since it hears nothing the tile draws. */
+  spoken: readonly (string | number | false | null | undefined)[];
   tone: TileTone;
 }) {
   const words = lines?.filter(Boolean).join("\n");
 
   return (
     <>
+      <span className="sr-only">{spoken.filter(Boolean).join(", ")}</span>
       <span aria-hidden="true" className="text-foreground">
         <PersonFace
           className="[--tile-face:2.5rem] lg:[--tile-face:3rem] [@media(max-height:44rem)]:max-lg:[--tile-face:1.75rem]"

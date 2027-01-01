@@ -15,16 +15,13 @@ export function AdultTiles({
     <ul aria-label={label} className={TILES_CLASS} data-slot="adult-tiles">
       {people.map(({ id, lines, name }) => (
         <li className="contents" key={id}>
-          <LearnLink
-            aria-label={[name, ...lines].filter(Boolean).join(", ")}
-            className={getTileClass("plain")}
-            href={`/people/${id}`}
-          >
+          <LearnLink className={getTileClass("plain")} href={`/people/${id}`}>
             <TileFace
               alerts={NO_ALERTS}
               lines={lines}
               name={{ full: name, short: name }}
               personId={id}
+              spoken={[name, ...lines]}
               tone="plain"
             />
           </LearnLink>

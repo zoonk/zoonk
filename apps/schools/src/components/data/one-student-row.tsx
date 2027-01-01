@@ -72,7 +72,6 @@ export function OneStudentRow({
             <Input
               aria-label={t("Student’s name")}
               autoComplete="off"
-              autoFocus
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("Student’s name")}
               type="search"

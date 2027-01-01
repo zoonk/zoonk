@@ -112,7 +112,6 @@ export function WhatWeKnow({
         >
           <Textarea
             aria-label={t("What should everyone know?")}
-            autoFocus
             maxLength={2000}
             onChange={(event) => setWords(event.target.value)}
             rows={3}

@@ -132,7 +132,6 @@ export function WhoToWrite({
         >
           <Textarea
             aria-label={t("Your message")}
-            autoFocus
             className="min-h-32"
             maxLength={MAX_WORDS}
             onChange={(event) => setWords(event.target.value)}

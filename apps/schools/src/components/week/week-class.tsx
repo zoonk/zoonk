@@ -198,28 +198,25 @@ export function WeekClassCell({
     onMove && isMovable && "ring-foreground ring-2 ring-inset",
   );
 
-  const body = (
-    <CellBody
-      crest={crest}
-      isOneClass={isOneClass}
-      label={label}
-      languages={languages}
-      subject={isOneSubject ? null : subjectName}
-      short={isOneClass ? null : getClassMark(track.className)}
-      shown={shown}
-      track={track}
-    />
+  const inside = (
+    <>
+      <span className="sr-only">{words}</span>
+      <CellBody
+        crest={crest}
+        isOneClass={isOneClass}
+        label={label}
+        languages={languages}
+        subject={isOneSubject ? null : subjectName}
+        short={isOneClass ? null : getClassMark(track.className)}
+        shown={shown}
+        track={track}
+      />
+    </>
   );
 
   return onMove ? (
-    <button
-      aria-label={words}
-      className={look}
-      disabled={!isMovable}
-      onClick={onMove}
-      type="button"
-    >
-      {body}
+    <button className={look} disabled={!isMovable} onClick={onMove} type="button">
+      {inside}
     </button>
   ) : (
     // Dragging is a shortcut: "Move" does the same from a keyboard, a phone or a screen reader.
@@ -243,8 +240,8 @@ export function WeekClassCell({
         onDrop();
       }}
     >
-      <LearnLink aria-label={words} className={look} href={getHref({ shown, track })}>
-        {body}
+      <LearnLink className={look} href={getHref({ shown, track })}>
+        {inside}
       </LearnLink>
     </div>
   );

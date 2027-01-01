@@ -49,7 +49,7 @@ export function AdultRow({
       <PersonFace isNamed person={{ id: personId, name }} />
       <ListRowContent className="py-2.5">
         <ListRowTitle>
-          <LearnLink href={getStudentPath(personId)}>
+          <LearnLink className="hit-area relative" href={getStudentPath(personId)}>
             {isOurs ? <TalkName aboutChildren={names} name={name} relation={relation} /> : name}
           </LearnLink>
         </ListRowTitle>

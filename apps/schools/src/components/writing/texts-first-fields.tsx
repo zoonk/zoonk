@@ -67,7 +67,7 @@ function OneText({
       })}
       edge="end"
       onClick={onRemove}
-      size="icon"
+      size="icon-lg"
       variant="ghost"
     >
       <XIcon aria-hidden="true" />
@@ -98,7 +98,7 @@ function OneText({
                 values: { title: text.title },
               })}
               onClick={() => setIsChanging(true)}
-              size="icon"
+              size="icon-lg"
               variant="ghost"
             >
               <PencilIcon aria-hidden="true" />

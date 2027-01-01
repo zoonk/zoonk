@@ -29,7 +29,7 @@ function StepWords({ className, name, personId, step }: MyStep) {
   return (
     <ListRowContent>
       <ListRowTitle className="wrap-anywhere">{step}</ListRowTitle>
-      <LearnLink href={getStudentPath(personId)}>
+      <LearnLink className="hit-area relative" href={getStudentPath(personId)}>
         <ListRowDescription className="wrap-anywhere">
           <FactSegments facts={[name, className]} />
         </ListRowDescription>
