@@ -38,8 +38,11 @@ export function GivenWork({
   reading: ClassReading | null;
 }) {
   const t = useExtracted();
-  const { asked, classId, id, kind, mayCheck, picture, students, textKind, title } = given;
   const kindNames = useKindNames();
+
+  const { asked, classId, className, id, kind, mayCheck, picture, students, textKind, title } =
+    given;
+
   const toCheck = students.filter(({ state }) => state === "toCheck").length;
   const isIn = students.filter(({ state }) => state === "done" || state === "toCheck").length;
 
@@ -73,7 +76,7 @@ export function GivenWork({
           art={<LessonPicture picture={picture ?? getKindPicture(kind)} size={PICTURE} />}
           line={
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {textKind && kindNames[textKind]}
+              {[className, textKind && kindNames[textKind]].filter(Boolean).join(" · ")}
               <GivenDay given={given} />
             </span>
           }

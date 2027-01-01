@@ -1719,6 +1719,7 @@
     "./schools/work/student-lesson": "./src/schools/work/student-lesson.ts",
     "./schools/work/work-file-names": "./src/schools/work/work-file-names.ts",
     "./schools/writing/check-stage": "./src/schools/writing/check-stage.ts",
+    "./schools/writing/find-changed": "./src/schools/writing/find-changed.ts",
     "./schools/writing/get-writing": "./src/schools/writing/get-writing.ts",
     "./schools/writing/read-photo": "./src/schools/writing/read-photo.ts",
     "./schools/writing/read-writing": "./src/schools/writing/read-writing.ts",

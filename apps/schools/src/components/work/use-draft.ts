@@ -59,6 +59,13 @@ export function useDraft({
     }
   };
 
+  /** Puts them in the box where their words end, under whatever the page says over it. */
+  const goOn = () => {
+    const field = box.current;
+    field?.focus();
+    field?.setSelectionRange(field.value.length, field.value.length);
+  };
+
   const isSaved = () => known.current.every((one) => one === latest.current);
 
   async function send<Answer extends { status: string }>(
@@ -155,6 +162,7 @@ export function useDraft({
   return {
     add: (words: string) => write([latest.current.trim(), words].filter(Boolean).join("\n\n")),
     box,
+    goOn,
     handIn,
     notePaste,
     save,

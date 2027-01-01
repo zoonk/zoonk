@@ -23,9 +23,12 @@ function PointWords({ point: { criterion, level, reason } }: { point: Point }) {
 
 /** What a teacher made of a text, for the student who wrote it: what works first, and then their own words. */
 export function TextReply({
+  isInBox = false,
   prompt,
   reply: { points, text },
 }: {
+  /** They're changing the same text in the box under this, so here it's only for the passages marked in it. */
+  isInBox?: boolean;
   /** What was asked, over what they wrote. Left out where the page asks it again itself. */
   prompt?: string;
   reply: NonNullable<HandIn["reply"]>;
@@ -35,6 +38,8 @@ export function TextReply({
   const marks = points.flatMap(({ criterion, id, level, span }) =>
     span ? [{ id, label: criterion, span, tone: getTone(level) }] : [],
   );
+
+  const shown = isInBox && marks.length === 0 ? "" : text;
 
   return (
     <div className="flex flex-col gap-8">
@@ -58,14 +63,14 @@ export function TextReply({
           </li>
         ))}
       </ul>
-      {(prompt || text) && (
+      {(prompt || shown) && (
         <div className="flex flex-col gap-3">
           {prompt && (
             <p className="max-w-column text-base font-semibold text-pretty wrap-anywhere whitespace-pre-line">
               {prompt}
             </p>
           )}
-          <MarkedText marks={marks} onOpen={setOpenId} openId={openId} text={text} />
+          <MarkedText marks={marks} onOpen={setOpenId} openId={openId} text={shown} />
         </div>
       )}
     </div>

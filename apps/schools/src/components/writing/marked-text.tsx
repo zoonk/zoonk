@@ -2,6 +2,7 @@
 
 import { type Span } from "@zoonk/core/schools/writing/writing-points";
 import { cn } from "@zoonk/ui/lib/utils";
+import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 /** `pointed` is the one passage a teacher judges now. The rest are what they made of it. */
@@ -105,17 +106,59 @@ function pressable(onPress: () => void): React.ComponentProps<"mark"> {
   };
 }
 
+const NOTHING: readonly Span[] = [];
+
+/** What changed since the version before, which a passage's own color can lie over. */
+export const CHANGED_CLASS = "decoration-success underline decoration-2 underline-offset-[6px]";
+
+/** Part of a text, with what changed in it underlined. */
+function Words({
+  changed,
+  end,
+  start,
+  text,
+}: Pick<Piece, "end" | "start"> & { changed: readonly Span[]; text: string }) {
+  const t = useExtracted();
+
+  const cuts = [...new Set([start, end, ...changed.flatMap((span) => [span.start, span.end])])]
+    .filter((cut) => cut >= start && cut <= end)
+    .toSorted((a, b) => a - b);
+
+  return cuts.slice(0, -1).map((from, index) => {
+    const to = cuts[index + 1] ?? end;
+    const isChanged = changed.some((span) => span.start <= from && to <= span.end);
+
+    return (
+      <span className={cn(isChanged && CHANGED_CLASS)} data-start={from} key={from}>
+        {text.slice(from, to)}
+        {isChanged && (
+          <span className="sr-only">
+            {` (${t({
+              description:
+                "[text] What a student's text says that its version before didn't, or said another way.",
+              message: "Changed",
+            })})`}
+          </span>
+        )}
+      </span>
+    );
+  });
+}
+
 /**
  * A student's words with the passages someone pointed at. Blue does what was asked, amber is where to look
  * again, and pressing one opens its point, so color never says it alone.
  */
 export function MarkedText({
+  changed = NOTHING,
   marks,
   onOpen,
   onSelect,
   openId,
   text,
 }: {
+  /** What changed since the version before. */
+  changed?: readonly Span[];
   marks: readonly Mark[];
   onOpen?: (id: string) => void;
   /** Words picked in the text while a point is open. */
@@ -144,14 +187,10 @@ export function MarkedText({
   return (
     <div className="max-w-column text-lg leading-9 wrap-anywhere whitespace-pre-line" ref={ref}>
       {cutText({ marks, openId, text }).map(({ end, mark, start }) => {
-        const words = text.slice(start, end);
+        const words = <Words changed={changed} end={end} key={start} start={start} text={text} />;
 
         if (!mark) {
-          return (
-            <span data-start={start} key={start}>
-              {words}
-            </span>
-          );
+          return words;
         }
 
         return (
