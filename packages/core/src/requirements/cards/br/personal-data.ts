@@ -125,22 +125,27 @@ export const brPersonalData: Requirement = {
   lessons: [
     {
       covers: ["what-is-personal"],
+      picture: "id badge",
       title: { en: "This is personal data", pt: "Isto é dado pessoal" },
     },
     {
       covers: ["only-what-is-needed"],
+      picture: "application form",
       title: { en: "Ask only for what you need", pt: "Peça só o que precisa" },
     },
     {
       covers: ["keep-safe"],
+      picture: "padlock",
       title: { en: "Store it, send it, delete it", pt: "Guardar, enviar e apagar" },
     },
     {
       covers: ["requests", "data-officer"],
+      picture: "speech bubble",
       title: { en: "“What do you know about me?”", pt: "“O que vocês sabem sobre mim?”" },
     },
     {
       covers: ["leaks", "report-leaks"],
+      picture: "water drop",
       title: { en: "It leaked. Now what?", pt: "Vazou. E agora?" },
     },
   ],

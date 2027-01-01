@@ -186,10 +186,18 @@ export const gbFire: Requirement = {
   id: "gb-fire",
   languages: ["en"],
   lessons: [
-    { covers: ["risks"], title: { en: "How a fire starts at work" } },
-    { covers: ["what-to-do"], title: { en: "The first minute" } },
-    { covers: ["getting-out"], title: { en: "Your way out, and where to meet" } },
-    { covers: ["who-leads", "fire-plan"], title: { en: "Who to follow, and who needs a hand" } },
+    { covers: ["risks"], picture: "flame", title: { en: "How a fire starts at work" } },
+    { covers: ["what-to-do"], picture: "stopwatch", title: { en: "The first minute" } },
+    {
+      covers: ["getting-out"],
+      picture: "open door",
+      title: { en: "Your way out, and where to meet" },
+    },
+    {
+      covers: ["who-leads", "fire-plan"],
+      picture: "helping hand",
+      title: { en: "Who to follow, and who needs a hand" },
+    },
   ],
   name: { en: "Fire safety" },
   needs: [

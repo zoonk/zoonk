@@ -160,26 +160,35 @@ export const usShopViolenceNewYork: Requirement = {
   lessons: [
     {
       covers: ["the-law", "policy", "written-notice"],
+      picture: "shield",
       title: { en: "Your safety comes before the sale", es: "Tu seguridad va antes que la venta" },
     },
     {
       covers: ["calm-down"],
+      picture: "speech bubble",
       title: { en: "Calming down an angry customer", es: "Calmar a un cliente enojado" },
     },
     {
       covers: ["protect-yourself"],
+      picture: "hand",
       title: { en: "When calm isn’t working", es: "Cuando la calma no funciona" },
     },
     {
       covers: ["emergency", "alarms", "silent-button"],
+      picture: "open door",
       title: {
         en: "Exits, meeting places and alarms",
         es: "Salidas, puntos de encuentro y alarmas",
       },
     },
-    { covers: ["shooter"], title: { en: "If somebody is shooting", es: "Si alguien dispara" } },
+    {
+      covers: ["shooter"],
+      picture: "siren",
+      title: { en: "If somebody is shooting", es: "Si alguien dispara" },
+    },
     {
       covers: ["managers"],
+      picture: "compass rose",
       title: { en: "If you run the shift", es: "Si estás a cargo del turno" },
     },
   ],

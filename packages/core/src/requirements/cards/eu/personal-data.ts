@@ -233,6 +233,7 @@ export const euPersonalData: Requirement = {
   lessons: [
     {
       covers: ["what-is-personal"],
+      picture: "id badge",
       title: {
         de: "Das sind personenbezogene Daten",
         en: "This is personal data",
@@ -245,6 +246,7 @@ export const euPersonalData: Requirement = {
     },
     {
       covers: ["only-what-is-needed", "as-told", "instructions"],
+      picture: "application form",
       title: {
         de: "Frag nur, was du brauchst",
         en: "Ask only for what you need",
@@ -257,6 +259,7 @@ export const euPersonalData: Requirement = {
     },
     {
       covers: ["keep-safe", "data-rules"],
+      picture: "padlock",
       title: {
         de: "Speichern, senden, löschen",
         en: "Store it, send it, delete it",
@@ -269,6 +272,7 @@ export const euPersonalData: Requirement = {
     },
     {
       covers: ["requests", "data-officer"],
+      picture: "speech bubble",
       title: {
         de: "„Was wisst ihr über mich?“",
         en: "“What do you know about me?”",
@@ -281,6 +285,7 @@ export const euPersonalData: Requirement = {
     },
     {
       covers: ["leaks", "report-leaks"],
+      picture: "water drop",
       title: {
         de: "Datenpanne. Und jetzt?",
         en: "It leaked. Now what?",

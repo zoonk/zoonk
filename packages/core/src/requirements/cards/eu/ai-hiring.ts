@@ -272,6 +272,7 @@ export const euAiHiring: Requirement = {
   lessons: [
     {
       covers: ["why-high-risk", "no-emotions"],
+      picture: "law book",
       title: {
         de: "Warum es hier strenger zugeht",
         en: "Why the rules are stricter here",
@@ -284,6 +285,7 @@ export const euAiHiring: Requirement = {
     },
     {
       covers: ["limits", "read-results"],
+      picture: "bar chart",
       title: {
         de: "Was die Punktzahl nicht verrät",
         en: "What the score doesn’t tell you",
@@ -296,6 +298,7 @@ export const euAiHiring: Requirement = {
     },
     {
       covers: ["overtrust", "say-no", "name-overseers"],
+      picture: "hand",
       title: {
         de: "Der KI widersprechen",
         en: "Disagreeing with the AI",
@@ -308,6 +311,7 @@ export const euAiHiring: Requirement = {
     },
     {
       covers: ["watch-and-report", "instructions-and-logs"],
+      picture: "warning triangle",
       title: {
         de: "Wenn etwas nicht stimmt",
         en: "When something looks wrong",
@@ -320,6 +324,7 @@ export const euAiHiring: Requirement = {
     },
     {
       covers: ["tell-candidates", "human-decides", "tell-staff"],
+      picture: "robot",
       title: {
         de: "„Hat das eine KI entschieden?“",
         en: "“Did an AI decide this?”",

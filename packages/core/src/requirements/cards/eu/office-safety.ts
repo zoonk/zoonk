@@ -615,6 +615,7 @@ export const euOfficeSafety: Requirement = {
   lessons: [
     {
       covers: ["risks", "risk-assessment"],
+      picture: "warning triangle",
       title: {
         de: "Was im Büro passieren kann",
         en: "What can go wrong in an office",
@@ -627,6 +628,7 @@ export const euOfficeSafety: Requirement = {
     },
     {
       covers: ["workstation"],
+      picture: "chair",
       title: {
         de: "Stell deinen Platz ein",
         en: "Set up your desk",
@@ -639,6 +641,7 @@ export const euOfficeSafety: Requirement = {
     },
     {
       covers: ["breaks-and-eyes"],
+      picture: "eye",
       title: {
         de: "Gönn deinen Augen eine Pause",
         en: "Give your eyes a break",
@@ -652,6 +655,7 @@ export const euOfficeSafety: Requirement = {
     {
       covers: ["emergency", "helpers"],
       from: [cite(EU_112, "112")],
+      picture: "siren",
       title: {
         de: "Wenn der Alarm losgeht",
         en: "When the alarm goes off",
@@ -664,6 +668,7 @@ export const euOfficeSafety: Requirement = {
     },
     {
       covers: ["danger"],
+      picture: "megaphone",
       title: {
         de: "Siehst du eine Gefahr? Sag es",
         en: "See a danger? Say so",

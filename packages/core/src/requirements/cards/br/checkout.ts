@@ -123,18 +123,29 @@ export const brCheckout: Requirement = {
   lessons: [
     {
       covers: ["illnesses"],
+      picture: "bandage",
       title: { en: "What hurts at the checkout", pt: "O que dói em quem fica no caixa" },
     },
-    { covers: ["workstation"], title: { en: "Set up your place", pt: "Ajuste o seu posto" } },
+    {
+      covers: ["workstation"],
+      picture: "chair",
+      title: { en: "Set up your place", pt: "Ajuste o seu posto" },
+    },
     {
       covers: ["goods"],
+      picture: "grocery bag",
       title: { en: "Move goods without strain", pt: "Mercadoria sem esforço demais" },
     },
     {
       covers: ["organization"],
+      picture: "clock",
       title: { en: "Pace, breaks and help", pt: "Ritmo, pausas e ajuda" },
     },
-    { covers: ["psychosocial"], title: { en: "Respect at the checkout", pt: "Respeito no caixa" } },
+    {
+      covers: ["psychosocial"],
+      picture: "handshake",
+      title: { en: "Respect at the checkout", pt: "Respeito no caixa" },
+    },
   ],
   name: { en: "NR-17: Health at the checkout", pt: "NR-17: Saúde no caixa do supermercado" },
   needs: [

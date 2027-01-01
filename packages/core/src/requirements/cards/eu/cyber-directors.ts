@@ -271,6 +271,7 @@ export const euCyberDirectors: Requirement = {
   lessons: [
     {
       covers: ["your-duty"],
+      picture: "meeting table",
       title: {
         de: "Das kannst du nicht abgeben",
         en: "What you can’t hand to IT",
@@ -283,6 +284,7 @@ export const euCyberDirectors: Requirement = {
     },
     {
       covers: ["risks"],
+      picture: "toggle switch",
       title: {
         de: "Was würde uns lahmlegen?",
         en: "What would stop us working?",
@@ -295,6 +297,7 @@ export const euCyberDirectors: Requirement = {
     },
     {
       covers: ["measures", "security-measures", "staff-training"],
+      picture: "speech bubble",
       title: {
         de: "Fragen an dein IT-Team",
         en: "Questions for your IT team",
@@ -307,6 +310,7 @@ export const euCyberDirectors: Requirement = {
     },
     {
       covers: ["suppliers"],
+      picture: "delivery truck",
       title: {
         de: "Wenn der Lieferant gehackt wird",
         en: "When a supplier gets hacked",
@@ -319,6 +323,7 @@ export const euCyberDirectors: Requirement = {
     },
     {
       covers: ["report-incidents"],
+      picture: "clock",
       title: {
         de: "Die ersten 24 Stunden",
         en: "The first 24 hours",
@@ -331,6 +336,7 @@ export const euCyberDirectors: Requirement = {
     },
     {
       covers: ["liability"],
+      picture: "balance scale",
       title: {
         de: "Wofür du haftest",
         en: "What you answer for",

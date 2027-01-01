@@ -121,6 +121,7 @@ export const brHarassment: Requirement = {
     {
       covers: ["harassment"],
       from: [{ article: "O que é", text: TST_MORAL.id }],
+      picture: "magnifying glass",
       title: { en: "What harassment is, and what it isn’t", pt: "O que é assédio, e o que não é" },
     },
     {
@@ -129,6 +130,7 @@ export const brHarassment: Requirement = {
         { article: "O que é", text: TST_SEXUAL.id },
         { article: "arts. 215-A e 216-A", text: PENAL_CODE.id },
       ],
+      picture: "hand",
       title: { en: "Sexual harassment", pt: "Assédio sexual" },
     },
     {
@@ -137,6 +139,7 @@ export const brHarassment: Requirement = {
         { article: "arts. 147 e 147-A", text: PENAL_CODE.id },
         { article: "art. 483", text: CLT.id },
       ],
+      picture: "warning triangle",
       title: { en: "Threats and humiliation", pt: "Ameaça e humilhação" },
     },
     {
@@ -148,14 +151,17 @@ export const brHarassment: Requirement = {
         { article: "art. 461", text: CLT.id },
         { article: "art. 7º, XXX e XXXI", text: CONSTITUTION.id },
       ],
+      picture: "handshake",
       title: { en: "Everybody gets the same respect", pt: "O mesmo respeito para todo mundo" },
     },
     {
       covers: ["harassment", "violence"],
+      picture: "eye",
       title: { en: "When you see it happen", pt: "Quando você vê acontecer" },
     },
     {
       covers: ["where-to-report", "conduct-rules", "reporting", "cipa-work"],
+      picture: "megaphone",
       title: { en: "How to report it here", pt: "Como denunciar aqui" },
     },
   ],

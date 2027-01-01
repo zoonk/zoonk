@@ -4,6 +4,7 @@ import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type ReadySituation } from "../../practice/ready/ready-situation";
 import { READY_SITUATIONS, getReadyPage } from "../../practice/ready/ready-situations";
 import { findRequirement } from "../../requirements/requirements";
+import { readLawLessonPictures } from "../pictures/law-lesson-pictures";
 import { readLessonPictures } from "../pictures/lesson-pictures";
 import { loadLibraryChapters } from "../trainings/find-library-chapters";
 import { type OurLesson, listOurLessons } from "./our-lessons";
@@ -65,18 +66,25 @@ export async function seeTried({
     case "law": {
       const card = findRequirement(tried.cardId);
 
-      return (
-        card && {
-          cardId: card.id,
-          kind: "course",
-          lessons: await draw(
-            (await listOurLessons({ cardId: card.id, locale })) ??
-              card.lessons.map(({ title }) => ({ id: null, title: title[locale] ?? title.en })),
-          ),
-          source: "law",
-          title: card.name[locale] ?? card.name.en,
-        }
-      );
+      if (!card) {
+        return null;
+      }
+
+      const [ours, pictureOf] = await Promise.all([
+        listOurLessons({ cardId: card.id, locale }),
+        readLawLessonPictures(card),
+      ]);
+
+      const lessons =
+        ours ?? card.lessons.map(({ title }) => ({ id: null, title: title[locale] ?? title.en }));
+
+      return {
+        cardId: card.id,
+        kind: "course",
+        lessons: lessons.map(({ id, title }, place) => ({ id, picture: pictureOf(place), title })),
+        source: "law",
+        title: card.name[locale] ?? card.name.en,
+      };
     }
     case "library": {
       const { chapterIds, courseId, title } = tried;

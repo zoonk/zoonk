@@ -105,21 +105,29 @@ export const brPreventiveHealth: Requirement = {
   lessons: [
     {
       covers: ["vaccines"],
+      picture: "syringe",
       title: { en: "Vaccines aren’t just for children", pt: "Vacina não é só para criança" },
     },
     {
       covers: ["hpv", "cervical-cancer"],
       from: [{ article: "25 a 64 anos, a cada cinco anos", text: SECOM_SCREENING.id }],
+      picture: "virus",
       title: { en: "HPV and cervical cancer", pt: "HPV e câncer de colo do útero" },
     },
     {
       covers: ["breast-cancer"],
       from: [{ article: "50 a 74 anos, a cada dois anos", text: SECOM_SCREENING.id }],
+      picture: "oval mirror",
       title: { en: "Breast cancer", pt: "Câncer de mama" },
     },
-    { covers: ["prostate-cancer"], title: { en: "Prostate cancer", pt: "Câncer de próstata" } },
+    {
+      covers: ["prostate-cancer"],
+      picture: "stethoscope",
+      title: { en: "Prostate cancer", pt: "Câncer de próstata" },
+    },
     {
       covers: ["where-to-go", "paid-days"],
+      picture: "paycheck",
       title: { en: "Get tested without losing pay", pt: "Exame sem desconto no salário" },
     },
   ],

@@ -1,4 +1,5 @@
 import { type LawGroup, type Requirement } from "../../requirement-contract";
+import { illinoisHarassmentLessons } from "./harassment-illinois-lessons";
 import { COMPLAINTS_POLICY, HOW_TO_COMPLAIN, WHO_TO_TURN_TO } from "./harassment-needs";
 import { IL_FILING, IL_HELPLINE, IL_OFFICES } from "./lesson-texts";
 import { CHICAGO, ILLINOIS } from "./places";
@@ -182,36 +183,7 @@ export const usHarassmentIllinois: Requirement = {
   ],
   id: "us-harassment-illinois",
   languages: ["es"],
-  lessons: [
-    {
-      covers: ["what-it-is"],
-      title: { en: "What harassment is, and what it isn’t", es: "Qué es acoso y qué no lo es" },
-    },
-    {
-      covers: ["examples"],
-      title: {
-        en: "Jokes, messages and after-work drinks",
-        es: "Bromas, mensajes y salidas después del trabajo",
-      },
-    },
-    {
-      covers: ["restaurants"],
-      title: { en: "Behind the bar and at the table", es: "Detrás de la barra y en la mesa" },
-    },
-    {
-      covers: ["laws", "company-duties"],
-      title: {
-        en: "The law, and what your company owes you",
-        es: "La ley, y lo que te debe tu empresa",
-      },
-    },
-    {
-      covers: ["get-help", "policy", "restaurant-policy", "chicago-policy"],
-      title: { en: "Where to go for help", es: "Dónde pedir ayuda" },
-    },
-    { covers: ["bystanders"], title: { en: "When you see it happen", es: "Cuando ves que pasa" } },
-    { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
-  ],
+  lessons: illinoisHarassmentLessons,
   name: { en: "Sexual harassment at work, Illinois", es: "Acoso sexual en el trabajo, Illinois" },
   needs: [
     COMPLAINTS_POLICY,

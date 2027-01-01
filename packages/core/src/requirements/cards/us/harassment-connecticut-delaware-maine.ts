@@ -136,13 +136,19 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
   lessons: [
     {
       covers: ["what-it-is"],
+      picture: "magnifying glass",
       title: { en: "What harassment is, and what it isn’t", es: "Qué es acoso y qué no lo es" },
     },
     {
       covers: ["laws", "retaliation"],
+      picture: "shield",
       title: { en: "The law is on your side", es: "La ley está de tu lado" },
     },
-    { covers: ["prevention"], title: { en: "Stopping it early", es: "Frenarlo a tiempo" } },
+    {
+      covers: ["prevention"],
+      picture: "hand",
+      title: { en: "Stopping it early", es: "Frenarlo a tiempo" },
+    },
     {
       covers: ["where-to-complain", "answer-questions"],
       from: [
@@ -152,9 +158,14 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
         { article: "300 days, under oath", text: ME_4611.id },
         { article: "800-656-4673", text: SEXUAL_ASSAULT_HOTLINE.id },
       ],
+      picture: "lifebuoy",
       title: { en: "Where to go for help", es: "Dónde pedir ayuda" },
     },
-    { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
+    {
+      covers: ["managers"],
+      picture: "compass rose",
+      title: { en: "If you lead people", es: "Si tienes gente a cargo" },
+    },
   ],
   name: {
     en: "Sexual harassment at work, Connecticut, Delaware and Maine",

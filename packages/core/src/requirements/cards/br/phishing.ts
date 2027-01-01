@@ -124,17 +124,24 @@ export const brPhishing: Requirement = {
   id: "br-phishing",
   languages: ["pt"],
   lessons: [
-    { covers: ["spot"], title: { en: "The message in a hurry", pt: "A mensagem que tem pressa" } },
+    {
+      covers: ["spot"],
+      picture: "stopwatch",
+      title: { en: "The message in a hurry", pt: "A mensagem que tem pressa" },
+    },
     {
       covers: ["links", "fake-voices"],
+      picture: "hand cursor",
       title: { en: "Before you click or pay", pt: "Antes de clicar ou pagar" },
     },
     {
       covers: ["passwords", "never-share", "security-policy"],
+      picture: "key",
       title: { en: "Passwords nobody guesses", pt: "Senhas que ninguém adivinha" },
     },
     {
       covers: ["tell", "safe-to-tell"],
+      picture: "megaphone",
       title: { en: "Clicked? Tell us now", pt: "Clicou? Avise agora" },
     },
   ],

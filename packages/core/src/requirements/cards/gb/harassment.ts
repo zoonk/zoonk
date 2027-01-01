@@ -106,15 +106,28 @@ export const gbHarassment: Requirement = {
   id: "gb-harassment",
   languages: ["en"],
   lessons: [
-    { covers: ["what-it-is"], title: { en: "What harassment is, and what it isn’t" } },
-    { covers: ["what-it-is"], title: { en: "Banter, messages and work socials" } },
-    { covers: ["customers"], title: { en: "The customer isn’t always right" } },
+    {
+      covers: ["what-it-is"],
+      picture: "magnifying glass",
+      title: { en: "What harassment is, and what it isn’t" },
+    },
+    {
+      covers: ["what-it-is"],
+      picture: "smartphone",
+      title: { en: "Banter, messages and work socials" },
+    },
+    {
+      covers: ["customers"],
+      picture: "storefront",
+      title: { en: "The customer isn’t always right" },
+    },
     {
       covers: ["report", "policy"],
       from: [{ article: "0808 800 0082", text: EASS.id }],
+      picture: "megaphone",
       title: { en: "How to report it here" },
     },
-    { covers: ["managers", "risks"], title: { en: "If you lead people" } },
+    { covers: ["managers", "risks"], picture: "compass rose", title: { en: "If you lead people" } },
   ],
   name: { en: "Harassment at work, customers included" },
   needs: [

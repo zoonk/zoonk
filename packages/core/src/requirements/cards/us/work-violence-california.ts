@@ -163,23 +163,28 @@ export const usWorkViolenceCalifornia: Requirement = {
   lessons: [
     {
       covers: ["what-counts"],
+      picture: "speech bubble",
       title: { en: "A threat counts too", es: "Una amenaza también cuenta" },
     },
     {
       covers: ["your-job"],
+      picture: "warning triangle",
       title: { en: "Where your job can go wrong", es: "Dónde puede haber peligro en tu trabajo" },
     },
     {
       covers: ["the-plan", "written-plan"],
+      picture: "map",
       title: { en: "Your workplace’s plan", es: "El plan de tu lugar de trabajo" },
     },
     {
       covers: ["your-job"],
+      picture: "open door",
       title: { en: "Getting out and getting help", es: "Salir y pedir ayuda" },
     },
     {
       covers: ["report", "log", "records"],
       from: [{ article: "15 calendar days", text: CA_VIOLENCE_GUIDE.id }],
+      picture: "notepad",
       title: { en: "Say it, and it gets written down", es: "Dilo, y queda registrado" },
     },
   ],
