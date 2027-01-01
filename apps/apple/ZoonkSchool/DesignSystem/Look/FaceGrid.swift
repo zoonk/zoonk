@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A class's faces: four across on a phone, as many as seven on a wide screen, and fewer when the
-/// words are large. A row is as tall as its tallest.
+/// words are large.
 struct FaceGrid<Content: View>: View {
   let faceWidth: Double
   var gap = 6.0
@@ -97,6 +97,7 @@ struct FaceTile: View {
     .accessibilityLabel(Text(verbatim: words))
     .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     .accessibilityAction(.default, action)
+    .keepsOwnHeight(!notes.alerts.isEmpty)
   }
 
   private var words: String {
