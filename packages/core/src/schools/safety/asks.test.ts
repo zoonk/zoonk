@@ -112,9 +112,11 @@ describe("a student who asks for a person", () => {
 
     await expect(tell()).resolves.toStrictEqual([counselor]);
     await expect(tell()).resolves.toStrictEqual([]);
+
     await expect(talk()).resolves.toMatchObject({
       asked: { comingId: null, knownIds: [counselor] },
     });
+
     await expect(waitingFor("counselor")).resolves.toBe(1);
     await expect(waitingFor("principal")).resolves.toBe(0);
 
