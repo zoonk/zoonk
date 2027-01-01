@@ -10,8 +10,9 @@ import { type LessonLimit } from "../_components/help-limit-notice";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
-import { QUESTION_STEPS, findGivenAnswer } from "./_utils/answered-step";
+import { findGivenAnswer } from "./_utils/answered-step";
 import { getExamTarget } from "./_utils/onboarding-view-reads";
+import { QUESTION_STEPS } from "./_utils/opened-steps";
 import {
   startDate,
   startKnownSubjects,

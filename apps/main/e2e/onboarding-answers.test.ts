@@ -15,6 +15,9 @@ import {
   reachProfileQuestion,
 } from "./onboarding-fixtures";
 
+/** With no lesson written, the server checks the outline every 5 s and the page asks every 3 s. */
+const OUTLINE_CHECKS_TIMEOUT_MS = 25_000;
+
 function answersOf(goalId: string) {
   return `**/v1/goals/${goalId}/onboarding/answers`;
 }
@@ -184,6 +187,8 @@ test("Finish later waits for the last save and stays on failure so it can be ret
   noProgressUser,
   userWithoutProgress: page,
 }) => {
+  test.setTimeout(30_000 + OUTLINE_CHECKS_TIMEOUT_MS);
+
   const goal = await createMappedGoal(noProgressUser.id);
 
   await db
@@ -241,7 +246,14 @@ test("Finish later waits for the last save and stays on failure so it can be ret
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   // Nobody has chosen this plan's first lessons yet, so it's called ready only once they are.
-  await pressArrived(page.getByRole("button", { exact: true, name: "See plan" }));
+  const seePlan = page.getByRole("button", { exact: true, name: "See plan" });
+
+  // A plan its first read finds ready opens at once; one that gets ready on screen waits for See plan.
+  await expect(seePlan.or(planReveal(page))).toBeVisible({ timeout: OUTLINE_CHECKS_TIMEOUT_MS });
+
+  if (await seePlan.isVisible()) {
+    await pressArrived(seePlan);
+  }
 
   await expect(planReveal(page)).toBeVisible();
 

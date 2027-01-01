@@ -21,9 +21,14 @@ import {
   retryAnswers,
   saveAnswer,
 } from "./answered-step";
+import { readStepsAgain } from "./opened-steps";
 
 function viewWith(steps: OnboardingStep[], goalId = "goal"): OnboardingView {
-  return { goal: { id: goalId, language: "en" }, required: [], steps } as unknown as OnboardingView;
+  return {
+    goal: { details: {}, id: goalId, language: "en" },
+    required: [],
+    steps,
+  } as unknown as OnboardingView;
 }
 
 function start(steps: OnboardingStep[]): FlowState {
@@ -332,5 +337,27 @@ describe(getShownCountry, () => {
     const skipped = answer(goBack(saved), { country: null, question: "contentCountry" });
 
     expect(getShownCountry(goBack(skipped)).picked).toBeNull();
+  });
+});
+
+describe(readStepsAgain, () => {
+  const lastRead = viewWith(["watch"]);
+
+  it("keeps the plan open when the page catches up with the last answer", () => {
+    const state = saveNext(answer(start(["watch"]), SKIP), ["plan"]);
+
+    expect(readStepsAgain({ lastRead, state, view: viewWith(["plan"]) })).toBe(state);
+  });
+
+  it("never brings an answered question back from a page read before its answer", () => {
+    const state = saveNext(answer(start(["watch"]), SKIP), ["plan"]);
+
+    expect(readStepsAgain({ lastRead, state, view: viewWith(["watch"]) })).toBe(state);
+  });
+
+  it("leaves a question kept on screen once the setup was finished elsewhere", () => {
+    const state = readStepsAgain({ lastRead, state: start(["watch"]), view: viewWith(["plan"]) });
+
+    expect(state.current).toBe("plan");
   });
 });
