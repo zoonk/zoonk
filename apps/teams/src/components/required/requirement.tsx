@@ -4,7 +4,6 @@ import { type GiveFrom, type NamedThing } from "@/components/give/giving";
 import { useDueValues } from "@/components/given/day";
 import { HeadCount, HeadLine, ThingHead } from "@/components/look/thing-head";
 import { SIDE_COLUMN_CLASS } from "@/components/side-column";
-import { type LawCourse } from "@/lib/law-course-contract";
 import { getRequirementPath } from "@/lib/required-paths";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -22,7 +21,7 @@ import { LawCover } from "./law-cover";
 import { LawFour } from "./law-four";
 import { listTasks } from "./list-tasks";
 import { listWaiting } from "./list-waiting";
-import { isOurs, useNoCourseLabel } from "./no-course";
+import { useNoCourseLabel } from "./no-course";
 import { ObstacleCard } from "./obstacle";
 import { type PartRow, type Requirement, toFacts, usePartRows } from "./part-words";
 import { Reminder } from "./reminder";
@@ -34,7 +33,12 @@ type Shown = { company: string; required: Requirement; runs: boolean };
 
 /** A company's own copy is as long as the company makes it. */
 export function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
-  return isOurs(taught) || isOwnCourse;
+  return taught === "here" || isOwnCourse;
+}
+
+/** It was given, and nobody has it: its course is being written, or is whole and about to reach them. */
+export function isOnItsWay({ all, isGiven, ours }: Requirement): boolean {
+  return isGiven && ours !== null && (ours.course !== "written" || (ours.isGoing && all === 0));
 }
 
 function toNamedThing({ id, lawGiving: law, title }: Requirement): NamedThing {
@@ -59,6 +63,17 @@ function HeadState({ required }: { required: Requirement }) {
   const noCourse = useNoCourseLabel();
   const { isInPerson, isOwnCourse, taught } = required;
   const taughtBy = isInPerson ? "inPerson" : taught;
+
+  if (isOnItsWay(required)) {
+    return (
+      <HeadLine>
+        {t({
+          description: "Under a course the company gave to people before all of it was written.",
+          message: "People get it once it’s ready",
+        })}
+      </HeadLine>
+    );
+  }
 
   return (
     <HeadLine>
@@ -187,7 +202,6 @@ export function RequirementView({
   children,
   color,
   cost,
-  course,
   shown,
   ...given
 }: Shown & {
@@ -196,19 +210,18 @@ export function RequirementView({
   color: string | null;
   /** What writing costs, only while something isn't in a language some of them read. */
   cost: WritingCost | null;
-  /** Ours on its law, which its law's sheet says lesson by lesson. */
-  course: LawCourse | null;
   /** Which of its people, where they're too many for one page. */
   shown: ShownPeople;
 }) {
   const { company, required, runs } = given;
-  const { rules } = required;
+  const { ours, rules } = required;
   const locale = useAppLocale();
   const found = required.cardId ? findLawCard(required.cardId) : null;
   const card = found && rules ? readCardIn(found, rules.place) : found;
   const rows = usePartRows(card, required);
   const obstacle = runs ? findObstacle({ card, locale, required, rows }) : null;
   const recordsHere = !isRecorded(required);
+  const isComing = isOnItsWay(required);
   const isWaiting = obstacle?.kind === "language" && obstacle.reader.state === "onItsWay";
   const facts = toFacts(required);
 
@@ -234,13 +247,15 @@ export function RequirementView({
           required={{ id: required.id, part: required.part }}
         />
       )}
-      <YourPart
-        card={card}
-        company={company}
-        required={facts}
-        tasks={tasks}
-        waits={obstacle !== null}
-      />
+      {!isComing && (
+        <YourPart
+          card={card}
+          company={company}
+          required={facts}
+          tasks={tasks}
+          waits={obstacle !== null}
+        />
+      )}
     </div>
   );
 
@@ -275,16 +290,18 @@ export function RequirementView({
       {card && rules ? (
         <div className={SIDE_COLUMN_CLASS}>
           {main}
-          <LawFour askIds={required.askIds} card={card} course={course} rules={rules} />
+          <LawFour askIds={required.askIds} card={card} course={ours} rules={rules} />
         </div>
       ) : (
         main
       )}
-      <BottomBar>
-        <BottomBarActions>
-          <MainAction card={card} isMain={isMain} rows={rows} {...given} />
-        </BottomBarActions>
-      </BottomBar>
+      {!isComing && (
+        <BottomBar>
+          <BottomBarActions>
+            <MainAction card={card} isMain={isMain} rows={rows} {...given} />
+          </BottomBarActions>
+        </BottomBar>
+      )}
     </>
   );
 }

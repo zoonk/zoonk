@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { LAW_LESSON_MINUTES } from "../../../requirements/course-hours";
+import { LAW_IDENTITY_PREFIX } from "../../../requirements/law-identity";
 import { type Requirement } from "../../../requirements/requirement-contract";
 
 /** The last lesson of a course with a mark is its test, so none of the card's own is ever that one. */
@@ -29,15 +30,15 @@ const COVERS_ALL: Requirement["name"] = {
   tr: "Kursun tamamı, yalnızca sorularla",
 };
 
-export function readWords(words: Requirement["name"], language: SupportedLocale): string {
-  return words[language] ?? words.en;
+export function readWords(words: Requirement["name"], language: string): string {
+  const locale = SUPPORTED_LOCALES.find((known) => known === language);
+  return (locale && words[locale]) ?? words.en;
 }
 
 const READ_IN_ENGLISH: ReadonlySet<string> = new Set(["EU", "GB", "US"]);
 
 export function readTestWords(language: string): { about: string; title: string } {
-  const locale = SUPPORTED_LOCALES.find((known) => known === language) ?? DEFAULT_LOCALE;
-  return { about: readWords(COVERS_ALL, locale), title: readWords(LAST_QUESTIONS, locale) };
+  return { about: readWords(COVERS_ALL, language), title: readWords(LAST_QUESTIONS, language) };
 }
 
 /** Those of its place, and English only where people read it. A company elsewhere never asked for one. */
@@ -47,7 +48,7 @@ export function listCourseLanguages({ languages, places }: Requirement): Support
 }
 
 export function getLawKey({ id }: Requirement): string {
-  return `teams-law:${id}`;
+  return `${LAW_IDENTITY_PREFIX}${id}`;
 }
 
 const LAW_POINT = "law:";
@@ -60,7 +61,14 @@ export function isLawPoint({ key }: { key: string }): boolean {
   return key.startsWith(LAW_POINT);
 }
 
-export type LawLesson = { covers: string; identityKey: string; minutes: number; title: string };
+export type LawLesson = {
+  covers: string;
+  identityKey: string;
+  /** The same as `covers`, one by one. None for the questions about all of it. */
+  lines: readonly string[];
+  minutes: number;
+  title: string;
+};
 
 /**
  * The card's own, then the questions about all of it. The lesson a mark is asked in is always the last, so a
@@ -71,22 +79,28 @@ export function listLawLessons({
   language,
 }: {
   card: Requirement;
-  language: SupportedLocale;
+  language: string;
 }): LawLesson[] {
   const key = getLawKey(card);
   const asks = new Map(card.asks.map(({ id, words }) => [id, readWords(words, language)]));
 
   return [
-    ...card.lessons.map(({ covers, title }, index) => ({
-      covers: covers.map((id) => asks.get(id) ?? id).join(". "),
-      identityKey: `${key}:${index + 1}`,
-      minutes: LAW_LESSON_MINUTES,
-      title: readWords(title, language),
-    })),
+    ...card.lessons.map(({ covers, title }, index) => {
+      const lines = covers.map((id) => asks.get(id) ?? id);
+
+      return {
+        covers: lines.join(". "),
+        identityKey: `${key}:${index + 1}`,
+        lines,
+        minutes: LAW_LESSON_MINUTES,
+        title: readWords(title, language),
+      };
+    }),
     {
       covers: readWords(COVERS_ALL, language),
       // Its own name and not its place, so a lesson added to the card later never moves it.
       identityKey: `${key}:check`,
+      lines: [],
       minutes: LAW_LESSON_MINUTES,
       title: readWords(LAST_QUESTIONS, language),
     },

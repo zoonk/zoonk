@@ -76,15 +76,16 @@ describe("a law's course picked before the company's place was known", () => {
     ).resolves.toBe(cardId === OTHERS ? 1 : 0);
   });
 
-  it("is never the wrong one where the right one isn’t written, or isn’t ours", async () => {
+  it("is the right one where it isn’t written yet, and never the wrong one where the right one isn’t ours", async () => {
     const england = await makeCompanyIn({ country: "GB", region: "ENG" });
     const unsaid = await makeCompanyIn({ country: "US", region: "IL" });
     const california = await makeCompanyIn({ country: "US", region: "CA" });
 
-    await expect(bring(england, OTHERS)).resolves.toStrictEqual({
-      cardId: "gb-harassment",
-      kind: "lawPage",
-    });
+    await expect(bring(england, OTHERS)).resolves.toMatchObject({ kind: "law" });
+
+    await expect(
+      england.db.$count(tables.teamsTrainings, eq(tables.teamsTrainings.cardId, "gb-harassment")),
+    ).resolves.toBe(1);
 
     // Chicago has dates and hours of its own, so its page asks which is theirs before it's on a list.
     await expect(bring(unsaid, OTHERS)).resolves.toStrictEqual({

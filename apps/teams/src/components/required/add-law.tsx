@@ -10,7 +10,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { carryGiving } from "./carried-giving";
 import { type Schedule, ScheduleSheet } from "./law-schedule";
-import { type WayTaught, isOurs } from "./no-course";
+import { type WayTaught } from "./no-course";
 import { useRecordWords } from "./use-record-words";
 
 /**
@@ -58,23 +58,25 @@ export function AddLaw({
         onReady: ({ id }) => {
           setIsAsking(false);
 
-          if (isOurs(taught)) {
+          if (taught === "here") {
             carryGiving(id);
           }
 
-          router.push(getRequirementPath(company, id, isOurs(taught) ? "" : "/taught"));
+          router.push(getRequirementPath(company, id, taught === "here" ? "" : "/taught"));
         },
       },
     );
 
   const press = () => (schedules ? setIsAsking(true) : add(null));
 
-  const words = isOurs(taught)
-    ? t({
-        description: "A button. Opens who gets a course, a conversation to practice or a language.",
-        message: "Give it to…",
-      })
-    : recordWords({ isInPerson: taught === "inPerson" });
+  const words =
+    taught === "here"
+      ? t({
+          description:
+            "A button. Opens who gets a course, a conversation to practice or a language.",
+          message: "Give it to…",
+        })
+      : recordWords({ isInPerson: taught === "inPerson" });
 
   return (
     <>

@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
+import { isCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
 import { type HeldLesson, type WritingPayer } from "../jobs";
 import { dropTired } from "../money/tried-enough";
 import { isPutAway, startLessons } from "./course-work";
@@ -25,12 +26,18 @@ async function listUnwritten({
     return [];
   }
 
-  const placed = await db.query.chapterLessons.findMany({
+  const inCourse = await db.query.chapterLessons.findMany({
     columns: { lessonId: true },
     // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
     orderBy: { chapter: { createdAt: "asc" }, position: "asc", lessonId: "asc" },
     where: { chapter: { courses: { courseId } } },
+    with: { lesson: { columns: { identityKey: true, specStatus: true } } },
   });
+
+  // The questions of a law's course are in its outline from the start, and are planned once its lessons are there.
+  const placed = inCourse.filter(
+    ({ lesson }) => !isCourseTestKey(lesson.identityKey) || lesson.specStatus === "completed",
+  );
 
   const lessonIds = [...placed.map(({ lessonId }) => lessonId), ...beside];
   const states = await getLessonGenerationStates(lessonIds);

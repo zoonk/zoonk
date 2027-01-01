@@ -21,6 +21,7 @@ import { readSaidGroups, saidGroupsSchema } from "../required/_utils/said-groups
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { findWhatWaits } from "../work/give-missing";
+import { isLawWhole } from "../writing/law-courses";
 import {
   type GivenThing,
   type GivenTo,
@@ -218,7 +219,7 @@ export const previewGiving = defineTeamsRead({
     arriving: z.int().nonnegative(),
     currency: z.string(),
     hears: hearsSchema,
-    /** False while the first lessons of one of Zoonk's courses are written. People get it after. */
+    /** False before a law's course is all there, or the first lessons of one of Zoonk's. People get it after. */
     isReady: z.boolean(),
     languages: z.array(languageSchema),
     lessonsToWrite: z.int().nullable(),
@@ -269,12 +270,11 @@ export const previewGiving = defineTeamsRead({
     const main = company.languages[0] ?? "en";
     const readers = Map.groupBy(people, ({ language }) => language ?? main);
 
-    const notReady = await findNotReadyYet(
-      client,
-      editions.map(({ trainingId }) => trainingId),
-    );
+    const trainingIds = editions.map(({ trainingId }) => trainingId);
 
-    const isReady = notReady.size === 0;
+    const isReady =
+      (await findNotReadyYet(client, trainingIds)).size === 0 &&
+      (await isLawWhole(db, { organizationId: actor.organizationId, what }));
 
     const ready = new Set(
       editions.filter(({ readyAt }) => readyAt || !isReady).map(({ language }) => language),

@@ -29,9 +29,9 @@ export async function getLaw(company: string, cardId: string, place?: string) {
   return readyOrMissing(await askTeams(seeLaw, { company, input: { cardId, place } }));
 }
 
-export async function getRequirement(company: string, trainingId: string) {
+export async function getRequirement(company: string, trainingId: string, language?: string) {
   "use cache: private";
-  return readyOrMissing(await askTeams(readRequired, { company, input: { trainingId } }));
+  return readyOrMissing(await askTeams(readRequired, { company, input: { language, trainingId } }));
 }
 
 export async function getSheets(company: string, trainingId: string) {

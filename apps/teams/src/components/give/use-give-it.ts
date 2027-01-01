@@ -107,7 +107,7 @@ export function useGiveIt({
 
     if (preview?.isReady === false && count > 0) {
       return t({
-        description: "A course was just given whose first lessons are still being written.",
+        description: "A course was just given that's still being written.",
         message:
           "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}",
         values: { count },

@@ -1,10 +1,9 @@
 import { type SeenTraining } from "@/components/courses/seen-training";
-import { readLawCourse } from "@/lib/law-course";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
+import { readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { LawBody } from "./law-body";
-import { isOurs } from "./no-course";
 
 /** For whoever writes courses and doesn't run training, who can read a law's and give nobody one. */
 export async function OurCourse({
@@ -22,7 +21,8 @@ export async function OurCourse({
     return null;
   }
 
-  const course = isOurs(taught) ? await readLawCourse(found, await getAppLocale()) : null;
+  const course =
+    taught === "here" ? await readOurCourse({ cardId, locale: await getAppLocale() }) : null;
 
   return (
     <LawBody

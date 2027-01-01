@@ -165,7 +165,7 @@ export const seeCourse = defineOwnRead({
       readNeeds({ now, organizationId, works: work ? [work] : [] }),
       readDoneAlone(database, { ...opened, now }),
       readTimeZone(database),
-      findGoing(db, { lessonIds: unwritten, now, organizationId }),
+      findGoing(db, { course: opened, lessonIds: unwritten, now, organizationId }),
     ]);
 
     const today = getDateInTimeZone({ date: now, timeZone });

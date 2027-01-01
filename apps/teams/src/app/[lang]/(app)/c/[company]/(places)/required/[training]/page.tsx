@@ -2,19 +2,17 @@ import { LessonCards } from "@/components/courses/draft/lesson-cards";
 import { LessonsSection } from "@/components/courses/lessons-section";
 import { type SeenTraining } from "@/components/courses/seen-training";
 import { LawLessons } from "@/components/required/law-lessons";
-import { isOurs } from "@/components/required/no-course";
 import { type Requirement } from "@/components/required/part-words";
 import {
   RequirementView,
   canGive,
   getGiveFrom,
+  isOnItsWay,
   isTaughtHere,
 } from "@/components/required/requirement";
 import { RequirementMenu } from "@/components/required/requirement-menu";
 import { readShownPeople } from "@/components/required/training-people";
 import { getCompanyPath } from "@/lib/company-paths";
-import { readLawCourse } from "@/lib/law-course";
-import { type LawCourse } from "@/lib/law-course-contract";
 import { getMyCompany } from "@/lib/my-company";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { runsCompany } from "@/lib/places";
@@ -40,29 +38,29 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getRequiredTitle() };
 }
 
-/** Our course on its law, or the company's own. */
-async function readWhatItTeaches({
+async function readOwn({
   company,
-  required: { cardId, id, isOwnCourse, taught },
+  required: { id, isOwnCourse },
 }: {
   company: string;
   required: Requirement;
-}): Promise<{ course: LawCourse | null; own: SeenTraining | null }> {
-  if (isOwnCourse) {
-    const own = await getTraining({ company, trainingId: id });
-    return { course: null, own: own.status === "ready" ? own.data : null };
-  }
-
-  const card = cardId && isOurs(taught) ? findLawCard(cardId) : null;
-  return { course: card && (await readLawCourse(card, await getAppLocale())), own: null };
+}): Promise<SeenTraining | null> {
+  const own = isOwnCourse ? await getTraining({ company, trainingId: id }) : null;
+  return own?.status === "ready" ? own.data : null;
 }
 
+/** The company's own course, or ours on its law. */
 function WhatItTeaches({
   company,
-  course,
   own,
-  required: { cardId, picture },
-}: Awaited<ReturnType<typeof readWhatItTeaches>> & { company: string; required: Requirement }) {
+  required,
+}: {
+  company: string;
+  own: SeenTraining | null;
+  required: Requirement;
+}) {
+  const { cardId, ours, picture } = required;
+
   if (own) {
     return (
       <LessonsSection>
@@ -72,9 +70,16 @@ function WhatItTeaches({
   }
 
   return (
-    course &&
+    ours &&
     cardId && (
-      <LawLessons cardId={cardId} company={company} course={course} isRow picture={picture} />
+      <LawLessons
+        cardId={cardId}
+        company={company}
+        course={ours}
+        isOnItsWay={isOnItsWay(required)}
+        isRow
+        picture={picture}
+      />
     )
   );
 }
@@ -94,14 +99,14 @@ async function RequirementFrame({ params, searchParams }: Props) {
   }
 
   const { address, color, role } = mine;
-  const required = await getRequirement(address, training);
+  const required = await getRequirement(address, training, locale);
   const runs = runsCompany({ role });
   const { cardId, id, isGiven, isOwnCourse, isReady, lawSchedule, title, today, words } = required;
   const card = cardId ? findLawCard(cardId) : null;
 
-  const [cost, { course, own }] = await Promise.all([
+  const [cost, own] = await Promise.all([
     words ? getWritingCost({ company: address }) : null,
-    readWhatItTeaches({ company: address, required }),
+    readOwn({ company: address, required }),
   ]);
 
   const schedules = card?.schedules ?? [];
@@ -155,12 +160,11 @@ async function RequirementFrame({ params, searchParams }: Props) {
         color={color}
         company={address}
         cost={cost?.status === "ready" ? cost.data : null}
-        course={course}
         required={required}
         runs={runs}
         shown={readShownPeople(query)}
       >
-        <WhatItTeaches company={address} course={course} own={own} required={required} />
+        <WhatItTeaches company={address} own={own} required={required} />
       </RequirementView>
     </PlaceChildPage>
   );

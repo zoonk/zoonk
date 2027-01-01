@@ -18,7 +18,6 @@ import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
 import { WHATS_LEFT, toWhatsLeft } from "./_utils/whats-left";
 import { findLaw } from "./law-reader";
-import { findOurTrainings } from "./our-trainings";
 
 const MAX_ROOM = 200;
 const MAX_PLACE = 120;
@@ -96,7 +95,7 @@ export const recordTaught = defineTeamsChange({
     const ids = [...new Set(personIds)].toSorted();
     const taughtOn = new Date(day);
 
-    const [company, here, training, ours] = await Promise.all([
+    const [company, here, training] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.$count(
         tables.teamsPeople,
@@ -106,7 +105,6 @@ export const recordTaught = defineTeamsChange({
         where: { id: trainingId, state: "ready" },
         with: { editions: { columns: { id: true } } },
       }),
-      findOurTrainings(tx),
     ]);
 
     const file = sheet ? toProofFile(organizationId, sheet) : null;
@@ -125,7 +123,7 @@ export const recordTaught = defineTeamsChange({
       return notThere();
     }
 
-    if (!takesClass({ law: law && { ...law, ours }, training })) {
+    if (!takesClass({ law, training })) {
       return refuse("notInRoom");
     }
 

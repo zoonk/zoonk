@@ -11,11 +11,15 @@ import {
 } from "@zoonk/db";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { getCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
-import { planCourseTest } from "../../library/lessons/course-test/course-test-spec";
+import {
+  type TestedLesson,
+  planCourseTest,
+} from "../../library/lessons/course-test/course-test-spec";
 import { placeChapterLessonsInTransaction } from "../../library/lessons/place-chapter-lessons";
+import { type Requirement } from "../../requirements/requirement-contract";
 import { systemDb } from "../access/system-db";
 import { OPENS } from "../lessons/_utils/set-aside";
-import { readTestWords } from "../required/_utils/law-lessons";
+import { listLawLessons, readTestWords } from "../required/_utils/law-lessons";
 import { type TeachableCourse, findTeachableCourse } from "./find-teachable-course";
 
 type OfCourse = { courseId: string; organizationId: string };
@@ -77,53 +81,71 @@ async function renameTest(tx: TransactionClient, { courseId, organizationId }: O
   }
 }
 
+function findLessonsWithSkill(tx: TransactionClient, lessonIds: readonly string[]) {
+  return tx.query.lessons.findMany({
+    where: { id: { in: [...lessonIds] } },
+    with: {
+      skills: {
+        limit: 1,
+        orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+        with: { skill: true },
+      },
+    },
+  });
+}
+
+type LessonWithSkill = Awaited<ReturnType<typeof findLessonsWithSkill>>[number];
+
+/** In the course's order. */
+async function findTested(
+  tx: TransactionClient,
+  lessons: readonly { id: string }[],
+): Promise<LessonWithSkill[]> {
+  const rows = await findLessonsWithSkill(
+    tx,
+    lessons.map(({ id }) => id),
+  );
+
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return lessons.flatMap(({ id }) => byId.get(id) ?? []);
+}
+
+function toTested(
+  { canDo, description, skills, title }: LessonWithSkill,
+  rules: readonly string[],
+): TestedLesson {
+  return {
+    canDo: canDo ?? description,
+    description,
+    rules,
+    skill: skills[0]?.skill.name ?? title,
+    title,
+  };
+}
+
 async function readTested(
   tx: TransactionClient,
   { course, edition }: { course: TeachableCourse; edition: OwnEdition },
 ) {
-  const lessons = course.lessons.filter(({ isTest }) => !isTest);
-
   const [rows, points] = [
-    await tx.query.lessons.findMany({
-      where: { id: { in: lessons.map(({ id }) => id) } },
-      with: {
-        skills: {
-          limit: 1,
-          orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
-          with: { skill: true },
-        },
-      },
-    }),
+    await findTested(
+      tx,
+      course.lessons.filter(({ isTest }) => !isTest),
+    ),
     await systemDb(tx, edition.organizationId).query.teamsPoints.findMany({
       orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { state: "taught", trainingId: edition.trainingId },
     }),
   ];
 
-  const byId = new Map(rows.map((row) => [row.id, row]));
-
-  return lessons.flatMap(({ id }) => {
-    const row = byId.get(id);
-    const skill = row?.skills[0]?.skill;
-
-    return row
-      ? [
-          {
-            row,
-            skillId: skill?.id,
-            tested: {
-              canDo: row.canDo ?? row.description,
-              description: row.description,
-              rules: points.flatMap(({ lessonId, words }) =>
-                lessonId === id && words ? [words] : [],
-              ),
-              skill: skill?.name ?? row.title,
-              title: row.title,
-            },
-          },
-        ]
-      : [];
-  });
+  return rows.map((row) => ({
+    row,
+    skillId: row.skills[0]?.skill.id,
+    tested: toTested(
+      row,
+      points.flatMap(({ lessonId, words }) => (lessonId === row.id && words ? [words] : [])),
+    ),
+  }));
 }
 
 /**
@@ -192,6 +214,37 @@ export async function makeCourseTest(
   }
 
   return id;
+}
+
+/**
+ * The last lesson of a law's course of ours is in its outline from the start, so only its questions are planned: each
+ * turns on another line of the law its lesson covers.
+ */
+export async function planLawTest(
+  tx: TransactionClient,
+  { card, course }: { card: Requirement; course: TeachableCourse },
+): Promise<void> {
+  const test = course.lessons.find(({ isTest }) => isTest);
+  const lessons = course.lessons.filter(({ isTest }) => !isTest);
+  const outline = listLawLessons({ card, language: course.language });
+  const rows = await findTested(tx, lessons);
+
+  if (!test) {
+    return;
+  }
+
+  const { about, title } = readTestWords(course.language);
+
+  const spec = planCourseTest({
+    about,
+    lessons: rows.map((one, place) => toTested(one, outline[place]?.lines ?? [])),
+    title,
+  });
+
+  await tx
+    .update(tables.lessons)
+    .set({ estimatedMinutes: spec.estimatedMinutes, spec, specStatus: "completed" })
+    .where(eq(tables.lessons.id, test.id));
 }
 
 async function unplaceCourseTest(

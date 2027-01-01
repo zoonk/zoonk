@@ -16,7 +16,6 @@ import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
 import { type LawCourse, findLawCourses } from "../library/find-law-courses";
 import { type Fit, toLibraryFit } from "../library/fit";
 import { toPlace, toReader } from "../required/law-reader";
-import { findOurTrainings } from "../required/our-trainings";
 import { findLibraryChapters } from "./find-library-chapters";
 
 const MAX_WORDS = 2000;
@@ -39,9 +38,8 @@ export type Sorted = {
 
 /** Whoever may not put one on the list only gets what's there, since the page that adds one isn't theirs. */
 async function listLaws(client: SystemDb, { mayAdd }: { mayAdd: boolean }) {
-  const [company, written, trainings] = await Promise.all([
+  const [company, trainings] = await Promise.all([
     client.query.teamsCompanies.findFirst().then(foundRow),
-    findOurTrainings(),
     client.query.teamsTrainings.findMany({
       columns: { cardId: true, id: true, lawPlace: true, lawSchedule: true },
       where: { cardId: { isNotNull: true }, state: { ne: "retired" } },
@@ -57,9 +55,7 @@ async function listLaws(client: SystemDb, { mayAdd }: { mayAdd: boolean }) {
     const training = trainings.find(({ cardId }) => cardId === card.id) ?? null;
     const isOurs = isTaughtHere(card, toReader(company, { card, training }));
 
-    return isOurs && written.has(card.id) && (mayAdd || training)
-      ? [{ card, trainingId: training?.id ?? null }]
-      : [];
+    return isOurs && (mayAdd || training) ? [{ card, trainingId: training?.id ?? null }] : [];
   });
 
   // One on each subject is enough: the one they have, or any, whose page asks for their state and goes on to the right one.

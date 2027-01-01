@@ -4,11 +4,8 @@ import { LawBody } from "@/components/required/law-body";
 import { LawCover } from "@/components/required/law-cover";
 import { LawHead } from "@/components/required/law-head";
 import { AskState } from "@/components/required/law-picks";
-import { isOurs } from "@/components/required/no-course";
 import { OtherPlace } from "@/components/required/other-place";
 import { readDraft } from "@/lib/draft-param";
-import { readLawCourse } from "@/lib/law-course";
-import { type LawCourse } from "@/lib/law-course-contract";
 import { getMyPlace } from "@/lib/my-company";
 import { readWords } from "@/lib/read-words";
 import { missing } from "@/lib/ready-or-missing";
@@ -24,6 +21,7 @@ import { getLawsTitle } from "@/lib/required-words";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
+import { type OurCourse, readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -57,7 +55,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return { title: readWords(law.name, locale) };
 }
 
-type ShownLaw = Awaited<ReturnType<typeof readLaw>> & { course: LawCourse | null };
+type ShownLaw = Awaited<ReturnType<typeof readLaw>> & { course: OurCourse | null };
 
 function ReadyLaw({ address, card: whole, course, law, locale, place, query }: ShownLaw) {
   const titleOf = useLawTitle();
@@ -125,7 +123,7 @@ async function ReadyLawFrame(props: Props) {
     redirect({ href: getRequirementPath(address, trainingId), locale });
   }
 
-  const course = isOurs(law.taught) ? await readLawCourse(card, locale) : null;
+  const course = law.taught === "here" ? await readOurCourse({ cardId: card.id, locale }) : null;
 
   return (
     // Its name is drawn beside the law, which starts level with it.

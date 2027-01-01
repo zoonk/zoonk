@@ -8,7 +8,6 @@ import { matching } from "../access/matching";
 import { changeTeams, readTeams } from "../access/run-teams-capability";
 import { getTeamsActor } from "../access/teams-actor";
 import { seeLibraryCourse } from "../library/see-library-course";
-import { type WayHere } from "../required/_utils/way-taught";
 import { addLaw } from "../required/add-law";
 import { seeLaw } from "../required/see-law";
 import { seeWritingCost } from "../trainings/see-writing-cost";
@@ -85,14 +84,11 @@ function isSameScene(ran: unknown, page: unknown): boolean {
   return title !== null && title === readTitle(page);
 }
 
-/** With no course to give, the law's own page says so before anything goes on the company's list. */
-const NOT_OURS_YET: ReadonlySet<WayHere> = new Set(["noCourse", "soon"]);
-
 /**
- * What a visitor picked was for a place we guessed, so it's picked again for the company's own. The law's page
- * asks for its state while that could change it, asks which schedule is theirs, and says so while we're still writing
- * the right one. Null:
- * its place has a law of its own that we have no course for, or none we know of.
+ * What a visitor picked was for a place we guessed, so it's picked again for the company's own. The law's page asks
+ * for its state while that could change it, asks which schedule is theirs, and says so where we have no course on it,
+ * before anything goes on the company's list. Null: its place has a law of its own that we have no course for, or none
+ * we know of.
  */
 async function bringLaw({
   cardId,
@@ -114,7 +110,7 @@ async function bringLaw({
     return notForHere.right && bringLaw({ cardId: notForHere.right.cardId, company });
   }
 
-  if (asksRegionOf !== null || asksSchedule || NOT_OURS_YET.has(taught)) {
+  if (asksRegionOf !== null || asksSchedule || taught === "noCourse") {
     return { cardId, kind: "lawPage" };
   }
 

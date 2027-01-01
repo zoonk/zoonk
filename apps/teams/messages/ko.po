@@ -86,6 +86,7 @@ msgstr "코스"
 #: src/components/lesson/lesson-to-come.tsx
 #: src/components/people/link-open.tsx
 #: src/components/required/find-certificate.tsx
+#: src/components/required/requirement.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "다시 확인하기"
@@ -896,6 +897,7 @@ msgstr "검색 결과 없음"
 #: src/components/courses/shelf/course-shelf.tsx
 #: src/components/courses/shelf/zoonk-shelves.tsx
 #: src/components/path/new-month.tsx
+#: src/components/required/requirement.tsx
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "준비하고 있어요…"
@@ -2040,6 +2042,7 @@ msgstr "누가 내용을 관리하나요?"
 #: src/components/courses/course-part.tsx
 #: src/components/courses/draft/lesson-cards.tsx
 #: src/components/courses/language-row.tsx
+#: src/components/required/law-course.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
 msgstr "만들지 못했어요"
@@ -2298,6 +2301,7 @@ msgstr "준비됐어요"
 #. A menu item. Opens the lessons of a course.
 #: src/components/courses/draft/draft-body.tsx
 #: src/components/courses/lessons-section.tsx
+#: src/components/required/law-course.tsx
 #: src/components/required/requirement-menu.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
@@ -3406,11 +3410,11 @@ msgctxt "GbTwqT"
 msgid "{count, plural, one {{names} reads {language} and gets it in {instead} for now} other {{names} read {language} and get it in {instead} for now}}"
 msgstr "{count, plural, other {{names}님은 {language} 사용자이지만 지금은 {instead} 버전으로 받아요}}"
 
-#. Under who gets a course: nobody can take it before its first lessons are written, which has just begun.
+#. Under who gets a course that isn't written yet: giving it starts that, and nobody can take it before.
 #: src/components/give/give-notes.tsx
-msgctxt "HW57jB"
-msgid "Its first lessons are being written. People get it once they’re there."
-msgstr "초반 레슨을 만들고 있어요. 다 만들어지면 구성원에게 배정돼요."
+msgctxt "LUpJMP"
+msgid "It isn’t written yet. People get it as soon as it is."
+msgstr ""
 
 #. Before giving a course that's only in {language}, when the company said some of its people read others. {others} is one language or more.
 #: src/components/give/give-notes.tsx
@@ -3729,7 +3733,7 @@ msgctxt "hJG5lz"
 msgid "{names} get it the day each of them starts"
 msgstr "{names}에게 각자 시작하는 날에 배정돼요"
 
-#. A course was just given whose first lessons are still being written.
+#. A course was just given that's still being written.
 #: src/components/give/use-give-it.ts
 msgctxt "hDWQzc"
 msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
@@ -4862,12 +4866,6 @@ msgstr "아직 이 교육에 대한 코스가 없어요. 구성원이 다른 곳
 msgctxt "xtPKs5"
 msgid "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates."
 msgstr "이 내용은 사람이 직접 가르쳐야 해서 Zoonk에는 코스가 없어요. 누가 언제 가르쳤는지 기록하면 날짜를 관리해 드려요."
-
-#. Answers “What does it have to cover?”, over the list, for a training whose course we haven't finished writing.
-#: src/components/laws/law-questions.tsx
-msgctxt "WBm5k_"
-msgid "Our course on it isn’t ready yet. Give it another way for now, record who took it and when, and we keep the dates."
-msgstr "이 교육 코스는 아직 준비 중이에요. 지금은 다른 방법으로 교육하고 누가 언제 받았는지 기록하면 날짜를 관리해 드려요."
 
 #. Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has.
 #: src/components/laws/law-questions.tsx
@@ -6289,29 +6287,17 @@ msgctxt "dCTkP_"
 msgid "What the law asks, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
 msgstr "법이 요구하는 내용을 쉬운 말로 정리했어요. 이 교육은 사람이 직접 진행해야 하고, 누가 받았고 언제 다시 받아야 하는지는 Zoonk가 기록해 둬요."
 
-#. Under the name of a law on training, while our course on it isn't written.
-#: src/components/pages/law-page.tsx
-msgctxt "S20y1l"
-msgid "What the law asks, in plain words, with a link to the official text."
-msgstr "법이 요구하는 내용을 쉬운 말로 정리하고, 공식 원문 링크도 담았어요."
-
-#. Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.
-#: src/components/pages/law-page.tsx
-msgctxt "hsPHUl"
-msgid "No law orders it for every company. Zoonk says what the official texts do, in plain words."
-msgstr "모든 기업에 의무로 정한 법은 없어요. 공식 문서에 나온 내용을 Zoonk가 쉬운 말로 알려 드려요."
-
 #. Under the name of a law on training.
 #: src/components/pages/law-page.tsx
-msgctxt "8EP1zE"
-msgid "What the law asks, in plain words, and a Zoonk course ready to give to your team."
-msgstr "법이 요구하는 내용을 쉬운 말로 정리했고, 팀에 바로 배정할 수 있는 Zoonk 코스도 있어요."
+msgctxt "KKxVI6"
+msgid "What the law asks, in plain words, and a Zoonk course to give to your team."
+msgstr ""
 
 #. Under the name of a training that official guides speak of and no law orders for every company.
 #: src/components/pages/law-page.tsx
-msgctxt "ZLVHm8"
-msgid "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course ready to give to your team."
-msgstr "모든 기업에 의무로 정한 법은 없어요. 공식 문서의 내용을 쉬운 말로 정리했고, 팀에 바로 제공할 수 있는 Zoonk 코스도 있어요."
+msgctxt "vS9Lm5"
+msgid "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course to give to your team."
+msgstr ""
 
 #. Over a page about a training some places order by law, when we don't know which ones do: “Serving alcohol: does the law ask?”. <em> marks the part on its own line.
 #: src/components/pages/law-page.tsx
@@ -10237,12 +10223,6 @@ msgctxt "gMpixU"
 msgid "Last on {day}"
 msgstr "마지막 교육: {day}"
 
-#. Beside a course on a law that we're still writing.
-#: src/components/required/no-course.tsx
-msgctxt "dP8fUZ"
-msgid "Soon"
-msgstr "준비 중"
-
 #. Beside a training a law asks for that Zoonk has no course on.
 #: src/components/required/no-course.tsx
 msgctxt "hDFrMo"
@@ -10260,12 +10240,6 @@ msgstr "다른 방법으로 교육"
 msgctxt "V5_sRU"
 msgid "We don’t have this course yet. When your people take it somewhere else, record who and when, and we’ll keep the dates."
 msgstr "아직 이 코스가 없어요. 구성원이 다른 곳에서 교육을 받으면 누가 언제 받았는지 기록해 주세요. 날짜는 Zoonk가 관리할게요."
-
-#. On the page of a course on a law that we haven't finished writing.
-#: src/components/required/no-course.tsx
-msgctxt "AfgeO6"
-msgid "We’re still writing this course. If your people take it another way, record who and when, and we’ll keep the dates."
-msgstr "이 코스는 아직 만들고 있어요. 구성원이 다른 방법으로 교육을 받는다면 누가 언제 받았는지 기록해 주세요. 날짜는 Zoonk가 관리할게요."
 
 #. On the page of a training whose law sets more hours than our course has.
 #: src/components/required/no-course.tsx
@@ -10837,6 +10811,12 @@ msgstr "아직 배정 안 됨"
 msgctxt "AitrJM"
 msgid "What the law asks in {place}"
 msgstr "{place}의 법정 교육"
+
+#. Under a course the company gave to people before all of it was written.
+#: src/components/required/requirement.tsx
+msgctxt "0w9LZ3"
+msgid "People get it once it’s ready"
+msgstr ""
 
 #. Row that opens the page where somebody records who took a training outside Zoonk.
 #: src/components/required/requirement.tsx
@@ -11778,12 +11758,6 @@ msgstr "화난 고객 진정시키기…"
 msgctxt "plO4Qa"
 msgid "Give it to my team"
 msgstr "우리 팀에 제공하기"
-
-#. Over the lessons of a course on a law whose lessons we haven't finished writing.
-#: src/components/try/tried-course.tsx
-msgctxt "51Qax5"
-msgid "We’re still writing these lessons."
-msgstr "아직 레슨을 만들고 있어요."
 
 #. Over the lessons of one of our courses, when some of them aren't written yet.
 #: src/components/try/tried-course.tsx

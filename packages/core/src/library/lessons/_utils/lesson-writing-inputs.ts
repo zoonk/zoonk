@@ -8,6 +8,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseReadersKnow } from "../../../brands/written-courses/readers-know";
 import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
 import { readHouseWords } from "../../../teams/company/house-words";
+import { readLawLessonBrief } from "../../../teams/required/_utils/law-lesson-brief";
 import { readTestedLessons } from "../../../teams/trainings/tested-lessons";
 import { getContentOwner } from "../../_utils/content-organization";
 import {
@@ -54,6 +55,8 @@ export type LessonWritingInputs = {
   skillIds: (string | null)[];
   spec: LessonSpec;
   material: MaterialPage[];
+  /** What one of our lessons on a law stands on: the articles its law's card quotes, which are no file of ours. */
+  official: string | null;
   ownerId: string | null;
   sources: MaterialPage[];
   shortAnswers: boolean;
@@ -168,6 +171,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       lens,
       level: lesson.level,
       material,
+      official: readLawLessonBrief(lesson)?.sources ?? null,
       ownerId: lesson.ownerId,
       practitioner: getLessonAudience(place) === "practitioner",
       readersKnow,
@@ -222,7 +226,10 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     practitioner: inputs.practitioner,
     readersKnow: inputs.readersKnow,
     shortAnswers: inputs.shortAnswers,
-    sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,
+    sources:
+      inputs.sources.length > 0
+        ? formatMaterialPages(inputs.sources)
+        : (inputs.official ?? undefined),
     spec: inputs.spec,
     team: inputs.team,
     thematicMaps: inputs.spec.screens.some(

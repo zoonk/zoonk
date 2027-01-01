@@ -1,7 +1,7 @@
 import { checkTriedAnswerAction } from "@/components/try/try-actions";
 import { missing } from "@/lib/ready-or-missing";
 import { getReadyLawPath } from "@/lib/required-paths";
-import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
+import { readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { openTriedLesson } from "@zoonk/core/teams/try/try-lesson";
 import { LessonPreview } from "@zoonk/editor/preview/lesson-preview";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Lesson({ params }: Pick<Props, "params">) {
   const [{ card, company, place }, locale] = await Promise.all([params, getAppLocale()]);
-  const lessons = await listOurLessons({ cardId: card, locale });
-  const lessonId = lessons?.[Number(place) - 1]?.id;
+  const ours = await readOurCourse({ cardId: card, locale });
+  const lessonId = ours?.lessons[Number(place) - 1]?.id;
   const preview = lessonId ? await openTriedLesson(lessonId) : null;
 
   return (

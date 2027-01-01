@@ -10,10 +10,10 @@ import { makeBrazilianClass } from "../_test-utils/brazilian-class";
 import { sheetOf } from "../_test-utils/files-of";
 import { giveEveryone } from "../_test-utils/give-everyone";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
+import { takeOurs } from "../_test-utils/take-ours";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeCompanySettings } from "../company/change-company";
 import { give } from "../giving/give";
-import { listGiveable } from "../giving/list-giveable";
 import { takeMessage } from "../messages/send-messages";
 import { changeGroupPeople } from "../people/change-group-people";
 import { listPeople } from "../people/list-people";
@@ -27,7 +27,6 @@ import { getEdition } from "../trainings/get-edition";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
 import { findGivingProblem } from "../trainings/whats-left";
-import { listOurLessons } from "../try/our-lessons";
 import { startWork } from "../work/finish-work";
 import { getCompanyDay } from "./_utils/today";
 import { addLaw, changeLawSchedule } from "./add-law";
@@ -36,6 +35,7 @@ import { excusePerson } from "./excuse";
 import { seeLawChange, tellLawChange } from "./law-changes";
 import { readLawList } from "./list-laws";
 import { listRequired } from "./list-required";
+import { readOurCourse } from "./read-our-course";
 import { readRequired } from "./read-required";
 import { addSignedSheet, recordTaught } from "./record-taught";
 import { saveLawPart } from "./save-law-part";
@@ -137,6 +137,7 @@ describe("the laws of a place", () => {
 
 describe("a law with more than one schedule", () => {
   it("sets no date until the company says which is its own, and then dates what it gave", async () => {
+    await writeOurTrainings(SHOPS);
     const world = await makeTeamsWorld();
     const trainingId = await setUp(world, SHOPS);
     const { carla } = world.people;
@@ -146,10 +147,7 @@ describe("a law with more than one schedule", () => {
       .set({ state: "ready" })
       .where(eq(tables.teamsTrainings.id, trainingId));
 
-    await get(world, {
-      capability: recordTaught,
-      sent: { ...ROOM, personIds: [carla.id], trainingId },
-    });
+    await takeOurs({ trainingId, world }, { day: new Date(ROOM.day), personId: carla.id });
 
     const pick = (schedule: string | null) =>
       ask(world, { capability: changeLawSchedule, sent: { schedule, trainingId } });
@@ -322,39 +320,6 @@ describe("a law on the company’s list", () => {
     await expect(
       db.transaction((tx) => findGivingProblem(tx, { organizationId, trainingId })),
     ).resolves.toBeNull();
-  });
-
-  it("is recorded by hand while we’re still writing its course, and given once it’s there", async () => {
-    const DATA = "us-customer-data";
-    const world = await makeTeamsWorld();
-    const trainingId = await setUp(world, DATA);
-    const { carla, maya } = world.people;
-
-    await get(world, { capability: saveLawPart, sent: { answererId: maya.id, trainingId } });
-
-    const see = () => get(world, { capability: readRequired, sent: { trainingId } });
-
-    const listNames = async () => {
-      const { trainings } = await get(world, { capability: listGiveable });
-      return trainings.map(({ id }) => id);
-    };
-
-    await expect(see()).resolves.toMatchObject({ isReady: true, takesClass: true, taught: "soon" });
-    await expect(listNames()).resolves.not.toContain(trainingId);
-
-    await expect(
-      get(world, {
-        capability: recordTaught,
-        sent: { ...ROOM, personIds: [carla.id], trainingId },
-      }),
-    ).resolves.toMatchObject({ done: 1, left: [] });
-
-    await expect(see()).resolves.toMatchObject({ all: 1, done: 1 });
-
-    await writeOurTrainings(DATA);
-
-    await expect(see()).resolves.toMatchObject({ all: 1, done: 1, taught: "here" });
-    await expect(listNames()).resolves.toContain(trainingId);
   });
 
   it("comes back as its law asks, and one somebody gave once isn't said to be once by law", async () => {
@@ -1006,20 +971,22 @@ describe("a law's course nobody changed", () => {
     const world = await makeTeamsWorld();
     const trainingId = await setUp(world, YORK);
 
-    const [training, trainings, home, lessons] = await Promise.all([
+    const [training, trainings, home, ours] = await Promise.all([
       get(world, { as: "writer", capability: seeTraining, sent: { trainingId } }),
       get(world, { as: "writer", capability: listTrainings }),
       get(world, { capability: seeHome }),
-      listOurLessons({ cardId: YORK, locale: "en" }),
+      readOurCourse({ cardId: YORK, locale: "en" }),
     ]);
 
+    const { lessons } = foundRow(ours);
+
     expect(training).toMatchObject({ editions: [], law: { cardId: YORK, taught: "here" } });
-    expect(lessons?.length).toBeGreaterThan(1);
-    expect(lessons?.every(({ id }) => id !== null)).toBe(true);
+    expect(lessons.length).toBeGreaterThan(1);
+    expect(lessons.every(({ id }) => id !== null)).toBe(true);
 
     expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({
       isOurs: true,
-      lessons: lessons?.length,
+      lessons: lessons.length,
       state: "draft",
     });
 

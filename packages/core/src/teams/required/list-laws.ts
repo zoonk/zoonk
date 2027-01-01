@@ -7,7 +7,6 @@ import { readPictures } from "../pictures/read-pictures";
 import { getCompanyDay } from "./_utils/today";
 import { listWork, readPlaceCode, toPlace, toPlaceCode } from "./law-reader";
 import { activitySchema, lawSectionSchema, toLawSections } from "./law-sections";
-import { findOurTrainings } from "./our-trainings";
 
 /** Every law of a place, what the company ticked first. What matched is all it says: never that a law is theirs. */
 export const readLawList = defineTeamsRead({
@@ -30,13 +29,12 @@ export const readLawList = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ db, now }, { place: code }) => {
-    const [company, trainings, ours] = await Promise.all([
+    const [company, trainings] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findMany({
         columns: { cardId: true, id: true },
         where: { cardId: { isNotNull: true }, state: { ne: "retired" } },
       }),
-      findOurTrainings(),
     ]);
 
     const own = toPlace(company);
@@ -56,7 +54,7 @@ export const readLawList = defineTeamsRead({
       asksRegion: isAsking,
       isElsewhere: toPlaceCode(place) !== toPlaceCode(own),
       place: { country: place.country, region: place.region ?? null },
-      sections: isAsking ? [] : toLawSections(place, { idOf, ours, pictureOf, today, work }),
+      sections: isAsking ? [] : toLawSections(place, { idOf, pictureOf, today, work }),
       work,
       workHere: listWorkHere(place),
     };

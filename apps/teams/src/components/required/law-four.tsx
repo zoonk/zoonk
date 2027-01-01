@@ -1,7 +1,7 @@
 import { useLawFacts } from "@/components/laws/law-facts";
-import { type LawCourse } from "@/lib/law-course-contract";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type LawRules, findLawText } from "@zoonk/core/requirements/rules";
+import { type OurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { ArrowUpRightIcon, ScaleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { AllItAsks } from "./all-it-asks";
@@ -11,7 +11,7 @@ export type SeenLaw = {
   askIds: readonly string[];
   card: LawCard;
   /** Ours, for which lesson covers what. Null where the company or a person teaches it another way. */
-  course: LawCourse | null;
+  course: OurCourse | null;
   rules: LawRules;
 };
 

@@ -82,6 +82,8 @@ export type OutlinedCourse = Given & {
   chapters: { id: string; title: string }[];
   /** It opens with its first chapter, and the others are written as people get to them. */
   isCatalog: boolean;
+  /** False for a law's course of ours before all of it is written: they see its lessons by name, and start none. */
+  isReady: boolean;
   language: string;
   lessons: OutlinedLesson[];
   title: string;
@@ -234,6 +236,7 @@ export async function outlineCourses(
     const course = {
       chapters: edition?.chapters ?? [],
       isCatalog: edition?.isCatalog ?? false,
+      isReady: edition?.isReady ?? true,
       title: edition?.title ?? training.title,
       training,
       work,

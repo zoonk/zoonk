@@ -56,6 +56,7 @@ export function startModelRun({
   const holdId = analytics?.holdId ?? getCurrentHold();
   const event = { context: holdId ? { ...analytics, holdId } : analytics, task };
   const steps: GenerationStep[] = [];
+  const spentOn = analytics?.spentOn;
   const attempt: { model?: string; started?: Promise<void> } = {};
 
   function details(): TaskRunDetails {
@@ -118,7 +119,7 @@ export function startModelRun({
       }
 
       try {
-        return await collectRunCalls({ start, steps }, work);
+        return await collectRunCalls({ spentOn, start, steps }, work);
       } catch (error) {
         await fail();
         throw error;
@@ -129,7 +130,7 @@ export function startModelRun({
     finishGeneration,
     promptVersion,
     runId,
-    stream: <T>(work: () => T) => collectRunCalls({ start, steps }, work),
+    stream: <T>(work: () => T) => collectRunCalls({ spentOn, start, steps }, work),
   };
 }
 

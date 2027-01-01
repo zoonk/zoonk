@@ -3,6 +3,7 @@ import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
 import { db, sameAs } from "@zoonk/db";
 import { readHouseWords } from "../../teams/company/house-words";
+import { readLawLessonBrief } from "../../teams/required/_utils/law-lesson-brief";
 import { readTeamLessonBrief } from "../../teams/trainings/team-lesson-brief";
 import { getContentOwner, isBrandLesson } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
@@ -44,6 +45,7 @@ async function loadSecondTakeSpecInputs({
 }: {
   lesson: Parameters<typeof getContentOwner>[0] & {
     id: string;
+    identityKey: string;
     language: string;
     targetLanguage: string | null;
   };
@@ -313,6 +315,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       practitioner: audience === "practitioner",
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       quick: isQuickLessonIdentityKey(lesson.identityKey),
+      sources: readLawLessonBrief(lesson)?.sources ?? surroundings.sources,
       targetLanguage: lesson.targetLanguage,
       team: getTeamName({ course: chapter?.homeCourse, lesson }),
     },

@@ -1,20 +1,17 @@
 import "server-only";
 import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { listReadyLaws } from "@zoonk/core/teams/required/list-ready-laws";
-import { type SeenTry, seeTried } from "@zoonk/core/teams/try/see-tried";
+import { type OurCourse, readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { cacheLife } from "next/cache";
 import { readWords } from "./read-words";
 
-export type PublicLesson = Extract<SeenTry, { kind: "course" }>["lessons"][number];
+export type PublicLesson = Pick<OurCourse["lessons"][number], "id" | "picture" | "title">;
 
-async function readLessons(cardId: string, locale: SupportedLocale): Promise<PublicLesson[]> {
+async function readCourse(cardId: string, locale: SupportedLocale): Promise<OurCourse | null> {
   "use cache";
   cacheLife("days");
-
-  const seen = await seeTried({ locale, tried: { cardId, kind: "law" } });
-  return seen?.kind === "course" ? seen.lessons : [];
+  return readOurCourse({ cardId, locale });
 }
 
 /**
@@ -26,18 +23,17 @@ export async function readPublicLessons(
   locale: SupportedLocale,
 ): Promise<readonly PublicLesson[] | null> {
   const course = findLawCourse(card);
+  const ours = course && (await readCourse(card.id, locale));
 
-  if (!course) {
+  if (!ours) {
     return null;
   }
 
-  const [ready, lessons] = await Promise.all([listReadyLaws(), readLessons(card.id, locale)]);
-
-  return ready[card.id]?.includes(locale)
-    ? lessons
+  return ours.language === locale
+    ? ours.lessons
     : course.lessons.map(({ title }, place) => ({
         id: null,
-        picture: lessons[place]?.picture ?? null,
+        picture: ours.lessons[place]?.picture ?? null,
         title: readWords(title, locale),
       }));
 }

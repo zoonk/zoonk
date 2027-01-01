@@ -1,13 +1,14 @@
 import { LESSONS_ACROSS } from "@/components/courses/draft/lesson-cards";
 import { LessonsSection } from "@/components/courses/lessons-section";
-import { type LawCourse } from "@/lib/law-course-contract";
 import { getLawLessonPath } from "@/lib/required-paths";
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { type OurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
+import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** One row on a phone, which scrolls sideways, so the law itself stays near them. */
@@ -20,34 +21,54 @@ const TO_THE_EDGE: CSSPropertiesWithVariables = { "--scroll-inset": "var(--page-
 type Given = {
   cardId: string;
   company: string;
-  course: LawCourse;
+  course: OurCourse;
+  /** The company gave it and waits for it, so each lesson says whether it's there. */
+  isOnItsWay?: boolean;
   /** The law's own, for a lesson whose picture isn't in the library. */
   picture: LessonIcon | null;
 };
 
-function Lessons({ cardId, company, course: { course, lessons }, picture: lawPicture }: Given) {
+/** In a lesson's corner until it's there, over nothing else, so the card stays as it is once it is. */
+function ComingMark({
+  lesson: { hasFailed, isWritten },
+}: {
+  lesson: OurCourse["lessons"][number];
+}) {
   const t = useExtracted();
 
-  return lessons.map(({ isWritten, picture, title }, index) => (
+  if (hasFailed) {
+    return (
+      <CircleAlertIcon aria-label={t("Couldn’t be written")} className="text-warning size-4" />
+    );
+  }
+
+  return (
+    !isWritten && <Spinner aria-label={t("Getting ready…")} className="text-muted-foreground" />
+  );
+}
+
+function Lessons({
+  cardId,
+  company,
+  course: { lessons },
+  isOnItsWay = false,
+  picture: lawPicture,
+}: Given) {
+  return lessons.map((lesson, index) => (
     <PictureCard
-      key={title}
-      mark={
-        !isWritten &&
-        course === "writing" && (
-          <Spinner aria-label={t("Getting ready…")} className="text-muted-foreground" />
-        )
-      }
+      key={lesson.title}
+      mark={isOnItsWay && !lesson.isWritten && <ComingMark lesson={lesson} />}
       open={
-        isWritten ? { href: getLawLessonPath({ cardId, company, place: index + 1 }) } : undefined
+        lesson.id ? { href: getLawLessonPath({ cardId, company, place: index + 1 }) } : undefined
       }
-      picture={picture ?? lawPicture}
-      state={picture || isWritten ? "ready" : "waiting"}
-      title={title}
+      picture={lesson.picture ?? lawPicture}
+      state={lesson.picture || lesson.id ? "ready" : "waiting"}
+      title={lesson.title}
     />
   ));
 }
 
-/** A law's course by its lessons, in color from the start: they're there to give. One that's written opens to try. */
+/** A law's course by its lessons, in color from the start: they're there to give. Once all of them are written each opens to try. */
 export function LawLessons({
   isRow = false,
   ...given
@@ -56,10 +77,10 @@ export function LawLessons({
   isRow?: boolean;
 }) {
   const t = useExtracted();
-  const { course, lessons } = given.course;
+  const { isGoing, lessons } = given.course;
 
   // So a keyboard scrolls the row while none of them opens.
-  const tabIndex = lessons.some(({ isWritten }) => isWritten) ? undefined : 0;
+  const tabIndex = lessons.some(({ id }) => id !== null) ? undefined : 0;
 
   return (
     <LessonsSection>
@@ -80,7 +101,14 @@ export function LawLessons({
           <Lessons {...given} />
         </PictureCards>
       )}
-      {course === "writing" && <RefreshUntilReady again={t("Check again")} />}
+      {given.isOnItsWay && isGoing && (
+        <>
+          <p className="sr-only" role="status">
+            {t("Getting ready…")}
+          </p>
+          <RefreshUntilReady again={t("Check again")} />
+        </>
+      )}
     </LessonsSection>
   );
 }

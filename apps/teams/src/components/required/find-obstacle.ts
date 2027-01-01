@@ -10,11 +10,17 @@ import { type PartRow, type Requirement } from "./part-words";
 export const FACES = 3;
 
 export type Obstacle =
+  | { kind: "failed"; lessons: NonNullable<Requirement["ours"]>["lessons"] }
   | {
       faces: readonly Requirement["missing"][number][];
       gap: WordsGap;
       kind: "language";
       reader: WordsGap["readers"][number];
+    }
+  | {
+      faces: readonly Requirement["missing"][number][];
+      kind: "failedLanguage";
+      reader: NonNullable<Requirement["withoutTheirs"]>;
     }
   | { country: string; kind: "state" }
   | { kind: "part"; rows: readonly [PartRow, ...PartRow[]] }
@@ -61,6 +67,13 @@ export function findObstacle({
   required: Requirement;
   rows: readonly PartRow[];
 }): Obstacle | null {
+  const failed =
+    (required.isGiven && required.ours?.lessons.filter(({ hasFailed }) => hasFailed)) || [];
+
+  if (failed.length > 0) {
+    return { kind: "failed", lessons: failed };
+  }
+
   const ofLaw = card && findOfLaw(card, { locale, required });
 
   if (ofLaw) {
@@ -73,14 +86,25 @@ export function findObstacle({
     return { kind: "part", rows: [first, ...others] };
   }
 
-  const gap = required.words;
+  const { withoutTheirs, words: gap } = required;
+
+  // The card shows the first of them, and they can be thousands.
+  const findFaces = (ids: readonly string[]) =>
+    required.missing.filter(({ id }) => ids.includes(id)).slice(0, FACES);
+
+  if (withoutTheirs) {
+    return {
+      faces: findFaces(withoutTheirs.ids),
+      kind: "failedLanguage",
+      reader: { ...withoutTheirs, ids: [] },
+    };
+  }
 
   const reader = gap && (gap.readers.find(({ state }) => state === "missing") ?? gap.readers[0]);
 
-  // The card shows the first of them, and they can be thousands.
   return gap && reader
     ? {
-        faces: required.missing.filter(({ id }) => reader.ids.includes(id)).slice(0, FACES),
+        faces: findFaces(reader.ids),
         gap: { ...gap, readers: [] },
         kind: "language",
         reader: { ...reader, ids: [] },

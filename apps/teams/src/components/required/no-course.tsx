@@ -4,17 +4,12 @@ import { type z } from "zod";
 
 export type WayTaught = z.output<typeof seeLaw.output>["taught"];
 
-/** Whether a course of ours teaches it, written or not yet. */
-export function isOurs(taught: WayTaught): boolean {
-  return taught === "here" || taught === "soon";
-}
-
 /** Why nobody takes it here, in two or three words. Null for a course of ours. */
 export function useNoCourseLabel(): (taught: WayTaught) => string | null {
   const t = useExtracted();
 
   const labelOf = (taught: WayTaught): string | null => {
-    if (isOurs(taught)) {
+    if (taught === "here") {
       return null;
     }
 

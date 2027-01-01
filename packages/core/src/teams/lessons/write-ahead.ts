@@ -9,6 +9,8 @@ import { defineOwnChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { LESSONS_AHEAD } from "../trainings/find-teachable-course";
+import { askForLawAgain } from "../writing/ask-for-law";
+import { isLawGoing } from "../writing/law-courses";
 import { requestWriting } from "../writing/request-writing";
 import { type OpenedCourse, isLeft } from "./given";
 import { openForChange } from "./play-lesson";
@@ -33,11 +35,24 @@ async function listOnTheirWay(
   return new Set(held.flatMap(({ lessonId }) => lessonId ?? []));
 }
 
-/** Whoever had it written, since a lesson of Zoonk's is written once for everybody. */
+/**
+ * Whoever had it written, since a lesson of Zoonk's is written once for everybody. A law's course comes whole, so
+ * until then each of its lessons is on its way or none is.
+ */
 export async function findGoing(
   tx: TransactionClient,
-  asked: Omit<Asking, "userId"> & { lessonIds: readonly string[] },
+  {
+    course: { isReady, training },
+    ...asked
+  }: Omit<Asking, "userId"> & {
+    course: Pick<OpenedCourse, "isReady" | "training">;
+    lessonIds: readonly string[];
+  },
 ): Promise<Set<string>> {
+  if (!isReady) {
+    return new Set((await isLawGoing(tx, training.cardId)) ? asked.lessonIds : []);
+  }
+
   const [held, states] = await Promise.all([
     listOnTheirWay(tx, asked),
     getLessonGenerationStates(asked.lessonIds, tx),
@@ -55,17 +70,24 @@ export const askForLesson = defineOwnChange({
   output: z.object({ isWritten: z.boolean() }),
   run: async ({ now, ...asking }, named) => {
     const { actor, tx } = asking;
-    const { isCatalog, lesson, lessons } = await openForChange(asking, { ...named, version: null });
+    const opened = await openForChange(asking, { ...named, version: null });
+    const { isCatalog, isReady, lesson, lessons, training } = opened;
+    const { organizationId, userId } = actor;
 
     if (lesson.version !== null) {
       return { isWritten: true };
+    }
+
+    if (!isReady) {
+      const law = { now, organizationId, trainingId: training.id, userId };
+      const again = await askForLawAgain(tx, law);
+      return again === "owed" ? { isWritten: false } : refuse(again);
     }
 
     if (!isCatalog) {
       return notThere();
     }
 
-    const { organizationId, userId } = actor;
     const lessonIds = [named.lessonId];
     const next = lessons.filter((one) => isLeft(one)).slice(0, LESSONS_AHEAD);
 
