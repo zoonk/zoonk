@@ -1,0 +1,146 @@
+"use client";
+
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
+import { QuestionTitle } from "@zoonk/learn/_components/question-title";
+import { LESSON_BODY_CLASS, RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { splitAtFigures } from "@zoonk/learn/rich-text/rich-text-parser";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
+import { cn } from "@zoonk/ui/lib/utils";
+import { PlayerReadScene } from "../../components/player-read-scene";
+import { LessonStepPicture } from "../_components/lesson-pictures";
+import { MarkedText } from "../_components/marked-text";
+import { getShownSize } from "../_components/product-picture";
+import { ProductPlace } from "../_components/product-place";
+import { WaysCompared } from "../_components/ways-compared";
+import { ProductAction } from "../controls/product-action";
+import { type StepOf } from "./lesson-step-view-props";
+
+type Explanation = StepOf<"explanation">;
+
+/**
+ * At a desk someone reads what to do on one side and copies it, or finds it on the product's own
+ * screen, on the other. Why it's so and a link stay under the words, which stand at the top of the
+ * code they're about and at the middle of a picture.
+ */
+const BESIDE_CLASS =
+  "lg:pointer-fine:grid lg:pointer-fine:max-w-[84rem] lg:pointer-fine:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:pointer-fine:gap-x-14";
+
+const BESIDE_CODE_CLASS = "lg:pointer-fine:grid-rows-[auto_auto_1fr]";
+const BESIDE_PICTURE_CLASS = "lg:pointer-fine:grid-rows-[1fr_auto_auto_1fr]";
+
+/** A phone's screen leaves a computer's column room to spare; a computer's own needs all of it. */
+function isWidePicture({ content: { frame }, image }: Explanation): boolean {
+  if (!image) {
+    return false;
+  }
+
+  const { height, width } = getShownSize({ frame, image });
+  return width > height;
+}
+
+/** What to do or notice. With nothing to show but a small drawing, it's said in large type. */
+function Line({
+  isBeside,
+  isSaid,
+  step: {
+    content: { compare, visual },
+    marks,
+  },
+  text,
+}: {
+  isBeside: boolean;
+  isSaid: boolean;
+  step: Explanation;
+  text: string;
+}) {
+  return (visual ?? compare) ? (
+    <QuestionTitle text={text} />
+  ) : (
+    <MarkedText
+      className={cn(
+        "text-foreground text-xl leading-snug",
+        isSaid &&
+          "text-[1.625rem] leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight",
+        isBeside && "lg:pointer-fine:text-2xl lg:pointer-fine:leading-snug",
+        // A phone's screenshot is narrower than a computer's column, so its line stands under it.
+        !isSaid && !isBeside && "sm:text-center",
+      )}
+      marks={marks}
+      text={text}
+    />
+  );
+}
+
+/**
+ * A screen of a company's lesson: one line, and the one thing it's about. Nothing on it grows once
+ * it's there, so at a desk it stands in the middle of the room.
+ */
+export function PageExplanation({ step }: { step: Explanation }) {
+  const { compare, place, text, visual } = step.content;
+  const code = splitAtFigures(text);
+  const isByPicture = !code && isWidePicture(step);
+  const isSaid = ![code, compare, step.image, visual].some(Boolean);
+
+  return (
+    <PlayerReadScene
+      className={cn(
+        "gap-5 sm:gap-6 lg:pointer-fine:my-auto",
+        (code || isByPicture) && BESIDE_CLASS,
+        code && BESIDE_CODE_CLASS,
+        isByPicture && BESIDE_PICTURE_CLASS,
+        isSaid && "my-auto gap-7 sm:gap-9",
+      )}
+      data-beside={code || isByPicture ? true : undefined}
+      data-centers
+      data-said={isSaid || undefined}
+    >
+      <QuestionPages
+        fillsPage={[code, step.image, visual].some(Boolean)}
+        support={
+          <div
+            className={cn("w-full", isByPicture && "lg:pointer-fine:row-start-2")}
+            data-slot="lesson-text"
+          >
+            <Line
+              isBeside={code !== null || isByPicture}
+              isSaid={isSaid}
+              step={step}
+              text={code?.words ?? text}
+            />
+          </div>
+        }
+      >
+        {code && (
+          <RichTextBlocks
+            canCopy
+            className={cn(
+              LESSON_BODY_CLASS,
+              "w-full lg:pointer-fine:row-span-3 lg:pointer-fine:text-[1.1875rem]",
+            )}
+            text={code.figures}
+          />
+        )}
+        {code?.after && (
+          <RichTextBlocks
+            className="text-muted-foreground text-base leading-relaxed lg:pointer-fine:text-lg lg:pointer-fine:leading-relaxed [&_code]:text-inherit"
+            text={code.after}
+          />
+        )}
+        <LessonStepPicture
+          className={cn(
+            "order-first",
+            isByPicture &&
+              "lg:pointer-fine:order-0 lg:pointer-fine:col-start-2 lg:pointer-fine:row-span-full",
+          )}
+          hero
+          priority
+          step={step}
+        />
+        <LessonVisual isPlain visual={visual} />
+        {place && <ProductPlace canCopy place={place} />}
+        {compare && <WaysCompared compare={compare} />}
+        <ProductAction className={cn(isByPicture && "lg:pointer-fine:row-start-3")} step={step} />
+      </QuestionPages>
+    </PlayerReadScene>
+  );
+}

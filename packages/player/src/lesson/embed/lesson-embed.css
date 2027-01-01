@@ -63,6 +63,11 @@
     margin-top: 1rem;
   }
 
+  /* The bar takes the rest of the room, so what's said stands in the middle. */
+  [data-said] > .embed-words:first-child {
+    margin-top: auto;
+  }
+
   /* Room before a verdict's line. */
   [data-slot="player-choice-scene"] .embed-words {
     padding-bottom: var(--gap);

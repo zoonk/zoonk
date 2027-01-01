@@ -32,7 +32,13 @@ export function OutsideLink({ children, ...props }: EnterLinkHostProps & { id?: 
  * it takes the bar. On a ringed screen the picture is what's pressed, so the bar's own way on is
  * quiet.
  */
-export function ProductAction({ step }: { step: StepOf<"explanation"> }) {
+export function ProductAction({
+  className,
+  step,
+}: {
+  className?: string;
+  step: StepOf<"explanation">;
+}) {
   const t = useExtracted();
   const { actions, state } = useLessonPlayer();
   const { slots } = useLessonPlayerConfig();
@@ -59,7 +65,7 @@ export function ProductAction({ step }: { step: StepOf<"explanation"> }) {
     <>
       {action && (
         <OutsideLink
-          className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-fit")}
+          className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-fit", className)}
           href={action.url}
           onClick={slots.onProductOpen}
         >

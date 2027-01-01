@@ -23,7 +23,7 @@ function Way({ isOurs = false, way }: { isOurs?: boolean; way: Compare["ours"] }
     <li className="flex flex-col gap-2 border-t py-4 first:border-t-0 first:pt-0 last:pb-0">
       <h3 className={cn("text-base", isOurs ? "font-semibold" : "font-medium")}>{way.name}</h3>
       <Fact
-        icon={<CheckIcon aria-hidden="true" className="text-success size-4" />}
+        icon={<CheckIcon aria-hidden="true" className="size-4" />}
         name={t({
           description: "Read by screen readers before what one way of doing something does well.",
           message: "Good for:",
