@@ -15,11 +15,13 @@ import { useId, useState } from "react";
 import { FormSheet } from "../app/form-sheet";
 import { Door, Doors } from "../look/doors";
 import { type Talks, planTalkAction } from "./talk-actions";
+import { useReasonText } from "./use-reason-text";
 import { useTalkChange } from "./use-talk-change";
 
 const MAX_STEP = 120;
 
 type PlanProps = {
+  languages: string[];
   onClose: () => void;
   onEnd: () => void;
   /** Null where no law asks for a letter. */
@@ -134,6 +136,7 @@ function PickStep({
 /** What the team does next for one student and who has it. */
 function StepForm({
   first,
+  languages,
   onClose,
   onEnd,
   onNotice,
@@ -144,6 +147,7 @@ function StepForm({
 }: PlanProps & { first: string }) {
   const t = useExtracted();
   const id = useId();
+  const toText = useReasonText(languages);
   const choices = people.filter((person) => talk.ownerIds.includes(person.id));
   const [onlyChoice, ...others] = choices;
   const [step, setStep] = useState(first);
@@ -181,6 +185,11 @@ function StepForm({
       }
       title={talk.name}
     >
+      {talk.reasons.length > 0 && (
+        <p className="text-muted-foreground text-sm wrap-anywhere">
+          {talk.reasons.map((reason) => toText(reason, talk.scale)).join(" · ")}
+        </p>
+      )}
       <TextField
         autoComplete="off"
         autoFocus={first === ""}
