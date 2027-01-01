@@ -16,12 +16,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/absence/en-dark-facf1a8c.webp",
+          "src": "/marketing/stills/absence/en-dark-7d0a5c0c.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/absence/en-light-1d0a9160.webp",
+          "src": "/marketing/stills/absence/en-light-0ad13dc6.webp",
           "width": 1080
         }
       },
@@ -138,12 +138,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/ai/en-dark-79c89184.webp",
+          "src": "/marketing/stills/ai/en-dark-18d28845.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/ai/en-light-ca7c19d8.webp",
+          "src": "/marketing/stills/ai/en-light-7a481ff5.webp",
           "width": 1080
         }
       },
@@ -260,12 +260,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/ask/en-dark-5da2411d.webp",
+          "src": "/marketing/stills/ask/en-dark-a9b8fb39.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/ask/en-light-acb427b3.webp",
+          "src": "/marketing/stills/ask/en-light-8e9654fc.webp",
           "width": 1080
         }
       },
@@ -382,12 +382,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/attendance/en-dark-3a90ec96.webp",
+          "src": "/marketing/stills/attendance/en-dark-fb4f4b44.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/attendance/en-light-94904ee9.webp",
+          "src": "/marketing/stills/attendance/en-light-4a37304c.webp",
           "width": 1080
         }
       },
@@ -504,12 +504,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/cards/en-dark-aef35e58.webp",
+          "src": "/marketing/stills/cards/en-dark-b008e314.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/cards/en-light-9348da87.webp",
+          "src": "/marketing/stills/cards/en-light-32cf1a6e.webp",
           "width": 1080
         }
       },
@@ -626,12 +626,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/codeBr/en-dark-91e99455.webp",
+          "src": "/marketing/stills/codeBr/en-dark-b9220519.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/codeBr/en-light-ca21b44d.webp",
+          "src": "/marketing/stills/codeBr/en-light-0655f136.webp",
           "width": 1080
         }
       },
@@ -748,12 +748,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/codeUs/en-dark-6ce82b69.webp",
+          "src": "/marketing/stills/codeUs/en-dark-47ad6e9a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/codeUs/en-light-e5658a6f.webp",
+          "src": "/marketing/stills/codeUs/en-light-e3abb62c.webp",
           "width": 1080
         }
       },
@@ -870,12 +870,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/diary/en-dark-03214a2b.webp",
+          "src": "/marketing/stills/diary/en-dark-95ce3559.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/diary/en-light-15f1c4ce.webp",
+          "src": "/marketing/stills/diary/en-light-e1b03d84.webp",
           "width": 1080
         }
       },
@@ -976,6 +976,20 @@
         }
       }
     },
+    "duolingo": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/duolingo/en-dark-cf503bef.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/duolingo/en-light-5290f274.webp",
+          "width": 1080
+        }
+      }
+    },
     "exams": {
       "de": {
         "dark": {
@@ -992,12 +1006,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/exams/en-dark-5d7cf96a.webp",
+          "src": "/marketing/stills/exams/en-dark-9ed3b786.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/exams/en-light-9fae2d51.webp",
+          "src": "/marketing/stills/exams/en-light-181d327e.webp",
           "width": 1080
         }
       },
@@ -1114,12 +1128,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/family/en-dark-0a1dc943.webp",
+          "src": "/marketing/stills/family/en-dark-5faaa85a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/family/en-light-8361ba5c.webp",
+          "src": "/marketing/stills/family/en-light-c3bdd231.webp",
           "width": 1080
         }
       },
@@ -1220,6 +1234,20 @@
         }
       }
     },
+    "give": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/give/en-dark-6f62d871.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/give/en-light-8371eb8a.webp",
+          "width": 1080
+        }
+      }
+    },
     "goal": {
       "de": {
         "dark": {
@@ -1236,12 +1264,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/goal/en-dark-3e153c7c.webp",
+          "src": "/marketing/stills/goal/en-dark-3a9c8aae.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/goal/en-light-b4db53e1.webp",
+          "src": "/marketing/stills/goal/en-light-3096d277.webp",
           "width": 1080
         }
       },
@@ -1342,6 +1370,48 @@
         }
       }
     },
+    "keys": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/keys/en-dark-69c2eb5f.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/keys/en-light-ad60b630.webp",
+          "width": 1080
+        }
+      }
+    },
+    "language": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/language/en-dark-c5633c7a.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/language/en-light-547bfb82.webp",
+          "width": 1080
+        }
+      }
+    },
+    "languageStudent": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/languageStudent/en-dark-5e052855.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/languageStudent/en-light-bdcd7fec.webp",
+          "width": 1080
+        }
+      }
+    },
     "lessonAverage": {
       "de": {
         "dark": {
@@ -1358,12 +1428,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/lessonAverage/en-dark-c70648dd.webp",
+          "src": "/marketing/stills/lessonAverage/en-dark-cf47a19b.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/lessonAverage/en-light-2fe3c741.webp",
+          "src": "/marketing/stills/lessonAverage/en-light-37cb066c.webp",
           "width": 1080
         }
       },
@@ -1480,12 +1550,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/lessonHeard/en-dark-efab0ba5.webp",
+          "src": "/marketing/stills/lessonHeard/en-dark-e13731ef.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/lessonHeard/en-light-e63b6ba9.webp",
+          "src": "/marketing/stills/lessonHeard/en-light-ac199cd9.webp",
           "width": 1080
         }
       },
@@ -1602,12 +1672,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/lessonWaves/en-dark-b0f31dba.webp",
+          "src": "/marketing/stills/lessonWaves/en-dark-e2e4adab.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/lessonWaves/en-light-953a3b0c.webp",
+          "src": "/marketing/stills/lessonWaves/en-light-4e0d0d8d.webp",
           "width": 1080
         }
       },
@@ -1724,12 +1794,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/library/en-dark-784de444.webp",
+          "src": "/marketing/stills/library/en-dark-c5a7e1d1.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/library/en-light-0591544f.webp",
+          "src": "/marketing/stills/library/en-light-fcba1207.webp",
           "width": 1080
         }
       },
@@ -1846,12 +1916,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/list/en-dark-1afb84c9.webp",
+          "src": "/marketing/stills/list/en-dark-5565527b.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/list/en-light-68984528.webp",
+          "src": "/marketing/stills/list/en-light-994a5aa8.webp",
           "width": 1080
         }
       },
@@ -1968,12 +2038,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/meeting/en-dark-694ed516.webp",
+          "src": "/marketing/stills/meeting/en-dark-229dbaa7.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/meeting/en-light-ce54706f.webp",
+          "src": "/marketing/stills/meeting/en-light-e64ae540.webp",
           "width": 1080
         }
       },
@@ -2090,12 +2160,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/paper/en-dark-3223df4d.webp",
+          "src": "/marketing/stills/paper/en-dark-500e23e5.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/paper/en-light-83ce36f3.webp",
+          "src": "/marketing/stills/paper/en-light-db65a503.webp",
           "width": 1080
         }
       },
@@ -2212,12 +2282,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/pictures/en-dark-08874b62.webp",
+          "src": "/marketing/stills/pictures/en-dark-be9c0d4f.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/pictures/en-light-c327a623.webp",
+          "src": "/marketing/stills/pictures/en-light-1cd5d76c.webp",
           "width": 1080
         }
       },
@@ -2334,12 +2404,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/plan/en-dark-7f06730c.webp",
+          "src": "/marketing/stills/plan/en-dark-c863d881.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/plan/en-light-7104ec12.webp",
+          "src": "/marketing/stills/plan/en-light-6663874d.webp",
           "width": 1080
         }
       },
@@ -2456,12 +2526,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/principal/en-dark-0f26175b.webp",
+          "src": "/marketing/stills/principal/en-dark-7c926877.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/principal/en-light-968b9a2f.webp",
+          "src": "/marketing/stills/principal/en-light-f3454014.webp",
           "width": 1080
         }
       },
@@ -2578,12 +2648,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/report/en-dark-0fce0e7a.webp",
+          "src": "/marketing/stills/report/en-dark-0af91f2b.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/report/en-light-5900c61e.webp",
+          "src": "/marketing/stills/report/en-light-2aa043dc.webp",
           "width": 1080
         }
       },
@@ -2700,12 +2770,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/results/en-dark-53ddfac2.webp",
+          "src": "/marketing/stills/results/en-dark-9dc050f1.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/results/en-light-6f119afe.webp",
+          "src": "/marketing/stills/results/en-light-84f9a8a8.webp",
           "width": 1080
         }
       },
@@ -2822,12 +2892,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/rules/en-dark-54efd1e5.webp",
+          "src": "/marketing/stills/rules/en-dark-2ae07c6a.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/rules/en-light-bc08756f.webp",
+          "src": "/marketing/stills/rules/en-light-8cb6eb37.webp",
           "width": 1080
         }
       },
@@ -2944,12 +3014,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/rulesElsewhere/en-dark-16940767.webp",
+          "src": "/marketing/stills/rulesElsewhere/en-dark-4f5d4778.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/rulesElsewhere/en-light-6464efa8.webp",
+          "src": "/marketing/stills/rulesElsewhere/en-light-dbc12bff.webp",
           "width": 1080
         }
       },
@@ -3066,12 +3136,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/student/en-dark-47014c38.webp",
+          "src": "/marketing/stills/student/en-dark-f10aa1ba.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/student/en-light-d1d2b451.webp",
+          "src": "/marketing/stills/student/en-light-8abbaff6.webp",
           "width": 1080
         }
       },
@@ -3188,12 +3258,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/talk/en-dark-63401daa.webp",
+          "src": "/marketing/stills/talk/en-dark-a5ca157d.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/talk/en-light-ca83069c.webp",
+          "src": "/marketing/stills/talk/en-light-c7299af9.webp",
           "width": 1080
         }
       },
@@ -3294,6 +3364,20 @@
         }
       }
     },
+    "teacher": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/teacher/en-dark-58bfdaea.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/teacher/en-light-e0c33ae4.webp",
+          "width": 1080
+        }
+      }
+    },
     "town": {
       "de": {
         "dark": {
@@ -3310,12 +3394,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/town/en-dark-8a694ed7.webp",
+          "src": "/marketing/stills/town/en-dark-a9d3f4e8.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/town/en-light-4be130c4.webp",
+          "src": "/marketing/stills/town/en-light-31ca387f.webp",
           "width": 1080
         }
       },
@@ -3412,128 +3496,6 @@
         "light": {
           "height": 2340,
           "src": "/marketing/stills/town/tr-light-4139bc0e.webp",
-          "width": 1080
-        }
-      }
-    },
-    "writing": {
-      "de": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/de-dark-efff24ac.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/de-light-d609ab27.webp",
-          "width": 1080
-        }
-      },
-      "en": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/en-dark-04ae4212.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/en-light-8f1ce354.webp",
-          "width": 1080
-        }
-      },
-      "es": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/es-dark-2443ac16.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/es-light-96b1d053.webp",
-          "width": 1080
-        }
-      },
-      "fr": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/fr-dark-a85df726.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/fr-light-1b90f818.webp",
-          "width": 1080
-        }
-      },
-      "it": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/it-dark-27d1a063.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/it-light-6f5b3933.webp",
-          "width": 1080
-        }
-      },
-      "ja": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/ja-dark-40fd4124.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/ja-light-5e0b8db0.webp",
-          "width": 1080
-        }
-      },
-      "ko": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/ko-dark-0c9b994d.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/ko-light-08fff9b6.webp",
-          "width": 1080
-        }
-      },
-      "pl": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/pl-dark-33187cce.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/pl-light-c67c8075.webp",
-          "width": 1080
-        }
-      },
-      "pt": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/pt-dark-0e42e420.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/pt-light-388e08e4.webp",
-          "width": 1080
-        }
-      },
-      "tr": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/tr-dark-b5139181.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/writing/tr-light-3eca86d7.webp",
           "width": 1080
         }
       }

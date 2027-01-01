@@ -40,18 +40,19 @@ async function HeroScene() {
   const t = await getExtracted();
 
   return (
-    <Scene height={860} phone={610}>
+    <Scene height={760} phone={500}>
       <Piece
         alt={t({
           description: "Describes a picture for people who can't see it.",
           message: "A teacher’s morning: the class that’s on now, and a button to start it.",
         })}
-        at={[110, 60, 380, 3]}
+        at={[80, 50, 440, 3]}
+        cut={550}
         eager
         name="teacher"
-        phone={[50, 20, 290, 3]}
+        phone={[40, 20, 310, 3]}
       />
-      <Cast at={[410, 610, 180, 6]} eager layer={4} name="zu-cheer" phone={[290, 480, 90, 6]} />
+      <Cast at={[480, 590, 145, 6]} eager layer={4} name="zu-cheer" phone={[286, 410, 88, 6]} />
     </Scene>
   );
 }

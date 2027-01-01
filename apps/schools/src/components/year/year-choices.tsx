@@ -11,7 +11,7 @@ import { useYearProblems } from "./year-sheets";
 import { type YearView } from "./year-view";
 
 /** Into how many terms the year goes. */
-export function SplitRow({ year: { id, splits } }: { year: YearView }) {
+export function SplitRow({ year: { id, splits } }: { year: Pick<YearView, "id" | "splits"> }) {
   const t = useExtracted();
   const { change } = useSettingChange(useYearProblems());
   const [used, show] = useOptimistic(splits.find(({ isUsed }) => isUsed)?.key ?? "");
@@ -55,7 +55,7 @@ function toCycleKey(cycle: YearView["cycle"]): CycleKey {
 }
 
 /** How often the timetable comes round. */
-export function CycleRow({ year: { cycle, id } }: { year: YearView }) {
+export function CycleRow({ year: { cycle, id } }: { year: Pick<YearView, "id" | "cycle"> }) {
   const t = useExtracted();
   const { change } = useSettingChange();
   const [used, show] = useOptimistic(toCycleKey(cycle));
