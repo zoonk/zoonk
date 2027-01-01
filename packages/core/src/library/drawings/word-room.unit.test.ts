@@ -43,8 +43,8 @@ describe(measureRoom, () => {
       book(box(0, 128), word("refund", 34, { anchor: "middle" }), box(140, 128), word("fix", 144)),
     );
 
-    // 60 wide with 34 on each side, and 30 wide with 94 after it, each less a gap.
-    expect(Object.fromEntries(room)).toStrictEqual({ fix: 12, refund: 12 });
+    // 60 wide with 34 on each side, and 30 wide with 94 after it, each less a gap and the edge.
+    expect(Object.fromEntries(room)).toStrictEqual({ fix: 11, refund: 10 });
   });
 
   it("stops at its neighbor, and takes the tightest of the pictures it's in", () => {

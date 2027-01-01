@@ -6,6 +6,8 @@ type TextShape = Extract<DrawingShape, { kind: "text" }>;
 const RISE = 0.85;
 /** Left free on each side, so two words never touch. */
 const GAP = 4;
+/** Left free besides inside a box, whose edge can be as thick as a stamp's. */
+const EDGE = 6;
 /** What a word can always have, whatever is beside it. */
 const LEAST = 4;
 
@@ -51,13 +53,15 @@ function widthFor(
     return box && sharesRow(own, box) ? [box] : [];
   });
 
+  const edge = around === panel ? 0 : EDGE;
+
   const left = Math.max(
-    around.x,
+    around.x + edge,
     ...beside.filter((box) => right(box) <= own.x + 1).map((box) => right(box)),
   );
 
   const end = Math.min(
-    right(around),
+    right(around) - edge,
     ...beside.filter((box) => box.x >= right(own) - 1).map((box) => box.x),
   );
 
