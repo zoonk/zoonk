@@ -72,7 +72,11 @@ function publishHandler<Operation extends Op>(op: Operation, rules?: string) {
       foundRow(
         await tx
           .update(tables.academyCourses)
-          .set({ position: op === "publish" ? next : null })
+          .set({
+            // It's news from the day people can open it, not from the day its team began it.
+            ...(op === "publish" && position === undefined && { createdAt: new Date() }),
+            position: op === "publish" ? next : null,
+          })
           .where(eq(tables.academyCourses.courseId, id))
           .returning({ courseId: tables.academyCourses.courseId }),
       );
