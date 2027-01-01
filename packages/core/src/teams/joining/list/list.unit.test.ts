@@ -960,6 +960,28 @@ describe("what a list would do", () => {
     });
   });
 
+  it("goes by what somebody answered before any rule of ours", async () => {
+    const given = {
+      isFile: false,
+      isWhole: false,
+      known: [
+        known({ hasCome: false, id: "maya", name: "Maya Torres", number: "1" }),
+        known({ id: "bo", name: "Bo Lin", number: "2" }),
+      ],
+      listed: await readList(
+        "Name,Email,Employee number\nMaya Torres,maya@new.example,2\n,maya@new.example,",
+      ),
+    };
+
+    const [asked] = planList(given).namesakes;
+
+    expect(planList({ ...given, answers: { [asked?.id ?? ""]: true } })).toMatchObject({
+      added: [],
+      changed: [{ after: { email: "maya@new.example" }, id: "maya" }],
+      needEmail: [],
+    });
+  });
+
   it("keeps the name we have when a list is of addresses alone, or has a part of it", async () => {
     const plan = planList({
       known: [

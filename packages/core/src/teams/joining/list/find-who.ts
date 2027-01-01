@@ -151,13 +151,17 @@ export function findWho(
     return one;
   };
 
-  for (const line of listed.toSorted((a, b) => rankLine(a) - rankLine(b))) {
+  // What a person answered goes before any rule, and first, so whoever else has that email is read beside them.
+  const rank = (line: ListedPerson) => (said.has(line.row) ? -1 : rankLine(line));
+
+  for (const line of listed.toSorted((a, b) => rank(a) - rank(b))) {
     const { email, mistyped, name, number, row, sheet } = line;
     const has = email === null ? undefined : byEmail.get(email);
     const numbered = number === null ? undefined : byNumber.get(number);
-    const near = has ?? numbered ?? byId.get(said.get(row));
+    const near = has ?? numbered;
     const isNear = near && isThem(near, line, { sharesEmail: near === has });
-    const one = isNear ? near : email !== null && !has && addNew({ email, name });
+    const found = byId.get(said.get(row)) ?? (isNear ? near : null);
+    const one = found ?? (email !== null && !has && addNew({ email, name }));
 
     if (one) {
       one.lines.push(line);
