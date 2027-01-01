@@ -77,8 +77,8 @@ test("a school gives one test to every class, and each teacher picks how without
   await expect(teacher.getByRole("button", { name: "Remove this question" })).toBeHidden();
   await expect(teacher.getByRole("button", { name: "Add a question" })).toBeHidden();
 
-  await teacher.getByRole("radio", { name: "On screens" }).click();
-  await teacher.getByRole("button", { exact: true, name: "Give it" }).click();
+  await teacher.getByRole("radio", { name: "On their screens" }).click();
+  await teacher.getByRole("button", { name: "Give it to 6A" }).click();
 
-  await expect(teacher.getByRole("button", { exact: true, name: "Give it" })).toBeHidden();
+  await expect(teacher.getByRole("button", { name: "Give it to 6A" })).toBeHidden();
 });
