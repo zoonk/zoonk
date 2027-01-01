@@ -12,7 +12,7 @@ Whoever writes courses can approve lessons and conversations. Giving something t
 
 If a lesson needs a new picture or recording, nothing is made at first. The page says about what it costs. Press to have it made, see the real one, then approve.
 
-Suggestions wait for as long as you like, up to 50 at a time. They're on your **Courses** page in Zoonk, each with the AI that asked.
+Suggestions wait for as long as you like, up to 50 at a time. They wait on **Home** in Zoonk, each with the AI that asked.
 
 ## What a tool can reach
 
@@ -20,7 +20,7 @@ Suggestions wait for as long as you like, up to 50 at a time. They're on your **
 - What you can: a tool never does more than the person who connected it.
 - For an hour at a time. It renews itself while you use it, and stops after 30 days unused.
 
-To stop one, remove Zoonk from that tool. To stop all of them from suggesting, turn off **It can suggest courses** in **Settings**, then **Artificial intelligence**. When somebody leaves your company, their tools stop too.
+To stop one, remove Zoonk from that tool. To stop all of them from suggesting, turn off **It can suggest courses** in **Settings**, then **Your own AI**. When somebody leaves your company, their tools stop too.
 
 What a tool reads goes to the company that makes the tool, under your agreement with them.
 
