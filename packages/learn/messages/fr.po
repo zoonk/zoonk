@@ -88,8 +88,10 @@ msgstr "Sauté"
 #: src/_components/picture-card.tsx
 #: src/_components/picture-row.tsx
 #: src/generation/generation-step-label.ts
+#: src/missions/onboarding-missions-list.tsx
 #: src/mock/mock-speaking.tsx
 #: src/session/story/story-set-done.tsx
+#: src/week/week-added.tsx
 msgctxt "studyItemDone"
 msgid "Done"
 msgstr "Terminé"
@@ -4320,13 +4322,11 @@ msgstr "Une mauvaise réponse fait perdre {share} des points d’une bonne répo
 #: src/focus-test/focus-test-result.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/missions/onboarding-missions-list.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
-#: src/week/week-added.tsx
 #: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
