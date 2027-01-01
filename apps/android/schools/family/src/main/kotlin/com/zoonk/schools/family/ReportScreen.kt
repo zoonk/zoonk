@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,11 +30,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListChildrenOutputInner
@@ -66,8 +61,6 @@ import com.zoonk.schools.ui.writtenIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.util.UUID
-
-internal val FAMILY_WIDTH = 640.dp
 
 /** What was said of one subject, in the language it's in now. */
 private class Said(
@@ -103,24 +96,15 @@ fun ReportScreen(
 
     ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { details ->
         val title = stringResource(R.string.school_family_report, child.name)
-        PageScaffold(onBack = onBack, title = { Text(title) }, columnWidth = FAMILY_WIDTH) { padding ->
-            Column(
-                Modifier
-                    .padding(padding)
-                    .verticalScroll(rememberBarScrollState())
-                    .centeredColumn(FAMILY_WIDTH)
-                    .padding(pagePadding()),
-                Arrangement.spacedBy(24.dp),
-            ) {
-                val report = details.report
-                if (report == null) {
-                    PageTitleRow(title)
-                } else {
-                    Report(report, title, { SchoolLine(school?.shown, child.className) }, output)
-                }
-                details.writing?.let { Writing(it, child.languages, output) { workId, name -> app.workFileUrl(workId.toString(), name) } }
-                ReportDoors(details, child, onOpenPaper)
+        ChildPage(title, onBack, spacing = 24.dp) {
+            val report = details.report
+            if (report == null) {
+                PageTitleRow(title)
+            } else {
+                Report(report, title, { SchoolLine(school?.shown, child.className) }, output)
             }
+            details.writing?.let { Writing(it, child.languages, output) { workId, name -> app.workFileUrl(workId.toString(), name) } }
+            ReportDoors(details, child, onOpenPaper)
         }
     }
 }

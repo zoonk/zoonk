@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,11 +47,7 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ChooseLanguageInput
@@ -114,24 +108,15 @@ fun DetailsScreen(
 
     ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { details ->
         val title = stringResource(R.string.school_family_yours)
-        PageScaffold(onBack = onBack, title = { Text(title) }, columnWidth = FAMILY_WIDTH) { padding ->
-            Column(
-                Modifier
-                    .padding(padding)
-                    .verticalScroll(rememberBarScrollState())
-                    .centeredColumn(FAMILY_WIDTH)
-                    .padding(pagePadding()),
-                Arrangement.spacedBy(36.dp),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    PageTitleRow(title)
-                    SchoolLine(school?.shown, child.className)
-                }
-                // What went wrong in a sheet is said there.
-                Kept(details, child.name, model, model.problem.takeIf { adding == null }) {
-                    model.startAdding()
-                    adding = it
-                }
+        ChildPage(title, onBack) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                PageTitleRow(title)
+                SchoolLine(school?.shown, child.className)
+            }
+            // What went wrong in a sheet is said there.
+            Kept(details, child.name, model, model.problem.takeIf { adding == null }) {
+                model.startAdding()
+                adding = it
             }
         }
     }

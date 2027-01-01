@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,11 +49,7 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.scaffold.PageScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
-import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnnounceAbsenceOutput
@@ -107,25 +101,16 @@ internal fun ChildScreen(
     onBack: () -> Unit,
     parts: @Composable () -> Unit,
 ) {
-    PageScaffold(onBack = onBack, title = { Text(child.name) }, columnWidth = FAMILY_WIDTH) { padding ->
-        Column(
-            Modifier
-                .padding(padding)
-                .verticalScroll(rememberBarScrollState())
-                .centeredColumn(FAMILY_WIDTH)
-                .padding(pagePadding()),
-            Arrangement.spacedBy(36.dp),
-        ) {
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-                PersonFace(child.id, child.initials, size = 48.dp * glyphScale())
-                Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
-                    StepTitle(child.name, Modifier.pageTitle())
-                    SchoolLine(school?.shown, child.className)
-                    TodayMark(child.today, school?.timeZone ?: "UTC")
-                }
+    ChildPage(child.name, onBack) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            PersonFace(child.id, child.initials, size = 48.dp * glyphScale())
+            Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+                StepTitle(child.name, Modifier.pageTitle())
+                SchoolLine(school?.shown, child.className)
+                TodayMark(child.today, school?.timeZone ?: "UTC")
             }
-            parts()
         }
+        parts()
     }
 }
 
