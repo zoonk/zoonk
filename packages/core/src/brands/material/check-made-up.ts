@@ -82,10 +82,28 @@ function saysPath({ exact }: Pick<SaidIn, "exact">, code: string): boolean {
   );
 }
 
+const ELIDED = /\s*(?:\.{3}|…)\s*/u;
+
+/** `const modal = { ... }` names a piece of code by how it starts and how it ends. */
+function saysEnds({ exact }: Pick<SaidIn, "exact">, code: string): boolean {
+  const parts = code.split(ELIDED);
+  let from = 0;
+
+  return (
+    parts.length > 1 &&
+    parts[0] !== "" &&
+    parts.every((part) => {
+      const at = exact.indexOf(part, from);
+      from = at + part.length;
+      return at !== -1;
+    })
+  );
+}
+
 /** A function is often named as `send()` and a tag as `<time>`, where the page has more in them. */
 export function saysCode(said: Pick<SaidIn, "exact">, code: string): boolean {
   const plain = toPlain(code).replace(CLOSED, "");
-  return said.exact.includes(plain) || saysPath(said, plain);
+  return said.exact.includes(plain) || saysPath(said, plain) || saysEnds(said, toPlain(code));
 }
 
 /** What people copy is there in one piece: no path joined from two, and no link for its words alone. */

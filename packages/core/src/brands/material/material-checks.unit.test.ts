@@ -161,6 +161,14 @@ describe("a lesson of code held against its page", () => {
     ]);
   });
 
+  it("takes code a sentence names by how it starts and ends, and none that starts another way", () => {
+    expect(madeUpIn(screenOf([], "Delete `const client = ... Marlowick();`."))).toStrictEqual([]);
+
+    expect(madeUpIn(screenOf([], "Delete `let client = ... Marlowick();`."))).toStrictEqual([
+      "let client = ... Marlowick();",
+    ]);
+  });
+
   it("takes a file's path from a folder the page names apart, and from no other", () => {
     const page = "Work in `starter/`. Then open `backend/main.py`.";
     const folders = readMaterial([{ text: page, title: "", url: null }]);
