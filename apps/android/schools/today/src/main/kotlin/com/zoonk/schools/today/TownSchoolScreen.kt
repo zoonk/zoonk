@@ -131,7 +131,11 @@ private fun ResultsRow(onOpen: () -> Unit) {
 
 @Composable
 private fun TrainingRow(minutes: Long) {
-    DayRow(stringResource(R.string.school_town_training), ZoonkR.drawable.ic_school, formatMinutes(minutes.toInt(), currentLocale()))
+    DayRow(
+        factsLine(stringResource(R.string.school_place_teacher_training), stringResource(R.string.school_town_period)),
+        ZoonkR.drawable.ic_school,
+        formatMinutes(minutes.toInt(), currentLocale()),
+    )
 }
 
 @Composable

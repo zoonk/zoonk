@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarResult
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -28,10 +30,14 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
+import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeNotesOutputKindsInner
 import com.zoonk.schools.data.NewNote
@@ -106,10 +112,12 @@ internal fun QuickNote(
             maxLength = MOST_WORDS,
         )
         if (hasFamilies) {
-            Choices(stringResource(R.string.school_note_who_reads)) {
-                SelectionChip(stringResource(R.string.school_note_teachers), !familySees, onClick = { familySees = false })
-                SelectionChip(stringResource(R.string.school_note_family), familySees, onClick = { familySees = true })
-            }
+            ListRow(
+                headline = { Text(stringResource(R.string.school_note_family)) },
+                supporting = { Text(stringResource(R.string.school_note_allowed)) },
+                trailing = { Switch(checked = familySees, onCheckedChange = null) },
+                modifier = Modifier.bleed(LIST_ITEM_INSET).toggleable(familySees, role = Role.Switch) { familySees = it },
+            )
         }
     }
 }

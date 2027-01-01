@@ -36,7 +36,7 @@
     <!-- Above a certificate's code, which proves it's real. -->
     <string name="school_certificate_check">Verify this certificate</string>
     <string name="school_certificates">Certificates</string>
-    <!-- [start-button] Begins a lesson, a practice or a task. -->
+    <!-- [button] Opens work that came back from their teacher, with what the teacher wrote. -->
     <string name="school_study_see">See it</string>
     <!-- [start-button] Starts a lesson, a practice or a task. -->
     <string name="school_study_start">Start</string>
@@ -59,11 +59,8 @@
     <string name="school_talk_ask">Ask %1$s to come</string>
     <!-- To a student who asked for a person. %1$s is an adult at school. -->
     <string name="school_talk_coming">%1$s is coming</string>
-    <!-- To a student who asked for a person. %1$s are the adults at school who know now, one or more. -->
-    <plurals name="school_talk_known">
-        <item quantity="one">%1$s knows</item>
-        <item quantity="other">%1$s know</item>
-    </plurals>
+    <!-- To a student who asked for a person. %1$s is the adult who heard them. -->
+    <string name="school_talk_known">%1$s knows</string>
     <!-- Under a country's free help line. %1$s is what it's called. -->
     <string name="school_talk_line_any_time">%1$s, any time, free</string>
     <!-- Under a country's free help line. %1$s is what it's called. -->
@@ -108,8 +105,6 @@
     <!-- A student took a photo of their page, and no more photos are turned into text for them today. The photo itself is kept. -->
     <string name="school_work_type_page">Type this page, or hand in your paper</string>
     <string name="school_work_check_page">Read it through and fix what the photo got wrong</string>
-    <!-- [button] A student wrote on paper and takes a photo of the page. -->
-    <string name="school_work_photo_of_page">Photo of my page</string>
     <!-- [noun] A picture a student hands in. -->
     <string name="school_work_add_photo">Photo</string>
     <!-- [noun] A document a student hands in. -->
@@ -127,7 +122,7 @@
     <string name="school_work_remove">Remove %1$s</string>
     <!-- No app on this phone opens that kind of file, or it couldn't be had. -->
     <string name="school_file_not_opened">That file couldn’t be opened</string>
-    <string name="school_work_from_teacher">From your teacher</string>
+    <string name="school_work_from_teacher">Your teacher wrote</string>
     <!-- An answer a student got wrong, said as something to look at once more. -->
     <string name="school_work_see_again">To see again</string>
     <!-- Texts a student reads before they write. -->

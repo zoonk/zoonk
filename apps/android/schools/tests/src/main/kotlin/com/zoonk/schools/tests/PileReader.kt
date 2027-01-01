@@ -79,7 +79,7 @@ internal class PileReader(
                 code.student,
                 code.page,
                 variant,
-                rows = read.questions.map { ReadRow(it.number, it.answer, it.isDoubtful, it.bubbles.map { bubble -> bubble.place }) },
+                rows = read.questions.map { ReadRow(it.number, it.answer, it.isDoubtful, it.bubbles) },
                 outline = corners.map { (x, y) -> found.toPicture.at(x, y) },
                 cuts = CutsOf(image, page, read.written, found.toPicture, isNameless = code.student >= FIRST_BLANK),
             )

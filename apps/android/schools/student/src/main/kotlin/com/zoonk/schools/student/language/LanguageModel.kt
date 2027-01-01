@@ -29,11 +29,7 @@ internal class LanguageModel(
     private val store: StudentStore,
     private val course: SeeMyLanguageInput,
 ) : ViewModel() {
-    val visit =
-        Visit {
-            review = null
-            question = null
-        }
+    val visit = Visit()
     val opened = visit.outcome<String>()
     val failed = visit.outcome<Unit>()
     val read = store.languages.lessons[course]
@@ -48,7 +44,7 @@ internal class LanguageModel(
         ask {
             when (val result = store.languages.placement(course, answer)) {
                 is MutationResult.Done -> {
-                    if (visit.number == it) question = result.value.question
+                    question = result.value.question
                 }
 
                 is MutationResult.Failed -> {
@@ -65,13 +61,11 @@ internal class LanguageModel(
         ask { asked ->
             when (val result = store.languages.review(course, lesson != null, null)) {
                 is MutationResult.Done -> {
-                    if (visit.number == asked) {
-                        val next = result.value.question
-                        if (next != null) {
-                            review = WordReview(next, lesson)
-                        } else if (lesson != null) {
-                            open(asked, lesson)
-                        }
+                    val next = result.value.question
+                    if (next != null) {
+                        review = WordReview(next, lesson)
+                    } else if (lesson != null && visit.number == asked) {
+                        open(asked, lesson)
                     }
                 }
 
@@ -89,7 +83,7 @@ internal class LanguageModel(
         ask { asked ->
             when (val result = store.languages.review(course, current.lesson != null, answer)) {
                 is MutationResult.Done -> {
-                    if (visit.number == asked) review = current.copy(choice = meaning, result = result.value)
+                    review = current.copy(choice = meaning, result = result.value)
                 }
 
                 is MutationResult.Failed -> {

@@ -193,7 +193,8 @@ private fun PersonApp(
 ) {
     val leaving = rememberLeaving(app, signedIn.person.session)
     var isHelpOpen by rememberSaveable(signedIn.person.session.localId) { mutableStateOf(false) }
-    OnlyFor(signedIn.person.session.localId) {
+    val alarms = rememberAlarms(app, signedIn.person)
+    OnlyFor("${signedIn.person.session.localId}:${signedIn.here.school?.id}") {
         val navigator = rememberSchoolNavigator()
         var isPickingBuddy by rememberSaveable { mutableStateOf(false) }
         val isStudent = signedIn.person.kind == WhoAmIOutput.Kind.STUDENT
@@ -247,7 +248,7 @@ private fun PersonApp(
         }
         val entries = remember(app, navigator) { schoolEntries(app, navigator) }
         CompositionLocalProvider(LocalTabRootBar provides bar, LocalPeopleHere provides signedIn.here) {
-            SchoolShell(navigator, placesOf(signedIn.here), isYoung, entries)
+            SchoolShell(navigator, placesOf(signedIn.here), isYoung, entries, alarms)
             WhichIsRight(app.attendance)
             if (hasBuddy && isPickingBuddy) BuddySheet(app, onClose = { isPickingBuddy = false })
         }

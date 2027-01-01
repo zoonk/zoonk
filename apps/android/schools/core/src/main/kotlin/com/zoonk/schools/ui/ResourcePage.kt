@@ -5,13 +5,14 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceContent
 import kotlinx.coroutines.launch
@@ -31,7 +32,7 @@ fun <T : Any> ResourcePage(
     val scope = rememberCoroutineScope()
     PageScaffold(
         onBack = onBack,
-        title = { if (title != null) Text(title) },
+        title = { if (title != null) WholeWordsText(title, LocalTextStyle.current) },
         actions = actions,
         bottomBar = bottomBar,
         columnWidth = PAGE_WIDTH,

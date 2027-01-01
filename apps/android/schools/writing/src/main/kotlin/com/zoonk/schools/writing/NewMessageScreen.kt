@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -84,10 +85,6 @@ internal enum class Asks(
     Choice(R.string.school_writing_asks_choice),
 }
 
-/**
- * Writes to families. From a student's page it's for that family alone, and from a class it starts with the fewest it could be for,
- * with the whole class one tap away.
- */
 @Composable
 internal fun NewMessageScreen(
     page: NewMessagePage,
@@ -98,6 +95,7 @@ internal fun NewMessageScreen(
 ) {
     val back: () -> Unit = { navigator.back() }
     VisitOf(model.visit)
+    if (model.isSending) Sending()
     ActOn(model.sent) { sent ->
         navigator.back()
         if (sent.isTalk) onTalk(sent.deliveryId) else navigator.open(SentMessagePage(sent.deliveryId))
@@ -157,29 +155,21 @@ private fun Writing(
 ) {
     val students = recipients?.students.orEmpty()
     val groups = recipients?.groups.orEmpty()
-    val reached = students.filter { it.adults.isNotEmpty() }.map { it.personId }
     val isForOne = page.personId != null
-    var who by rememberSaveable {
-        val first = groups.firstOrNull { group -> group.personIds.any { it in reached } }
-        mutableStateOf(if (isForOne) SOME else first?.id ?: SOME)
-    }
+    var who by rememberSaveable { mutableStateOf(if (isForOne) SOME else ALL) }
     var picked by rememberSaveable { mutableStateOf(listOfNotNull(page.personId)) }
     var asks by rememberSaveable { mutableStateOf(Asks.Nothing) }
     var options by rememberSaveable { mutableStateOf(listOf("", "")) }
     val words = rememberTextFieldState()
 
-    val chosen =
-        when (who) {
-            ALL -> students.map { it.personId }
-            SOME -> picked
-            else -> groups.firstOrNull { it.id == who }?.personIds.orEmpty()
-        }
+    val chosen = recipients?.chosen(who, picked).orEmpty()
     val isGone = who != ALL && who != SOME && groups.none { it.id == who }
     val people = students.filter { it.personId in chosen }
+    val count = people.count { it.adults.isNotEmpty() }
     val given = options.map { it.trim() }.filter { it.isNotEmpty() }
     val classId = page.classId
     val canSend =
-        words.text.isNotBlank() && (classId == null || people.any { it.adults.isNotEmpty() }) &&
+        words.text.isNotBlank() && (classId == null || count > 0) &&
             (asks != Asks.Choice || given.size >= FEWEST_OPTIONS)
     val send = {
         val to = if (classId == null) WrittenTo.School(page.schoolId) else WrittenTo.Class(classId, chosen.takeIf { who != ALL })
@@ -196,7 +186,11 @@ private fun Writing(
             val trouble = if (isGone) R.string.school_writing_class_changed else model.failed
             trouble?.let { InlineFailure(stringResource(it)) }
             Button(send, Modifier.fillMaxWidth(), enabled = canSend, busy = model.isSending, size = ButtonSize.Large) {
-                Text(stringResource(R.string.school_messages_send))
+                if (classId == null) {
+                    Text(stringResource(R.string.school_writing_send_school))
+                } else {
+                    Text(pluralStringResource(R.plurals.school_writing_send, count, count))
+                }
             }
         },
         columnWidth = COLUMN,
@@ -216,9 +210,9 @@ private fun Writing(
                 PageHeader(formatList(forOne.adults, currentLocale()), factsLine(forOne.name, recipients?.className))
             }
             if (recipients != null && !isForOne) {
-                WhoFor(recipients, who, picked, onWho = { who = it }) {
-                    picked = it
-                    who = SOME
+                WhoFor(recipients, who, picked) { group, ids ->
+                    picked = ids
+                    who = group
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -226,12 +220,13 @@ private fun Writing(
                 OutlinedTextField(
                     words,
                     Modifier.fillMaxWidth().semantics { contentDescription = label },
-                    placeholder = { Text(label) },
+                    placeholder = { Text(stringResource(R.string.school_writing_say)) },
                     maxLength = MOST_LETTERS,
                     lineLimits = TextFieldLineLimits.MultiLine(5),
                 )
+                val kept = stringResource(R.string.school_messages_kept)
                 Text(
-                    stringResource(R.string.school_messages_kept),
+                    if (isForOne || people.size == 1) kept else stringResource(R.string.school_writing_only) + " " + kept,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -242,7 +237,7 @@ private fun Writing(
                 }
             }
             if (asks == Asks.Choice) OptionFields(options) { options = it }
-            Delivery(people, isPicked = !isForOne && who == SOME && people.isNotEmpty())
+            Delivery(people)
         }
     }
 }
@@ -270,18 +265,13 @@ internal fun Labeled(
     }
 }
 
-/** Whom it goes to by name, in how many languages, and whose family wouldn't get it. */
 @Composable
-private fun Delivery(
-    people: List<SeeRecipientsOutputStudentsInner>,
-    isPicked: Boolean,
-) {
+private fun Delivery(people: List<SeeRecipientsOutputStudentsInner>) {
     val locale = currentLocale()
     val languages = people.flatMap { it.languages }.distinct()
     val silent = people.filter { it.adults.isEmpty() }
-    if (!isPicked && languages.size <= 1 && silent.isEmpty()) return
+    if (languages.size <= 1 && silent.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (isPicked) Text(formatList(people.map { it.name }, locale), style = MaterialTheme.typography.bodyMedium)
         if (languages.size > 1) {
             Fact(
                 ZoonkR.drawable.ic_translate,

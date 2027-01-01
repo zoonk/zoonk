@@ -33,7 +33,8 @@
     <string name="school_room_hands_for">How many hands for %1$s?</string>
     <!-- [button] A teacher taps the answer of a student who has no card. -->
     <string name="school_room_tap">Tap a student</string>
-    <string name="school_room_not_answered">Not answered yet</string>
+    <!-- A student has answered. %1$s is the student. -->
+    <string name="school_room_answered">%1$s, answered</string>
     <string name="school_room_who_answered">Who has answered</string>
     <!-- %1$s is a class. -->
     <string name="school_room_not_saved">What %1$s answered couldn’t be saved.</string>

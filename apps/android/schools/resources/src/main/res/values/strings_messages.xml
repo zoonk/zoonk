@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="school_messages">Messages</string>
-    <plurals name="school_messages_earlier">
-        <item quantity="one">%1$d earlier</item>
-        <item quantity="other">%1$d earlier</item>
-    </plurals>
+    <!-- [button] Over the last messages of a conversation, shows the ones before them. -->
+    <string name="school_messages_earlier" tools:ignore="PluralsCandidate">%1$d earlier</string>
     <string name="school_messages_none">No messages yet</string>
     <!-- A message nobody read yet. -->
     <string name="school_messages_new">New</string>

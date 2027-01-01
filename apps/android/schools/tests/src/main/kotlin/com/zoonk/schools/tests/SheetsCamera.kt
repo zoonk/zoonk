@@ -91,7 +91,7 @@ internal fun SheetsCamera(
             for (row in reading.rows) {
                 val mark = row.answer?.let(row.bubbles::getOrNull) ?: continue
                 val color = if (book.isRight(reading.variant, row.number, row.answer)) right else wrong
-                drawCircle(color, long * RING_SHARE, onView.of(mark), style = Stroke(line))
+                drawCircle(color, long * RING_SHARE, onView.of(mark.place), style = Stroke(line))
             }
         }
     }

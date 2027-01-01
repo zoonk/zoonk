@@ -152,7 +152,7 @@ internal fun ChildParts(
     SaidAway(child, model)
     Doors {
         if (nextClassDay != null) {
-            Door(stringResource(R.string.school_family_name_away, child.name), PictureKind.Sick) {
+            Door(stringResource(R.string.school_family_away), PictureKind.Sick) {
                 model.forgetProblem()
                 isSayingAway = true
             }

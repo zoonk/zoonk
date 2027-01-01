@@ -53,8 +53,11 @@
     <string name="school_family_meet_taken">Someone just took that time. Pick another.</string>
     <!-- Every time a teacher offered for a meeting is taken. -->
     <string name="school_family_meet_none">No times are left. Write to the teacher.</string>
-    <!-- %1$s is a day, such as "Thursday, March 5". -->
-    <string name="school_family_meet_together">Meetings on %1$s</string>
+    <!-- %2$s is a day, such as "Thursday, March 5". -->
+    <plurals name="school_family_meet_together">
+        <item quantity="one">Meet %1$d teacher on %2$s?</item>
+        <item quantity="other">Meet %1$d teachers on %2$s?</item>
+    </plurals>
     <!-- [button] Takes every suggested time for a family's meetings. -->
     <string name="school_family_meet_choose">Choose other times</string>
     <!-- [button] Takes every suggested time for a family's meetings. -->
@@ -127,4 +130,8 @@
     <!-- %1$s is the child. -->
     <string name="school_family_ai_translated">The school’s messages about %1$s are no longer translated for you.</string>
     <string name="school_family_ai_other">Off for now, because another adult in the family said no.</string>
+    <!-- [button] Says ahead that a child won't come to school, or comes later. -->
+    <string name="school_family_away">Away or late</string>
+    <!-- [from-school] On a button, under a question a family just answered: opens the other one they were asked. -->
+    <string name="school_family_next_question">Next question</string>
 </resources>

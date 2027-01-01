@@ -59,38 +59,27 @@ async function findWayToHear({ areas, personId }: { areas: SchoolAreas; personId
 
 /** A student whose adults are on file, and none of whom the school can write to. */
 async function NobodyHears({ areas, personId }: { areas: SchoolAreas; personId: string }) {
-  const t = await getExtracted();
-  const way = areas.contacts === "change" ? await findWayToHear({ areas, personId }) : null;
+  const [t, way] = await Promise.all([getExtracted(), findWayToHear({ areas, personId })]);
 
   return (
     <CoverShelf>
       <SchoolCover
         actions={
-          way && (
-            <EnterLink href={way.href} size="lg">
-              {way.isMissing
-                ? t({
-                    description:
-                      "[button] Opens where an adult of a student's family gets an email to be written to.",
-                    message: "Add an email",
-                  })
-                : t({
-                    description:
-                      "[button] Opens where the school says which adults of a student get its messages.",
-                    message: "Choose who gets them",
-                  })}
-            </EnterLink>
-          )
+          <EnterLink href={way.href} size="lg">
+            {way.isMissing
+              ? t({
+                  description:
+                    "[button] Opens where an adult of a student's family gets an email to be written to.",
+                  message: "Add an email",
+                })
+              : t({
+                  description:
+                    "[button] Opens where the school says which adults of a student get its messages.",
+                  message: "Choose who gets them",
+                })}
+          </EnterLink>
         }
         ground="needed"
-        line={
-          !way &&
-          t({
-            description:
-              "To a teacher, when a student's adults are on file and none of them gets messages.",
-            message: "Ask the office to add an email",
-          })
-        }
         picture={getKindPicture("message")}
         title={t({
           description: "Nobody in a student's family has a phone or an email the school can use.",
@@ -101,7 +90,10 @@ async function NobodyHears({ areas, personId }: { areas: SchoolAreas; personId: 
   );
 }
 
-/** The one thing to do for a student, when there is one: what stops the school from reaching home comes first. */
+/**
+ * The one thing to do for a student, when there is one. What stops the school from reaching home comes first, for whoever
+ * can change it. Somebody who can't reads it on the family's card.
+ */
 export async function PersonCover({
   areas,
   person,
@@ -133,22 +125,18 @@ export async function PersonCover({
     );
   }
 
-  if (student.hears?.length === 0 && !student.hasAdults) {
-    return (
+  if (student.hears?.length === 0 && areas.contacts === "change") {
+    return student.hasAdults ? (
+      <NobodyHears areas={areas} personId={personId} />
+    ) : (
       <NoAdult
         action={
-          areas.contacts === "change" && (
-            <EnterLink href={getPersonPartPath({ ask: "add", part: "family", personId })} size="lg">
-              {t("Add an adult")}
-            </EnterLink>
-          )
+          <EnterLink href={getPersonPartPath({ ask: "add", part: "family", personId })} size="lg">
+            {t("Add an adult")}
+          </EnterLink>
         }
       />
     );
-  }
-
-  if (student.hears?.length === 0) {
-    return <NobodyHears areas={areas} personId={personId} />;
   }
 
   const stuck = await findStuck({ personId, student });

@@ -250,7 +250,7 @@ test("a mother says ahead that her child won't come, sees which day the school h
   const countDays = () => asSchool(schoolId, (db) => db.$count(tables.absences));
 
   await page.goto(`/children/${childId}`);
-  await page.getByRole("link", { name: "Away or late" }).click();
+  await page.getByRole("link", { name: /is away or late$/u }).click();
   await page.getByRole("link", { name: "Sick" }).click();
   await page.getByRole("button", { name: "Tell the school" }).click();
 

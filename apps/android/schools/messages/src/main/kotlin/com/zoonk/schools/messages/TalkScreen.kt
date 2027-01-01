@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -173,7 +172,7 @@ private fun Talk(
             if (first > 0) {
                 item(contentType = "earlier") {
                     TextButton(onClick = { first = 0 }, edge = ButtonEdge.Start) {
-                        Text(pluralStringResource(R.plurals.school_messages_earlier, first, first))
+                        Text(stringResource(R.string.school_messages_earlier, first))
                     }
                 }
             }
@@ -281,7 +280,9 @@ private fun SaidBubble(
             Arrangement.spacedBy(6.dp),
             Alignment.CenterVertically,
         ) {
-            if (picked) Icon(painterResource(ZoonkR.drawable.ic_check), contentDescription = null, Modifier.size(16.dp))
+            if (picked) {
+                Icon(painterResource(ZoonkR.drawable.ic_check), stringResource(R.string.school_look_picked), Modifier.size(16.dp))
+            }
             Text(words, style = MaterialTheme.typography.bodyLarge.writtenIn(language))
         }
     }

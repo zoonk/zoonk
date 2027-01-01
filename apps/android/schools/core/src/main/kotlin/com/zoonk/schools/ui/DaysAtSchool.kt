@@ -2,7 +2,6 @@ package com.zoonk.schools.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -38,8 +37,6 @@ fun DaysAtSchool(
     /** Null until it's read. */
     read: SeeStudentDaysOutput?,
     standalone: Boolean = false,
-    /** What can be said of the days ahead. */
-    ahead: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val isTaken = read != null && read.days.any { it.state != State.AHEAD && it.state != State.NOT_TAKEN }
     val missed = read?.days.orEmpty().filter { it.state == State.AWAY || it.state == State.LATE }
@@ -61,14 +58,13 @@ fun DaysAtSchool(
         }
         return
     }
-    if (ahead == null && !isTaken) return
+    if (!isTaken) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             SectionHeader(stringResource(R.string.school_student_away), Modifier.weight(1f))
             term?.let { DayDetail(it) }
         }
-        ahead?.invoke(this)
-        if (isTaken) DaysMissed(missed)
+        DaysMissed(missed)
     }
 }
 

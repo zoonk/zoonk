@@ -142,6 +142,30 @@ fun StudentFaces(
 }
 
 @Composable
+fun StudentChoice(
+    personId: String,
+    name: String,
+    checked: Boolean,
+    short: String = name,
+    initials: String = initialsOf(name),
+    enabled: Boolean = true,
+    onToggle: () -> Unit,
+) {
+    FaceTile(
+        initials,
+        short,
+        name,
+        "",
+        checked,
+        FaceTone.Plain,
+        enabled,
+        onToggle,
+        mark = ZoonkR.drawable.ic_check.takeIf { checked },
+        personId = personId,
+    )
+}
+
+@Composable
 fun FaceTile(
     initials: String,
     name: String,

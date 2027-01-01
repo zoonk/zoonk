@@ -128,7 +128,6 @@ msgstr "Przedmioty"
 
 #. [button] Says ahead that a child won't come to school, or comes later.
 #: src/app/[lang]/(app)/children/[personId]/away/page.tsx
-#: src/components/family/child-doors.tsx
 #: src/components/family/tell-absence.tsx
 #: src/components/history/use-family-history-words.ts
 #: src/components/search/use-class-tasks.ts
@@ -747,9 +746,9 @@ msgstr "Nowa klasa"
 #: src/app/[lang]/(app)/classes/page.tsx
 #: src/components/classes/subject-cards.tsx
 #: src/components/classes/subject-sheet.tsx
-msgctxt "u3HDMR"
-msgid "Nobody yet"
-msgstr "Jeszcze nikt"
+msgctxt "tWYiDO"
+msgid "No teacher yet"
+msgstr "Jeszcze bez nauczyciela"
 
 #. Over a school's classes that somebody doesn't teach, under their own.
 #: src/app/[lang]/(app)/classes/page.tsx
@@ -5548,6 +5547,14 @@ msgctxt "childComingUp"
 msgid "Coming up"
 msgstr "Najbliższe dni"
 
+#. [button] A parent tells the school that their child, {name}, won't come or comes later.
+#. [button] A parent tells the school that their only child there, {name}, won't come, or comes later.
+#: src/components/family/child-doors.tsx
+#: src/components/family/family-day.tsx
+msgctxt "ECxQeC"
+msgid "Say {name} is away or late"
+msgstr "Zgłoś nieobecność lub spóźnienie: {name}"
+
 #. [button] A parent writes to somebody at their child's school.
 #: src/components/family/child-doors.tsx
 msgctxt "tPTkP0"
@@ -5606,12 +5613,6 @@ msgstr "Wszystkie Państwa dzieci w jednym miejscu"
 msgctxt "PRUFv4"
 msgid "Say who’s away or late"
 msgstr "Zgłoś nieobecność lub spóźnienie"
-
-#. [button] A parent tells the school that their only child there, {name}, won't come, or comes later.
-#: src/components/family/family-day.tsx
-msgctxt "ECxQeC"
-msgid "Say {name} is away or late"
-msgstr "Zgłoś nieobecność lub spóźnienie: {name}"
 
 #: src/components/family/family-details.tsx
 msgctxt "AoJX8H"
@@ -5704,15 +5705,6 @@ msgstr "Jaki Państwa e-mail lub telefon ma szkoła?"
 msgctxt "hW8aYI"
 msgid "Which email does the school have for you?"
 msgstr "Jaki Państwa e-mail ma szkoła?"
-
-#. Under a question from a teacher: opens the message, to write back instead of picking an answer.
-#: src/components/family/family-questions.tsx
-#: src/components/messages/talk.tsx
-#: src/components/work/check-frame.tsx
-#: src/components/work/check-hand-in.tsx
-msgctxt "RAa0ul"
-msgid "Write to {name}"
-msgstr "Napisz do: {name}"
 
 #. After a parent answered a school's question. {answer} is what they pressed, such as Yes.
 #: src/components/family/family-questions.tsx
@@ -8180,7 +8172,7 @@ msgctxt "R5Imbq"
 msgid "No weekly goal"
 msgstr "Bez celu na tydzień"
 
-#. On a language class's page, over “This week”: how many of its students practiced all the minutes their teacher asks for.
+#. On a language class's page, over “20 minutes a week”: how many of its students practiced all the minutes their teacher asks for.
 #: src/components/language/language-cover.tsx
 msgctxt "3umCP0"
 msgid "{done} of {count} did their minutes"
@@ -8212,14 +8204,14 @@ msgid "None of these"
 msgstr "Żaden z nich"
 
 #: src/components/language/learning-now.tsx
-msgctxt "Jrhx2u"
-msgid "{weekday}, {minutes} min"
-msgstr "{weekday}, {minutes} min"
-
-#: src/components/language/learning-now.tsx
 msgctxt "Dnd3zT"
 msgid "<1"
 msgstr "<1"
+
+#: src/components/language/learning-now.tsx
+msgctxt "Jrhx2u"
+msgid "{weekday}, {minutes} min"
+msgstr "{weekday}, {minutes} min"
 
 #: src/components/language/learning-now.tsx
 msgctxt "HVJMDG"
@@ -8988,7 +8980,6 @@ msgstr "Nauczyciel z tobą porozmawia"
 
 #: src/components/marks/no-papers.tsx
 #: src/components/marks/report-cards.tsx
-#: src/components/marks/term-head.tsx
 msgctxt "vq6cgR"
 msgid "See what’s missing"
 msgstr "Zobacz, czego brakuje"
@@ -9323,11 +9314,6 @@ msgctxt "_OEVr7"
 msgid "Add something to grade"
 msgstr "Dodaj coś do oceny"
 
-#: src/components/marks/term-table.tsx
-msgctxt "yMQ3Qd"
-msgid "{count, plural, one {# missing grade} other {# missing grades}}"
-msgstr "{count, plural, one {Brakuje # oceny} few {Brakuje # ocen} many {Brakuje # ocen} other {Brakuje # oceny}}"
-
 #. A student's result for the term.
 #: src/components/marks/term-table.tsx
 msgctxt "BQRVjs"
@@ -9355,6 +9341,11 @@ msgstr "Tego nie można już zmienić."
 msgctxt "_L-ZS6"
 msgid "{count, plural, one {Someone else just changed that one. It shows theirs.} other {Someone else just changed # of these. They show theirs.}}"
 msgstr "{count, plural, one {Ktoś inny właśnie to zmienił. Widać nową wersję.} few {Ktoś inny właśnie zmienił # z nich. Widać nowe wersje.} many {Ktoś inny właśnie zmienił # z nich. Widać nowe wersje.} other {Ktoś inny właśnie zmienił # z nich. Widać nowe wersje.}}"
+
+#: src/components/marks/use-missing-name.ts
+msgctxt "yMQ3Qd"
+msgid "{count, plural, one {# missing grade} other {# missing grades}}"
+msgstr "{count, plural, one {Brakuje # oceny} few {Brakuje # ocen} many {Brakuje # ocen} other {Brakuje # oceny}}"
 
 #: src/components/marks/use-paste-marks.ts
 msgctxt "NDFBuN"
@@ -9715,6 +9706,13 @@ msgstr "{name} nie pracuje już w tej szkole."
 msgctxt "MmfHIA"
 msgid "Nobody in this family gets messages now. The office can change that."
 msgstr "Nikt w tej rodzinie nie dostaje teraz wiadomości. Może to zmienić sekretariat."
+
+#: src/components/messages/talk.tsx
+#: src/components/work/check-frame.tsx
+#: src/components/work/check-hand-in.tsx
+msgctxt "RAa0ul"
+msgid "Write to {name}"
+msgstr "Napisz do: {name}"
 
 #. [button] Over the last messages of a conversation: shows the ones before them.
 #: src/components/messages/talk.tsx
@@ -10559,12 +10557,6 @@ msgctxt "UTf5VN"
 msgid "Choose who gets them"
 msgstr "Wybierz, kto je dostaje"
 
-#. To a teacher, when a student's adults are on file and none of them gets messages.
-#: src/components/person/person-cover.tsx
-msgctxt "C9fZlC"
-msgid "Ask the office to add an email"
-msgstr "Poproś sekretariat o dodanie e-maila"
-
 #. Nobody in a student's family has a phone or an email the school can use.
 #: src/components/person/person-cover.tsx
 msgctxt "hIAyKS"
@@ -10582,6 +10574,12 @@ msgstr "Znajdź ćwiczenia: {name}"
 msgctxt "qB7leW"
 msgid "Leaving the school"
 msgstr "Odejście ze szkoły"
+
+#. On a student's card “Family”: no adult of theirs gets the school's messages. The family is who doesn't get them.
+#: src/components/person/student-doors.tsx
+msgctxt "jyFrNv"
+msgid "Gets no messages"
+msgstr "Nie dostaje wiadomości"
 
 #. A student's grades of a term, on paper.
 #: src/components/person/student-doors.tsx

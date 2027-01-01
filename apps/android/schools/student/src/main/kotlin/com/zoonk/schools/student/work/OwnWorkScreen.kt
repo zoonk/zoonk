@@ -201,7 +201,6 @@ private fun HandIn(
         var writing by rememberSaveable { mutableStateOf(false) }
         val takesText = SeeHandInOutput.Accepts.TEXT in task.accepts && (marked == null || isOpen)
         val offerWrite = isOpen && takesText && task.accepts.size > 1 && task.readFor == null && !writing && model.text.text.isEmpty()
-        WorkFiles(task, model, app, if (offerWrite) ({ writing = true }) else null)
         if (takesText && !offerWrite) {
             if (isOpen) {
                 WrittenAnswer(model)
@@ -209,6 +208,7 @@ private fun HandIn(
                 Text(task.text, style = MaterialTheme.typography.bodyLarge)
             }
         }
+        WorkFiles(task, model, app, if (offerWrite) ({ writing = true }) else null)
         if (isOpen) PageNote(model)
         if (task.state == State.HANDED_IN) WithTeacher()
     }

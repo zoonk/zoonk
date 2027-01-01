@@ -43,10 +43,8 @@ import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.rememberRecordTap
 import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
@@ -54,7 +52,6 @@ import com.zoonk.schools.api.models.SeeHandInOutput
 import com.zoonk.schools.api.models.WorkFile
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.files.AddFile
-import com.zoonk.schools.files.FilePicker
 import com.zoonk.schools.files.rememberFilePicker
 import com.zoonk.schools.files.rememberOpeningFile
 import com.zoonk.schools.ui.Door
@@ -82,11 +79,6 @@ internal fun WorkFiles(
     val picker = rememberFilePicker(model::add)
     val accepts = task.accepts
     val canAdd = model.isOpen && accepts.any { it != SeeHandInOutput.Accepts.TEXT }
-    if (canAdd && task.readFor != null && task.files.isEmpty() && model.unsent.isEmpty()) {
-        // For a text a photo is the other way to write it, so it stays small until there is one.
-        AddPage(model.uploading > 0, picker)
-        return
-    }
     if (task.files.isEmpty() && !canAdd) return
     val workId = task.workId?.toString()
 
@@ -139,19 +131,6 @@ internal fun WorkFiles(
 
 @Composable
 private fun Modifier.muted() = background(MaterialTheme.colorScheme.surfaceContainerHigh)
-
-/** For whoever wrote on paper: a photo of the page. */
-@Composable
-private fun AddPage(
-    isBusy: Boolean,
-    picker: FilePicker,
-) {
-    AddFile(picker) { open ->
-        OutlinedButton(onClick = open, busy = isBusy, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_photo_camera) }) {
-            Text(stringResource(R.string.school_work_photo_of_page))
-        }
-    }
-}
 
 @Composable
 private fun RecordTile(

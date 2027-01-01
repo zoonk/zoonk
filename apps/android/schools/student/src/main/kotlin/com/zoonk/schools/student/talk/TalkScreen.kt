@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -294,7 +293,7 @@ private fun Waiting(
         if (coming != null) {
             stringResource(R.string.school_talk_coming, one.shortName)
         } else {
-            pluralStringResource(R.plurals.school_talk_known, 1, one.shortName)
+            stringResource(R.string.school_talk_known, one.shortName)
         }
     Column(
         Modifier.fillMaxWidth().padding(vertical = 36.dp),

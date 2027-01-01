@@ -8,7 +8,7 @@
         <item quantity="other">%d students</item>
     </plurals>
     <!-- A subject that has no teacher. -->
-    <string name="school_classes_nobody">Nobody yet</string>
+    <string name="school_classes_nobody">No teacher yet</string>
     <!-- [date-and-time] A day and the time a class starts, such as Thursday at 9:00. -->
     <string name="school_classes_next">%1$s at %2$s</string>
     <string name="school_class_subjects">Subjects</string>
@@ -59,11 +59,8 @@
     <string name="school_relation_uncle">Uncle</string>
     <string name="school_note_what">What happened?</string>
     <string name="school_note_more">Say more</string>
-    <string name="school_note_who_reads">Who can read it</string>
-    <!-- Who can read a note about a student: only the people who teach them. -->
-    <string name="school_note_teachers">Their teachers</string>
-    <!-- Who can read a note about a student: their teachers and their family. -->
-    <string name="school_note_family">Their family too</string>
+    <string name="school_note_family">The family sees it</string>
+    <string name="school_note_allowed">The adults your school lets see them</string>
     <string name="school_note_family_reads">Their family can read it</string>
     <string name="school_note_contact_told">The school’s contact is told too</string>
     <string name="school_note_save">Save</string>

@@ -6,12 +6,16 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.schools.api.SchoolsServices
+import com.zoonk.schools.api.models.FindPeopleInput
+import com.zoonk.schools.api.models.FindPeopleOutputPeopleInner
 import com.zoonk.schools.api.models.ListClassesInput
 import com.zoonk.schools.api.models.ListClassesOutput
 import com.zoonk.schools.api.models.MoveLanguageStudentInput
 import com.zoonk.schools.api.models.MoveLanguageStudentOutput
 import com.zoonk.schools.api.models.RemoveNoteInput
 import com.zoonk.schools.api.models.SaveNoteInput
+import com.zoonk.schools.api.models.SeeAlarmsInput
+import com.zoonk.schools.api.models.SeeAlarmsOutput
 import com.zoonk.schools.api.models.SeeClassInput
 import com.zoonk.schools.api.models.SeeClassLearningInput
 import com.zoonk.schools.api.models.SeeClassLearningOutput
@@ -109,6 +113,20 @@ class ClassesStore(
     private val families =
         cache.keyed<String, List<SeeStudentFamilyOutputInner>>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, personId ->
             read(session) { contacts.seeStudentFamily(SeeStudentFamilyInput(personId.id())) }.data
+        }
+
+    suspend fun alarms(schoolId: String): MutationResult<SeeAlarmsOutput> =
+        cache.request(shows = null) { session ->
+            read(session) { attendance.seeAlarms(SeeAlarmsInput(schoolId.id())) }.data
+        }
+
+    suspend fun findStudents(
+        schoolId: String,
+        typed: String,
+    ): MutationResult<List<FindPeopleOutputPeopleInner>> =
+        cache.request(shows = null) { session ->
+            val input = FindPeopleInput(schoolId = schoolId.id(), typed = typed)
+            read(session) { people.findPeople(input) }.data.people.filter { it.isStudent && !it.hasLeft && it.classes.isNotEmpty() }
         }
 
     fun list(schoolId: String): Resource<ListClassesOutput> = lists[schoolId]

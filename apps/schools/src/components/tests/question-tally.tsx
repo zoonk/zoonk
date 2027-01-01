@@ -48,7 +48,7 @@ export function QuestionTally({ question }: { question: Question }) {
   const { blanks, choices, language, of, right } = question;
   // On paper, somebody can fill in two circles and mean both.
   const both = of - blanks - choices.reduce((sum, { count }) => sum + count, 0);
-  const most = Math.max(1, blanks, both, ...choices.map(({ count }) => count));
+  const most = Math.max(1, of);
 
   if (choices.length === 0) {
     return (
