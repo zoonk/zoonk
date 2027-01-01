@@ -167,13 +167,15 @@ describe("a learning path", () => {
       { key },
     );
 
-  const listGiven = () =>
-    school.within((db) =>
-      db.query.assignments.findMany({
-        orderBy: { createdAt: "asc" },
-        where: { classId, path: { isNotNull: true } },
-      }),
+  /** In the order they're done: a path's are all given in one moment. */
+  const listGiven = async () => {
+    const given = await school.within((db) =>
+      db.query.assignments.findMany({ where: { classId, path: { isNotNull: true } } }),
     );
+
+    const placeOf = (row: (typeof given)[number]) => readPathPlace(row)?.position ?? 0;
+    return given.toSorted((a, b) => placeOf(a) - placeOf(b));
+  };
 
   const askFor = (itemId: string) =>
     askForMissing({ asks: [{ classSubjectId, gradeKey: "6", itemIds: [itemId], skillIds: [] }] });

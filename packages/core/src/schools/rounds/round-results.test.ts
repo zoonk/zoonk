@@ -159,7 +159,10 @@ describe("what a town's test shows, and to whom", () => {
     vi.setSystemTime(new Date("2026-09-19T15:00:00Z"));
 
     await expect(listPoints()).resolves.toContainEqual({ outOf: 3, points: expect.any(Number) });
-    await expect(listLearned()).resolves.toMatchObject([{ key: "math", met: 1 }]);
+
+    await expect(listLearned()).resolves.toMatchObject([
+      { key: "math", skills: [{ level: expect.any(String) }] },
+    ]);
 
     await expect(look()).resolves.toMatchObject({
       hasSheet: true,
