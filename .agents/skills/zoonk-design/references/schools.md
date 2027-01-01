@@ -10,7 +10,7 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 
 ## A page
 
-- **The cover is what's now:** one picture, a name, one line, one black button. What can be read first opens from the line itself, which ends with a chevron ("Practice, 3 questions ›"). The button opens or starts something. It never sends anything and never answers a question: two answers weigh the same and are both plain, and what goes out says to whom ("Give it to 7B", "Send to 26 families").
+- **The cover is what's now:** one picture, a name, one line, one black button. What can be read first opens from the line, which ends with a chevron ("Practice, 3 questions ›"). The button opens or starts something, never somebody else's job: that's an amber line on its card. It never sends or answers: two answers weigh the same and are both plain, and what goes out says to whom ("Give it to 7B").
 - **Doors are everything else:** cards with a picture over a name, each its own page. A teacher's class has six, always in this order: Students, Give work, Their work, Ask the class, Plan, Grades. What's rare is in "…", such as its papers to print, and is a door only for whoever does it every day, as the office does.
 - **Bare faces open somebody, cards with a face are to mark.** When both looked the same, a teacher was afraid that opening one would mark them away.
 - **An empty page is a cover:** its picture without color, what isn't there yet, and the button that makes the first one when the reader can. Never a lone sentence.
