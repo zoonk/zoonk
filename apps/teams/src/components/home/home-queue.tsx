@@ -13,12 +13,14 @@ const NO_ITEMS: readonly QueueItem[] = [];
 /** What waits for somebody, and what they finished where there's room left. */
 export function HomeQueue({
   also = NO_ITEMS,
+  empty,
   entries,
   finished = NOTHING,
   ...onHome
 }: OnHome & {
   /** After what waits, such as the first thing a company made and hasn't given. */
   also?: readonly QueueItem[];
+  empty?: React.ReactNode;
   entries: readonly QueueEntry[];
   finished?: z.output<typeof seeToday.output>["finished"];
 }) {
@@ -26,6 +28,7 @@ export function HomeQueue({
 
   return (
     <Queue
+      empty={empty}
       finished={finished.map((one) => toFinishedItem(onHome.company, one))}
       items={[...entries.map((entry) => toItem(entry)), ...also]}
     />

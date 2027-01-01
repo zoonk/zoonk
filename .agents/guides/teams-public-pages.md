@@ -1,0 +1,18 @@
+# The public pages of Zoonk for Teams
+
+The pages of teams.zoonk.com anybody can open: static, in every app language, English at the root. The signed-in app beside them has its own rules ([Teams](../../apps/teams/AGENTS.md)).
+
+- **They're `[lang]/(site)`,** drawn with the public site's kit ([public site](../skills/zoonk-design/references/public-site.md)). `teams.css` holds only what this site alone has. They load `public-site.css`, a small sheet; `(app)` imports `utilities.css` instead.
+- **Every page is built in every currency we charge in.** A page is a component that takes a `currency` (`src/components/pages/`), listed in `src/lib/site-pages.ts`. Its own address is in dollars and `/in/<currency>/…` holds the others, which the proxy serves at the page's own address by the visitor's country. A new page adds its path to `src/lib/site-paths.ts`, its entry in that list and its route file.
+- **Amounts come from `@zoonk/company-prices/team-amounts`.** Never write one in a page. What AI costs is always "about". Never say how an amount is made up.
+- **The price names what's charged:** "a month for each person, plus new lessons and practice", never "the AI you use", which people read as their own ChatGPT. `/pricing` lists everything our AI does that costs, with its price.
+- **Our logo says only "for teams",** so each page names Zoonk in its first screen.
+- **Each law has a page of its own,** `/required/<card id>`, made whole from its card in `@zoonk/core/requirements`, so a page never says what the card doesn't. It exists in English and in the card's languages (`src/lib/laws.ts`), and other languages lead to the English one. A new place needs its name in `law-words.ts` and its picture in `law-page.tsx`.
+- **"Ready" and a law's lessons show only while they're written** in the page's language (`listReadyLaws`).
+- **The box posts its sentence to `/start/see`,** a plain form that works before scripts load, and that press alone may ask a model. Every other "Start" is a link to `getStartHref` (`src/lib/start-path.ts`), whose page only reads: it opens what `?need=` says by its own words, or shows the box. Never start AI from an address, since crawlers open them all.
+- **What a visitor saw is in their browser** (`src/lib/visit.ts`) until they have a company, and `bringVisit` puts it there. A company's own page never takes somebody's words from an address: `carryNeed` hands them over.
+- **The guides for a company's own AI** (`/docs`) are the Markdown in `public/docs`, in English only, drawn by `@zoonk/ui/components/site-docs` as Zoonk for Brands' are. A new page goes in `src/docs/slugs.ts` and `index.md`. `tools.md` and `openapi.json` are written by `pnpm openapi:generate`.
+- **`/terms`** is ours, in `src/components/pages/terms/<language>.mdx`. What it promises is true of the code, so a change to a price, a limit, what's kept or what a company sees changes it too, in every language it has.
+- **`/privacy` draws `@zoonk/core/teams/what-company-sees`,** so a change to that list changes the page and what the code allows together. Each sentence on `/privacy` and `/pricing` is true of the code.
+- **The pages' pictures** are the studio's `team-*` screens, listed in `src/lib/pieces.ts`. Each is the app's own component with made-up data, never a copy. The studio stubs server actions, so only one that reads can't be. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:site-stills --site teams --base http://127.0.0.1:5199`. A language with no picture yet shows the English one.
+- **Words nobody translated yet show in English,** since a page with a blank title can't be built.

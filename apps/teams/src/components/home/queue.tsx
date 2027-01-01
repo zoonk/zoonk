@@ -52,12 +52,16 @@ function Card({ item, onPick }: { item: QueueItem; onPick: () => void }) {
 
 /**
  * What waits for somebody: the first as the cover, the next ones as cards, or as rows on a phone. `finished` fills what
- * room is left.
+ * room is left. It stays on the page with nothing waiting too: the last thing somebody answers leaves the list as they
+ * answer it, and its cover still says so until "Next".
  */
 export function Queue({
+  empty,
   finished,
   items,
 }: {
+  /** In its place once nothing waits. */
+  empty?: React.ReactNode;
   finished: readonly QueueItem[];
   items: readonly QueueItem[];
 }) {
@@ -88,6 +92,10 @@ export function Queue({
     setPickedKey(null);
     top.current?.focus({ preventScroll: true });
   };
+
+  if (!settled && !cover && cards.length === 0) {
+    return empty;
+  }
 
   return (
     <div className="outline-none" ref={top} tabIndex={-1}>

@@ -246,18 +246,27 @@ export async function readCoverage(
         .map((work) => [work.personId, work]),
     );
 
-    const proofs = (recordsOf.get(trainingId) ?? []).map((record) => ({
-      lawGroup: record.lawGroup,
-      personId: record.personId,
-      until: findUntil(record, {
-        company,
-        groups: listGivings(record.personId, trainingId).map(({ lawGroup }) => lawGroup),
-        law: laws.get(trainingId),
-        records: theirEarliest.get(record.personId) ?? [],
-        round: openOf.get(record.personId)?.assignment,
-        said: personOf.get(record.personId)?.lawGroups ?? [],
-      }),
-    }));
+    const law = laws.get(trainingId);
+
+    const proofs = (recordsOf.get(trainingId) ?? []).map((record) => {
+      const { lawGroup, personId } = record;
+      const round = openOf.get(personId)?.assignment;
+
+      // With neither a law nor a round of the company's own, only an end somebody wrote on it ends it.
+      const until =
+        law || round
+          ? findUntil(record, {
+              company,
+              groups: listGivings(personId, trainingId).map((giving) => giving.lawGroup),
+              law,
+              records: theirEarliest.get(personId) ?? [],
+              round,
+              said: personOf.get(personId)?.lawGroups ?? [],
+            })
+          : record.until;
+
+      return { lawGroup, personId, until };
+    });
 
     const reached = [
       ...new Set([
