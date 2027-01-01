@@ -57,6 +57,10 @@ describe(checkExamPay, () => {
       "thousands cut at the space that sets them apart",
       { amount: 25, currency: "EUR", passage: "Salaire : € 25", text: "Salaire : € 25 000 brut" },
     ],
+    [
+      "a code only the notice uses, which a phone can't show an amount in",
+      { amount: 8000, currency: "RMB", passage: "RMB 8,000", text: "Salary: RMB 8,000" },
+    ],
   ])("drops %s", (_case, input) => {
     expect(check(input)).toBeNull();
   });

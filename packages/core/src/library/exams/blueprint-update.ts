@@ -94,13 +94,7 @@ export async function prepareUpdatedBlueprint({
   // A mock kept from documents read before isn't a reading of these, so no re-read merges with it.
   const keepsStoredMock = !next.structure.mock && content.structure.mock;
   const { annexHashes, ...edition } = content.edition;
-  // Another version of the notice can pay something else, so its pay is looked up again.
-  const pay = isSameNotice({ read: input.content, stored: read }) ? read.edition.pay : undefined;
-
-  const written = {
-    ...content,
-    edition: { ...edition, ...(!keepsStoredMock && { annexHashes }), ...(pay && { pay }) },
-  };
+  const written = { ...content, edition: keepsStoredMock ? edition : { ...edition, annexHashes } };
 
   return { board, changes, content: written, next, read, stored };
 }
@@ -156,9 +150,12 @@ export function toWrittenContent({
     reading: next.edition,
   });
 
+  // Another version of the notice can pay something else, so its pay is looked up again.
+  const pay = isSameNotice({ read: next, stored: read }) ? latest.edition.pay : undefined;
+
   return {
     ...content,
-    edition,
+    edition: { ...edition, ...(pay && { pay }) },
     structure: carryPastPapers({ board, latest, merged: content.structure, read }),
   };
 }

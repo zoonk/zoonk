@@ -9,6 +9,9 @@ const NOTICE_MARKS: ReadonlyMap<string, string> = new Map([["Rs", "INR"]]);
 
 const AMOUNT = /\d{1,3}(?: \d{3})+(?:[.,]\d+)?(?!\d)|\d(?:[\d.,']*\d)?/gu;
 
+/** A code only a notice writes, such as "RMB", is no currency an app can show an amount in. */
+const CURRENCIES: ReadonlySet<string> = new Set(Intl.supportedValuesOf("currency"));
+
 /** The quote's parts: the cells it skips, and the ones a table's text splits, aren't the page's words. */
 const PART_MARK = /\.{3}|\|/u;
 
@@ -74,7 +77,7 @@ export function checkExamPay({
 }): (ExamPay & { citation: { passage: string; sourceId: string } }) | null {
   const pay = examPaySchema.safeParse({ amount, currency, per }).data;
 
-  if (!pay) {
+  if (!pay || !CURRENCIES.has(currency)) {
     return null;
   }
 
