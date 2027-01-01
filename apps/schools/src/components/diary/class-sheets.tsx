@@ -1,13 +1,11 @@
 import { PaperPage } from "@/components/app/paper-page";
-import { readClassSetup } from "@/components/classes/read-class-setup";
-import { toClassView } from "@/components/classes/to-class-view";
+import { readClassView } from "@/components/classes/read-class-view";
 import { getTimetablePath } from "@/lib/class-paths";
 import { getPapersPath } from "@/lib/school-paths";
 import { listTimetableDays, toTimetable } from "@zoonk/core/schools/classes/class-timetable";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
@@ -87,13 +85,11 @@ export async function AttendanceSheet({
 }
 
 export async function TimetableSheet({ classId }: { classId: string }) {
-  const [setup, language, t] = await Promise.all([
-    readClassSetup(classId),
-    getAppLocale(),
+  const [{ cycle, subjects, name, week: weekDays }, t] = await Promise.all([
+    readClassView(classId),
     getExtracted(),
   ]);
 
-  const { cycle, subjects, name, week: weekDays } = toClassView({ language, setup });
   const rows = toTimetable(subjects);
   const title = t("Timetable");
 

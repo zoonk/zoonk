@@ -17,6 +17,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted, useFormatter } from "next-intl";
 import { type PictureKind, getKindPicture } from "../look/kind-stickers";
+import { StudentStack } from "../look/student-stack";
 import { type WaitingThing } from "../look/waiting-cards";
 
 /** One face, or a few overlapped, in a card's picture. */
@@ -134,16 +135,7 @@ export function useContentThings({
       }),
     })),
     ...stuck.map(({ classId, classSubjectId, schoolId, skill, students }): WaitingThing => ({
-      art: (
-        <FaceStack
-          isNamed
-          most={MOST_FACES}
-          people={students
-            .slice(0, MOST_FACES)
-            .map(({ name, personId }) => ({ id: personId, name: name.full }))}
-          size={FACES_SIZE}
-        />
-      ),
+      art: <StudentStack most={MOST_FACES} size={FACES_SIZE} students={students} />,
       crest: crestOf({ schoolId }),
       key: `${classSubjectId}:stuck`,
       line: skill,
