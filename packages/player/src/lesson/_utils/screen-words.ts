@@ -70,8 +70,11 @@ function getParts(step: PlayableTeachingStep, state: LessonPlayerState): Part[] 
     }
     case "summary":
       return step.content.ideas.map((idea) => idea.text);
-    case "workedExample":
-      return [step.content.title, step.content.problem, step.content.steps[0]?.text];
+    case "workedExample": {
+      const { problem, steps, title } = step.content;
+      const [first] = steps;
+      return [title, problem, first?.text, first?.math && `$$${first.math}$$`];
+    }
     default:
       return step satisfies never;
   }

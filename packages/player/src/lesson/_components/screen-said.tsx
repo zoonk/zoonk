@@ -1,17 +1,19 @@
 "use client";
 
 import {
+  type GrammarTip,
   type StepContentByKind,
   parseStepContent,
 } from "@zoonk/core/library/steps/contract/step-contract";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
+import { useTipLeads } from "@zoonk/learn/language/grammar-tip/use-tip-leads";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useEffectEvent, useState } from "react";
 import { usePromptAudio } from "../../player-audio-context";
 import { isLanguageStep } from "../_utils/lesson-steps";
 import { type ScreenWords, getScreenWords } from "../_utils/screen-words";
@@ -33,14 +35,48 @@ function wait(ms: number): Promise<void> {
   });
 }
 
-/** The screen's own sound is heard first. A press before its end means the learner moved on. */
-function useIsSaying(): boolean {
+/** The screen the learner is on, and whether they've yet to hear it. */
+export type ScreenArrival = { isNew: boolean; onSaid: () => void; visit: string };
+
+/**
+ * New each time the learner moves to another screen, until it's said: one drawn again, as in
+ * another script, says nothing. The first one is read as the lesson opens. Call where the lesson
+ * stays mounted across screen changes.
+ */
+export function useScreenArrival(visit: string): ScreenArrival {
+  const [seen, setSeen] = useState({ isNew: false, visit });
+
+  if (seen.visit !== visit) {
+    setSeen({ isNew: true, visit });
+  }
+
+  return {
+    isNew: seen.isNew || seen.visit !== visit,
+    onSaid: () => setSeen((latest) => ({ ...latest, isNew: false })),
+    visit,
+  };
+}
+
+/** The screen's own sound is heard first. A verdict that came meanwhile matters more than these. */
+function useIsSaying({ isNew, onSaid }: ScreenArrival): boolean {
   const player = useSpeechPlayer();
+  const { phase } = useLessonPlayer().state;
+  const openedIn = useFirstValue(phase);
   const [isSaying, setIsSaying] = useState(false);
 
+  const start = useEffectEvent(() => setIsSaying(phase === openedIn));
+
+  const end = useEffectEvent(() => {
+    setIsSaying(false);
+    onSaid();
+  });
+
   useEffect(() => {
+    if (!isNew) {
+      return;
+    }
+
     const left = new AbortController();
-    const leave = () => left.abort();
 
     const say = async () => {
       await wait(FOCUS_READ_MS);
@@ -50,20 +86,17 @@ function useIsSaying(): boolean {
         return;
       }
 
-      document.removeEventListener("click", leave, { capture: true });
-      setIsSaying(true);
+      start();
       await wait(TAKEN_MS);
-      setIsSaying(false);
+
+      if (!left.signal.aborted) {
+        end();
+      }
     };
 
-    document.addEventListener("click", leave, { capture: true });
     void say();
-
-    return () => {
-      document.removeEventListener("click", leave, { capture: true });
-      leave();
-    };
-  }, [player]);
+    return () => left.abort();
+  }, [isNew, player]);
 
   return isSaying;
 }
@@ -187,13 +220,31 @@ function useLanguageWords(): (step: PlayableLanguageStep) => ScreenWords[] {
   };
 }
 
+/** A tip's example is a line of its own in the language it teaches, as `GrammarTipSteps` draws it. */
+function useTipWords(): (tip: GrammarTip) => ScreenWords[] {
+  const { correct, wrong } = useTipLeads();
+
+  return ({ language, steps }) =>
+    steps.flatMap(({ mistake, parts, text, translation }) => [
+      { text },
+      ...(mistake ? [app(wrong), { language, text: mistake }, app(correct)] : []),
+      { language, text: parts.map((part) => part.text).join("") },
+      { text: translation ?? "" },
+    ]);
+}
+
 function useStepWords(step: PlayableLibraryStep): ScreenWords[] {
   const t = useExtracted();
   const { state } = useLessonPlayer();
   const getLanguageWords = useLanguageWords();
+  const getTipWords = useTipWords();
 
   if (isLanguageStep(step)) {
     return getLanguageWords(step);
+  }
+
+  if (step.kind === "explanation" && step.content.tip) {
+    return [{ text: step.content.title ?? "" }, ...getTipWords(step.content.tip)];
   }
 
   const words = getScreenWords(step, state);
@@ -225,19 +276,25 @@ function SaidWords({ words }: { words: readonly ScreenWords[] }) {
   ));
 }
 
-function Says({ words }: { words: readonly ScreenWords[] }) {
-  const isSaying = useIsSaying();
+function Says({ arrival, words }: { arrival: ScreenArrival; words: readonly ScreenWords[] }) {
+  const isSaying = useIsSaying(arrival);
 
   return <StatusRegion className="sr-only">{isSaying && <SaidWords words={words} />}</StatusRegion>;
 }
 
 /** Continue keeps the focus, so a screen reader hears what each new screen says from here. */
-export function ScreenSaid({ step }: { step: PlayableLibraryStep }) {
+export function ScreenSaid({
+  arrival,
+  step,
+}: {
+  arrival: ScreenArrival;
+  step: PlayableLibraryStep;
+}) {
   const presented = usePresentedStep() ?? step;
-  return <Says words={useStepWords(presented)} />;
+  return <Says arrival={arrival} key={arrival.visit} words={useStepWords(presented)} />;
 }
 
-export function LessonMapSaid() {
+export function LessonMapSaid({ arrival }: { arrival: ScreenArrival }) {
   const t = useExtracted();
   const { lesson } = useLessonPlayerConfig();
   const ideas = lesson.summary?.ideas ?? [];
@@ -250,6 +307,7 @@ export function LessonMapSaid() {
 
   return (
     <Says
+      arrival={arrival}
       words={[
         { isApp: true, text: title },
         ...ideas.map(({ label, text }) => ({ text: label || text })),

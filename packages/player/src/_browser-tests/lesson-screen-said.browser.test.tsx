@@ -6,7 +6,7 @@ import { tabTo } from "../_test-utils/keyboard";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
-import { contentStep, explanationStep, languageStep } from "../preview/preview-steps";
+import { contentStep, explanationStep, languageStep, teachingStep } from "../preview/preview-steps";
 
 const WELL_PAST_FOCUS_MS = 400;
 const DESKTOP = { height: 800, width: 1280 };
@@ -27,6 +27,12 @@ async function continueWithKeys() {
 
 function open(steps: PlayableLibraryStep[], languages?: Parameters<typeof buildLesson>[1]) {
   renderLessonPlayer({ lesson: buildLesson(steps, languages) });
+}
+
+function saidLanguages(): (string | null)[] {
+  return [...document.querySelectorAll("main [aria-live].sr-only span")].map((part) =>
+    part.getAttribute("lang"),
+  );
 }
 
 describe("what a screen reader hears on each new screen", () => {
@@ -87,7 +93,7 @@ describe("what a screen reader hears on each new screen", () => {
     });
   });
 
-  it("waits for the word's own sound, then says the word and its meaning each in its language", async () => {
+  it("waits for the word's own sound, played slowly again too, then says the word and its meaning each in its language", async () => {
     await atViewport(DESKTOP, async () => {
       const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
       const sounds = play.mock.contexts as HTMLMediaElement[];
@@ -114,15 +120,62 @@ describe("what a screen reader hears on each new screen", () => {
 
       expect(said()).toBe("");
 
+      await page.getByRole("button", { name: "Play slowly" }).click();
+
       sounds.at(-1)?.dispatchEvent(new Event("ended"));
 
       await expect.poll(said).toBe("rent. aluguel.");
 
-      const languages = [...document.querySelectorAll("main [aria-live].sr-only span")].map(
-        (part) => part.getAttribute("lang"),
+      expect(saidLanguages()).toStrictEqual(["en", "pt"]);
+    });
+  });
+
+  it("says an explanation the learner asked for before the lesson's first question", async () => {
+    await atViewport(DESKTOP, async () => {
+      open([
+        teachingStep("typedAnswer"),
+        explanationStep({ text: "Electrons spread out.", title: "First idea" }),
+      ]);
+
+      await page.getByRole("button", { name: "Explain first" }).click();
+
+      await expect.poll(said).toBe("First idea. Electrons spread out.");
+    });
+  });
+
+  it("says which of a grammar tip's sentences is wrong, each in the language it teaches", async () => {
+    await atViewport(DESKTOP, async () => {
+      open(
+        [
+          explanationStep({ text: "Uma dica vem aí.", title: "Antes" }),
+          explanationStep({
+            text: "Use “a” antes de consoante.",
+            tip: {
+              language: "en",
+              steps: [
+                {
+                  mistake: "I rent an house.",
+                  parts: [{ text: "I rent " }, { mark: true, text: "a" }, { text: " house." }],
+                  text: "Use “a” antes de consoante",
+                  translation: "Eu alugo uma casa.",
+                },
+              ],
+            },
+            title: "A ou an",
+          }),
+        ],
+        { language: "pt", targetLanguage: "en" },
       );
 
-      expect(languages).toStrictEqual(["en", "pt"]);
+      await continueWithKeys();
+
+      await expect
+        .poll(said)
+        .toBe(
+          "A ou an. Use “a” antes de consoante. Wrong. I rent an house. Correct version. I rent a house. Eu alugo uma casa.",
+        );
+
+      expect(saidLanguages()).toStrictEqual(["pt", "pt", null, "en", null, "en", "pt"]);
     });
   });
 });

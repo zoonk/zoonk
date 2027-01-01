@@ -4,7 +4,6 @@ import { QuestionOptionProvider } from "@zoonk/learn/_components/question-option
 import { getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
 import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { PendingMoment } from "@zoonk/learn/session/pending-moment";
-import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Activity, Suspense, lazy, useEffect, useRef, useState } from "react";
@@ -13,7 +12,7 @@ import { playScreen } from "../activities/play/load-play-screen";
 import { type PlayStep, getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
-import { ScreenSaid } from "./_components/screen-said";
+import { type ScreenArrival, ScreenSaid, useScreenArrival } from "./_components/screen-said";
 import { isDrawnTry } from "./_utils/drawn-steps";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isReadStep } from "./_utils/lesson-steps";
@@ -68,6 +67,9 @@ function LessonContent() {
   const shown = screen.step && getScreenRef(state, screen.step.id);
   const kept = useKeptScreens(played, shown);
   const playing = getPlayStep(screen);
+  const isBridge = screen.practice?.view === "bridge";
+  const place = state.phase === "map" ? "map" : `${state.position}:${screen.step?.id}`;
+  const arrival = useScreenArrival(`${place}:${isBridge}`);
 
   if (state.run.status === "refused") {
     return <LessonAccessScreen refusal={state.run.refusal} />;
@@ -84,7 +86,7 @@ function LessonContent() {
   if (screen.step?.kind === "activity" && screen.step.content.template === "speak") {
     return (
       <ScreenBarSlots key={screen.step.id}>
-        {turn && <ScreenSaid step={screen.step} />}
+        <ScreenSaid arrival={arrival} step={screen.step} />
         <SpeakScreen stepId={screen.step.id} content={screen.step.content} />
       </ScreenBarSlots>
     );
@@ -93,9 +95,7 @@ function LessonContent() {
   if (playing) {
     return (
       <Suspense fallback={<ActivityCanvasSkeleton />}>
-        {turn && screen.step && screen.practice?.view === "bridge" && (
-          <ScreenSaid key={`said:${screen.step.id}`} step={screen.step} />
-        )}
+        {isBridge && screen.step && <ScreenSaid arrival={arrival} step={screen.step} />}
         <PlayedLessonScreen key={shown?.key} {...playing} />
       </Suspense>
     );
@@ -108,6 +108,7 @@ function LessonContent() {
     return (
       step && (
         <LessonScreen
+          arrival={isShown ? arrival : null}
           isShown={isShown}
           key={key}
           screenKey={key}
@@ -120,7 +121,7 @@ function LessonContent() {
 
   return (
     <>
-      {state.phase === "map" && <LessonMapScreen />}
+      {state.phase === "map" && <LessonMapScreen arrival={arrival} />}
       {screens}
     </>
   );
@@ -131,11 +132,13 @@ function LessonContent() {
  * change while they work on another screen.
  */
 function LessonScreen({
+  arrival,
   isShown,
   screenKey,
   step,
   turn,
 }: {
+  arrival: ScreenArrival | null;
   isShown: boolean;
   screenKey: string;
   step: PlayableLibraryStep;
@@ -144,9 +147,6 @@ function LessonScreen({
   const runtime = useLessonPlayer();
   const [left, setLeft] = useState(runtime);
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
-  const isBridge = isShown && runtime.screen.practice?.view === "bridge";
-  const openedOnBridge = useFirstValue(isBridge);
-  const isNew = isShown && (turn !== null || isBridge !== openedOnBridge);
 
   if (isShown && left !== runtime) {
     setLeft(runtime);
@@ -156,7 +156,7 @@ function LessonScreen({
     <Activity mode={isShown ? "visible" : "hidden"}>
       <LessonPlayerRuntimeContext value={isShown ? runtime : left}>
         <LessonPrompt step={step}>
-          {isNew && <ScreenSaid key={String(isBridge)} step={step} />}
+          {arrival && <ScreenSaid arrival={arrival} step={step} />}
           <ScreenBarSlots>
             <div
               className="flex flex-1 flex-col"
