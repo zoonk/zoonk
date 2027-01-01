@@ -4,6 +4,7 @@ import { get } from "../_test-utils/ask-teams";
 import { type Persona, makeTeamsWorld } from "../_test-utils/teams-world";
 import { listRequired } from "../required/list-required";
 import { listProgress } from "./list-progress";
+import { seeMyTeam } from "./see-my-team";
 import { seeProgress } from "./see-progress";
 import { seeWritten } from "./see-written";
 import { writeToPeople } from "./write-to-people";
@@ -85,5 +86,25 @@ describe("a course", () => {
     expect(everybody.people).toHaveLength(course.people);
     expect(done.people.map(({ name }) => name)).toStrictEqual(["Nina Park", "Noah Fischer"]);
     expect(row?.nextOn).toBe("2026-04-10");
+  });
+
+  it("has the same people on a lead's Home as on its own page, the lead among them", async () => {
+    const world = await makeTeamsWorld();
+    const { trainingId } = world.refunds;
+
+    const [team, course] = await Promise.all([
+      get(world, { as: "leo", capability: seeMyTeam }),
+      get(world, { as: "leo", capability: seeProgress, sent: { trainingId } }),
+    ]);
+
+    const column = team.things.findIndex(({ id }) => id === trainingId);
+    const given = team.people.filter(({ states }) => states[column]);
+
+    expect(given.map(({ id }) => id).toSorted()).toStrictEqual(
+      course.who?.map(({ id }) => id).toSorted(),
+    );
+
+    expect(given).toHaveLength(course.people);
+    expect(team.people[0]?.id).toBe(world.people.leo.id);
   });
 });
