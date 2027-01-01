@@ -61,7 +61,7 @@ function Words({
         "flex w-full flex-col",
         isSaid ? "gap-3 sm:gap-4" : "gap-1.5",
         // A picture is often narrower than the column, and centered in it.
-        step.image && "sm:text-center",
+        step.image && "has-question-spread:text-start sm:text-center",
         isByPicture && "lg:pointer-fine:row-start-2 lg:pointer-fine:text-start",
       )}
       data-slot="lesson-text"
