@@ -78,6 +78,7 @@ function CellBody({
   isOneClass,
   label,
   languages,
+  short,
   shown: { picture, planned, title },
   track,
 }: {
@@ -85,6 +86,8 @@ function CellBody({
   isOneClass: boolean;
   label: string;
   languages: readonly string[];
+  /** A class by the letters of its circle, since a phone has a narrow column for each day. */
+  short: string | null;
   shown: WeekClass;
   track: Track;
 }) {
@@ -107,9 +110,14 @@ function CellBody({
       )}
       <span className="flex max-w-full min-w-0 flex-col">
         <span
-          className={cn("truncate text-xs font-semibold lg:text-sm", isOneClass && "max-lg:hidden")}
+          className={cn(
+            "text-xs font-semibold lg:text-sm",
+            title ? "truncate" : "max-lg:truncate lg:line-clamp-2",
+            isOneClass && "max-lg:hidden",
+          )}
         >
-          {label}
+          <span className={cn(short && "max-lg:hidden")}>{label}</span>
+          {short && <span className="lg:hidden">{short}</span>}
         </span>
         {title && (
           <span
@@ -125,7 +133,12 @@ function CellBody({
       {isDone && (
         <DoneMark className="absolute inset-e-1 top-1 size-3 lg:inset-e-2 lg:top-2 lg:size-4" />
       )}
-      {crest && <SchoolCrest className="absolute inset-s-1 top-1 size-4" school={crest} />}
+      {crest && (
+        <SchoolCrest
+          className="absolute -inset-s-1 -top-1 size-4 lg:inset-s-1 lg:top-1"
+          school={crest}
+        />
+      )}
     </span>
   );
 }
@@ -181,6 +194,7 @@ export function WeekClassCell({
       isOneClass={isOneClass}
       label={label}
       languages={languages}
+      short={isOneClass ? null : getClassMark(track.className)}
       shown={shown}
       track={track}
     />
@@ -224,6 +238,3 @@ export function WeekClassCell({
     </div>
   );
 }
-
-/** A class by the letters of its circle, since the week has a narrow column for each day. */
-export const labelClass = (track: Track) => getClassMark(track.className);

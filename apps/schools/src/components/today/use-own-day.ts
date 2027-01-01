@@ -1,7 +1,7 @@
 "use client";
 
 import { pickToday } from "@/lib/school-clock";
-import { usePhoneRolls } from "@/offline/use-phone-rolls";
+import { findTaken, usePhoneRolls } from "@/offline/use-phone-rolls";
 import { isSameRoll } from "@/offline/waiting-rolls";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
@@ -19,7 +19,7 @@ export function useOwnDay({
   now: number;
   today: Pick<Today, "meetings" | "schools">;
 }) {
-  const { settled, waiting } = usePhoneRolls();
+  const rolls = usePhoneRolls();
   const [said, setSaid] = useState<readonly string[]>([]);
 
   const meetings = pickToday({ from: today.meetings, now, schools: today.schools }).map(
@@ -32,17 +32,12 @@ export function useOwnDay({
         return own;
       }
 
-      const place = { classId, day, slot: roll.slot };
-
-      const taken =
-        waiting.find(({ input }) => isSameRoll(input, place)) ??
-        settled.find((one) => isSameRoll(one, place));
-
-      return taken ? { ...own, roll: { ...roll, taken: { here: taken.here, of: taken.of } } } : own;
+      const taken = findTaken(rolls, { classId, day, slot: roll.slot });
+      return taken ? { ...own, roll: { ...roll, taken } } : own;
     },
   );
 
-  const unsent = waiting.filter(({ tried }) => tried);
+  const unsent = rolls.waiting.filter(({ tried }) => tried);
 
   return {
     /** The school's crest, for whoever works at more than one. */
