@@ -61,6 +61,39 @@ function MaterialDrawer({
   );
 }
 
+/** It asks for what a course is written from first, and then what people will be able to do. */
+function useBoxWords({ asksForMaterial }: { asksForMaterial: boolean }) {
+  const t = useExtracted();
+
+  return asksForMaterial
+    ? {
+        example: t({
+          description:
+            "The empty box's example on a company's New course page, after “Start from”. Its lessons are written from what that address says.",
+          message: "a link to your docs or help pages…",
+        }),
+        label: t({
+          description:
+            "Starts the sentence a company finishes with a link to its docs, on its New course page.",
+          message: "Start from",
+        }),
+        more: t("Add a file"),
+      }
+    : {
+        example: t({
+          description:
+            "The empty box's example on a company's New course page, after “People will be able to”. It fits any product.",
+          message: "set it up in five minutes…",
+        }),
+        label: t("People will be able to"),
+        more: t({
+          description:
+            "Beside the links and files a company's course will be written from: adds another.",
+          message: "Add more",
+        }),
+      };
+}
+
 const readLink = (words: string): MaterialPick | null =>
   isApplyAddress(words) ? { kind: "address", url: toWebAddress(words) } : null;
 
@@ -94,32 +127,27 @@ export function CourseBox({
   const suggesting = useSuggestCourse({ language, productId });
   const { sections, state } = suggesting;
   const isBusy = starting || suggesting.isSending;
-  const asksForMaterial = !isForTeam && material.chips.length === 0;
-
-  const moreWords = asksForMaterial
-    ? t("Add a file")
-    : t({
-        description:
-          "Beside the links and files a company's course will be written from: adds another.",
-        message: "Add more",
-      });
+  const words = useBoxWords({ asksForMaterial: !isForTeam && material.chips.length === 0 });
 
   const goal = useGoalFieldAction({
     canSendEmpty: !isForTeam && material.chips.length > 0,
-    onSend: (words) => {
-      const link = isForTeam ? null : readLink(words);
-      startTransition(() => setHeldWords(link ? "" : words));
+    onSend: (written) => {
+      const link = isForTeam ? null : readLink(written);
+      startTransition(() => setHeldWords(link ? "" : written));
 
       if (link) {
         suggesting.suggest({ send: () => material.send([link]), words: "" });
-      } else if (words.length > MAX_COURSE_WORDS) {
+      } else if (written.length > MAX_COURSE_WORDS) {
         showErrorToast(t("Say it in one short line."));
       } else if (isForTeam) {
-        write({ language: ownLanguage, words }, async () => (await material.send()) !== null);
+        write(
+          { language: ownLanguage, words: written },
+          async () => (await material.send()) !== null,
+        );
       } else if (material.chips.length === 0) {
         setPicking(true);
       } else {
-        suggesting.suggest({ send: material.send, words });
+        suggesting.suggest({ send: material.send, words: written });
       }
     },
   });
@@ -138,29 +166,9 @@ export function CourseBox({
         autoFocusOnPointer
         classNames={COMPANY_BOX_CLASSES}
         defaultValue={heldWords}
-        example={
-          asksForMaterial
-            ? t({
-                description:
-                  "The empty box's example on a company's New course page, after “Start from”. Its lessons are written from what that address says.",
-                message: "a link to your docs or help pages…",
-              })
-            : t({
-                description:
-                  "The empty box's example on a company's New course page, after “People will be able to”. It fits any product.",
-                message: "set it up in five minutes…",
-              })
-        }
+        example={words.example}
         goal={goal}
-        label={
-          asksForMaterial
-            ? t({
-                description:
-                  "Starts the sentence a company finishes with a link to its docs, on its New course page.",
-                message: "Start from",
-              })
-            : t("People will be able to")
-        }
+        label={words.label}
         material={
           material.chips.length > 0 && (
             <AttachedChips items={material.chips} onRemove={isBusy ? undefined : material.remove} />
@@ -187,7 +195,7 @@ export function CourseBox({
             {isForTeam ? (
               <span className="max-sm:sr-only">{t("Add a file or link")}</span>
             ) : (
-              moreWords
+              words.more
             )}
           </Button>
           <CourseBoxMenus

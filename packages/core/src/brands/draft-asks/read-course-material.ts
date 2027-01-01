@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { type BrandDocumentProblem } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -20,7 +20,9 @@ export type MaterialSection = {
 
 export type CourseMaterialAnswer =
   | BrandRefusal
-  | { status: "invalid" | "reading" }
+  | { status: "invalid" }
+  /** `pages` are the ones read so far. */
+  | { pages: number; status: "reading" }
   | { problem: BrandDocumentProblem; status: "failed"; title: string }
   /** `sections` are the courses a site holds, to pick from. None when it's all one. */
   | { pages: number; sections: MaterialSection[]; status: "ready" };
@@ -68,7 +70,12 @@ export async function readCourseMaterial({
   }
 
   if (documents.some(({ state }) => state !== "ready")) {
-    return { status: "reading" };
+    const pages = await db.$count(
+      tables.brandDocumentSources,
+      matching.brandDocumentSources({ documentId: { in: documentIds } }),
+    );
+
+    return { pages, status: "reading" };
   }
 
   const read = await loadDocumentPages({ documentIds, organizationId });

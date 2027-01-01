@@ -27,6 +27,7 @@ export function useSuggestCourse({
   const t = useExtracted();
   const { ask, state } = useDrafting("courses");
   const [waiting, setWaiting] = useState<Waiting | null>(null);
+  const [pagesRead, setPagesRead] = useState(0);
   const [sections, setSections] = useState<MaterialSection[] | null>(null);
   const [problem, setProblem] = useState<Drafting | null>(null);
   const [isSending, startSending] = useTransition();
@@ -56,11 +57,13 @@ export function useSuggestCourse({
         readCourseMaterialAction(waiting?.material.documentIds),
       );
 
-      if (!waiting || !data || data.status === "reading") {
+      if (!waiting || !data) {
         return;
       }
 
-      if (data.status !== "ready") {
+      if (data.status === "reading") {
+        setPagesRead(data.pages);
+      } else if (data.status !== "ready") {
         const said = "title" in data ? data.title : undefined;
         setWaiting(null);
         setProblem({ phase: "failed", problem: "unreadable", said });
@@ -85,6 +88,10 @@ export function useSuggestCourse({
   return {
     isSending,
     names: {
+      detail:
+        isReading && pagesRead > 0
+          ? t("{count, plural, one {# page} other {# pages}}", { count: pagesRead })
+          : undefined,
       reading: isReading
         ? t({
             description: "While we open the links and files a course will be written from.",
