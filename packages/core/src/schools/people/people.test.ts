@@ -391,6 +391,7 @@ describe("the people of a school", () => {
       foundRow(await db.query.guardians.findFirst({ where: { adultId, childId: personId } })),
       foundRow(
         await db.query.schoolHistories.findFirst({
+          orderBy: { createdAt: "asc" },
           where: { capability: "changeCustody", personId },
         }),
       ),
