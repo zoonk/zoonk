@@ -7,6 +7,7 @@ import { type FollowedCourse, findFollowedCourse } from "../courses/followed-cou
 import { readLanguagePlace } from "../language/student-place";
 import { type YearRules } from "../places/year-schema";
 import { listClassLessons } from "./class-place";
+import { readDoneLessons } from "./done-lessons";
 import { type ClassToGive } from "./given-to";
 import { findOpenLessons } from "./open-lessons";
 
@@ -80,22 +81,13 @@ export async function readOpenLessons({
     return readLanguagePlace({ db, path: lessons, personId });
   }
 
-  const works = await db.query.works.findMany({
-    columns: {},
-    where: {
-      ...inYearOf(classSubjectId),
-      assignment: { kind: "lesson", lessonId: { in: lessons.map(({ id }) => id) } },
-      personId,
-      state: { ne: "started" },
-    },
-    with: { assignment: { columns: { lessonId: true } } },
-  });
+  const done = await readDoneLessons({ db, lessons, personId, where: inYearOf(classSubjectId) });
 
   const { mayGoAhead } = await readSubject(db, classSubjectId);
 
   return findOpenLessons({
     classLessonIds: await listClassLessons({ classSubjectId, db }),
-    doneLessonIds: works.flatMap(({ assignment }) => assignment.lessonId ?? []),
+    doneLessonIds: [...done],
     lessons,
     mayGoAhead,
     waitsForClass: followed.official !== null,

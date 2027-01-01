@@ -109,11 +109,14 @@ async function giveTheDay(): Promise<void> {
     copyBankQuestions([choice.id]),
   ]);
 
-  const [choiceQuestion] = copied.map(({ question }) => question);
+  const [copy] = copied.map(({ question }) => question);
 
-  if (!given || !choiceQuestion) {
+  if (!given || copy?.format !== "multipleChoice") {
     throw new Error("Expected the day's work to be there.");
   }
+
+  // As written, so the second answer is a wrong one on every run.
+  const choiceQuestion = { ...copy, content: { ...copy.content, fixedOrder: true } };
 
   const typedQuestion = {
     ...choiceQuestion,
@@ -275,7 +278,7 @@ async function takeTheTest(): Promise<void> {
     await answerQuestions({
       answers: (works ?? []).flatMap((work) =>
         questions.map(({ format, id }) => ({
-          answer: format === "typed" ? { text: WORDS } : { selectedIndex: 0 },
+          answer: format === "typed" ? { text: WORDS } : { selectedIndex: 1 },
           answeredAt: new Date(),
           questionId: id,
           submissionId: randomUUID(),

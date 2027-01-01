@@ -23,6 +23,7 @@ export function GiveKinds({
   const names = useGivenKindNames();
 
   const isClass = to.personIds.length === 0;
+
   const kinds: GivenKind[] = [
     ...(lessons.length > 0 || (isClass && topics.length > 0) ? (["lesson"] as const) : []),
     ...(skills.length > 0 ? (["practice"] as const) : []),

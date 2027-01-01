@@ -27,26 +27,33 @@ test("a topic stays with the chosen grade through its activity and onto the cale
   page,
 }) => {
   const { classSubjectId, itemId, schoolId } = await signInMathTeacher({ baseURL, context });
+
   await asSchool(schoolId, async (client) => {
     await client.update(tables.schoolClasses).set({ gradeKeys: ["5", "6"] });
   });
+
   const day = new Date(Date.now() + DAYS_AHEAD * MS_PER_DAY)
     .toISOString()
     .slice(0, "YYYY-MM-DD".length);
+
   const query = new URLSearchParams({ class: classSubjectId, day, grade: "6", slot: "1" });
   await page.goto(`/library/${itemId}?${query}`);
   await page.getByRole("link", { name: /^Activity/u }).click();
   await page.getByRole("link", { name: "Item 1" }).click();
+
   await expect(page).toHaveURL((url) =>
     [...query].every(([key, value]) => url.searchParams.get(key) === value),
   );
+
   await page.getByRole("button", { name: /^Use it with/u }).click();
   await page.waitForURL("**/plans/**");
+
   const planned = await asSchool(schoolId, (client) =>
     client.query.classSessions.findMany({
       columns: { classSubjectId: true, day: true, gradeKey: true, slot: true },
     }),
   );
+
   expect(planned).toStrictEqual([{ classSubjectId, day: new Date(day), gradeKey: "6", slot: 1 }]);
 });
 
@@ -112,7 +119,9 @@ test("a teacher puts their own words on a class's calendar, and finds their plan
   const { classId, classSubjectId } = await signInMathTeacher({ baseURL, context });
   await page.goto(`/classes/${classId}?subject=${classSubjectId}`);
   await page.getByRole("link", { exact: true, name: "Plan" }).click();
+
   await expect(page).toHaveURL((url) => url.searchParams.get("subject") === classSubjectId);
+
   await page.getByRole("link", { name: "Another topic" }).click();
   await page.getByRole("textbox", { name: "A topic or your own words" }).fill("Trip to the river");
   await page.getByRole("button", { name: "Plan it" }).click();
@@ -122,7 +131,9 @@ test("a teacher puts their own words on a class's calendar, and finds their plan
 
   const planUrl = page.url();
   await page.goto(`${planUrl}/teach`);
+
   await expect(page).toHaveURL(planUrl);
+
   const plan = page.getByRole("textbox", { name: "Your plan" });
   const other = await context.newPage();
   await other.goto(page.url());
@@ -130,12 +141,15 @@ test("a teacher puts their own words on a class's calendar, and finds their plan
   await stale.fill("Meet at school.");
 
   const held = Promise.withResolvers<null>();
+
   await page.route("**/plans/*", async (route) => {
     if (route.request().method() === "POST") {
       await held.promise;
     }
+
     await route.fallback();
   });
+
   const sent = page.waitForRequest((request) => request.method() === "POST");
   await plan.fill("Leave at 9:10.");
   await plan.blur();
@@ -145,14 +159,19 @@ test("a teacher puts their own words on a class's calendar, and finds their plan
   const second = page.waitForRequest((request) => request.method() === "POST");
   held.resolve(null);
   await second;
+
   await expect(plan).toHaveAttribute("aria-busy", "false");
   await expect(plan).toHaveValue("Leave at 9:10. Bring lunch.");
 
   await stale.blur();
+
   await expect(other.getByText("Leave at 9:10. Bring lunch.")).toBeVisible();
   await expect(stale).toHaveValue("Meet at school.");
-  await other.getByRole("button", { name: "Use it", exact: true }).click();
+
+  await other.getByRole("button", { exact: true, name: "Use it" }).click();
+
   await expect(stale).toHaveValue("Leave at 9:10. Bring lunch.");
+
   await other.close();
   await page.goto(`/classes/${classId}/plan`);
   await page.getByRole("link", { name: /Trip to the river/u }).click();

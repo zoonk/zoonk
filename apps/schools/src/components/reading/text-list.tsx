@@ -80,7 +80,7 @@ export function TextList({
         <li className="flex" key={id}>
           <LearnLink
             className="bg-muted/60 hover:bg-muted focus-visible:ring-ring/50 press flex w-full flex-col items-center gap-3 rounded-xl p-3 pb-4 text-center outline-none focus-visible:ring-[3px] sm:p-4"
-            href={getGivePath({ dueOn, classId, personIds, subjectId, textId: id })}
+            href={getGivePath({ classId, dueOn, personIds, subjectId, textId: id })}
           >
             <span
               aria-hidden="true"

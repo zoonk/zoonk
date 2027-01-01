@@ -24,7 +24,8 @@ export function usePlanReasons() {
 export function usePlanChange() {
   const router = useRouter();
   const refresh = () => router.refresh();
+
   return useChange(usePlanReasons(), {
-    onRefused: { changedElsewhere: refresh, taken: refresh, notThere: refresh },
+    onRefused: { changedElsewhere: refresh, notThere: refresh, taken: refresh },
   });
 }

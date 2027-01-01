@@ -24,10 +24,12 @@ export function OwnWords({
   const t = useExtracted();
   const [acknowledged, setAcknowledged] = useState({ revision: shownRevision, words: shownWords });
   const [draft, setDraft] = useState<typeof acknowledged | null>(null);
+
   const { revision, words: saved } =
     acknowledged.revision > shownRevision
       ? acknowledged
       : { revision: shownRevision, words: shownWords };
+
   const { change, pending } = usePlanChange();
   const queued = useRef(false);
   const words = draft?.words ?? saved;
@@ -42,6 +44,7 @@ export function OwnWords({
     change(() => writePlanWordsAction({ revision, sessionId, words }), {
       onDone: (answer) => {
         setAcknowledged({ revision: answer.revision, words: words.trim() });
+
         setDraft((current) =>
           current && current.words !== words
             ? { revision: answer.revision, words: current.words }
@@ -55,6 +58,7 @@ export function OwnWords({
     if (queued.current && !conflict && draft && mayWrite) {
       save();
     }
+
     queued.current = false;
   });
 

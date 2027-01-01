@@ -62,6 +62,7 @@ async function Lesson({ params, searchParams }: Props) {
   const { asking, given, giving, item, subject } = query;
   const to = giving ? readGiveTo(query) : null;
   const itemId = readId(item);
+
   const topic = itemId
     ? { ...readPlanPlace(query), itemId, subjectId: readId(query.class) }
     : undefined;
@@ -77,9 +78,9 @@ async function Lesson({ params, searchParams }: Props) {
       <LessonSignIn
         next={getShowLessonPath({
           classId,
+          from: giving ? "giving" : topic,
           lessonId,
           subjectId: subject,
-          from: giving ? "giving" : topic,
           to: to ?? undefined,
         })}
       />
@@ -90,10 +91,10 @@ async function Lesson({ params, searchParams }: Props) {
     classId,
     givenId: readId(given),
     isAsking: Boolean(asking),
-    to,
-    topic,
     lessonId,
     subjectId: subject,
+    to,
+    topic,
   });
 
   return answer.status === "ready" && answer.data ? (

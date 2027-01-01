@@ -53,6 +53,7 @@ export function UseIt({
 
   const plan = ({ classSubjectId, gradeKey, time }: ClassToUse) => {
     const at = !asked.day && others.length > 0 && time ? { day: time.day, slot: time.slot } : asked;
+
     change(() => planItemAction({ ...at, classSubjectId, gradeKey, itemId }), {
       onDone: ({ sessionId }) => router.push(getPlanPath(sessionId)),
     });

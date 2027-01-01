@@ -17,7 +17,7 @@ const BARE_NUMBER = /^\d+$/u;
  * The grade a class's name says in words, as "7th Grade Spanish" does. Empty for a number alone, and for a period, a
  * block or an hour: whoever brings the list says those.
  */
-export function readGradeInName(name: string, grades: GradeName[]): string[] {
+function readGradeInName(name: string, grades: GradeName[]): string[] {
   const words = name.split(WORDS).filter(Boolean);
 
   const said = words.slice(1).flatMap((second, index) => {
@@ -91,7 +91,7 @@ function judgeWith({
         gradesOf.get(here.person.id)?.some((grade) => gradeKeys.includes(grade)),
     );
 
-  return (first, second) => {
+  const judge: Judge = (first, second) => {
     if (first.isHere === second.isHere) {
       const account = accounts.get(first.person.id);
       return !first.isHere && account === accounts.get(second.person.id) ? "same" : null;
@@ -112,6 +112,8 @@ function judgeWith({
     const verdict = isInGrade(here, listed) ? "same" : "ask";
     return isWholeName ? verdict : null;
   };
+
+  return judge;
 }
 
 /** Duolingo's own reports, read by their columns. The same answers and doubts as any list's. */
@@ -128,10 +130,12 @@ export function understandDuolingo({
   rows: readonly DuolingoRow[];
 }): { groups: DuolingoClass[]; list: UnderstoodList } {
   const grades = listGradeNames(place.stages);
+
   const filled = rows.map((row) => ({
     ...row,
     room: row.room || answers.classForRest?.name || "",
   }));
+
   const groups = listDuolingoClasses(filled.filter(({ room }) => room));
   const classes = groups.map((from) => toListClass({ answers, existing, from, grades, place }));
   const keyOf = new Map(groups.flatMap(({ name, rows: own }) => own.map((row) => [row, name])));

@@ -23,15 +23,18 @@ export function readPlanPlace(query: { day?: Value; grade?: Value; slot?: Value 
   };
 }
 
-export function readGiveTo(query: { day?: Value; for?: Value }) {
-  const asked = query.for;
-  const ids = typeof asked === "string" ? asked.split(",") : [];
-  const personIds =
-    asked === undefined
-      ? []
-      : ids.length > 0 && ids.every((id) => isUuid(id))
-        ? [...new Set(ids)]
-        : ["pick"];
+function readPeople(asked: Value): string[] {
+  if (asked === undefined) {
+    return [];
+  }
 
-  return { dueOn: query.day === "any" ? null : readDay(query.day), personIds };
+  const ids = typeof asked === "string" ? asked.split(",") : [];
+  return ids.length > 0 && ids.every((id) => isUuid(id)) ? [...new Set(ids)] : ["pick"];
+}
+
+export function readGiveTo(query: { day?: Value; for?: Value }) {
+  return {
+    dueOn: query.day === "any" ? null : readDay(query.day),
+    personIds: readPeople(query.for),
+  };
 }

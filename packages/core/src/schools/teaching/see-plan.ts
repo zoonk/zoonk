@@ -20,20 +20,13 @@ import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
 import { getDayAhead } from "./day-ahead";
 import { type OwnPlan, getOwnWords, ownClassSchema, readOwnPlan } from "./own-plan";
-import { aboutPlan, gradeKeySchema, onPlan, placeSchema, readPlannedClass } from "./plan-place";
+import { aboutPlan, gradeKeySchema, onPlan, planTimeSchema, readPlannedClass } from "./plan-place";
 import { type PlanReview, readReview } from "./plan-review";
 
 /** How far ahead a plan may be moved from its own page. */
 const DAYS_AHEAD = 21;
 const MOST_TIMES = 12;
 const LATEST = 3;
-
-const timeSchema = placeSchema.extend({
-  ends: z.string().nullable(),
-  /** What another plan there is about. Null for a free time. */
-  itemId: z.string().nullable(),
-  starts: z.string().nullable(),
-});
 
 export const classSchema = z
   .object({
@@ -61,7 +54,7 @@ export const classSchema = z
     /** The last things the class was taught in it, the latest last. */
     taughtItemIds: z.array(z.string()),
     /** The class's next times, its own included. */
-    times: z.array(timeSchema),
+    times: z.array(planTimeSchema),
     today: z.iso.date(),
     /** Whether they may have lessons written from a file of their own. */
     writesFromFiles: z.boolean(),
