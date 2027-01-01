@@ -5,6 +5,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
 import { type z } from "zod";
 import { signInToSchool } from "../_test-utils/sign-in";
+import { makeTeacherAlone } from "../_test-utils/teacher-alone";
 import { ready } from "../_test-utils/test-school";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -12,6 +13,7 @@ import { unseal } from "../access/seal";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { subjectGradesSchema } from "../classes/class-shape";
+import { listClasses } from "../classes/list-classes";
 import { changePerson } from "../people/change-person";
 import { changeCustody } from "../people/custody";
 import { seeContacts } from "../people/family";
@@ -1014,6 +1016,7 @@ describe("a list, later", () => {
 type Picked = NonNullable<z.input<typeof saveImport.input>["languages"]>[string];
 
 const SPANISH: Picked = { to: "es" };
+const french = (name: string) => ({ language: "French", name });
 
 async function bringReports(schoolId: string, reports: readonly DuolingoReport[]): Promise<string> {
   const files = reports.map((report) => ({
@@ -1175,6 +1178,11 @@ describe("moving language classes from Duolingo", () => {
     await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
       { languages: ["pt en"], name: "ESL 3" },
     ]);
+
+    // Nobody wrote the course yet, and the class already says what it learns, in its own school's words.
+    const { titles } = await ready(askSchool(listClasses, { schoolId }));
+
+    expect(Object.values(titles)).toStrictEqual(["English"]);
   });
 
   it("finds the classes that are there, and adds only who's new and the language that's missing", async () => {
@@ -1223,6 +1231,125 @@ describe("moving language classes from Duolingo", () => {
       { ...spanish, students: ["Leo Park", "Mia Wong"] },
       { languages: [], name: "World 1", students: ["Ana Lopez"] },
     ]);
+  });
+
+  it("takes an account for a student: two of one name stay two, and one with two names is one", async () => {
+    const { schoolId } = await open("US");
+
+    const given = {
+      grades: { West: ["8"], World: ["8"] },
+      languages: { West: SPANISH, World: SPANISH },
+      reports: [
+        {
+          names: [
+            { account: "mia1", name: "Mia" },
+            { account: "mia2", name: "Mia" },
+            { account: "jo", name: "Jo Lin" },
+          ],
+          room: "World",
+        },
+        { names: [{ account: "jo", name: "Joseph Lin" }], room: "West" },
+      ],
+      schoolId,
+    };
+
+    const first = await addReports(given);
+
+    // Whether both are one child is asked, and never settled by whoever reads the list.
+    expect(first.seen.doubts.samePerson).toHaveLength(1);
+    expect(first.saved).toMatchObject({ data: { people: 3 } });
+
+    const classes = [
+      { name: "West", students: ["Jo Lin"] },
+      { name: "World", students: ["Jo Lin", "Mia", "Mia"] },
+    ];
+
+    await expect(readLanguageClasses(schoolId)).resolves.toMatchObject(classes);
+
+    // The same report again brings nobody, and asks nothing.
+    const again = await addReports({ ...given, languages: { West: null, World: null } });
+
+    expect(again.seen.doubts.samePerson).toStrictEqual([]);
+    expect(again.saved).toMatchObject({ data: { people: 0 } });
+    await expect(readLanguageClasses(schoolId)).resolves.toMatchObject(classes);
+  });
+
+  it("keeps a class's own language once more of it learn another", async () => {
+    const { schoolId } = await open("US");
+
+    await addReports({
+      grades: { World: ["8"] },
+      languages: { World: SPANISH, "World · French": { to: "fr" } },
+      reports: [{ names: ["Mia Wong", "Leo Park", french("Sam Smith")], room: "World" }],
+      schoolId,
+    });
+
+    await addReports({
+      languages: { World: null, "World · French": null },
+      reports: [
+        {
+          names: [french("Sam Smith"), french("Ana Lopez"), french("Ben Ito"), "Mia Wong"],
+          room: "World",
+        },
+      ],
+      schoolId,
+    });
+
+    await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
+      { languages: ["en es"], name: "World", students: ["Leo Park", "Mia Wong"] },
+      {
+        languages: ["en fr"],
+        name: "World · French",
+        students: ["Ana Lopez", "Ben Ito", "Sam Smith"],
+      },
+    ]);
+  });
+
+  it("brings a student once when two lists are saved at the same moment", async () => {
+    const { schoolId } = await open("US");
+    const grades = { "Spanish 1": ["8"] };
+
+    await addReports({
+      grades,
+      languages: { "Spanish 1": SPANISH },
+      reports: [{ names: ["Mia Wong"], room: "Spanish 1" }],
+      schoolId,
+    });
+
+    const reports = [{ names: ["Mia Wong", "Leo Park"], room: "Spanish 1" }];
+    const one = await bringReports(schoolId, reports);
+    const other = await bringReports(schoolId, reports);
+
+    await Promise.all(
+      [one, other].map((importId) =>
+        changeSchool(saveImport, { importId, languages: { "Spanish 1": null }, schoolId }),
+      ),
+    );
+
+    await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
+      { name: "Spanish 1", students: ["Leo Park", "Mia Wong"] },
+    ]);
+  });
+
+  it("lets go of what an account called itself once a teacher alone said whose it is", async () => {
+    const { schoolId } = await makeTeacherAlone();
+    const importId = await bringReports(schoolId, [{ names: ["MiaWong2010"], room: "8A" }]);
+
+    const read = () =>
+      inSchools({ read: [schoolId] }, (client) =>
+        client.query.schoolImports.findFirst({ where: { id: importId } }).then(foundRow),
+      ).then(({ content }) => JSON.stringify(openContent(content)));
+
+    await expect(read()).resolves.toContain("MiaWong2010");
+
+    const rows = { "duolingo.0": { name: "Mia" } };
+    await changeSchool(answerImport, { answers: { rows }, importId, schoolId });
+
+    await expect(
+      changeSchool(saveImport, { importId, languages: { "8A": SPANISH }, schoolId }),
+    ).resolves.toMatchObject({ data: { people: 1 }, status: "ready" });
+
+    await expect(read()).resolves.not.toContain("MiaWong2010");
   });
 
   it("lets the office finish what it brought", async () => {

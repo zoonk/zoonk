@@ -22,7 +22,7 @@ import { useMemo, useRef, useState } from "react";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { GradesBar } from "./grades-bar";
-import { applyMine, hasOnlyComments, hasOverall } from "./sheet-view";
+import { applyMine, hasGrades, hasOnlyComments } from "./sheet-view";
 import { TermSheets } from "./term-sheets";
 import { type OpenedSheet, TermTable } from "./term-table";
 import { useMarkSaver } from "./use-mark-saver";
@@ -130,10 +130,7 @@ export function GradeSheet({
   const waiting = terms.find(({ key }) => key === grades.waitingTerm && key !== term.key);
 
   // Before the first grade a list of names says nothing, and what there is to do would be under all of them.
-  const isEmpty =
-    columns.length === 0 &&
-    !hasOnlyComments(grades) &&
-    !hasOverall({ columns, grades, students, term });
+  const isEmpty = !hasOnlyComments(grades) && !hasGrades({ columns, students, term });
 
   return (
     <>

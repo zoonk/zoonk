@@ -78,10 +78,13 @@ export function NothingGiven({
   classId,
   hasLessons,
   mayGive,
+  subjectId,
 }: {
   classId: string;
   hasLessons: boolean;
   mayGive: boolean;
+  /** The one they're looking at. */
+  subjectId: string | undefined;
 }) {
   const t = useExtracted();
 
@@ -90,7 +93,7 @@ export function NothingGiven({
       <SchoolCover
         actions={
           mayGive && (
-            <EnterLink href={getGivePath({ classId })} size="lg">
+            <EnterLink href={getGivePath({ classId, subjectId })} size="lg">
               {hasLessons
                 ? t({
                     description: "[button] A teacher gives a class something to do.",

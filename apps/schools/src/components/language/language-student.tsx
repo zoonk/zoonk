@@ -1,6 +1,6 @@
+import { getMyLanguage } from "@zoonk/core/schools/language/get-my-language";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLanguageName } from "@zoonk/utils/languages";
-import { readMyLanguage } from "./read-language";
 import { StudentLesson } from "./student-lesson";
 
 export async function LanguageStudent({
@@ -14,7 +14,7 @@ export async function LanguageStudent({
   name?: string;
 }) {
   const [answer, userLanguage] = await Promise.all([
-    readMyLanguage(classSubjectId, courseId),
+    getMyLanguage({ classSubjectId, courseId }),
     getAppLocale(),
   ]);
 

@@ -12,59 +12,26 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
-import { MapPinIcon, PhoneIcon, VideoIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { type z } from "zod";
 import { ON_COVER_CLASS } from "../look/school-cover";
+import { MeetingPlace } from "./meeting-place";
 
 type Times = z.output<typeof seeMeetingTimes.output>;
-type Way = Times["times"][number]["how"];
-
-const WAY_ICONS = { inPerson: MapPinIcon, phone: PhoneIcon, video: VideoIcon } as const;
-
-export function useMeetingWays(): Record<Way, string> {
-  const t = useExtracted();
-
-  return {
-    inPerson: t({ description: "How a meeting happens.", message: "At school" }),
-    phone: t({ description: "How a meeting happens.", message: "By phone" }),
-    video: t({ description: "How a meeting happens.", message: "By video" }),
-  };
-}
-
-/** "At school, Room 12": whether to drive there, before anybody picks an hour. */
-export function MeetingPlace({
-  className,
-  how,
-  place,
-}: Pick<Times["times"][number], "how" | "place"> & { className?: string }) {
-  const ways = useMeetingWays();
-  const Icon = WAY_ICONS[how];
-
-  return (
-    <span className={cn("flex items-center gap-2 text-base wrap-anywhere", className)}>
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
-      {how === "video" && place ? (
-        <a className="soft-link" href={place} rel="noreferrer" target="_blank">
-          {ways[how]}
-        </a>
-      ) : (
-        [ways[how], place].filter(Boolean).join(", ")
-      )}
-    </span>
-  );
-}
 
 /** The one they have, with where it is, and what gives it back. */
 function Booked({
   busy,
+  hasOthers,
   onChange,
   onGiveBack,
   taken: { how, place, startsAt },
   timeZone,
 }: {
   busy: boolean;
+  /** There's another time left to take. */
+  hasOthers: boolean;
   onChange: () => void;
   onGiveBack: () => void;
   taken: NonNullable<Times["taken"]>;
@@ -92,15 +59,17 @@ function Booked({
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button
-          className={ON_COVER_CLASS}
-          disabled={busy}
-          onClick={onChange}
-          size="lg"
-          variant="outline"
-        >
-          {t("Another time")}
-        </Button>
+        {hasOthers && (
+          <Button
+            className={ON_COVER_CLASS}
+            disabled={busy}
+            onClick={onChange}
+            size="lg"
+            variant="outline"
+          >
+            {t("Another time")}
+          </Button>
+        )}
         <Button busy={busy} onClick={onGiveBack} size="lg" variant="ghost">
           {t({ description: "[button] Cancels a meeting with a teacher.", message: "Can’t go" })}
         </Button>
@@ -279,11 +248,12 @@ export function MeetingTimes({
 
   const { taken, timeZone, times } = seen;
 
-  if (taken && !isPicking) {
+  if (taken && (!isPicking || times.length === 0)) {
     return (
       <>
         <Booked
           busy={isBooking}
+          hasOthers={times.length > 0}
           onChange={() => setIsPicking(true)}
           onGiveBack={() => book(null)}
           taken={taken}
@@ -306,13 +276,30 @@ export function MeetingTimes({
   }
 
   return (
-    <OfferedTimes
-      busy={isBooking}
-      onBook={() => book(picked)}
-      onPick={setPicked}
-      picked={picked}
-      timeZone={timeZone}
-      times={times}
-    />
+    <>
+      <OfferedTimes
+        busy={isBooking}
+        onBook={() => book(picked)}
+        onPick={setPicked}
+        picked={picked}
+        timeZone={timeZone}
+        times={times}
+      />
+      {taken && (
+        <Button
+          className="self-start"
+          edge="start"
+          onClick={() => setIsPicking(false)}
+          size="lg"
+          variant="ghost"
+        >
+          {t({
+            description:
+              "[button] A family has a time for a meeting and was looking at the others: goes back to the one they have.",
+            message: "Keep the one I have",
+          })}
+        </Button>
+      )}
+    </>
   );
 }

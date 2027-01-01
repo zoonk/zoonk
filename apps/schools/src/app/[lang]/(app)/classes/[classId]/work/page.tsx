@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** The subjects something was given in, and all of them first. */
+/** The subjects something was given in, and the one somebody came from. */
 function WorkSubjects({
   classId,
   current,
@@ -52,7 +52,9 @@ function WorkSubjects({
       current={current}
       label={t("Subjects")}
       subjects={subjects
-        .filter(({ id }) => work.some(({ classSubjectId }) => classSubjectId === id))
+        .filter(
+          ({ id }) => id === current || work.some(({ classSubjectId }) => classSubjectId === id),
+        )
         .map(({ id, key, name }) => ({
           href: getClassWorkPath(classId, id === current ? undefined : id),
           id,
@@ -78,12 +80,13 @@ async function Work({ params, searchParams }: Props) {
   const isLong = work.length > MANY && subjects.length > 1;
   const subjectId = subjects.find(({ id }) => id === asked)?.id;
   const current = isLong ? (subjectId ?? null) : null;
+  const shown = work.filter(({ classSubjectId }) => !current || classSubjectId === current);
 
   return (
     <PlaceChildPage
       action={
         mayGive &&
-        work.length > 0 && (
+        shown.length > 0 && (
           <LearnLink
             className={buttonVariants({ size: "lg" })}
             href={getGivePath({ classId, subjectId })}
@@ -109,13 +112,15 @@ async function Work({ params, searchParams }: Props) {
       }
     >
       {isLong && <WorkSubjects classId={classId} current={current} given={given} />}
-      {work.length > 0 ? (
-        <ClassWorkList
-          today={today}
-          work={work.filter(({ classSubjectId }) => !current || classSubjectId === current)}
-        />
+      {shown.length > 0 ? (
+        <ClassWorkList today={today} work={shown} />
       ) : (
-        <NothingGiven classId={classId} hasLessons={hasLessons} mayGive={mayGive} />
+        <NothingGiven
+          classId={classId}
+          hasLessons={hasLessons}
+          mayGive={mayGive}
+          subjectId={subjectId}
+        />
       )}
     </PlaceChildPage>
   );

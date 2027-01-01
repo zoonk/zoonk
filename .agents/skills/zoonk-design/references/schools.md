@@ -14,12 +14,12 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **Doors are everything else:** cards with a picture over a name, each its own page. A teacher's class has six, always in this order: Students, Give work, Their work, Ask the class, Plan, Grades. What's rare is in "…", such as its papers to print, and is a door only for whoever does it every day, as the office does.
 - **Bare faces open somebody, cards with a face are to pick.** When both looked the same, a teacher was afraid that opening a student would mark them away.
 - **An empty page is a cover:** its picture without color, what isn't there yet, and the button that makes the first one when the reader can. Never a lone sentence.
-- **What a form doesn't know is asked before it, one thing to a page:** the question is the title, and the first answer fills the others where they're alike. So the check that comes last is a list to read, whose rows open to change something, with nothing empty and a button that always works. A dead button that doesn't say why is where a teacher gives up.
+- **What a form doesn't know is asked before it, one thing to a page:** the question is the title, the first answer fills the others where they're alike, and what we picked ahead gives way to the first press. So the check that comes last is a list to read, whose rows open to change something, with nothing empty and a button that always works.
 - **A list that grows all year shows the first ones and "N more",** with what waits for the reader before the rest.
 - **A button says what it does,** never only "Open": "See who", "Make the plan". A family's is in their voice ("Say Ava is away or late"), since "Ava is away or late" read as the school telling them.
 - **A number nobody could guess has its words:** "4 of 26", "12 of 20 min", "29 of 31 here so far". A ring by itself is for one face or one picture, and what a task is at goes on top of it, never under its text, where it reads as a mark.
 - **Words that don't mix.** A teacher starts a class from its plan, and a lesson is what students do: with one word for both, a teacher sends homework to 26 children thinking she started her class. A child is here or away; "missing" is only for one nobody can find.
-- **A name, never "he" or "she".** We keep nobody's gender, and the sample schools' notes follow it, since every picture we show reads as our words.
+- **A name, never "he" or "she",** in the sample schools too. We keep nobody's gender.
 - **Three blocks at most, and three things waiting at most;** the fourth is "4 more". A card says its name and one short thing. No sentence sits under a title.
 - **The menu is four entries or fewer,** the same words on a computer and a phone, search never one of them. Whoever runs a school has School (its classes, students, families and staff) where a teacher has Classes, and on a computer Library after the four.
 - **A task fills the screen** (attendance, teaching, checking, everything a student does), and a table stays a table (grades, the week, a report card).
@@ -29,18 +29,19 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **A teacher's Today** is the road of the day (their classes as circles on a line) and one cover that follows the clock. A child nobody can find comes before any class. "Did you finish?" is asked only while that class is on; then it waits as a card.
 - **Attendance is never closed.** "24 of 26 here" opens it again wherever it shows, since a child who walks in at 7:50 and stays marked away is a family told something untrue. A health alert is read under the child's name without a press.
 - **A piece of work says what its day is** ("By Friday", "Due Sun, Dec 13", "Given Tuesday"): a day alone read as given, as due and as late.
-- **Messages have one row a person,** as every phone does, and one question at a time on top.
-- **While a grade is missing, the black button asks for it,** and "Report cards" is outlined.
-- **Giving work takes two presses,** because the page opens on the best guess, already filled in. The button says what goes out.
+- **Messages have one row a person,** as every phone does, and one question at a time on top, the next a press after it. An answer somebody pressed has a check, so it never reads as typed.
+- **Once most of a class has its grade, the black button asks the rest for theirs,** never sooner.
+- **Before its day a plan prints,** and "Start class" waits in the "…".
+- **Giving work takes two presses,** because the page opens on the best guess, already filled in.
 - **"They don't know where Omar is" is an alarm, never an answer,** and "No answer" stands beside it, or a phone that rang out raises one. It stays on every private page of the people responsible until somebody says where Omar was found.
 - **A student isn't always a child, or always without an email.** Universities use this too, and a 15-year-old often has an address. So a student gets in with a class's code and a card or with an email of their own, both offered everywhere, and a rule for children asks the student's age first (`isGrownUp`).
 - **A child asks for an adult with the raised hand,** in the same place on every page and task, and never from behind the buddy. A face, then one big button with the hand: a child who can't read can't choose between two boxes of words. The one they pick hears first, and the others after, in the school's order. Nothing makes a sound or tells other children.
 - **A question to the class shows who answered in full color,** the rest faded: a check there reads as "right". Only "Show everyone the answer" puts it on the wall.
-- **Checking a text is one point at a time:** its level first, then why. Our AI marks the passages of that point and suggests the words, never the level, and nobody is graded by pressing past.
+- **Checking a text is one point at a time:** its level first, then why. Our AI marks that point's passage and suggests the words, says so, and never suggests the level.
 - **A student's subject is Today in that subject alone,** then its topics: the one they're on, up to three ahead that can't be pressed, and what's behind them, the newest first. A topic is a page with its lessons.
 - **At a school nobody judges a line in the language a class learns,** so the list of good answers does: another line is "Not quite", with another try. Longer texts stay unchecked.
 - **A teacher alone** says once what they teach, and their year opens by itself. Letting students in comes first. It takes their address at the school, a colleague who says yes and our team, and students of 13 or more in the United States and Brazil, or a university's anywhere.
-- **The class's goal moves where somebody moved it,** at the end of a lesson and in the room. On a student's Today nobody knew what it was for.
+- **The class's goal moves where somebody moved it,** at the end of a lesson and in the room.
 - **Nothing chases a student for work,** so what isn't handed in has no "Remind". No teacher or class is named as the one who's behind.
 - **A family sees what a class said** ("Here at 7:41"), never when their child came in, which nobody recorded. A child nobody counted yet has "No attendance yet": beside a sister who's here, nothing at all reads as missing.
 - **A talk says how and where before its times,** since a parent can't pick an hour without knowing whether to drive.

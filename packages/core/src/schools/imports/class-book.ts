@@ -15,7 +15,12 @@ import { type SaidClass } from "./read-people";
 import { type StudentLine, readSharedNames } from "./read-shared-names";
 
 /** A class the school has, as a list would say it. */
-export type ExistingClass = { gradeKeys: string[]; key: string };
+export type ExistingClass = {
+  gradeKeys: string[];
+  key: string;
+  /** What it learns already, for a report with a class that mixes languages. */
+  languages?: readonly string[];
+};
 
 type Reading = { doubt: PairDoubt | null; meaningOf: (text: string) => PairMeaning };
 
