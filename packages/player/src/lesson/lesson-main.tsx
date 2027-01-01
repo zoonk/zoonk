@@ -1,5 +1,6 @@
 "use client";
 
+import { usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
 import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -197,11 +198,17 @@ export function LessonMain({
   ref: React.RefObject<HTMLElement | null>;
 }) {
   const t = useExtracted();
-  const { actions } = useLessonPlayer();
+  const { actions, screen, state } = useLessonPlayer();
+  const { companyScreens } = useLessonPlayerConfig();
+  const isEnd = screen.isLast || (companyScreens !== null && state.phase === "completed");
+
+  // What a company's lesson ends on comes up where Continue was, and leaves it or starts it again.
+  const guard = usePressGuard(isEnd ? "end" : "on", { takesRepeats: !isEnd });
 
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The lesson observes input after its controls handle it.
     <main
+      {...guard}
       aria-label={t("Lesson content")}
       className={cn(
         "relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto outline-none",

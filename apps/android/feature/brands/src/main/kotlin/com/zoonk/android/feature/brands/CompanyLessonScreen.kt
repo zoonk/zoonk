@@ -74,6 +74,9 @@ import com.zoonk.android.feature.player.steps.VideoScreen
 import com.zoonk.android.feature.player.steps.boardExplains
 import com.zoonk.android.feature.player.turnsScreens
 import com.zoonk.android.feature.questions.LocalScreenIsSaid
+import com.zoonk.android.feature.wait.PressGuard
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -182,6 +185,8 @@ internal fun CompanyLessonPlayer(
             openProduct(context, it.url.toString())
         }
     }
+    // What the end has where Continue was leaves the lesson.
+    val guard = rememberPressGuard(model.move == LessonMove.OpenProduct || model.move == LessonMove.Leave)
     val company = model.lesson.companySlug
     val goNext = {
         onOpen(model.lesson.next?.let { AppRoute.CompanyLesson(company, it.courseSlug, it.lessonSlug) } ?: AppRoute.Brand(company))
@@ -261,10 +266,10 @@ internal fun CompanyLessonPlayer(
             bottomBar = {
                 TaskActionBar {
                     if (model.isOver) {
-                        TaskActions { main -> LessonActions(model, goToProduct, goNext, main) }
+                        TaskActions { main -> LessonActions(model, goToProduct, goNext, guard, main) }
                     } else {
                         LessonStepActions(onBack = model::goBack, backEnabled = model.position > 0) { main ->
-                            LessonActions(model, goToProduct, goNext, main)
+                            LessonActions(model, goToProduct, goNext, guard, main)
                         }
                     }
                 }
@@ -301,22 +306,25 @@ private fun LessonActions(
     model: CompanyLessonViewModel,
     goToProduct: () -> Unit,
     goNext: () -> Unit,
+    guard: PressGuard,
     modifier: Modifier,
 ) {
+    val end = modifier.pressGuard(guard)
+
     when (model.move) {
         LessonMove.OpenProduct -> {
             NextLessonButton(model.lesson, goNext)
-            Button(onClick = goToProduct, modifier = modifier, trailingIcon = enterHint()) { Text(model.action?.label.orEmpty()) }
+            Button(onClick = goToProduct, modifier = end, trailingIcon = enterHint()) { Text(model.action?.label.orEmpty()) }
         }
 
         LessonMove.Leave -> {
             if (model.lesson.course.isCourse && model.lesson.next != null) {
                 model.action?.let { OutlinedButton(goToProduct) { Text(it.label) } }
-                Button(goNext, modifier, trailingIcon = enterHint()) {
+                Button(goNext, end, trailingIcon = enterHint()) {
                     Text(nextLessonWords(model.lesson), textAlign = TextAlign.Center)
                 }
             } else {
-                NextLessonButton(model.lesson, goNext, modifier)
+                NextLessonButton(model.lesson, goNext, end)
             }
         }
 

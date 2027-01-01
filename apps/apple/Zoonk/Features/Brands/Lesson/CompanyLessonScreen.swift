@@ -59,6 +59,8 @@ private struct CompanyLessonPlayer: View {
   @State private var visibleAnswer: String?
   @State private var heard: Int?
   @State private var presses = 0
+  /// What the end has where Continue was leaves the lesson.
+  @State private var endedAt: ContinuousClock.Instant?
   @State private var barHeight: CGFloat = 0
   @State private var isExplaining = false
   @State private var readsWhole = false
@@ -131,6 +133,7 @@ private struct CompanyLessonPlayer: View {
     .onChange(of: shown) { _, shown in
       if let shown { announce(shown) }
     }
+    .onChange(of: play.isAtEnd) { _, isAtEnd in endedAt = isAtEnd ? .now : nil }
     .onChange(of: scenePhase) { _, phase in
       if phase != .active { play.leave() }
     }
@@ -249,7 +252,7 @@ private struct CompanyLessonPlayer: View {
       goOn
     } else if let action = play.closingAction, !leadsOn {
       next(isMain: false).buttonStyle(.outline)
-      ProductActionButton(action: action, pressed: play.openedProduct)
+      ProductActionButton(action: action, arrivedAt: endedAt, pressed: play.openedProduct)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
         .barMainAction()
@@ -302,6 +305,7 @@ private struct CompanyLessonPlayer: View {
 
   private func next(isMain: Bool) -> some View {
     Button {
+      guard !SecondTap.cameUnseen(at: endedAt) else { return }
       if let next = lesson.next {
         play.leave()
         openNext(next.at)

@@ -6,10 +6,13 @@ struct ProductActionButton: View {
   let action: ProductAction
   /// Return opens it.
   var isMain = true
+  /// When it came up where Continue was.
+  var arrivedAt: ContinuousClock.Instant?
   var pressed: () -> Void = {}
 
   var body: some View {
     Button {
+      guard !SecondTap.cameUnseen(at: arrivedAt) else { return }
       pressed()
       router.open(action)
     } label: {

@@ -118,8 +118,8 @@ test("the code a team copies plays its lesson inside another site, which keeps i
   await expect(reader.cookies()).resolves.toStrictEqual([]);
 });
 
-test("a lesson with no product to open ends on what's done inside another site, and plays again", async ({
-  context,
+test("a lesson with no product to open stays on its last screen inside another site, however fast someone taps, and plays again", async ({
+  browser,
 }) => {
   const company = await visitedCompany({ name: "Larch Lamps" });
 
@@ -129,16 +129,31 @@ test("a lesson with no product to open ends on what's done inside another site, 
     productId: company.product.id,
   });
 
-  const { id, title } = foundRow(lessons[0]);
-  const src = `${company.url}/en/embed/${id}`;
-  const frame = frameOf(await openArticle({ code: `<iframe src="${src}"></iframe>`, context }));
+  const src = `${company.url}/en/embed/${foundRow(lessons[0]).id}`;
+  const code = `<iframe src="${src}" width="343" height="500"></iframe>`;
+  const phone = await browser.newContext({ hasTouch: true });
+  const article = await openArticle({ code, context: phone });
+  const frame = frameOf(article);
+  const next = frame.getByRole("button", { name: "Continue" });
+  const again = frame.getByRole("button", { name: "Start again" });
 
-  await frame.getByRole("button", { exact: true, name: RINGED }).click();
-  await frame.getByRole("button", { name: "Continue" }).click();
+  await expect(next).toBeEnabled();
 
-  await expect(frame.getByRole("main").getByText(title)).toBeVisible();
+  const box = await next.boundingBox();
+  const [x, y] = [(box?.x ?? 0) + 10, (box?.y ?? 0) + 10];
 
-  await frame.getByRole("button", { name: "Start again" }).click();
+  // "Start again" comes up under the second tap.
+  await article.touchscreen.tap(x, y);
+  await article.touchscreen.tap(x, y);
+
+  await expect(frame.getByRole("main").getByText("The lamp is on.")).toBeVisible();
+  await expect(next).toBeHidden();
+
+  await again.press("ArrowRight");
+
+  await expect(again).toBeVisible();
+
+  await again.click();
 
   await expect(frame.getByRole("button", { exact: true, name: RINGED })).toBeVisible();
 });
