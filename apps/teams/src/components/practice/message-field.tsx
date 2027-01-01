@@ -53,7 +53,7 @@ export function MessageField({
       <Textarea
         aria-label={label}
         autoFocus={isFocused}
-        className="max-h-40 min-h-12 min-w-0 flex-1 rounded-xl py-3"
+        className="max-h-40 min-h-11 min-w-0 flex-1 rounded-xl py-2"
         enterKeyHint="send"
         maxLength={MAX_CHARACTERS}
         onChange={(event) => setText(event.target.value)}
@@ -70,7 +70,7 @@ export function MessageField({
       <Button
         aria-label={t("Send")}
         busy={isWaiting}
-        className="size-12 shrink-0 rounded-xl"
+        className="size-11 shrink-0 rounded-xl"
         disabled={!canSend && !isWaiting}
         icon={<SendIcon />}
         size="icon"

@@ -79,7 +79,7 @@ function Ways({
           {canCall ? (
             <Button
               busy={chat.isBusy}
-              className="bg-background w-full"
+              className="bg-background h-11 w-full"
               onClick={startChat}
               size="xl"
               style={ON_STAGE}
@@ -170,14 +170,12 @@ export function StartScreen({
         }
       >
         <StageMiddle className="gap-6">
-          <h1 className="contents">
-            <PracticeBubble className="text-lg sm:text-xl" style={ON_STAGE}>
-              {says}
-            </PracticeBubble>
-          </h1>
+          <PracticeBubble className="text-lg sm:text-xl" style={ON_STAGE}>
+            {says}
+          </PracticeBubble>
           <PracticeFace mood={starts} person={person} size={FACE} />
           <div className="flex max-w-md flex-col items-center gap-2">
-            <p className="text-2xl font-semibold tracking-tight">{name}</p>
+            <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
             <p className="text-muted-foreground text-pretty">
               {story} {offer}
             </p>

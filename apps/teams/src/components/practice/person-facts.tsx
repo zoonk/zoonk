@@ -35,7 +35,7 @@ export function WrittenFacts({
             values: { name: getFirstName(person.name) },
           })}
         </PageSectionTitle>
-        <ul className="flex max-w-prose flex-col gap-2.5">
+        <ul className="flex max-w-prose flex-col gap-3">
           {secrets.map(({ hides }) => (
             <li className="text-pretty" key={hides}>
               {hides}

@@ -44,7 +44,7 @@ export function PersonColumns({ children }: { children: React.ReactNode }) {
 
 export function PersonFacts({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-9" style={{ flex: "2 1 22rem" }}>
+    <div className="flex min-w-0 flex-col gap-8" style={{ flex: "2 1 22rem" }}>
       {children}
     </div>
   );

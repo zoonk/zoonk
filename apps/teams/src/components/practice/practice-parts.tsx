@@ -39,9 +39,9 @@ function GoalMark({ isDone }: { isDone: boolean }) {
 /** The three things a good conversation has, each checked or not. */
 export function Goals({ goals }: { goals: readonly { goal: string; isDone: boolean }[] }) {
   return (
-    <ul className="flex w-full flex-col gap-3.5">
+    <ul className="flex w-full flex-col gap-4">
       {goals.map(({ goal, isDone }) => (
-        <li className="flex items-center gap-3.5" key={goal}>
+        <li className="flex items-center gap-3" key={goal}>
           <GoalMark isDone={isDone} />
           {goal}
         </li>

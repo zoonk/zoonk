@@ -9,6 +9,7 @@ import { type PracticePerson } from "@zoonk/core/practice/practice-person";
 import { type FacePerson, PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { startColleagueAction } from "./practice-actions";
@@ -139,7 +140,7 @@ export function ColleagueChoice({
       }
       person={person}
     >
-      <LearnLink className="soft-link text-sm" href={getColleaguePath(company)}>
+      <LearnLink className={buttonVariants({ variant: "ghost" })} href={getColleaguePath(company)}>
         {t({
           description: "Row for whoever joins a practice a colleague started.",
           message: "I have a code",
