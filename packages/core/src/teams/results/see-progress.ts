@@ -24,7 +24,7 @@ import { countByTeam, teamCountSchema } from "./_utils/count-by-team";
 import { courseWorkSchema, describePeople } from "./_utils/describe-people";
 import { findNews, findTraining } from "./_utils/find-training";
 import { readTopics } from "./_utils/read-topics";
-import { findToRemind } from "./_utils/whose-day";
+import { findEverybodysDay, findToRemind } from "./_utils/whose-day";
 import { countStates, getCourseStates } from "./_utils/work-state";
 import { maySayStillRight } from "./say-still-right";
 
@@ -124,6 +124,8 @@ export const seeProgress = defineTeamsRead({
         "People whose record of it is still good, wherever they took it, as in list_required",
       ),
     dueOn: z.date().nullable(),
+    /** The day of everybody who still has it. Null where they have different ones. */
+    dueTogetherOn: z.date().nullable(),
     /** The hardest first. Empty for fewer than five people. */
     hard: z.array(z.string()),
     /** Whether it helped, for five people or more. */
@@ -199,6 +201,7 @@ export const seeProgress = defineTeamsRead({
         takesClass({ law: null, training }),
       done,
       dueOn: days.length > 0 ? new Date(Math.min(...days)) : null,
+      dueTogetherOn: findEverybodysDay(waiting, today),
       hard: topics.hard,
       helped: topics.helped,
       isGoing,

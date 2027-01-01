@@ -1011,6 +1011,18 @@ msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "Ça n’a pas marché. Réessaie."
 
+#. A button, in the place of “Approve”: opens the first lesson somebody has to read before they can approve it.
+#: src/components/approve/decision-bar.tsx
+msgctxt "WgG4G1"
+msgid "Read {count, plural, one {# lesson} other {# lessons}} first"
+msgstr "Lire d’abord {count, plural, one {# leçon} other {# leçons}}"
+
+#. A button, in the place of “Approve”: opens the first change somebody has to read before they can approve it.
+#: src/components/approve/decision-bar.tsx
+msgctxt "l4Qamp"
+msgid "Read {count, plural, one {# change} other {# changes}} first"
+msgstr "Lire d’abord {count, plural, one {# changement} other {# changements}}"
+
 #. Somebody has no passkey yet, which approving something for a company needs.
 #: src/components/approve/decision-bar.tsx
 msgctxt "AqAgoT"
@@ -1203,17 +1215,11 @@ msgctxt "Cz6q2W"
 msgid "A change"
 msgstr "Une modification"
 
-#. Beside how much of our AI a company used, of what it may use before it pays its first bill.
+#. Beside an amount of money, such as $8: how much of our AI a company may still use before it pays its first bill. What it used is on the same page.
 #: src/components/billing/ai-ceiling.tsx
-msgctxt "d5jNeC"
-msgid "AI until your first bill is paid"
-msgstr "IA jusqu’à ta première facture"
-
-#. How much of an amount of money is used, such as “$12 of $20”.
-#: src/components/billing/ai-ceiling.tsx
-msgctxt "jDgmNG"
-msgid "{used} of {ceiling}"
-msgstr "{used} sur {ceiling}"
+msgctxt "S9NSyl"
+msgid "AI left until your first bill is paid"
+msgstr "IA restante jusqu’à ta première facture"
 
 #. A company used all the AI we let it use before it pays its first bill. {day} is a day, such as January 8, 2027.
 #: src/components/billing/ai-ceiling.tsx
@@ -2385,12 +2391,6 @@ msgctxt "fbp7DO"
 msgid "It doesn’t say this anymore."
 msgstr "Ça n’y figure plus."
 
-#. After where a document says something, which was different before.
-#: src/components/courses/draft/settle-point.tsx
-msgctxt "fNf_-S"
-msgid "It changed."
-msgstr "Ça a changé."
-
 #. After where a document says something that a course's lessons leave out.
 #: src/components/courses/draft/settle-point.tsx
 msgctxt "6I-RnD"
@@ -2751,11 +2751,11 @@ msgctxt "24_L0E"
 msgid "Our team needs"
 msgstr "Ce qu’il faut à notre équipe :"
 
-#. The empty box's example on a company's Courses page, after “Our team needs”.
+#. The empty box's example on a company's Courses page, after “Our team needs”. It has about 24 letters of room on a phone.
 #: src/components/courses/need/course-field.tsx
-msgctxt "XTurF2"
-msgid "to handle refunds after 30 days…"
-msgstr "savoir gérer les remboursements après 30 jours…"
+msgctxt "UpNFLe"
+msgid "to handle refunds…"
+msgstr "gérer les remboursements…"
 
 #. A button. Puts back a lesson somebody just took out of a new course.
 #: src/components/courses/need/new-lessons.tsx
@@ -3128,6 +3128,12 @@ msgctxt "kNTspR"
 msgid "About {price} a lesson"
 msgstr "Environ {price} par leçon"
 
+#. A row and a button. Closes a whole company's account with us. {name} is the company, such as Finch Home.
+#: src/components/data/closing.tsx
+msgctxt "S_mc0e"
+msgid "Close {name}’s account"
+msgstr "Fermer le compte de {name}"
+
 #: src/components/data/closing.tsx
 msgctxt "pXthIo"
 msgid "Close the account"
@@ -3148,10 +3154,11 @@ msgctxt "PmF3nT"
 msgid "You have a contract with us. Write to us, and we’ll end it with you."
 msgstr "Tu as un contrat avec nous. Écris-nous, et nous y mettrons fin avec toi."
 
+#. Asks before a whole company's account with us closes. {name} is the company, such as Finch Home.
 #: src/components/data/closing.tsx
-msgctxt "VdEYk3"
-msgid "Close the account?"
-msgstr "Fermer le compte ?"
+msgctxt "-Q2Dfu"
+msgid "Close {name}’s account?"
+msgstr "Fermer le compte de {name} ?"
 
 #: src/components/data/closing.tsx
 msgctxt "AbtPB2"
@@ -3307,7 +3314,6 @@ msgid "{price} for each person, each month"
 msgstr "{price} par personne et par mois"
 
 #: src/components/give/give-link.tsx
-#: src/components/own-ai/connect-own-ai.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copier"
@@ -5891,6 +5897,13 @@ msgctxt "3GMGGZ"
 msgid "Some teams"
 msgstr "Certaines équipes"
 
+#. Under what a company still has to do for a training: opens the things that are done.
+#: src/components/look/done-stops.tsx
+#: src/components/people/their-covers.tsx
+msgctxt "UoHkIh"
+msgid "{count, number} done"
+msgstr "{count, number} terminé"
+
 #. Read aloud: a button after the first faces of a row of people. Shows the others.
 #: src/components/look/face-line.tsx
 msgctxt "wBMXD7"
@@ -6071,12 +6084,6 @@ msgctxt "Jzg3Gt"
 msgid "ChatGPT, Grok, Muse and others"
 msgstr "ChatGPT, Grok, Muse et d’autres"
 
-#. A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.
-#: src/components/own-ai/connect-own-ai.tsx
-msgctxt "qvd8RY"
-msgid "Copy the address"
-msgstr "Copier l’adresse"
-
 #: src/components/own-ai/connect-own-ai.tsx
 #: src/components/people/person-menu.tsx
 #: src/components/people/use-share.ts
@@ -6084,6 +6091,12 @@ msgstr "Copier l’adresse"
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "Copié"
+
+#. A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.
+#: src/components/own-ai/connect-own-ai.tsx
+msgctxt "qvd8RY"
+msgid "Copy the address"
+msgstr "Copier l’adresse"
 
 #. A switch: a company's own AI, such as Claude, may suggest courses and who gets them.
 #: src/components/own-ai/own-ai-settings.tsx
@@ -8140,12 +8153,6 @@ msgctxt "oJ36Ce"
 msgid "What {name} picked for you"
 msgstr "Choisi pour toi par {name}"
 
-#. Under what a company still has to do for a training: opens the things that are done.
-#: src/components/people/their-covers.tsx
-msgctxt "UoHkIh"
-msgid "{count, number} done"
-msgstr "{count, number} terminé"
-
 #. A new person's first weeks at work.
 #: src/components/people/their-road.tsx
 msgctxt "_oWz5F"
@@ -8685,51 +8692,21 @@ msgctxt "cz4Vhv"
 msgid "Only you see it"
 msgstr "Visible par toi uniquement"
 
-#. What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated.
+#. A button. Undoes what somebody changed on a page, back to the one people have.
 #: src/components/practice/person-check.tsx
-msgctxt "Kgqzwn"
-msgid "They stay even when nobody tries. Say what makes it worse."
-msgstr "La personne reste même quand on ne fait aucun effort. Dis ce qui aggrave les choses."
-
-#. What to fix in a conversation to practice, after a test of it: the other person said the least they accept.
-#: src/components/practice/person-check.tsx
-msgctxt "nzUuKr"
-msgid "They gave their limit away. Take the number out of what they want."
-msgstr "La personne a révélé sa limite. Retire le chiffre de ce qu’elle veut."
-
-#. What to fix in a conversation to practice, after a test of it: it's too easy.
-#: src/components/practice/person-check.tsx
-msgctxt "EtDy23"
-msgid "Somebody rude or careless still wins. Make the limit stricter."
-msgstr "On réussit même en étant impoli ou négligent. Rends la limite plus stricte."
-
-#. What to fix in a conversation to practice, after a test of it: it's too hard.
-#: src/components/practice/person-check.tsx
-msgctxt "cRkPco"
-msgid "Somebody good can’t win. Check that what your people can offer fits the limit."
-msgstr "Même quelqu’un de doué ne peut pas réussir. Vérifie que ce que ton équipe peut proposer respecte la limite."
+msgctxt "cHM4Ym"
+msgid "Undo the changes"
+msgstr "Annuler les modifications"
 
 #: src/components/practice/person-check.tsx
 msgctxt "1dRO7x"
 msgid "They practice the page from before until this one is ready."
 msgstr "Chacun s’entraîne avec la page précédente tant que la nouvelle n’est pas prête."
 
-#. Over what's wrong with a conversation people would practice, found by playing it before anybody gets it.
-#: src/components/practice/person-check.tsx
-msgctxt "RX0058"
-msgid "It isn’t fair yet"
-msgstr "Ce n’est pas encore équitable"
-
 #: src/components/practice/person-check.tsx
 msgctxt "P_b3LW"
 msgid "People don’t have your changes yet"
 msgstr "Tes modifications ne sont pas encore visibles pour les autres"
-
-#. A button. Undoes what somebody changed on a page, back to the one people have.
-#: src/components/practice/person-check.tsx
-msgctxt "cHM4Ym"
-msgid "Undo the changes"
-msgstr "Annuler les modifications"
 
 #. A button. Starts a call or a chat with an invented person, such as Diane.
 #: src/components/practice/person-check.tsx
@@ -8773,6 +8750,30 @@ msgstr "Uniquement par chat"
 msgctxt "yolkVo"
 msgid "People still have: {words}"
 msgstr "Version encore visible par les autres : {words}"
+
+#. What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated. It stands on the card with what makes them angrier. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "gW_qJC"
+msgid "{name} stays even when nobody tries to help. Add what would make {name} leave."
+msgstr "{name} reste même quand personne n’essaie d’aider. Ajoute ce qui ferait partir {name}."
+
+#. What to fix in a conversation to practice, after a test of it: the other person said the least they accept. It stands on the card with what they want. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "hb6kDC"
+msgid "{name} says right away the least that would do. Take that out of here."
+msgstr "{name} dit tout de suite le minimum acceptable. Retire-le d’ici."
+
+#. What to fix in a conversation to practice, after a test of it: it's too easy. It stands on the cards with what they keep to themselves and the least they accept. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "gB1yAP"
+msgid "Being rude to {name} still works. Make {name} ask for more here."
+msgstr "Être impoli avec {name} marche quand même. Fais en sorte que {name} demande plus ici."
+
+#. What to fix in a conversation to practice, after a test of it: it's too hard. It stands on the card with what people can offer. {name} is the other person, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "U8SSSD"
+msgid "Even a good answer doesn’t work on {name}. Add something {name} would accept."
+msgstr "Même une bonne réponse ne marche pas avec {name}. Ajoute quelque chose que {name} accepterait."
 
 #. How a practice ended: the other person agreed. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/pick-screen.tsx
@@ -9035,17 +9036,17 @@ msgctxt "6B1G8C"
 msgid "Only {name} reads it, for 30 days. You can take it back."
 msgstr "Visible uniquement par {name}, pendant 30 jours. Tu peux annuler ce partage."
 
-#. A practice a colleague showed the reader. {name} is the colleague.
+#. At the end of a row with the name of a practice: a colleague showed it to the reader. {name} is the colleague.
 #: src/components/practice/shown-rows.tsx
-msgctxt "9JkLzP"
-msgid "{name} showed you one"
-msgstr "{name} t’a montré un entraînement"
+msgctxt "uPBXlo"
+msgid "{name} showed you"
+msgstr "montré par {name}"
 
-#. Title over the reader's own practices that a colleague can read now. {name} is that colleague.
+#. At the end of a row with the name of a practice: the reader showed it to a colleague, who can read it now. {name} is that colleague.
 #: src/components/practice/shown-rows.tsx
-msgctxt "jHtPtM"
-msgid "{name} can read"
-msgstr "Ce qui est visible pour {name}"
+msgctxt "Xx0Loj"
+msgid "{name} can read it"
+msgstr "visible pour {name}"
 
 #: src/components/practice/shown-until.tsx
 msgctxt "a6TFbS"

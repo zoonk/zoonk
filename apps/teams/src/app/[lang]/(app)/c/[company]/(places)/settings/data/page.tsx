@@ -51,7 +51,7 @@ async function YourData({ company: { address, name, role } }: { company: MyCompa
             <ClosedCompany company={address} name={name} />
           </FreshVisit>
         ) : (
-          <CloseCompany company={address} paysByCard={paysByCard} />
+          <CloseCompany company={address} name={name} paysByCard={paysByCard} />
         ))}
     </div>
   );

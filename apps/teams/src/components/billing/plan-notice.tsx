@@ -4,16 +4,27 @@ import { type Bill } from "@/lib/billing";
 import { openCardPageAction } from "@/lib/billing-actions";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { useFormatIsoDate, useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button } from "@zoonk/ui/components/button";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { CalendarClockIcon, CalendarXIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SettleCard } from "../look/settle-card";
 import { ValueRow } from "../settings/value-row";
+import { isCardFailed } from "./is-card-failed";
 import { useOpenPage } from "./use-action-press";
 import { useMoney } from "./use-money";
 
-function CardFailed({ company, paidBy }: { company: string; paidBy: Date | null }) {
+function CardFailed({
+  company,
+  owed,
+  paidBy,
+}: {
+  company: string;
+  /** What wasn't paid, as money. Null where no bill says it. */
+  owed: string | null;
+  paidBy: Date | null;
+}) {
   const t = useExtracted();
   const day = useFormatMomentDate();
   const card = useOpenPage(() => openCardPageAction(company));
@@ -34,7 +45,12 @@ function CardFailed({ company, paidBy }: { company: string; paidBy: Date | null 
               message: "Nobody is charged until you update your card.",
             })
       }
-      title={t("The last payment didn’t go through")}
+      title={
+        <>
+          {owed && <BigQuantity className="block">{owed}</BigQuantity>}
+          {t("The last payment didn’t go through")}
+        </>
+      }
     >
       <Button busy={card.pending} onClick={card.press} size="lg">
         {t("Update card")}
@@ -148,23 +164,34 @@ export function Agreed({ currency, plan }: { currency: string; plan: Contract })
 }
 
 export function PlanNotice({
+  bills,
   company,
   currency,
   plan,
 }: {
+  bills: Bill["bills"];
   company: string;
   currency: string;
   plan: Bill["plan"];
 }) {
   const t = useExtracted();
   const day = useFormatMomentDate();
+  const money = useMoney(currency);
+  const unpaid = bills.filter(({ isUnpaid }) => isUnpaid);
+  const owedCents = unpaid.reduce((sum, { totalCents }) => sum + totalCents, 0);
 
   if (plan.kind === "contract") {
     return null;
   }
 
-  if (plan.kind === "card" && (plan.isPaused || plan.paidBy)) {
-    return <CardFailed company={company} paidBy={plan.isPaused ? null : plan.paidBy} />;
+  if (plan.kind === "card" && isCardFailed(plan)) {
+    return (
+      <CardFailed
+        company={company}
+        owed={owedCents > 0 ? money(owedCents) : null}
+        paidBy={plan.isPaused ? null : plan.paidBy}
+      />
+    );
   }
 
   if (plan.next) {

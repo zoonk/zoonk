@@ -11,7 +11,7 @@ import { MOST_SEEN, type SeenProgress } from "./seen-progress";
 export function GoingHead({
   color,
   company,
-  seen: { done, dueOn, isGoing, people, picture, title, today, trainingId },
+  seen: { done, dueTogetherOn, isGoing, people, picture, title, today, trainingId },
 }: {
   color: string | null;
   company: string;
@@ -25,7 +25,7 @@ export function GoingHead({
     <ThingHead ground={{ company: color }} picture={picture} title={title}>
       {people > 0 ? (
         <HeadCount
-          by={dueOn ? toDue(dueOn) : undefined}
+          by={dueTogetherOn ? toDue(dueTogetherOn) : undefined}
           done={done}
           open={people > MOST_SEEN ? { onClick: () => setIsOpen(true) } : undefined}
           total={people}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useDayWords, useDueWords } from "@/components/given/day";
+import { DoneStops } from "@/components/look/done-stops";
 import { MonthFlag, MonthRoad, MonthStop, type MonthStopState } from "@/components/look/month-road";
 import { PracticeFace } from "@/components/look/practice-face";
 import { SettleCard } from "@/components/look/settle-card";
@@ -102,7 +103,7 @@ function getState(item: ShownMonthItem, next: ShownMonthItem | undefined): Month
   return item === next ? "next" : "ahead";
 }
 
-/** Somebody's first month, for whoever leads them: what waits for whoever reads, then the road to its last day. */
+/** Somebody's first month, for whoever leads them: what waits for whoever reads, then the rest of the road to its last day. */
 export function TheirRoad({
   company,
   face,
@@ -119,6 +120,23 @@ export function TheirRoad({
   const [open, setOpen] = useState<OpenStop | null>(null);
   const mine = findMyStop({ items, me, today });
   const next = items.find(({ doneOn }) => !doneOn);
+  const done = items.filter(({ doneOn }) => doneOn);
+
+  const toStop = (item: ShownMonthItem) => {
+    const by = findStopBy({ item, items, me });
+
+    return (
+      <MonthStop
+        art={toStopFace(item)}
+        day={whenOf(item)}
+        key={item.workId}
+        open={by ? { onClick: () => setOpen({ by, item }) } : undefined}
+        picture={item.picture ?? getSticker(STICKER[item.kind])}
+        state={getState(item, next)}
+        title={item.title}
+      />
+    );
+  };
 
   return (
     <>
@@ -138,21 +156,8 @@ export function TheirRoad({
         })}
         isStill
       >
-        {items.map((item) => {
-          const by = findStopBy({ item, items, me });
-
-          return (
-            <MonthStop
-              art={toStopFace(item)}
-              day={whenOf(item)}
-              key={item.workId}
-              open={by ? { onClick: () => setOpen({ by, item }) } : undefined}
-              picture={item.picture ?? getSticker(STICKER[item.kind])}
-              state={getState(item, next)}
-              title={item.title}
-            />
-          );
-        })}
+        <DoneStops count={done.length}>{done.map((item) => toStop(item))}</DoneStops>
+        {items.filter((item) => !item.doneOn && item !== mine?.item).map((item) => toStop(item))}
         <MonthFlag
           day={toDue(lastDay)}
           isReached={!next}

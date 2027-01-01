@@ -158,7 +158,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
       }
     >
       {month && <TheirRoad company={address} month={month} face={toFacePerson(seen.data)} />}
-      <TheirCovers color={color} company={address} person={seen.data} runs={runs} />
+      <TheirCovers color={color} company={address} month={month} person={seen.data} runs={runs} />
       <TheirCertificates company={address} person={seen.data} />
       <OpenedPerson company={address} personId={id} />
     </PlaceChildPage>

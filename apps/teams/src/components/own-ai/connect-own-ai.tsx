@@ -65,21 +65,14 @@ export function ConnectOwnAi() {
         <ListRowContent>
           <ListRowTitle>{t("ChatGPT, Grok, Muse and others")}</ListRowTitle>
         </ListRowContent>
-        <Button
-          aria-label={
-            isCopied
-              ? undefined
-              : t({
-                  description:
-                    "A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.",
-                  message: "Copy the address",
-                })
-          }
-          onClick={() => void copyAddress()}
-          size="sm"
-          variant="outline"
-        >
-          {isCopied ? t("Copied") : t("Copy")}
+        <Button onClick={() => void copyAddress()} size="sm" variant="outline">
+          {isCopied
+            ? t("Copied")
+            : t({
+                description:
+                  "A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.",
+                message: "Copy the address",
+              })}
         </Button>
       </ListRow>
     </ListGroup>

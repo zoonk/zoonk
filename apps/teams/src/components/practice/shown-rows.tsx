@@ -34,40 +34,43 @@ export async function ShownRows({ company }: { company: string }) {
         })}
       </PageSectionTitle>
       <ListGroup>
-        {shownToMe.map(({ by, id, isAnswered }) => (
+        {shownToMe.map(({ by, id, isAnswered, title }) => (
           <PictureRow
             art={<PersonFace isNamed person={toFacePerson(by)} size="100cqw" />}
             done={isAnswered}
             key={id}
             open={{ href: getShownPath({ company, shownId: id }) }}
-            title={t({
-              description: "A practice a colleague showed the reader. {name} is the colleague.",
-              message: "{name} showed you one",
+            title={title}
+          >
+            {t({
+              description:
+                "At the end of a row with the name of a practice: a colleague showed it to the reader. {name} is the colleague.",
+              message: "{name} showed you",
               values: { name: getFirstName(by.name) },
             })}
-          />
+          </PictureRow>
         ))}
-        {shownByMe.map(({ answer, id, to }) => (
+        {shownByMe.map(({ answer, id, to, words }) => (
           <PictureRow
             art={<PersonFace isNamed person={toFacePerson(to)} size="100cqw" />}
             key={id}
             open={{ href: getCompanyPath(company, `/practice/shown/${id}`) }}
-            title={
-              answer
-                ? t({
-                    description:
-                      "A row, and the title of what it opens. {name} is a person who answered.",
-                    message: "{name} answered you",
-                    values: { name: getFirstName(to.name) },
-                  })
-                : t({
-                    description:
-                      "Title over the reader's own practices that a colleague can read now. {name} is that colleague.",
-                    message: "{name} can read",
-                    values: { name: getFirstName(to.name) },
-                  })
-            }
-          />
+            title={words.title}
+          >
+            {answer
+              ? t({
+                  description:
+                    "A row, and the title of what it opens. {name} is a person who answered.",
+                  message: "{name} answered you",
+                  values: { name: getFirstName(to.name) },
+                })
+              : t({
+                  description:
+                    "At the end of a row with the name of a practice: the reader showed it to a colleague, who can read it now. {name} is that colleague.",
+                  message: "{name} can read it",
+                  values: { name: getFirstName(to.name) },
+                })}
+          </PictureRow>
         ))}
       </ListGroup>
     </PageSection>
