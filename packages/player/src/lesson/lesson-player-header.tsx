@@ -140,7 +140,7 @@ export function LessonProgress() {
 
 /** `saves` is null where the lesson can't be saved. */
 export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
-  const { isPageLesson, lesson, slots } = useLessonPlayerConfig();
+  const { companyScreens, lesson, slots } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
   const end = useCompletionProps();
   const tune = getTuneTitle({ screen, state });
@@ -161,7 +161,7 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
     );
   }
 
-  if (isPageLesson) {
+  if (companyScreens) {
     return (
       <TaskHeader data-slot="lesson-player-header">
         <TaskHeaderBar>

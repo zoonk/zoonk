@@ -212,12 +212,12 @@ function getProductParts(step: PlayableLibraryStep) {
 
 /** Every picture on a company's page is one of its product. A learner's own lesson has one here and there. */
 function useIsProductPicture() {
-  const { isPageLesson } = useLessonPlayerConfig();
+  const { companyScreens } = useLessonPlayerConfig();
 
   return (
     image: PlayableStepImage,
     { frame, ring }: Pick<ReturnType<typeof getProductParts>, "frame" | "ring">,
-  ): boolean => isPageLesson || Boolean(image.clip ?? frame ?? ring);
+  ): boolean => companyScreens !== null || Boolean(image.clip ?? frame ?? ring);
 }
 
 function StepImage({

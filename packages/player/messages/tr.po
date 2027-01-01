@@ -2222,6 +2222,12 @@ msgctxt "bKi-gy"
 msgid "Take a short break"
 msgstr "Kısa bir mola ver"
 
+#: src/lesson/company-aside.tsx
+#: src/lesson/lesson-aside.tsx
+msgctxt "pOflKA"
+msgid ", read"
+msgstr ", okundu"
+
 #: src/lesson/completion/lesson-completion-moment.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
@@ -2432,11 +2438,6 @@ msgstr "Cevabını değiştir, sonra tekrar kontrol et."
 msgctxt "aEhjYg"
 msgid "Outline"
 msgstr "Ders akışı"
-
-#: src/lesson/lesson-aside.tsx
-msgctxt "pOflKA"
-msgid ", read"
-msgstr ", okundu"
 
 #: src/lesson/lesson-aside.tsx
 msgctxt "k8sSVy"

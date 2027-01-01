@@ -2222,6 +2222,12 @@ msgctxt "bKi-gy"
 msgid "Take a short break"
 msgstr "잠깐 쉬어 가세요"
 
+#: src/lesson/company-aside.tsx
+#: src/lesson/lesson-aside.tsx
+msgctxt "pOflKA"
+msgid ", read"
+msgstr ", 읽음"
+
 #: src/lesson/completion/lesson-completion-moment.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
@@ -2432,11 +2438,6 @@ msgstr "답을 바꾼 다음 다시 확인해 보세요."
 msgctxt "aEhjYg"
 msgid "Outline"
 msgstr "목차"
-
-#: src/lesson/lesson-aside.tsx
-msgctxt "pOflKA"
-msgid ", read"
-msgstr ", 읽음"
 
 #: src/lesson/lesson-aside.tsx
 msgctxt "k8sSVy"

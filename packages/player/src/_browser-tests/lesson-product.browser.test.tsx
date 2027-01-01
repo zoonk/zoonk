@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { COMPANY_SCREENS } from "../lesson/company-screens";
 import { buildLesson } from "../preview/preview-lesson";
 import { PreviewLink } from "../preview/preview-link";
 import { activityStep, contentStep, explanationStep, inlineImage } from "../preview/preview-steps";
@@ -44,7 +45,7 @@ const listFrames = () => [...document.querySelectorAll("iframe")].map((frame) =>
 describe("a company's lesson on its own product", () => {
   it("goes on when the real button is pressed on the picture, and ends in the product", async () => {
     renderLessonPlayer({
-      isPageLesson: true,
+      companyScreens: COMPANY_SCREENS,
       lesson: buildLesson([
         explanationStep(
           {
@@ -104,7 +105,7 @@ describe("a company's lesson on its own product", () => {
     document.head.append(noFrames);
 
     renderLessonPlayer({
-      isPageLesson: true,
+      companyScreens: COMPANY_SCREENS,
       lesson: buildLesson([
         explanationStep({ image, text: "You have a call.", video: { url } }, shown),
         explanationStep({ text: "Your turn." }),
@@ -144,7 +145,7 @@ describe("a company's lesson on its own product", () => {
       optionPictures: { a: gone("The flap inside"), b: gone("The flap out") },
     });
 
-    renderLessonPlayer({ isPageLesson: true, lesson: buildLesson([choose]) });
+    renderLessonPlayer({ companyScreens: COMPANY_SCREENS, lesson: buildLesson([choose]) });
 
     await expect.element(page.getByText("The flap inside")).toBeVisible();
     await expect.element(page.getByText("The flap out")).toBeVisible();
@@ -152,7 +153,7 @@ describe("a company's lesson on its own product", () => {
 
   it("says what a part of a picture shows when the picture can't be", async () => {
     renderLessonPlayer({
-      isPageLesson: true,
+      companyScreens: COMPANY_SCREENS,
       lesson: buildLesson([
         explanationStep(
           { frame: { height: 0.5, width: 1, x: 0, y: 0.5 }, image, text: "It's still listening." },
@@ -191,7 +192,7 @@ describe("a company's lesson on its own product", () => {
     ]);
 
     renderLessonPlayer({
-      isPageLesson: true,
+      companyScreens: COMPANY_SCREENS,
       lesson,
       slots: {
         onProductOpen,
@@ -245,7 +246,7 @@ describe("a company's lesson on its own product", () => {
       explanationStep({ text: "Run it.\n\n```text\nSent\n```" }),
     ]);
 
-    renderLessonPlayer({ isPageLesson: true, lesson });
+    renderLessonPlayer({ companyScreens: COMPANY_SCREENS, lesson });
 
     const goOn = page.getByRole("button", { name: /^Continue/u });
 
@@ -295,7 +296,7 @@ describe("a company's lesson on its own product", () => {
 
     const last = explanationStep({ text: "Run it.\n\n```text\nSent to Rosa\n```" });
 
-    renderLessonPlayer({ isPageLesson: true, lesson: buildLesson([sort, last]) });
+    renderLessonPlayer({ companyScreens: COMPANY_SCREENS, lesson: buildLesson([sort, last]) });
 
     await expect
       .element(page.getByRole("heading", { name: "What does each late invoice need?" }))

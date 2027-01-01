@@ -2,6 +2,7 @@
 
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
+import { COMPANY_SCREENS } from "@zoonk/player/lesson/company-screens";
 import { LessonEmbedShell } from "@zoonk/player/lesson/embed/lesson-embed-shell";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
@@ -81,7 +82,7 @@ export function EmbeddedLessonPlayer({
       <VisitChoicesProvider key={round}>
         <LessonPlayerProvider
           adapters={adapters}
-          isPageLesson
+          companyScreens={COMPANY_SCREENS}
           lesson={lesson}
           linkComponent={OutsideLink}
           routes={ROUTES}

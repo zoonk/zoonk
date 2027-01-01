@@ -2,7 +2,7 @@
 
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
 import { useExtracted } from "next-intl";
-import { getScreenWords } from "../_utils/lesson-aside";
+import { getScreenWords } from "../_utils/company-screen-names";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 
 /** Continue keeps the focus, so a screen reader hears what each new screen says from here. */

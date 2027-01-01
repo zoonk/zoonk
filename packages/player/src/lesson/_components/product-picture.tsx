@@ -17,9 +17,9 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../activities/_utils/use-reduced-motion";
 import { StepImageFallback } from "../../components/step-image";
 import { WHOLE_PICTURE, pickCorner, placePicture, placeRing } from "../_utils/picture-place";
+import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type PlayableStepImage } from "../lesson-player-types";
 import "../company-lesson.css";
-import { WatchVideo } from "./watch-video";
 
 const PHONE_WIDTH = 100;
 const COLUMN_WIDTH = 560;
@@ -179,6 +179,7 @@ export function ProductPicture({
   video?: { isWhole: boolean; title: string; url: string } | null;
 }) {
   const t = useExtracted();
+  const { companyScreens } = useLessonPlayerConfig();
   const shown = getShownSize({ frame, image });
 
   const boxStyle: CSSPropertiesWithVariables = {
@@ -224,8 +225,8 @@ export function ProductPicture({
           type="button"
         />
       )}
-      {video && (
-        <WatchVideo
+      {video && companyScreens && (
+        <companyScreens.Video
           corner={pickCorner({ frame, ring })}
           isLarge={video.isWhole}
           title={video.title}

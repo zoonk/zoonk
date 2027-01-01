@@ -9,7 +9,6 @@ import { useExtracted } from "next-intl";
 import { Suspense, lazy, useEffect } from "react";
 import { getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
-import { ScreenSaid } from "./_components/screen-said";
 import { isDrawnTry } from "./_utils/drawn-steps";
 import { isReadStep } from "./_utils/lesson-steps";
 import { useCompletionProps } from "./completion/use-completion-props";
@@ -96,10 +95,10 @@ export function LessonPlayerShell() {
  * same in every lesson.
  */
 function useDotPaper(): boolean {
-  const { isPageLesson, lesson } = useLessonPlayerConfig();
+  const { companyScreens, lesson } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
 
-  if (isPageLesson || state.run.status === "refused" || state.phase === "completed") {
+  if (companyScreens || state.run.status === "refused" || state.phase === "completed") {
     return false;
   }
 
@@ -114,7 +113,7 @@ function useDotPaper(): boolean {
 }
 
 function LessonPlayerFrame() {
-  const { adapters, isPageLesson, slots } = useLessonPlayerConfig();
+  const { adapters, companyScreens, slots } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
   // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
@@ -153,7 +152,7 @@ function LessonPlayerFrame() {
     >
       {!storyHeader && <LessonPlayerHeader saves={saves} />}
       <LessonSounds />
-      {isPageLesson && <ScreenSaid />}
+      {companyScreens && <companyScreens.Said />}
 
       <LessonMain
         className={cn(

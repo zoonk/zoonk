@@ -13,6 +13,7 @@ import { showAttemptInView } from "./_utils/lesson-attempts";
 import { addHeldAnswers } from "./_utils/lesson-resume";
 import { createStartingState } from "./_utils/starting-state";
 import {
+  type CompanyScreens,
   LessonPlayerConfigContext,
   LessonPlayerRuntimeContext,
   type LessonPlayerSlots,
@@ -45,7 +46,7 @@ export type LessonPlayerProviderProps = {
   /** Only a hook reveals `firstAnswer` immediately; graded screens still require Check. */
   firstAnswer?: LessonPlayerAnswer | string | null;
   goalId?: string | null;
-  isPageLesson?: boolean;
+  companyScreens?: CompanyScreens | null;
   leftHanded?: boolean;
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
@@ -81,7 +82,7 @@ export function LessonPlayerProvider({
   children,
   firstAnswer = null,
   goalId = null,
-  isPageLesson = false,
+  companyScreens = null,
   leftHanded,
   lesson,
   linkComponent,
@@ -126,7 +127,7 @@ export function LessonPlayerProvider({
   const { actions, reopen, replayPlaces, restoreUngraded, submitRetry } = useLessonPlayerActions({
     adapters,
     dispatch,
-    isPageLesson,
+    isPageLesson: companyScreens !== null,
     lesson: played,
     state,
     track,
@@ -204,9 +205,9 @@ export function LessonPlayerProvider({
   const config = {
     adapters,
     buddy: tutor?.buddy,
+    companyScreens,
     deferred,
     exampleLines: exampleLines.lines,
-    isPageLesson,
     lesson: lessonDetails(lesson),
     linkComponent,
     outline,

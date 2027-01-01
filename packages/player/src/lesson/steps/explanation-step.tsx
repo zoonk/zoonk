@@ -19,14 +19,13 @@ import { AppliedFigures } from "./applied-figures-context";
 import { ExampleLine } from "./example-line";
 import { FigureBody } from "./figure-body";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
-import { PageExplanation } from "./page-explanation";
 
 export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explanation">>) {
-  const { isPageLesson } = useLessonPlayerConfig();
+  const { companyScreens } = useLessonPlayerConfig();
   const { drawn } = step.content;
 
-  if (isPageLesson) {
-    return <PageExplanation step={step} />;
+  if (companyScreens) {
+    return <companyScreens.Explanation step={step} />;
   }
 
   return drawn ? (

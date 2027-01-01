@@ -8,6 +8,7 @@ import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-l
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
 import { ReturnLink } from "@zoonk/learn/shell/return-link";
 import { UpcomingProductPicture } from "@zoonk/player/lesson/_components/product-picture";
+import { COMPANY_SCREENS } from "@zoonk/player/lesson/company-screens";
 import {
   type LessonPlayerSlots,
   useLessonPlayer,
@@ -182,7 +183,7 @@ function PlayedLesson({
   return (
     <LessonPlayerProvider
       adapters={adapters}
-      isPageLesson
+      companyScreens={COMPANY_SCREENS}
       lesson={lesson}
       linkComponent={ReturnLink}
       place={place ?? undefined}

@@ -2222,6 +2222,12 @@ msgctxt "bKi-gy"
 msgid "Take a short break"
 msgstr "Faça uma pausa rápida"
 
+#: src/lesson/company-aside.tsx
+#: src/lesson/lesson-aside.tsx
+msgctxt "pOflKA"
+msgid ", read"
+msgstr ", lido"
+
 #: src/lesson/completion/lesson-completion-moment.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
@@ -2432,11 +2438,6 @@ msgstr "Altere sua resposta e confira de novo."
 msgctxt "aEhjYg"
 msgid "Outline"
 msgstr "Roteiro"
-
-#: src/lesson/lesson-aside.tsx
-msgctxt "pOflKA"
-msgid ", read"
-msgstr ", lido"
 
 #: src/lesson/lesson-aside.tsx
 msgctxt "k8sSVy"

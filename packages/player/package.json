@@ -19,6 +19,7 @@
     "./lesson/_utils/picture-place": "./src/lesson/_utils/picture-place.ts",
     "./lesson/block-screen": "./src/lesson/block-screen.tsx",
     "./lesson/company-lesson.css": "./src/lesson/company-lesson.css",
+    "./lesson/company-screens": "./src/lesson/company-screens.ts",
     "./lesson/controls/product-action": "./src/lesson/controls/product-action.tsx",
     "./lesson/embed/lesson-embed-shell": "./src/lesson/embed/lesson-embed-shell.tsx",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",

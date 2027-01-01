@@ -2222,6 +2222,12 @@ msgctxt "bKi-gy"
 msgid "Take a short break"
 msgstr "ひと休みしましょう"
 
+#: src/lesson/company-aside.tsx
+#: src/lesson/lesson-aside.tsx
+msgctxt "pOflKA"
+msgid ", read"
+msgstr "、既読"
+
 #: src/lesson/completion/lesson-completion-moment.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
@@ -2432,11 +2438,6 @@ msgstr "答えを変えて、もう一度答え合わせをしてください。
 msgctxt "aEhjYg"
 msgid "Outline"
 msgstr "目次"
-
-#: src/lesson/lesson-aside.tsx
-msgctxt "pOflKA"
-msgid ", read"
-msgstr "、既読"
 
 #: src/lesson/lesson-aside.tsx
 msgctxt "k8sSVy"
