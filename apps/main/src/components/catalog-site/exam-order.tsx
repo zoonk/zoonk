@@ -4,7 +4,7 @@ import { type WeighedExam, getExamOrderIdea } from "@/components/marketing/pages
 import { type ExamPage } from "@zoonk/core/exams/page/exam-page-contract";
 import { type CourseTone } from "./course-tone";
 
-/** The exam, or the first of its jobs, phases or papers whose notice says what every subject counts. */
+/** The exam, or the first of its jobs, phases or papers known by what every subject counts. */
 function readWeighed(exam: ExamPage): WeighedExam {
   const { parts, worth } = [exam, ...exam.jobs].find((entry) => entry.worth.length > 0) ?? exam;
 

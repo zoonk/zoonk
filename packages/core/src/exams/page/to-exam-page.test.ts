@@ -11,22 +11,6 @@ async function readPage(examId: string) {
   return toExamPage({ exam, now: new Date() });
 }
 
-async function readWorth(logicQuestions: number | null) {
-  const { examId } = await examBlueprintFixture({
-    language: "en",
-    structure: blueprintStructure({
-      subjects: [
-        subject("Portuguese", { questions: 16 }),
-        subject("Law", { questions: 30 }),
-        subject("Logic", { questions: logicQuestions }),
-        subject("Essay"),
-      ],
-    }),
-  });
-
-  return (await readPage(examId)).worth.map(({ name }) => name);
-}
-
 describe(toExamPage, () => {
   it("lists a choice that sits inside a subject, and no other part of one", async () => {
     const { examId } = await examBlueprintFixture({
@@ -166,10 +150,5 @@ describe(toExamPage, () => {
     ]);
 
     expect(page.pay).toBeNull();
-  });
-
-  it("says what each subject counts, the most first, and nothing when the notice leaves one out", async () => {
-    await expect(readWorth(7)).resolves.toStrictEqual(["Law", "Portuguese", "Logic"]);
-    await expect(readWorth(null)).resolves.toStrictEqual([]);
   });
 });

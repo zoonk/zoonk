@@ -21,7 +21,7 @@ export const examWorthSchema = z
   )
   .meta({
     description:
-      "What the exam's subjects count, the most first, which is where a plan starts. Empty when the notice doesn't say it of every subject, or when they all count the same",
+      "What the exam's subjects count in a plan, the most first, which is where it starts. A subject whose own count the notice leaves out takes an even part of its test's, or what past exams asked. Empty when that isn't known of every subject, or when they all count the same",
   });
 
 export type ExamWorth = z.infer<typeof examWorthSchema>;
