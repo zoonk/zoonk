@@ -100,13 +100,12 @@ private struct OpenedMessage: View {
   @State private var isStopped = false
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 24) {
+    ZoonkList {
+      Section {
         QuestionView(message: seen, messages: message.messages, flow: message.flow) {
           open(.all(schoolID: seen.schoolId, report: $0))
         }
-
-        Divider()
+        .listBlock()
 
         VStack(alignment: .leading, spacing: 4) {
           Button {
@@ -121,8 +120,8 @@ private struct OpenedMessage: View {
         }
         .buttonStyle(.ghost.onEdge(.leading))
         .controlSize(.large)
+        .listBlock()
       }
-      .taskColumn(alignment: .leading)
     }
     .toolbar {
       SchoolTitle(

@@ -125,6 +125,8 @@ private struct AddContactSheet: View {
     case "unreadable":
       LocalizedStringResource(
         "Write an email address, or a phone with its area code.", table: "Enter")
+    case "studentEmail":
+      LocalizedStringResource("That’s your child’s own email. Write yours.", table: "Family")
     case "tellingThem": .tellingThem
     case "gone": EnterProblem.gone.words
     case "tooMany": EnterProblem.tooMany.words

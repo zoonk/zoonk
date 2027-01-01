@@ -41,7 +41,8 @@ struct StudentUITests {
   @Test func whatsHandedInCanBeChanged() throws {
     try start(first: [])
     defer { app.terminate() }
-    try press("Your street to scale", within: 30)
+    try press("2 more", within: 30)
+    try press("Your street to scale")
     let field = app.textViews["Your answer"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
     field.tap()
@@ -84,7 +85,8 @@ struct StudentUITests {
       again, finished(first, 1), finished(second, 0),
     ])
     defer { app.terminate() }
-    try press("Find equal ratios", within: 30)
+    try press("2 more", within: 30)
+    try press("Find equal ratios")
 
     for _ in 1...2 {
       try press("3 lemons in 2 cups")

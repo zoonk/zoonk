@@ -6,18 +6,22 @@ struct SchoolLessonScreen: View {
   let work: GivenWork
   let student: StudentStore
 
+  @State private var visit: SchoolLessonVisit
   @State private var store: LessonPlayerStore
   @State private var signing = SigningChoice()
 
   init(work: GivenWork, student: StudentStore) {
     self.work = work
     self.student = student
-    _store = State(initialValue: Self.store(work: work, student: student))
+    let visit = SchoolLessonVisit(work: work, student: student)
+    _visit = State(initialValue: visit)
+    _store = State(initialValue: Self.store(visit, work: work, student: student))
   }
 
   var body: some View {
     LessonPlayerView(store: store, app: LessonAppViews(store: store, signing: signing))
       .environment(\.activityRenderers, .app)
+      .environment(\.spokenAnswerRecording, .school(visit))
       .signed(signing, words: words)
       .measuresWindow()
       .onChange(of: student.lessonFacts[work.lesson]?.signing, initial: true) { _, offer in
@@ -31,13 +35,44 @@ struct SchoolLessonScreen: View {
     return state.currentStep.flatMap(SignedWords.of)
   }
 
-  private static func store(work: GivenWork, student: StudentStore) -> LessonPlayerStore {
+  private static func store(_ visit: SchoolLessonVisit, work: GivenWork, student: StudentStore)
+    -> LessonPlayerStore
+  {
     LessonPlayerStore(
-      lessonId: work.lesson.lessonID, services: SchoolLessonVisit(work: work, student: student),
+      lessonId: work.lesson.lessonID, services: visit,
       lessonResource: student.lesson[work.lesson],
       // A tablet goes from hand to hand, so "I can't talk now" and the like last for one visit.
-      choices: .forOneVisit(), canRecord: false,
+      choices: .forOneVisit(), canRecord: SchoolMicrophone.hasOne,
       defaults: student.lessons.lessons(of: student.cache.session.current?.ownerID ?? ""))
+  }
+}
+
+extension SpokenAnswerRecording {
+  /// A line of a language, where the school lets students be heard: it sends no such screen otherwise.
+  fileprivate static func school(_ visit: SchoolLessonVisit) -> SpokenAnswerRecording {
+    SpokenAnswerRecording { context in
+      AnyView(SchoolLineRecorder(context: context, visit: visit))
+    }
+  }
+}
+
+private struct SchoolLineRecorder: View {
+  let context: SpokenAnswerContext
+  let visit: SchoolLessonVisit
+
+  var body: some View {
+    if !context.isLocked {
+      VoiceAnswerRecorder<Components.Schemas.SpokenAnswerGrade>(
+        grade: { recording in
+          guard await context.waitForRun() else { return .failed }
+          return await visit.hear(recording, stepID: context.stepId, usedHelp: context.usedHelp)
+        },
+        onGraded: { grade, recording in
+          context.onGraded(
+            SpokenAnswerVerdict(grade, dispute: visit.dispute(of: grade, audio: recording.audio)))
+        },
+        onCheckingChanged: context.onCheckingChanged)
+    }
   }
 }
 

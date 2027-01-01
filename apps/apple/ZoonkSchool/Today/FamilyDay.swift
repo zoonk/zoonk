@@ -1,158 +1,206 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// What needs an answer, then each child, from every school they go to. Someone who also works at a
-/// school finds them under their own day.
+/// The one thing that needs an answer, then each child, from every school they go to. A parent with
+/// one child has that child's own pages right here, and somebody who also works at a school finds them
+/// under their day.
 struct FamilyDay: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolRouter.self) private var router
-
   let day: FamilyToday
   let schools: [SchoolHere]
-  /// With one child, all there is about them is right here. Nil under somebody's own day.
-  var visit: ChildVisit?
+  let answers: FamilyAnswers
+  /// They don't work at a school too.
+  var isOnly = false
+
+  @Environment(SchoolRouter.self) private var router
 
   var body: some View {
-    if !day.asksNothing {
-      Section {
-        ForEach(day.asked, id: \.deliveryId) {
-          QuestionCard(question: $0, messages: dependencies.familyMessages)
-            .listRowSeparator(.hidden)
-            .followsBlock()
-            .listBlock()
-        }
-        ForEach(day.together, id: \.first?.schoolId) {
-          MeetingsTogetherCard(meetings: $0, messages: dependencies.familyMessages)
-            .listRowSeparator(.hidden)
-            .followsBlock()
-            .listBlock()
-        }
+    Section {
+      if !answers.questions.isEmpty || !day.meetings.isEmpty {
+        FamilyQuestions(day: day, schools: schools, answers: answers)
+          .listRowSeparator(.hidden)
+          .listBlock()
       }
-    }
 
-    ForEach(day.children, id: \.id) { child in
-      let school = schools.first { $0.id == child.schoolId }
-      let isAllHere = visit != nil && day.children.count == 1
+      if isOnly, day.children.count == 1, let child = day.children.first {
+        VStack(alignment: .leading, spacing: 24) {
+          ChildHead(child: child, timeZone: zone(of: child))
+          ChildDoors(child: child)
+        }
+        .listRowSeparator(.hidden)
+        .listBlock()
+      } else {
+        let isSeveral = Set(day.children.map(\.schoolId)).count > 1
 
-      Section {
-        Group {
-          if isAllHere {
-            ChildHeader(child: child, school: school)
-          } else {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 12)], spacing: 12) {
+          ForEach(day.children, id: \.id) { child in
             Button {
               router.open(ChildPage(childID: child.id))
             } label: {
-              ChildHeader(child: child, school: school)
-                .contentShape(.rect)
+              ChildCard(
+                child: child, timeZone: zone(of: child),
+                school: isSeveral ? schools.first { $0.id == child.schoolId } : nil)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
+            .accessibilityElement(children: .combine)
           }
         }
         .listRowSeparator(.hidden)
         .listBlock()
-
-        ForEach(child.coming.indices, id: \.self) { index in
-          let coming = child.coming[index]
-
-          if let name = coming.title
-            ?? coming.name.map({
-              SchoolSubject.name($0.additionalProperties, in: child.languages)
-            })
-          {
-            ListRow(name) {
-              RowSymbol(symbol(of: coming.kind))
-            } trailing: {
-              let today = child.today.day
-              DayDetail(
-                words: SchoolDay.test(
-                  SchoolDay.near(coming.day, today: today), on: coming.day,
-                  opensOn: coming.opensOn, today: today))
-            }
-          }
-        }
-      }
-
-      if isAllHere, let visit {
-        ChildParts(
-          child: child, visit: visit,
-          shown: Set((day.questions.map(\.deliveryId)) + day.meetings.map(\.deliveryId)))
       }
     }
   }
 
-  private func symbol(of kind: FamilyChild.ComingPayloadPayload.KindPayload) -> String {
-    switch kind {
-    case .event: "calendar"
-    case .test: "checklist"
-    case .work: "book"
-    case .closed, .unrecognized: "calendar.badge.minus"
+  private func zone(of child: FamilyChild) -> String {
+    schools.first { $0.id == child.schoolId }?.timeZone ?? "UTC"
+  }
+}
+
+/// Where a phone's thumb is: that somebody won't come, or comes later. Nothing once no child has a day
+/// left with classes.
+struct FamilyAwayButton: View {
+  @Environment(SchoolRouter.self) private var router
+
+  let children: [FamilyChild]
+
+  var body: some View {
+    let coming = children.filter { $0.nextClassDay != nil }
+
+    if let first = coming.first {
+      Button {
+        if coming.count > 1 {
+          router.open(WhoIsAwayPage())
+        } else {
+          router.open(WhyAwayPage(childID: first.id))
+        }
+      } label: {
+        if coming.count > 1 {
+          Text(
+            "Somebody’s away or late", tableName: "Family",
+            comment:
+              "[button] A parent with several children says that one won't come to school, or comes later."
+          )
+        } else {
+          Text(
+            "\(first.name) is away or late", tableName: "Family",
+            comment:
+              "[button] A parent says that their only child at school, %@, won't come, or comes later."
+          )
+        }
+      }
+      .buttonStyle(.outline)
     }
   }
 }
 
-/// One child, their school, and whether they're there today.
-private struct ChildHeader: View {
+extension FamilyChild {
+  var face: FacePerson { FacePerson(id: id, initials: initials) }
+}
+
+private struct ChildCard: View {
   let child: FamilyChild
+  let timeZone: String
   let school: SchoolHere?
 
   var body: some View {
-    MarkedRow(alignment: .center, stackedSpacing: 8) {
-      Face(initials: child.initials, size: 48)
-    } content: {
+    HStack(spacing: 16) {
+      PersonFace(person: child.face, size: 64)
       VStack(alignment: .leading, spacing: 4) {
         Text(verbatim: child.name)
           .typeStyle(.section)
           .foregroundStyle(Color(.foreground))
-          .multilineTextAlignment(.leading)
-          .accessibilityAddTraits(.isHeader)
-        SchoolLine(school: school, className: child.className)
+        TodayLine(today: child.today, timeZone: timeZone)
       }
-    } end: {
-      ChildMark(today: child.today, timeZone: school?.timeZone ?? "UTC")
-        .foregroundStyle(Color(.foreground))
+      .multilineTextAlignment(.leading)
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      if let school { SchoolCrest(school, size: 24, isNamed: true) }
+      Image(systemName: "chevron.forward")
+        .foregroundStyle(.mutedForeground)
+        .accessibilityHidden(true)
+    }
+    .padding(16)
+    .frame(maxHeight: .infinity)
+    .background(Color.muted.opacity(0.7), in: .rect(cornerRadius: Radius.xl, style: .continuous))
+  }
+}
+
+/// Who a family's page is about, and whether they're at school.
+struct ChildHead: View {
+  let child: FamilyChild
+  let timeZone: String
+
+  var body: some View {
+    HStack(spacing: 16) {
+      PersonFace(person: child.face, size: 64)
+      VStack(alignment: .leading, spacing: 4) {
+        Text(verbatim: child.name)
+          .typeStyle(.pageTitle)
+          .heroTitle()
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityAddTraits(.isHeader)
+        TodayLine(today: child.today, timeZone: timeZone)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
 }
 
-/// Whether they're there, as a mark and the time the class said so.
-private struct ChildMark: View {
+/// Whether a child is at school, as a class said it, with its time: never when they came in, which
+/// nobody wrote down. Nothing until a class has said something.
+struct TodayLine: View {
   let today: FamilyChild.TodayPayload
   let timeZone: String
 
+  private var time: String { today.at.map { SchoolDay.time($0, in: timeZone) } ?? "" }
+
   var body: some View {
     switch today.state {
-    case .here:
-      let time = today.at.map { SchoolDay.time($0, in: timeZone) }
-
-      Label {
-        Text(verbatim: time ?? "")
-      } icon: {
-        Image(systemName: "checkmark").foregroundStyle(Color(.success))
-      }
-      .typeStyle(.rowTitle)
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        Text(
-          verbatim: [String(localized: "At school", table: "Today"), time].compactMap(\.self)
-            .joined(separator: " ")))
-    case .away: words(LocalizedStringResource("Not at school", table: "Today"), symbol: "house")
-    case .late: words(LocalizedStringResource("Came in late", table: "Today"), symbol: "clock")
+    case .here: line(here) { DoneMark() }
+    case .late:
+      line(
+        today.isOver
+          ? here
+          : LocalizedStringResource(
+            "Came late, here at \(time)", table: "Family",
+            comment: "To a parent: their child came to a class after it began.")
+      ) { Image(systemName: "clock") }
+    case .away:
+      line(
+        today.isOver
+          ? LocalizedStringResource(
+            "Was away today", table: "Family",
+            comment:
+              "To a parent in the evening, about a child no class had in the room that day.")
+          : LocalizedStringResource(
+            "Away at \(time)", table: "Family",
+            comment: "To a parent: a class didn't have their child in the room at that time.")
+      ) { Image(systemName: "house") }
     case .noClasses:
-      words(
-        LocalizedStringResource("No classes today", table: "Today"), symbol: "calendar.badge.minus")
-    case .unknown, .unrecognized:
-      Image(systemName: "circle.dashed")
-        .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(Text("Not known yet", tableName: "Today"))
+      line(LocalizedStringResource("No classes today", table: "Today")) {
+        Image(systemName: "calendar.badge.minus")
+      }
+    case .unknown, .unrecognized: EmptyView()
     }
   }
 
-  private func words(_ words: LocalizedStringResource, symbol: String) -> some View {
-    Label {
+  private var here: LocalizedStringResource {
+    today.isOver
+      ? LocalizedStringResource(
+        "Was at school today", table: "Family",
+        comment: "To a parent in the evening, about a child a class had in the room that day.")
+      : LocalizedStringResource(
+        "Here at \(time)", table: "Family",
+        comment: "To a parent: a class had their child in the room at that time.")
+  }
+
+  private func line(_ words: LocalizedStringResource, @ViewBuilder mark: () -> some View)
+    -> some View
+  {
+    HStack(alignment: .firstTextBaseline, spacing: 6) {
+      mark().accessibilityHidden(true)
       Text(words)
-    } icon: {
-      Image(systemName: symbol)
     }
-    .typeStyle(.rowTitle)
+    .typeStyle(.body)
+    .foregroundStyle(.mutedForeground)
   }
 }

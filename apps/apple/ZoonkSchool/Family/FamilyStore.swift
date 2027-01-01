@@ -27,7 +27,8 @@ struct ChildDetails: Equatable {
   let writing: ShownWriting?
   /// What a teacher wrote for the family too.
   let notes: [StudentNote]
-  let teachers: [ChildTeacher]
+  /// The school's own day.
+  let today: String
   /// What the school shared about how they're doing. Nil before anything was.
   let report: SharedReport?
 }
@@ -46,6 +47,13 @@ enum AdultAsk: Hashable {
   case forget(requestID: String)
 }
 
+/// What the school did with the days a family just said, for the page they come back to.
+@MainActor
+@Observable
+final class ToldSchool {
+  var said: (childID: String, next: SaidAway)?
+}
+
 /// A family's own children, asked and changed.
 @MainActor
 final class FamilyStore {
@@ -58,11 +66,19 @@ final class FamilyStore {
   private let cache: SchoolCache
   private var children: [String: Resource<ChildDetails>] = [:]
   private var kept: [String: Resource<FamilyDetails>] = [:]
+  let told = ToldSchool()
+  /// Whom they can write to about each child.
+  private let teaching: SchoolReads<String, [ChildTeacher]>
 
   init(client: SchoolsClient, cache: SchoolCache) {
     self.client = client
     self.cache = cache
+    teaching = SchoolReads(client, cache, domains: [.family]) {
+      try await $0.seeTeachers(body: .json(.init(personId: $1))).ok.body.json.data
+    }
   }
+
+  func teachers(_ childID: String) -> Resource<[ChildTeacher]> { teaching[childID] }
 
   func child(_ id: String) -> Resource<ChildDetails> {
     if let known = children[id] { return known }
@@ -76,18 +92,16 @@ final class FamilyStore {
         try await $0.seeShownWriting(body: .json(.init(personId: id))).ok.body.json.data?.value1
       }
       async let notes = client.ask(session) {
-        try await $0.seeNotes(body: .json(.init(personId: id))).ok.body.json.data.notes
-      }
-      async let teachers = client.ask(session) {
-        try await $0.seeTeachers(body: .json(.init(personId: id))).ok.body.json.data
+        try await $0.seeNotes(body: .json(.init(personId: id))).ok.body.json.data
       }
       async let report = client.ask(session) {
         try await $0.openReport(body: .json(.init(personId: id))).ok.body.json.data?.value1
       }
 
+      let told = try await notes
       return ChildDetails(
-        days: try await days, writing: try await writing, notes: try await notes,
-        teachers: try await teachers, report: try await report)
+        days: try await days, writing: try await writing, notes: told.notes, today: told.today,
+        report: try await report)
     }
     children[id] = read
     return read

@@ -73,6 +73,7 @@ private struct BookedTime: View {
       FlowLayout(spacing: 8) {
         Button(action: change) { Text("Another time", tableName: "Family") }
           .buttonStyle(.outline)
+          .onCover()
           .disabled(flow.doing != nil)
 
         BusyButton(isBusy: flow.doing == .taking(nil)) {
@@ -85,9 +86,7 @@ private struct BookedTime: View {
       }
       .controlSize(.large)
     }
-    .padding(20)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .panel()
   }
 
   @ViewBuilder private var way: some View {
@@ -134,6 +133,8 @@ extension OfferedTimes.TakenPayload.HowPayload {
 
 /// The times still free, by day.
 private struct TimePicking: View {
+  @ScaledMetric(relativeTo: .body) private var least = 92.0
+
   let offered: OfferedTimes
   let isBusy: Bool
   let book: (_ slotID: String) -> Void
@@ -157,14 +158,23 @@ private struct TimePicking: View {
             Text(verbatim: SchoolDay.day(first.startsAt, in: offered.timeZone, inFull: true))
               .sectionTitleStyle()
 
-            FlowLayout(spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: 12)], spacing: 12) {
               ForEach(slots) { slot in
-                ToggleChip(isOn: slot.id == current, kind: .one) {
+                let isPicked = slot.id == current
+
+                Button {
                   picked = slot.id
                 } label: {
                   Text(verbatim: SchoolDay.time(slot.startsAt, in: offered.timeZone))
-                    .monospacedDigit()
+                    .typeStyle(.stepHeading.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Color(isPicked ? .background : .foreground))
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(
+                      Color(isPicked ? .foreground : .background),
+                      in: .rect(cornerRadius: Radius.lg, style: .continuous))
                 }
+                .buttonStyle(.press)
+                .accessibilityAddTraits(isPicked ? .isSelected : [])
               }
             }
           }

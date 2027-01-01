@@ -157,6 +157,42 @@ struct SchoolLessonAPI {
     }
   }
 
+  /// Nil when nothing was heard in it.
+  func hear(
+    _ recording: VoiceRecording, stepID: String, runID: String, usedHelp: Bool?,
+    _ session: AuthenticatedSession
+  ) async throws -> ZoonkAPI.Components.Schemas.SpokenAnswerGrade? {
+    do {
+      return try await client.change(session) { client, _ in
+        try await client.sendSpokenLine(
+          body: .multipartForm([
+            .input(
+              .init(
+                payload: .init(
+                  body: .init(
+                    attemptId: recording.attemptId, workId: runID,
+                    durationMs: recording.durationMs, stepId: stepID, usedHelp: usedHelp)))),
+            .file(
+              .init(payload: .init(body: .init(recording.audio)), filename: "answer.m4a")),
+          ])
+        ).ok.body.json.data
+      }
+    } catch is SchoolRefusal {
+      return nil
+    }
+  }
+
+  /// False when it counted already.
+  func dismiss(_ takeID: String, runID: String, _ session: AuthenticatedSession) async throws
+    -> Bool
+  {
+    try await client.change(session) {
+      try await $0.dismissSpokenLine(
+        headers: .init(idempotencyKey: $1), body: .json(.init(attemptId: takeID, workId: runID))
+      ).ok.body.json.data.dismissed
+    }
+  }
+
   /// Nil when nobody could say.
   func why(stepID: String, runID: String, _ session: AuthenticatedSession) async throws -> String? {
     try await client.ask(session) {

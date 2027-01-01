@@ -172,7 +172,7 @@ private struct AskedInTalk: View {
     Group {
       switch read.state {
       case .loaded(let message):
-        QuestionView(message: message, messages: messages, flow: flow) {
+        QuestionView(message: message, messages: messages, flow: flow, isUnderName: true) {
           router.open(ReportPage(childID: $0))
         }
       case .failed: PartNotRead(read: read)

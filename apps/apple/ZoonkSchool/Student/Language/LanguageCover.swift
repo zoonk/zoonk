@@ -95,7 +95,7 @@ struct LanguageCover: View {
       } then: { question in
         if let question {
           router.open(
-            LanguageStartPage(
+            LanguageCheckPage(
               language: language, targetLanguage: seen.targetLanguage, first: question))
         } else {
           Task { await read.refresh() }

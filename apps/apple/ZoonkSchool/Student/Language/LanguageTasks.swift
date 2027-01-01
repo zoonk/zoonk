@@ -121,17 +121,17 @@ private struct LanguageWords: View {
 
 /// A short check of how much of a language somebody knows already. It ends by itself, and says only
 /// where they start: their next lesson.
-struct LanguageStartPage: SchoolPage {
+struct LanguageCheckPage: SchoolPage {
   let language: OwnLanguage
   let targetLanguage: String
   let first: LanguageStart
 
   var isTask: Bool { true }
   var failureScreen: FailureScreen { .lesson }
-  var screen: some View { LanguageStartCheck(page: self) }
+  var screen: some View { LanguageCheck(page: self) }
 }
 
-private struct LanguageStartCheck: View {
+private struct LanguageCheck: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.lessonAudio) private var audio
   @Environment(SchoolDependencies.self) private var dependencies
@@ -139,9 +139,9 @@ private struct LanguageStartCheck: View {
   @State private var picked: Set<Int> = []
   @State private var change = OneChange()
 
-  let page: LanguageStartPage
+  let page: LanguageCheckPage
 
-  init(page: LanguageStartPage) {
+  init(page: LanguageCheckPage) {
     self.page = page
     _question = State(initialValue: page.first)
   }

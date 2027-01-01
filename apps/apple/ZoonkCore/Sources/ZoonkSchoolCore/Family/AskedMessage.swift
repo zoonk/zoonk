@@ -19,4 +19,19 @@ public enum AskedMessage {
   public static func takesWords(_ kind: String) -> Bool { takesWords.contains(kind) }
   /// It only says that something is there to read.
   public static func opensTheirPage(_ kind: String) -> Bool { kind == "report" || kind == "year" }
+
+  /// Kinds whose title only says which child it's about, so the sender's own words are what's asked.
+  private static let asksInItsWords: Set<String> = [
+    "choice", "file", "signature", "tells", "yesNo",
+  ]
+  /// Longer words are read under a short title, and shorter ones are the question itself.
+  private static let mostAsTitle = 110
+
+  /// What's asked, large, and what's left to read under it, as the web's `splitQuestion`.
+  public static func split(kind: String, title: String, words: String) -> (
+    question: String, more: String
+  ) {
+    asksInItsWords.contains(kind) && !words.isEmpty && words.count <= mostAsTitle
+      ? (words, "") : (title, words)
+  }
 }

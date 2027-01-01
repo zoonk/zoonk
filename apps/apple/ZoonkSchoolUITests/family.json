@@ -350,8 +350,8 @@
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown", "isOver": false },
-            "classDays": [],
-            "fullName": "Ava"
+            "classDays": ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04"],
+            "fullName": "Ava Moss"
           },
           {
             "className": "3B",
@@ -374,8 +374,8 @@
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown", "isOver": false },
-            "classDays": [],
-            "fullName": "Leo"
+            "classDays": ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04"],
+            "fullName": "Leo Moss"
           }
         ]
       }
@@ -422,8 +422,8 @@
             ],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown", "isOver": false },
-            "classDays": [],
-            "fullName": "Ava"
+            "classDays": ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04"],
+            "fullName": "Ava Moss"
           },
           {
             "className": "3B",
@@ -446,8 +446,8 @@
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown", "isOver": false },
-            "classDays": [],
-            "fullName": "Leo"
+            "classDays": ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04"],
+            "fullName": "Leo Moss"
           }
         ]
       }
@@ -466,8 +466,14 @@
             "title": "About Ava",
             "words": "Please send a photo of the signed trip paper.",
             "answer": "Answer",
-            "children": [],
-            "from": null
+            "children": [
+              { "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d", "initials": "AM", "name": "Ava" }
+            ],
+            "from": {
+              "id": "4879797e-eb65-7042-8b27-a6b006cd2334",
+              "initials": "GL",
+              "name": "Grace Lin"
+            }
           }
         ]
       }
@@ -624,8 +630,8 @@
             "name": "Ava",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown", "isOver": false },
-            "classDays": [],
-            "fullName": "Ava"
+            "classDays": ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04"],
+            "fullName": "Ava Moss"
           },
           {
             "className": "3B",
@@ -648,8 +654,8 @@
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown", "isOver": false },
-            "classDays": [],
-            "fullName": "Leo"
+            "classDays": ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04"],
+            "fullName": "Leo Moss"
           }
         ]
       }
@@ -667,8 +673,14 @@
             "title": "About Ava",
             "words": "Please send a photo of the signed trip paper.",
             "answer": "Answer",
-            "children": [],
-            "from": null
+            "children": [
+              { "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d", "initials": "AM", "name": "Ava" }
+            ],
+            "from": {
+              "id": "4879797e-eb65-7042-8b27-a6b006cd2334",
+              "initials": "GL",
+              "name": "Grace Lin"
+            }
           },
           {
             "choices": [
@@ -682,8 +694,14 @@
             "title": "About Ava",
             "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
             "answer": "Answer",
-            "children": [],
-            "from": null
+            "children": [
+              { "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d", "initials": "AM", "name": "Ava" }
+            ],
+            "from": {
+              "id": "4879797e-eb65-7042-8b27-a6b006cd2334",
+              "initials": "GL",
+              "name": "Grace Lin"
+            }
           }
         ]
       }
@@ -1690,8 +1708,8 @@
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown", "isOver": false },
-            "classDays": [],
-            "fullName": "Ava"
+            "classDays": ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04"],
+            "fullName": "Ava Moss"
           },
           {
             "className": "3B",
@@ -1714,8 +1732,8 @@
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown", "isOver": false },
-            "classDays": [],
-            "fullName": "Leo"
+            "classDays": ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04"],
+            "fullName": "Leo Moss"
           }
         ]
       }

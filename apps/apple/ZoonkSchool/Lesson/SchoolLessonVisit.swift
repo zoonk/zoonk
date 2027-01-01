@@ -112,6 +112,38 @@ final class SchoolLessonVisit: LessonServices {
 
   func track(_ event: LessonEvent) {}
 
+  /// Hears one line of a language. The school keeps whether it was right and the words, never the sound.
+  func hear(_ recording: VoiceRecording, stepID: String, usedHelp: Bool?) async
+    -> GradeOutcome<Components.Schemas.SpokenAnswerGrade>
+  {
+    guard let runID else { return .failed }
+
+    let heard = await write(for: session) { [api] in
+      try await api.hear(recording, stepID: stepID, runID: runID, usedHelp: usedHelp, $0)
+    }
+    return switch heard {
+    case .done(let grade): grade.map { .graded($0) } ?? .noSpeech
+    case .failed: .failed
+    case .obsolete: .obsolete
+    }
+  }
+
+  /// "I said it right": the take counts neither way, and nobody is sent its sound.
+  func dispute(of grade: Components.Schemas.SpokenAnswerGrade, audio: Data) -> SpokenTakeDispute? {
+    guard let takeID = grade.disputeId, let runID else { return nil }
+
+    return SpokenTakeDispute(
+      takeId: takeID, audio: audio,
+      requests: .init(
+        dispute: { [weak self] takeID in
+          guard let self else { return .obsolete }
+          return await write(for: session) { [api] in
+            SpokenTakeDispute.Answer(
+              isDisputed: try await api.dismiss(takeID, runID: runID, $0), wantsRecording: false)
+          }
+        }, send: { _, _ in .done(false) }))
+  }
+
   private func write<Value: Sendable>(
     for session: LessonSession?, invalidating domains: Set<DataDomain> = [],
     _ operation: (AuthenticatedSession) async throws -> Value

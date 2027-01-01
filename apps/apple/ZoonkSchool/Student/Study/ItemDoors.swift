@@ -1,4 +1,5 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 extension Art {
   /// Its own picture, or its kind's, or its subject's: the same one wherever it shows.

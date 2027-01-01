@@ -110,8 +110,7 @@ struct StudyEndMarks: View {
             .foregroundStyle(Color(.background))
             .frame(width: 28, height: 28)
             .background(mark.color, in: .circle)
-            .accessibilityHidden(index > 0)
-            .accessibilityLabel(mark.label)
+            .accessibilityRepresentation { if index == 0 { mark.label } }
         }
       }
     }

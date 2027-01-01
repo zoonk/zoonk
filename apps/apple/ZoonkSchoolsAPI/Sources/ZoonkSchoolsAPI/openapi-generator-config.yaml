@@ -25,4 +25,5 @@ typeOverrides:
     LibraryLessonRunAnswer: ZoonkAPI.Components.Schemas.LibraryLessonRunAnswer
     PlayableLibraryStep: ZoonkWire.LessonStep
     PlayScore: ZoonkWire.PlayScore
+    SpokenAnswerGrade: ZoonkAPI.Components.Schemas.SpokenAnswerGrade
     TutorFigureContent: ZoonkWire.ActivityExploreContent

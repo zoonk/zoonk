@@ -12,9 +12,13 @@ struct FamilyUITests {
   @Test func aTapAnswersWhereItsRead() throws {
     try start("family")
     defer { app.terminate() }
+    // Two wait for them, and the first is a paper to send.
+    try press("1 of 2")
     try find("Can Ava stay until 4:30 on Thursday to finish the science poster?")
     try press("Yes")
-    #expect(app.buttons["Yes"].waitForNonExistence(timeout: 10))
+    try find("You said: Yes")
+    try press("Change")
+    #expect(app.buttons["Yes"].waitForExistence(timeout: 10))
   }
 
   @Test func aFamilySeesAChildAndSaysTheyWontBeAtSchool() throws {
@@ -22,6 +26,7 @@ struct FamilyUITests {
     defer { app.terminate() }
     try openAva()
     try press("Away or late")
+    try press("Sick")
     try press("Tell the school")
     try find("The school knows")
     // The wrong day was told, which is easy: the form starts on the next one with class.
@@ -44,9 +49,7 @@ struct FamilyUITests {
       "family", with: written + [["operation": "listTalks", "body": ["data": [Any]()]]])
     defer { app.terminate() }
     try openAva()
-    // Under the days she missed and her marks.
-    try find("Days at school")
-    app.swipeUp()
+    try press("Write to school")
     try press("Grace Lin")
     let field = app.textViews["Your message"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
@@ -61,9 +64,7 @@ struct FamilyUITests {
     try start("family")
     defer { app.terminate() }
     try openAva()
-    app.swipeUp()
-    try press("Your family")
-    app.swipeUp()
+    try press("Your details")
     try press("Add an allergy or a medicine")
     let field = app.textViews["What should everyone know?"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
