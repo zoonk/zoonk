@@ -133,18 +133,25 @@ export const seeUseSquare = defineSchoolRead({
       timeZone,
     });
 
-    const { rows } = await db.execute<{
+    // Somebody who changed class that month is in both, and once in the grade.
+    const { rows: counted } = await db.execute<{
       done: number;
       enrolled: number;
-      id: string;
-      name: string;
+      id: string | null;
+      name: string | null;
       students: number;
     }>(sql`
-      SELECT class.id, class.name, count(*)::int AS enrolled, sum(use.done)::int AS done,
-        (count(*) FILTER (WHERE use.done > 0))::int AS students
+      SELECT class.id, class.name, count(DISTINCT use.person_id)::int AS enrolled, sum(use.done)::int AS done,
+        (count(DISTINCT use.person_id) FILTER (WHERE use.done > 0))::int AS students
       FROM ${use} use JOIN school_classes class ON class.id = use.class_id
       WHERE use.month = ${from}::date
-      GROUP BY class.id`);
+      GROUP BY GROUPING SETS ((class.id, class.name), ())`);
+
+    const rows = counted.flatMap(({ id, name, ...row }) =>
+      id && name ? [{ ...row, id, name }] : [],
+    );
+
+    const whole = counted.filter(({ id }) => id === null);
 
     const named = year && nameInYear([{ gradeKey, subjectKey }], year.rules);
     const [grade] = named?.grades ?? [];
@@ -157,14 +164,14 @@ export const seeUseSquare = defineSchoolRead({
     const each = toUseOfEach(rows, ({ id }) => id);
 
     return {
-      ...toUse(rows),
+      ...toUse(whole),
       grade,
       languages: named.languages,
       month: from,
       parts: rows
         .map(({ id, name }) => ({ ...toUse([]), ...each.get(id), id, name }))
         .toSorted((a, b) => byClassName(a.name, b.name)),
-      students: countEnrolled(rows),
+      students: countEnrolled(whole),
       subject,
     };
   },
@@ -241,9 +248,11 @@ export const seeTownUseSquare = defineSchoolList({
   run: async (reading, { gradeKey, month: asked, schoolId, subjectKey }) => {
     const { inside, rows: all, town } = await readTownUse(reading, schoolId);
 
-    const { month, rows } = pickMonth(
-      all.filter((row) => row.gradeKey === gradeKey && row.subjectKey === subjectKey),
-      asked,
+    // The month is the town's, as in the picture it's opened from: this grade may have done nothing in it.
+    const { month, rows: inMonth } = pickMonth(all, asked);
+
+    const rows = inMonth.filter(
+      (row) => row.gradeKey === gradeKey && row.subjectKey === subjectKey,
     );
 
     const {
