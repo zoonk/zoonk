@@ -39,11 +39,9 @@ async function openKeys(page: Page, device: Omit<Parameters<typeof signInNewPers
   await page.getByRole("button", { exact: true, name: "Show their pictures" }).click();
 
   const pictures = async (name: string) => {
-    const words = await page.getByRole("button", { name }).getAttribute("aria-label");
+    const spoken = await page.getByRole("button", { name }).ariaSnapshot();
 
-    return (
-      /[A-Z][a-z]+(?:, [A-Z][a-z]+)+/u.exec(words?.replace(name, "") ?? "")?.[0].split(", ") ?? []
-    );
+    return /[A-Z][a-z]+(?:, [A-Z][a-z]+)+/u.exec(spoken.replace(name, ""))?.[0].split(", ") ?? [];
   };
 
   await expect(page.getByRole("button", { name: "Hide their pictures" })).toBeVisible();
