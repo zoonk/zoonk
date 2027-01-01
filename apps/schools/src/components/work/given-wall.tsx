@@ -33,10 +33,16 @@ function useDetail(reading: ClassReading | null) {
   const format = useFormatter();
 
   return ({ enrollmentId, state, wasAway }: Student) => {
-    const pace = reading?.students.find((one) => one.enrollmentId === enrollmentId)?.reading?.pace;
+    const read = reading?.students.find((one) => one.enrollmentId === enrollmentId);
 
-    if (pace !== undefined) {
-      return format.number(pace);
+    if (read) {
+      return read.reading
+        ? format.number(read.reading.pace)
+        : t({
+            description:
+              "A child read aloud and no number could be given, or they read to a person.",
+            message: "No number",
+          });
     }
 
     if (wasAway) {
@@ -65,7 +71,7 @@ export function GivenWall({
   const isAloud = given.kind === "readAloud";
 
   const toOpen = (student: Student) => {
-    // One the device couldn't hear, or that's still to do, can be read to the teacher instead.
+    // A text still to read can be read to the teacher instead of a device.
     const canAdd = isAloud ? given.mayCheck : given.mayHandInFor;
 
     return canAdd && hasNothingIn(student)

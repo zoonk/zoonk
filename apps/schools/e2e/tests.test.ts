@@ -57,7 +57,7 @@ test("a set printed for the class is read back from a scanner's file, every shee
   // The very file the browser would print, questions, sheets and key, as a school's scanner gives it back.
   const file = await page.pdf({ preferCSSPageSize: true });
   await page.evaluate(() => globalThis.dispatchEvent(new Event("afterprint")));
-  await page.getByRole("link", { name: "Read the tests" }).click();
+  await page.getByRole("link", { name: "Read their papers" }).click();
 
   await page
     .locator("input[type=file]")
@@ -66,9 +66,7 @@ test("a set printed for the class is read back from a scanner's file, every shee
   // Nobody wrote on them, and a student who wasn't there gets no zero without a person saying so.
   for (const { number } of enrollments) {
     /* oxlint-disable no-await-in-loop -- One sheet after another, as they're asked about. */
-    await expect(
-      page.getByRole("main").getByText(`Student ${number}`, { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: `Was Student ${number} here?` })).toBeVisible();
 
     await page.getByRole("button", { name: "Left it blank" }).click();
     /* oxlint-enable no-await-in-loop */
@@ -170,7 +168,7 @@ test("a student's answers outlive a lost connection, a closed page and a session
 
   await page.reload();
 
-  await expect(page.getByText("2/2")).toBeVisible();
+  await expect(page.getByText("100%")).toBeVisible();
 
   await tablet.close();
 });

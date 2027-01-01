@@ -111,8 +111,6 @@ test("practice nobody has questions for opens what else a teacher can give those
   await page.goto(`/classes/${classId}/give?${query.toString()}`);
   await page.getByRole("link", { name: "Something to hand in" }).click();
 
-  await expect(page.getByRole("button", { name: "These 2" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("button", { name: "Student 1 and Student 2" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Give it to 2 students" })).toBeVisible();
 });
