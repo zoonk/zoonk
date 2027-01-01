@@ -12,7 +12,14 @@ struct Doors<Content: View>: View {
     EvenGrid(across: 16, gap: sizeClass == .regular ? 16 : 8, least: least, columns: 1...7) {
       content
     }
+    // One alone would be as wide as its row to VoiceOver and Voice Control, whose press lands beside it.
+    .accessibilityElement(children: .contain)
   }
+}
+
+extension Doors {
+  /// Two across in the middle, under a question that stands in the middle too.
+  func centered() -> some View { frame(maxWidth: 420) }
 }
 
 /// One page to open, or one answer to a question, by its picture and its name.

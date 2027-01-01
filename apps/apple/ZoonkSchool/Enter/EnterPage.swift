@@ -47,6 +47,7 @@ struct OtherWays: View {
           }
         }
       }
+      .centered()
 
       Button {
         flow.go(.email)

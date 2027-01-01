@@ -87,6 +87,7 @@ private struct Question: View {
   /// Nobody agrees to words they haven't seen: a longer message is answered on its own page.
   private static let mostWordsHere = 240
 
+  @Environment(\.stacksContent) private var isStacked
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
 
@@ -148,18 +149,20 @@ private struct Question: View {
       localized: "You said: \(said.label)", table: "Family",
       comment: "After a parent answered a school's question. %@ is what they pressed, such as Yes.")
 
-    return HStack(spacing: 12) {
-      DoneMark().typeStyle(.section)
-      Text(verbatim: words)
-        .typeStyle(.section)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+    return AccessibilityStack(spacing: 12) {
+      HStack(spacing: 12) {
+        DoneMark().typeStyle(.section)
+        Text(verbatim: words)
+          .typeStyle(.section)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
       Button {
         answers.answer(question, nil)
       } label: {
         Text("Change", tableName: "Family", comment: "Answers a school's question again.")
       }
-      .buttonStyle(.ghost.onEdge(.trailing))
+      .buttonStyle(.ghost.onEdge(isStacked ? .leading : .trailing))
     }
     .frame(minHeight: 64)
     .announcesStatus(words)

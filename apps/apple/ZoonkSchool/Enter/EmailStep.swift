@@ -44,6 +44,7 @@ struct EmailStep: View {
             flow.go(.familyAddress)
           }
         }
+        .centered()
 
         WebPageButton(
           words: Text("I have an invitation", tableName: "Enter"), page: WebAddress.school("join")
