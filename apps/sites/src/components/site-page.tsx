@@ -2,7 +2,11 @@ import { RecordFirstOpen } from "@/lib/first-open/record-first-open";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
-import { CompanyPage, CompanyPageHeader } from "@zoonk/ui/patterns/company-page/company-page";
+import {
+  CompanyPage,
+  CompanyPageHeader,
+  CompanyPageName,
+} from "@zoonk/ui/patterns/company-page/company-page";
 import { ClaimBanner } from "./claim-banner";
 import { CompanyLook } from "./company-look";
 import { PrivateBar } from "./private-bar";
@@ -22,10 +26,9 @@ export function SitePageFrame({ children, site }: { children: React.ReactNode; s
           </>
         )}
         <CompanyPageHeader>
-          {/* With very large text, what's beside the name goes under it. */}
-          <div className="flex min-w-24 flex-1 lg:min-w-0 lg:flex-none">
+          <CompanyPageName>
             <CompanyHomeLink />
-          </div>
+          </CompanyPageName>
           {site.claimed && <SiteNavigation />}
         </CompanyPageHeader>
         {children}

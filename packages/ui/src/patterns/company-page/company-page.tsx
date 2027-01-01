@@ -50,6 +50,11 @@ export function CompanyPageHeader({ className, ...props }: ComponentProps<"heade
   );
 }
 
+/** The company's mark and name. What's beside them goes under only with very large text. */
+export function CompanyPageName({ children }: { children: ReactNode }) {
+  return <div className="flex min-w-24 flex-1 lg:min-w-0 lg:flex-none">{children}</div>;
+}
+
 export function CompanyPageMain({ className, ...props }: ComponentProps<"main">) {
   return (
     <main
