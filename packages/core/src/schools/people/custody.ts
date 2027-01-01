@@ -8,7 +8,7 @@ import { holdPerson } from "./enroll";
 import { keepContact } from "./keep-contact";
 import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
-import { listPersonIds } from "./person-ids";
+import { listPersonIds, listWholePerson } from "./person-ids";
 import { listSharedEmails } from "./student-emails";
 
 const MAX_NAME = 120;
@@ -29,10 +29,19 @@ type Rights = z.output<typeof rightsSchema>;
 
 const custodySchema = rightsSchema.extend({ relation: z.string() });
 
-/** A child's records, held: nobody joins another to them, or changes what an adult may do, until this is done. */
-async function holdChild(db: SchoolsDb, personId: string): Promise<string[]> {
+/**
+ * All of a child's records, held: nobody joins another to them, or changes what an adult may do, until this is done.
+ * The one they're kept under comes first, whichever of them the page was opened on.
+ */
+async function holdChild(db: SchoolsDb, personId: string): Promise<[string, ...string[]]> {
   await holdPerson(db, personId);
-  return listPersonIds(db, personId);
+  const [keptId = personId, ...joined] = await listWholePerson(db, personId);
+
+  if (keptId !== personId) {
+    await holdPerson(db, keptId);
+  }
+
+  return [keptId, ...joined];
 }
 
 /** An adult has a link for each record of a child that was joined, and what any of them allows holds. */
@@ -176,7 +185,7 @@ export const addGuardian = defineSchoolChange({
       (
         await db
           .insert(tables.guardians)
-          .values({ ...custody, adultId: known.id, childId: personId })
+          .values({ ...custody, adultId: known.id, childId: ids[0] })
           .onConflictDoNothing()
       ).rowCount ?? 0;
 
