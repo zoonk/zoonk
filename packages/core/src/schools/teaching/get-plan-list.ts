@@ -276,9 +276,17 @@ export async function listComingLessons({ classId }: { classId?: string } = {}):
 
   const { schools, tracks } = answer.data;
 
-  const days = tracks.map(({ times }) => times.find(({ isOver }) => !isOver)?.day);
+  const upcoming = tracks.map(({ times, planned }) =>
+    times.filter(
+      ({ day, isOver, slot }) =>
+        !isOver &&
+        !planned.some((plan) => plan.day === day && plan.slot === slot && plan.state !== "planned"),
+    ),
+  );
   const unpinned = tracks.flatMap(({ planned }, index) =>
-    planned.flatMap(({ day, itemIds, planId }) => (day === days[index] && !planId ? itemIds : [])),
+    planned.flatMap(({ day, itemIds, planId }) =>
+      day === upcoming[index]?.[0]?.day && !planId ? itemIds : [],
+    ),
   );
   const [{ items: itemsOf, names }, available] = await Promise.all([
     readTopics(tracks),
@@ -286,7 +294,8 @@ export async function listComingLessons({ classId }: { classId?: string } = {}):
   ]);
 
   const lessons = tracks.flatMap((track, index): ComingLesson[] => {
-    const next = track.times.filter(({ day, isOver }) => !isOver && day === days[index]);
+    const ahead = upcoming[index] ?? [];
+    const next = ahead.filter(({ day }) => day === ahead[0]?.day);
     const school = schools.find(({ id }) => id === track.schoolId);
     const suggested = listSuggestions({ items: itemsOf[index] ?? [], track });
 

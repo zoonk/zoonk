@@ -1,4 +1,6 @@
 import { type TodayMeeting } from "@zoonk/core/schools/day/list-today";
+import { isClassOver } from "@zoonk/core/schools/day/school-time";
+import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 
 /** The next class shows this long before it starts, since the room fills up first. */
 const EARLY_MS = 600_000;
@@ -107,6 +109,57 @@ export function pickNow({ meetings, now }: { meetings: TodayMeeting[]; now: numb
         over.findIndex((other) => getKey(other) === getKey(meeting)) === index,
     ),
   };
+}
+
+export type NextClass =
+  | { is: "class"; isOwed: boolean; meeting: TodayMeeting }
+  | { is: "next"; coming: ComingLesson };
+
+export function pickNext({
+  coming,
+  day: {
+    current: [current],
+    untaken: [owed],
+  },
+  meetings,
+  now,
+  schools,
+}: {
+  coming: readonly ComingLesson[];
+  day: DayNow;
+  meetings: readonly TodayMeeting[];
+  now: number;
+  schools: readonly { id: string; timeZone: string }[];
+}): NextClass | null {
+  if (owed && !(current && hasBegun(current, now))) {
+    return { is: "class", isOwed: true, meeting: owed };
+  }
+
+  if (current) {
+    return { is: "class", isOwed: false, meeting: current };
+  }
+
+  const next = coming.find(({ classId, classSubjectId, schoolId, time }) => {
+    const school = schools.find(({ id }) => id === schoolId);
+    if (
+      !time ||
+      !school ||
+      time.isOver ||
+      isClassOver({ ...time, now: new Date(now), timeZone: school.timeZone })
+    ) {
+      return false;
+    }
+
+    return !meetings.some(
+      (one) =>
+        one.classId === classId &&
+        one.day === time.day &&
+        (one.classSubjectId === null ||
+          (one.classSubjectId === classSubjectId && one.sessionSlot === time.slot)),
+    );
+  });
+
+  return next ? { coming: next, is: "next" } : null;
 }
 
 export function getStep({ meeting, now }: { meeting: TodayMeeting; now: number }): DayStep {
