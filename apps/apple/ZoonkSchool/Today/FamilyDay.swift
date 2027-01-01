@@ -13,9 +13,11 @@ struct FamilyDay: View {
 
   @Environment(SchoolRouter.self) private var router
 
+  private var asksSomething: Bool { !answers.questions.isEmpty || !day.meetings.isEmpty }
+
   var body: some View {
     Section {
-      if !answers.questions.isEmpty || !day.meetings.isEmpty {
+      if asksSomething {
         FamilyQuestions(day: day, schools: schools, answers: answers)
           .listRowSeparator(.hidden)
           .listBlock()
@@ -26,6 +28,7 @@ struct FamilyDay: View {
           ChildHead(child: child, timeZone: zone(of: child))
           ChildDoors(child: child)
         }
+        .padding(.top, asksSomething ? 0 : 16)
         .followsBlock()
         .listRowSeparator(.hidden)
         .listBlock()
@@ -45,6 +48,7 @@ struct FamilyDay: View {
             .accessibilityElement(children: .combine)
           }
         }
+        .padding(.top, asksSomething ? 0 : 16)
         .followsBlock()
         .listRowSeparator(.hidden)
         .listBlock()
