@@ -36,6 +36,8 @@ struct Door: View {
   let art: Art
   /// One small thing under its name.
   var line: String?
+  /// What the line says stands in somebody's way.
+  var warnsInLine = false
   var count: Count?
   /// Opens after a second step.
   var isLocked = false
@@ -54,13 +56,15 @@ struct Door: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
 
   init(
-    _ title: String, art: Art, line: String? = nil, count: Count? = nil, isLocked: Bool = false,
-    isPicked: Bool = false, isDone: Bool = false, isWritten: Bool = true, isBusy: Bool = false,
+    _ title: String, art: Art, line: String? = nil, warnsInLine: Bool = false,
+    count: Count? = nil, isLocked: Bool = false, isPicked: Bool = false, isDone: Bool = false,
+    isWritten: Bool = true, isBusy: Bool = false,
     isOnWeb: Bool = false, progress: Progress? = nil, open: (() -> Void)?
   ) {
     self.title = title
     self.art = art
     self.line = line
+    self.warnsInLine = warnsInLine
     self.count = count
     self.isLocked = isLocked
     self.isPicked = isPicked
@@ -73,12 +77,14 @@ struct Door: View {
   }
 
   init(
-    _ title: String, kind: PictureKind, line: String? = nil, count: Count? = nil,
+    _ title: String, kind: PictureKind, line: String? = nil, warnsInLine: Bool = false,
+    count: Count? = nil,
     isLocked: Bool = false, isPicked: Bool = false, isBusy: Bool = false,
     isOnWeb: Bool = false, open: (() -> Void)?
   ) {
     self.init(
-      title, art: .kind(kind), line: line, count: count, isLocked: isLocked, isPicked: isPicked,
+      title, art: .kind(kind), line: line, warnsInLine: warnsInLine, count: count,
+      isLocked: isLocked, isPicked: isPicked,
       isBusy: isBusy, isOnWeb: isOnWeb, open: open)
   }
 
@@ -111,7 +117,7 @@ struct Door: View {
       if let line {
         Text(verbatim: line)
           .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
+          .foregroundStyle(warnsInLine ? Color.warningText : .mutedForeground)
           .multilineTextAlignment(.center)
       }
     }

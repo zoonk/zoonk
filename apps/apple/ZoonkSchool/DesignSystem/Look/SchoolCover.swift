@@ -26,6 +26,7 @@ struct SchoolCover<Chip: View, Fields: View, Actions: View, Note: View>: View {
   /// For whoever works at more than one school.
   var crest: SchoolCrest?
   private var openLine: (() -> Void)?
+  private var lineSymbol = "chevron.forward"
   var ground = CoverGround.next
   /// Why the last press didn't go through.
   var failure: LocalizedStringResource?
@@ -62,10 +63,17 @@ struct SchoolCover<Chip: View, Fields: View, Actions: View, Note: View>: View {
     return cover
   }
 
+  /// Its line is a choice, such as a class's minutes a week. Nil for whoever can't change it.
+  func pickingLine(_ pick: (() -> Void)?) -> Self {
+    var cover = openingLine(pick)
+    cover.lineSymbol = "chevron.up.chevron.down"
+    return cover
+  }
+
   var body: some View {
     Cover(
       title: title, line: line ?? "", lineMark: crest.map { AnyView($0.sized(20)) },
-      openLine: openLine, keepsLineRoom: false, failure: failure
+      openLine: openLine, lineSymbol: lineSymbol, keepsLineRoom: false, failure: failure
     ) { side, width in
       SchoolCoverFace(art: art, ground: ground, side: side, width: width)
     } tag: {

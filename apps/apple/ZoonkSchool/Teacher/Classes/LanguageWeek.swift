@@ -122,8 +122,11 @@ struct LanguageWeekSection: View {
           comment:
             "How many students, of how many in the class, did what they were asked this week.")
         : weekly,
-      line: isAhead
-        ? LanguageStarts.words(report, week) : String(localized: "This week", table: "Teacher"),
+      // Until somebody has minutes to do, the title says how many they'll be.
+      line: progress.of > 0
+        ? weekly
+        : isAhead
+          ? LanguageStarts.words(report, week) : String(localized: "This week", table: "Teacher"),
       ground: .language
     ) {
       Button {
@@ -134,23 +137,15 @@ struct LanguageWeekSection: View {
           comment: "[button] Opens how many minutes each student did.")
       }
       .buttonStyle(.mainAction)
-    } chip: {
-      if report.canTeach {
-        Button(action: openMinutes) {
-          HStack(spacing: 6) {
-            Text(verbatim: weekly)
-            Image(systemName: "chevron.down").typeStyle(.meta)
-          }
-        }
-        .buttonStyle(.outline)
-        .onCover()
-      }
     } note: {
-      if wasSaved, report.starts > week.from {
+      // The line says it itself while nobody has any.
+      if wasSaved, report.starts > week.from, progress.of > 0 {
         LanguageStarts(report: report, week: week)
-          .announcesStatus(LanguageStarts.words(report, week))
       }
     }
+    .pickingLine(report.canTeach ? openMinutes : nil)
+    .announcesStatus(
+      wasSaved && report.starts > week.from ? LanguageStarts.words(report, week) : nil)
   }
 
   private func openMinutes() {
