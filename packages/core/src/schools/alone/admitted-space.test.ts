@@ -289,6 +289,33 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     ).resolves.toMatchObject({ reason: "practiceSpace" });
   });
 
+  it("closes this teacher's request when their colleague leaves, and nobody else's", async () => {
+    const other = await makeTeacherAlone();
+    const theirs = await admitTeacherAlone(other);
+    await enterWithCard(alone);
+
+    for (const [colleague, schoolId] of [
+      [admitted.colleague, alone.schoolId],
+      [theirs.colleague, other.schoolId],
+    ] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other, with the other's still open.
+      await signInToSchool(colleague);
+
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await expect(changeSchool(stopAnswering, { schoolId })).resolves.toMatchObject({
+        data: { isClosed: true },
+      });
+
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await expect(readAdmission(schoolId)).resolves.toMatchObject({ stoppedAt: expect.any(Date) });
+
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await expect(readSchoolFacts(schoolId)).resolves.toMatchObject({ admitsStudents: false });
+    }
+
+    await expect(countSessions(alone.schoolId)).resolves.toBe(0);
+  });
+
   it("lets the colleague leave after we stopped it too, and says nothing new to the teacher", async () => {
     const { account, schoolId } = alone;
     await stop(staff, admitted.admissionId);

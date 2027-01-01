@@ -300,27 +300,24 @@ export const stopAnswering = defineSchoolChange({
       return refuse("notYours");
     }
 
-    const isClosed = await besideSchools(client, async (tx) => {
-      await holdSpace(tx, school.id);
-      const open = await readOpenAdmission(client);
+    await besideSchools(client, (tx) => holdSpace(tx, school.id));
 
-      if (open?.colleagueId !== actor.personId) {
-        await leaveTeacherAnswering(tx, school.id);
-        return false;
-      }
+    // Read with this school's rights alone: beside them, it could be another teacher's.
+    const open = await readOpenAdmission(client);
+    const isClosed = open?.colleagueId === actor.personId;
 
-      await closeAdmission(tx, {
-        actor: { name: open.colleagueName ?? "", personId: actor.personId, role: COLLEAGUE_ROLE },
-        admissionId: open.id,
-        by: "colleagueLeft",
-        now,
-        schoolId: school.id,
-      });
-
-      return true;
-    });
-
-    if (!isClosed) {
+    if (isClosed) {
+      await besideSchools(client, (tx) =>
+        closeAdmission(tx, {
+          actor: { name: open.colleagueName ?? "", personId: actor.personId, role: COLLEAGUE_ROLE },
+          admissionId: open.id,
+          by: "colleagueLeft",
+          now,
+          schoolId: school.id,
+        }),
+      );
+    } else {
+      await besideSchools(client, (tx) => leaveTeacherAnswering(tx, school.id));
       await endColleagues(client, { now, onlyId: actor.personId });
     }
 
