@@ -65,8 +65,13 @@ describe("a list a student is forgotten in", () => {
   it("loses what every class in Duolingo calls them", () => {
     const line = { account: 0, language: "Spanish", line: 2, room: "7A" };
 
-    const { duolingo } = forgetLines(
+    const { answers, duolingo } = forgetLines(
       toList([], {
+        answers: {
+          classes: {},
+          rows: { "duolingo.1": { name: "Avva" }, "duolingo.2": { name: "Benjamin Ito" } },
+          samePerson: {},
+        },
         duolingo: [
           { ...line, name: "Ava Moss" },
           { ...line, name: "avocado07", room: "Club" },
@@ -77,5 +82,6 @@ describe("a list a student is forgotten in", () => {
     );
 
     expect(duolingo?.map(({ name }) => name)).toStrictEqual(["", "", "Ben Ito"]);
+    expect(answers.rows).toStrictEqual({ "duolingo.2": { name: "Benjamin Ito" } });
   });
 });

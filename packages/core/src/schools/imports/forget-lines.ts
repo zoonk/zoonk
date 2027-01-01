@@ -44,6 +44,13 @@ export function forgetLines(
 
   const isGone = (id: string, text: string) => said.has(id) || isTheirs(text);
 
+  // One account is one student, whatever each of their classes calls them.
+  const accounts = new Set(
+    duolingo?.flatMap(({ account, name }, index) =>
+      isGone(toRowId(index), name) ? [account] : [],
+    ),
+  );
+
   const gone = new Set([
     ...said,
     ...sheets.flatMap(({ rows }, sheet) =>
@@ -52,14 +59,10 @@ export function forgetLines(
         return isGone(id, row.join(" ")) ? [id] : [];
       }),
     ),
-  ]);
-
-  // One account is one student, whatever each of their classes calls them.
-  const accounts = new Set(
-    duolingo?.flatMap(({ account, name }, index) =>
-      isGone(toRowId(index), name) ? [account] : [],
+    ...(duolingo ?? []).flatMap(({ account }, index) =>
+      accounts.has(account) ? [toRowId(index)] : [],
     ),
-  );
+  ]);
 
   return {
     ...rest,
