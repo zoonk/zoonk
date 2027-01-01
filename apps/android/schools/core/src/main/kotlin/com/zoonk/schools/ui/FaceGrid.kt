@@ -2,38 +2,46 @@ package com.zoonk.schools.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
+import kotlin.math.cos
+import kotlin.math.sin
+import com.zoonk.android.R as ZoonkR
 
 /** Four across on a phone, as many as seven on a wide screen, and fewer when the words are large. */
 class FaceCells(
@@ -60,7 +68,78 @@ class FaceCells(
 
 enum class FaceTone { Outline, Plain, Solid }
 
-/** One student to tap. [note] says to TalkBack what [mark] and [warning] draw in the corners. */
+@Composable
+fun PersonFace(
+    personId: String,
+    initials: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+) {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val ground =
+        remember(personId, dark) {
+            val hash = personId.encodeToByteArray().fold(0) { total, byte -> 31 * total + (byte.toInt() and 255) }
+            val angle = Math.toRadians(20.0 + (hash and 7) * 45)
+            val chroma = if (dark) 0.034f else 0.028f
+            Color(if (dark) 0.36f else 0.92f, chroma * cos(angle).toFloat(), chroma * sin(angle).toFloat(), 1f, ColorSpaces.Oklab)
+                .convert(ColorSpaces.Srgb)
+        }
+    Face(initials, modifier, size, color = ground)
+}
+
+data class SchoolPerson(
+    val id: String,
+    val name: String,
+    val short: String = name,
+    val alerts: List<String> = emptyList(),
+)
+
+@Composable
+fun FaceStack(
+    people: List<SchoolPerson>,
+    size: Dp = 72.dp,
+) {
+    val faces = people.take(3)
+    val edge = size / (1f + (faces.size - 1).coerceAtLeast(0) * 0.65f)
+    val outline = MaterialTheme.colorScheme.surface
+    Row(horizontalArrangement = Arrangement.spacedBy(edge * -0.35f)) {
+        for (person in faces) {
+            PersonFace(person.id, initialsOf(person.name), Modifier.border(2.dp, outline, CircleShape), edge)
+        }
+    }
+}
+
+@Composable
+fun FaceGrid(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) = SchoolGrid(74.dp, 6.dp, modifier, content)
+
+@Composable
+fun StudentTiles(
+    students: List<SchoolPerson>,
+    modifier: Modifier = Modifier,
+    onClick: (SchoolPerson) -> Unit,
+) {
+    FaceGrid(modifier) {
+        for (student in students) {
+            FaceTile(
+                initialsOf(student.name),
+                student.short,
+                student.name,
+                note = "",
+                isChecked = false,
+                tone = FaceTone.Plain,
+                enabled = true,
+                onPress = { onClick(student) },
+                personId = student.id,
+                alerts = student.alerts,
+                opens = true,
+            )
+        }
+    }
+}
+
 @Composable
 fun FaceTile(
     initials: String,
@@ -74,24 +153,33 @@ fun FaceTile(
     modifier: Modifier = Modifier,
     @DrawableRes mark: Int? = null,
     @DrawableRes warning: Int? = null,
+    personId: String = fullName,
+    alerts: List<String> = emptyList(),
+    opens: Boolean = false,
+    line: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     val content = if (tone == FaceTone.Solid) colors.surface else colors.onSurface
-    val said = listOf(fullName, note).filter(String::isNotEmpty).joinToString()
+    val said = (listOfNotNull(fullName, note, line) + alerts).filter(String::isNotEmpty).joinToString()
     Surface(
         modifier =
             modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .toggleable(isChecked, enabled = enabled, role = Role.Checkbox) { onPress() }
-                .then(if (tone == FaceTone.Outline) Modifier.border(2.dp, colors.onSurface, shape) else Modifier)
+                .then(
+                    if (opens) {
+                        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onPress)
+                    } else {
+                        Modifier.toggleable(isChecked, enabled = enabled, role = Role.Checkbox) { onPress() }
+                    },
+                ).then(if (tone == FaceTone.Outline) Modifier.border(2.dp, colors.onSurface, shape) else Modifier)
                 .semantics { contentDescription = said },
         shape = shape,
         color =
             when (tone) {
                 FaceTone.Outline -> colors.surface
-                FaceTone.Plain -> colors.surfaceContainerHigh
+                FaceTone.Plain -> colors.surfaceContainerHigh.copy(alpha = 0.6f)
                 FaceTone.Solid -> colors.onSurface
             },
         contentColor = content,
@@ -102,18 +190,14 @@ fun FaceTile(
                 Arrangement.spacedBy(4.dp),
                 Alignment.CenterHorizontally,
             ) {
-                Face(
-                    initials,
-                    color = if (tone == FaceTone.Solid) content.copy(alpha = 0.15f) else colors.surface,
-                    contentColor = content,
-                )
-                Text(
-                    name,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                )
+                PersonFace(personId, initials)
+                Text(name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                line?.let { Text(it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
+                for (alert in alerts) {
+                    val tint = if (tone == FaceTone.Solid) MaterialTheme.zoonk.inverseWarningText else MaterialTheme.zoonk.warningText
+                    Icon(painterResource(ZoonkR.drawable.ic_warning), null, Modifier.size(14.dp), tint = tint)
+                    Text(alert, color = tint, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                }
             }
             mark?.let { Corner(it, content, Modifier.align(Alignment.TopEnd)) }
             warning?.let {
