@@ -152,7 +152,7 @@ function Tiles({
           </WhoTile>
         ))}
         {!isMany && everyone}
-        {shown.length === 0 && (
+        {typed.trim() && shown.length === 0 && (
           <p className="text-muted-foreground py-3 text-sm">{t("No team by that name")}</p>
         )}
       </div>
