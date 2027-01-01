@@ -2,7 +2,14 @@ import { chromium } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { openTablet, startWork } from "./student";
-import { giveForAnyDay, giveWork, signInMathTeacher, signInTeacher } from "./teacher";
+import {
+  checkHandedIn,
+  giveForAnyDay,
+  giveWork,
+  openGive,
+  signInMathTeacher,
+  signInTeacher,
+} from "./teacher";
 
 const TEXT =
   "We put one plant in the light and one in a box. Both got the same water. The one in the light grew six leaves.";
@@ -25,9 +32,7 @@ test("a text is read point by point, and the student sees what their teacher sen
   context,
   page,
 }) => {
-  const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
-
-  await page.goto(`/classes/${schoolClass.classId}/give?make=writing`);
+  const schoolClass = await openGive({ baseURL, context, make: "writing", page });
   await page.getByRole("textbox", { name: "What should they write?" }).fill("Two plants");
   await page.getByRole("button", { name: "Change it" }).click();
   await page.getByRole("button", { exact: true, name: "Explanation" }).click();
@@ -40,13 +45,7 @@ test("a text is read point by point, and the student sees what their teacher sen
   const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
   const answer = await startWork(student);
   await answer.fill(TEXT);
-  await student.getByRole("button", { name: "Hand it in" }).click();
-
-  await expect(student.getByText("Your teacher has it")).toBeVisible();
-
-  await page.reload();
-  await page.getByRole("link", { name: "Two plants" }).click();
-  await page.getByRole("link", { exact: true, name: "Check 1" }).click();
+  await checkHandedIn(page, { student, title: "Two plants" });
 
   // A double tap grades only the first point even as the next one opens.
   await page.getByRole("button", { name: /exact facts or numbers for everything/u }).dblclick();
@@ -94,8 +93,8 @@ test("something to write goes from the library to a student, with what to read f
   const schoolClass = await signInMathTeacher({ baseURL, context, isWriting: true, students: 1 });
 
   await page.goto(`/library/${schoolClass.itemId}`);
-  await page.getByRole("link", { name: /One recess or two\?/u }).click();
-  await page.getByRole("link", { name: /^Give it to/u }).click();
+  await page.getByRole("link", { name: /^Writing/u }).click();
+  await page.getByRole("link", { name: /^Give the writing to/u }).click();
 
   // All of it is filled in, and all of it is the teacher's to change.
   await page

@@ -8,7 +8,7 @@ import { useExtracted } from "next-intl";
 import { Door, Doors } from "../look/doors";
 import { getSubjectPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
-import { useWaitWords } from "../plan/making-plan";
+import { useWaitWords } from "../plan/use-wait-words";
 import { CodeTag } from "./code-tag";
 import { ContentReports } from "./content-reports";
 import { FoundItems } from "./found-items";

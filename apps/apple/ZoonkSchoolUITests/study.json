@@ -112,7 +112,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The bridge of roots",
               "opensOn": null,
@@ -132,7 +133,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "Your street",
               "opensOn": null,
@@ -152,7 +154,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "Two plants",
               "opensOn": null,
@@ -172,7 +175,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Your street to scale",
               "opensOn": null,
@@ -196,7 +200,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "A plant in the dark",
               "opensOn": null,
@@ -218,7 +223,8 @@
             "subject": {
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" }
+              "name": { "en": "Mathematics", "es": "Matemáticas" },
+              "language": null
             },
             "title": "Paint that matches",
             "opensOn": null,
@@ -226,7 +232,8 @@
           },
           "goal": { "share": 1 },
           "languages": ["en"],
-          "today": "2026-12-24"
+          "today": "2026-12-24",
+          "speaking": []
         }
       }
     },
@@ -241,19 +248,22 @@
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
               "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "share": 0
+              "share": 0,
+              "language": null
             },
             {
               "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
               "key": "english",
               "name": { "en": "English language arts", "es": "Inglés" },
-              "share": null
+              "share": null,
+              "language": null
             },
             {
               "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
               "key": "science",
               "name": { "en": "Science", "es": "Ciencias" },
-              "share": null
+              "share": null,
+              "language": null
             }
           ]
         }
@@ -282,7 +292,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Your street to scale",
               "isDone": false,
@@ -303,7 +314,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Find equal ratios",
               "isDone": true,
@@ -314,7 +326,8 @@
           "subject": {
             "id": "6a69be74-632b-734f-8767-c1656aa11477",
             "key": "math",
-            "name": { "en": "Mathematics", "es": "Matemáticas" }
+            "name": { "en": "Mathematics", "es": "Matemáticas" },
+            "language": null
           },
           "units": [
             {
@@ -335,7 +348,8 @@
                     "subject": {
                       "id": "6a69be74-632b-734f-8767-c1656aa11477",
                       "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
+                      "name": { "en": "Mathematics", "es": "Matemáticas" },
+                      "language": null
                     },
                     "title": "Paint that matches",
                     "opensOn": null,
@@ -365,7 +379,8 @@
                     "subject": {
                       "id": "6a69be74-632b-734f-8767-c1656aa11477",
                       "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
+                      "name": { "en": "Mathematics", "es": "Matemáticas" },
+                      "language": null
                     },
                     "title": "A recipe for the whole class picnic",
                     "opensOn": null,
@@ -379,7 +394,8 @@
               ],
               "title": "Mixes and recipes"
             }
-          ]
+          ],
+          "speakingCourseId": null
         }
       }
     },
@@ -802,7 +818,9 @@
           "text": "One centimeter is ten meters, so the whole street fits on the page.",
           "texts": [],
           "title": "Your street to scale",
-          "workId": "01a2ab15-9dce-761b-8542-dbfd133e31d2"
+          "workId": "01a2ab15-9dce-761b-8542-dbfd133e31d2",
+          "dueOn": null,
+          "today": "2026-12-25"
         }
       }
     },
@@ -834,7 +852,9 @@
           "text": "One centimeter is ten meters, so the whole street fits on the page.",
           "texts": [],
           "title": "Your street to scale",
-          "workId": "01a2ab15-9dce-761b-8542-dbfd133e31d2"
+          "workId": "01a2ab15-9dce-761b-8542-dbfd133e31d2",
+          "dueOn": null,
+          "today": "2026-12-25"
         }
       }
     },
@@ -860,7 +880,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The bridge of roots",
               "opensOn": null,
@@ -880,7 +901,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Paint that matches",
               "opensOn": null,
@@ -900,7 +922,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "Your street",
               "opensOn": null,
@@ -920,7 +943,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "Two plants",
               "opensOn": null,
@@ -944,7 +968,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "A plant in the dark",
               "opensOn": null,
@@ -966,7 +991,8 @@
             "subject": {
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" }
+              "name": { "en": "Mathematics", "es": "Matemáticas" },
+              "language": null
             },
             "title": "Ratios check",
             "opensOn": "2026-12-23",
@@ -974,7 +1000,8 @@
           },
           "goal": { "share": 1 },
           "languages": ["en"],
-          "today": "2026-12-24"
+          "today": "2026-12-24",
+          "speaking": []
         }
       }
     },
@@ -989,19 +1016,22 @@
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
               "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "share": 0
+              "share": 0,
+              "language": null
             },
             {
               "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
               "key": "english",
               "name": { "en": "English language arts", "es": "Inglés" },
-              "share": null
+              "share": null,
+              "language": null
             },
             {
               "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
               "key": "science",
               "name": { "en": "Science", "es": "Ciencias" },
-              "share": null
+              "share": null,
+              "language": null
             }
           ]
         }
@@ -1030,7 +1060,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Ratios check",
               "isDone": false,
@@ -1051,7 +1082,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Your street to scale",
               "isDone": true,
@@ -1072,7 +1104,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Find equal ratios",
               "isDone": true,
@@ -1083,7 +1116,8 @@
           "subject": {
             "id": "6a69be74-632b-734f-8767-c1656aa11477",
             "key": "math",
-            "name": { "en": "Mathematics", "es": "Matemáticas" }
+            "name": { "en": "Mathematics", "es": "Matemáticas" },
+            "language": null
           },
           "units": [
             {
@@ -1104,7 +1138,8 @@
                     "subject": {
                       "id": "6a69be74-632b-734f-8767-c1656aa11477",
                       "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
+                      "name": { "en": "Mathematics", "es": "Matemáticas" },
+                      "language": null
                     },
                     "title": "Paint that matches",
                     "opensOn": null,
@@ -1134,7 +1169,8 @@
                     "subject": {
                       "id": "6a69be74-632b-734f-8767-c1656aa11477",
                       "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
+                      "name": { "en": "Mathematics", "es": "Matemáticas" },
+                      "language": null
                     },
                     "title": "A recipe for the whole class picnic",
                     "opensOn": null,
@@ -1148,7 +1184,8 @@
               ],
               "title": "Mixes and recipes"
             }
-          ]
+          ],
+          "speakingCourseId": null
         }
       }
     },
@@ -2232,7 +2269,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The bridge of roots",
               "opensOn": null,
@@ -2252,7 +2290,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Paint that matches",
               "opensOn": null,
@@ -2272,7 +2311,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "Your street",
               "opensOn": null,
@@ -2292,7 +2332,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "Two plants",
               "opensOn": null,
@@ -2312,7 +2353,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Your street to scale",
               "opensOn": null,
@@ -2336,7 +2378,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "A plant in the dark",
               "opensOn": null,
@@ -2358,7 +2401,8 @@
             "subject": {
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" }
+              "name": { "en": "Mathematics", "es": "Matemáticas" },
+              "language": null
             },
             "title": "Ratios check",
             "opensOn": "2026-12-23",
@@ -2366,7 +2410,8 @@
           },
           "goal": { "share": 1 },
           "languages": ["en"],
-          "today": "2026-12-24"
+          "today": "2026-12-24",
+          "speaking": []
         }
       }
     },
@@ -2381,19 +2426,22 @@
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
               "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "share": 0
+              "share": 0,
+              "language": null
             },
             {
               "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
               "key": "english",
               "name": { "en": "English language arts", "es": "Inglés" },
-              "share": null
+              "share": null,
+              "language": null
             },
             {
               "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
               "key": "science",
               "name": { "en": "Science", "es": "Ciencias" },
-              "share": null
+              "share": null,
+              "language": null
             }
           ]
         }
@@ -2422,7 +2470,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Ratios check",
               "isDone": false,
@@ -2443,7 +2492,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Your street to scale",
               "isDone": false,
@@ -2464,7 +2514,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Find equal ratios",
               "isDone": true,
@@ -2475,7 +2526,8 @@
           "subject": {
             "id": "6a69be74-632b-734f-8767-c1656aa11477",
             "key": "math",
-            "name": { "en": "Mathematics", "es": "Matemáticas" }
+            "name": { "en": "Mathematics", "es": "Matemáticas" },
+            "language": null
           },
           "units": [
             {
@@ -2496,7 +2548,8 @@
                     "subject": {
                       "id": "6a69be74-632b-734f-8767-c1656aa11477",
                       "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
+                      "name": { "en": "Mathematics", "es": "Matemáticas" },
+                      "language": null
                     },
                     "title": "Paint that matches",
                     "opensOn": null,
@@ -2526,7 +2579,8 @@
                     "subject": {
                       "id": "6a69be74-632b-734f-8767-c1656aa11477",
                       "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
+                      "name": { "en": "Mathematics", "es": "Matemáticas" },
+                      "language": null
                     },
                     "title": "A recipe for the whole class picnic",
                     "opensOn": null,
@@ -2540,7 +2594,8 @@
               ],
               "title": "Mixes and recipes"
             }
-          ]
+          ],
+          "speakingCourseId": null
         }
       }
     },
@@ -2628,7 +2683,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Find equal ratios",
               "opensOn": null,
@@ -2648,7 +2704,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The bridge of roots",
               "opensOn": null,
@@ -2668,7 +2725,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Paint that matches",
               "opensOn": null,
@@ -2688,7 +2746,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "Your street",
               "opensOn": null,
@@ -2708,7 +2767,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "Two plants",
               "opensOn": null,
@@ -2728,7 +2788,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Your street to scale",
               "opensOn": null,
@@ -2752,7 +2813,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "A plant in the dark",
               "opensOn": null,
@@ -2774,7 +2836,8 @@
             "subject": {
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" }
+              "name": { "en": "Mathematics", "es": "Matemáticas" },
+              "language": null
             },
             "title": "Ratios check",
             "opensOn": "2026-12-23",
@@ -2782,7 +2845,8 @@
           },
           "goal": { "share": 1 },
           "languages": ["en"],
-          "today": "2026-12-24"
+          "today": "2026-12-24",
+          "speaking": []
         }
       }
     },
@@ -2796,19 +2860,22 @@
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
               "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "share": 0
+              "share": 0,
+              "language": null
             },
             {
               "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
               "key": "english",
               "name": { "en": "English language arts", "es": "Inglés" },
-              "share": null
+              "share": null,
+              "language": null
             },
             {
               "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
               "key": "science",
               "name": { "en": "Science", "es": "Ciencias" },
-              "share": null
+              "share": null,
+              "language": null
             }
           ]
         }
@@ -2836,7 +2903,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Ratios check",
               "isDone": false,
@@ -2857,7 +2925,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Your street to scale",
               "isDone": false,
@@ -2878,7 +2947,8 @@
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
               },
               "title": "Find equal ratios",
               "isDone": false,
@@ -2889,7 +2959,8 @@
           "subject": {
             "id": "6a69be74-632b-734f-8767-c1656aa11477",
             "key": "math",
-            "name": { "en": "Mathematics", "es": "Matemáticas" }
+            "name": { "en": "Mathematics", "es": "Matemáticas" },
+            "language": null
           },
           "units": [
             {
@@ -2910,7 +2981,8 @@
                     "subject": {
                       "id": "6a69be74-632b-734f-8767-c1656aa11477",
                       "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
+                      "name": { "en": "Mathematics", "es": "Matemáticas" },
+                      "language": null
                     },
                     "title": "Paint that matches",
                     "opensOn": null,
@@ -2940,7 +3012,8 @@
                     "subject": {
                       "id": "6a69be74-632b-734f-8767-c1656aa11477",
                       "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
+                      "name": { "en": "Mathematics", "es": "Matemáticas" },
+                      "language": null
                     },
                     "title": "A recipe for the whole class picnic",
                     "opensOn": null,
@@ -2954,7 +3027,8 @@
               ],
               "title": "Mixes and recipes"
             }
-          ]
+          ],
+          "speakingCourseId": null
         }
       }
     },
@@ -2980,7 +3054,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "Your street",
               "isDone": false,
@@ -3001,7 +3076,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The bridge of roots",
               "isDone": false,
@@ -3022,7 +3098,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The Crow and the Pitcher",
               "isDone": true,
@@ -3043,7 +3120,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The Lion and the Mouse",
               "isDone": true,
@@ -3064,7 +3142,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The octopus who escaped",
               "isDone": true,
@@ -3075,9 +3154,11 @@
           "subject": {
             "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
             "key": "english",
-            "name": { "en": "English language arts", "es": "Inglés" }
+            "name": { "en": "English language arts", "es": "Inglés" },
+            "language": null
           },
-          "units": []
+          "units": [],
+          "speakingCourseId": null
         }
       }
     },
@@ -3103,7 +3184,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "Two plants",
               "isDone": false,
@@ -3124,7 +3206,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "A plant in the dark",
               "isDone": true,
@@ -3135,9 +3218,11 @@
           "subject": {
             "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
             "key": "science",
-            "name": { "en": "Science", "es": "Ciencias" }
+            "name": { "en": "Science", "es": "Ciencias" },
+            "language": null
           },
-          "units": []
+          "units": [],
+          "speakingCourseId": null
         }
       }
     },
@@ -4310,7 +4395,8 @@
             "again": false,
             "points": [],
             "text": "The one in the dark grew long and thin. Then it fell over.",
-            "words": "You looked closely, and you told it in order. What do you think it was looking for?"
+            "words": "You looked closely, and you told it in order. What do you think it was looking for?",
+            "from": null
           },
           "state": "checked",
           "subjectKey": "science",
@@ -4318,7 +4404,9 @@
           "text": "The one in the dark grew long and thin. Then it fell over.",
           "texts": [],
           "title": "A plant in the dark",
-          "workId": "01a2ab15-9747-7ea9-9f2d-a09d78cb7d67"
+          "workId": "01a2ab15-9747-7ea9-9f2d-a09d78cb7d67",
+          "dueOn": null,
+          "today": "2026-12-25"
         }
       }
     },
@@ -4337,7 +4425,8 @@
             "again": true,
             "points": [],
             "text": "There is a red door on my street and a dog that barks at bikes.",
-            "words": "I can see the red door! Tell me what a visitor would hear, too."
+            "words": "I can see the red door! Tell me what a visitor would hear, too.",
+            "from": null
           },
           "state": "open",
           "subjectKey": "english",
@@ -4345,7 +4434,9 @@
           "text": "There is a red door on my street and a dog that barks at bikes.",
           "texts": [],
           "title": "Your street",
-          "workId": "01a2ab15-979a-70f1-b386-5bb11e088f3c"
+          "workId": "01a2ab15-979a-70f1-b386-5bb11e088f3c",
+          "dueOn": null,
+          "today": "2026-12-25"
         }
       }
     },
@@ -4388,7 +4479,9 @@
           "text": "",
           "texts": [],
           "title": "Two plants",
-          "workId": null
+          "workId": null,
+          "dueOn": null,
+          "today": "2026-12-25"
         }
       }
     },
@@ -4410,7 +4503,9 @@
           "text": "",
           "texts": [],
           "title": "Your street to scale",
-          "workId": null
+          "workId": null,
+          "dueOn": null,
+          "today": "2026-12-25"
         }
       }
     },

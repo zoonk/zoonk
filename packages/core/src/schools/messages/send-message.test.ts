@@ -392,7 +392,7 @@ describe("a message to families", { timeout: 60_000 }, () => {
     await expect(world.as("homeroom", () => askSchool(listTalks, {}))).resolves.toMatchObject({
       data: [
         { audience: { count: 400 }, words: "No school on Friday." },
-        { isNew: true, words: "I need help." },
+        { isNew: true, relation: "mother", words: "I need help." },
       ],
     });
 

@@ -49,7 +49,7 @@ export type DiaryLine = Pick<ListedPlan, "picture"> & {
 };
 
 /** A few topics under what they're about, or under nothing where a curriculum names none. */
-export type YearUnit = {
+type YearUnit = {
   items: (ListedItem & {
     isTaught: boolean;
     /** Its plan in this class. Null when it has none. */

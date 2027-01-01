@@ -61,7 +61,7 @@ export function NumberStep({
           ))}
         </ul>
       </div>
-      <OtherWays onAnotherClass={onAnotherClass} />
+      <OtherWays onAnotherClass={onAnotherClass} showsEmail={current.hasEmails} />
     </StepPage>
   );
 }

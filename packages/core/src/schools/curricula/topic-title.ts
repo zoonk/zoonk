@@ -6,7 +6,7 @@ const SHORTEST = 16;
 /** Where a sentence can stop and still say something. A decimal's point has no space after it. */
 const STOPS = /[.;:!?](?=\s)|,(?=\s)|\s(?=\()/gu;
 
-/** The publisher's words cut where they still make sense, for a topic nobody named. */
+/** The publisher's words cut where they still make sense, for a topic nobody named. @internal */
 export function cutTopicText(text: string): string {
   const words = text
     .replaceAll(/[*_`]+/gu, "")

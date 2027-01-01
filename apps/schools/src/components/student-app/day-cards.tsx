@@ -34,7 +34,6 @@ function useLines(today: string) {
 
   return {
     due: (item: DayItem) => (item.hasWords ? wrote : dueDay({ item, today })),
-    reply: () => wrote,
     test: (item: DayItem) => {
       if (item.isAgain) {
         return t({
@@ -50,6 +49,7 @@ function useLines(today: string) {
           })
         : dueDay({ item, today });
     },
+    wrote,
   };
 }
 
@@ -81,18 +81,6 @@ export function DayCards({
   const lines = useLines(today);
   const [showsAll, setShowsAll] = useState(false);
 
-  const show =
-    (line: (item: DayItem) => React.ReactNode, isLetter?: boolean) => (item: DayItem) => (
-      <ItemDoor
-        item={item}
-        key={item.key}
-        languages={languages}
-        picture={(isLetter ?? item.hasWords) ? "message" : undefined}
-      >
-        {line(item)}
-      </ItemDoor>
-    );
-
   const cards = [
     ...(first ? [<Fragment key="first">{first}</Fragment>] : []),
     ...(missed
@@ -102,9 +90,26 @@ export function DayCards({
           </Door>,
         ]
       : []),
-    ...replies.map(show(lines.reply, true)),
-    ...due.map(show(lines.due)),
-    ...tests.map(show(lines.test, false)),
+    ...replies.map((item) => (
+      <ItemDoor item={item} key={item.key} languages={languages} picture="message">
+        {lines.wrote}
+      </ItemDoor>
+    )),
+    ...due.map((item) => (
+      <ItemDoor
+        item={item}
+        key={item.key}
+        languages={languages}
+        picture={item.hasWords ? "message" : undefined}
+      >
+        {lines.due(item)}
+      </ItemDoor>
+    )),
+    ...tests.map((item) => (
+      <ItemDoor item={item} key={item.key} languages={languages}>
+        {lines.test(item)}
+      </ItemDoor>
+    )),
     ...events.map(({ day, title }) => (
       <Door key={`${day}-${title}`} kind="plan" title={title}>
         {day === today ? t("Today") : showComingDay({ day, locale, today })}
@@ -120,7 +125,9 @@ export function DayCards({
           title={readName({ language: locale, languages, name: subject.name })}
         />
       )),
-    ...next.filter((item) => item !== now).map(show(() => null, false)),
+    ...next
+      .filter((item) => item !== now)
+      .map((item) => <ItemDoor item={item} key={item.key} languages={languages} />),
   ];
 
   if (cards.length === 0) {

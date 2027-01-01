@@ -24,7 +24,6 @@ export async function StudentAway({
     <div className="flex flex-col items-start gap-4">
       <TellAbsence
         here={here}
-        isStaff
         name={name}
         personId={personId}
         startsOpen={startsOpen}

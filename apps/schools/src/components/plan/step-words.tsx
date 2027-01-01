@@ -1,10 +1,11 @@
 "use client";
 
+import { type SeenPlan } from "@zoonk/core/schools/teaching/see-plan";
 import { BoardText } from "@zoonk/print/board-text";
 import { useExtracted } from "next-intl";
 import { InLanguage } from "../app/in-language";
 import { ActivityWords } from "./activity-words";
-import { type PlanContent, type PlanStep } from "./plan-parts";
+import { type PlanContent, type PlanStep, findRoomChange } from "./plan-parts";
 
 /** What the teacher says, sees and does if it goes wrong: everything of a step but what to do. */
 function Said({
@@ -54,20 +55,36 @@ function Said({
 
 /** A step in full, all of it in the language it's written in. */
 export function StepWords({
+  at,
+  content: { plan },
   isTeaching = false,
   language,
-  ...said
-}: Omit<React.ComponentProps<typeof Said>, "isTeaching"> & {
+  seen,
+}: {
+  at: number;
+  content: PlanContent;
   /** In front of the class, what to do and the board are on the screen already. */
   isTeaching?: boolean;
   language: string;
+  seen: SeenPlan;
 }) {
+  const { room, students } = seen.class;
+  const step = plan.steps[at];
+
   return (
-    <div className="flex flex-col gap-4" lang={language}>
-      <InLanguage language={language}>
-        {!isTeaching && <p className="text-lg leading-7 text-pretty">{said.step.do}</p>}
-        <Said isTeaching={isTeaching} {...said} />
-      </InLanguage>
-    </div>
+    step && (
+      <div className="flex flex-col gap-4" lang={language}>
+        <InLanguage language={language}>
+          {!isTeaching && <p className="text-lg leading-7 text-pretty">{step.do}</p>}
+          <Said
+            activity={plan.activity}
+            change={findRoomChange({ index: at, plan, room })}
+            isTeaching={isTeaching}
+            step={step}
+            students={students}
+          />
+        </InLanguage>
+      </div>
+    )
   );
 }

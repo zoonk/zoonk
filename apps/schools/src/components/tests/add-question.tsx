@@ -10,7 +10,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { PencilIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
-import { TopicBox } from "../library/topic-box";
+import { LibraryField } from "../library/library-field";
 import { BankQuestions } from "./bank-questions";
 import { FoundTopics, PickedTopic } from "./found-topics";
 import { EMPTY_QUESTION, type QuestionDraft } from "./own-question-form";
@@ -169,8 +169,9 @@ function FindQuestion({ making, onClose }: Adding) {
               </Button>
             )}
           </div>
-          <TopicBox
+          <LibraryField
             isPending={isPending}
+            label={t("Type a code or a topic")}
             onEnter={() => topics?.[0] && open(topics[0])}
             onType={type}
             typed={typed}

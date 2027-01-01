@@ -247,8 +247,6 @@ function hasRecording(voice: unknown): boolean {
 const reachedSchema = z.object({
   answer: answerSchema.nullable(),
   children: z.array(z.string()),
-  /** Whose families these are, as the class shows them. */
-  students: z.array(z.object({ id: z.string(), name: z.string() })),
   deliveryId: z.string(),
   /** They wrote back, and the talk with them opens from here. */
   hasWritten: z.boolean(),
@@ -256,6 +254,8 @@ const reachedSchema = z.object({
   isOpened: z.boolean(),
   name: z.string(),
   state: deliveryStates,
+  /** Whose families these are, as the class shows them. */
+  students: z.array(z.object({ id: z.string(), name: z.string() })),
 });
 
 /** A message to many: how many it reached, and what each family said. */
@@ -320,15 +320,15 @@ export const seeSentMessage = defineSchoolRead({
       families: message.deliveries.map(({ answer, childIds, id, openedAt, person, state }) => ({
         answer: toAnswer(readAnswer(answer)),
         children: childIds.flatMap((childId) => names.get(childId) ?? []),
-        students: children
-          .filter((child) => childIds.includes(child.id))
-          .map((child) => ({ id: child.id, name: getFullName(child) })),
         deliveryId: id,
         hasWritten: wrote.has(person.id),
         initials: getInitials(person),
         isOpened: openedAt !== null,
         name: getFullName(person),
         state,
+        students: children
+          .filter((child) => childIds.includes(child.id))
+          .map((child) => ({ id: child.id, name: getFullName(child) })),
       })),
       kind: asks?.kind ?? "tells",
       languages: [

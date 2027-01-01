@@ -1,4 +1,4 @@
-import { StudentTiles } from "@/components/look/face-wall";
+import { StudentTiles } from "@/components/look/student-tiles";
 import { ClassRow, pickClass } from "@/components/school/class-row";
 import { PeoplePage } from "@/components/school/people-page";
 import { type CurrentSchool } from "@/lib/current-school";

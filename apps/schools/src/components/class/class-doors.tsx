@@ -9,12 +9,9 @@ import {
   getPapersPath,
 } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
-import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { useExtracted } from "next-intl";
 import { Door, Doors } from "../look/doors";
-
-const MOST_FACES = 3;
-const FACE_SIZE = "44cqw";
+import { StudentStack } from "../look/student-stack";
 
 /** Everything somebody does with a class, each its own page, always in this order and only what's theirs. */
 export function ClassDoors({
@@ -44,16 +41,7 @@ export function ClassDoors({
   return (
     <Doors>
       <Door
-        art={
-          <FaceStack
-            isNamed
-            most={MOST_FACES}
-            people={students
-              .slice(0, MOST_FACES)
-              .map(({ name, personId }) => ({ id: personId, name: name.full }))}
-            size={FACE_SIZE}
-          />
-        }
+        art={<StudentStack students={students} />}
         count={{
           label: t({
             description: "Said by a screen reader: how many students are stuck on something.",
@@ -127,7 +115,11 @@ export function ClassDoors({
         <Door
           kind="plan"
           open={{ href: getClassPlanPath(classId) }}
-          title={t({ description: "What a class is going to be taught.", message: "Plan" })}
+          title={t({
+            description: "[noun] What a class is going to be taught.",
+            id: "classPlan",
+            message: "Plan",
+          })}
         />
       )}
       {may.seeMarks && marks && (
