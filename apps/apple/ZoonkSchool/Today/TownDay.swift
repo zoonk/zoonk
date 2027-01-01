@@ -33,7 +33,7 @@ struct TownDay: View {
                 ? String(
                   localized: "Every school is fine", table: "Today",
                   comment: "A town's office: every school took attendance and none needs a call.")
-                : String(localized: "No classes today", table: "Today"), ground: .calm)
+                : String(localized: "No classes today", table: "Today"), ground: .next)
           }
         }
         .listBlock()

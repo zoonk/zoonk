@@ -1,8 +1,9 @@
 /// One hour of a week, by the school's clock.
-public struct WeekHour: Hashable, Sendable {
+public struct WeekHour: Hashable, Identifiable, Sendable {
   /// `yyyy-MM-dd`.
   public let day: String
   public let hour: Int
+  public var id: Self { self }
 
   public init(day: String, hour: Int) {
     self.day = day

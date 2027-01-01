@@ -79,7 +79,7 @@ struct ArtView: View {
         .frame(minWidth: side, minHeight: side)
     case .circle(let circle): circle.sized(side)
     case .drawing(let draw):
-      draw(side)
+      draw(side).frame(width: side, height: side)
     }
   }
 }

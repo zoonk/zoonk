@@ -87,7 +87,7 @@ private struct LeaderCover: View {
         .buttonStyle(.mainAction)
       }
     } else {
-      SchoolCover(.kind(.nothing), title: calm, line: hereAndAway, ground: .calm)
+      SchoolCover(.kind(.nothing), title: calm, line: hereAndAway, ground: .next)
     }
   }
 

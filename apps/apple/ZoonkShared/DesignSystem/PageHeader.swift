@@ -178,14 +178,15 @@ extension LocalizedStringResource: PageTitleSource {
 }
 
 extension TypeStyle {
-  /// The largest text size, from `size` down to the default one, at which the widest of `words`
-  /// fits `width`; below the default size a title shrinks no further and the word wraps.
+  /// The largest text size, from `size` down to `least`, at which the widest of `words` fits
+  /// `width`; below it a title shrinks no further and the word wraps.
   func wholeWordsSize(
-    _ words: String, width: CGFloat, upTo size: DynamicTypeSize, legibility: LegibilityWeight?
+    _ words: String, width: CGFloat, upTo size: DynamicTypeSize, least: DynamicTypeSize = .large,
+    legibility: LegibilityWeight?
   ) -> DynamicTypeSize {
-    DynamicTypeSize.allCases.filter { $0 >= .large && $0 <= size }.reversed()
+    DynamicTypeSize.allCases.filter { $0 >= least && $0 <= size }.reversed()
       .first { widestWordWidth(words, at: $0, legibility: legibility) <= width }
-      ?? min(size, .large)
+      ?? min(size, least)
   }
 
   func widestWordWidth(
@@ -201,14 +202,17 @@ extension TypeStyle {
 }
 
 extension View {
-  /// Steps a text's size down, to no less than the default, until the widest of `words` fits its
+  /// Steps a text's size down, to no less than `least`, until the widest of `words` fits its
   /// line, so a large text size never breaks a word in two. Without words, as for a `Text` built
   /// elsewhere, it wraps as text does. `balanced` breaks a wrapping title where its lines come out
   /// about even, as a page title does.
   func wholeWords(
-    _ words: String?, in style: TypeStyle, alignment: Alignment = .leading, balanced: Bool = false
+    _ words: String?, in style: TypeStyle, alignment: Alignment = .leading, balanced: Bool = false,
+    least: DynamicTypeSize = .large
   ) -> some View {
-    modifier(WholeWords(words: words, style: style, alignment: alignment, balanced: balanced))
+    modifier(
+      WholeWords(
+        words: words, style: style, alignment: alignment, balanced: balanced, least: least))
   }
 }
 
@@ -225,6 +229,7 @@ private struct WholeWords: ViewModifier {
   let style: TypeStyle
   let alignment: Alignment
   let balanced: Bool
+  let least: DynamicTypeSize
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
@@ -254,7 +259,7 @@ private struct WholeWords: ViewModifier {
     guard let width else { return dynamicTypeSize }
 
     return style.wholeWordsSize(
-      words, width: width, upTo: dynamicTypeSize, legibility: legibility)
+      words, width: width, upTo: dynamicTypeSize, least: least, legibility: legibility)
   }
 }
 

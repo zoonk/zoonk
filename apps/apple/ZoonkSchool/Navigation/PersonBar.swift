@@ -8,11 +8,25 @@ struct PersonBar: ToolbarContent {
   let nameWidth: CGFloat
   /// The page was scrolled, so its own title is in the bar and the school's name leaves it the room.
   let hasTitle: Bool
+  /// The week is the web's own page, and only someone with classes has one to look at.
+  let hasWeek: Bool
 
   var body: some ToolbarContent {
     if !hasTitle {
       ToolbarItem(placement: .topBarLeading) { SchoolMenu(nameWidth: nameWidth) }
         .sharedBackgroundVisibility(.hidden)
+    }
+    if hasWeek {
+      ToolbarItem(placement: .topBarTrailing) {
+        Link(destination: WebAddress.school("week")) {
+          Label {
+            Text("Week", tableName: "Today", comment: "A teacher's classes of one week.")
+          } icon: {
+            Image(systemName: "calendar")
+          }
+        }
+      }
+      ToolbarSpacer(.fixed, placement: .topBarTrailing)
     }
     ToolbarItem(placement: .topBarTrailing) { AccountMenu(person: person) }
   }

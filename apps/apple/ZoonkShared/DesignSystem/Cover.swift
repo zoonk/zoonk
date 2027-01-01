@@ -335,7 +335,8 @@ struct PictureCard<Picture: View, Corner: View, Foot: View>: View {
     }
     .padding(
       EdgeInsets(
-        top: isSmall ? 20 : 32, leading: 12, bottom: isSmall ? 18 : 24, trailing: 12)
+        top: isSmall ? 20 : 32, leading: isSmall ? 8 : 12, bottom: isSmall ? 18 : 24,
+        trailing: isSmall ? 8 : 12)
     )
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .overlay(alignment: .topTrailing) { corner.padding(14) }
@@ -347,7 +348,9 @@ struct PictureCard<Picture: View, Corner: View, Foot: View>: View {
     let style: TypeStyle = isQuiet ? .body : .rowTitle
     return Text(verbatim: name)
       .typeStyle(style)
-      .wholeWords(name, in: style, alignment: .center, balanced: true)
+      .wholeWords(
+        name, in: style, alignment: .center, balanced: true, least: isSmall ? .xSmall : .large
+      )
       .foregroundStyle(isQuiet ? .mutedForeground : Color(.foreground))
       .multilineTextAlignment(.center)
       .fixedSize(horizontal: false, vertical: true)

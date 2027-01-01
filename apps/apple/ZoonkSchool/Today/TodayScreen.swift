@@ -63,26 +63,10 @@ struct TodayScreen: View {
         if person.hasTown { TownDay(read: store.town) }
         if person.hasFamily { FamilyUnderDay(schools: person.schools) }
       }
-      .toolbar { week(store.teacher) }
       .onVisitEnd { questions.leave() }
     // A kind of person newer than this build has no day here to show either.
     case .adult, .unknown:
       NoSchool()
-    }
-  }
-
-  /// The week is the web's own page, and only someone with classes has one to look at.
-  @ToolbarContentBuilder private func week(_ read: Resource<TeacherToday>) -> some ToolbarContent {
-    if read.value?.hasClasses == true, !read.lastReadFailed {
-      ToolbarItem(placement: .topBarTrailing) {
-        Link(destination: WebAddress.school("week")) {
-          Label {
-            Text("Week", tableName: "Today", comment: "A teacher's classes of one week.")
-          } icon: {
-            Image(systemName: "calendar")
-          }
-        }
-      }
     }
   }
 }

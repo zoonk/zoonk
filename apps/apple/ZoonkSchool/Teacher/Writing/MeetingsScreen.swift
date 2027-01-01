@@ -110,10 +110,6 @@ private struct MeetingsScreen: View {
   }
 }
 
-extension WeekHour: @retroactive Identifiable {
-  public var id: Self { self }
-}
-
 extension OfferedMeeting {
   fileprivate func hour(in zone: String) -> WeekHour {
     var calendar = Calendar(identifier: .gregorian)

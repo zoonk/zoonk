@@ -47,16 +47,16 @@ private struct ClassList: View {
 
     return PlacePage(
       .classes,
-      action: { if canAdd, !mine.isEmpty || !others.isEmpty { NewClassButton() } }
-    ) {
-      if mine.isEmpty, others.isEmpty {
-        Section { NoClasses(canAdd: canAdd).listBlock() }
-      }
-      if let own, !mine.isEmpty { Section { OwnClasses(today: own).listBlock() } }
-      if !others.isEmpty {
-        SchoolClassList(grades: others, day: day, isUnderOwn: !mine.isEmpty)
-      }
-    }
+      action: { if canAdd, !mine.isEmpty || !others.isEmpty { NewClassButton() } },
+      content: {
+        if mine.isEmpty, others.isEmpty {
+          Section { NoClasses(canAdd: canAdd).listBlock() }
+        }
+        if let own, !mine.isEmpty { Section { OwnClasses(today: own).listBlock() } }
+        if !others.isEmpty {
+          SchoolClassList(grades: others, day: day, isUnderOwn: !mine.isEmpty)
+        }
+      })
   }
 }
 
