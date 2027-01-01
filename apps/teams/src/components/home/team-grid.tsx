@@ -206,14 +206,14 @@ export function TeamGrid({ company, groups, people, things, total }: Team & { co
       ? group.name
       : t({ description: "The page of the team somebody leads.", message: "Team" });
 
+  const search = t({ description: "The box over a list of people.", message: "Find somebody" });
+
   const moreWords = t({
     description: "[more-people] Ends a list of names that goes on.",
     id: "morePeople",
     message: "{count, number} more",
     values: { count: more },
   });
-
-  const search = t({ description: "The box over a list of people.", message: "Find somebody" });
 
   if (people.length === 0) {
     return null;
