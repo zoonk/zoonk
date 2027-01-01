@@ -1414,6 +1414,8 @@ export const teamsMessages = pgTable(
     about: text().notNull(),
     /** Somebody pressed to have it leave now, whatever hours the person works. */
     atAnyHour: boolean("at_any_hour").notNull().default(false),
+    /** Since when a run is sending it. One that stays like this was left by a run that stopped. */
+    claimedAt: timestamp("claimed_at", { precision: 3 }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     day: date({ mode: "date" }).notNull(),
     id: uuid()
@@ -1427,7 +1429,12 @@ export const teamsMessages = pgTable(
     notBefore: timestamp("not_before", { precision: 3 }).notNull(),
     organizationId: uuid("organization_id").notNull(),
     personId: uuid("person_id").notNull(),
+    /** The first time the mail service refused it. */
+    refusedAt: timestamp("refused_at", { precision: 3 }),
+    /** When the mail service took it. */
     sentAt: timestamp("sent_at", { precision: 3 }),
+    /** How many runs in a row may have sent it, and never said. */
+    unsureTries: smallint("unsure_tries").notNull().default(0),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
       .$defaultFn(appNow)

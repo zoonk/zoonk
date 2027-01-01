@@ -744,6 +744,7 @@
         "packages/core/src/teams/leaving/see-left.ts",
         "packages/core/src/teams/messages/message-facts.ts",
         "packages/core/src/teams/messages/owe-message.ts",
+        "packages/core/src/teams/messages/end-message.ts",
         "packages/core/src/teams/messages/send-messages.ts",
         "packages/core/src/teams/money/_utils/ai-ceiling.ts",
         "packages/core/src/teams/money/_utils/opened-by.ts",

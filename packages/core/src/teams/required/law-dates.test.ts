@@ -3,11 +3,11 @@ import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
 import { writeOurTrainings } from "../_test-utils/our-trainings";
+import { letThemKnow, sendMessage } from "../_test-utils/send-message";
 import { takeOurs } from "../_test-utils/take-ours";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeCompanySettings } from "../company/change-company";
 import { changeTheirDay } from "../giving/change-day";
-import { takeMessage } from "../messages/send-messages";
 import { addPastTraining, readPastFrom, readPastTraining } from "../proof/past-training";
 import { seePerson } from "../results/see-person";
 import { oweReminders, renew } from "../today/company-day";
@@ -78,6 +78,7 @@ describe("the dates of a law whose schedule was corrected", () => {
       const { organizationId } = world;
       const inTwoDays = new Date(addDays(NEXT_YEARLY, -2).getTime() + 15 * 60 * 60 * 1000);
       const proof = await readProof();
+      await letThemKnow(world);
       await oweReminders({ now: inTwoDays, organizationId });
 
       const reminder = foundRow(
@@ -88,7 +89,7 @@ describe("the dates of a law whose schedule was corrected", () => {
 
       await expect(readOpen()).resolves.toStrictEqual([]);
       await expect(readDue(world, personId)).resolves.toStrictEqual([]);
-      await expect(takeMessage({ id: reminder.id, now: inTwoDays })).resolves.toBeNull();
+      await expect(sendMessage({ id: reminder.id, now: inTwoDays })).resolves.toBeNull();
       // What's done stays as it was written.
       await expect(readProof()).resolves.toStrictEqual(proof);
     },
@@ -240,7 +241,7 @@ describe("the dates of a law in a company that corrects its state", () => {
 
       await expect(read()).resolves.toStrictEqual({ everyMonths: 60, works: [] });
       await expect(readDue(world, personId)).resolves.toStrictEqual([]);
-      await expect(takeMessage({ id: reminder.id, now })).resolves.toBeNull();
+      await expect(sendMessage({ id: reminder.id, now })).resolves.toBeNull();
 
       await move("CA");
 

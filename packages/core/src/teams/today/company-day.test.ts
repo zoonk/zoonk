@@ -1,9 +1,9 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "../_test-utils/ask-teams";
+import { letThemKnow, sendMessage } from "../_test-utils/send-message";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { oweMessage } from "../messages/owe-message";
-import { takeMessage } from "../messages/send-messages";
 import { finishWork } from "../work/finish-work";
 import { giveMissing } from "../work/give-missing";
 import {
@@ -95,6 +95,7 @@ describe("a company's morning", () => {
     const { trainingId, world } = await giveForTheTenth();
     const { organizationId, people } = world;
     await askToSign(world, trainingId);
+    await letThemKnow(world);
 
     const morning = async (day: string) => {
       const now = new Date(`${day}T08:12:00Z`);
@@ -139,7 +140,7 @@ describe("a company's morning", () => {
 
     const now = new Date("2026-06-03T14:00:00Z");
 
-    await expect(takeMessage({ id: messages[0]?.id ?? "", now })).resolves.toMatchObject({
+    await expect(sendMessage({ id: messages[0]?.id ?? "", now })).resolves.toMatchObject({
       facts: {
         names: ["Nina Park"],
         path: `/required/${trainingId}/taught?by=2026-06-10`,
@@ -162,7 +163,7 @@ describe("a company's morning", () => {
     });
 
     await expect(
-      Promise.all(toNina.map(({ id }) => takeMessage({ id, now }))),
+      Promise.all(toNina.map(({ id }) => sendMessage({ id, now }))),
     ).resolves.toStrictEqual([null, null]);
 
     const { open } = await get(world, { as: "nina", capability: seeToday });
@@ -334,7 +335,7 @@ describe("a company's morning", () => {
     vi.setSystemTime(MONDAY_AT_TEN);
 
     const take = (persona: "elena" | "leo") =>
-      takeMessage({
+      sendMessage({
         id: messages.find(({ personId }) => personId === people[persona].id)?.id ?? "",
         now: MONDAY_AT_TEN,
       });

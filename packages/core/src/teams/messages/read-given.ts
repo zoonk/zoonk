@@ -6,6 +6,7 @@ import { addWorkingDays } from "../path/_utils/month-days";
 import { readGivenRows } from "../path/_utils/month-rows";
 import { BEFORE_DAY_ONE } from "../path/path-parts";
 import { readToday } from "../people/_utils/read-today";
+import { getTheirDay } from "../today/_utils/their-day";
 import { isTheirTurn } from "../work/_utils/list-needs";
 import { listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { type MessageGiven } from "./message-facts";
@@ -23,10 +24,8 @@ type GivenThing = {
   title: string | null;
 };
 
-/** Soonest first. A month that begins is said as one, since each of its days shows what's for that day. */
-export type GivenFacts =
-  | { kind: "month"; month: FirstMonthFacts }
-  | { kind: "things"; things: GivenThing[] };
+/** A month that begins is said as one, since each of its days shows what's for that day. `things`: the rest, soonest first. */
+export type GivenFacts = { month: FirstMonthFacts | null; things: GivenThing[] };
 
 function listUntold({ db, person }: Pick<MessageGiven<SystemDb>, "db" | "person">) {
   return db.query.teamsWorks.findMany({
@@ -45,7 +44,7 @@ type Untold = Awaited<ReturnType<typeof listUntold>>[number];
 async function readNewMonth(
   { db, now, person }: MessageGiven<SystemDb>,
   works: readonly Untold[],
-): Promise<FirstMonthFacts | null> {
+): Promise<{ month: FirstMonthFacts; pathId: string } | null> {
   const pathId = works.find((work) => isInAMonth(work))?.assignment.pathId;
   const its = works.filter(({ assignment }) => assignment.pathId === pathId);
 
@@ -82,22 +81,28 @@ async function readNewMonth(
   const startsOn =
     first && addWorkingDays(first.dueOn, 1 - first.day, readClock(clocked).hours.days);
 
-  return !known && startsOn && startsOn >= today ? { by: first.by?.name ?? null, startsOn } : null;
+  return !known && startsOn && startsOn >= today
+    ? { month: { by: first.by?.name ?? null, startsOn }, pathId }
+    : null;
 }
 
 /** What they gave themselves is no news, and of what only a person can teach whoever teaches it hears (`readToTeach`). */
 async function readThings({ db, now, tx }: Read, works: readonly Untold[]): Promise<GivenThing[]> {
-  const open = await readOpenWorks(db, {
-    now,
-    tx,
-    workIds: works.flatMap(({ id, kind }) => (kind === "training" ? [id] : [])),
-  });
+  const [open, { today }] = await Promise.all([
+    readOpenWorks(db, {
+      now,
+      tx,
+      workIds: works.flatMap(({ id, kind }) => (kind === "training" ? [id] : [])),
+    }),
+    readToday(db, now),
+  ]);
 
   const openOf = new Map(
     open.map((one) => [one.work.id, { needs: listWorkNeeds(one), open: one }]),
   );
 
-  return works.flatMap(({ assignment, dueOn, id, kind, situation, situationId, training }) => {
+  return works.flatMap((work) => {
+    const { assignment, id, kind, situation, situationId, training } = work;
     const course = openOf.get(id);
 
     if (course && !isTheirTurn(course.needs)) {
@@ -110,7 +115,7 @@ async function readThings({ db, now, tx }: Read, works: readonly Untold[]): Prom
     return [
       {
         by: assignment.givenBy?.name ?? null,
-        dueOn,
+        dueOn: getTheirDay(work, { needs: course?.needs, today }),
         kind,
         language: assignment.language,
         path: course ? getCoursePath(course) : practice,
@@ -120,7 +125,7 @@ async function readThings({ db, now, tx }: Read, works: readonly Untold[]): Prom
   });
 }
 
-/** Everything of theirs nobody told them, as it is when this leaves. `takeMessage` then says they know. */
+/** Everything of theirs nobody told them, as it is when this leaves. */
 export async function readGiven(given: MessageGiven<SystemDb>): Promise<GivenFacts | null> {
   const { person } = given;
 
@@ -128,12 +133,12 @@ export async function readGiven(given: MessageGiven<SystemDb>): Promise<GivenFac
     ({ assignment }) => assignment.givenById !== person.id,
   );
 
-  const month = await readNewMonth(given, works);
+  const begins = await readNewMonth(given, works);
 
-  if (month) {
-    return { kind: "month", month };
-  }
+  const others = works.filter(
+    (work) => !begins || !isInAMonth(work) || work.assignment.pathId !== begins.pathId,
+  );
 
-  const things = await readThings(given, works);
-  return things.length > 0 ? { kind: "things", things } : null;
+  const things = await readThings(given, others);
+  return begins || things.length > 0 ? { month: begins?.month ?? null, things } : null;
 }

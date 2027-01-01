@@ -105,4 +105,27 @@ describe(sendTeamMessagesStep, () => {
       ),
     });
   });
+
+  it("waits before it sends again what the mail service never answered about, under the same name", async () => {
+    const { id } = await inviteNoah();
+    const mail = vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("socket hang up"));
+    mail.mockImplementation(async () => Response.json({ ok: true }));
+
+    await expect(sendTeamMessagesStep([id])).resolves.toBe(0);
+
+    vi.setSystemTime(new Date("2026-06-03T14:20:00Z"));
+
+    await expect(sendTeamMessagesStep([id])).resolves.toBe(0);
+
+    vi.setSystemTime(new Date("2026-06-03T14:35:00Z"));
+
+    await expect(sendTeamMessagesStep([id])).resolves.toBe(1);
+
+    const references = mail.mock.calls.map(([, sent]) => {
+      const body: unknown = JSON.parse(typeof sent?.body === "string" ? sent.body : "{}");
+      return body;
+    });
+
+    expect(references).toMatchObject([{ client_reference: id }, { client_reference: id }]);
+  });
 });

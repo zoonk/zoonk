@@ -1480,6 +1480,7 @@
     "./teams/library/see-library-course": "./src/teams/library/see-library-course.ts",
     "./teams/library/see-what-fits": "./src/teams/library/see-what-fits.ts",
     "./teams/messages/change-working-hours": "./src/teams/messages/change-working-hours.ts",
+    "./teams/messages/end-message": "./src/teams/messages/end-message.ts",
     "./teams/messages/message-facts": "./src/teams/messages/message-facts.ts",
     "./teams/messages/send-messages": "./src/teams/messages/send-messages.ts",
     "./teams/messages/who-hears": "./src/teams/messages/who-hears.ts",

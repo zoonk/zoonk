@@ -4,7 +4,7 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { inTurn } from "../../../_utils/in-turn";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
-import { oweMessages, sendSoon } from "../../messages/owe-message";
+import { WAITS, oweMessages, sendSoon } from "../../messages/owe-message";
 import { findWhoAnswers } from "./people-who-answer";
 
 const KIND = "asked";
@@ -17,9 +17,7 @@ async function findOnTheirWay(client: SystemDb, personIds: string[], now: Date) 
   const owed = await client
     .update(tables.teamsMessages)
     .set({ updatedAt: now })
-    .where(
-      matching.teamsMessages({ kind: KIND, personId: { in: personIds }, sentAt: { isNull: true } }),
-    )
+    .where(matching.teamsMessages({ ...WAITS, kind: KIND, personId: { in: personIds } }))
     .returning();
 
   return new Set(owed.map(({ personId }) => personId));
@@ -47,17 +45,23 @@ export async function tellWhoAnswers(
 
   const onTheirWay = await findOnTheirWay(client, personIds, now);
 
+  const anHourAgo = new Date(now.getTime() - MS_PER_HOUR);
+
   const sent = await client.query.teamsMessages.findMany({
-    columns: { personId: true, sentAt: true },
+    columns: { claimedAt: true, personId: true, sentAt: true },
     where: {
+      OR: [{ claimedAt: { gt: anHourAgo } }, { sentAt: { gt: anHourAgo } }],
       kind: KIND,
       personId: { in: personIds },
-      sentAt: { gt: new Date(now.getTime() - MS_PER_HOUR) },
     },
   });
 
   const lastTo = (personId: string) =>
-    Math.max(...sent.flatMap((one) => (one.personId === personId ? [Number(one.sentAt)] : [])));
+    Math.max(
+      ...sent.flatMap((one) =>
+        one.personId === personId ? [Number(one.sentAt ?? one.claimedAt)] : [],
+      ),
+    );
 
   const due = personIds
     .filter((personId) => !onTheirWay.has(personId))

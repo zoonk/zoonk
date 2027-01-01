@@ -4,7 +4,7 @@ import { getTeamsUrl } from "@zoonk/core/teams/teams-url";
 import { MailerError, sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import { getExtracted } from "next-intl/server";
-import { type MessageWords, type Written } from "./message-parts";
+import { type MessageWords, type Written, present } from "./message-parts";
 import { MESSAGE_WRITERS } from "./message-words";
 
 const FONT = "font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -50,6 +50,10 @@ function renderMark({ color, logo, name }: TeamsEmail["company"]): string {
   return `<div style="width:32px;height:32px;line-height:32px;border-radius:7px;background:${escapeHtml(fill)};color:${inkOn(fill)};text-align:center;font-size:13px;font-weight:600">${escapeHtml(getInitials(name))}</div>`;
 }
 
+function getHeading({ items, subject, title }: MessageWords): string | null {
+  return title ?? (items ? null : subject);
+}
+
 function renderItems(items: NonNullable<MessageWords["items"]>): string {
   return items
     .map(({ day, title }) => {
@@ -68,15 +72,18 @@ function render({
   url: string;
   words: MessageWords;
 }) {
-  const { action, items, lines, note, subject, title = subject } = words;
+  const { action, items, lines, note } = words;
+  const title = getHeading(words);
 
   const paragraphs = lines
     .map((line) => `<p style="margin:0 0 12px">${escapeHtml(line).replaceAll("\n", "<br />")}</p>`)
     .join("");
 
-  const heading = `<h1 style="font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px;text-wrap:balance">${escapeHtml(title)}</h1>`;
+  const heading =
+    title &&
+    `<h1 style="font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px;text-wrap:balance">${escapeHtml(title)}</h1>`;
 
-  return `<div style="${FONT};font-size:15px;line-height:1.6;color:${INK};max-width:480px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 28px"><tr><td>${renderMark(company)}</td><td style="padding-left:12px;font-weight:600">${escapeHtml(company.name)}</td></tr></table>${items ? "" : heading}${paragraphs}${items ? renderItems(items) : ""}<p style="margin:24px 0 0"><a href="${escapeHtml(url)}" style="${BUTTON}">${escapeHtml(action.label)}</a></p>${note ? `<p style="margin:28px 0 0;font-size:12px;color:${MUTED}">${escapeHtml(note)}</p>` : ""}</div>`;
+  return `<div style="${FONT};font-size:15px;line-height:1.6;color:${INK};max-width:480px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 28px"><tr><td>${renderMark(company)}</td><td style="padding-left:12px;font-weight:600">${escapeHtml(company.name)}</td></tr></table>${heading ?? ""}${paragraphs}${items ? renderItems(items) : ""}<p style="margin:24px 0 0"><a href="${escapeHtml(url)}" style="${BUTTON}">${escapeHtml(action.label)}</a></p>${note ? `<p style="margin:28px 0 0;font-size:12px;color:${MUTED}">${escapeHtml(note)}</p>` : ""}</div>`;
 }
 
 function writeMessage<Kind extends TeamsMessageKind>(
@@ -119,8 +126,8 @@ async function openWith({
   };
 }
 
-/** `refused`: nobody got it. An unknown answer may already be in an inbox, so it counts as sent. */
-export async function sendTeamsEmail(message: TeamsEmail): Promise<"refused" | "sent"> {
+/** `refused`: nobody got it. `unsure`: no answer came back, so it may be in an inbox already. */
+export async function sendTeamsEmail(message: TeamsEmail): Promise<"refused" | "sent" | "unsure"> {
   const written = await writeMessage(message.kind, message);
   const said = message.words ? { ...written, lines: [message.words] } : written;
   const { note, url } = await openWith({ ...message, words: said });
@@ -128,9 +135,10 @@ export async function sendTeamsEmail(message: TeamsEmail): Promise<"refused" | "
 
   const { error } = await sendEmail({
     htmlBody: render({ company: message.company, url, words }),
+    reference: message.id,
     subject: words.subject,
     textBody: [
-      ...(words.items ? [] : [words.title ?? words.subject]),
+      ...present([getHeading(words)]),
       ...words.lines,
       ...(words.items ?? []).map(({ day, title }) => (day ? `${title}\n${day}` : title)),
       `${words.action.label}: ${url}`,
@@ -139,5 +147,9 @@ export async function sendTeamsEmail(message: TeamsEmail): Promise<"refused" | "
     to: message.to,
   });
 
-  return error instanceof MailerError ? "refused" : "sent";
+  if (!error) {
+    return "sent";
+  }
+
+  return error instanceof MailerError ? "refused" : "unsure";
 }

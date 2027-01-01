@@ -23,10 +23,10 @@ import {
   giveIt,
   listWorks,
 } from "../_test-utils/law-world";
+import { sendMessage } from "../_test-utils/send-message";
 import { type TeamsWorld } from "../_test-utils/teams-world";
 import { give } from "../giving/give";
 import { takeBack } from "../giving/stop-giving";
-import { takeMessage } from "../messages/send-messages";
 import { changePath } from "../path/change-path";
 import { givePath } from "../path/give-path";
 import { makePath } from "../path/make-path";
@@ -221,7 +221,7 @@ describe("whoever waited for a law's course", () => {
     });
 
     const [task] = await listNotices(world, nina.id);
-    await takeMessage({ id: task?.id ?? "", now: foundRow(task).notBefore });
+    await sendMessage({ id: task?.id ?? "", now: foundRow(task).notBefore });
     await giveIt(company);
     await writeAllOf(CARD);
     await settleWritten(null);
@@ -233,7 +233,7 @@ describe("whoever waited for a law's course", () => {
     const [, law] = await listNotices(world, nina.id);
 
     await expect(
-      takeMessage({ id: law?.id ?? "", now: foundRow(law).notBefore }),
+      sendMessage({ id: law?.id ?? "", now: foundRow(law).notBefore }),
     ).resolves.toMatchObject({ facts: { things: [{ kind: "training" }] } });
   });
 

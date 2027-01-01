@@ -4,11 +4,18 @@ import { getExtracted } from "next-intl/server";
 import { type MessageWords, type Written, openAt, present, writeDay } from "./message-parts";
 import { writeFirstMonth } from "./month-words";
 
-type GivenThing = Extract<TeamsMessageFacts["given"], { kind: "things" }>["things"][number];
+type GivenThing = TeamsMessageFacts["given"]["things"][number];
 
 function nameThing({ language, title }: GivenThing, locale: string): string {
   const names = new Intl.DisplayNames(locale, { type: "language" });
   return title ?? names.of(language ?? locale) ?? "";
+}
+
+function listItems(things: readonly GivenThing[], locale: string): MessageWords["items"] {
+  return things.map((thing) => ({
+    day: thing.dueOn && capitalizeFirst(writeDay(thing.dueOn, locale)),
+    title: nameThing(thing, locale),
+  }));
 }
 
 /**
@@ -20,12 +27,23 @@ export async function writeGiven({
   facts,
   locale,
 }: Written<"given">): Promise<MessageWords> {
-  if (facts.kind === "month") {
-    return writeFirstMonth({ company, facts: facts.month, locale });
+  const { month, things } = facts;
+
+  if (month) {
+    const words = await writeFirstMonth({ company, facts: month, locale });
+    const { subject } = words;
+
+    return things.length > 0
+      ? {
+          ...words,
+          items: listItems(things, locale),
+          subject: `${subject} +${things.length}`,
+          title: subject,
+        }
+      : words;
   }
 
   const t = await getExtracted({ locale });
-  const { things } = facts;
   const [first, ...others] = things;
   const by = things.every((thing) => thing.by === first?.by) ? first?.by : null;
   const name = first ? nameThing(first, locale) : company.name;
@@ -41,10 +59,7 @@ export async function writeGiven({
   if (others.length > 0) {
     return {
       action: await openAt({ company, locale }),
-      items: things.map((thing) => ({
-        day: thing.dueOn && capitalizeFirst(writeDay(thing.dueOn, locale)),
-        title: nameThing(thing, locale),
-      })),
+      items: listItems(things, locale),
       lines: present([from]),
       subject: `${name} +${others.length}`,
     };
