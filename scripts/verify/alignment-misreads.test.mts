@@ -223,6 +223,43 @@ test("a scene's picture over words fails, while one beside them or cut off by it
   assert.deepEqual(faults("cut"), []);
 });
 
+test("a scene's drawing runs off its poster, while the words it cuts itself still fail", () => {
+  document.body.innerHTML = `<div style="overflow-x:clip; overflow-y:clip" data-box="0,0,350,620">
+    <div data-slot="scene" data-box="0,0,350,620">
+      <div id="sheet" aria-hidden="true" data-box="200,100,200,200"><p data-box="210,110,180,20">Lesson 1</p></div></div></div>`;
+
+  vi.spyOn(Range.prototype, "getClientRects").mockImplementation(() =>
+    rectList(new DOMRect(210, 110, 180, 20)),
+  );
+
+  assert.deepEqual(faults("cut"), []);
+  document.querySelector<HTMLElement>("#sheet")?.style.setProperty("overflow-x", "hidden");
+  resize("#sheet", "200,100,100,200");
+  assert.equal(faults("cut").length, 1);
+});
+
+/** Letters 12 wide that start at 40, each a little lower than the one before, as 4 degrees draw them. */
+function drawTiltedLetters(lettersInLine: number) {
+  vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
+    const line = Math.floor(this.startOffset / lettersInLine);
+    const x = 40 + (this.startOffset % lettersInLine) * 12;
+    return rectList(new DOMRect(x, 100 + line * 24 + (x - 40) * 0.07, 12, 20));
+  });
+}
+
+const readLineTexts = () => read().elements.find((element) => element.part === "text")?.lineTexts;
+
+test("one line on a scene's tilted piece reads as one, while text that wraps there reads as its lines", () => {
+  document.body.innerHTML = `<div data-slot="scene" data-box="0,0,350,620">
+    <div style="transform:matrix(0.9976, 0.0698, -0.0698, 0.9976, 0, 0)" data-box="20,90,300,100">
+      <p style="text-align:center" data-box="40,100,240,40">How small is an atom?</p></div></div>`;
+
+  drawTiltedLetters(40);
+  assert.deepEqual(readLineTexts(), ["How small is an atom?"]);
+  drawTiltedLetters(10);
+  assert.equal(readLineTexts()?.length, 3);
+});
+
 function memberRow(action: string) {
   return `<div data-list="flat" data-slot="list-group" data-box="16,0,358,44"><div data-slot="list-row" data-box="16,0,358,44">
     <span data-slot="list-row-leading" data-box="16,12,20,20"><button data-size="icon-sm" style="background:transparent; border:0" data-box="16,12,20,20"><svg data-box="18,14,16,16"></svg></button></span>

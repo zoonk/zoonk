@@ -1480,8 +1480,18 @@ export function readAlignment({
     return band;
   }
 
+  /** How far an element is turned, as its transform's cosine and sine. */
+  function turnOf(element: Element) {
+    const turned = /^matrix\((?<cos>[^,]+),(?<sin>[^,]+),/u.exec(
+      getComputedStyle(element).transform,
+    );
+
+    return { cos: Number(turned?.groups?.cos ?? 1), sin: Number(turned?.groups?.sin ?? 0) };
+  }
+
   /**
    * Character ranges preserve the browser's actual line breaks, including breaks inside a text node.
+   * On a scene's tilted piece each letter is read at the height it had before the tilt.
    * `loneWordRoom` is false when a last line of one word is too wide to share a line with the word
    * before it, so no wrap could avoid it (a long German or Turkish word on a phone).
    * `lastLineShare` is the last line's width over the widest line's.
@@ -1508,6 +1518,11 @@ export function readAlignment({
 
     let spaceWidth = 0;
 
+    const piece = element.closest("[data-slot=scene] > *");
+    const turn = piece ? turnOf(piece) : null;
+    const slope = turn ? turn.sin / turn.cos : 0;
+    const start = element.getBoundingClientRect().left;
+
     function readNode(node: Node) {
       if (
         !(node instanceof Text) ||
@@ -1524,7 +1539,11 @@ export function readAlignment({
       for (let index = 0; index < node.length; index += 1) {
         range.setStart(node, index);
         range.setEnd(node, index + 1);
-        const rect = [...range.getClientRects()].find((box) => box.width > 0 && box.height > 0);
+        const drawn = [...range.getClientRects()].find((box) => box.width > 0 && box.height > 0);
+
+        const rect =
+          drawn &&
+          new DOMRect(drawn.x, drawn.y - slope * (drawn.x - start), drawn.width, drawn.height);
 
         const char = node.data[index] ?? "";
 
@@ -1969,6 +1988,13 @@ export function readAlignment({
       return true;
     }
 
+    // So does a picture drawn with words, which a screen reader skips; the words it cuts itself still count.
+    const drawing = "[data-slot=scene] > [aria-hidden=true]";
+
+    if (child.closest(drawing) && !clip.closest(drawing)) {
+      return true;
+    }
+
     // A road shows the places around the learner: the line, its dots and its flag say it goes on.
     if (clip.closest("[data-slot=road]")) {
       return true;
@@ -2067,19 +2093,16 @@ export function readAlignment({
   function readPiece(piece: HTMLElement) {
     const box = piece.getBoundingClientRect();
 
-    const turned = /^matrix\((?<cos>[^,]+),(?<sin>[^,]+),/u.exec(getComputedStyle(piece).transform);
-
     // oxlint-disable-next-line no-magic-numbers -- A cut-out figure's corners are empty.
     const drawn = piece.matches("img") ? 0.64 : 1;
 
     return {
-      cos: Number(turned?.groups?.cos ?? 1),
+      ...turnOf(piece),
       halfHeight: ((piece.offsetHeight || box.height) * drawn) / 2,
       halfWidth: ((piece.offsetWidth || box.width) * drawn) / 2,
       middle: [box.left + box.width / 2, box.top + box.height / 2] as const,
       piece,
       room: shownArea(piece.parentElement ?? piece, true),
-      sin: Number(turned?.groups?.sin ?? 0),
     };
   }
 
