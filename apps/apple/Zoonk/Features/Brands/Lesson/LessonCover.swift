@@ -8,7 +8,7 @@ struct LessonCover: View {
   let cover: CompanyCourse.Cover?
   let photoSide: CGFloat
   let iconSide: CGFloat
-  /// An icon takes a photo's room among photos, so the titles start on one edge.
+  /// Anything takes a photo's room among photos, so the titles start on one edge.
   var isAmongPhotos = false
 
   /// Of the photo's room.
@@ -19,7 +19,9 @@ struct LessonCover: View {
       switch cover {
       case .icon(let line): icon(line)
       case .picture(let picture): photo(picture)
-      case nil: Color.clear.frame(width: iconSide, height: iconSide)
+      case nil:
+        let side = isAmongPhotos ? photoSide : iconSide
+        Color.clear.frame(width: side, height: side)
       }
     }
     .accessibilityHidden(true)
