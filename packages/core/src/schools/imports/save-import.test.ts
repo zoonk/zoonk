@@ -983,7 +983,10 @@ const later = () => new Date(Date.now() + 90 * MS_PER_DAY);
 
 async function readLists(schoolId: string) {
   const lists = await workInSchool(schoolId, ({ db: client }) =>
-    client.query.schoolImports.findMany({ columns: { content: true, id: true } }),
+    client.query.schoolImports.findMany({
+      columns: { content: true, id: true },
+      orderBy: { id: "asc" },
+    }),
   );
 
   return lists ?? [];
@@ -992,9 +995,15 @@ async function readLists(schoolId: string) {
 describe("a list, later", () => {
   it("stays, and can't be taken back, while everybody's records have to be kept", async () => {
     const { schoolId } = await open("US");
+    const takenBack = await bring(schoolId, "Name,Class\nCy Moss,4A");
+    await changeSchool(saveImport, { importId: takenBack, schoolId });
+    await ready(changeSchool(undoImport, { importId: takenBack, schoolId }));
     const importId = await bring(schoolId, "Name,Class\nAva Lind,3A");
     await changeSchool(saveImport, { importId, schoolId });
     const lists = await readLists(schoolId);
+
+    expect(lists).toHaveLength(2);
+
     await ready(hold(schoolId, null));
 
     await expect(changeSchool(undoImport, { importId, schoolId })).resolves.toMatchObject({

@@ -32,10 +32,10 @@ export const undoImport = defineSchoolChange({
       return refuse("tooLate");
     }
 
-    const held = await readHeld(db, { now, schoolId: school.id });
+    const { everyone, ids } = await readHeld(db, { now, schoolId: school.id });
 
     // Whoever it brought goes with their family and their class, so one it names stops all of it.
-    if (await readHeldLines(db, { content: row.content, held })) {
+    if (everyone || (await readHeldLines(db, { content: row.content, ids })) !== null) {
       return refuse("held");
     }
 

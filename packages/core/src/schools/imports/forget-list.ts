@@ -18,15 +18,11 @@ export function oweForgetting(db: SchoolsDb, { importId, now }: { importId: stri
   return oweSchoolWork(db, { dueAt: addUndoDays(now), kind: "forgetList", rowId: importId });
 }
 
-/** What a list says of anybody whose records the school was asked to keep. Null when that's nothing. */
+/** What a list says of the people whose records the school was asked to keep. Null when that's nothing. */
 export async function readHeldLines(
   db: SchoolsDb,
-  { content, held: { everyone, ids } }: { content: string; held: Held },
+  { content, ids }: Pick<Held, "ids"> & { content: string },
 ): Promise<string | null> {
-  if (everyone) {
-    return content;
-  }
-
   if (ids.length === 0 || content === "") {
     return null;
   }
@@ -52,11 +48,12 @@ async function forgetList({
 }): Promise<void> {
   await workInSchool(schoolId, async ({ db }) => {
     const work = { kind: "forgetList", rowId: importId } as const;
+
+    // Before the list is read, or whoever is forgotten meanwhile would be written back into it.
+    await lockRecords(db, schoolId);
     const row = await db.query.schoolImports.findFirst({ where: { id: importId } });
     const undoable = row?.savedAt && addUndoDays(row.savedAt);
-
-    await lockRecords(db, schoolId);
-    const held = await readHeld(db, { now, schoolId });
+    const { everyone, ids } = await readHeld(db, { now, schoolId });
     await finishSchoolWork(db, work);
 
     if (undoable && undoable > now) {
@@ -64,16 +61,18 @@ async function forgetList({
       return;
     }
 
-    const content = row && (await readHeldLines(db, { content: row.content, held }));
+    const theirs = row && !everyone ? await readHeldLines(db, { content: row.content, ids }) : null;
 
-    if (content) {
+    if (theirs !== null) {
       await db
         .update(tables.schoolImports)
-        .set({ content })
+        .set({ content: theirs })
         .where(eq(tables.schoolImports.id, importId))
         .returning({ id: tables.schoolImports.id })
         .then(foundRow);
+    }
 
+    if (everyone || theirs !== null) {
       await oweSchoolWork(db, { ...work, dueAt: new Date(now.getTime() + MS_PER_DAY) });
       return;
     }
