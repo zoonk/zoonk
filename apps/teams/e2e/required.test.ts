@@ -352,7 +352,7 @@ test("a company finds the laws of its place by what its people do, and says late
   await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
 
   // The giving they pressed for goes on, and it can wait.
-  await expect(page.getByRole("button", { name: /^Give to \d/u })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("button", { name: /^Next/u })).toBeVisible();
 
   await page.keyboard.press("Escape");
 

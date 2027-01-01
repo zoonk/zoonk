@@ -11,6 +11,7 @@ import { COURSE_TRIES } from "../tries/course-tries";
 import { CLASS_READS } from "./class-reads";
 import { COMPANY_READS } from "./company-reads";
 import { DRAFT_READS } from "./draft-reads";
+import { FAILED_LANGUAGE_READS } from "./failed-language";
 import { startPast } from "./fill-people";
 import { findWritten } from "./fill-practice";
 import { type FullRead } from "./full-read";
@@ -195,6 +196,7 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
 const ALL = [
   DRAFT_READS,
   LANGUAGE_READS,
+  FAILED_LANGUAGE_READS,
   LAW_READS,
   LEFT_READS,
   MONEY_READS,

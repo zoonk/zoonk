@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, eq, tables } from "@zoonk/db";
 import { inTurn } from "../../_utils/in-turn";
 import { loadLessonIcons } from "../../lesson-player/_utils/lesson-marks";
 import { findPictureIds } from "../../library/drawings/drawing-pictures";
@@ -47,20 +47,21 @@ export async function keepLawLessonPictures(
   });
 
   const ids = await findPictureIds([...new Set(named.map(({ name }) => name))], tx);
-  const byIcon = Map.groupBy(named, ({ name }) => ids[name]);
+  const iconOf = new Map(named.map(({ identityKey, name }) => [identityKey, ids[name]]));
 
-  await inTurn(byIcon, async ([iconId, lessons]) => {
-    if (iconId) {
-      await tx
-        .update(tables.lessons)
-        .set({ iconId })
-        .where(
-          matching.lessons({
-            OR: [{ iconId: { isNull: true } }, { iconId: { ne: iconId } }],
-            identityKey: { in: lessons.map(({ identityKey }) => identityKey) },
-            organizationId,
-          }),
-        );
-    }
+  const lessons = await tx.query.lessons.findMany({
+    columns: { iconId: true, id: true, identityKey: true },
+    orderBy: { id: "asc" },
+    where: { identityKey: { in: [...iconOf.keys()] }, organizationId },
   });
+
+  const wrong = lessons.flatMap(({ iconId, id, identityKey }) => {
+    const its = iconOf.get(identityKey);
+    return its && its !== iconId ? [{ iconId: its, id }] : [];
+  });
+
+  // In the lessons' own order, so two of these at once wait for each other and never both for good.
+  await inTurn(wrong, ({ iconId, id }) =>
+    tx.update(tables.lessons).set({ iconId }).where(eq(tables.lessons.id, id)),
+  );
 }
