@@ -37,7 +37,7 @@ export function TestChoices({
         <li
           className={cn(
             "flex gap-2 text-sm leading-6",
-            picture ? "items-center" : "items-start",
+            picture ? "flex-wrap items-center" : "items-start",
             isRight ? "font-medium" : "text-muted-foreground",
           )}
           key={choiceText({ place, text })}
@@ -57,7 +57,7 @@ export function TestChoices({
               width={picture.width ?? undefined}
             />
           )}
-          <span className="min-w-0 wrap-anywhere">
+          <span className={cn("min-w-0 flex-1 wrap-anywhere", picture && "basis-24")}>
             <ItemLine locale={language} text={choiceText({ place, text })} />
           </span>
         </li>

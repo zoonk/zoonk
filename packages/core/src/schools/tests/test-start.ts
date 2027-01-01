@@ -176,7 +176,12 @@ export async function findTestStart({
 }
 
 /** What each kind of new test still needs somebody to have made. Null for one with questions to start with. */
-export type TestStarts = { first: QuestionsMaking | null; taught: QuestionsMaking | null };
+export type TestStarts = {
+  first: QuestionsMaking | null;
+  /** Its students don't read yet, so nobody types a question for them. */
+  isHeard: boolean;
+  taught: QuestionsMaking | null;
+};
 
 /** Asked where a teacher starts a test, so none of them opens empty. */
 export async function getTestStarts({
@@ -208,6 +213,9 @@ export async function getTestStarts({
       room.lessonIds.length > 0 || room.lastItemIds.length > 0 ? find(false) : null,
     ]);
 
-    return { data: { first, taught }, status: "ready" };
+    // One that's heard is only ever made of our questions.
+    const isHeard = room.hasLessons && isHeardAt(getYoungest(room));
+
+    return { data: { first, isHeard, taught }, status: "ready" };
   });
 }

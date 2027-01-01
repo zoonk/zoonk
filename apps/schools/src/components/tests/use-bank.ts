@@ -34,6 +34,11 @@ export function useBank({
   const asked = useRef<AskedBank>({});
 
   const load = async (next: AskedBank) => {
+    // A topic's questions, skills and what can be made of it never show under another's name.
+    if (next.itemId !== asked.current.itemId) {
+      setBank(null);
+    }
+
     asked.current = next;
     setIsReading(true);
     const { data } = await safeAsync(() => read(next));

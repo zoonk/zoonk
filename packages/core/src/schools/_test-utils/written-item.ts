@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
+import { tables } from "@zoonk/db";
+import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { type TeachingPlan } from "../../library/official-units/school-unit-contract";
 import { changeSharedLibrary } from "../access/shared-library";
 import { addPlanVersion } from "../library/add-plan-version";
@@ -141,8 +143,28 @@ function writeTask(itemId: string) {
   });
 }
 
+/** One question of the bank on an item, for the age the test class is. */
+async function writeQuestion({ itemId, question }: { itemId: string; question: string }) {
+  const { id: skillId } = await skillFixture();
+  await itemFixture({ content: choiceItemContent(question), skillId, stage: "youngTeens" });
+
+  await changeSharedLibrary((db) =>
+    db
+      .insert(tables.curriculumItemSkills)
+      .values({ itemId, linkedBy: "test", share: 1, skillId })
+      .returning(),
+  );
+}
+
 /** A curriculum of its own with three items in grade 6 math, and a plan for the first, with something to write. */
-export async function writeItems({ isWriting = false }: { isWriting?: boolean } = {}) {
+export async function writeItems({
+  isWriting = false,
+  question,
+}: {
+  isWriting?: boolean;
+  /** What the bank asks about the first. */
+  question?: string;
+} = {}) {
   const curriculum = randomUUID();
   const codes = ["one", "two", "three"].map((name) => `${curriculum}.${name}`);
 
@@ -164,6 +186,10 @@ export async function writeItems({ isWriting = false }: { isWriting?: boolean } 
 
   if (isWriting) {
     await writeTask(first);
+  }
+
+  if (question) {
+    await writeQuestion({ itemId: first, question });
   }
 
   return { curriculum, first, planId: await writePlan({ itemId: first }), second, third };

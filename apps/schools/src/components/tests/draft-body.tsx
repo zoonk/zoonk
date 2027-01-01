@@ -67,7 +67,12 @@ export function DraftBody({
   test: Pick<TestPage, "hasLessons" | "isHeard" | "minutes" | "questions" | "skillNames" | "title">;
 }) {
   const t = useExtracted();
-  const [adding, setAdding] = useState<"find" | "write" | null>(null);
+
+  // For who doesn't read yet there's one way to a question, so a test with none opens on it.
+  const [adding, setAdding] = useState<"find" | "write" | null>(
+    isHeard && hasLessons && questions.length === 0 ? "find" : null,
+  );
+
   const close = () => setAdding(null);
 
   if (isOnPaper) {

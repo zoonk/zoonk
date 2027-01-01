@@ -7,7 +7,7 @@ import { findPathsNow } from "@zoonk/core/schools/paths/get-paths-to-give";
 import { addToPath, givePaths } from "@zoonk/core/schools/paths/give-paths";
 import { type PathRow } from "@zoonk/core/schools/paths/path-contract";
 import { type PathAsked, pathAskedSchema } from "@zoonk/core/schools/paths/see-path-needs";
-import { seeStopQuestions } from "@zoonk/core/schools/paths/see-stop-questions";
+import { seePracticeQuestions } from "@zoonk/core/schools/work/see-practice-questions";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type z } from "zod";
@@ -49,13 +49,11 @@ export async function findPathsAction(asked: Unchecked<PathAsked>): Promise<Path
   return answer?.status === "ready" ? (answer.data?.rows ?? []) : null;
 }
 
-export type StopQuestions = z.output<typeof seeStopQuestions.output>;
-
 /** What a practice would ask. Null when it didn't get through. */
 export async function readStopQuestionsAction(
-  input: Unchecked<z.input<typeof seeStopQuestions.input>>,
-): Promise<StopQuestions | null> {
-  const sent = seeStopQuestions.input.safeParse(input);
-  const answer = sent.success ? await askSchoolNow(seeStopQuestions, sent.data) : null;
+  input: Unchecked<z.input<typeof seePracticeQuestions.input>>,
+): Promise<z.output<typeof seePracticeQuestions.output> | null> {
+  const sent = seePracticeQuestions.input.safeParse(input);
+  const answer = sent.success ? await askSchoolNow(seePracticeQuestions, sent.data) : null;
   return answer?.status === "ready" ? answer.data : null;
 }

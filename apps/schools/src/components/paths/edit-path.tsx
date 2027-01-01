@@ -22,14 +22,18 @@ import { safeAsync } from "@zoonk/utils/error";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { useStudentNames } from "../class/student-names";
 import { getKindPicture } from "../look/kind-stickers";
 import { findPathsAction } from "./path-actions";
+import { listStopIds } from "./path-changes";
 import { PathSheet } from "./path-sheet";
 import { StopRow } from "./stop-row";
 
 const PICTURE = 32;
 const FACE = 36;
 const MOST_GOALS = 6;
+
+type Student = PathRow["students"][number];
 
 /** Takes an activity out, or puts one in. */
 export function StopButton({
@@ -129,8 +133,8 @@ function Students({
   onSplit,
   students,
 }: {
-  onSplit: (personId: string) => void;
-  students: PathRow["students"];
+  onSplit: (student: Student) => void;
+  students: readonly Student[];
 }) {
   const t = useExtracted();
 
@@ -138,16 +142,26 @@ function Students({
     <PageSection>
       <PageSectionTitle>{t("Students")}</PageSectionTitle>
       <ul className="flex flex-col">
-        {students.map(({ name, personId }) => (
-          <li className="flex items-center gap-3 py-2" key={personId}>
-            <PersonFace isNamed person={{ id: personId, name: name.full }} size={FACE} />
-            <span className="min-w-0 flex-1 font-medium wrap-anywhere">{name.short}</span>
-            <Button onClick={() => onSplit(personId)} size="lg" type="button" variant="outline">
+        {students.map((student) => (
+          <li
+            className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 py-2"
+            key={student.personId}
+          >
+            <span className="flex min-w-0 flex-1 basis-32 items-center gap-3">
+              <PersonFace
+                isNamed
+                person={{ id: student.personId, name: student.name.full }}
+                size={FACE}
+              />
+              <span className="min-w-0 font-medium wrap-anywhere">{student.name.short}</span>
+            </span>
+            <Button onClick={() => onSplit(student)} size="lg" type="button" variant="outline">
               {t({
                 description:
                   "[button] Gives one student of a few a learning path apart from the others, to change by itself.",
                 message: "Own path",
               })}
+              <span className="sr-only">{student.name.short}</span>
             </Button>
           </li>
         ))}
@@ -158,43 +172,32 @@ function Students({
 
 /** One row of the paths about to be given. Nothing here is saved or given until all of them are. */
 export function EditPath({
+  onChange,
   onClose,
-  onDrop,
-  onReplace,
+  onPick,
+  onSplit,
   paths,
   row,
 }: {
+  onChange: (change: { isLeftOut: true } | { stopIds: readonly string[] }) => void;
   onClose: () => void;
-  /** Gives these students nothing. */
-  onDrop: () => void;
-  /** Puts these in this one's place. */
-  onReplace: (rows: PathRow[]) => void;
+  /** Their paths to another skill, in this one's place. */
+  onPick: (skillId: string, found: readonly PathRow[]) => void;
+  /** Opens the one student's path apart from the others'. */
+  onSplit: (student: Student) => void;
   paths: PathsFor;
   row: PathRow;
 }) {
   const t = useExtracted();
+  const nameStudents = useStudentNames();
   const [hasFailed, setHasFailed] = useState(false);
   const [isFinding, startFinding] = useTransition();
   const { classSubjectId, goal, goals, more, stops, students } = row;
 
   const takeOut = (stop: FoundStop) =>
-    onReplace([
-      { ...row, more: [...more, stop], stops: stops.filter(({ key }) => key !== stop.key) },
-    ]);
+    onChange({ stopIds: listStopIds(stops.filter((one) => one !== stop)) });
 
-  const add = (stop: FoundStop) =>
-    onReplace([
-      { ...row, more: more.filter(({ key }) => key !== stop.key), stops: [...stops, stop] },
-    ]);
-
-  const split = (personId: string) => {
-    onReplace([
-      { ...row, students: students.filter((student) => student.personId !== personId) },
-      { ...row, students: students.filter((student) => student.personId === personId) },
-    ]);
-
-    onClose();
-  };
+  const add = (stop: FoundStop) => onChange({ stopIds: listStopIds([...stops, stop]) });
 
   const pickGoal = ({ id: skillId }: PathGoal) =>
     startFinding(async () => {
@@ -210,7 +213,7 @@ export function EditPath({
       );
 
       if (data && data.length > 0) {
-        onReplace(data);
+        onPick(skillId, data);
         onClose();
       } else {
         setHasFailed(true);
@@ -218,7 +221,7 @@ export function EditPath({
     });
 
   return (
-    <PathSheet onClose={onClose} title={goal.name}>
+    <PathSheet onClose={onClose} title={goal.name} who={nameStudents(students)}>
       <ol className="flex flex-col">
         {stops.map((stop) => (
           <StopRow
@@ -253,12 +256,12 @@ export function EditPath({
           {hasFailed && <ChangeSaveError />}
         </div>
       )}
-      {students.length > 1 && <Students onSplit={split} students={students} />}
+      {students.length > 1 && <Students onSplit={onSplit} students={students} />}
       <Button
         className="self-start"
         edge="start"
         onClick={() => {
-          onDrop();
+          onChange({ isLeftOut: true });
           onClose();
         }}
         size="lg"

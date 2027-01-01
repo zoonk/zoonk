@@ -3,7 +3,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInStudent } from "./student";
-import { signInTeacher } from "./teacher";
+import { signInMathTeacher, signInTeacher } from "./teacher";
 
 const QUESTIONS = [
   { answers: ["15 meters", "9 meters"], text: "2 kites need 6 meters of string. What do 5 need?" },
@@ -171,4 +171,53 @@ test("a student's answers outlive a lost connection, a closed page and a session
   await expect(page.getByText("100%")).toBeVisible();
 
   await tablet.close();
+});
+
+test("a topic found for a test never shows or adds another topic's questions", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const question = "Which strip is folded in half?";
+  const { classId, curriculum } = await signInMathTeacher({ baseURL, context, question });
+
+  await page.goto(`/classes/${classId}/give?make=test`);
+  await page.getByRole("button", { name: "Your own questions" }).click();
+  await page.getByRole("button", { name: "Find one of ours" }).click();
+
+  const field = page.getByRole("textbox", { name: "Type a code or a topic" });
+  await field.fill(`${curriculum}.one`);
+  await page.getByRole("button", { name: /^Item 1/u }).click();
+
+  await expect(page.getByText(question)).toBeVisible();
+
+  await field.fill(`${curriculum}.one`);
+
+  await expect(page.getByRole("button", { name: /^Item 1/u })).toBeVisible();
+
+  const bank = Promise.withResolvers<null>();
+
+  await page.route(
+    (url) => url.pathname.includes("/tests/"),
+    async (route) => {
+      if (route.request().postData()?.includes("itemId")) {
+        await bank.promise;
+      }
+
+      await route.continue();
+    },
+  );
+
+  // Enter goes to what's typed, though what's listed still answers the code before it.
+  await field.fill(`${curriculum}.two`);
+  await field.press("Enter");
+
+  await expect(page.getByText(`${curriculum}.two`)).toBeVisible();
+  await expect(page.getByText(question)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Add this question" })).toBeHidden();
+
+  bank.resolve(null);
+
+  await expect(page.getByRole("button", { name: /^Make/u })).toBeVisible();
+  await expect(page.getByText(question)).toBeHidden();
 });

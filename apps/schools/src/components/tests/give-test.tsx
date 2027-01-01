@@ -74,6 +74,35 @@ type Way = {
   words: string;
 };
 
+/** The one that starts with nothing. Nobody types a question for who doesn't read yet, so they find ours. */
+function useOwnWay(isHeard: boolean): Pick<Way, "picture" | "title" | "words"> {
+  const t = useExtracted();
+
+  return isHeard
+    ? {
+        picture: getSticker("magnifying glass"),
+        title: t({
+          description: "[button] A teacher picks one of Zoonk's questions for a test.",
+          message: "Find one of ours",
+        }),
+        words: t({
+          description: "[button] Opens a new test with its questions already picked.",
+          message: "See the questions",
+        }),
+      }
+    : {
+        picture: getKindPicture("writing"),
+        title: t({
+          description: "A new test whose questions its teacher writes.",
+          message: "Your own questions",
+        }),
+        words: t({
+          description: "[button] Opens a new test for its teacher to write.",
+          message: "Write them",
+        }),
+      };
+}
+
 /** The test still being made, or else a new one. */
 function StartCover({
   busy,
@@ -131,7 +160,7 @@ function StartCover({
 export function GiveTest({
   classSubjectId,
   menu,
-  starts: { first: makesFirst, taught: makesTaught },
+  starts: { first: makesFirst, isHeard, taught: makesTaught },
 }: {
   classSubjectId: string;
   menu: GiveMenu;
@@ -141,6 +170,7 @@ export function GiveTest({
   const router = useRouter();
   const language = useAppLocale();
   const { change, pending } = useChange(useTestReasons());
+  const ownWords = useOwnWay(isHeard);
   const showLength = useTestLength();
   const [showsAll, setShowsAll] = useState(false);
   // One with nothing to open yet takes the cover, which says how it gets its questions.
@@ -177,19 +207,7 @@ export function GiveTest({
     message: "See the questions",
   });
 
-  const own: Way = {
-    making: null,
-    picture: getKindPicture("writing"),
-    start: () => make({ startsEmpty: true, title }),
-    title: t({
-      description: "A new test whose questions its teacher writes.",
-      message: "Your own questions",
-    }),
-    words: t({
-      description: "[button] Opens a new test for its teacher to write.",
-      message: "Write them",
-    }),
-  };
+  const own: Way = { ...ownWords, making: null, start: () => make({ startsEmpty: true, title }) };
 
   const ready: Way[] = [
     ...(hasTaught

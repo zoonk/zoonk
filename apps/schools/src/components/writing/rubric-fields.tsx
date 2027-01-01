@@ -132,6 +132,11 @@ export function RubricFields({
             className="h-auto min-h-10 py-1 whitespace-normal"
             key={value}
             onPressedChange={() => {
+              // The one that's picked has what the teacher wrote over ours.
+              if (value === textKind) {
+                return;
+              }
+
               setIsChanging(value === "own");
               onChange({ rubric: [...points], textKind: value });
             }}
