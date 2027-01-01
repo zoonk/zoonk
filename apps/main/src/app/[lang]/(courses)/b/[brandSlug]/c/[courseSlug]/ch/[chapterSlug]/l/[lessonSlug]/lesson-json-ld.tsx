@@ -1,8 +1,8 @@
 import { type LibraryLessonRoute } from "@/data/catalog/resolve-catalog-route";
+import { toWords } from "@/lib/public/plain-words";
 import { type getLessonUrls } from "@/lib/public/public-canonical";
 import { breadcrumbJsonLd, lessonJsonLd } from "@/lib/public/structured-data";
 import { type CourseLevel } from "@zoonk/db/enums";
-import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 
 type Facts = {
@@ -14,15 +14,13 @@ type Facts = {
   urls: Awaited<ReturnType<typeof getLessonUrls>>;
 };
 
-/** `toWords` turns an idea's formulas and marks into words its reader gets. */
 export function toLessonJsonLd({
   ideas,
   lesson,
   levelLabels,
   route: { chapter, course },
-  toWords,
   urls,
-}: Facts & { toWords: (idea: string) => string }) {
+}: Facts) {
   return [
     lessonJsonLd({
       course: { name: course.title, url: urls.course },
@@ -42,7 +40,5 @@ export function toLessonJsonLd({
 }
 
 export function LessonJsonLd(facts: Facts) {
-  const spoken = useSpokenText();
-
-  return <JsonLd items={toLessonJsonLd({ ...facts, toWords: (idea) => spoken.inline(idea) })} />;
+  return <JsonLd items={toLessonJsonLd(facts)} />;
 }

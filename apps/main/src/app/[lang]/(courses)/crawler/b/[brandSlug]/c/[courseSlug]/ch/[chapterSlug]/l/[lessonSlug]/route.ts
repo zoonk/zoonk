@@ -3,12 +3,13 @@ import { getLibraryLessonMetadata } from "@/app/[lang]/(courses)/b/[brandSlug]/c
 import { placeOtherLessons, readShownLessons } from "@/components/catalog-site/library-lessons";
 import { resolveLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { crawlerPage, html, htmlLink, missingCrawlerPage } from "@/lib/public/crawler-page";
+import { toWords } from "@/lib/public/plain-words";
 import { getLessonUrls } from "@/lib/public/public-canonical";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-import { lessonList, paragraphs, screenWords, toWords } from "../../lesson-words";
+import { drawText, lessonList, screenWords } from "../../lesson-words";
 
 type Context =
   RouteContext<"/[lang]/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]">;
@@ -51,7 +52,7 @@ export async function GET(_request: Request, { params }: Context) {
       <main>
         <h1>${title}</h1>
         ${screen?.kind === "text" ? "" : html`<p>${description}</p>`}${
-          screen?.kind === "choice" ? paragraphs(screen.context ?? "") : ""
+          screen?.kind === "choice" ? drawText(screen.context ?? "") : ""
         }${screenWords(screen)}${
           ideas.length > 0
             ? html`<h2>${t("What you’ll learn")}</h2>
@@ -64,7 +65,7 @@ export async function GET(_request: Request, { params }: Context) {
         ${lessonList({ language: course.language, lessons: others })}
       </main>`,
     head,
-    jsonLd: toLessonJsonLd({ ideas, lesson, levelLabels, route, toWords, urls }),
+    jsonLd: toLessonJsonLd({ ideas, lesson, levelLabels, route, urls }),
     language: lang,
   });
 }
