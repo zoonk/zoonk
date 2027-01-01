@@ -1,4 +1,5 @@
 import "server-only";
+import { db, keepDatabaseWarm } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { requestSiteHost } from "../brands/sites/request";
@@ -26,6 +27,7 @@ export async function getSession() {
   });
 
   if (session) {
+    keepDatabaseWarm();
     cacheTag(getUserSessionCacheTag(session.user.id));
   }
 
@@ -57,6 +59,7 @@ export async function getLearnerSession(): Promise<LearnerSession | null> {
       return null;
     }
 
+    keepDatabaseWarm();
     cacheTag(getUserSessionCacheTag(learner.user.id));
     return { session: learner.session, site: learner.site, user: learner.user };
   }
@@ -92,8 +95,6 @@ export async function getMemberSession(): Promise<MemberSession | null> {
   if (!learner?.site || learner.site.custom || learner.user.isAnonymous) {
     return null;
   }
-
-  const { db } = await import("@zoonk/db");
 
   const member = await db.query.members.findFirst({
     where: { organizationId: learner.site.organizationId, userId: learner.user.id },

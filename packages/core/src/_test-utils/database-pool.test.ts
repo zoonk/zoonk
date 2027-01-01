@@ -39,6 +39,34 @@ describe(createDatabasePool, () => {
     }
   });
 
+  it("keeps a signed-in learner's connection open, and none past the last release's wait", async () => {
+    const pool = createDatabasePool(process.env.DATABASE_URL);
+    const first = await pool.connect();
+    const last = await pool.connect();
+
+    try {
+      vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
+      pool.keepWarm();
+      first.release();
+      vi.advanceTimersByTime(2000);
+
+      expect(pool.idleCount).toBe(1);
+
+      const again = await pool.connect();
+      vi.advanceTimersByTime(400);
+      again.release();
+      vi.advanceTimersByTime(200);
+      last.release();
+      // `attachDatabasePool` keeps the function open for what it reads at the last release.
+      vi.advanceTimersByTime(pool.options.idleTimeoutMillis ?? 0);
+
+      expect(pool.idleCount).toBe(0);
+    } finally {
+      vi.useRealTimers();
+      await pool.end();
+    }
+  });
+
   it("rejects a starved real pool within a deadline and recovers after a release", async () => {
     const pool = createDatabasePool(process.env.DATABASE_URL);
 
