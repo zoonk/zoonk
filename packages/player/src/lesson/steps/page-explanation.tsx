@@ -71,6 +71,27 @@ function Line({
   );
 }
 
+function CodeAndWhy({ after, figures }: NonNullable<ReturnType<typeof splitAtFigures>>) {
+  return (
+    <>
+      <RichTextBlocks
+        canCopy
+        className={cn(
+          LESSON_BODY_CLASS,
+          "w-full lg:pointer-fine:row-span-3 lg:pointer-fine:text-[1.1875rem]",
+        )}
+        text={figures}
+      />
+      {after && (
+        <RichTextBlocks
+          className="text-muted-foreground text-base leading-relaxed lg:pointer-fine:text-lg lg:pointer-fine:leading-relaxed [&_code]:text-inherit"
+          text={after}
+        />
+      )}
+    </>
+  );
+}
+
 /**
  * A screen of a company's lesson: one line, and the one thing it's about. Nothing on it grows once
  * it's there, so at a desk it stands in the middle of the room.
@@ -110,22 +131,7 @@ export function PageExplanation({ step }: { step: Explanation }) {
           </div>
         }
       >
-        {code && (
-          <RichTextBlocks
-            canCopy
-            className={cn(
-              LESSON_BODY_CLASS,
-              "w-full lg:pointer-fine:row-span-3 lg:pointer-fine:text-[1.1875rem]",
-            )}
-            text={code.figures}
-          />
-        )}
-        {code?.after && (
-          <RichTextBlocks
-            className="text-muted-foreground text-base leading-relaxed lg:pointer-fine:text-lg lg:pointer-fine:leading-relaxed [&_code]:text-inherit"
-            text={code.after}
-          />
-        )}
+        {code && <CodeAndWhy {...code} />}
         <LessonStepPicture
           className={cn(
             "order-first",
