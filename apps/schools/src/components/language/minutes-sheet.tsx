@@ -1,7 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
-import { FaceGrid, FaceTile } from "@/components/look/face-grid";
+import { PickStudents } from "@/components/look/pick-students";
 import { type LanguageWeeks } from "@zoonk/core/schools/language/language-weeks";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
@@ -9,10 +9,9 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { AmountTiles } from "./amount-tiles";
+import { AmountTiles, hasTile } from "./amount-tiles";
 import { type WeekStudent } from "./week";
 
 const MOST_MINUTES = 300;
@@ -28,39 +27,17 @@ function Whom({
   students: readonly WeekStudent[];
 }) {
   const t = useExtracted();
-  const isEveryone = picked.length === students.length;
+  const everybody = t("Everyone");
 
-  const label = isEveryone
-    ? t("Everyone")
-    : t("{count, plural, one {# student} other {# students}}", { count: picked.length });
+  const label =
+    picked.length === students.length
+      ? everybody
+      : t("{count, plural, one {# student} other {# students}}", { count: picked.length });
 
   return (
     <QuietDisclosure label={label}>
       <div className="pt-3">
-        <FaceGrid label={t("Whom it’s for")}>
-          {students.map(({ enrollmentId, name, personId }) => {
-            const isPicked = picked.includes(enrollmentId);
-
-            return (
-              <FaceTile
-                checked={isPicked}
-                id={enrollmentId}
-                key={enrollmentId}
-                mark={isPicked && <CheckIcon aria-hidden="true" />}
-                name={name}
-                onPress={() =>
-                  onChange(
-                    isPicked
-                      ? picked.filter((id) => id !== enrollmentId)
-                      : [...picked, enrollmentId],
-                  )
-                }
-                personId={personId}
-                tone={isPicked ? "solid" : "plain"}
-              />
-            );
-          })}
-        </FaceGrid>
+        <PickStudents everybody={everybody} onPick={onChange} picked={picked} students={students} />
       </div>
     </QuietDisclosure>
   );
@@ -123,6 +100,7 @@ export function MinutesSheet({
   const format = useFormatIsoDate();
   const fieldId = useId();
   const [minutes, setMinutes] = useState(startsWith);
+  const [another, setAnother] = useState(hasTile(startsWith) ? "" : String(startsWith));
 
   const [picked, setPicked] = useState(() =>
     rule && rule.enrollmentIds.length > 0
@@ -157,7 +135,13 @@ export function MinutesSheet({
       onSubmit={() => onSave({ enrollmentIds, minutes })}
       title={t("Minutes a week")}
     >
-      <AmountTiles minutes={minutes} onPick={setMinutes} />
+      <AmountTiles
+        minutes={minutes}
+        onPick={(amount) => {
+          setMinutes(amount);
+          setAnother("");
+        }}
+      />
       <Field>
         <FieldLabel htmlFor={fieldId}>{t("Another amount")}</FieldLabel>
         <Input
@@ -166,9 +150,12 @@ export function MinutesSheet({
           inputMode="numeric"
           max={MOST_MINUTES}
           min={1}
-          onChange={(event) => setMinutes(Number(event.target.value))}
+          onChange={({ target }) => {
+            setMinutes(Number(target.value));
+            setAnother(target.value);
+          }}
           type="number"
-          value={minutes || ""}
+          value={another}
         />
       </Field>
       <Whom onChange={setPicked} picked={picked} students={students} />

@@ -160,9 +160,26 @@ export function toResult({
 const FEW = 2;
 const MOST_PART = 4;
 
+/** Who owes a mark in a column, and whether all but a few have theirs. Until then their teacher is still typing. */
+function readColumn({
+  column,
+  students,
+}: {
+  column: GradeColumn;
+  students: readonly GradeStudent[];
+}): { isTyped: boolean; missing: GradeStudent[] } {
+  const listIn = (state: "given" | "missing") =>
+    students.filter(({ cells, hasLeft }) => !hasLeft && cells[column.id]?.state === state);
+
+  const [given, missing] = [listIn("given"), listIn("missing")];
+  const few = Math.max(FEW, (given.length + missing.length) / MOST_PART);
+
+  return { isTyped: missing.length === 0 || (given.length > 0 && missing.length <= few), missing };
+}
+
 /**
- * Students who owe a mark in a column a teacher fills by hand, and whom nobody asked for it yet. Until most have one
- * their teacher is still typing them, and would be asking for what's already on the desk.
+ * Students who owe a mark in a column a teacher fills by hand, and whom nobody asked for it yet. Asked any sooner,
+ * they'd be asked for what's already on the teacher's desk.
  */
 export function findToAsk({
   columns,
@@ -175,12 +192,7 @@ export function findToAsk({
     columns
       .filter(({ kind }) => kind === "byHand")
       .map((column) => {
-        const listIn = (state: "given" | "missing") =>
-          students.filter(({ cells, hasLeft }) => !hasLeft && cells[column.id]?.state === state);
-
-        const [given, missing] = [listIn("given"), listIn("missing")];
-        const few = Math.max(FEW, (given.length + missing.length) / MOST_PART);
-        const isTyped = given.length > 0 && missing.length <= few;
+        const { isTyped, missing } = readColumn({ column, students });
 
         return {
           column,
@@ -208,6 +220,39 @@ export function hasGrades({
 }): boolean {
   return (
     columns.length > 0 || students.some(({ terms }) => typeof terms[term.key]?.value === "number")
+  );
+}
+
+/** Whether anybody has a grade in a term yet. Something added to grade a minute ago is only where grades will go. */
+export function isGraded({
+  columns,
+  students,
+  term,
+}: {
+  columns: readonly GradeColumn[];
+  students: readonly GradeStudent[];
+  term: SeenGrades["terms"][number];
+}): boolean {
+  return students.some(
+    ({ cells, terms }) =>
+      typeof terms[term.key]?.value === "number" ||
+      columns.some(({ id }) => cells[id]?.state === "given"),
+  );
+}
+
+/** Whether all but a few of a term's grades are in, so its report cards are what comes next. */
+export function isTermTyped({
+  columns,
+  students,
+  term,
+}: {
+  columns: readonly GradeColumn[];
+  students: readonly GradeStudent[];
+  term: SeenGrades["terms"][number];
+}): boolean {
+  return (
+    isGraded({ columns, students, term }) &&
+    columns.every((column) => readColumn({ column, students }).isTyped)
   );
 }
 

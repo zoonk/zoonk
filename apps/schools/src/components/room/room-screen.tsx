@@ -36,7 +36,7 @@ import { RoomQuestionSheet } from "./room-question-sheet";
 import { RoomStart } from "./room-start";
 import { toSegments } from "./to-segments";
 import { useBoardSender, useOpenRoom, useSendRooms } from "./use-room-sync";
-import { useShowAnswer } from "./use-show-answer";
+import { useNextQuestion, useShowAnswer } from "./use-show-answer";
 
 type Playing = {
   asked: AskedQuestion;
@@ -87,6 +87,7 @@ function TableHands({ asked, onMove, room, run }: Playing) {
 /** The question in the teacher's hand: to write or read out, to count hands on, and what the room said. */
 function QuestionScreen({ onRead, ...playing }: Playing & { onRead: () => void }) {
   const t = useExtracted();
+  const nextQuestion = useNextQuestion();
   const showAnswer = useShowAnswer();
   const { asked, boardButton, onMove, question, room, run, set } = playing;
   const { isShown } = asked;
@@ -99,7 +100,7 @@ function QuestionScreen({ onRead, ...playing }: Playing & { onRead: () => void }
     <EnterButton onClick={() => onMove({ kind: "next" })}>
       <TaskActionLabel>
         {hasNext(run, set)
-          ? t("Next question")
+          ? nextQuestion
           : t({ description: "[finish-button] Ends the questions.", message: "Finish" })}
       </TaskActionLabel>
     </EnterButton>
@@ -167,6 +168,7 @@ function QuestionScreen({ onRead, ...playing }: Playing & { onRead: () => void }
 /** This very screen as the board, with what the teacher presses in its corner. */
 function BoardHere({ onLeave, ...playing }: Playing & { onLeave: () => void }) {
   const t = useExtracted();
+  const nextQuestion = useNextQuestion();
   const showAnswer = useShowAnswer();
   const { asked, onMove, room, run, set } = playing;
   const of = room.students.filter(({ isAway }) => !isAway).length;
@@ -181,7 +183,7 @@ function BoardHere({ onLeave, ...playing }: Playing & { onLeave: () => void }) {
     <RoomBoardView
       actions={
         <EnterButton onClick={() => onMove({ kind: asked.isShown ? "next" : "show" })} size="lg">
-          {asked.isShown || set.testId ? t("Next question") : showAnswer}
+          {asked.isShown || set.testId ? nextQuestion : showAnswer}
         </EnterButton>
       }
       board={{

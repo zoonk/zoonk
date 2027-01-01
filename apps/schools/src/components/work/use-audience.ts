@@ -10,7 +10,13 @@ export type Audience = string[] | null;
 const NAMED = 2;
 
 /** Whom it's for, on its field and on the button that gives it. */
-export function useAudienceWords({ className, isForAll, students }: GivenTo) {
+export function useAudienceWords({
+  className,
+  isForAll,
+  students,
+}: Pick<GivenTo, "className" | "isForAll"> & {
+  students: readonly Pick<GivenTo["students"][number], "enrollmentId" | "name">[];
+}) {
   const t = useExtracted();
   const format = useFormatter();
 
@@ -67,18 +73,40 @@ export function useAudienceWords({ className, isForAll, students }: GivenTo) {
     const lone = others.length === 0 && students.find(({ enrollmentId }) => enrollmentId === only);
     const isClass = audience === null && isForAll;
 
-    if (isClass || lone) {
-      const values = { name: isClass || !lone ? className : lone.name.short };
+    if (isClass) {
+      const values = { name: className };
 
       return {
         button: t({
-          description: "[button] Gives work. {name} is a class, such as 6A, or one student.",
+          description:
+            "[class] On a button. Gives work to a class. {name} is the class, such as 6A.",
           message: "Give it to {name}",
           values,
         }),
         said: t({
           description:
-            "Said once after a teacher gave work. {name} is a class, such as 6A, or one student.",
+            "[class] Said once after a teacher gave work to a class. {name} is the class, such as 6A.",
+          message: "Given to {name}",
+          values,
+        }),
+      };
+    }
+
+    if (lone) {
+      const values = { name: lone.name.short };
+
+      return {
+        button: t({
+          description:
+            "[student] On a button. Gives work to one student. {name} is their first name.",
+          id: "giveToStudent",
+          message: "Give it to {name}",
+          values,
+        }),
+        said: t({
+          description:
+            "[student] Said once after a teacher gave work to one student. {name} is their first name.",
+          id: "givenToStudent",
           message: "Given to {name}",
           values,
         }),

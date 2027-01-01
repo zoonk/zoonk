@@ -76,7 +76,7 @@ function Group({
             value={subject}
           >
             <NativeSelectOption disabled value="">
-              {t({ description: "In a list with nothing picked yet.", message: "Pick one" })}
+              {t("Pick a subject")}
             </NativeSelectOption>
             <NativeSelectOption value={EVERY_SUBJECT}>
               {t({

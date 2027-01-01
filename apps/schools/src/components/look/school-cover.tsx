@@ -37,9 +37,16 @@ type Art =
     }
   | { picture: LessonIcon | null };
 
+/** With large text a phone's cover is a low strip, where a face or a ring would lose its top and its bottom. */
+const LOW_STRIP_CLASS = "flex @max-[17rem]/cover:[zoom:0.5]";
+
 function toSubject(art: Art, ground: CoverGround): CoverSubject {
   return "art" in art
-    ? { drawing: art.art, ground: GROUNDS[ground], kind: "drawing" }
+    ? {
+        drawing: <span className={LOW_STRIP_CLASS}>{art.art}</span>,
+        ground: GROUNDS[ground],
+        kind: "drawing",
+      }
     : {
         ground: GROUNDS[ground],
         held: ground === "unwritten",

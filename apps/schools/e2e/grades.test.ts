@@ -234,7 +234,16 @@ test("closing grades and looking at the sharing time both keep results private",
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await page.getByRole("link", { name: "Enter grades" }).click();
   await addColumn(page, "Quiz");
-  await page.getByRole("textbox", { name: "Student 1, Quiz" }).fill("83");
+
+  const first = page.getByRole("textbox", { name: "Student 1, Quiz" });
+
+  // The keyboard waits on the first student.
+  await expect(first).toBeFocused();
+
+  // Something to grade with no grade in it makes no report card ready.
+  await page.getByRole("link", { name: "Report cards" }).click();
+  await page.getByRole("link", { name: "Enter grades" }).click();
+  await first.fill("83");
   await page.keyboard.press("Enter");
 
   await expect.poll(() => countMarks(schoolId)).toBe(1);

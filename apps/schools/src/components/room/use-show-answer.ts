@@ -9,3 +9,12 @@ export function useShowAnswer(): string {
     message: "Show everyone the answer",
   });
 }
+
+export function useNextQuestion(): string {
+  const t = useExtracted();
+
+  return t({
+    description: "[quiz] On a button. Goes to the next question a whole class answers.",
+    message: "Next question",
+  });
+}

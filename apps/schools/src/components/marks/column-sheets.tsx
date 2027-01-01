@@ -37,7 +37,10 @@ function useColumnWords() {
         "[switch] How students work, such as listening to others: each habit gets its own level, apart from the grade.",
       message: "Habits of work",
     }),
-    homework: t({ description: "Everything a class was given to do.", message: "Homework" }),
+    homework: t({
+      description: "A column of grades made of everything a class was given to do.",
+      message: "All homework",
+    }),
     recovery: t("Second exam"),
     skills: t({
       description:
@@ -66,7 +69,8 @@ function ColumnFields({
       <TextField
         autoComplete="off"
         label={t({
-          description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+          description: "[item-name] What a school, a class, a subject or a role is called.",
+          id: "itemName",
           message: "Name",
         })}
         maxLength={MAX_TITLE}
@@ -96,11 +100,13 @@ function readWeight(text: string): number | null {
 /** A new column: a test or work that's already there, everything done at home, or one filled by hand. */
 export function AddColumnSheet({
   grades,
+  onAdded,
   onClose,
   skills,
   termKey,
 }: {
   grades: SeenGrades;
+  onAdded: () => void;
   onClose: () => void;
   /** For a class where some of the grades have a level for each. */
   skills: readonly SkillToGrade[];
@@ -149,7 +155,7 @@ export function AddColumnSheet({
   const add = () => {
     if (hasLines) {
       change(() => addSkillColumnsAction({ classSubjectId, ...lines, termKey }), {
-        onDone: onClose,
+        onDone: onAdded,
       });
 
       return;
@@ -167,7 +173,7 @@ export function AddColumnSheet({
           title,
           weight: read ?? 1,
         }),
-      { onDone: onClose },
+      { onDone: onAdded },
     );
   };
 

@@ -74,7 +74,7 @@ export function OwnLibrary({ lessons, plans: { coming, past, today }, tests }: O
   return (
     <>
       {plans.length > 0 && (
-        <Shelf allHref="/plans" count={plans.length} title={t("Plans")}>
+        <Shelf allHref="/plans" count={plans.length} title={t("Lesson plans")}>
           <PlannedCards lineOf={nameClasses(plans)} plans={plans.slice(0, MOST)} today={today} />
         </Shelf>
       )}

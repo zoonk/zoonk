@@ -102,7 +102,7 @@ function Menu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-busy={isSwitching}
-        className="hover:bg-muted/60 aria-expanded:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-8 min-w-0 items-center gap-2.5 rounded-md px-1 outline-none focus-visible:ring-[3px] aria-busy:opacity-60 lg:flex-1"
+        className="hover:bg-muted/60 aria-expanded:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-8 min-w-0 items-center gap-2.5 rounded-md px-1 outline-none focus-visible:ring-[3px] aria-busy:opacity-60 max-[20rem]:gap-1.5 lg:flex-1"
         title={current.name}
       >
         <CompanyMark
@@ -115,7 +115,11 @@ function Menu({
           {current.name}
         </span>
         <span className="sr-only">{t(", open another school")}</span>
-        <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
+        {/* With large text the name needs its room. */}
+        <ChevronDownIcon
+          aria-hidden="true"
+          className="text-muted-foreground size-4 shrink-0 max-[20rem]:hidden"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-72">
         <DropdownMenuRadioGroup
