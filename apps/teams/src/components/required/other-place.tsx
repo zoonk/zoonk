@@ -38,8 +38,8 @@ export function OtherPlace({
         right
           ? t({
               description:
-                "On the page of a course on the law of another state or country, over the name of the one for {place}, where the company is, such as Texas.",
-              message: "This course isn’t the one for {place}",
+                "On the page of a law of another state or country, over the name of the one for {place}, where the company is, such as Texas.",
+              message: "This isn’t the law for {place}",
               values: { place },
             })
           : t({

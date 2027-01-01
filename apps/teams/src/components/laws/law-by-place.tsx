@@ -78,6 +78,8 @@ function PlaceQuestions(props: OfLaw & { isFirst: boolean }) {
   );
 }
 
+const REST = "rest";
+
 function useViews(card: LawCard): (LawView & { id: string; name: string })[] {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -97,7 +99,7 @@ function useViews(card: LawCard): (LawView & { id: string; name: string })[] {
     .filter(({ places }) => places.length === 0)
     .map((view) => ({
       ...view,
-      id: "rest",
+      id: REST,
       name: t({
         description:
           "Last of the places to pick on a page about a law, after such as “Germany” and “France”: the law is seen for any other.",
@@ -119,12 +121,13 @@ function findFirst(views: ReturnType<typeof useViews>, locale: string) {
   return theirs ?? views.find(({ places }) => places.length === 0) ?? first;
 }
 
-/** What the page opens on, with its name where others can be picked. */
+/** What the page opens on, with its place where it's one of several. What holds anywhere else names none. */
 export function useFirstView(card: LawCard) {
   const locale = useAppLocale();
   const views = useViews(card);
   const first = findFirst(views, locale);
-  return { name: views.length > 1 ? first?.name : undefined, rules: first?.rules };
+  const isNamed = views.length > 1 && first?.id !== REST;
+  return { name: isNamed ? first?.name : undefined, rules: first?.rules };
 }
 
 const TITLE_ID = "questions-title";
