@@ -2,7 +2,7 @@
 
 An engineering post tells other people who build software one thing we did or found, in a few plain lines: something we made faster, a trap and its fix, something an AI agent did, a prompt that worked, a feature or a game we're building. It goes out from the owner's personal accounts, where people don't care about Zoonk, so a developer who has never heard of us understands it on its own.
 
-These rules win over the [voice](voice.md), the [platforms](platforms.md) and the AI tells where they differ: technical words instead of everyday ones, no learner example, no link, and arrows between measured values.
+These rules win over the [voice](voice.md), the [platforms](platforms.md) and the AI tells where they differ: technical words instead of everyday ones, no learner example, and arrows between measured values.
 
 ## Find the point first
 
