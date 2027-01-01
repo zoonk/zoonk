@@ -87,7 +87,10 @@ export function StillPicture({
         <span
           // An edge of the page's own color on both sides, since it lies on any picture.
           className="ring-background inset-ring-background absolute rounded-lg border-2 ring-2 inset-ring"
-          style={{ ...placeRing({ area: ring, frame: shown }), borderColor: "var(--viz-accent)" }}
+          style={{
+            ...placeRing({ area: ring, frame: shown }),
+            borderColor: "var(--product-ring, var(--viz-accent))",
+          }}
         />
       )}
     </span>

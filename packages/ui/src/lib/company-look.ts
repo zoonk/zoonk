@@ -40,6 +40,8 @@ const BOX_BESIDE_PILLS = 14;
 const READABLE = 4.5;
 /** A line, a ring or a mark is seen from here. */
 const VISIBLE = 3;
+/** Two colors closer than this look like one. */
+const APART = 1.5;
 const STEPS = 20;
 
 /** How far a button's color moves, unseen, so the words people expect on it can be read. */
@@ -201,6 +203,8 @@ function getColors({ button, page, text }: LookColors): Variables {
     "--primary": press.fill,
     "--primary-foreground": press.label,
     "--primary-hover": press.hover,
+    // Around a button in the company's own screens, which wears its color: never in that color.
+    "--product-ring": getContrast(button, ink) >= APART ? ink : "var(--viz-step-4)",
     "--progress": line,
     "--ring": line,
     "--secondary": panel,
