@@ -107,13 +107,13 @@ function countToCheck(day: ClassDay, subjectId: string | undefined): number {
   return day?.toCheck.find(({ classSubjectId }) => classSubjectId === subjectId)?.count ?? 0;
 }
 
-/** What's next in the subject the page is about. A language's is its week. */
+/** What's next in the subject the page is about, for whoever teaches it. A language's is its week, for anybody who may see it. */
 async function ClassCover({
   day,
   seen: { id: classId, languages, name },
   subject,
 }: {
-  day: NonNullable<ClassDay>;
+  day: ClassDay;
   seen: SeenClass;
   subject: SeenClass["subjects"][number];
 }) {
@@ -122,22 +122,29 @@ async function ClassCover({
 
   if (isLanguage) {
     return (
-      <CoverShelf>
+      <CoverShelf className="hidden has-data-[slot=cover]:block">
         <LanguageClassCover classSubjectId={id} />
       </CoverShelf>
     );
   }
 
   return (
-    <NextCover
-      asOf={day.asOf}
-      classId={classId}
-      coming={day.coming.filter((one) => isOf(id, one))}
-      meetings={day.meetings.filter((one) => isOf(id, one))}
-      name={name}
-      school={day.school}
-      subject={{ id, key, languages, name: readName({ language, languages, name: subject.name }) }}
-    />
+    day && (
+      <NextCover
+        asOf={day.asOf}
+        classId={classId}
+        coming={day.coming.filter((one) => isOf(id, one))}
+        meetings={day.meetings.filter((one) => isOf(id, one))}
+        name={name}
+        school={day.school}
+        subject={{
+          id,
+          key,
+          languages,
+          name: readName({ language, languages, name: subject.name }),
+        }}
+      />
+    )
   );
 }
 
@@ -201,6 +208,8 @@ async function Class({ params, searchParams }: Props) {
   ]);
 
   const subject = pickSubject({ asked: readId(query.subject), day, subjects });
+  // A language is practiced at home, so its minutes come before its hours.
+  const asks = missing === "hours" && subject?.isLanguage ? null : missing;
 
   return (
     <PlaceChildPage
@@ -225,8 +234,8 @@ async function Class({ params, searchParams }: Props) {
       }
     >
       {day && subject && subjects.length > 1 && <Subjects current={subject.id} seen={seen} />}
-      {missing && <SetupCover classId={classId} missing={missing} name={name} />}
-      {!missing && day && subject && <ClassCover day={day} seen={seen} subject={subject} />}
+      {asks && <SetupCover classId={classId} missing={asks} name={name} />}
+      {!asks && subject && <ClassCover day={day} seen={seen} subject={subject} />}
       <ClassDoors
         isLearningToWrite={stages.status === "ready" && stages.data !== null}
         marks={words?.marks ?? null}

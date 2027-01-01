@@ -68,7 +68,7 @@ function NextAction({
   const t = useExtracted();
 
   if (meeting?.roll && step === "attendance") {
-    const { classId, day, roll } = meeting;
+    const { day, roll } = meeting;
 
     return (
       <EnterLink href={getRollPath({ classId, day, from: "class", slot: roll.slot })} size="lg">
