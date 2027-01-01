@@ -14,6 +14,7 @@ export const sofaArrivedTorn: ReadySituation = {
     person: {
       about: "in a hurry, not rude",
       age: 58,
+      face: "sofa-arrived-torn",
       gender: "woman",
       name: "Diane Foster",
       relation: "a customer",

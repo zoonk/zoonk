@@ -1,8 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { signApproval } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { drawnLessonFixture } from "../library/drawings/_test-utils/drawn-lesson";
+import { fakeStage } from "../library/drawings/_test-utils/fake-stage";
+import { drawingOfScreens } from "../library/drawings/drawing-of-screens";
+import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { requirements } from "../requirements/requirements";
 import { courseOf } from "../teams/_test-utils/course-of";
 import { makeTeamsWorld } from "../teams/_test-utils/teams-world";
@@ -13,6 +17,10 @@ import { signInProposer } from "./_test-utils/content-fix-steps";
 import { PRIVATE_CONTENT } from "./_utils/resolved-change";
 import { approveContentFixes, getContentFixApprovalOptions } from "./decide-content-fix";
 import { proposeContentFix } from "./propose-content-fix";
+
+vi.mock("../library/drawings/page/open-stage", () => ({
+  withStage: vi.fn((_load: unknown, work: (stage: typeof fakeStage) => unknown) => work(fakeStage)),
+}));
 
 const SCREENS = [
   { content: { text: "Bea finds a wet floor by the door.", variant: "text" }, kind: "hook" },
@@ -129,6 +137,39 @@ describe("the lessons staff write for our own company's courses", () => {
     await expect(
       db.$count(tables.items, matching.items({ skill: { lessons: { lessonId: last } } })),
     ).resolves.toBe(1);
+  });
+
+  it("go on a drawing the same way, with no lesson there before it", async () => {
+    const [{ lessonIds, readTraining }, { program, words }] = await Promise.all([
+      nameOurCourse(),
+      drawnLessonFixture(),
+    ]);
+
+    const [last = "", first = ""] = lessonIds.toReversed();
+    const setDrawing = { parts: null, program, version: 0, words };
+
+    const decided = await sendAndApprove([
+      { changes: [{ id: first, model: "Lesson", setDrawing }] },
+      writes(last),
+    ]);
+
+    expect(decided).toMatchObject({ fixes: [{ status: "applied" }, { status: "applied" }] });
+    await expect(readTraining()).resolves.toMatchObject({ state: "ready" });
+
+    const lesson = foundRow(
+      await db.query.lessons.findFirst({
+        where: { id: first },
+        with: { skills: true, steps: { where: CURRENT_STEPS } },
+      }),
+    );
+
+    await expect(
+      db.query.lessonDrawings.findFirst({ where: { id: drawingOfScreens(lesson.steps) ?? "" } }),
+    ).resolves.toMatchObject({ lessonId: first, program });
+
+    expect(new Set(lesson.steps.map(({ skillId }) => skillId))).toStrictEqual(
+      new Set([foundRow(lesson.skills).skillId]),
+    );
   });
 
   it("never hold a screen our AI would check for each person", async () => {

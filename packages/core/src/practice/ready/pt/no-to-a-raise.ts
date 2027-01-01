@@ -13,6 +13,7 @@ export const noToARaisePt: PracticePage = {
   person: {
     about: "calmo, e fala sério",
     age: 36,
+    face: "no-to-a-raise",
     gender: "man",
     name: "Omar Haddad",
     relation: "há três anos na sua equipe",

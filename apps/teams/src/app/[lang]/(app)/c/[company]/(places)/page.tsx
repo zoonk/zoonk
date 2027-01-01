@@ -49,24 +49,25 @@ async function Runs({ company }: { company: MyCompany }) {
   const ready =
     dayOne?.ready && (await readReadyItem({ company: address, ground, ready: dayOne.ready }));
 
-  if (dayOne && !ready && entries.length === 0) {
-    return <FirstVisit company={address} lawsTitle={await getLawsTitle()} need={dayOne.need} />;
-  }
+  const isFirstVisit = dayOne && !ready && entries.length === 0;
 
   return (
     <>
-      {ready || entries.length > 0 ? (
-        <HomeQueue
-          also={ready ? [ready] : undefined}
-          company={address}
-          entries={entries}
-          ground={ground}
-          today={mine.today}
-        />
-      ) : (
-        <HomeNeed company={address} />
-      )}
-      <HomeDays company={address} {...ahead} />
+      <HomeQueue
+        also={ready ? [ready] : undefined}
+        company={address}
+        empty={
+          isFirstVisit ? (
+            <FirstVisit company={address} lawsTitle={await getLawsTitle()} need={dayOne.need} />
+          ) : (
+            <HomeNeed company={address} />
+          )
+        }
+        entries={entries}
+        ground={ground}
+        today={mine.today}
+      />
+      {!isFirstVisit && <HomeDays company={address} {...ahead} />}
     </>
   );
 }
@@ -83,24 +84,21 @@ async function Works({ company }: { company: MyCompany }) {
   ]);
 
   const { finished, month, today } = mine;
-  const shown = onlyLearns ? finished : [];
 
   return (
     <>
       {isClosed && <ClosedHome company={company} />}
       <div className="flex flex-col-reverse gap-10 lg:flex-col">
         {month && <HomeMonth month={month} today={today} />}
-        {entries.length + shown.length > 0 && (
-          <HomeQueue
-            company={address}
-            entries={entries}
-            finished={shown}
-            ground={ground}
-            today={today}
-          />
-        )}
+        <HomeQueue
+          company={address}
+          empty={role === "writes" && !isClosed && <HomeNeed company={address} />}
+          entries={entries}
+          finished={onlyLearns ? finished : undefined}
+          ground={ground}
+          today={today}
+        />
       </div>
-      {role === "writes" && !isClosed && entries.length === 0 && <HomeNeed company={address} />}
       {team && <TeamGrid company={address} {...team} />}
       {courses && (
         <>

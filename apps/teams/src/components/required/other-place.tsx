@@ -59,7 +59,7 @@ export function OtherPlace({
             })
           : t({
               description: "A button. Opens the list of the laws on training where a company is.",
-              message: "See what applies to you",
+              message: "See what applies",
             })}
       </EnterLink>
     </SettleCard>

@@ -177,7 +177,7 @@ function PlaceSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
 }
 
 /** Where they work first, and then what they do. `shown` is the part a page has something about. */
-export function WorkSheet({
+function WorkSheet({
   facts,
   onSave,
   onTyping,

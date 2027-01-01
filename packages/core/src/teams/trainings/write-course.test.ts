@@ -2,13 +2,11 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { ask } from "../_test-utils/ask-teams";
+import { leaveOneNaming, makeOwnTraining } from "../_test-utils/own-training";
 import { startPaying } from "../_test-utils/paying-team";
-import { makeCourse, readHolds } from "../_test-utils/teams-courses";
+import { readHolds } from "../_test-utils/teams-courses";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { MAX_NAMINGS_A_DAY } from "../writing/course-work";
 import { requestNaming } from "../writing/request-writing";
-import { changeBrief } from "./brief";
-import { createTraining } from "./create-training";
 import { BY_HAND } from "./find-teachable-course";
 import { seeTraining } from "./see-training";
 import { writeWhatFailed } from "./write-again";
@@ -16,14 +14,8 @@ import { writeCourse } from "./write-course";
 
 const NAMES = ["Money back", "Store credit", "Free repair"];
 
-async function ownCourse({ organizationId }: TeamsWorld) {
-  const course = await makeCourse({ chapters: [NAMES], contentStatus: "pending", organizationId });
-
-  const made = await db.transaction((tx) =>
-    createTraining(tx, { course: { id: course.courseId }, organizationId, title: "Refunds" }),
-  );
-
-  return { ...course, trainingId: made.status === "created" ? made.trainingId : "" };
+function ownCourse({ organizationId }: TeamsWorld) {
+  return makeOwnTraining({ lessons: NAMES, organizationId });
 }
 
 type Course = Awaited<ReturnType<typeof ownCourse>>;
@@ -152,15 +144,7 @@ describe("a course whose lessons are named", () => {
     const [first = ""] = lessonIds;
     const [one, another, later] = await Promise.all([1, 2, 3].map(() => ownCourse(world)));
 
-    await db.transaction((tx) =>
-      changeBrief(tx, {
-        change: ({ namings: [at = ""] }) => ({
-          namings: Array.from({ length: MAX_NAMINGS_A_DAY - 1 }, () => at),
-        }),
-        organizationId,
-        trainingId,
-      }),
-    );
+    await leaveOneNaming({ organizationId, trainingId });
 
     const answers = await Promise.all(
       [one, another].map((course) => askForNames(world, foundRow(course))),

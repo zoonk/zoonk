@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type ExamStructure, type TopicFrequency } from "./blueprint-contract";
-import { listTopicLevels, needsTopicFrequency } from "./topic-frequency";
+import { listSubjectsToLookUp, listTopicLevels } from "./topic-frequency";
 
 const citation = { passage: "…", sourceId: "notice" };
 const NOW = new Date("2026-10-07T12:00:00.000Z");
@@ -53,6 +53,7 @@ const papers: TopicFrequency = [
 const looked: ExamStructure = {
   ...enem,
   pastTopicFrequency: {
+    boardCheckedAt: "2026-10-07T10:00:00.000Z",
     checkedAt: "2026-10-07T10:00:00.000Z",
     subjects: [
       {
@@ -70,7 +71,7 @@ const looked: ExamStructure = {
 };
 
 function lookedUpEmpty(checkedAt: string): ExamStructure {
-  return { ...enem, pastTopicFrequency: { checkedAt, subjects: [] } };
+  return { ...enem, pastTopicFrequency: { boardCheckedAt: checkedAt, checkedAt, subjects: [] } };
 }
 
 describe(listTopicLevels, () => {
@@ -119,24 +120,37 @@ describe(listTopicLevels, () => {
   });
 });
 
-describe(needsTopicFrequency, () => {
+function namesDue(structure: ExamStructure, now = NOW, topicFrequency: TopicFrequency = []) {
+  const { board, own } = listSubjectsToLookUp({ now, structure, topicFrequency });
+  return { board: board.map(({ name }) => name), own: own.map(({ name }) => name) };
+}
+
+const NONE = { board: [], own: [] };
+const BOTH = { board: [NATUREZA, HUMANAS], own: [NATUREZA, HUMANAS] };
+const LEFT = { board: [HUMANAS], own: [HUMANAS] };
+
+describe(listSubjectsToLookUp, () => {
   it("looks a subject's topics up once, when past papers rate few of them", () => {
-    expect(needsTopicFrequency({ now: NOW, structure: enem, topicFrequency: papers })).toBe(true);
-    expect(needsTopicFrequency({ now: NOW, structure: looked, topicFrequency: [] })).toBe(false);
+    expect(namesDue(enem, NOW, papers)).toStrictEqual(BOTH);
+    expect(namesDue(looked)).toStrictEqual(NONE);
   });
 
   it("tries again a month later for the subjects a lookup didn't find", () => {
-    const later = new Date("2026-11-20T12:00:00.000Z");
-
-    expect(needsTopicFrequency({ now: later, structure: looked, topicFrequency: [] })).toBe(true);
+    expect(namesDue(looked, new Date("2026-11-20T12:00:00.000Z"))).toStrictEqual(LEFT);
   });
 
   it("tries again a month after a lookup that found nothing", () => {
-    const recent = lookedUpEmpty("2026-09-20T00:00:00.000Z");
-    const old = lookedUpEmpty("2026-08-20T00:00:00.000Z");
+    expect(namesDue(lookedUpEmpty("2026-09-20T00:00:00.000Z"))).toStrictEqual(NONE);
+    expect(namesDue(lookedUpEmpty("2026-08-20T00:00:00.000Z"))).toStrictEqual(BOTH);
+  });
 
-    expect(needsTopicFrequency({ now: NOW, structure: recent, topicFrequency: [] })).toBe(false);
-    expect(needsTopicFrequency({ now: NOW, structure: old, topicFrequency: [] })).toBe(true);
+  it("asks what the board asks elsewhere at once for an exam whose own papers were just looked up", () => {
+    const { boardCheckedAt: _never, ...own } = looked.pastTopicFrequency!;
+
+    expect(namesDue({ ...looked, pastTopicFrequency: own })).toStrictEqual({
+      board: [HUMANAS],
+      own: [],
+    });
   });
 
   it("leaves subjects with a few topics alone", () => {
@@ -145,6 +159,6 @@ describe(needsTopicFrequency, () => {
       subjects: [subject("Redação", "Redação", ["Texto dissertativo-argumentativo"])],
     };
 
-    expect(needsTopicFrequency({ now: NOW, structure: small, topicFrequency: [] })).toBe(false);
+    expect(namesDue(small)).toStrictEqual(NONE);
   });
 });

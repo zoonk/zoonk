@@ -17,7 +17,7 @@ export type DrawnDraft = z.infer<typeof drawnDraftSchema>;
 
 export const NO_DRAFT: DrawnDraft = { dropped: [], onPicture: {}, said: {} };
 
-export function listAllLines({ map, screens }: DrawnDetail): DrawnLine[] {
+function listAllLines({ map, screens }: DrawnDetail): DrawnLine[] {
   return [...screens.flatMap(({ lines }) => lines), ...map];
 }
 

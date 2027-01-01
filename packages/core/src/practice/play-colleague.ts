@@ -1,3 +1,4 @@
+import { practicePersonSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
@@ -13,9 +14,9 @@ export const seeColleaguePart = defineOwnRead({
     hides: z.string(),
     isEnded: z.boolean(),
     limit: z.string(),
-    name: z.string(),
+    opening: z.string(),
+    person: practicePersonSchema,
     situationId: z.string().nullable(),
-    title: z.string(),
     wants: z.string(),
   }),
   run: async ({ db }, { runId }) => {
@@ -25,16 +26,16 @@ export const seeColleaguePart = defineOwnRead({
       return notThere();
     }
 
-    const { cues, hides, limit, person, title, wants } = page.scene;
+    const { cues, hides, limit, opening, person, wants } = page.scene;
 
     return {
       cues,
       hides,
       isEnded: run.endedAt !== null,
       limit,
-      name: person.name,
+      opening,
+      person,
       situationId: run.situationId,
-      title,
       wants,
     };
   },

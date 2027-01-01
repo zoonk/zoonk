@@ -5,15 +5,7 @@ import {
 } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 
 /** What a line does on its screen, so an editor sets it as the lesson does. */
-export type LineRole =
-  | "button"
-  | "label"
-  | "miss"
-  | "question"
-  | "right"
-  | "text"
-  | "title"
-  | "why";
+type LineRole = "button" | "label" | "miss" | "question" | "right" | "text" | "title" | "why";
 
 /** One thing the lesson says, by where it is in its words. */
 export type DrawnLine = { at: string; role: LineRole; text: string };

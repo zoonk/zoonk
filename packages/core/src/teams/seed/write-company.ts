@@ -25,6 +25,7 @@ import { finishWork, startWork } from "../work/finish-work";
 import { giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
 import { type WorkFacts } from "../work/work-facts";
+import { writeDrawnLesson } from "./write-drawn-lesson";
 import { AI_PRICE_MICROS, writeContract, writePlan } from "./write-plan";
 
 type DaysAgo = number;
@@ -159,6 +160,11 @@ export class CompanyWriter {
     }: { isDraft?: boolean; isOpen?: boolean; keeper: string; mark?: number; situationId?: string },
   ): Promise<SeededTeamsCourse & { mark?: number; trainingId: string }> {
     const written = await writeSeedTeamsCourse(db, { course, organizationId: this.organizationId });
+
+    for (const { id: lessonId, key } of written.lessons.filter(({ isDrawn }) => isDrawn)) {
+      // oxlint-disable-next-line no-await-in-loop -- Two of them can bring the same picture.
+      await writeDrawnLesson({ key, lessonId });
+    }
 
     const { keeper, ...attrs } = training;
     const test = training.mark === undefined ? undefined : written.lessons.at(-1);

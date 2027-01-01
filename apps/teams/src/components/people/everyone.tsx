@@ -1,6 +1,7 @@
 "use client";
 
 import { useRoleName } from "@/components/app/use-role-name";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { findMorePeopleAction } from "@/lib/actions/company-actions";
 import { getPersonPath } from "@/lib/lead-paths";
 import { type listPeople } from "@zoonk/core/teams/people/list-people";
@@ -91,7 +92,9 @@ function PersonItem({ company, person }: { company: string; person: Person }) {
   const { id } = person;
   const isPicked = picked.some((one) => one.id === id);
 
-  const face = <PersonFace isNamed isPicked={isPicked} person={person} size={FACE_SIZE} />;
+  const face = (
+    <PersonFace isNamed isPicked={isPicked} person={toFacePerson(person)} size={FACE_SIZE} />
+  );
 
   return (
     <li className="flex min-w-0">

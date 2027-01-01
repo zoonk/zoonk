@@ -22,9 +22,17 @@ export async function getPlace({ company, personId }: { company: string; personI
   return askTeams(seePlace, { company, input: { personId } });
 }
 
-export async function getGroup({ company, groupId }: { company: string; groupId: string }) {
+export async function getGroup({
+  company,
+  ...input
+}: {
+  company: string;
+  groupId: string;
+  /** How many of its people. */
+  shown?: number;
+}) {
   "use cache: private";
-  return askTeams(seeGroup, { company, input: { groupId } });
+  return askTeams(seeGroup, { company, input });
 }
 
 export async function getProgress({

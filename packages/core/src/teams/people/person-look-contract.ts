@@ -34,6 +34,8 @@ export const shownPersonSchema = z.object({
   name: z.string(),
 });
 
+export type ShownPerson = z.output<typeof shownPersonSchema>;
+
 /** The column is text, so one we don't know shows as none. */
 export function toDrawnFace(face: string | null): DrawnFace | null {
   return DRAWN_FACES.find((one) => one === face) ?? null;

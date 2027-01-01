@@ -292,9 +292,10 @@ describe("somebody's first month", () => {
     await expect(listDays(world, theo.id)).resolves.toStrictEqual([
       ["Laptop, headset, badge", "2026-06-02"],
       ["Get your headset", "2026-06-03"],
-      ["How we answer customers", "2026-06-03"],
       ["Coffee together", "2026-06-03"],
       ["Write two notes", "2026-06-04"],
+      // Not finished, so it comes after everything that is.
+      ["How we answer customers", "2026-06-03"],
       ["Listen to three calls", "2026-06-08"],
       ["The sofa arrived torn", "2026-06-09"],
       ["Talk about the week", "2026-06-10"],

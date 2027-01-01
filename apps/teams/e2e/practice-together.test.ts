@@ -38,9 +38,10 @@ test("two colleagues practice on two phones: one shows a code, and the other lan
     });
 
   await page.goto(`/c/${company}/practice`);
-  await page.getByRole("link", { name: "Practice with a colleague" }).click();
+  await page.getByRole("link", { name: "Diane, a customer" }).click();
   await readNotice(page);
-  await page.getByRole("link", { name: title }).click();
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: "With a colleague" }).click();
   await page.getByRole("button", { name: "Yourself" }).click();
 
   await expect(page.getByRole("heading", { name: "Your colleague scans this" })).toBeVisible();
@@ -51,7 +52,6 @@ test("two colleagues practice on two phones: one shows a code, and the other lan
   const other = await phone.newPage();
   await other.goto(`/c/${company}/practice/together`);
   await readNotice(other);
-  await other.getByRole("button", { name: "I have a code" }).click();
   await other.getByRole("textbox").fill(code);
 
   await expect(other.getByRole("heading", { name: "You’re Diane" })).toBeVisible();

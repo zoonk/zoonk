@@ -32,6 +32,21 @@ A quick lesson, a second take, one that goes further, one in a learner's world a
 
 `remake-drawn-lesson.ts` makes a lesson from an edited program and edited words, past the same checks, with no model call. Staff reach it with `pnpm zoonk staff drawings`, and what they propose is a content fix like any other (`Lesson setDrawing`): the drawing is saved with the proposal, and approving publishes the screens that name it ([how to fix one](../../../../../.agents/skills/zoonk-staff-data/references/fix-a-drawn-lesson.md)). The program is untrusted there too, whoever sent it. A stored lesson gets a fix to this folder's code the same way, with nothing edited: `isLessonAsItIs` compares what came out, never what was sent.
 
+An approved lesson of ours that has no drawing yet gets its first one the same way, at version 0. The lessons on laws come in like that.
+
+## Changing its words
+
+A company edits a lesson where its words stand: under the drawing and on it. No model is called.
+
+- `drawn-lines.ts` lists every line by where it is in `words`, and changes them by the same names. A case or a try goes whole (`drop`), and only while the lesson still works without it.
+- **The words on the drawing** are written by its program, so nobody edits those there. `words.drawn` says what each says instead, `recordLesson` puts them on after the program ran, and everything after that (the ruler, the book, the pictures) sees only the new ones.
+- **A number that's on the drawing too can't change under it alone** (`numbers-on-picture.ts`): a bar drawn for 30 days would still say 30.
+- `publish-drawn-lesson.ts` in `brands/courses` runs it for a dashboard, through the API since the browser is only there (`/internal/drawn-lessons`), and for a company's own AI, whose change waits for a person.
+
+## In another language
+
+The same drawing says it again (`translate-words.ts`): one call for the words under it and on it, never a new drawing. `word-room.ts` measures how many letters fit where each word stands, from the book, and the call is told so. What still doesn't fit goes back once. Teams uses it for a course's other languages ([lesson-translation.ts](../../teams/languages/lesson-translation.ts)), and tells the call which rules an earlier try left out.
+
 ## Running what a model wrote
 
 - The program runs in QuickJS with a time and memory limit and no access to anything (`program/`). Its markup is read outside that engine against one list of tags and attributes (`find-forbidden.ts`).
