@@ -982,26 +982,26 @@ msgstr "Przewiń w prawo"
 #: src/_components/people-meter.tsx
 msgctxt "2AloPe"
 msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
-msgstr ""
+msgstr "Ukończyło {done, number} z {total, plural, one {# osoby} few {# osób} many {# osób} other {# osoby}}"
 
 #. Read aloud right after how many people have finished a course: how many more have started it.
 #: src/_components/people-meter.tsx
 msgctxt "V1zt2d"
 msgid ", {count, number} under way"
-msgstr ""
+msgstr ", w trakcie: {count, number}"
 
 #. Read aloud right after a person's name: they've started a course and haven't finished it.
 #: src/_components/person-face.tsx
 msgctxt "iqrQX3"
 msgid ", under way"
-msgstr ""
+msgstr ", w trakcie"
 
 #. Read aloud after a few people's names, as the last item of the list: how many more there are.
 #: src/_components/person-face.tsx
 #: src/plan/plan-suggestion-context.tsx
 msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {# więcej}}"
+msgstr "{count, plural, one {jeszcze #} few {jeszcze #} many {jeszcze #} other {jeszcze #}}"
 
 #: src/_components/picture-card.tsx
 #: src/_components/stop-row.tsx

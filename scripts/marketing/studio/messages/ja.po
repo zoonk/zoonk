@@ -2532,6 +2532,7 @@ msgstr "日付とデータの欠損"
 #: src/demo/school-family.tsx
 #: src/demo/school-principal.tsx
 #: src/demo/school-student.tsx
+#: src/demo/school-teacher.tsx
 #: src/demo/school-town.tsx
 msgctxt "schoolDemo.zWgbGg"
 msgid "Today"
@@ -2554,19 +2555,45 @@ msgid "Which one is the same as 6/8?"
 msgstr "6/8と同じ大きさなのはどれ？"
 
 #: src/demo/school-camera.tsx
-#: src/demo/school-family.tsx
 #: src/demo/school-student.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.z-A3ay"
 msgid "Ratios test"
 msgstr "比のテスト"
 
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.StcK67"
+msgid "Library"
+msgstr "ライブラリ"
+
+#: src/demo/school-code.tsx
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
+#: src/demo/school-teacher.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.MRCTCm"
 msgid "Tables of equal ratios"
 msgstr "等しい比の表"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-give.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "同じ色の絵の具"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.bv6fnw"
+msgid "Fractions of the same size"
+msgstr "大きさの等しい分数"
+
+#: src/demo/school-code.tsx
+msgctxt "schoolDemo.EGyqZU"
+msgid "Same slice, another name"
+msgstr "同じ大きさ、別の表し方"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
@@ -2581,6 +2608,12 @@ msgstr "値段と速さ"
 msgctxt "schoolDemo.K5RwoT"
 msgid "Percent of a number"
 msgstr "数の百分率"
+
+#: src/demo/school-family-letter.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.nZsKcI"
+msgid "Room 12"
+msgstr "6年1組の教室"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.y1Z3or"
@@ -2608,16 +2641,27 @@ msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
 msgstr "金曜日の博物館見学に、Saraさんは参加できますか？"
 
-#: src/demo/school-family.tsx
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.4JfkmJ"
-msgid "Ten questions on ratios"
-msgstr "比の問題10問"
+#. Over what a teacher may give a class. {name} is the class, such as 6A.
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.LEWPj-"
+msgid "What should {name} do?"
+msgstr "{name}に何を出しますか？"
 
-#: src/demo/school-family.tsx
-msgctxt "schoolDemo.BCokWE"
-msgid "My street, drawn"
-msgstr "わたしの家の前の道（絵）"
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.qm_eL5"
+msgid "Something else"
+msgstr "その他"
+
+#: src/demo/school-keys.tsx
+msgctxt "schoolDemo.Z0sD8D"
+msgid "How students log in"
+msgstr "生徒のログイン方法"
+
+#. The title of a lesson in a language: what you say while you have lunch.
+#: src/demo/school-language.tsx
+msgctxt "schoolDemo.E6vp3z"
+msgid "At lunch"
+msgstr "昼食のとき"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
@@ -2645,11 +2689,6 @@ msgid "One more"
 msgstr "もう1まい"
 
 #: src/demo/school-library.tsx
-msgctxt "schoolDemo.bv6fnw"
-msgid "Fractions of the same size"
-msgstr "大きさの等しい分数"
-
-#: src/demo/school-library.tsx
 msgctxt "schoolDemo.-yksJM"
 msgid "Fractions and decimals on a line"
 msgstr "数直線上の分数と小数"
@@ -2668,24 +2707,6 @@ msgstr "分数の足し算と引き算"
 msgctxt "schoolDemo.6YrjM5"
 msgid "Change one unit into another"
 msgstr "単位の換算"
-
-#: src/demo/school-library.tsx
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.StcK67"
-msgid "Library"
-msgstr "ライブラリ"
-
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "同じ色の絵の具"
-
-#: src/demo/school-library.tsx
-msgctxt "schoolDemo.EGyqZU"
-msgid "Same slice, another name"
-msgstr "同じ大きさ、別の表し方"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.L4bzMh"
@@ -2765,52 +2786,27 @@ msgid "A plant in the dark"
 msgstr "暗いところの植物"
 
 #: src/demo/school-student.tsx
+msgctxt "schoolDemo.4JfkmJ"
+msgid "Ten questions on ratios"
+msgstr "比の問題10問"
+
+#: src/demo/school-student.tsx
 msgctxt "schoolDemo.wcTWRH"
 msgid "My street, in 150 words"
 msgstr "わたしの家の前の道を300字で"
 
 #: src/demo/school-student.tsx
-msgctxt "schoolDemo.xI7xvP"
-msgid "Need to talk?"
-msgstr "だれかに話したい？"
-
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.nZsKcI"
-msgid "Room 12"
-msgstr "6年1組の教室"
+msgctxt "schoolDemo.JXdbo8"
+msgid "Done"
+msgstr "完了"
 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.w2QYQi"
 msgid "18 of 24 students walk to school. What percent is that?"
 msgstr "24人中18人が歩いて学校に来ます。何％でしょう？"
 
+#. Something a teacher may give a class.
 #: src/demo/school-tests.tsx
-msgctxt "schoolDemo.2KSXxU"
-msgid "Give work"
-msgstr "課題を出す"
-
-#. [button] Starts giving a class something to write.
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.PR2IV_"
-msgid "Give it to {name}"
-msgstr "{name}に出す"
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.Im3Sir"
-msgid "One long recess or two?"
-msgstr "休み時間は長く1回？それとも2回？"
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.nYV8FK"
-msgid "Your school may have one long recess or two short ones. Write to the principal: say which one you’d choose and why."
-msgstr "休み時間を長く1回にするか、短く2回にするか。どちらがよいか、その理由も入れて、校長先生に手紙を書きましょう。"
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.iuaBDC"
-msgid "Room 12 had one recess after lunch, long enough to finish a game. By two o’clock, half the room was looking at the door."
-msgstr "6年1組の休み時間は昼食のあとの1回で、遊びを最後まで楽しめる長さでした。でも2時になるころには、クラスの半分がドアのほうを見ていました。"
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.tjb6fJ"
-msgid "What two classes tried"
-msgstr "2つのクラスが試したこと"
+msgctxt "schoolDemo.C9TCI5"
+msgid "A test"
+msgstr "テスト"
