@@ -37,6 +37,10 @@ type Code = LanguageOptions[number]["code"];
 /** By class, what was changed from the report: what it learns, and what its students read at home. */
 type Picked = { reads: Record<string, string>; to: Record<string, string> };
 
+/** Under the class's name on a phone and beside it on a computer: two lists, and a third or a line across both. */
+const ANSWERS_CLASS =
+  "grid w-full grid-cols-2 gap-2 empty:hidden sm:w-80 *:data-[slot=native-select-wrapper]:w-full [&>:nth-child(n+3)]:col-span-2";
+
 /** What a class learns with what's picked for it: null without a language, and undefined while it isn't said. */
 function readPicked({
   duolingo: { hasLanguages, teaches },
@@ -83,7 +87,7 @@ function ClassLanguage({
 
   if (!mayLearn) {
     return (
-      <p className="text-muted-foreground w-full pb-1 text-sm">
+      <p className="text-muted-foreground col-span-2 text-sm">
         {t("Comes without a language. Language lessons are for 11 and older.")}
       </p>
     );
@@ -239,30 +243,32 @@ export function CheckLanguages({
                 <ListRowTitle>{one.name}</ListRowTitle>
                 <ListRowDescription>{toCount(one)}</ListRowDescription>
               </ListRowContent>
-              {!one.isHere && seen.grades.length > 1 && (
-                <ClassGrade
-                  {...shared}
-                  classKey={one.key}
-                  // A small class follows the grade of the one it's from.
-                  key={one.gradeKeys.join(" ")}
-                  name={one.name}
-                  saved={one.gradeKeys}
-                />
-              )}
-              {hasLanguages && (
-                <ClassLanguage
-                  duolingo={duolingo}
-                  languages={languages}
-                  one={one}
-                  onPick={(what, code) =>
-                    setPicked((before) => ({
-                      ...before,
-                      [what]: { ...before[what], [one.key]: code },
-                    }))
-                  }
-                  picked={picked}
-                />
-              )}
+              <div className={ANSWERS_CLASS}>
+                {!one.isHere && seen.grades.length > 1 && (
+                  <ClassGrade
+                    {...shared}
+                    classKey={one.key}
+                    // A small class follows the grade of the one it's from.
+                    key={one.gradeKeys.join(" ")}
+                    name={one.name}
+                    saved={one.gradeKeys}
+                  />
+                )}
+                {hasLanguages && (
+                  <ClassLanguage
+                    duolingo={duolingo}
+                    languages={languages}
+                    one={one}
+                    onPick={(what, code) =>
+                      setPicked((before) => ({
+                        ...before,
+                        [what]: { ...before[what], [one.key]: code },
+                      }))
+                    }
+                    picked={picked}
+                  />
+                )}
+              </div>
             </ListRow>
           ))}
         </ListGroup>
