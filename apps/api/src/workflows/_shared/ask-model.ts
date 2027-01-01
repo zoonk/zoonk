@@ -5,7 +5,7 @@ import { isBatchPendingStep } from "./steps/batch-steps";
 
 const POLL = "10m";
 /** A batch ends within a day, answered or not. */
-const MAX_POLLS = 150;
+const MAX_POLLS = 144;
 
 /**
  * One model call for work somebody may need now, or that can wait a day for about half the price. The step that

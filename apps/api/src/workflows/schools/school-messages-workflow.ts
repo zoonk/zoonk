@@ -128,6 +128,7 @@ export async function schoolMessagesWorkflow({ at }: { at?: string } = {}): Prom
   "use workflow";
 
   if (at) {
+    // oxlint-disable-next-line zoonk/no-long-wait -- It is under two minutes: what its sender may still take back.
     await sleep(new Date(at));
   }
 
