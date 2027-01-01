@@ -1,6 +1,6 @@
 # Zoonk for Schools
 
-How the schools app (`apps/schools`, its iPhone and Android apps) shows a school. Its readers aren't learners: a teacher with 26 children coming in, a principal looking for one of them, a mother at 21:40 on an old phone, a child of six who can't read. Most aren't used to technology. So the app does the thinking, and each of them can say in two seconds what a page is and what to press. Everything here comes on top of [the design system](../SKILL.md) and [show before you say](show-first.md). Who may see what is in [the app's guide](../../../../apps/schools/AGENTS.md).
+How the schools app (`apps/schools`, its iPhone and Android apps) shows a school. Its readers aren't learners: a teacher with 26 children coming in, a principal looking for one of them, a mother at 21:40 on an old phone, a child of six who can't read. Most aren't used to technology. So the app does the thinking, and each of them says in two seconds what a page is and what to press. Everything here comes on top of [the design system](../SKILL.md) and [show before you say](show-first.md). Who may see what is in [the app's guide](../../../../apps/schools/AGENTS.md).
 
 ## Circles are who, pictures are what
 
