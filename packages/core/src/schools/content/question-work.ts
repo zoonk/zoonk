@@ -109,6 +109,38 @@ export async function listQuestionWriting({
   return rows.filter(({ piece }) => piece === "questions");
 }
 
+type Found = { asked: AskedQuestions; id: string; rows: Writing[] };
+
+/** What's everyone's about each: what it is, and every set somebody had written. */
+export async function findQuestionWriting({
+  ids,
+  stage,
+  topicId,
+}: {
+  ids: readonly string[];
+  stage: ContentStage | null;
+  /** Whose first questions are its own until they're there, and its skills come before them. */
+  topicId?: string | null;
+}): Promise<(Found | null)[]> {
+  return Promise.all(
+    [...new Set(ids)].map(async (id) => {
+      const asked = await findAskedQuestions(id);
+
+      return (
+        asked && {
+          asked,
+          id,
+          rows: await listQuestionWriting({
+            ids: [...new Set([id, asked.skillId ?? id, topicId ?? id])],
+            language: asked.language,
+            stage,
+          }),
+        }
+      );
+    }),
+  );
+}
+
 /** Whether a set that was asked for then is over, whoever's it was. */
 export function hasEndedSince(rows: readonly Writing[], askedAt: Date): boolean {
   return rows.some(({ endedAt }) => endedAt !== null && endedAt >= askedAt);

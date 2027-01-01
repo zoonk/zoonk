@@ -1,7 +1,7 @@
 "use server";
 
 import { type ChangeAnswer, runChange } from "@/lib/run-change";
-import { askQuestions } from "@zoonk/core/schools/library/ask-questions";
+import { askQuestions, askRoundQuestions } from "@zoonk/core/schools/library/ask-questions";
 import { askPlanChange } from "@zoonk/core/schools/teaching/ask-plan-change";
 import {
   answerNewerPlan,
@@ -24,6 +24,13 @@ export async function savePlansAction(sent: Unchecked<z.input<typeof savePlans.i
 /** Three more questions on each of these, written for everyone. */
 export async function askQuestionsAction(sent: Unchecked<z.input<typeof askQuestions.input>>) {
   return runChange(askQuestions, sent);
+}
+
+/** The same for an office's test of many classes. */
+export async function askRoundQuestionsAction(
+  sent: Unchecked<z.input<typeof askRoundQuestions.input>>,
+) {
+  return runChange(askRoundQuestions, sent);
 }
 
 /** A topic for a class, on the time it came from or its next empty one. */

@@ -1,9 +1,13 @@
 import "server-only";
-import { askSchoolNow, changeSchool } from "../access/run-school-capability";
-import { type SchoolAnswer } from "../access/school-answer";
+import { askSchool, askSchoolNow, changeSchool } from "../access/run-school-capability";
+import { type SchoolAnswer, withData } from "../access/school-answer";
+import { QUESTIONS_A_PRESS } from "../content/question-work";
+import { type QuestionsMaking, getQuestionsMaking } from "../library/questions-making";
 import { listGradeItems } from "../library/shared-items";
 import { listCandidates } from "../tests/list-candidates";
-import { pickAnother, spreadLevels } from "../tests/pick-test";
+import { HEARD_TEST_SKILLS, pickAnother, spread, spreadLevels } from "../tests/pick-test";
+import { type TestStart } from "../tests/test-start";
+import { isHeardAt } from "../work/old-enough";
 import { addRoundTests, changeRoundTest } from "./draft-round";
 import { takeBackRound } from "./give-round";
 import { listRoundCopies } from "./list-copies";
@@ -11,11 +15,14 @@ import { ROUND_QUESTIONS } from "./round-rules";
 import { seeRound, seeRoundTest } from "./see-round";
 import { spreadOver } from "./spread-over";
 
+/** A few questions on each of these are a whole test. */
+const ROUND_TOPICS = 7;
+
 /**
- * The questions a grade's test starts with, by a rule anyone can follow: one on each thing its curriculum asks, from
+ * What a grade's test starts with, by a rule anyone can follow: one question on each thing its curriculum asks, from
  * the first to the last of the year, and more on each when there's room.
  */
-async function pickForGrade({
+async function startForGrade({
   age,
   curriculum,
   gradeKey,
@@ -25,9 +32,9 @@ async function pickForGrade({
   curriculum: string | null;
   gradeKey: string;
   subjectKey: string;
-}): Promise<string[]> {
+}): Promise<TestStart> {
   if (age === null || curriculum === null) {
-    return [];
+    return { itemIds: [], missingIds: [] };
   }
 
   const items = await listGradeItems({ curriculum, gradeKey, subjectKey });
@@ -35,15 +42,58 @@ async function pickForGrade({
   const candidates = skillIds.length > 0 ? await listCandidates({ age, skillIds }) : [];
   const bySkill = Map.groupBy(candidates, ({ skillId }) => skillId);
 
-  return spreadOver({
+  const itemIds = spreadOver({
     groups: items.map((item) =>
       spreadLevels(item.skillIds.flatMap((id) => bySkill.get(id) ?? [])).map(({ id }) => id),
     ),
     most: ROUND_QUESTIONS,
   });
+
+  const most = isHeardAt(age) ? HEARD_TEST_SKILLS : ROUND_TOPICS;
+  // What a class writes isn't a question to pick an answer of.
+  const topics = spread(
+    items.filter(({ isWriting }) => !isWriting),
+    most,
+  );
+
+  const isThin = itemIds.length * 2 < most * QUESTIONS_A_PRESS;
+
+  return {
+    itemIds,
+    missingIds: isThin
+      ? topics.filter((topic) => !topic.skillIds.some((id) => bySkill.has(id))).map(({ id }) => id)
+      : [],
+  };
 }
 
-/** Adds a test for each of these grades in one subject, with its questions picked where they can be ours. */
+/** What a grade's test with no questions could have: some to make, or how many are there to start with. */
+export type RoundTestStart = { count: number; making: QuestionsMaking | null };
+
+/** Asked where an office opens one that's empty. */
+export async function getRoundTestStart(
+  roundTestId: string,
+): Promise<SchoolAnswer<RoundTestStart | null>> {
+  "use cache: private";
+
+  return withData(await askSchool(seeRoundTest, { roundTestId }), async (test) => {
+    const { age, hasLessons } = test;
+    const start = hasLessons ? await startForGrade(test) : { itemIds: [], missingIds: [] };
+
+    const making = await getQuestionsMaking({
+      about: { roundTestId },
+      age,
+      ask: askSchool,
+      ids: start.missingIds,
+    });
+
+    return { data: { count: start.itemIds.length, making }, status: "ready" };
+  });
+}
+
+/**
+ * Adds a test for each of these grades in one subject, with its questions picked where they can be ours. One that's
+ * there and still has none gets them.
+ */
 export async function addTestsToRound({
   gradeKeys,
   roundId,
@@ -66,7 +116,9 @@ export async function addTestsToRound({
     grades.map(async ({ age, key: gradeKey, subjects }) => {
       const { curriculum = null } = subjects.find(({ key }) => key === subjectKey) ?? {};
 
-      const itemIds = hasBank ? await pickForGrade({ age, curriculum, gradeKey, subjectKey }) : [];
+      const { itemIds } = hasBank
+        ? await startForGrade({ age, curriculum, gradeKey, subjectKey })
+        : { itemIds: [] };
 
       return { asks: itemIds.map((itemId) => ({ itemId })), gradeKey };
     }),

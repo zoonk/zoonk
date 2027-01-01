@@ -1,3 +1,4 @@
+import { askRoundQuestions, seeAskedForRound } from "../library/ask-questions";
 import { fixRoundKey, keepRoundKey } from "./correct-round";
 import { addRoundTests, changeRound, changeRoundTest, draftRound, dropRound } from "./draft-round";
 import { giveRound, moveRound, takeBackRound } from "./give-round";
@@ -10,6 +11,7 @@ import { seeTestsLeft } from "./see-tests-left";
 /** A test many classes take at once, by the office that makes it: a town's, or one school's. */
 export const ROUND_CAPABILITIES = [
   addRoundTests,
+  askRoundQuestions,
   changeRound,
   changeRoundTest,
   draftRound,
@@ -20,6 +22,7 @@ export const ROUND_CAPABILITIES = [
   listRoundCopies,
   listRoundRooms,
   moveRound,
+  seeAskedForRound,
   seeRound,
   seeRoundTest,
   seeRounds,

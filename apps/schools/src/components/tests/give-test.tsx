@@ -4,7 +4,7 @@ import { getTestPath } from "@/lib/school-paths";
 import { makeTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
-import { type QuestionsMaking } from "@zoonk/core/schools/library/ask-questions";
+import { type QuestionsMaking } from "@zoonk/core/schools/library/questions-making";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type OwnTest } from "@zoonk/core/schools/tests/own-tests";
 import { type TestStarts } from "@zoonk/core/schools/tests/test-start";

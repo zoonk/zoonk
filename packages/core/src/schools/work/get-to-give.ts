@@ -7,7 +7,7 @@ import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
-import { type QuestionsMaking, getQuestionsMaking } from "../library/ask-questions";
+import { type QuestionsMaking, getQuestionsMaking } from "../library/questions-making";
 import { pictureSkills } from "../library/skill-pictures";
 import { type TextToRead, readReadingText } from "../reading/reading-texts";
 import { listTopicsNow } from "../room/topics-now";

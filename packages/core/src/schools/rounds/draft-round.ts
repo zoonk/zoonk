@@ -227,8 +227,17 @@ export const addRoundTests = defineSchoolChange({
       return { content: toDraftContent(questions), gradeKey, roundId, subjectKey };
     });
 
-    // One that's there already keeps its questions.
-    await db.insert(tables.roundTests).values(rows).onConflictDoNothing();
+    const { roundTests } = tables;
+
+    // One that's there already keeps its questions, and one with none yet gets these.
+    await db
+      .insert(roundTests)
+      .values(rows)
+      .onConflictDoUpdate({
+        set: { content: sql`excluded.content` },
+        setWhere: sql`jsonb_array_length(${roundTests.content} -> 'questions') = 0`,
+        target: [roundTests.roundId, roundTests.gradeKey, roundTests.subjectKey],
+      });
 
     return {
       after: { grades: grades.map(({ gradeKey }) => gradeKey), subjectKey, title },

@@ -60,6 +60,14 @@ describe("what the year's first test starts with", () => {
     await expect(findFirst()).resolves.toMatchObject({ ids, state: "writing" });
   });
 
+  it("starts where the year does for a class with no year before", async () => {
+    const school = await makeOneSchool({ classes: [CLASS] });
+    const { curriculum, itemIds } = await makeCurriculum({ items: 12 });
+    classSubjectId = await followCurriculum(school, { curriculum });
+
+    await expect(findFirst()).resolves.toMatchObject({ ids: itemIds.slice(0, 6), state: "none" });
+  });
+
   it("starts with what there is once half of it is there", async () => {
     const [first = "", second = "", , fourth = ""] = beforeIds;
     const skillIds = [await writeFor(first), await writeFor(second)];

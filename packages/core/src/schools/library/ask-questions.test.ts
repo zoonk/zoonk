@@ -14,7 +14,8 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
 import { takeContentWork } from "../content/take-content-work";
 import { beginWriting } from "../content/writing-run";
-import { askQuestions, getQuestionsMaking } from "./ask-questions";
+import { askQuestions } from "./ask-questions";
+import { getQuestionsMaking } from "./questions-making";
 
 const CLASS = { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] } as const;
 

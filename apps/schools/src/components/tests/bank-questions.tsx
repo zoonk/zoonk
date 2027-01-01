@@ -1,6 +1,6 @@
 "use client";
 
-import { type QuestionsMaking } from "@zoonk/core/schools/library/ask-questions";
+import { type QuestionsMaking } from "@zoonk/core/schools/library/questions-making";
 import { Button } from "@zoonk/ui/components/button";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
@@ -53,7 +53,7 @@ export function BankQuestions({
         questions.length === 0 &&
         (renderEmpty?.(making) ?? (
           <MakeFirstQuestions
-            key={making.ids.join()}
+            key={making.ids.join(" ")}
             making={making}
             onAsked={again}
             picture={getKindPicture("test")}
@@ -72,7 +72,7 @@ export function BankQuestions({
         </Button>
       )}
       {making && questions.length > 0 && !bank.hasMore && (
-        <MakeMoreQuestions key={`more:${making.ids.join()}`} making={making} onAsked={again} />
+        <MakeMoreQuestions key={`more:${making.ids.join(" ")}`} making={making} onAsked={again} />
       )}
     </div>
   );

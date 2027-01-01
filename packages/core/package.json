@@ -1443,6 +1443,7 @@
     "./schools/library/own-library-lessons": "./src/schools/library/own-library-lessons.ts",
     "./schools/library/plan-content": "./src/schools/library/plan-content.ts",
     "./schools/library/public-codes": "./src/schools/library/public-codes.ts",
+    "./schools/library/questions-making": "./src/schools/library/questions-making.ts",
     "./schools/library/shared-items": "./src/schools/library/shared-items.ts",
     "./schools/library/shared-tasks": "./src/schools/library/shared-tasks.ts",
     "./schools/library/skill-codes": "./src/schools/library/skill-codes.ts",

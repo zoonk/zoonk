@@ -4,10 +4,21 @@ const DRAFT_LENGTH = 10;
 /** An easy, a middle and a hard one: paper asks them all, and a screen two of them. */
 const FIRST_TEST_PER_SKILL = 3;
 export const FIRST_TEST_SKILLS = 6;
+/** A child who hears each question is asked fewer. */
+export const HEARD_TEST_SKILLS = 3;
 const ASKED_PER_SKILL = 2;
 
 function byLevel(a: TestCandidate, b: TestCandidate): number {
   return (a.difficulty ?? 0) - (b.difficulty ?? 0) || a.id.localeCompare(b.id);
+}
+
+/** A few of a list in the year's own order, from its first to its last, so a test isn't all about what comes first. */
+export function spread<Item>(items: readonly Item[], most: number): Item[] {
+  const length = Math.min(items.length, most);
+
+  return Array.from({ length }, (_, turn) => Math.floor((turn * items.length) / length)).flatMap(
+    (at) => items.slice(at, at + 1),
+  );
 }
 
 /** One of each group in turn, so none is asked much more than another. */

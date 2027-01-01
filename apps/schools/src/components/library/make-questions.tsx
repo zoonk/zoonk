@@ -1,10 +1,10 @@
 "use client";
 
-import { askQuestionsAction } from "@/lib/plan-actions";
+import { askQuestionsAction, askRoundQuestionsAction } from "@/lib/plan-actions";
 import { useChange } from "@/lib/use-change";
 import { useLookAgain } from "@/lib/use-look-again";
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
-import { type QuestionsMaking } from "@zoonk/core/schools/library/ask-questions";
+import { type QuestionsMaking } from "@zoonk/core/schools/library/questions-making";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -15,6 +15,12 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { SchoolCover } from "../look/school-cover";
 import { useWaitWords } from "../plan/use-wait-words";
+
+function send({ about, ...asked }: Pick<QuestionsMaking, "about" | "age" | "ids">) {
+  return "roundTestId" in about
+    ? askRoundQuestionsAction({ about, ...asked })
+    : askQuestionsAction({ about, ...asked });
+}
 
 /** Some more of them, written for everyone: on their way, one press from it, or why nobody can. */
 function useMaking({ making, onAsked }: { making: QuestionsMaking; onAsked?: () => void }) {
@@ -49,7 +55,7 @@ function useMaking({ making, onAsked }: { making: QuestionsMaking; onAsked?: () 
     ask:
       mayAsk && !isWriting && (state === "none" || state === "failed")
         ? () =>
-            change(() => askQuestionsAction({ about, age, ids }), {
+            change(() => send({ about, age, ids }), {
               onDone: () => {
                 setAskedFrom(making);
                 look();

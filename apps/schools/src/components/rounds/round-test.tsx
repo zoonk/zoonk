@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  addRoundTestsAction,
   changeRoundAction,
   changeRoundTestAction,
   fixRoundKeyAction,
@@ -11,6 +12,7 @@ import { makeRoundTest } from "@/lib/tests/test-making";
 import { useChange } from "@/lib/use-change";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type RoundPage } from "@zoonk/core/schools/rounds/get-round";
+import { type RoundTestStart } from "@zoonk/core/schools/rounds/make-round";
 import { type SeenRoundTest } from "@zoonk/core/schools/rounds/see-round";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -30,12 +32,14 @@ import { useState } from "react";
 import { Choices } from "../app/choices";
 import { FormSheet } from "../app/form-sheet";
 import { SchoolLink } from "../app/school-link";
+import { MakeFirstQuestions } from "../library/make-questions";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { AddQuestion } from "../tests/add-question";
 import { AddQuestionButton } from "../tests/add-question-button";
 import { DraftQuestions } from "../tests/draft-questions";
 import { KeySheet } from "../tests/key-sheet";
+import { useTestLength } from "../tests/use-test-length";
 import { useRoundReasons } from "./use-round-reasons";
 
 type Question = SeenRoundTest["questions"][number];
@@ -174,14 +178,67 @@ function ShareRight({ share }: { share: number | undefined }) {
   );
 }
 
+/** One with nothing asked yet: what has to be made first, the questions there are, or the first one by hand. */
+function BlankCover({
+  onAdd,
+  start,
+  test: { gradeKey, roundId, subjectKey },
+}: {
+  onAdd: () => void;
+  start: RoundTestStart | null;
+  test: SeenRoundTest;
+}) {
+  const t = useExtracted();
+  const showLength = useTestLength();
+  const { change, pending } = useChange(useRoundReasons());
+  const count = start?.count ?? 0;
+  const picture = getKindPicture("test");
+  const nothing = t("No questions yet");
+
+  if (start?.making) {
+    return <MakeFirstQuestions making={start.making} picture={picture} title={nothing} />;
+  }
+
+  const fill = () =>
+    change(() => addRoundTestsAction({ gradeKeys: [gradeKey], roundId, subjectKey }));
+
+  return (
+    <CoverShelf>
+      <SchoolCover
+        actions={
+          start && (
+            <EnterButton busy={pending} onClick={count > 0 ? fill : onAdd} size="lg">
+              {count > 0
+                ? t({
+                    description: "[button] Opens a new test with its questions already picked.",
+                    message: "See the questions",
+                  })
+                : t({
+                    description: "[test-question] Puts one more question in a test.",
+                    id: "addTestQuestion",
+                    message: "Add a question",
+                  })}
+            </EnterButton>
+          )
+        }
+        picture={picture}
+        title={count > 0 ? showLength({ questions: count }) : nothing}
+      />
+    </CoverShelf>
+  );
+}
+
 /** What one grade is asked in one subject. Once classes have it, only a key that was wrong changes. */
 export function RoundTestScreen({
   shares,
+  start,
   test,
   wrongKeys,
 }: {
   /** By question, how many got it right. Empty until it's over. */
   shares: Record<string, number>;
+  /** What it could start with, for whoever may still fill one that's empty. */
+  start: RoundTestStart | null;
   test: SeenRoundTest;
   wrongKeys: RoundPage["wrongKeys"];
 }) {
@@ -192,6 +249,7 @@ export function RoundTestScreen({
   const { gradeName, id, isGiven, languages, mayChange, minutes, questions, roundId, title } = test;
   const making = mayChange && !isGiven ? makeRoundTest(id) : null;
   const isBlank = questions.length === 0;
+  const addsOnCover = isBlank && !start?.making && !start?.count;
   const back = getRoundPath(roundId);
 
   const countWrong = (questionId: string) =>
@@ -199,7 +257,7 @@ export function RoundTestScreen({
 
   return (
     <PlaceChildPage
-      action={making && !isBlank && <AddQuestionButton onClick={() => setIsAdding(true)} />}
+      action={making && !addsOnCover && <AddQuestionButton onClick={() => setIsAdding(true)} />}
       actions={making && <RoundTestMenu test={test} />}
       back={{ href: back, label: title }}
       bar={
@@ -220,25 +278,7 @@ export function RoundTestScreen({
         .join(" · ")}
       title={readName({ language, languages, name: test.subjectName })}
     >
-      {isBlank && (
-        <CoverShelf>
-          <SchoolCover
-            actions={
-              making && (
-                <EnterButton onClick={() => setIsAdding(true)} size="lg">
-                  {t({
-                    description: "[test-question] Puts one more question in a test.",
-                    id: "addTestQuestion",
-                    message: "Add a question",
-                  })}
-                </EnterButton>
-              )
-            }
-            picture={getKindPicture("test")}
-            title={t("No questions yet")}
-          />
-        </CoverShelf>
-      )}
+      {isBlank && <BlankCover onAdd={() => setIsAdding(true)} start={start} test={test} />}
       {Object.keys(shares).length > 0 && (
         <p className="text-muted-foreground -mb-4 text-end text-sm">
           {t({

@@ -5,6 +5,7 @@ import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getRoundTestPath } from "@/lib/rounds/round-paths";
 import { getQuestionShares } from "@zoonk/core/schools/results/get-results";
 import { getRound, getRoundTest } from "@zoonk/core/schools/rounds/get-round";
+import { getRoundTestStart } from "@zoonk/core/schools/rounds/make-round";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -51,8 +52,10 @@ async function RoundTest({ params }: Props) {
       : {};
 
   const wrongKeys = round?.wrongKeys ?? [];
+  const isToFill = test.mayChange && !test.isGiven && test.questions.length === 0;
+  const start = isToFill ? readyOrMissing(await getRoundTestStart(roundTestId)) : null;
 
-  return <RoundTestScreen shares={shares} test={test} wrongKeys={wrongKeys} />;
+  return <RoundTestScreen shares={shares} start={start} test={test} wrongKeys={wrongKeys} />;
 }
 
 export default async function RoundTestPage(props: Props) {

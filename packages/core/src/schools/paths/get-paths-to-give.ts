@@ -3,7 +3,7 @@ import { type z } from "zod";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
 import { waitsForPlan } from "../content/get-item-wait";
-import { getQuestionStates } from "../library/ask-questions";
+import { getQuestionStates } from "../library/questions-making";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { findStops, showGoal } from "./find-stops";
 import { type PathReaders, type StopsLibrary, loadStops } from "./load-stops";

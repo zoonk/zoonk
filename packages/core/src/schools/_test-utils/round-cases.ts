@@ -83,6 +83,12 @@ const ofRound = {
   input: (place: WorldPlace) => ({ roundId: getRoundIds(place).roundId }),
 };
 
+const askedForRound = (place: WorldPlace) => ({
+  about: { roundTestId: getRoundIds(place).roundTestId },
+  age: 11,
+  ids: [randomUUID()],
+});
+
 export const ROUND_CASES: Partial<Record<string, CapabilityCase>> = {
   addRoundTests: {
     ...MAKES,
@@ -92,6 +98,7 @@ export const ROUND_CASES: Partial<Record<string, CapabilityCase>> = {
       subjectKey: "math",
     }),
   },
+  askRoundQuestions: { ...MAKES, input: askedForRound },
   changeRound: {
     ...MAKES,
     input: (place) => ({
@@ -131,6 +138,7 @@ export const ROUND_CASES: Partial<Record<string, CapabilityCase>> = {
     ...MAKES,
     input: (place) => ({ lastDay: "2026-09-21", roundId: getRoundIds(place).roundId }),
   },
+  seeAskedForRound: { ...MAKES, input: askedForRound },
   seeRound: ofRound,
   seeRoundTest: { ...MAKES, input: (place) => ({ roundTestId: getRoundIds(place).roundTestId }) },
   seeRounds: { ...MAKES, input: ({ schoolId }) => ({ schoolId }) },

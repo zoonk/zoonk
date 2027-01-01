@@ -4,28 +4,26 @@ import { getLessonSkillRows, getSkillsBefore, toIdKey } from "../../library/_uti
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
 import { type OfficialCourse } from "../courses/followed-course";
-import { type QuestionsMaking, getQuestionsMaking } from "../library/ask-questions";
 import { listItemSkills } from "../library/item-lessons";
 import { type ListedItem } from "../library/library-contract";
+import { type QuestionsMaking, getQuestionsMaking } from "../library/questions-making";
 import { listGradeItems } from "../library/shared-items";
 import { findPlace } from "../places/find-place";
 import { getCourseUnits } from "../student/get-my-day";
 import { getYoungest, isHeardAt } from "../work/old-enough";
 import { seeToGive } from "../work/see-to-give";
 import { listCandidates } from "./list-candidates";
-import { FIRST_TEST_SKILLS, pickFirstTest, pickTest } from "./pick-test";
+import { FIRST_TEST_SKILLS, HEARD_TEST_SKILLS, pickFirstTest, pickTest, spread } from "./pick-test";
 
 /** A test is on what was taught lately, and what a class did weeks ago is another's. */
 export const RECENT_LESSONS = 12;
 const NEXT_LESSONS = 4;
-/** A child who hears each question is asked fewer. */
-const HEARD_TEST_SKILLS = 3;
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
 type Asked = { age: number; most: number; room: Room };
 
 /** What a new test starts with. Where the bank has too little for it, `missingIds` is what nobody wrote any on yet. */
-type TestStart = { itemIds: string[]; missingIds: string[] };
+export type TestStart = { itemIds: string[]; missingIds: string[] };
 
 async function listCourseLessons({ courses }: Room): Promise<string[]> {
   const units = await Promise.all(
@@ -66,16 +64,6 @@ async function listTaughtSkills(room: Room): Promise<string[]> {
   return listSkillsOf(course.slice(0, NEXT_LESSONS));
 }
 
-/** A few of a list, each as far from the next, so every part of a year has its share. */
-function spread<Item>(items: readonly Item[], most: number): Item[] {
-  const length = Math.min(items.length, most);
-
-  return Array.from(
-    { length },
-    (_, turn) => items[Math.floor((turn * items.length) / length)],
-  ).filter((item) => item !== undefined);
-}
-
 async function startTaught({ age, most, room }: Asked): Promise<TestStart> {
   const skillIds = await listTaughtSkills(room);
   const candidates = await listCandidates({ age, skillIds });
@@ -98,29 +86,28 @@ async function listLeanedOn(own: readonly string[]): Promise<string[]> {
   return [...new Set(inOrder)];
 }
 
-/** What the curriculum asked the year before, or where this year starts when it has no year before. */
+/** A little of all the curriculum asked the year before, or where this year starts when it has no year before. */
 async function listTopicsBefore({
+  most,
   official: { curriculum, gradeKey, subjectKey },
   place,
 }: {
+  most: number;
   official: OfficialCourse;
   place: string;
 }): Promise<ListedItem[]> {
   const grades = findPlace({ code: place }).stages.flatMap((stage) => stage.grades);
   const before = grades[grades.findIndex(({ key }) => key === gradeKey) - 1];
 
-  const [earlier, own] = await Promise.all(
-    [before?.key, gradeKey].map((key) =>
-      key === undefined ? [] : listGradeItems({ curriculum, gradeKey: key, subjectKey }),
-    ),
-  );
+  const listAsked = async (key: string) => {
+    const items = await listGradeItems({ curriculum, gradeKey: key, subjectKey });
+    // What a class writes isn't a question to pick an answer of.
+    return items.filter(({ isWriting }) => !isWriting);
+  };
 
-  // What a class writes isn't a question to pick an answer of.
-  const [asked = [], start = []] = [earlier, own].map((topics = []) =>
-    topics.filter(({ isWriting }) => !isWriting),
-  );
+  const earlier = before ? await listAsked(before.key) : [];
 
-  return asked.length > 0 ? asked : start;
+  return earlier.length > 0 ? spread(earlier, most) : (await listAsked(gradeKey)).slice(0, most);
 }
 
 /** What the class brings from before: what this year leans on, or a little of all the year before asked. */
@@ -135,7 +122,9 @@ async function startFirst({ age, most, room }: Asked): Promise<TestStart> {
   }
 
   const years = await Promise.all(
-    courses.flatMap(({ official }) => (official ? [listTopicsBefore({ official, place })] : [])),
+    courses.flatMap(({ official }) =>
+      official ? [listTopicsBefore({ most, official, place })] : [],
+    ),
   );
 
   const topics = spread(years.flat(), most);

@@ -44,7 +44,7 @@ export async function readRoundBank({
     return answer;
   }
 
-  const { age, questions, schoolId } = answer.data;
+  const { age, questions } = answer.data;
 
   const skillIds = itemId
     ? (await listAskableSkills({ age, itemId })).skillIds
@@ -53,7 +53,7 @@ export async function readRoundBank({
   return {
     data: await readQuestionBank({
       ...asked,
-      about: { schoolId },
+      about: { roundTestId },
       age,
       ask: askSchoolNow,
       skillIds,

@@ -13,6 +13,7 @@ export function useRoundHistoryWords(): Partial<Record<string, string>> {
 
   return {
     addRoundTests: beingMade,
+    askRoundQuestions: t("Questions made"),
     changeRound: beingMade,
     changeRoundTest: beingMade,
     draftRound: beingMade,
