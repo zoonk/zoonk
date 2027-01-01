@@ -51,7 +51,7 @@ function CoverState({
   }
 
   if (isGiven && all > 0) {
-    return <PeopleMeter done={done} total={all} />;
+    return <PeopleMeter className="flex-1 basis-12" done={done} total={all} />;
   }
 
   return taught === "inPerson" ? (
@@ -65,15 +65,15 @@ function CoverState({
   );
 }
 
-/** Where it stands, and the nearest day it's for. */
+/** Where it stands, and the nearest day it's for, which goes under it in a language with no room for both. */
 export function TrainingState({ today, training }: { today: string; training: Training }) {
   return (
-    <>
+    <span className="flex min-w-0 grow flex-wrap items-center justify-between gap-x-3">
       <CoverState training={training} />
       {training.nextOn && !training.isWaiting && (
         <RequiredDay day={training.nextOn} today={today} />
       )}
-    </>
+    </span>
   );
 }
 

@@ -124,7 +124,7 @@ export function ShareProof({
                     "Under a new link to a company's records of training. {day} is the day it stops working.",
                   message:
                     "It shows these records and nothing else, until {day}. Whoever opens it says their name, and you see it here.",
-                  values: { day: formatDate(made.endsAt) },
+                  values: { day: formatDate(made.endsAt, "sentence") },
                 })}
             </p>
           </DrawerContent>

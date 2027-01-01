@@ -1207,7 +1207,7 @@ msgstr "Una modifica"
 #: src/components/billing/ai-ceiling.tsx
 msgctxt "d5jNeC"
 msgid "AI until your first bill is paid"
-msgstr "IA fino al pagamento della prima fattura"
+msgstr "IA fino alla prima fattura"
 
 #. How much of an amount of money is used, such as “$12 of $20”.
 #: src/components/billing/ai-ceiling.tsx

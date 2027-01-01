@@ -71,6 +71,7 @@ function UseRow({
   return (
     <ValueRow
       className="font-sans"
+      control={<Switch checked={shown} id={switchId} onCheckedChange={press} />}
       icon={icon}
       name={
         <label className="cursor-pointer" htmlFor={switchId}>
@@ -79,7 +80,6 @@ function UseRow({
       }
     >
       {price}
-      <Switch checked={shown} id={switchId} onCheckedChange={press} />
     </ValueRow>
   );
 }

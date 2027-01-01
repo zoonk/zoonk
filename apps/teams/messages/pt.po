@@ -1207,7 +1207,7 @@ msgstr "Uma mudança"
 #: src/components/billing/ai-ceiling.tsx
 msgctxt "d5jNeC"
 msgid "AI until your first bill is paid"
-msgstr "IA até sua primeira fatura ser paga"
+msgstr "IA até sua primeira fatura"
 
 #. How much of an amount of money is used, such as “$12 of $20”.
 #: src/components/billing/ai-ceiling.tsx
@@ -1248,7 +1248,7 @@ msgstr "Conteúdo novo e prática"
 #: src/components/billing/bill-lines.tsx
 msgctxt "qhM4-p"
 msgid "Not paid"
-msgstr "Fatura não paga"
+msgstr "Não paga"
 
 #. On a list of a company's bills: money we received for a plan that hasn't started. {day} is the day it came, such as Jan 5, and {start} the plan's first day, such as Feb 1.
 #: src/components/billing/bill-lines.tsx
