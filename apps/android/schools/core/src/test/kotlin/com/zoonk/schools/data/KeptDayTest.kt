@@ -28,11 +28,11 @@ private const val FRIDAY_MORNING = "2026-12-25T10:00:00Z"
 
 private fun today(vararg days: String): ListTodayOutput =
     ApiJson.decodeFromString(
-        """{"asOf":"$WEDNESDAY_EVENING","fixedTests":[],"hasClasses":true,"newcomers":[],"next":null,"roundTests":[],"toCheck":[],"untaken":[],
+        """{"asOf":"$WEDNESDAY_EVENING","classes":[],"fixedTests":[],"hasClasses":true,"newcomers":[],"next":null,"roundTests":[],"toCheck":[],"untaken":[],
         "schools":[{"color":null,"crestUrl":null,"hasLessons":true,"id":"s","letsStudentsIn":true,"name":"Riverbend","timeZone":"America/Sao_Paulo"}],
         "meetings":[${days.joinToString { day ->
             """{"classId":"$CLASS","className":"3A","classSubjectId":null,"day":"$day","ends":null,"endsAt":null,"languages":["en"],
-            "plans":[],"roll":{"slot":1,"taken":null},"schoolId":"s","sessionSlot":1,"starts":null,"startsAt":null,"state":"planned",
+            "note":null,"plans":[],"roll":{"slot":1,"taken":null},"schoolId":"s","sessionSlot":1,"starts":null,"startsAt":null,"state":"planned",
             "subjectKey":null,"subjectName":null}"""
         }}]}""",
     )

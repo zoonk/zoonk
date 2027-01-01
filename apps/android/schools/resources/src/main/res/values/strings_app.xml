@@ -52,4 +52,26 @@
     <string name="school_cards_camera">The class, through this device’s camera</string>
     <string name="school_cards_camera_off">The camera is off here. Turn it on to read the cards.</string>
     <string name="school_not_saved">That didn’t save. Try again.</string>
+    <string name="school_place_school">School</string>
+    <string name="school_place_library">Library</string>
+    <string name="school_place_results">Results</string>
+    <string name="school_place_search">Search</string>
+    <string name="school_place_settings">Settings</string>
+    <string name="school_place_families">Families</string>
+    <string name="school_place_staff">Staff</string>
+    <string name="school_place_students">Students</string>
+    <string name="school_place_questions">Questions</string>
+    <string name="school_place_yours">Yours</string>
+    <string name="school_place_training">For you</string>
+    <string name="school_place_right">Right answers</string>
+    <string name="school_place_tests">Tests</string>
+    <string name="school_place_plan">Plan</string>
+    <string name="school_place_teaching">What are you teaching?</string>
+    <string name="school_place_bill">Your plan</string>
+    <string name="school_place_add">Add</string>
+    <string name="school_place_find">A name or a class</string>
+    <string name="school_class_add_subject">Add a subject</string>
+    <string name="school_class_add_students">Add students</string>
+    <string name="school_class_who">Who’s in %1$s?</string>
+    <string name="school_class_what">What does %1$s learn?</string>
 </resources>

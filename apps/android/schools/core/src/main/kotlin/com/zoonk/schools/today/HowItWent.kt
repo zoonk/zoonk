@@ -48,7 +48,7 @@ private const val MOST_WORDS = 1000
 
 /** One line for the class diary, in the last minutes of the class. [takesPhotos]: somebody who was away would see the board. */
 @Composable
-internal fun HowItWentSheet(
+fun HowItWentSheet(
     meeting: ListTodayOutputMeetingsInner,
     model: HowItWentViewModel,
     takesPhotos: Boolean,

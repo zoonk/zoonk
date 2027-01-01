@@ -33,7 +33,7 @@ internal class BoardPhoto(
 }
 
 /** What a teacher says of the class that's ending. */
-internal class HowItWentViewModel(
+class HowItWentViewModel(
     private val store: TodayStore,
 ) : ViewModel() {
     val visit =
@@ -47,7 +47,7 @@ internal class HowItWentViewModel(
         private set
     var hasFailed by mutableStateOf(false)
         private set
-    var photos by mutableStateOf(emptyList<BoardPhoto>())
+    internal var photos by mutableStateOf(emptyList<BoardPhoto>())
         private set
 
     /** The last photo couldn't be read, here or at the school. */
@@ -55,7 +55,7 @@ internal class HowItWentViewModel(
         private set
     val saved = visit.outcome<Unit>()
 
-    fun add(picked: List<PickedToSend>) {
+    internal fun add(picked: List<PickedToSend>) {
         val started = visit.number
         isUnusable = false
         viewModelScope.launch {
@@ -76,14 +76,14 @@ internal class HowItWentViewModel(
         if (photos.size < MOST_PHOTOS) photos += BoardPhoto(file)
     }
 
-    fun remove(photo: BoardPhoto) {
+    internal fun remove(photo: BoardPhoto) {
         if (photo.hasLeft) return
         photo.isTakenOut = true
         photos -= photo
     }
 
     /** Said twice it's the same thing, so nothing is lost by sending it again. */
-    fun save(
+    internal fun save(
         meeting: ListTodayOutputMeetingsInner,
         how: HowItWent,
         note: String,

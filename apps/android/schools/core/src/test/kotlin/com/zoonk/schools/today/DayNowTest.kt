@@ -37,8 +37,11 @@ class DayNowTest {
     private val second = meeting("7B", "09:00", "10:00")
 
     @Test
-    fun `the class still on comes before the one about to begin`() {
+    fun `attendance stays first until taken then the next class gets its ten minutes`() {
         assertEquals(listOf(listOf("6A"), listOf("7B"), emptyList()), pick("08:55", first, second))
+        val taken = meeting("6A", "08:00", "09:00", taken = true)
+        assertEquals(listOf(listOf("6A"), listOf("7B"), emptyList()), pick("08:49", taken, second))
+        assertEquals(listOf(listOf("7B"), listOf("6A"), emptyList()), pick("08:50", taken, second))
         assertEquals(listOf(listOf("7B"), emptyList(), listOf("6A")), pick("09:00", first, second))
     }
 

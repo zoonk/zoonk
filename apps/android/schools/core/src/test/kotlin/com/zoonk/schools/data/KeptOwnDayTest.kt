@@ -22,13 +22,13 @@ import org.junit.Test
 
 private val DAY =
     ApiJson.decodeFromString<OpenMyDayOutput>(
-        """{"catchUp":null,"due":[],"events":[],"goal":null,"isInClass":true,"languages":["en"],"next":[],"replies":[],"tests":[],
+        """{"catchUp":null,"due":[],"events":[],"goal":null,"isInClass":true,"languages":["en"],"next":[],"replies":[],"speaking":[],"tests":[],
             "today":"2026-03-02","top":null}""",
     )
 
 private val TALK =
     ApiJson.decodeFromString<SeeTalkOutput>(
-        """{"asked":null,"helper":{"initials":"RA","name":"Rita Alvarez","place":null,
+        """{"asked":null,"helpers":[],"isAnybodyThere":true,"helper":{"initials":"RA","name":"Rita Alvarez","place":null,
             "shortName":"Rita"},"lines":[{"allDay":true,"name":"188","phone":"188"}]}""",
     )
 
