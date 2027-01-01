@@ -42,8 +42,6 @@ extension SchoolRouter {
   }
 }
 
-struct NextLabel: View {
+enum NextLabel {
   static let words = Text("Next", tableName: "Paths")
-
-  var body: some View { Self.words }
 }

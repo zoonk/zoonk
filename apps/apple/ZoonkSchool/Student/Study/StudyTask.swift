@@ -4,6 +4,7 @@ import SwiftUI
 /// and, where something signs their lessons, its menu.
 struct StudyTask<Content: View>: View {
   @Environment(\.dismiss) private var dismiss
+  @State private var answerOptions: [LessonAnswerOption] = []
 
   var title: String?
   /// What VoiceOver calls it, when the title alone doesn't say.
@@ -22,6 +23,7 @@ struct StudyTask<Content: View>: View {
           }, name: Text(withSigns: titleName ?? title ?? ""), style: titleStyle,
           reservesActions: true
         )
+        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOptions = $0 }
         .taskClose {
           Button {
             dismiss()
@@ -39,11 +41,15 @@ struct StudyTask<Content: View>: View {
         .signButton(signing)
         .taskAction { RaisedHand() }
         .taskOptions(
-          isShown: signing?.offer != nil, label: Text("Screen options", tableName: "Player")
+          isShown: signing?.offer != nil || !answerOptions.isEmpty,
+          label: Text("Screen options", tableName: "Player")
         ) {
+          LessonAnswerOptionItems(options: answerOptions)
           if let signing { SigningItem(choice: signing) }
         }
     }
+    // A question and its answers go side by side on a phone on its side.
+    .measuresWindow()
   }
 }
 
@@ -106,11 +112,13 @@ extension StudyStop where Action == ToToday {
 struct ToToday: View {
   @Environment(SchoolRouter.self) private var router
 
+  var isHeard = false
+
   var body: some View {
     Button {
       router.open(.today)
     } label: {
-      Text(SchoolPlace.today.title)
+      StudyLabel(words: Text(SchoolPlace.today.title), mark: "house", isHeard: isHeard)
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
