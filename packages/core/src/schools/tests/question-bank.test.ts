@@ -1,7 +1,8 @@
 import { tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
-import { beforeEach, describe, expect, it } from "vitest";
+import { cacheTag } from "next/cache";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { toMathTeacher } from "../_test-utils/math-teacher";
 import { signInToSchool } from "../_test-utils/sign-in";
@@ -16,6 +17,7 @@ import { seeTest } from "./see-test";
 
 describe("the question bank", () => {
   let itemId: string;
+  let otherItemId: string;
   let school: TestSchool;
   let teacher: Awaited<ReturnType<typeof userFixture>>;
 
@@ -24,7 +26,7 @@ describe("the question bank", () => {
     teacher = await userFixture({ name: "Grace Lin" });
     school = await makeTestSchool({ staff: [toMathTeacher(teacher.email)] });
     const { curriculum, itemIds } = await makeCurriculum({ items: 2 });
-    [itemId = ""] = itemIds;
+    [itemId = "", otherItemId = ""] = itemIds;
     await followCurriculum(school, { curriculum });
 
     await changeSharedLibrary((db) =>
@@ -35,7 +37,7 @@ describe("the question bank", () => {
     );
   });
 
-  it("lists the codes with questions for the grade a teacher has, and leaves out the rest", async () => {
+  it("lists the codes of the grade a teacher has, those with no questions yet too", async () => {
     await signInToSchool(teacher);
 
     const shelf = await ready(
@@ -49,14 +51,17 @@ describe("the question bank", () => {
 
     expect(shelf).toMatchObject({
       gradeKey: "6",
-      items: [{ id: itemId, questions: 3 }],
+      items: [
+        { id: itemId, questions: 3 },
+        { id: otherItemId, questions: 0 },
+      ],
       subjectKey: "math",
     });
   });
 
   it("puts what a teacher picks in the test they're making, and starts one when there's none", async () => {
     const classSubjectId = school.subjectId("6A", "math");
-    const at = { age: 11, classSubjectId, itemId, schoolId: school.schoolId };
+    const at = { age: 11, askedFor: null, classSubjectId, itemId, schoolId: school.schoolId };
     const before = await ready(getItemQuestions(at));
     const [first, second] = before.bank.questions;
 
@@ -91,7 +96,7 @@ describe("the question bank", () => {
 
   it("keeps questions picked at the same moment in one test, each once", async () => {
     const classSubjectId = school.subjectId("6A", "math");
-    const at = { age: 11, classSubjectId, itemId, schoolId: school.schoolId };
+    const at = { age: 11, askedFor: null, classSubjectId, itemId, schoolId: school.schoolId };
     const { bank } = await ready(getItemQuestions(at));
     const [first = "", second = ""] = bank.questions.map((question) => question.itemId ?? "");
 
@@ -109,7 +114,7 @@ describe("the question bank", () => {
   });
 
   it("never shows a student a question with its answer", async () => {
-    const at = { age: 11, itemId, schoolId: school.schoolId };
+    const at = { age: 11, askedFor: null, itemId, schoolId: school.schoolId };
 
     await school.asStudent(ANA, async () => {
       await expect(readItemQuestions(at)).resolves.toStrictEqual({ status: "notFound" });
@@ -118,5 +123,24 @@ describe("the question bank", () => {
         status: "notFound",
       });
     });
+  });
+
+  it("is read again by an action, which has nowhere to keep a page's read", async () => {
+    await signInToSchool(teacher);
+
+    // Next.js refuses a tag outside a cached read, and only a page's read has a school's.
+    vi.mocked(cacheTag).mockImplementation((...tags) => {
+      if (tags.some((tag) => tag.includes(school.schoolId))) {
+        throw new Error("`cacheTag()` can only be called inside a `use cache` function.");
+      }
+    });
+
+    try {
+      await expect(
+        readItemQuestions({ age: 11, askedFor: null, itemId, schoolId: school.schoolId }),
+      ).resolves.toMatchObject({ data: { questions: [{}, {}, {}] }, status: "ready" });
+    } finally {
+      vi.mocked(cacheTag).mockReset();
+    }
   });
 });

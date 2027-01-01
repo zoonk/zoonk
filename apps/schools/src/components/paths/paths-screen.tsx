@@ -11,7 +11,7 @@ import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -35,10 +35,10 @@ const idsOf = (ids: (string | null)[]) => [...new Set(ids.filter((id) => id !== 
 
 /** Each missing activity once, however many rows have it, by the class's subject and grade that need it. */
 function listMissing(rows: readonly PathRow[]) {
-  const missing = rows.flatMap(({ classSubjectId, gradeKey, stops }) =>
+  const missing = rows.flatMap(({ age, classSubjectId, gradeKey, stops }) =>
     stops
       .filter(({ state }) => state === "missing")
-      .map((stop) => ({ classSubjectId, gradeKey, stop })),
+      .map((stop) => ({ age, classSubjectId, gradeKey, stop })),
   );
 
   const groups = [
@@ -49,6 +49,7 @@ function listMissing(rows: readonly PathRow[]) {
     own[0]
       ? [
           {
+            age: own[0].age,
             classSubjectId: own[0].classSubjectId,
             gradeKey: own[0].gradeKey,
             itemIds: idsOf(own.map(({ stop }) => stop.itemId)),
@@ -155,23 +156,10 @@ function useGivePaths({ back, classId }: { back: string; classId: string }) {
 }
 
 function useMakeMissing() {
-  const t = useExtracted();
   const { change, pending } = useChange();
 
   const make = (asks: ReturnType<typeof listMissing>["asks"]) =>
-    change(() => askForMissingAction({ asks }), {
-      onDone: ({ isAllAsked }) => {
-        if (!isAllAsked) {
-          showErrorToast(
-            t({
-              description:
-                "Questions for a practice couldn't be written now. What's already there can still be given.",
-              message: "We can’t make the practice yet. You can give the rest.",
-            }),
-          );
-        }
-      },
-    });
+    change(() => askForMissingAction({ asks }));
 
   return { make, pending };
 }

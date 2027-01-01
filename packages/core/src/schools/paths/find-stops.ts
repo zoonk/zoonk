@@ -157,7 +157,6 @@ function findPracticeStop({
   });
 
   const isReady = itemIds.length >= FEWEST_QUESTIONS;
-  const waits = library.making.has(skillId) ? "making" : "missing";
   const { name, picture } = showGoal({ library, skillId });
 
   return {
@@ -169,7 +168,7 @@ function findPracticeStop({
     minutes: null,
     picture,
     skillId,
-    state: isReady ? "ready" : waits,
+    state: isReady ? "ready" : "missing",
     title: name,
   };
 }

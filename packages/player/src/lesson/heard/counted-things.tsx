@@ -1,9 +1,11 @@
 "use client";
 
-import { type CountedPlace } from "@zoonk/core/lesson-player/playable-lesson";
+import { type PlayableVoice } from "@zoonk/core/lesson-player/playable-lesson";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useState } from "react";
 import { ToolHand } from "../../activities/_components/tool-hand";
+
+type CountedPlace = NonNullable<PlayableVoice["count"]>[number];
 
 const toShare = (share: number) => `${String(share * 100)}%`;
 

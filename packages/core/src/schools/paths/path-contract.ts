@@ -63,6 +63,8 @@ export type PathGoal = z.output<typeof goalSchema>;
 
 const rowSchema = z
   .object({
+    /** How old they are, for whom what's missing is written. */
+    age: z.int(),
     classSubjectId: z.string(),
     goal: goalSchema,
     /** What else these students don't know yet in this subject, each of which could be the goal. */

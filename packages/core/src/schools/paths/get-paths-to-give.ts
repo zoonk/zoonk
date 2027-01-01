@@ -3,6 +3,7 @@ import { type z } from "zod";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
 import { waitsForPlan } from "../content/get-item-wait";
+import { getQuestionStates } from "../library/ask-questions";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { findStops, showGoal } from "./find-stops";
 import { type PathReaders, type StopsLibrary, loadStops } from "./load-stops";
@@ -104,6 +105,7 @@ function toRow({
     .map(({ skillId }) => skillId);
 
   return {
+    age: readers.age,
     classSubjectId,
     goal: showGoal({ library, skillId: goalId }),
     goals: [...new Set(others)]
@@ -128,7 +130,40 @@ function toRow({
 
 const isMissing = ({ state }: FoundStop) => state === "missing";
 
-async function findPaths(asked: PathAsked, needs: PathNeeds): Promise<PathsToGive> {
+const isToWrite = (stop: FoundStop) => stop.kind === "practice" && isMissing(stop);
+
+/** The same row, which says what somebody is writing the questions of now. */
+async function findMaking({
+  ask,
+  row: { more, stops, ...row },
+}: {
+  ask: typeof askSchool;
+  row: PathRow;
+}): Promise<PathRow> {
+  const { age, classSubjectId } = row;
+
+  const states = await getQuestionStates({
+    about: { classSubjectId },
+    age,
+    ask,
+    ids: [...stops, ...more].filter((stop) => isToWrite(stop)).map(({ skillId }) => skillId),
+  });
+
+  const show = (stop: FoundStop): FoundStop =>
+    isToWrite(stop) && states[stop.skillId] === "writing" ? { ...stop, state: "making" } : stop;
+
+  return { ...row, more: more.map((stop) => show(stop)), stops: stops.map((stop) => show(stop)) };
+}
+
+async function findPaths({
+  ask,
+  asked,
+  needs,
+}: {
+  ask: typeof askSchool;
+  asked: PathAsked;
+  needs: PathNeeds;
+}): Promise<PathsToGive> {
   const readers = needs.goals.flatMap(({ classSubjectId, personId }) => {
     const student = needs.students.find((one) => one.personId === personId);
     return (student && findReaders({ classSubjectId, needs, student })) || [];
@@ -146,11 +181,13 @@ async function findPaths(asked: PathAsked, needs: PathNeeds): Promise<PathsToGiv
       [classSubjectId, gradeKey, goalId, ...stops.map(({ key }) => key)].join(" "),
   );
 
-  const rows = [...groups.values()]
+  const proposed = [...groups.values()]
     .flatMap(([first, ...others]) =>
       first ? [toRow({ library, needs, own: [first, ...others] })] : [],
     )
     .toSorted((a, b) => b.students.length - a.students.length);
+
+  const rows = await Promise.all(proposed.map((row) => findMaking({ ask, row })));
 
   const lacks = rows.some(({ stops }) => stops.some((stop) => isMissing(stop)));
 
@@ -158,7 +195,8 @@ async function findPaths(asked: PathAsked, needs: PathNeeds): Promise<PathsToGiv
     classId: asked.classId,
     className: needs.className,
     languages: needs.languages,
-    needsPlan: lacks && (await waitsForPlan({ pieces: ["lessons"], schoolId: needs.schoolId })),
+    needsPlan:
+      lacks && (await waitsForPlan({ pieces: ["lessons", "questions"], schoolId: needs.schoolId })),
     rows,
     subjects: needs.subjects.map(({ id, key, name }) => ({ id, key, name })),
   };
@@ -175,7 +213,7 @@ export async function getPathsToGive(asked: PathAsked): Answer {
   "use cache: private";
 
   return withData(await askSchool(seePathNeeds, asked), async (needs) => ({
-    data: await findPaths(asked, needs),
+    data: await findPaths({ ask: askSchool, asked, needs }),
     status: "ready",
   }));
 }
@@ -183,7 +221,7 @@ export async function getPathsToGive(asked: PathAsked): Answer {
 /** The same for an action, such as picking another goal. */
 export async function findPathsNow(asked: PathAsked): Answer {
   return withData(await askSchoolNow(seePathNeeds, asked), async (needs) => ({
-    data: await findPaths(asked, needs),
+    data: await findPaths({ ask: askSchoolNow, asked, needs }),
     status: "ready",
   }));
 }

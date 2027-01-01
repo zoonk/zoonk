@@ -4,9 +4,14 @@ import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { type ListedItem } from "../library/library-contract";
 import { pictureSkills } from "../library/skill-pictures";
-import { listStagesFor } from "./old-enough";
+import { listStagesToAsk } from "./old-enough";
 
-/** What a class has questions about now: the skills of its latest lessons, and then of the topics it's at. */
+type SkillNow = { hasQuestions: boolean; id: string; name: string; picture: LessonIcon | null };
+
+/**
+ * What a class can be asked about now: the skills of its latest lessons, and then of the topics it's at. Those with a
+ * question come first, and the others are each a press from having some.
+ */
 export async function listSkillsNow({
   age,
   askedId,
@@ -24,7 +29,7 @@ export async function listSkillsNow({
   lessonIds: readonly string[];
   most: number;
   topics: readonly ListedItem[];
-}): Promise<{ id: string; name: string; picture: LessonIcon | null }[]> {
+}): Promise<SkillNow[]> {
   const taught = await getLessonSkillRows(toIdKey([...lessonIds]));
 
   const newest = taught.toSorted(
@@ -42,16 +47,21 @@ export async function listSkillsNow({
 
   const [names, askable] = await Promise.all([
     getSkillNameRows(skillIds),
-    listSkillsToPractice({ formats, skillIds, stages: listStagesFor(age) }),
+    listSkillsToPractice({ formats, skillIds, stages: listStagesToAsk(age) }),
   ]);
 
-  const latest = inOrder.filter((id) => askable.has(id)).slice(0, most);
+  const latest = [
+    ...inOrder.filter((id) => askable.has(id)),
+    ...inOrder.filter((id) => !askable.has(id)),
+  ].slice(0, most);
+
   const isNew = askedId !== undefined && askable.has(askedId) && !latest.includes(askedId);
 
   const shown = isNew ? [askedId, ...latest] : latest;
   const pictures = await pictureSkills(toIdKey(shown));
 
   return shown.map((id) => ({
+    hasQuestions: askable.has(id),
     id,
     name: names.find((row) => row.id === id)?.name ?? "",
     picture: pictures.get(id) ?? null,

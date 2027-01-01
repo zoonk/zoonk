@@ -9,6 +9,7 @@ import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items"
 import { makeOneSchool } from "../_test-utils/one-school";
 import { resetMail } from "../_test-utils/reset-mail";
 import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
+import { settleContent } from "../_test-utils/settle-content";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { oweSchoolWork } from "../due/school-due";
@@ -174,9 +175,10 @@ const listTold = () =>
   vi.mocked(sendEmail).mock.calls.map(([{ subject, ...said }]) => [subject, JSON.stringify(said)]);
 
 describe("how much a plan may have written", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.mocked(reportFailure).mockReset();
     resetMail();
+    await settleContent();
   });
 
   it("goes on for a plan that pays, whatever it had written, and only our team hears of it", async () => {

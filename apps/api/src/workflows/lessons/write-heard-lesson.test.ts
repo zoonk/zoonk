@@ -50,6 +50,7 @@ function makeLesson(tag: string): HeardLesson {
     options: [option("a duck", true), option("a chair", false)],
     picture: null,
     says: `Which one swims, ${tag}?`,
+    standsAlone: true,
   };
 
   return { screens: [see, see, pick, see, pick] };

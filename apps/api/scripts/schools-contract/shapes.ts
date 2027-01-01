@@ -1,5 +1,7 @@
 import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
+import { itemImageSchema } from "@zoonk/core/library/items/item-image";
 import { itemSetViewSchema } from "@zoonk/core/library/items/item-set-view";
+import { countedPlaceSchema } from "@zoonk/core/library/lessons/heard/count-places";
 import { type Shapes } from "@zoonk/core/schools/access/shaped";
 import { z } from "zod";
 import {
@@ -18,6 +20,32 @@ const supportShape = {
   visual: questionVisualSchema,
 };
 
+/** A question for a child who doesn't read yet, in the order its answers are in `options`. */
+const heardSchema = z
+  .object({
+    answers: z.array(
+      z.object({
+        audioUrl: z.string().meta({ description: "Says what the picture is called" }),
+        picture: itemImageSchema,
+        reasonAudioUrl: z
+          .string()
+          .nullable()
+          .meta({
+            description: "Says why it's right or what it is, after the check. Null in a test",
+          }),
+      }),
+    ),
+    audioUrl: z.string().meta({ description: "Says the question" }),
+    count: z
+      .array(countedPlaceSchema)
+      .meta({
+        description:
+          "On a picture of things to count, each one in the order it's counted, as shares of the picture. Empty on any other",
+      }),
+    words: z.string().nullable().meta({ description: "The few words the screen shows written" }),
+  })
+  .meta({ id: "HeardQuestion" });
+
 /** A question as its student sees it, with nothing that gives the answer away. */
 const shownQuestionSchema = z.object({
   ...supportShape,
@@ -33,6 +61,9 @@ const shownQuestionSchema = z.object({
     "trueFalse",
     "typed",
   ]),
+  heard: heardSchema
+    .nullable()
+    .meta({ description: "Set when a voice asks it and its answers are pictures to touch" }),
   key: z.array(z.int()).nullable(),
   left: z.array(z.string()).nullable(),
   options: z.array(z.string()).nullable(),

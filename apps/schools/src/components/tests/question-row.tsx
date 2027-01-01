@@ -7,7 +7,7 @@ import { useId, useState } from "react";
 import { TestChoices } from "./test-choices";
 
 type Question = Pick<TestPage["questions"][number], "language" | "support" | "text"> & {
-  choices: readonly { isRight: boolean; text: string | null }[];
+  choices: React.ComponentProps<typeof TestChoices>["choices"];
 };
 
 /** One question in a list. A press on it shows its answers, the right one marked. */

@@ -1223,11 +1223,8 @@ async function seedExamined() {
   return seedPaths(examined);
 }
 
-/**
- * Invented schools in five countries, one of them a town with six. Marina works in two of them and has a
- * daughter in a third. The sign-ins are in the local app guide.
- */
-export async function seedSchools(): Promise<void> {
+/** Everybody who signs in to one of them by email. */
+async function writeAccounts(): Promise<void> {
   const accounts = new Map(
     [
       ...SCHOOLS.flatMap((school) => listAdults(school)),
@@ -1247,7 +1244,14 @@ export async function seedSchools(): Promise<void> {
         .then(foundRow);
     }),
   );
+}
 
+/**
+ * Invented schools in five countries, one of them a town with six. Marina works in two of them and has a
+ * daughter in a third. The sign-ins are in the local app guide.
+ */
+export async function seedSchools(): Promise<void> {
+  await writeAccounts();
   await seedCurricula();
   await seedWritingTasks();
 
@@ -1326,6 +1330,7 @@ export async function seedSchools(): Promise<void> {
       school: RIO_MANSO,
       subject: "portuguese",
       teacher: ["Lara", "Brito"],
+      test: "O começo das palavras",
     },
     {
       className: "1.º A",

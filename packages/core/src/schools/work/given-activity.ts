@@ -8,7 +8,7 @@ import { FIRST_VERSION } from "./assignment-content";
 import { toLessonContent } from "./given-lesson";
 import { loadToPlay } from "./load-to-play";
 import { makeVersion } from "./make-version";
-import { isOldEnough } from "./old-enough";
+import { canHaveAll } from "./old-enough";
 import { copyBankQuestions } from "./practice-questions";
 
 /** `isShared` is false for one somebody keeps to themselves, which only its own school may give. */
@@ -56,7 +56,7 @@ export function suitsAge(loaded: LoadedActivity, age: number | null): boolean {
   const stages =
     loaded.kind === "lesson" ? [loaded.stage] : loaded.copied.map(({ stage }) => stage);
 
-  return age !== null && stages.every((stage) => isOldEnough({ age, stage }));
+  return canHaveAll({ age, kind: loaded.kind, stages });
 }
 
 /** Whether this school has it to give: a lesson another keeps to itself isn't there. */

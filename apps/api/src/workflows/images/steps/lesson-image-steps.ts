@@ -1,3 +1,6 @@
+import { revalidateCourseContent } from "@zoonk/core/cache/revalidate-course-content";
+import { SCHOOL_LIBRARY_CACHE_TAG } from "@zoonk/core/cache/tags";
+import { linkHeardPictures } from "@zoonk/core/library/items/heard-lesson";
 import {
   type OptionPictureTarget,
   type StepImageOutcome,
@@ -35,7 +38,7 @@ async function finishStepImageStep(input: Parameters<typeof finishStepImage>[0])
 }
 
 /** A picture whose check can't run isn't shown: the daily sweep checks it again for the lesson's next run. */
-async function drawCheckedPicture(input: Parameters<typeof drawPicture>[0]) {
+export async function drawCheckedPicture(input: Parameters<typeof drawPicture>[0]) {
   const picture = await drawPicture(input);
 
   if (picture) {
@@ -83,6 +86,15 @@ async function createStepOptionPicture(
   return plan
     ? finishStepOptionPictureStep({ picture: await drawCheckedPicture(plan.input), plan })
     : { status: "none" };
+}
+
+/** What a lesson's questions show when they're asked without it. */
+export async function linkHeardPicturesStep(lessonId: string): Promise<void> {
+  "use step";
+
+  if (await linkHeardPictures(lessonId)) {
+    revalidateCourseContent([SCHOOL_LIBRARY_CACHE_TAG]);
+  }
 }
 
 async function checkChoicesStep(input: Parameters<typeof checkPictureChoices>[0]) {

@@ -4,12 +4,29 @@ import { z } from "zod";
 import { storedItemSchema } from "../../library/items/item-content";
 import { itemImageSchema } from "../../library/items/item-image";
 import { itemSetViewSchema } from "../../library/items/item-set-view";
+import { countedPlaceSchema } from "../../library/lessons/heard/count-places";
 import { writingStageSchema } from "../places/writing-stages-schema";
 import { stepsSchema } from "../writing/rubric-point";
 import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { askedQuestionSchema } from "./asked-question";
 import { FILE_ANSWERS } from "./file-answers";
 import { countChoices } from "./question-choices";
+
+/** One answer of a question that's heard: what's drawn, and the clips of its name and of its reason. */
+const heardAnswerSchema = z.object({
+  nameUrl: z.string(),
+  picture: itemImageSchema,
+  reasonUrl: z.string(),
+});
+
+/** What a child who doesn't read yet sees and hears. Its own picture is the question's. */
+const givenHeardSchema = z.object({
+  /** In the question's own order. */
+  answers: z.array(heardAnswerSchema),
+  /** Each thing on its picture to count, in the order it's counted. Empty for one with nothing to count. */
+  count: z.array(countedPlaceSchema),
+  questionUrl: z.string(),
+});
 
 /**
  * A question copied into what was given, so nothing written later moves it. What a student answers
@@ -26,6 +43,8 @@ const givenQuestionSchema = z
     everyoneGetsPoints: z.literal(true).optional(),
     /** Its key was wrong and nobody has the right one, so an answer to it says nothing of what someone knows. */
     hasNoKey: z.literal(true).optional(),
+    /** Only for one written for children who don't read yet. */
+    heard: givenHeardSchema.optional(),
     id: uuidSchema(),
     /** The bank's question it was copied from. Null for one the teacher wrote. */
     itemId: uuidSchema().nullable(),

@@ -13,7 +13,7 @@ import { useTestReasons } from "./use-test-reasons";
 type Question = Pick<
   TestPage["questions"][number],
   "id" | "itemId" | "language" | "skillId" | "support" | "text"
-> & { choices: readonly { isRight: boolean; text: string | null }[] };
+> & { choices: React.ComponentProps<typeof QuestionRow>["question"]["choices"] };
 
 /** Another of the same skill and level, in its place. */
 function SwapButton({ making, question }: { making: TestMaking; question: Question }) {

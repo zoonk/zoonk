@@ -49,17 +49,21 @@ export function QuestionShelfView({
         {items.map(({ code, id, picture, questions, title }) => (
           <PictureCard
             key={id}
-            open={{ href: getPiecePath({ gradeKey, itemId: id, piece: "questions" }) }}
+            open={{
+              href: getPiecePath({ gradeKey, isFromBank: true, itemId: id, piece: "questions" }),
+            }}
             picture={picture ?? getSubjectPicture({ languages, subjectKey })}
+            state={questions > 0 ? "ready" : "waiting"}
             title={title}
           >
             {code && <SkillCodes className="justify-center" codes={[{ code }]} />}
-            {t({
-              description: "[assessment-count] How many questions a test has.",
-              id: "testQuestions",
-              message: "{count, plural, one {# question} other {# questions}}",
-              values: { count: questions },
-            })}
+            {questions > 0 &&
+              t({
+                description: "[assessment-count] How many questions a test has.",
+                id: "testQuestions",
+                message: "{count, plural, one {# question} other {# questions}}",
+                values: { count: questions },
+              })}
           </PictureCard>
         ))}
       </PictureCards>

@@ -15,7 +15,13 @@ import { z } from "zod";
 import { asStoredJson } from "../../../_utils/stored-json";
 import { type ContentOwner, getContentOwner } from "../../_utils/content-organization";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
-import { normalizeItem, parseItemContent, toStoredItem } from "../../items/item-content";
+import {
+  type HeardPicture,
+  choiceExtras,
+  normalizeItem,
+  parseItemContent,
+  toStoredItem,
+} from "../../items/item-content";
 import { isSecondTakeIdentityKey } from "../../second-takes/second-take-identity";
 import { type ScreenMathItem } from "../../steps/written-screens";
 import { CURRENT_STEPS } from "../lesson-versions";
@@ -23,7 +29,10 @@ import { CURRENT_STEPS } from "../lesson-versions";
 /** A screen's question carries the visual as core drew it, with its source, not as the writer wrote it. */
 export const screenQuestionSchema = z.discriminatedUnion("format", [
   GENERATED_ITEM_SCHEMAS.numeric,
-  GENERATED_ITEM_SCHEMAS.multipleChoice.extend({ visual: lessonVisualSchema.nullable() }),
+  GENERATED_ITEM_SCHEMAS.multipleChoice.extend({
+    ...choiceExtras,
+    visual: lessonVisualSchema.nullable(),
+  }),
 ]);
 
 type ScreenQuestion = z.infer<typeof screenQuestionSchema>;
@@ -58,6 +67,11 @@ function sameOptionKey(a: ChoiceOption, b: ChoiceOption): boolean {
   return a.text === b.text && a.isCorrect === b.isCorrect;
 }
 
+/** What was asked for. Whether it's drawn yet makes no other question. */
+function toAsked(heard: ChoiceItem["heard"]): { picture: HeardPicture | null } | undefined {
+  return heard && { ...heard, picture: heard.picture && { ...heard.picture, assetId: null } };
+}
+
 function orderToMatch(options: ChoiceOption[], previous: ChoiceOption[]): ChoiceOption[] {
   const left = [...options];
 
@@ -75,10 +89,14 @@ function matchChoice(previous: unknown, next: unknown): ChoiceItem | null {
     return null;
   }
 
-  const { options: previousOptions, ...stimulus } = before.content;
-  const { options, ...nextStimulus } = after.content;
+  const { heard: previousHeard, options: previousOptions, ...stimulus } = before.content;
+  const { heard, options, ...nextStimulus } = after.content;
 
-  if (!isDeepStrictEqual(stimulus, nextStimulus) || previousOptions.length !== options.length) {
+  if (
+    !isDeepStrictEqual(toAsked(previousHeard), toAsked(heard)) ||
+    !isDeepStrictEqual(stimulus, nextStimulus) ||
+    previousOptions.length !== options.length
+  ) {
     return null;
   }
 

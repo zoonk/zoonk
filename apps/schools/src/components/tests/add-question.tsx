@@ -7,13 +7,13 @@ import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
-import { PencilIcon, PlusIcon, SparklesIcon } from "lucide-react";
+import { PencilIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { LibraryField } from "../library/library-field";
 import { BankQuestions } from "./bank-questions";
 import { FoundTopics, PickedTopic } from "./found-topics";
-import { EMPTY_QUESTION, type QuestionDraft } from "./own-question-form";
+import { EMPTY_QUESTION } from "./own-question-form";
 import { OwnQuestionSheet } from "./own-question-sheet";
 import { useBank } from "./use-bank";
 import { useTestReasons } from "./use-test-reasons";
@@ -84,23 +84,28 @@ function AddFromBank({
 type Adding = { making: TestMaking; onClose: () => void };
 
 /** One more question: from our bank or a new one, and a school without our lessons writes its own. */
-export function AddQuestion({ hasLessons, ...adding }: Adding & { hasLessons: boolean }) {
+export function AddQuestion({
+  hasLessons,
+  isHeard,
+  ...adding
+}: Adding & {
+  hasLessons: boolean;
+  /** Whoever takes it doesn't read yet, so nobody types a question for them. */
+  isHeard: boolean;
+}) {
   return hasLessons ? (
-    <FindQuestion {...adding} />
+    <FindQuestion {...adding} isHeard={isHeard} />
   ) : (
     <OwnQuestionSheet {...adding} draft={EMPTY_QUESTION} skillId={null} />
   );
 }
 
-/** From the bank with a press, or a new one: written here, or by a model for the teacher to take or leave. */
-function FindQuestion({ making, onClose }: Adding) {
+/** From the bank with a press, or a new one of their own. */
+function FindQuestion({ isHeard, making, onClose }: Adding & { isHeard: boolean }) {
   const t = useExtracted();
-  const why = useTestReasons();
-  const { change } = useChange(why);
   const { isPending, topics, type, typed } = useTopics(making.findTopics);
   const [topic, setTopic] = useState<FoundTopic | null>(null);
-  const [own, setOwn] = useState<QuestionDraft | null>(null);
-  const [isWriting, startWriting] = useTransition();
+  const [isOwn, setIsOwn] = useState(false);
 
   const from = useBank({
     first: null,
@@ -116,8 +121,15 @@ function FindQuestion({ making, onClose }: Adding) {
 
   useEffect(() => start(), []);
 
-  if (own) {
-    return <OwnQuestionSheet draft={own} making={making} onClose={onClose} skillId={skillId} />;
+  if (isOwn) {
+    return (
+      <OwnQuestionSheet
+        draft={EMPTY_QUESTION}
+        making={making}
+        onClose={onClose}
+        skillId={skillId}
+      />
+    );
   }
 
   const open = (next: FoundTopic | null) => {
@@ -126,26 +138,8 @@ function FindQuestion({ making, onClose }: Adding) {
     void load(next ? { itemId: next.id } : {});
   };
 
-  const canWrite = making.write !== null && skillId !== null;
-
-  const write = () =>
-    making.write &&
-    skillId &&
-    startWriting(async () => {
-      const { data } = await safeAsync(async () => making.write?.(skillId));
-
-      if (data?.status === "ready") {
-        const { options, right, text } = data.data;
-        setOwn({ kind: "choice", options, right, sample: "", text });
-        return;
-      }
-
-      const reason = data?.status === "refused" ? data.reason : "notWritten";
-      change(async () => ({ reason, status: "refused" }));
-    });
-
   return (
-    <Drawer onOpenChange={(isOpen) => !isOpen && !isWriting && onClose()} open>
+    <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
       <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>
@@ -157,18 +151,17 @@ function FindQuestion({ making, onClose }: Adding) {
           </DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-5 pt-2">
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setOwn(EMPTY_QUESTION)} size="lg" variant="outline">
+          {!isHeard && (
+            <Button
+              className="self-start"
+              onClick={() => setIsOwn(true)}
+              size="lg"
+              variant="outline"
+            >
               <PencilIcon aria-hidden="true" data-icon="inline-start" />
               {t("Write your own")}
             </Button>
-            {canWrite && (
-              <Button busy={isWriting} onClick={write} size="lg" variant="outline">
-                <SparklesIcon aria-hidden="true" data-icon="inline-start" />
-                {t("Write one for me")}
-              </Button>
-            )}
-          </div>
+          )}
           <LibraryField
             isPending={isPending}
             label={t("Type a code or a topic")}

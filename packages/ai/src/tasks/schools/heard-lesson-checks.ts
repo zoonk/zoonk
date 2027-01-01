@@ -1,7 +1,12 @@
 import { countWords } from "@zoonk/utils/string";
 import { normalizeIconName } from "../icons/icon-need";
 import { MOST_COUNTED, countThings } from "../images/counted-things";
-import { type HeardLesson, type HeardOption, type HeardScreen } from "./heard-lesson-schema";
+import {
+  type HeardLesson,
+  type HeardOption,
+  type HeardPick,
+  type HeardScreen,
+} from "./heard-lesson-schema";
 
 const SCREENS = { max: 6, min: 5 } as const;
 const OPTIONS = { max: 3, min: 2 } as const;
@@ -108,6 +113,7 @@ function findAnswerProblems(screen: HeardScreen): (string | false)[] {
   ];
 }
 
+/** What code can tell of one screen alone. */
 function findScreenProblems(screen: HeardScreen): (string | false)[] {
   const { words } = screen;
   const shown = countWords(words ?? "");
@@ -128,6 +134,11 @@ function findScreenProblems(screen: HeardScreen): (string | false)[] {
     ...listPictures(screen).flatMap((picture) => findCountedProblems(picture)),
     ...findAnswerProblems(screen),
   ];
+}
+
+/** What keeps one question from a child: the same rules its lesson's own questions pass. */
+export function findHeardPickProblems(pick: HeardPick): string[] {
+  return findScreenProblems(pick).filter((problem) => problem !== false);
 }
 
 function hasThreeToSee(screens: readonly HeardScreen[]): boolean {

@@ -352,17 +352,20 @@ export type ItemPiece = "activity" | "lesson" | "questions" | "sheet";
 export function getPiecePath({
   day,
   gradeKey,
+  isFromBank = false,
   itemId,
   piece,
   planId,
   slot,
   subjectId,
 }: ForClass & {
+  /** Opened from the bank of questions, where its way back goes. */
+  isFromBank?: boolean;
   piece: ItemPiece;
   /** A version other than the newest, such as one in another language. */
   planId?: string;
 }) {
-  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, day, grade: gradeKey, plan: planId, slot })}` as const;
+  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, day, from: isFromBank ? "bank" : undefined, grade: gradeKey, plan: planId, slot })}` as const;
 }
 
 /** A topic about to go on a class's calendar. It opens the topic, or only what it's called where a school has no library. */

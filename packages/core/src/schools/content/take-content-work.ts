@@ -2,8 +2,16 @@ import "server-only";
 import { hasQuietRuns } from "../../library/official-units/writing-rows";
 import { hasDueSchoolWork, takeDueSchoolWork } from "../due/school-due";
 import { type TakenContent, claimOwedContent } from "./claim-owed-content";
+import { QUESTION_KINDS } from "./question-work";
 
-const KINDS = ["writeItem", "writeCourse", "writeLanguageLesson", "writeOwnLesson"] as const;
+const KINDS = [
+  ...QUESTION_KINDS,
+  "writeItem",
+  "writeCourse",
+  "writeLanguageLesson",
+  "writeOwnLesson",
+] as const;
+
 const MOST_TAKEN = 200;
 
 export async function hasContentToWrite(now: Date): Promise<boolean> {

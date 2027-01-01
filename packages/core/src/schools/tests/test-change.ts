@@ -4,7 +4,7 @@ import { z } from "zod";
 import { refuse } from "../access/define-school-capability";
 import { type GivenQuestion } from "../work/assignment-content";
 import { type ClassToGive, getYoungestInClass } from "../work/given-to";
-import { isOldEnough } from "../work/old-enough";
+import { canBeAsked, isHeardAt } from "../work/old-enough";
 import { type copyBankQuestions } from "../work/practice-questions";
 import { toQuestion } from "./own-question";
 import { type LoadedQuestion, QUESTION_CHANGES } from "./question-change";
@@ -21,7 +21,7 @@ export type Copied = Awaited<ReturnType<typeof copyBankQuestions>>;
 export function refuseTooOld(copied: Copied, youngest: number | null) {
   const isFine =
     copied.length === 0 ||
-    (youngest !== null && copied.every(({ stage }) => isOldEnough({ age: youngest, stage })));
+    (youngest !== null && copied.every(({ stage }) => canBeAsked({ age: youngest, stage })));
 
   return isFine ? null : refuse("tooOldForThem");
 }
@@ -176,9 +176,11 @@ export function refuseChange({
       }
 
       return change.enrollmentIds.every((id) => inClass.has(id)) ? null : refuse("notInClass");
+    case "own":
+      // Somebody would have to read it.
+      return isHeardAt(getYoungestInClass(given)) ? refuse("tooOldForThem") : null;
     case "drop":
     case "minutes":
-    case "own":
     case "title":
     case "tries":
     case "versions":

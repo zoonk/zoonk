@@ -5,7 +5,13 @@ import { QUESTIONS_AT_ONCE } from "@zoonk/core/schools/tests/test-rules";
 import { safeAsync } from "@zoonk/utils/error";
 import { useRef, useState } from "react";
 
-const NOTHING: QuestionBank = { hasMore: false, questions: [], skillId: null, skills: [] };
+const NOTHING: QuestionBank = {
+  hasMore: false,
+  making: null,
+  questions: [],
+  skillId: null,
+  skills: [],
+};
 
 export type AskedBank = {
   /** The official code whose questions they are. */
@@ -40,6 +46,8 @@ export function useBank({
   };
 
   return {
+    /** The same ones, with whatever somebody wrote meanwhile. */
+    again: () => void load({ ...asked.current }),
     bank,
     drop: (itemId: string) =>
       setBank(
@@ -53,7 +61,7 @@ export function useBank({
         most: (asked.current.most ?? QUESTIONS_AT_ONCE) + QUESTIONS_AT_ONCE,
       }),
     pick: (skillId: string) => {
-      setBank((now) => now && { ...now, hasMore: false, questions: [], skillId });
+      setBank((now) => now && { ...now, hasMore: false, making: null, questions: [], skillId });
       return load({ ...asked.current, most: undefined, skillId });
     },
   };

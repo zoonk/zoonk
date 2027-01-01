@@ -1,27 +1,25 @@
 import { type WritingKey } from "@zoonk/core/library/official-units/claim-writing";
 import {
-  type PlannedUnit,
   type TaughtProof,
   type UnitLesson,
-  type UnitSkills,
 } from "@zoonk/core/library/official-units/school-unit-contract";
 import { toTaughtParts } from "@zoonk/core/library/official-units/unit-parts";
-import { type KeptAt } from "@zoonk/core/library/official-units/writing-rows";
 import {
   type LanguageRun,
   type OwnLessonRun,
   type PieceRun,
+  type QuestionsRun,
   type WritingRun,
 } from "@zoonk/core/schools/content/writing-run";
 import { sleep } from "workflow";
-import { resolveIdentities } from "../_shared/library-identity";
 import { repeatUntil } from "../_shared/repeat-until";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { startChapterCovers } from "../lessons/lesson-covers-workflow";
 import { readLessonStatusStep } from "../lessons/steps/read-lesson-status-step";
 import { isLessonWritten } from "./is-lesson-written";
-import { type KeepAnswer } from "./keep-answer";
+import { keepOn } from "./keep-answer";
 import { linkUnitSources } from "./link-unit-sources";
+import { type Planned, planItem, toStoredSkills } from "./plan-item";
 import {
   beginWritingStep,
   endWritingStep,
@@ -29,50 +27,21 @@ import {
   storeWrittenStep,
 } from "./steps/content-steps";
 import { listChaptersNearStep } from "./steps/language-steps";
-import {
-  loadClassInputStep,
-  loadLessonProofsStep,
-  planUnitSkillsStep,
-  planUnitStep,
-  saveUnitSkillsStep,
-  saveUnitStep,
-} from "./steps/school-unit-steps";
+import { loadClassInputStep, loadLessonProofsStep, saveUnitStep } from "./steps/school-unit-steps";
 import { storeWritingTaskStep } from "./steps/writing-task-steps";
 import { writeLanguageOutline } from "./write-language-outline";
 import { writeLevelTest } from "./write-level-test";
+import { writeQuestionSet } from "./write-question-set";
 import { writeSchoolClass } from "./write-school-class";
 import { writeWritingTask } from "./write-writing-task";
 
 type Placed = { courseId: string; lessons: UnitLesson[] };
 type Run = WritingRun & { ids: string[] };
-type Planned = { skills: UnitSkills; unit: PlannedUnit };
 type WrittenLesson = UnitLesson & { proofs: TaughtProof[]; status: "ready" | "stopped" };
 
 /** Whose cost a call is, when both pieces are written by one run: each has its own row, and its own school. */
 function inputFor({ input }: Run, { schoolId, writingId }: PieceRun) {
   return { ...input, analytics: { schoolId, writingId } };
-}
-
-/** Reads what an earlier run was told, or asks, and the step that pays keeps the answer on these rows. */
-function keepOn({ ids, saved }: { ids: readonly string[]; saved: Run["saved"] }): KeepAnswer {
-  return async <T>(name: string, ask: (at: KeptAt) => Promise<T>): Promise<T> =>
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only this workflow's steps write what they keep, under this name.
-    Object.hasOwn(saved, name) ? (saved[name] as T) : ask({ ids, name });
-}
-
-/** What the item asks, part by part, and the library's skills behind it. Both pieces start from them. */
-async function planItem(run: Run): Promise<Planned> {
-  const { input } = run;
-  const keep = keepOn(run);
-  const unit = await keep("unit", (at) => planUnitStep(input, at));
-
-  const skills = await keep("skills", async (at) => {
-    const planned = await planUnitSkillsStep({ input, unit });
-    const resolutions = await resolveIdentities(planned.batch);
-    return saveUnitSkillsStep({ resolutions, skills: planned, unit }, at);
-  });
-
-  return { skills, unit };
 }
 
 async function writeLesson({
@@ -98,7 +67,7 @@ async function writeLesson({
 function toStored({ planned: { skills, unit }, run }: { planned: Planned; run: Run }) {
   const { code, itemId } = run;
 
-  return { itemSkills: skills.itemSkills, items: { ids: { [code]: itemId } }, unit };
+  return toStoredSkills({ code, itemId, planned: { skills, unit } });
 }
 
 /** Schools have each lesson as soon as it's checked, while the others and the class are still being written. */
@@ -314,6 +283,12 @@ async function touchUntil({ ids, work }: { ids: string[]; work: Promise<void> })
   });
 }
 
+/** One set after another, since each has a row of its own, and then whatever else somebody asked of the same topic. */
+async function writeQuestions({ key, run }: { key: WritingKey; run: QuestionsRun }) {
+  await touchUntil({ ids: [run.writingId], work: writeQuestionSet(run) });
+  return writeWhatsLeft(key);
+}
+
 /**
  * Writes what a school asked for: the lessons of an official item, its class and something to write, or some of
  * them, or one lesson from a teacher's own file. Everything it pays for is kept on its rows, so a run that takes over goes on from there.
@@ -321,9 +296,18 @@ async function touchUntil({ ids, work }: { ids: string[]; work: Promise<void> })
 export async function writeContentWorkflow(key: WritingKey): Promise<void> {
   "use workflow";
 
+  await writeWhatsLeft(key);
+}
+
+async function writeWhatsLeft(key: WritingKey): Promise<void> {
   const begun = await beginWritingStep(key);
 
   if (!begun) {
+    return;
+  }
+
+  if (begun.kind === "questions") {
+    await writeQuestions({ key, run: begun });
     return;
   }
 

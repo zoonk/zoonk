@@ -13,8 +13,6 @@ export const MOST_VERSIONS = 4;
 export const MOST_QUESTIONS = 60;
 export const MOST_TRIES = 3;
 export const MOST_MINUTES = 300;
-/** Questions a model writes for one test, whether the teacher takes them or not. */
-export const MOST_WRITTEN = 10;
 /** A screen of the bank's questions, and as many more each time somebody asks. */
 export const QUESTIONS_AT_ONCE = 12;
 /** As many as a room is asked at once. */
@@ -106,8 +104,6 @@ const testRulesSchema = z.object({
   way: z.enum(TEST_WAYS).default("paper"),
   /** The first and last day of a test many classes take, both included. The class's own hours fall inside. */
   window: z.object({ firstDay: z.iso.date(), lastDay: z.iso.date() }).nullable().default(null),
-  /** How many questions a model was asked to write for it. */
-  written: z.int().min(0).default(0),
 });
 
 export type TestRules = z.infer<typeof testRulesSchema>;

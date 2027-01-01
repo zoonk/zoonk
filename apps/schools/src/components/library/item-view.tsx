@@ -107,7 +107,7 @@ function TopicDoors({
           })}
         </Door>
       )}
-      {questions > 0 && (
+      {questions !== null && (
         <Door
           kind="test"
           open={{ href: getPiecePath({ ...at, piece: "questions" }) }}
@@ -116,7 +116,7 @@ function TopicDoors({
             message: "Questions",
           })}
         >
-          {questions}
+          {questions > 0 && questions}
         </Door>
       )}
     </Doors>

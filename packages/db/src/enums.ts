@@ -260,6 +260,8 @@ export const ContentPiece = {
   levelTest: "levelTest",
   /** One lesson from a teacher's own file, only for their school. `itemId` is the lesson's. */
   ownLesson: "ownLesson",
+  /** Some questions on one skill, whose `itemId` is the skill's, or on a topic no skill was found for yet. */
+  questions: "questions",
   /** One lesson of everyone's, on a topic no official item asks. `itemId` is the lesson's. */
   topicLesson: "topicLesson",
   /** A text for students to write, for an item that's about writing. */

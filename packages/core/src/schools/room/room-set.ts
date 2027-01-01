@@ -42,7 +42,8 @@ export function openRoomSet(sealed: string): RoomSet | null {
 
 /** A card has four sides, so a question for the room has one right answer of at most four. */
 export function fitsCard(question: GivenQuestion): boolean {
-  if (question.set) {
+  // A child who holds up a card would have to read its question and its letters.
+  if (question.set || question.heard) {
     return false;
   }
 

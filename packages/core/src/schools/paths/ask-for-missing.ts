@@ -7,13 +7,13 @@ import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { findFollowed } from "../classes/find-followed";
 import { startWritingLessons } from "../due/start-due-work";
+import { askQuestions } from "../library/ask-questions";
 import { keepAsked } from "../library/own-lessons";
 import { getSharedItem } from "../library/shared-items";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { getTeachingLanguage } from "../teaching/teaching-days";
 import { readClassToGive } from "../work/given-to";
 import { pickStage } from "../work/old-enough";
-import { askForPractice } from "./make-practice";
 
 /** A list of paths has a few things missing at most, and somebody pays for each. */
 const MOST_ASKED = 12;
@@ -86,6 +86,8 @@ const missingSchema = z.strictObject({
   asks: z
     .array(
       z.strictObject({
+        /** How old the students are, for whom the questions are written. */
+        age: z.int().min(0),
         classSubjectId: uuidSchema(),
         gradeKey: z.string(),
         /** The topics whose lesson isn't written (`FoundStop.itemId`). */
@@ -98,36 +100,25 @@ const missingSchema = z.strictObject({
     .max(MOST_ASKED),
 });
 
-const askedSchema = z.object({
-  /** False when something asked for can't be written on a press yet. */
-  isAllAsked: z.boolean(),
-});
+const askedSchema = z.object({});
 
 /** Has what some paths are missing written, each thing for whoever needs it. */
 export async function askForMissing({
   asks,
 }: z.output<typeof missingSchema>): Promise<SchoolAnswer<z.output<typeof askedSchema>>> {
-  const lessons = await Promise.all(
-    asks
-      .filter(({ itemIds }) => itemIds.length > 0)
-      .map(({ classSubjectId, gradeKey, itemIds }) =>
-        changeSchool(askForLessons, { classSubjectId, gradeKey, itemIds }),
-      ),
+  const asked = await Promise.all(
+    asks.flatMap(({ age, classSubjectId, gradeKey, itemIds, skillIds }) => [
+      ...(itemIds.length > 0
+        ? [changeSchool(askForLessons, { classSubjectId, gradeKey, itemIds })]
+        : []),
+      ...(skillIds.length > 0
+        ? [changeSchool(askQuestions, { about: { classSubjectId }, age, ids: skillIds })]
+        : []),
+    ]),
   );
 
-  const refused = lessons.find(({ status }) => status !== "ready");
-
-  if (refused && refused.status !== "ready") {
-    return refused;
-  }
-
-  const practice = await Promise.all(
-    asks
-      .filter(({ skillIds }) => skillIds.length > 0)
-      .map(({ classSubjectId, skillIds }) => askForPractice({ classSubjectId, skillIds })),
-  );
-
-  return { data: { isAllAsked: practice.every((said) => said === "asked") }, status: "ready" };
+  const refused = asked.find(({ status }) => status !== "ready");
+  return refused && refused.status !== "ready" ? refused : { data: {}, status: "ready" };
 }
 
 export const askForStops = defineSchoolTask({

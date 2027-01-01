@@ -1,8 +1,12 @@
 import "server-only";
 import { type SchoolDue, db, gt, matching, sql, tables } from "@zoonk/db";
+import { type ContentStage } from "@zoonk/db/enums";
 import { chunk } from "@zoonk/utils/chunk";
 import { type SchoolsDb } from "../access/in-schools";
 import { ROWS_A_WRITE } from "./rows-a-write";
+
+/** One for each age, since one school may ask for two of one skill's. */
+export type QuestionsKind = `writeQuestions:${ContentStage | "everyoneElse"}`;
 
 /** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
 type SchoolDueKind =
@@ -54,7 +58,9 @@ type SchoolDueKind =
   | "writeItem"
   /** A lesson of the school's own, from a file one of its teachers brought. */
   | "writeLanguageLesson"
-  | "writeOwnLesson";
+  | "writeOwnLesson"
+  /** Questions on a skill, or a topic with none yet, for readers of one age. */
+  | QuestionsKind;
 
 /** What a missing child waits on. A worker that dies gives it back sooner than the next minute's look. */
 const URGENT = new Set<SchoolDueKind>(["raiseAlarm", "sendUrgent", "tellAbsence", "tellWords"]);

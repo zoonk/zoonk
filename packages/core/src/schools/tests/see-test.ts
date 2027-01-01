@@ -8,9 +8,11 @@ import { listCameAfter } from "../marks/settle-test";
 import { hasLessons } from "../plans/school-plan";
 import { fitsCard } from "../room/room-set";
 import { findSchoolPlace } from "../schools/school-place";
+import { type GivenQuestion } from "../work/assignment-content";
 import { listAskedItems } from "../work/class-place";
 import { WAITING_ANSWERS, findWorkState } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
+import { isHeardAt } from "../work/old-enough";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
 import { isForCards } from "./for-cards";
@@ -35,6 +37,17 @@ import { findTestDays } from "./test-days";
 import { testSchema } from "./test-schema";
 import { listWhoCanTake, listWhoTakes } from "./who-takes";
 
+/** Its own questions say so, or the class it's being made for. */
+function isAskedByVoice({
+  questions,
+  youngest,
+}: {
+  questions: readonly GivenQuestion[];
+  youngest: number | null;
+}): boolean {
+  return questions.some(({ heard }) => heard) || isHeardAt(youngest);
+}
+
 /** One question with what each of its choices got. */
 function showTallied({
   tally: { blanks = 0, choices = [], of = 0, right = 0 } = {},
@@ -51,11 +64,15 @@ function showTallied({
 
   return {
     blanks,
-    choices,
+    choices: choices.map((choice, place) => ({
+      ...choice,
+      picture: question.heard?.answers[place]?.picture ?? null,
+    })),
     fitsCard: fitsCard(question),
     fixedAt: rules.fixed.find(({ questionId }) => questionId === question.id)?.at ?? null,
     found: showFound(asked),
     id: question.id,
+    isHeard: question.heard !== undefined,
     itemId: question.itemId,
     language: question.language,
     of,
@@ -146,6 +163,8 @@ export const seeTest = defineSchoolRead({
     const mayChange = may("change", "work") && year.state === "open";
 
     const { questions, versions } = content;
+    const youngest = getYoungestInClass(given);
+    const isHeard = isAskedByVoice({ questions, youngest });
 
     const answers = students.flatMap(
       ({ enrollmentId }) =>
@@ -179,6 +198,7 @@ export const seeTest = defineSchoolRead({
       isFirst: rules.isFirst,
       isForAll,
       isGiven,
+      isHeard,
       isMine: row.givenById === actor.personId,
       languages: given.rules.languages,
       lists: findSkillLists({ tallies, test, yearRules: given.rules }),
@@ -190,6 +210,7 @@ export const seeTest = defineSchoolRead({
       // Nobody holds up a card alone.
       offersCards:
         isForAll &&
+        !isHeard &&
         findSchoolPlace(school).answerCards !== false &&
         // Its teacher can't take out what doesn't fit a card.
         (rules.round === null || isForCards(questions)),
@@ -249,7 +270,7 @@ export const seeTest = defineSchoolRead({
       tries: rules.tries,
       versions: rules.versions,
       way: rules.way,
-      youngest: getYoungestInClass(given),
+      youngest,
     };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),

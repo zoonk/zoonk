@@ -2,7 +2,7 @@ import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
 import { type PracticeCandidate, readPracticeSkill } from "../../library/items/practice-bank";
 import { listQuestionTexts } from "./given-rows";
-import { STAGES, isOldEnough } from "./old-enough";
+import { STAGES, canBeAsked } from "./old-enough";
 import { pickPractice } from "./pick-practice";
 import { copyBankQuestions } from "./practice-questions";
 import { toJson } from "./to-json";
@@ -19,7 +19,7 @@ export function pickStage<Candidate extends PracticeCandidate>({
 }): Candidate[] {
   const own = STAGES.find(
     (stage) =>
-      isOldEnough({ age, stage }) &&
+      canBeAsked({ age, stage }) &&
       candidates.some((item) => item.stage === stage && item.skillId === skillId),
   );
 

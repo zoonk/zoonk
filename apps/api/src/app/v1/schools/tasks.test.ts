@@ -59,7 +59,7 @@ const CASES: Record<string, TaskCase> = {
   askForStops: {
     ...TEACHER,
     input: ({ home: { classSubjectId } }) => ({
-      asks: [{ classSubjectId, gradeKey: "6", itemIds: [], skillIds: [] }],
+      asks: [{ age: 11, classSubjectId, gradeKey: "6", itemIds: [], skillIds: [] }],
     }),
   },
   askForStudentCode: { input: () => ({ address: "nobody@example.com", attemptId: randomUUID() }) },

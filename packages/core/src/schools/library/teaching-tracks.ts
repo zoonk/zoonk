@@ -111,15 +111,18 @@ export async function listTrackItems(track: Followed): Promise<ListedItem[]> {
 }
 
 export async function readLibraryItem({
+  ask = askSchool,
   itemId,
   schoolId,
 }: {
+  /** `askSchoolNow` for an action, which has nowhere to keep it. */
+  ask?: typeof askSchool;
   itemId: string;
   schoolId: string;
 }): Promise<SchoolAnswer<LibraryItem>> {
   const [shared, answer] = await Promise.all([
     getSharedItem(itemId),
-    askSchool(listOwnItem, { itemId, schoolId }),
+    ask(listOwnItem, { itemId, schoolId }),
   ]);
 
   // What's official is everyone's, and still only someone who teaches at a school opens this page.

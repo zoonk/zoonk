@@ -9,7 +9,7 @@ CREATE TYPE "AttendanceMeaning" AS ENUM('excused', 'late', 'notExpected', 'prese
 CREATE TYPE "ClassSessionState" AS ENUM('planned', 'taught', 'skipped');
 CREATE TYPE "ContactChannel" AS ENUM('email', 'text', 'whatsapp', 'call');
 CREATE TYPE "ContentPayer" AS ENUM('contract', 'trial', 'zoonk');
-CREATE TYPE "ContentPiece" AS ENUM('classPlan', 'lessons', 'languageLesson', 'levelTest', 'ownLesson', 'topicLesson', 'writingTask');
+CREATE TYPE "ContentPiece" AS ENUM('classPlan', 'lessons', 'languageLesson', 'levelTest', 'ownLesson', 'questions', 'topicLesson', 'writingTask');
 CREATE TYPE "ContentStage" AS ENUM('children', 'firstReaders', 'youngTeens');
 CREATE TYPE "ContentWritingState" AS ENUM('writing', 'written', 'stopped');
 CREATE TYPE "ContractPriceUnit" AS ENUM('everyone', 'personMonth');
@@ -35,6 +35,8 @@ CREATE TABLE "content_writings" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"item_id" uuid NOT NULL,
 	"piece" "ContentPiece" NOT NULL,
+	"set" smallint DEFAULT 1 NOT NULL,
+	"questions" smallint,
 	"language" varchar(10) NOT NULL,
 	"stage" "ContentStage",
 	"grade_key" text NOT NULL,
@@ -975,7 +977,7 @@ CREATE TABLE "writing_tasks" (
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
 ALTER TABLE "writing_tasks" ENABLE ROW LEVEL SECURITY;
-CREATE UNIQUE INDEX "content_writings_piece_key" ON "content_writings" ("item_id","piece","language","stage") NULLS NOT DISTINCT;
+CREATE UNIQUE INDEX "content_writings_piece_key" ON "content_writings" ("item_id","piece","language","stage","set") NULLS NOT DISTINCT;
 CREATE INDEX "content_writings_running_idx" ON "content_writings" ("updated_at") WHERE (state = 'writing'::"ContentWritingState");
 CREATE INDEX "content_writings_subscription_id_idx" ON "content_writings" ("subscription_id");
 CREATE UNIQUE INDEX "school_ai_days_organization_id_plan_id_payer_day_key" ON "school_ai_days" ("organization_id","plan_id","payer","day");

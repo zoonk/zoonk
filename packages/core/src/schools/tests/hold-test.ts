@@ -67,14 +67,22 @@ export async function keepTestFromEnding(db: SchoolsDb, assignmentId: string): P
 
 /**
  * A draft begun with our lessons, once the school's plan has none: only its teacher's own questions, and never on
- * screens. One that was given stays as its class got it, and an office's questions are the office's.
+ * screens. One that was given stays as its class got it, and an office's questions are the office's. One that's heard
+ * is only ever on a screen.
  */
 export function limitDraft(school: Pick<SchoolFacts, "plan">, test: ReadTest): ReadTest {
-  if (test.isGiven || hasLessons(school.plan)) {
+  const { content, rules } = test;
+
+  if (test.isGiven) {
     return test;
   }
 
-  const { content, rules } = test;
+  if (hasLessons(school.plan)) {
+    // Nobody can print a voice, or hold up a card they can't read.
+    return content.questions.some(({ heard }) => heard)
+      ? { ...test, rules: { ...rules, way: "screens" } }
+      : test;
+  }
 
   const questions = rules.round
     ? content.questions

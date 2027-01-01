@@ -165,7 +165,11 @@ describe("a learning path", () => {
   };
 
   const askFor = (itemId: string) =>
-    askForMissing({ asks: [{ classSubjectId, gradeKey: "6", itemIds: [itemId], skillIds: [] }] });
+    askForMissing({
+      asks: [
+        { age: 11, classSubjectId, gradeKey: "6", itemIds: [itemId], skillIds: [shelf.bare.id] },
+      ],
+    });
 
   const seeFirst = async () => {
     const { paths } = await ready(askSchool(seeClassPaths, { classId }));
@@ -319,7 +323,7 @@ describe("a learning path", () => {
     });
   });
 
-  it("has the lesson nobody wrote asked for once, from a topic the class follows", async () => {
+  it("has what nobody wrote asked for once, from a topic the class follows", async () => {
     await answer(AVA, { answers: "WWW", skillId: shelf.bare.id });
     const { rows } = await propose();
 
@@ -332,13 +336,15 @@ describe("a learning path", () => {
     await expect(askFor(items.second)).resolves.toMatchObject({ status: "ready" });
 
     const owed = await school.within((db) =>
-      db.query.schoolDues.findMany({ where: { kind: "writeOwnLesson" } }),
+      db.query.schoolDues.findMany({
+        where: { OR: [{ kind: "writeOwnLesson" }, { rowId: shelf.bare.id }] },
+      }),
     );
 
-    expect(owed).toHaveLength(1);
+    expect(owed).toHaveLength(2);
 
     await expect(propose()).resolves.toMatchObject({
-      rows: [{ stops: [{ state: "making" }, {}] }],
+      rows: [{ stops: [{ state: "making" }, { state: "making" }] }],
     });
 
     const other = await writeItems();

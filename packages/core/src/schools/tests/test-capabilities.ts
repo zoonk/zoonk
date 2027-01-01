@@ -18,12 +18,10 @@ import { shareTest, takeBackTest } from "./share-test";
 import { swapSheets } from "./swap-sheets";
 import { answerTest, beatTest, handInTest, startTest } from "./take-test";
 import { tellOffice } from "./tell-office";
-import { askForQuestion } from "./write-question";
 
 /** Tests, from the first draft to what a class answered. */
 export const TEST_CAPABILITIES = [
   answerTest,
-  askForQuestion,
   beatTest,
   changeTest,
   changeTestDay,

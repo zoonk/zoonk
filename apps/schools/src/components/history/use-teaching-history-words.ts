@@ -17,6 +17,7 @@ export function useTeachingHistoryWords(): Partial<Record<string, string>> {
     answerPlan: t("Lesson plan read"),
     askForLessons: t("Lessons asked for"),
     askOwnLessonAgain: t("Lessons from a file"),
+    askQuestions: t("Questions made"),
     changeClassPlan: plan,
     changePlanLinks: plan,
     giveCourseToClass: t("Course given"),

@@ -109,7 +109,7 @@ export const seePractice = defineSchoolRead({
         const answer = answers.find(({ questionKey }) => questionKey === question.id);
 
         return {
-          ...showQuestion({ choices, question }),
+          ...showQuestion({ choices, question, saysWhy: true }),
           answered: answer ? { isCorrect: answer.verdict === "right" } : null,
         };
       }),

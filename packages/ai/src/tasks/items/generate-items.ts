@@ -7,6 +7,7 @@ import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type ObjectTaskInput, runObjectTask } from "../_utils/run-object-task";
+import { type ContentStage, fillStageRules } from "../_utils/stage";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { type VisualFamily } from "../visuals/visual-schema";
@@ -53,6 +54,8 @@ const fallbackModels = ["google/gemini-helium"] as const;
 const DEFAULT_COUNT = 4;
 const MAX_COUNT = 12;
 const DEFAULT_OPTION_COUNT = 4;
+/** What a child of 8 to 10 weighs at once. */
+const CHILDREN_OPTION_COUNT = 3;
 
 export type ItemExamFormat = {
   name: string | null;
@@ -104,6 +107,10 @@ export type GenerateItemsParams = {
   /** Passages of the current edition of the guideline the skill rests on, tagged page by page. */
   sources?: string | null;
   drawing?: ItemDrawing | null;
+  /** The age of a school's students. Null for those old enough to read what adults do. */
+  stage?: ContentStage | null;
+  /** Nothing to see beside the words, for multiple choice alone. */
+  textOnly?: boolean;
   /** Placement asks a skill's one typical question to tell whether the learner can already do it. */
   typical?: boolean;
   model?: string;
@@ -146,15 +153,18 @@ function getCount({ count, drawing }: PromptInput): number {
 
 type PromptInput = Omit<GenerateItemsParams, "format"> & { format: ItemFormat | "testTask" };
 
+function getOptionCount({ examFormat, stage }: PromptInput): number {
+  const usual = stage === "children" ? CHILDREN_OPTION_COUNT : DEFAULT_OPTION_COUNT;
+  return examFormat?.optionCount ?? usual;
+}
+
 function buildUserPrompt(params: PromptInput): string {
   const { examFormat, field, format, skill, usedSituations } = params;
   const seed = `${getSituationSeed([{ name: skill.name, usedSituations }])}:${format}`;
   const count = getCount(params);
 
   const optionCount =
-    format === "multipleChoice"
-      ? `\n    OPTION_COUNT: ${examFormat?.optionCount ?? DEFAULT_OPTION_COUNT}`
-      : "";
+    format === "multipleChoice" ? `\n    OPTION_COUNT: ${getOptionCount(params)}` : "";
 
   const select =
     format === "multipleChoice" && picksSeveral(examFormat)
@@ -170,7 +180,7 @@ function buildUserPrompt(params: PromptInput): string {
     FORMAT: ${format}
     COUNT: ${count}${formatDrawing(params.drawing)}${optionCount}${select}${entryLine}${levelLine}
     LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
-${formatItemSetting({ country: params.country, language: params.language, seed, targetLanguage: params.targetLanguage })}
+${formatItemSetting({ country: params.country, language: params.language, seed, stage: params.stage, targetLanguage: params.targetLanguage })}
     SKILL: ${skill.name}
     SKILL_DESCRIPTION: ${skill.description}
     SKILL_EXAMPLE: ${skill.example ?? "none"}${fieldLine}
@@ -180,6 +190,10 @@ ${formatDataBlock(params.data)}${formatLessonDocuments({ sources: params.sources
 }
 
 type WrittenItems = { items: GeneratedItem[]; requests: DrawingRequest[] };
+
+const textOnlySchema = z.object({
+  items: z.array(UNDRAWN_ITEM_SCHEMAS.multipleChoice.omit({ image: true })),
+});
 
 type ItemsCall = { call: Omit<ObjectTaskInput<unknown>, "schema">; params: GenerateItemsParams };
 
@@ -193,6 +207,17 @@ async function writeFormat({ call, params }: ItemsCall) {
     const { provenance, result } = await runObjectTask({ ...call, schema });
 
     const written: WrittenItems = { items: result.output.items, requests: [] };
+    return { data: written, provenance, usage: result.usage };
+  }
+
+  if (params.textOnly) {
+    const { provenance, result } = await runObjectTask({ ...call, schema: textOnlySchema });
+
+    const written: WrittenItems = {
+      items: result.output.items.map((item) => ({ ...item, image: null, visual: null })),
+      requests: [],
+    };
+
     return { data: written, provenance, usage: result.usage };
   }
 
@@ -245,6 +270,7 @@ export async function generateItems(params: GenerateItemsParams) {
       mock,
       practice: !mock,
       practitioner: Boolean(params.practitioner),
+      stage: Boolean(params.stage),
       typical: Boolean(params.typical),
       usedSituations,
       wrongPenalty: getWrongPenalty(params) !== null,
@@ -255,19 +281,23 @@ export async function generateItems(params: GenerateItemsParams) {
     learnerLanguage: params.language,
     learnerRegion: params.country,
     targetLanguage: params.targetLanguage ?? undefined,
-    template: withItemRules(instructions, {
-      data: Boolean(params.data?.length),
-      drawing: params.drawing?.family,
-      field: Boolean(params.field),
-      formats: [format],
-      language: params.language,
-      languageGoal: Boolean(params.targetLanguage),
-      mock,
-      numericEntry: format === "numeric" && describeEntry(params.examFormat?.entry) !== null,
-      oneMinute: params.purpose === "review" && Boolean(params.examFormat),
-      severalPicks: format === "multipleChoice" && picksSeveral(params.examFormat),
-      sources: Boolean(params.sources),
-      usedSituations,
+    template: fillStageRules({
+      stage: params.stage,
+      template: withItemRules(instructions, {
+        data: Boolean(params.data?.length),
+        drawing: params.drawing?.family,
+        field: Boolean(params.field),
+        formats: [format],
+        language: params.language,
+        languageGoal: Boolean(params.targetLanguage),
+        mock,
+        numericEntry: format === "numeric" && describeEntry(params.examFormat?.entry) !== null,
+        oneMinute: params.purpose === "review" && Boolean(params.examFormat),
+        ...(params.textOnly && { pictures: false }),
+        severalPicks: format === "multipleChoice" && picksSeveral(params.examFormat),
+        sources: Boolean(params.sources),
+        usedSituations,
+      }),
     }),
   });
 

@@ -10,6 +10,14 @@ Write exactly `COUNT` questions in the `FORMAT` format for `SKILL`{{#practice}},
 
 These skills belong to a course written for practitioners of its field, people who work or trained in it. Each question is a case from their practice (a patient, a client's contract, a system in production) with the details that decide it (a result, a history, a log line), and asks for a decision a practitioner makes: the next test or step, reading a result, which explanation a finding favors, what changes the plan. Use the field's standard terms as the field does, without explaining them, at every `LEVEL`: the level sets how hard the decision is, never how plain the words are, which overrides any rule below about everyday words. Wrong options are the mistakes practitioners make: an outdated threshold, a neighboring condition or rule, a missed exception.
 {{/practitioner}}
+{{#stage}}
+
+# Written for a student of this age
+
+{{STAGE_READER}}
+
+Who reads decides the words, the situations and the length, over every rule below about them. A teacher asks these in practice and in a test, on a screen and on paper, so a question is as hard as `SKILL` and no harder to read. None asks a student about themselves, their family or their home, and none comes from a textbook, an exam or a teaching site, not even with other numbers.
+{{/stage}}
 {{#mock}}
 
 # Mock exam

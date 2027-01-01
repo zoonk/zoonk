@@ -14,7 +14,6 @@ import { listItemsOfSkills } from "../library/exam-lists";
 import { listItemLessons } from "../library/item-lessons";
 import { pictureSkills } from "../library/skill-pictures";
 import { pickStage } from "../work/old-enough";
-import { listSkillsBeingMade } from "./make-practice";
 
 /** What a skill is built on that a path may begin with. */
 const MOST_BEFORE = 3;
@@ -111,14 +110,13 @@ export async function loadStops({
   const curricula = toIdKey(readers.map(({ curriculum }) => curriculum));
   const ownLessonIds = toIdKey(readers.flatMap((one) => one.ownLessonIds));
 
-  const [questions, links, ownLinks, topics, names, pictures, making] = await Promise.all([
+  const [questions, links, ownLinks, topics, names, pictures] = await Promise.all([
     readSkillQuestions(skillIds),
     listSkillLessons(skillIds),
     getLessonSkillRows(ownLessonIds),
     loadTopics({ curricula, skillIds }),
     getSkillNameRows(namedIds),
     pictureSkills(namedIds),
-    listSkillsBeingMade(skillIds),
   ]);
 
   // A language's lessons open in their own course's order, so none is given out of it.
@@ -145,7 +143,6 @@ export async function loadStops({
     before,
     lessonsOfTopic,
     links: taught,
-    making,
     names: new Map(names.map(({ id, name }) => [id, name])),
     ownLessonIds: new Set(ownLessonIds),
     pictures,

@@ -48,9 +48,10 @@ const SERIAL_DATABASE_TESTS = [
   MISSION_COMPLETION_TEST,
   // Every trial has its content from one pot, which its test empties.
   "src/schools/content/content-limits.test.ts",
-  // The sweep lists a few of every brand that owes work, so its test first settles all of them.
-  // Only a few things are written at once, whoever asks, so its test first ends what other files left being written.
+  // Only a few things are written at once, whoever asks, so these first end what other files left being written.
   "src/schools/content/language-work.test.ts",
+  "src/schools/library/ask-questions.test.ts",
+  // The sweep lists a few of every brand that owes work, so its test first settles all of them.
   ...TABLE_LOCK_TESTS,
 ];
 

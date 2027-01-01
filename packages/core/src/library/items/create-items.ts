@@ -1,5 +1,12 @@
 import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Item, type TransactionClient, db, jsonAt, tables } from "@zoonk/db";
+import {
+  type ContentStage,
+  type Item,
+  type TransactionClient,
+  db,
+  jsonAt,
+  tables,
+} from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER } from "../_utils/content-organization";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
@@ -35,6 +42,7 @@ type ItemRows = {
   skillId: string;
   source: SourceVersion | null;
   sourceCitation: string | null;
+  stage: ContentStage | null;
 };
 
 const PICTURE_FAILED = "Its picture couldn't be drawn, so the question can't be asked.";
@@ -142,6 +150,7 @@ export async function storePlainItems({
   skillId,
   source = null,
   sourceCitation = null,
+  stage = null,
   optionLanguage = null,
   tables: dataTables = [],
 }: ItemAnswerFormat &
@@ -158,6 +167,8 @@ export async function storePlainItems({
     skillId: string;
     source?: SourceVersion | null;
     sourceCitation?: string | null;
+    /** The age of a school's students they're for. */
+    stage?: ContentStage | null;
     /** A language goal's options are in the practiced language, so their numbers are read its way. */
     optionLanguage?: string | null;
     tables?: DataTables;
@@ -198,6 +209,7 @@ export async function storePlainItems({
     skillId,
     source,
     sourceCitation,
+    stage,
   };
 
   const entries = passing.filter((entry) => getItemImageRequest(entry.item));

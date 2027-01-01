@@ -37,6 +37,7 @@ function soundsLesson({ prompt, thing }: { prompt: string; thing: string }): Hea
     kind: "pick" as const,
     parts: [1],
     picture: draw("A green frog.", "Um sapo verde."),
+    standsAlone: true,
   };
 
   const cat = {
@@ -83,7 +84,7 @@ const count = (look: string, ...groups: number[]) => ({
 /** `more` is how many come to the two ducks of the first question, whose right answer says three. */
 function addingLesson({ more, shown }: { more: string; shown: number }): HeardLesson {
   const see = { ...about, kind: "see" as const, parts: [1] };
-  const pick = { ...about, kind: "pick" as const, parts: [1] };
+  const pick = { ...about, kind: "pick" as const, parts: [1], standsAlone: true };
 
   return {
     screens: [

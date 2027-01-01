@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "ffd3f1f1-865b-406f-8f39-be7818fe77bd",
+  "id": "1c457c00-9ef1-4b98-9947-45874fefec19",
   "prevIds": ["5f87b385-ae89-47e3-a216-0278bc6c813f"],
   "footprints": [
     {
@@ -1299,7 +1299,8 @@
         "n|col|public.content_writings.item_id",
         "n|col|public.content_writings.piece",
         "n|col|public.content_writings.language",
-        "n|col|public.content_writings.stage"
+        "n|col|public.content_writings.stage",
+        "n|col|public.content_writings.set"
       ]
     },
     {
@@ -6466,6 +6467,7 @@
           "languageLesson",
           "levelTest",
           "ownLesson",
+          "questions",
           "topicLesson",
           "writingTask"
         ],
@@ -6764,6 +6766,38 @@
         "type": "ContentPiece",
         "typeSchema": "public",
         "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_writings",
+        "name": "set",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_writings",
+        "name": "questions",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
         "dimensions": 0,
         "default": null,
         "generated": null,
@@ -19267,6 +19301,13 @@
           },
           {
             "value": "stage",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "set",
             "isExpression": false,
             "asc": true,
             "nullsFirst": false,

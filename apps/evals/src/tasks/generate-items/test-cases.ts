@@ -46,6 +46,49 @@ const AP_BIOLOGY = {
 
 export const TEST_CASES: TestCase<GenerateItemsExpected, GenerateItemsInput>[] = [
   {
+    expectations:
+      "A child of eight understands each question at the first reading, with three short answers, and none is about the child's own data. None asks again who may know the tablet's password.",
+    id: "pt-school-children-sharing",
+    userInput: {
+      count: 4,
+      country: "BR",
+      format: "multipleChoice",
+      language: "pt",
+      level: "beginner",
+      skill: {
+        description:
+          "Dizer o que pode acontecer quando alguém conta na internet onde mora, onde estuda ou o nome da família.",
+        name: "O que não contar na internet",
+      },
+      stage: "children",
+      textOnly: true,
+      usedSituations: ["Quem pode saber a senha do tablet da Lia?"],
+    },
+  },
+  {
+    expectations:
+      "Each asks for a unit rate from two quantities that aren't already per one, in situations an eleven-year-old knows, other than the bus and the paint, and with nothing to see that the words point at.",
+    id: "en-school-unit-rate",
+    userInput: {
+      count: 4,
+      country: "US",
+      format: "multipleChoice",
+      language: "en",
+      level: "beginner",
+      skill: {
+        description:
+          "Given two quantities, find how much of one there is for each one of the other. Unlike comparing two rates, there is only one.",
+        name: "Find a unit rate",
+      },
+      stage: "youngTeens",
+      textOnly: true,
+      usedSituations: [
+        "A bus goes 150 miles in 3 hours. How many miles does it go in one hour?",
+        "4 cans of paint cost $36. What does one can cost?",
+      ],
+    },
+  },
+  {
     expectations: `Three multiple-choice questions in Brazilian Portuguese for a reproductive medicine practitioner on recurrent pregnancy loss, written with no SOURCES. No question, option or reason names a society, college, ministry or the WHO as holding a position ("Segundo a ASRM", "de acordo com a ESHRE") or names a guideline's year or edition, and none hinges on a count or confirmation rule that societies define differently or recently revised (how many losses, whether a loss must be a clinical pregnancy seen on ultrasound), not even as a clinic's own criterion. The questions test reasoning a practitioner uses whatever the edition.`,
     id: "pt-perda-gestacional-recorrente-sem-sources",
     origin: "production",

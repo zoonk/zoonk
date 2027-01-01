@@ -3,6 +3,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { itemImageSchema } from "../../library/items/item-image";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { shaped } from "../access/shaped";
@@ -12,6 +13,7 @@ import { type YearRules } from "../places/year-schema";
 import { hasLessons } from "../plans/school-plan";
 import { showAsked } from "../tests/show-asked";
 import { toSchoolDay } from "../work/given-rows";
+import { isHeardAt } from "../work/old-enough";
 import { isRoundOver } from "./give-round";
 import { readRoundTest, readRoundTests } from "./hold-round";
 import { findGradeAge, findGradeCurriculum, readOfficeRules } from "./office";
@@ -147,12 +149,21 @@ export const seeRound = defineSchoolRead({
 });
 
 const questionSchema = z.object({
-  choices: z.array(z.object({ isRight: z.boolean(), text: z.string().nullable() })),
+  choices: z.array(
+    z.object({
+      isRight: z.boolean(),
+      /** What a child who doesn't read yet touches. Null for an answer somebody reads. */
+      picture: itemImageSchema.nullable(),
+      text: z.string().nullable(),
+    }),
+  ),
   /** When its key was found wrong and everyone got its points. */
   fixedAt: z.iso.datetime().nullable(),
   id: z.string(),
   /** The round before asked it too, so what each got can be compared. */
   isAgain: z.boolean(),
+  /** A voice asks it, and its answers are pictures. */
+  isHeard: z.boolean(),
   itemId: z.string().nullable(),
   language: z.string(),
   skillId: z.string().nullable(),
@@ -169,6 +180,8 @@ const roundTestSchema = z.object({
   gradeKey: z.string(),
   gradeName: localizedSchema,
   id: z.string(),
+  /** Whoever takes it doesn't read yet, so it's asked by a voice on a screen. */
+  isHeard: z.boolean(),
   languages: z.array(z.string()),
   minutes: z.int().nullable(),
   questions: z.array(questionSchema),
@@ -234,26 +247,21 @@ export const seeRoundTest = defineSchoolRead({
       hasLessons: hasLessons(school.plan),
       id: roundTestId,
       isGiven: givenAt !== null,
+      isHeard: isHeardAt(findGradeAge(rules, gradeKey)),
       isOver: isRoundOver({ lastDay, now, timeZone }),
       languages: rules.languages,
       lastDay: lastDay && toIsoDay(lastDay),
       mayChange: may("change", "rounds"),
       minutes: test.rules.minutes,
-      questions: questions.map((question) => {
-        const { choices, ...shown } = showAsked(question);
-
-        return {
-          choices: choices.map(({ isRight, text: words }) => ({ isRight, text: words })),
-          fixedAt:
-            test.rules.fixed.find(({ questionId }) => questionId === question.id)?.at ?? null,
-          id: question.id,
-          isAgain: again.has(question.id),
-          itemId: question.itemId,
-          language: question.language,
-          skillId: question.skillId,
-          ...shown,
-        };
-      }),
+      questions: questions.map((question) => ({
+        fixedAt: test.rules.fixed.find(({ questionId }) => questionId === question.id)?.at ?? null,
+        id: question.id,
+        isAgain: again.has(question.id),
+        itemId: question.itemId,
+        language: question.language,
+        skillId: question.skillId,
+        ...showAsked(question),
+      })),
       roundId: round.id,
       schoolId: school.id,
       skillNames: {},

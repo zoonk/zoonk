@@ -21,6 +21,11 @@ export function pickStage(age: number): ContentStage | null | undefined {
   return STAGES.find((stage) => isOldEnough({ age, stage }));
 }
 
+/** Whether whoever is this old has to hear what they're asked. */
+export function isHeardAt(age: number | null): boolean {
+  return age !== null && pickStage(age) === "firstReaders";
+}
+
 /** The youngest reader of what's written for a stage, whom all of it must suit. */
 export function getStageAge(stage: ContentStage | null): number {
   return YOUNGEST[stage ?? "everyoneElse"];
@@ -33,6 +38,33 @@ export function canWriteFor(age: number): boolean {
 /** A child never gets a lesson written for someone older. An older student may be given a simpler one. */
 export function isOldEnough({ age, stage }: { age: number; stage: ContentStage | null }): boolean {
   return age >= YOUNGEST[stage ?? "everyoneElse"];
+}
+
+/**
+ * Whether a question written for a stage is for somebody this old. An easier one may be, but what's heard is only for
+ * a child who doesn't read yet: one of 8 is asked to read.
+ */
+export function canBeAsked({ age, stage }: { age: number; stage: ContentStage | null }): boolean {
+  return stage === "firstReaders" ? pickStage(age) === stage : isOldEnough({ age, stage });
+}
+
+/** Whether a lesson, or every question of a practice, is for somebody this old. Nothing is for an age nobody knows. */
+export function canHaveAll({
+  age,
+  kind,
+  stages,
+}: {
+  age: number | null;
+  kind: "lesson" | "practice";
+  stages: readonly (ContentStage | null)[];
+}): boolean {
+  const suits = kind === "lesson" ? isOldEnough : canBeAsked;
+  return age !== null && stages.every((stage) => suits({ age, stage }));
+}
+
+/** Everything somebody this old may be asked, their own age's words first. */
+export function listStagesToAsk(age: number): (ContentStage | null)[] {
+  return STAGES.filter((stage) => canBeAsked({ age, stage }));
 }
 
 /** Everything somebody this old may be given, their own age's words first. */

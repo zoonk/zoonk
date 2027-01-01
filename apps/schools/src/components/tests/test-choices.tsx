@@ -1,12 +1,18 @@
 "use client";
 
+import { type ItemImage } from "@zoonk/core/library/items/item-image";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { useTrueFalseLabels } from "@zoonk/learn/questions/use-true-false-labels";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-type Choice = { isRight: boolean; text: string | null };
+type Choice = {
+  isRight: boolean;
+  /** What a child who doesn't read yet touches. */
+  picture?: ItemImage | null;
+  text: string | null;
+};
 
 /** What a choice says. True and false are the app's own words. */
 export function useChoiceText(): (choice: { place: number; text: string | null }) => string {
@@ -27,10 +33,11 @@ export function TestChoices({
 
   return (
     <ul className="flex flex-col gap-1.5" lang={language}>
-      {choices.map(({ isRight, text }, place) => (
+      {choices.map(({ isRight, picture, text }, place) => (
         <li
           className={cn(
-            "flex items-start gap-2 text-sm leading-6",
+            "flex gap-2 text-sm leading-6",
+            picture ? "items-center" : "items-start",
             isRight ? "font-medium" : "text-muted-foreground",
           )}
           key={choiceText({ place, text })}
@@ -40,6 +47,16 @@ export function TestChoices({
               <CheckIcon aria-label={t("Right")} className="text-success size-4" role="img" />
             )}
           </span>
+          {picture && (
+            // oxlint-disable-next-line nextjs/no-img-element -- It's drawn at its own small size, and its name is beside it.
+            <img
+              alt=""
+              className="bg-muted/50 size-16 shrink-0 rounded-lg object-contain"
+              height={picture.height ?? undefined}
+              src={picture.url}
+              width={picture.width ?? undefined}
+            />
+          )}
           <span className="min-w-0 wrap-anywhere">
             <ItemLine locale={language} text={choiceText({ place, text })} />
           </span>

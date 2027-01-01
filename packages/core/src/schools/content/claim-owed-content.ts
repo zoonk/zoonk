@@ -22,16 +22,19 @@ import { type FoundUnit, findUnits } from "./find-units";
 import { type HomeTranslation, claimHomeTranslations, listHomeTranslations } from "./home-idea";
 import { wishForLanguage } from "./language-work";
 import { wishForOwnLesson } from "./own-lesson-work";
+import { isQuestionsKind, wishForQuestions } from "./question-work";
 import { type AskedTrack, addGiven, readAskedCourse, readAskedItem } from "./read-asked";
 
 const LOOK_AGAIN_MS = 600_000;
+/** What a few questions take, and a teacher is on the page. */
+const LOOK_SOON_MS = 60_000;
 /** Needed later than this, a unit may wait for the cheaper price. */
 const DAYS_TO_WAIT = 7;
 /** After every real day. */
 const NO_DAY = "9999-12-31";
 
-/** `turn`: it's being written, or soon will be. `money`: nobody pays for it today. */
-type Wait = "money" | "nothing" | "turn";
+/** `turn` and `soon`: it's being written, or soon will be. `money`: nobody pays for it today. */
+type Wait = "money" | "nothing" | "soon" | "turn";
 
 /** What became of one school's ask. */
 type Answer = {
@@ -254,27 +257,31 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
   };
 }
 
-/** One lesson from a teacher's own file. */
-async function answerStandalone({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
-  return {
-    home: [],
-    work,
-    ...(await (work.kind === "writeLanguageLesson" ? wishForLanguage : wishForOwnLesson)({
-      now,
-      work,
-    })),
-  };
+/** Work whose answer is the same whoever's class it's for. */
+const STANDALONE = {
+  writeLanguageLesson: wishForLanguage,
+  writeOwnLesson: wishForOwnLesson,
+} as const;
+
+function findStandalone(kind: TakenWork["kind"]) {
+  if (isQuestionsKind(kind)) {
+    return wishForQuestions;
+  }
+
+  return kind === "writeLanguageLesson" || kind === "writeOwnLesson" ? STANDALONE[kind] : null;
 }
 
-function answerWork({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
-  if (work.kind === "writeOwnLesson" || work.kind === "writeLanguageLesson") {
-    return answerStandalone({ now, work });
+async function answerWork({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
+  const wish = findStandalone(work.kind);
+
+  if (wish) {
+    return { home: [], work, ...(await wish({ now, work })) };
   }
 
   return (work.kind === "writeItem" ? answerItem : answerCourse)({ now, work });
 }
 
-const WAIT_MS = { money: MS_PER_DAY, turn: LOOK_AGAIN_MS } as const;
+const WAIT_MS = { money: MS_PER_DAY, soon: LOOK_SOON_MS, turn: LOOK_AGAIN_MS } as const;
 
 /** Finishes what a school no longer waits for, and says when to look at the rest again. */
 async function settle({

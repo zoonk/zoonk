@@ -16,10 +16,12 @@ import { PaperPreview } from "./print-test";
 /** Nothing is asked yet: the two ways to a question are the page. */
 function NoQuestions({
   hasLessons,
+  isHeard,
   onFind,
   onWrite,
 }: {
   hasLessons: boolean;
+  isHeard: boolean;
   onFind: () => void;
   onWrite: () => void;
 }) {
@@ -27,14 +29,16 @@ function NoQuestions({
 
   return (
     <Doors>
-      <Door
-        kind="writing"
-        open={{ onClick: onWrite }}
-        title={t({
-          description: "[button] A teacher writes a question for a test.",
-          message: "Write a question",
-        })}
-      />
+      {!isHeard && (
+        <Door
+          kind="writing"
+          open={{ onClick: onWrite }}
+          title={t({
+            description: "[button] A teacher writes a question for a test.",
+            message: "Write a question",
+          })}
+        />
+      )}
       {hasLessons && (
         <Door
           open={{ onClick: onFind }}
@@ -54,13 +58,13 @@ export function DraftBody({
   assignmentId,
   isOnPaper,
   making,
-  test: { hasLessons, minutes, questions, skillNames, title },
+  test: { hasLessons, isHeard, minutes, questions, skillNames, title },
 }: {
   assignmentId: string;
   isOnPaper: boolean;
   /** Null for one whose questions are somebody else's to change. */
   making: TestMaking | null;
-  test: Pick<TestPage, "hasLessons" | "minutes" | "questions" | "skillNames" | "title">;
+  test: Pick<TestPage, "hasLessons" | "isHeard" | "minutes" | "questions" | "skillNames" | "title">;
 }) {
   const t = useExtracted();
   const [adding, setAdding] = useState<"find" | "write" | null>(null);
@@ -99,12 +103,13 @@ export function DraftBody({
       {making && questions.length === 0 && (
         <NoQuestions
           hasLessons={hasLessons}
+          isHeard={isHeard}
           onFind={() => setAdding("find")}
           onWrite={() => setAdding("write")}
         />
       )}
       {making && adding === "find" && (
-        <AddQuestion hasLessons={hasLessons} making={making} onClose={close} />
+        <AddQuestion hasLessons={hasLessons} isHeard={isHeard} making={making} onClose={close} />
       )}
       {making && adding === "write" && (
         <OwnQuestionSheet draft={EMPTY_QUESTION} making={making} onClose={close} skillId={null} />

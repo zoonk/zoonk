@@ -7,6 +7,7 @@ import {
   type ImageAnalytics,
   createOptionPictures,
   createStepImage,
+  linkHeardPicturesStep,
   listLessonImageStepsStep,
   listLessonOptionPicturesStep,
 } from "./steps/lesson-image-steps";
@@ -50,10 +51,11 @@ export async function lessonImagesWorkflow({
   // Things to count are drawn from their icon, so it comes first.
   await drawLooks({ analytics: context, needs: looks, runId: workflowRunId });
 
-  return countOutcomes(
-    await settle("lessonPictures", [
-      ...stepIds.map((stepId) => createStepImage({ analytics: context, stepId })),
-      ...createOptionPictures(options, context),
-    ]),
-  );
+  const outcomes = await settle("lessonPictures", [
+    ...stepIds.map((stepId) => createStepImage({ analytics: context, stepId })),
+    ...createOptionPictures(options, context),
+  ]);
+
+  await linkHeardPicturesStep(lessonId);
+  return countOutcomes(outcomes);
 }
