@@ -26,7 +26,7 @@ import { GoingHead } from "./going-head";
 import { KeptLessons } from "./kept-lessons";
 import { Remind } from "./remind";
 import { type SeenProgress } from "./seen-progress";
-import { PeopleFaces, TeamBars } from "./who-has-it";
+import { PeopleFaces, ProgressBars } from "./who-has-it";
 
 /** The same as a draft needs, and the new versions that wait for a yes. */
 async function readChanging(company: string, training: SeenTraining) {
@@ -146,7 +146,7 @@ function Going({
       <div className="flex min-w-0 flex-col gap-9">
         {who && who.length > 0 && <PeopleFaces company={company} today={today} who={who} />}
         {teams && (
-          <TeamBars company={company} teams={teams} today={today} trainingId={trainingId} />
+          <ProgressBars company={company} teams={teams} today={today} trainingId={trainingId} />
         )}
         {children}
       </div>
