@@ -67,6 +67,7 @@ export function useGiveIt({
   const t = useExtracted();
   const refusals = useRefusals();
   const { change, pending } = useChange();
+  const { change: changeLink, pending: isLinking } = useChange();
   const { toRequestId } = useRequestId();
   const tellSent = useTellSent(company);
   const toNames = useNames();
@@ -159,7 +160,7 @@ export function useGiveIt({
     });
 
   const giveByLink = (giving: Giving) =>
-    change(() => giveByLinkAction({ company, input: toInput(giving) }), {
+    changeLink(() => giveByLinkAction({ company, input: toInput(giving) }), {
       onReady: ({ path }) => setLink(path),
       refusals,
     });
@@ -173,7 +174,7 @@ export function useGiveIt({
       return;
     }
 
-    change(
+    changeLink(
       () =>
         sendToChatAction({
           company,
@@ -192,5 +193,5 @@ export function useGiveIt({
     );
   };
 
-  return { giveByLink, giveIt, link, pending, sendToChat };
+  return { giveByLink, giveIt, isLinking, link, pending, sendToChat };
 }

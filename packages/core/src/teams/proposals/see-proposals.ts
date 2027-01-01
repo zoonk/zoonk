@@ -4,7 +4,7 @@ import { TeamsProposalState } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
-import { type LessonIcon, lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
@@ -16,7 +16,7 @@ import { sortRows } from "../path/path-parts";
 import { describeRows, describedThingSchema } from "../path/see-paths";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
-import { readPictures } from "../pictures/read-pictures";
+import { readGivenPicture } from "./_utils/read-given-picture";
 import { closeProposal } from "./close-proposal";
 import {
   type Proposal,
@@ -93,21 +93,6 @@ async function readTo(
   return { groups: groups?.toSorted(byName) ?? null, people };
 }
 
-async function readPicture(
-  client: CompanyDb,
-  what: NonNullable<Proposal["payload"]["give"]>["what"],
-): Promise<LessonIcon | null> {
-  const found =
-    (what.kind === "training" &&
-      (await client.query.teamsTrainings.findFirst({ where: { id: what.trainingId } }))) ||
-    (what.kind === "situation" &&
-      (await client.query.teamsSituations.findFirst({ where: { id: what.situationId } }))) ||
-    null;
-
-  const pictureOf = await readPictures([found]);
-  return pictureOf(found);
-}
-
 async function readTitle(
   client: CompanyDb,
   { id, kind }: { id: string; kind: "situation" | "training" },
@@ -181,7 +166,7 @@ export const seeProposal = defineTeamsRead({
         ...(await readTo(client, { organizationId, to: give.to })),
         by: give.by,
         everyMonths: (await readRule(client, give)).everyMonths,
-        picture: await readPicture(client, give.what),
+        picture: await readGivenPicture(client, give.what),
         thing: await readGiven(),
         whoeverJoins: give.whoeverJoins,
       },
