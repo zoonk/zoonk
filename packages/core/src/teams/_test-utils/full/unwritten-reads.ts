@@ -1,5 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { addLaw } from "../../required/add-law";
 import { toBrief } from "../../trainings/brief";
+import { get } from "../ask-teams";
 import { readOurs, setLesson } from "../law-jobs";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
@@ -43,6 +45,21 @@ async function failSpanish(world: TeamsWorld): Promise<{ trainingId: string }> {
   return { trainingId };
 }
 
-export const FAILED_LANGUAGE_READS: Partial<Record<string, readonly FullRead[]>> = {
+/** Given, and none of our course on its law is there yet. */
+async function giveUnwritten(world: TeamsWorld): Promise<Record<string, never>> {
+  const { db: client } = world;
+  await client.update(tables.teamsCompanies).set({ country: "ES", region: null });
+
+  const { id: trainingId } = await get(world, {
+    capability: addLaw,
+    sent: { cardId: "eu-ai-at-work" },
+  });
+
+  await client.insert(tables.teamsAssignments).values({ kind: "training", trainingId });
+  return {};
+}
+
+export const UNWRITTEN_READS: Partial<Record<string, readonly FullRead[]>> = {
+  listRequired: [{ input: giveUnwritten, isOwnWorld: true }],
   readRequired: [{ input: failSpanish, isOwnWorld: true }],
 };

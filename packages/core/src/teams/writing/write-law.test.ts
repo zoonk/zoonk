@@ -30,7 +30,9 @@ import { seeLessonToCome } from "../lessons/see-lesson-to-come";
 import { askForLesson } from "../lessons/write-ahead";
 import { givePath } from "../path/give-path";
 import { makePath } from "../path/make-path";
+import { readInspectorFile } from "../proof/inspector";
 import { readLawList } from "../required/list-laws";
+import { listRequired } from "../required/list-required";
 import { readOurCourse } from "../required/read-our-course";
 import { readRequired } from "../required/read-required";
 import { seeLaw } from "../required/see-law";
@@ -162,6 +164,23 @@ describe("a law's course nobody wrote yet", () => {
 
     expect(half.lessons.every(({ id }) => id === null)).toBe(true);
 
+    const seeRow = async () => {
+      const { trainings } = await get(world, { capability: listRequired, sent: {} });
+      return trainings.find(({ id }) => id === trainingId);
+    };
+
+    const isInProof = async () => {
+      const { trainings } = await get(world, {
+        capability: readInspectorFile,
+        sent: { shown: {} },
+      });
+
+      return trainings.some(({ id }) => id === trainingId);
+    };
+
+    await expect(seeRow()).resolves.toMatchObject({ isGiven: true, unwritten: "writing" });
+    await expect(isInProof()).resolves.toBe(false);
+
     await expect(openTriedLesson(first?.id ?? "")).resolves.toBeNull();
     await expect(listWorks(company)).resolves.toStrictEqual([]);
     await expect(countTold(world)).resolves.toBe(0);
@@ -192,6 +211,8 @@ describe("a law's course nobody wrote yet", () => {
 
     await expect(listWorks(company, nina.id)).resolves.toHaveLength(1);
     await expect(countTold(world)).resolves.toBe(EVERYBODY);
+    await expect(seeRow()).resolves.toMatchObject({ unwritten: null });
+    await expect(isInProof()).resolves.toBe(true);
   });
 
   it("has its card's picture on each lesson, for whoever takes it too, and never what its writer drew", async () => {
