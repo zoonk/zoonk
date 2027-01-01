@@ -145,7 +145,7 @@ function Settle() {
           The customer
         </Button>
         <Button size="lg" variant="outline">
-          Something else
+          Add
         </Button>
       </SettleCard>
       <SettleCard

@@ -463,10 +463,10 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
   await page.getByRole("menuitem", { name: "Write one yourself" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill("Close the shop");
   await page.getByRole("button", { name: "Start" }).click();
-  await page.getByRole("button", { name: "Something else" }).click();
+  await page.getByRole("button", { exact: true, name: "Add" }).click();
   await page.getByRole("button", { name: "A lesson" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill("Lock up");
-  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("dialog").getByRole("button", { exact: true, name: "Add" }).click();
   await page.getByRole("button", { name: "Explain something" }).click();
   await page.getByRole("button", { name: "Say it in a few short sentences" }).click();
   await page.keyboard.type("Lock the back door first. Then the front one.");

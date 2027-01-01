@@ -137,8 +137,8 @@ export function PartsSheet({
   const t = useExtracted();
 
   const title = t({
-    description: "In a course's menu: adds a lesson, a practice, a test or something to sign.",
-    message: "Add to it",
+    description: "Title of a sheet that adds a lesson, a practice, a test or something to sign.",
+    message: "Add to the course",
   });
 
   const [opened, setOpened] = useState<Part | "list">("list");
@@ -204,7 +204,7 @@ export function AddPart(props: PartsProps) {
   const label = t({
     description:
       "On the last card of a course, with a plus: adds a lesson, a practice, a test or something to sign.",
-    message: "Something else",
+    message: "Add",
   });
 
   const [isOpen, setIsOpen] = useState(false);

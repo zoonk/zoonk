@@ -74,8 +74,8 @@ export function CourseMenu({
             <PlusIcon aria-hidden="true" />
             {t({
               description:
-                "In a course's menu: adds a lesson, a practice, a test or something to sign.",
-              message: "Add to it",
+                "Title of a sheet that adds a lesson, a practice, a test or something to sign.",
+              message: "Add to the course",
             })}
           </DropdownMenuItem>
         )}

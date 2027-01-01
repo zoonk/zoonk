@@ -39,7 +39,7 @@ export function ThingHead({
 /** One line under the name that isn't a count, such as the document a draft came from. */
 export function HeadLine({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-muted-foreground flex min-w-0 items-center gap-2 text-base [&_svg]:size-4 [&_svg]:shrink-0">
+    <p className="text-muted-foreground flex min-w-0 items-start gap-2 text-base [&_svg]:mt-1 [&_svg]:size-4 [&_svg]:shrink-0">
       {children}
     </p>
   );

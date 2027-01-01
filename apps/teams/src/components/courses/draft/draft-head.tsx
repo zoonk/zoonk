@@ -55,7 +55,7 @@ function FromWhat({
         : t({
             description:
               "Under “Written from”, for a course with no file, when no official text on it was found or could be read.",
-            message: "No official text. Check that every lesson is right.",
+            message: "We found no official source. Check each lesson.",
           })}
     </HeadLine>
   );
