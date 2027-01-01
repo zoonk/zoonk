@@ -196,7 +196,7 @@ struct AccountMenu: View {
     } label: {
       Group {
         if let buddy = person.who.buddy {
-          BuddyFigure(look: buddy.look, height: 32)
+          BuddyCharacter(look: buddy.look, crop: .face).frame(width: 32, height: 32)
         } else {
           Face(initials: Face.initials(of: name))
         }
