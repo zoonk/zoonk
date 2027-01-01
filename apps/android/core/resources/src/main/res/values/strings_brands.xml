@@ -60,6 +60,8 @@
     <string name="brands_lessons_empty">No lessons yet</string>
     <!-- Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company. -->
     <string name="brands_lesson_not_found">No lesson on this yet.</string>
+    <!-- On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two. -->
+    <string name="brands_lessons_quick">Quick lessons</string>
     <string name="brands_lesson_finished">Finished</string>
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="brands_course_start">Start</string>

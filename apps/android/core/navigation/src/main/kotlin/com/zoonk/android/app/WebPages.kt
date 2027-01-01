@@ -47,8 +47,8 @@ fun openWebPage(
     if (mayOpenLink(url) && !launchWebPage(context, url)) Toast.makeText(context, R.string.web_page_unavailable, Toast.LENGTH_LONG).show()
 }
 
-/** A page, a phone number or an address to write to: what a company's own button on its lesson may open. */
-private val PRODUCT_SCHEMES = setOf("https", "mailto", "tel")
+/** What a company's own button on its lesson may open. The API lets `http` through only for what runs on the reader's own computer. */
+private val PRODUCT_SCHEMES = setOf("https", "http", "mailto", "tel")
 
 fun openProduct(
     context: Context,

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +36,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -53,7 +56,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.player.LessonStepActions
 import com.zoonk.android.feature.player.PreloadPictures
-import com.zoonk.android.feature.player.RingedContinueButton
 import com.zoonk.android.feature.player.Verdict
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -61,14 +63,17 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.pictureUrls
 import com.zoonk.android.feature.player.steps.ActivityExplainParts
+import com.zoonk.android.feature.player.steps.CompanyVideo
+import com.zoonk.android.feature.player.steps.PictureVideo
 import com.zoonk.android.feature.player.steps.SortBoard
+import com.zoonk.android.feature.player.steps.VideoScreen
 import com.zoonk.android.feature.player.steps.boardExplains
 import com.zoonk.android.feature.player.turnsScreens
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
@@ -77,6 +82,7 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictExplainRow
 import com.zoonk.android.ui.components.VerdictExplainSheet
@@ -101,6 +107,7 @@ import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.spreadFold
+import com.zoonk.api.models.CompanyCourseLesson
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -119,7 +126,7 @@ fun CompanyLessonScreen(
         is LoadState.Loaded -> {
             val model =
                 viewModel(key = address.toString()) {
-                    CompanyLessonViewModel(shown.value, address, createSavedStateHandle(), app.brands, app.finishedLessons)
+                    CompanyLessonViewModel(shown.value, address, createSavedStateHandle(), app.brands, app.finishedLessons, app.leftLessons)
                 }
             val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
             CompanyLessonPlayer(
@@ -179,11 +186,16 @@ internal fun CompanyLessonPlayer(
     LifecycleStartEffect(model) { onStopOrDispose { model.leave() } }
     Preload(model)
 
+    var video by rememberSaveable { mutableStateOf<CompanyVideo?>(null) }
+    video?.let { VideoScreen(it, onClose = { video = null }) }
+    val onWatch = { watched: CompanyVideo -> video = watched }
+
     var showsWhole by rememberSaveable { mutableStateOf(false) }
     if (showsWhole) {
-        WholeLesson(model.lesson, onClose = { showsWhole = false })
+        WholeLesson(model.lesson, onWatch, onClose = { showsWhole = false })
         return
     }
+    val showWhole = { showsWhole = true }
 
     SpreadScreen(
         result = model.isOver,
@@ -230,7 +242,7 @@ internal fun CompanyLessonPlayer(
                     },
             title = { LessonProgress(model) },
             actions = {
-                IconButton({ showsWhole = true }) {
+                IconButton(showWhole) {
                     Icon(
                         painterResource(R.drawable.ic_article),
                         stringResource(R.string.brands_lesson_whole),
@@ -254,13 +266,13 @@ internal fun CompanyLessonPlayer(
             barTone = guessVerdict(model)?.tone,
             barArrives = true,
         ) { padding ->
-            LessonPages(model, finished, goToProduct, takeNumberKeys, Modifier.padding(padding))
+            LessonPages(model, finished, goToProduct, onOpen, onWatch, showWhole, takeNumberKeys, Modifier.padding(padding))
         }
     }
 }
 
 /** A swipe goes on only past a screen with nothing left to do on it. */
-private val CompanyLessonViewModel.turnsForward get() = move == LessonMove.Continue || move == LessonMove.PassRing
+private val CompanyLessonViewModel.turnsForward get() = move == LessonMove.Continue
 
 private fun CompanyLessonViewModel.pickAt(index: Int?): Boolean {
     val guess = (step?.content as? StepContent.Guess)?.content ?: return false
@@ -291,10 +303,6 @@ private fun LessonActions(
             } else {
                 NextLessonButton(model.lesson, goNext, modifier)
             }
-        }
-
-        LessonMove.PassRing -> {
-            RingedContinueButton(model::goOn, modifier)
         }
 
         LessonMove.SeeAnswer -> {
@@ -423,6 +431,9 @@ private fun LessonPages(
     model: CompanyLessonViewModel,
     finished: Set<UUID>,
     goToProduct: () -> Unit,
+    onOpen: (AppRoute) -> Unit,
+    onWatch: (CompanyVideo) -> Unit,
+    showWhole: () -> Unit,
     takeNumberKeys: (((Int) -> Boolean)?) -> Unit,
     modifier: Modifier,
 ) {
@@ -438,7 +449,7 @@ private fun LessonPages(
     ) {
         val step = model.step
         if (step == null) {
-            LessonOver(model.lesson, finished)
+            LessonOver(model.lesson, finished, onOpen)
             return@BoxWithConstraints
         }
         val fold = spreadFold(maxWidth, span)
@@ -449,7 +460,8 @@ private fun LessonPages(
                 room = maxHeight - PAGE_PADDING * 2,
                 isWide,
                 isLarge = isWide && isTall && !isUnfoldedBook(),
-                title = model.lesson.title.takeIf { model.position == 0 },
+                opening = model.lesson.opening(onOpen).takeIf { model.position == 0 },
+                video = model.lesson.videoOn(step, onWatch),
             )
         val content: @Composable (CompanyStepPart) -> Unit = { part ->
             CompanyStep(
@@ -461,21 +473,27 @@ private fun LessonPages(
                 model::pick,
                 model::goOn,
                 sort = { SortBoard(step, model.sorting, model.sortResult, model::sort, takeNumberKeys) },
-                link = { model.link?.let { ProductLink(it.label, goToProduct) } },
+                link = {
+                    model.link?.let { ProductLink(it.label, goToProduct) }
+                    if (model.position == 0) WholeLessonButton(showWhole)
+                },
             )
         }
 
         key(step.id) {
             val isWordsFirst = remember(step) { step.isWordsFirst }
             val isSaid = remember(step) { step.isSaid }
+            // A screen someone only reads keeps the focus on Continue, or Enter would open the first link in it.
+            val isRead = step.content is StepContent.Explanation
+            val answersFocus = if (isRead) Modifier else Modifier.focusOnShow(step.id)
             val scroll = rememberScrollState()
             val turnScroll = rememberScrollState()
             TrackBarEdge(column = scroll, turn = turnScroll)
 
             if (fold == null) {
                 Box(
-                    Modifier.fillMaxSize().verticalScroll(scroll).focusOnShow(step.id),
-                    contentAlignment = if (isSaid) Alignment.Center else Alignment.TopCenter,
+                    Modifier.fillMaxSize().verticalScroll(scroll).then(answersFocus),
+                    contentAlignment = if (isRead) Alignment.Center else Alignment.TopCenter,
                 ) {
                     Box(Modifier.taskColumn().padding(vertical = PAGE_PADDING)) {
                         content(CompanyStepPart.Whole)
@@ -497,7 +515,7 @@ private fun LessonPages(
                         .width(fold.start)
                         .leadingPage()
                         .leadingPageScroll(scroll)
-                        .focusOnShow(step.id)
+                        .then(answersFocus)
                         .wrapContentWidth(Alignment.End)
                         .taskColumn()
                         .standsIn(row, stands, isLeading = true)
@@ -526,7 +544,7 @@ private fun LessonPages(
 private val PAGE_PADDING = 16.dp
 
 /** Under this a window is a phone on its side, where everything starts at the top. */
-private val TALL_WINDOW = 480.dp
+internal val TALL_WINDOW = 480.dp
 
 /** Where two pages shorter than their room stand: both from one line, in the middle together, or each in its own middle. */
 private enum class StandsIn { Row, Middle }
@@ -571,6 +589,16 @@ private fun Modifier.figuresColumn(): Modifier {
     return widthIn(max = FIGURES_WIDTH).fillMaxWidth().layoutPageMargin(margin).padding(horizontal = margin)
 }
 
+/** The way to all of it, said in words once, since people missed the icon alone. */
+@Composable
+private fun WholeLessonButton(onClick: () -> Unit) =
+    TextButton(
+        onClick,
+        leadingIcon = { ButtonIcon(R.drawable.ic_article) },
+        edge = ButtonEdge.Start,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+    ) { Text(stringResource(R.string.brands_lesson_whole)) }
+
 /** The place a screen is about, on the company's own site. */
 @Composable
 internal fun ProductLink(
@@ -578,11 +606,23 @@ internal fun ProductLink(
     onClick: () -> Unit,
 ) = OutlinedButton(onClick, trailingIcon = { ButtonIcon(R.drawable.ic_north_east) }) { Text(label) }
 
-/** What someone finished: the lesson, or with its last one, the whole course. */
+private fun PageLesson.opening(onOpen: (AppRoute) -> Unit) =
+    LessonOpening(title, course.title.takeIf { course.isCourse }) { onOpen(AppRoute.CompanyCourse(companySlug, course.slug)) }
+
+internal fun PageLesson.videoOn(
+    step: LessonStep,
+    onWatch: (CompanyVideo) -> Unit,
+): PictureVideo? {
+    val video = (step.content as? StepContent.Explanation)?.content?.video ?: return null
+    return PictureVideo(title, isWhole = step.id == steps.first().id) { onWatch(CompanyVideo(video.url.toString(), title, companySlug)) }
+}
+
+/** What someone finished: a lesson by its name, one of a course by its place in it, and with the last one the whole course. */
 @Composable
 private fun LessonOver(
     lesson: PageLesson,
     finished: Set<UUID>,
+    onOpen: (AppRoute) -> Unit,
 ) = Column(
     Modifier
         .fillMaxSize()
@@ -593,9 +633,28 @@ private fun LessonOver(
     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
-    DoneMark(Modifier.size(48.dp))
     val course = lesson.course
-    val title = if (course.isCourse && lesson.next == null) course.title else lesson.title
-    StepTitle(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-    if (course.isCourse) CourseMeter(remember(course, finished) { CourseProgress(course, finished) }, Modifier.widthIn(max = 176.dp))
+    val goesOn = course.isCourse && lesson.next != null
+    FinishedMark(Modifier.size(48.dp).semantics { liveRegion = LiveRegionMode.Polite })
+    if (goesOn) {
+        PlaceInCourse(course.lessons, lesson.id, finished) { onOpen(AppRoute.CompanyLesson(lesson.companySlug, course.slug, it.slug)) }
+    } else {
+        StepTitle(if (course.isCourse) course.title else lesson.title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    }
+}
+
+private const val LESSONS_BEFORE = 1
+private const val LESSONS_AFTER = 2
+
+@Composable
+private fun PlaceInCourse(
+    lessons: List<CompanyCourseLesson>,
+    lessonId: UUID,
+    finished: Set<UUID>,
+    onOpen: (CompanyCourseLesson) -> Unit,
+) = Column(Modifier.padding(top = 8.dp).widthIn(max = 384.dp)) {
+    val at = lessons.indexOfFirst { it.id == lessonId }
+    lessons.withIndex().filter { (index) -> index in at - LESSONS_BEFORE..at + LESSONS_AFTER }.forEach { (index, lesson) ->
+        CourseLessonRow(lesson.title, index, isFinished = lesson.id in finished, isNext = index == at + 1) { onOpen(lesson) }
+    }
 }

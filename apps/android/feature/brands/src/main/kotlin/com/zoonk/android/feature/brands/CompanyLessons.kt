@@ -61,11 +61,11 @@ internal fun LazyGridScope.productLessons(
 ) = if (entries.isEmpty()) nothingYet() else everything(entries, pageName = null, look)
 
 private fun LazyGridScope.found(
-    entries: List<PageEntry>,
+    found: List<FoundEntry>,
     look: RowLook,
 ) {
     wide(key = "found") { Spacer(Modifier.padding(top = 20.dp)) }
-    entryRows("found", entries, look, namesProduct = entries.distinctBy { it.product.id }.size > 1)
+    entryRows("found", found, look, namesProduct = found.distinctBy { it.entry.product.id }.size > 1)
 }
 
 private fun LazyGridScope.everything(
@@ -91,7 +91,7 @@ private fun LazyGridScope.everything(
     } else {
         heading("courses-title") { stringResource(R.string.brands_courses_by_zoonk) }
     }
-    entryRows("courses", courses, look)
+    entryRows("courses", courses.map(::FoundEntry), look)
 }
 
 private fun LazyGridScope.productPart(
@@ -108,8 +108,10 @@ private fun LazyGridScope.productPart(
         wide(key = "${product.id}/top") { Spacer(Modifier.padding(top = TOP)) }
     }
     courseRows(product.id.toString(), courses, look)
-    if (courses.isNotEmpty() && lessons.isNotEmpty()) wide(key = "${product.id}/lessons") { Spacer(Modifier.padding(top = 12.dp)) }
-    entryRows(product.id.toString(), lessons, look)
+    if (courses.isNotEmpty() && lessons.isNotEmpty()) {
+        heading("${product.id}/lessons") { stringResource(R.string.brands_lessons_quick) }
+    }
+    entryRows(product.id.toString(), lessons.map(::FoundEntry), look)
 }
 
 private fun LazyGridScope.heading(

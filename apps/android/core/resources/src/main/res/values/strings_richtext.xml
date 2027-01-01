@@ -4,6 +4,10 @@
     <string name="richtext_code">Code</string>
     <!-- The button on a block of program code, which copies the code. -->
     <string name="richtext_code_copy">Copy</string>
+    <!-- The button over a file of program code, which copies all of it, its folded lines included. -->
+    <string name="richtext_code_copy_file">Copy file</string>
+    <!-- The button over program code that is in no file. Some of its lines are marked, and it copies all of them. -->
+    <string name="richtext_code_copy_all">Copy all</string>
     <!-- The button on the marked lines of a file of program code, which copies only those. -->
     <string name="richtext_code_copy_lines">Copy these lines</string>
     <!-- The button on a block of program code, right after it copied the code. -->

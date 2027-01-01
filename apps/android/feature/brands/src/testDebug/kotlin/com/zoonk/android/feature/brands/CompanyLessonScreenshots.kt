@@ -110,7 +110,7 @@ class CompanyLessonScreenshots : ReviewScreenshots() {
             }
         }
         listOf("course-new" to emptySet(), "course-half" to half, "course-done" to lessons.toSet()).forEach { (state, finished) ->
-            shoot(state) { CoursePage(course, finished, onBack = {}, onOpen = {}) }
+            shoot(state) { CoursePage(course, "marlowick", finished, onBack = {}, onOpen = {}) }
         }
 
         val played = lesson(hasNext = true)
@@ -156,11 +156,12 @@ class CompanyLessonScreenshots : ReviewScreenshots() {
             SavedStateHandle(),
             brands,
             FinishedLessons(preferences),
+            LeftLessons(compose.activity.getSharedPreferences(LeftLessons.FILE, 0)),
         )
     }
 }
 
-private object OfflineBrands : BrandsApi by unasked() {
+internal object OfflineBrands : BrandsApi by unasked() {
     override suspend fun lesson(address: PageLessonAddress): CompanyLesson = throw ApiException(ApiError.Network)
 
     override suspend fun countVisit(

@@ -200,7 +200,7 @@ private class FakeBrandsApi(
 
     override suspend fun course(course: CourseInLanguage): CompanyCourse = unused()
 
-    override suspend fun lessonWords(brand: BrandInLanguage): Map<UUID, String> = unused()
+    override suspend fun lessonWords(brand: BrandInLanguage): Map<UUID, SaidInLesson> = unused()
 
     override suspend fun countVisit(
         session: AuthenticatedSession?,

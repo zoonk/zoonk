@@ -57,11 +57,11 @@ internal class CourseFinder(
     val topic: CourseTopic? get() = topics.find { it.id.toString() == picked() }
 
     /** What's about the words someone typed, or on the topic they opened; null while the page shows everything. */
-    val found: List<PageEntry>? by derivedStateOf {
+    val found: List<FoundEntry>? by derivedStateOf {
         val open = topic
         when {
             words.isNotEmpty() -> index.find(words)
-            open != null -> listed.filter { it.topicId == open.id }
+            open != null -> listed.filter { it.topicId == open.id }.map(::FoundEntry)
             else -> null
         }
     }
@@ -109,7 +109,7 @@ internal fun rememberCourseFinder(
 private fun lessonWords(
     brandSlug: String,
     app: AppContainer,
-): LoadState<Map<UUID, String>> {
+): LoadState<Map<UUID, SaidInLesson>> {
     val words by app.brands.lessonWords[BrandInLanguage(brandSlug, currentLocale().language)].collectShown()
     return words
 }

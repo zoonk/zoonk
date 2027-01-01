@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -17,8 +18,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -34,21 +39,30 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.player.steps.CompanyVideo
+import com.zoonk.android.feature.player.steps.PictureVideo
+import com.zoonk.android.feature.player.steps.VideoScreen
+import com.zoonk.android.feature.player.steps.WatchVideo
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.FramedPicture
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.ProductPictureBox
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.windowHeight
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.SpreadScreen
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CompanyCourse
 import com.zoonk.api.models.CompanyCourseLesson
+import com.zoonk.api.models.CourseOpening
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -88,7 +102,7 @@ fun CompanyCourseScreen(
         onRetry = { scope.launch { resource.refresh() } },
         onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { shown ->
-        CoursePage(shown, finished, onBack = { navigator.back() }) {
+        CoursePage(shown, route.brandSlug, finished, onBack = { navigator.back() }) {
             navigator.open(AppRoute.CompanyLesson(route.brandSlug, shown.slug, it.slug))
         }
     }
@@ -98,11 +112,14 @@ fun CompanyCourseScreen(
 @Composable
 internal fun CoursePage(
     course: CompanyCourse,
+    companySlug: String,
     finished: Set<UUID>,
     onBack: () -> Unit,
     onOpen: (CompanyCourseLesson) -> Unit,
 ) {
     val progress = remember(course, finished) { CourseProgress(course, finished) }
+    var video by rememberSaveable { mutableStateOf<CompanyVideo?>(null) }
+    video?.let { VideoScreen(it, onClose = { video = null }) }
 
     SpreadScreen(fillsPage = true) {
         PageScaffold(
@@ -122,7 +139,14 @@ internal fun CoursePage(
             FacingLists(
                 Modifier.padding(padding),
                 columns = { 1 },
-                top = { wide(key = "course") { CourseHeader(course, progress) } },
+                top = { width ->
+                    wide(key = "course") {
+                        CourseHeader(course, progress, isWide = width >= CARDS_FROM) {
+                            video =
+                                CompanyVideo(it, course.title, companySlug)
+                        }
+                    }
+                },
                 body = { chapters(course, progress, finished, onOpen) },
             )
         }
@@ -141,17 +165,47 @@ private val CourseProgress.action: Int
 private fun CourseHeader(
     course: CompanyCourse,
     progress: CourseProgress,
-) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    PageTitleRow(course.title)
-    course.line?.let { ReadingText(it, Modifier.widthIn(max = BRAND_COLUMN_WIDTH), style = MaterialTheme.typography.bodyLarge) }
-    course.needs?.let {
-        ReadingText(
-            it,
-            Modifier.widthIn(max = BRAND_COLUMN_WIDTH),
-            style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-        )
+    isWide: Boolean,
+    onWatch: (String) -> Unit,
+) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitleRow(course.title)
+        course.line?.let { ReadingText(it, Modifier.widthIn(max = BRAND_COLUMN_WIDTH), style = MaterialTheme.typography.bodyLarge) }
     }
-    CourseMeter(progress, Modifier.padding(top = 4.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        course.needs?.let {
+            ReadingText(
+                it,
+                Modifier.widthIn(max = BRAND_COLUMN_WIDTH),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+        Text(courseFacts(course), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
+    }
+    if (progress.isStarted) CourseMeter(progress)
+    course.opening?.let { Opening(it, course.title, if (isWide && windowHeight() >= TALL_WINDOW) 304.dp else 256.dp, onWatch) }
+}
+
+/** How a picture of no known size is drawn. */
+private const val ANY_RATIO = 16f / 9
+
+/** What people make in it, or who teaches it. A tall one stays low enough for the lessons to show. */
+@Composable
+private fun Opening(
+    opening: CourseOpening,
+    title: String,
+    tallest: Dp,
+    onWatch: (String) -> Unit,
+) {
+    val picture = opening.picture
+
+    ProductPictureBox(
+        picture.area.ratioIn(picture.ratio ?: ANY_RATIO),
+        Modifier.heightIn(max = tallest),
+    ) {
+        FramedPicture(picture.url, alt = null, picture.area, Modifier.fillMaxSize())
+        opening.video?.let { WatchVideo(PictureVideo(title, isWhole = true) { onWatch(it.url.toString()) }) }
+    }
 }
 
 private fun LazyGridScope.chapters(
@@ -176,7 +230,7 @@ private fun LazyGridScope.chapters(
             }
         }
         items(chapter.lessons, key = { it.id.toString() }, contentType = { "lesson" }) { lesson ->
-            LessonLine(
+            CourseLessonRow(
                 lesson.title,
                 number = numbers.getValue(lesson.id),
                 isFinished = lesson.id in finished,
@@ -186,8 +240,9 @@ private fun LazyGridScope.chapters(
     }
 }
 
+/** A lesson of a course by its place in it: a tick once it's finished, and the one to go on with in bold. */
 @Composable
-private fun LessonLine(
+internal fun CourseLessonRow(
     title: String,
     number: Int,
     isFinished: Boolean,

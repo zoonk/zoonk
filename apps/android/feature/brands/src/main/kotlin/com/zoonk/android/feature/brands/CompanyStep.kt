@@ -3,23 +3,39 @@ package com.zoonk.android.feature.brands
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessHook
 import com.zoonk.android.feature.player.model.LessonStep
@@ -27,13 +43,14 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.steps.GuessOptions
 import com.zoonk.android.feature.player.steps.LessonStepVisual
+import com.zoonk.android.feature.player.steps.PictureVideo
 import com.zoonk.android.feature.player.steps.ProductPicture
-import com.zoonk.android.feature.player.steps.ProductPlace
 import com.zoonk.android.feature.player.steps.QuestionText
 import com.zoonk.android.feature.player.steps.UnsupportedStepView
 import com.zoonk.android.feature.player.steps.WaysCompared
 import com.zoonk.android.feature.player.steps.isSort
 import com.zoonk.android.feature.player.steps.shownRatio
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.WordsAndFigures
 import com.zoonk.android.ui.richtext.splitAtFigures
@@ -53,7 +70,7 @@ internal enum class CompanyStepPart(
     Second(hasFirst = false, hasSecond = true),
 }
 
-/** An explanation with nothing to show over its words but what may be drawn from their names. */
+/** An explanation with nothing to show but its words. */
 private val LessonStep.words: ExplanationStepContent?
     get() =
         (content as? StepContent.Explanation)
@@ -61,12 +78,12 @@ private val LessonStep.words: ExplanationStepContent?
             ?.takeIf { image == null && it.visual == null && it.compare == null }
 
 /** The code and tables a screen's words are about. */
-private val LessonStep.figures: WordsAndFigures? get() = words?.takeIf { it.place == null }?.let { splitAtFigures(it.text) }
+private val LessonStep.figures: WordsAndFigures? get() = words?.let { splitAtFigures(it.text) }
 
 /** More than stands under its words, so a wide screen sets it beside them. */
 internal val LessonStep.hasLongFigures: Boolean get() = figures?.isBrief == false
 
-/** One line, said large in the middle of the room, with at most a small drawing or a little code under it (main's `isSaid`). */
+/** One line, said large in the middle of the room, with at most a little code under it (main's `isSaid`). */
 internal val LessonStep.isSaid: Boolean get() = words != null && !hasLongFigures
 
 /**
@@ -84,8 +101,10 @@ internal class CompanyStepView(
     val isWide: Boolean,
     /** A tablet's page, which has room for larger words. */
     val isLarge: Boolean,
-    /** The lesson's, over its first screen's line. */
-    val title: String? = null,
+    /** What's over the first screen's line. */
+    val opening: LessonOpening? = null,
+    /** What plays over this screen's picture. */
+    val video: PictureVideo? = null,
     /** Among the lesson's other screens, where no line stands out from the rest. */
     val isReading: Boolean = false,
 )
@@ -111,7 +130,7 @@ internal fun CompanyStep(
             val image = step.image
             when {
                 image != null -> PicturedLine(image, null, content.content.text, part, view, isWordsFirst = false, onPress, link)
-                part.hasFirst -> Lined(content.content.text, view.title) { LessonStepVisual(content.content.visual, isPlain = true) }
+                part.hasFirst -> Lined(content.content.text, view.opening) { LessonStepVisual(content.content.visual, isPlain = true) }
             }
         }
 
@@ -121,7 +140,7 @@ internal fun CompanyStep(
 
         is StepContent.Activity if step.isSort -> {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (part.hasFirst) Titled(view.title) { QuestionText(content.frame.prompt) }
+                if (part.hasFirst) Titled(view.opening) { QuestionText(content.frame.prompt) }
                 if (part.hasSecond) sort()
             }
         }
@@ -158,7 +177,7 @@ private fun Explained(
         }
 
         part.hasFirst -> {
-            Lined(content.text, view.title) {
+            Lined(content.text, view.opening) {
                 LessonStepVisual(content.visual, isPlain = true)
                 compare?.let { WaysCompared(it) }
                 link()
@@ -167,25 +186,58 @@ private fun Explained(
     }
 }
 
-/** The lesson's [title], small, right over what its first screen says. */
 @Composable
 private fun Titled(
-    title: String?,
+    opening: LessonOpening?,
     alignment: Alignment.Horizontal = Alignment.Start,
     gap: Dp = 6.dp,
     line: @Composable () -> Unit,
 ) = Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = alignment) {
-    title?.let {
-        // TalkBack said it as the screen opened.
-        Text(
-            it,
-            Modifier.clearAndSetSemantics {},
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-    }
+    opening?.let { OpeningLine(it, if (alignment == Alignment.Start) TextAlign.Start else TextAlign.Center) }
     line()
 }
+
+/** What a lesson is called, and the course it's in, which its name leads to: people also come to the lesson first. */
+internal class LessonOpening(
+    val lesson: String,
+    val course: String?,
+    val onCourse: () -> Unit,
+)
+
+@Composable
+private fun OpeningLine(
+    opening: LessonOpening,
+    textAlign: TextAlign,
+) {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val style = MaterialTheme.typography.bodyLarge.copy(textAlign = textAlign)
+
+    // TalkBack said the lesson's name as the screen opened.
+    if (opening.course == null) {
+        Text(opening.lesson, Modifier.clearAndSetSemantics {}, color, style = style)
+        return
+    }
+
+    val onCourse by rememberUpdatedState(opening.onCourse)
+    val line =
+        remember(opening.course, opening.lesson) {
+            buildAnnotatedString {
+                withLink(LinkAnnotation.Clickable(COURSE) { onCourse() }) { append(opening.course) }
+                append(' ')
+                appendInlineContent(CHEVRON, ">")
+                append(' ')
+                append(opening.lesson)
+            }
+        }
+    val chevron =
+        InlineTextContent(Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
+            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, Modifier.fillMaxSize(), tint = color)
+        }
+    LinkText(line, color = color, style = style, inlineContent = mapOf(CHEVRON to chevron))
+}
+
+private const val COURSE = "course"
+private const val CHEVRON = "chevron"
 
 @Composable
 private fun Linked(
@@ -203,10 +255,10 @@ private fun Linked(
 @Composable
 private fun Lined(
     line: String,
-    title: String?,
+    opening: LessonOpening?,
     content: @Composable () -> Unit,
 ) = Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-    Titled(title) { QuestionText(line) }
+    Titled(opening) { QuestionText(line) }
     content()
 }
 
@@ -222,7 +274,10 @@ private fun Line(
     RichText(text, modifier, style = sized, canCopy = true)
 }
 
-/** Words alone, or over the small drawing of a place or a little code. */
+/** Continue keeps TalkBack's focus, so each new screen's line is read out, as a question's is. */
+private fun Modifier.saidOnShow() = semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+
+/** Words alone, or over a little code. */
 @Composable
 private fun SaidLine(
     content: ExplanationStepContent,
@@ -240,12 +295,11 @@ private fun SaidLine(
         }
     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
         if (part.hasFirst) {
-            Titled(view.title, gap = if (view.isLarge) 16.dp else 12.dp) {
-                if (view.isReading) Line(line) else LargeLine(line, view.isLarge)
+            Titled(view.opening, gap = if (view.isLarge) 16.dp else 12.dp) {
+                if (view.isReading) Line(line) else LargeLine(line, view.isLarge, Modifier.saidOnShow())
             }
         }
         if (part.hasSecond) {
-            content.place?.let { ProductPlace(it) }
             figures?.let { RichText(it.figures, Modifier.fillMaxWidth(), canCopy = true) }
         }
         if (part.hasFirst) {
@@ -270,13 +324,14 @@ private fun Why(
 private fun LargeLine(
     text: String,
     isLarge: Boolean,
+    modifier: Modifier,
 ) {
     val style =
         MaterialTheme.zoonkType.lessonText
             .copy(letterSpacing = (-0.025).em)
             .balanced()
     val sized = if (isLarge) style.copy(fontSize = 36.sp, lineHeight = 45.sp) else style.copy(fontSize = 26.sp, lineHeight = 32.5.sp)
-    RichText(text, style = sized)
+    RichText(text, modifier, style = sized)
 }
 
 /** What to do, then its code or table, then why, which is quieter. */
@@ -290,7 +345,11 @@ private fun FiguredLine(
     val isBeside = part != CompanyStepPart.Whole
     val isLarge = isBeside && view.isLarge
     Linked(link = { if (part.hasFirst) link() }) {
-        if (part.hasFirst) Titled(view.title) { Line(figures.words, isLarge = isLarge) }
+        if (part.hasFirst) {
+            Titled(
+                view.opening,
+            ) { Line(figures.words, if (view.isReading) Modifier else Modifier.saidOnShow(), isLarge = isLarge) }
+        }
         if (part.hasSecond) {
             val shown = @Composable { RichText(figures.figures, Modifier.fillMaxWidth(), canCopy = true) }
             if (isLarge) ProvideLargerFigures(shown) else shown()
@@ -311,7 +370,7 @@ private fun PicturedLine(
     onPress: (() -> Unit)?,
     link: @Composable () -> Unit,
 ) {
-    val picture = @Composable { ProductPicture(image, content, onPress) }
+    val picture = @Composable { ProductPicture(image, content, onPress, video = view.video) }
     when {
         view.isReading -> {
             Linked(link) {
@@ -321,7 +380,7 @@ private fun PicturedLine(
         }
 
         part != CompanyStepPart.Whole && part.hasFirst == isWordsFirst -> {
-            Linked(link) { Titled(view.title) { Line(line, isLarge = view.isLarge) } }
+            Linked(link) { Titled(view.opening) { Line(line, Modifier.saidOnShow(), isLarge = view.isLarge) } }
         }
 
         part != CompanyStepPart.Whole -> {
@@ -336,9 +395,9 @@ private fun PicturedLine(
                     listOf(picture, {
                         Linked(link, isCentered = view.isWide) {
                             Titled(
-                                view.title,
+                                view.opening,
                                 if (view.isWide) Alignment.CenterHorizontally else Alignment.Start,
-                            ) { Line(line, textAlign = align) }
+                            ) { Line(line, Modifier.saidOnShow(), textAlign = align) }
                         }
                     }),
             ) { (pictures, lines), constraints ->
@@ -377,7 +436,7 @@ private fun Guessed(
             Box(Modifier.align(Alignment.CenterHorizontally).heightIn(max = GUESS_PICTURE)) { ProductPicture(image, null, onPress = null) }
         }
         LessonStepVisual(guess.visual, isPlain = true)
-        Titled(view.title) { QuestionText(guess.question) }
+        Titled(view.opening) { QuestionText(guess.question) }
     }
     if (part.hasSecond) GuessOptions(step, guess, pick, isChecked = showsAnswer, locked = showsAnswer, onPick)
 }
