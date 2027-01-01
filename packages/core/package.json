@@ -1418,6 +1418,7 @@
     "./teams/lessons/see-lesson-file": "./src/teams/lessons/see-lesson-file.ts",
     "./teams/lessons/see-lesson-to-come": "./src/teams/lessons/see-lesson-to-come.ts",
     "./teams/lessons/write-ahead": "./src/teams/lessons/write-ahead.ts",
+    "./teams/library/fit": "./src/teams/library/fit.ts",
     "./teams/library/search-library": "./src/teams/library/search-library.ts",
     "./teams/library/see-library-course": "./src/teams/library/see-library-course.ts",
     "./teams/library/see-what-fits": "./src/teams/library/see-what-fits.ts",

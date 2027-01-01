@@ -2373,7 +2373,7 @@ msgstr "Kontrol et"
 #. A button under a few of a company's teams. {count} is how many there are, such as 125.
 #: src/components/courses/draft/settle-next.tsx
 #: src/components/courses/going/remind.tsx
-#: src/components/courses/going/who-has-it.tsx
+#: src/components/look/team-bars.tsx
 msgctxt "p-qIho"
 msgid "See all {count, number}"
 msgstr "Tümünü gör ({count, number})"
@@ -2708,21 +2708,6 @@ msgstr "Onlara bugün yazdın."
 msgctxt "mMzDbs"
 msgid "They get this"
 msgstr "Onlara gidecek mesaj"
-
-#. Beside a bar, like a team's name: whoever at the company is in no team.
-#. In a list of a company's teams, last: the people who are in none of them.
-#: src/components/courses/going/who-has-it.tsx
-#: src/components/required/team-bars.tsx
-#: src/components/required/training-people.tsx
-msgctxt "LdmDkY"
-msgid "In no team"
-msgstr "Ekibi olmayanlar"
-
-#. Beside a team's bar: how many of its people finished a course.
-#: src/components/courses/going/who-has-it.tsx
-msgctxt "S7_5f1"
-msgid "{done, number} of {people, number}"
-msgstr "{done, number} / {people, number}"
 
 #. Beside a course's other language: it left out some rules the first one teaches.
 #: src/components/courses/language-row.tsx
@@ -5985,6 +5970,20 @@ msgstr "Tamamlandı"
 msgctxt "xzyLv5"
 msgid "“{words}”"
 msgstr "“{words}”"
+
+#. Beside a bar, like a team's name: whoever at the company is in no team.
+#. In a list of a company's teams, last: the people who are in none of them.
+#: src/components/look/team-bars.tsx
+#: src/components/required/training-people.tsx
+msgctxt "LdmDkY"
+msgid "In no team"
+msgstr "Ekibi olmayanlar"
+
+#. Beside a team's bar: how many of its people finished a course.
+#: src/components/look/team-bars.tsx
+msgctxt "S7_5f1"
+msgid "{done, number} of {people, number}"
+msgstr "{done, number} / {people, number}"
 
 #. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a day such as “Monday” or “January 7”.
 #: src/components/look/thing-head.tsx
@@ -10860,12 +10859,6 @@ msgstr ", tamamlandı"
 msgctxt "Smq-Ze"
 msgid "Mark “{title}” as done"
 msgstr "“{title}” için yapıldı olarak işaretle"
-
-#. How many people of a team have done something, beside its bar.
-#: src/components/required/team-bars.tsx
-msgctxt "srRUeS"
-msgid "{done, number} of {all, number}"
-msgstr "{done, number} / {all, number}"
 
 #. Somebody pressed a button that another person pressed a moment ago.
 #: src/components/required/tell-change.tsx
