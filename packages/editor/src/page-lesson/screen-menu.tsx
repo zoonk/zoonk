@@ -2,16 +2,7 @@
 
 import { type DraftScreen, MAX_ALT } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerFooter,
-  DrawerPopup,
-  DrawerTitle,
-} from "@zoonk/ui/components/drawer";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +27,7 @@ import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { TextField } from "../changes/text-field";
 import { fileInputProps, useTakeFiles } from "./pick-picture";
+import { ScreenDrawer } from "./screen-drawer";
 
 /** One thing said about a screen that isn't on it. */
 function WordsDrawer({
@@ -48,31 +40,19 @@ function WordsDrawer({
   React.ComponentProps<typeof TextField>,
   "isLong" | "label" | "maxLength" | "placeholder" | "value"
 > & { onClose: () => void; onSave: (words: string) => void; title: string }) {
-  const t = useExtracted();
   const [words, setWords] = useState(value);
 
   return (
-    <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>{title}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="pt-2">
-          <TextField {...field} onChange={setWords} value={words} />
-        </DrawerContent>
-        <DrawerFooter>
-          <EnterButton
-            onClick={() => {
-              onSave(words);
-              onClose();
-            }}
-            size="lg"
-          >
-            {t("Save")}
-          </EnterButton>
-        </DrawerFooter>
-      </DrawerPopup>
-    </Drawer>
+    <ScreenDrawer
+      onClose={onClose}
+      onSave={() => {
+        onSave(words);
+        onClose();
+      }}
+      title={title}
+    >
+      <TextField {...field} onChange={setWords} value={words} />
+    </ScreenDrawer>
   );
 }
 

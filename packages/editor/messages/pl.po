@@ -1336,22 +1336,6 @@ msgctxt "wIe6-7"
 msgid "Open your keys"
 msgstr "Otwórz swoje klucze"
 
-#: src/page-lesson/link-drawer.tsx
-#: src/page-lesson/screen-menu.tsx
-#: src/page-lesson/video-drawer.tsx
-msgctxt "jvo0vs"
-msgid "Save"
-msgstr "Zapisz"
-
-#. Takes a screen out of a lesson.
-#: src/page-lesson/link-drawer.tsx
-#: src/page-lesson/screen-menu.tsx
-#: src/page-lesson/sort-screen.tsx
-#: src/page-lesson/video-drawer.tsx
-msgctxt "xw6vdR"
-msgid "Take it out"
-msgstr "Usuń"
-
 #. Opens a lesson its writer is making, as a visitor plays it.
 #. Opens a lesson its writer is editing, to take it as a learner does.
 #: src/page-lesson/maker-bar.tsx
@@ -1436,6 +1420,19 @@ msgstr "Dodaj zdjęcie, zrzut ekranu lub film"
 msgctxt "7dNJs2"
 msgid "No picture? Say it in words"
 msgstr "Nie ma obrazka? Opisz to słowami"
+
+#: src/page-lesson/screen-drawer.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "Zapisz"
+
+#. Takes a screen out of a lesson.
+#: src/page-lesson/screen-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/sort-screen.tsx
+msgctxt "xw6vdR"
+msgid "Take it out"
+msgstr "Usuń"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx

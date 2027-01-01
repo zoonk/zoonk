@@ -1,22 +1,14 @@
 "use client";
 
 import { MAX_ADDRESS, type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerFooter,
-  DrawerPopup,
-  DrawerTitle,
-} from "@zoonk/ui/components/drawer";
 import { FieldError } from "@zoonk/ui/components/field";
 import { readVideoAddress, toPlayerAddress } from "@zoonk/utils/video-address";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { TextField } from "../changes/text-field";
+import { ScreenDrawer } from "./screen-drawer";
 import { type Tell } from "./use-problems";
 import { formatMoment, readMoment } from "./video-moment";
 
@@ -66,73 +58,59 @@ export function VideoDrawer({
   }
 
   return (
-    <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>
-            {t({
-              description: "A video that plays over the picture of a lesson's screen.",
-              message: "Video",
-            })}
-          </DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="flex flex-col gap-6 pt-2">
-          <TextField
-            isAddress
-            label={t({ description: "Over the field for a video's address.", message: "Address" })}
-            maxLength={MAX_ADDRESS}
-            onChange={(value) => {
-              const { end, start } = readVideoAddress(value.trim()) ?? {};
-              setAddress(value);
-              setFrom(formatMoment(start ?? null) || from);
-              setTo(formatMoment(end ?? null) || to);
-            }}
-            placeholder="https://youtu.be/…"
-            problem={
-              isAsked && !found
-                ? t("Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux.")
-                : undefined
-            }
-            value={address}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <TextField
-              label={t({
-                description: "The moment of a video where the part a lesson plays starts.",
-                message: "Starts at",
-              })}
-              maxLength={MAX_MOMENT}
-              onChange={setFrom}
-              placeholder="0:00"
-              value={from}
-            />
-            <TextField
-              label={t({
-                description: "The moment of a video where the part a lesson plays ends.",
-                message: "Ends at",
-              })}
-              maxLength={MAX_MOMENT}
-              onChange={setTo}
-              placeholder={t({
-                description: "In the field for where a video stops: all the way to its end.",
-                message: "The end",
-              })}
-              value={to}
-            />
-          </div>
-        </DrawerContent>
-        <DrawerFooter>
-          <EnterButton onClick={save} size="lg">
-            {t("Save")}
-          </EnterButton>
-          {video && (
-            <Button onClick={() => close(null)} size="lg" variant="outline">
-              {t({ description: "Takes a screen out of a lesson.", message: "Take it out" })}
-            </Button>
-          )}
-        </DrawerFooter>
-      </DrawerPopup>
-    </Drawer>
+    <ScreenDrawer
+      onClose={onClose}
+      onSave={save}
+      onTakeOut={video ? () => close(null) : undefined}
+      title={t({
+        description: "A video that plays over the picture of a lesson's screen.",
+        message: "Video",
+      })}
+    >
+      <TextField
+        isAddress
+        label={t({ description: "Over the field for a video's address.", message: "Address" })}
+        maxLength={MAX_ADDRESS}
+        onChange={(value) => {
+          const { end, start } = readVideoAddress(value.trim()) ?? {};
+          setAddress(value);
+          setFrom(formatMoment(start ?? null) || from);
+          setTo(formatMoment(end ?? null) || to);
+        }}
+        placeholder="https://youtu.be/…"
+        problem={
+          isAsked && !found
+            ? t("Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux.")
+            : undefined
+        }
+        value={address}
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <TextField
+          label={t({
+            description: "The moment of a video where the part a lesson plays starts.",
+            message: "Starts at",
+          })}
+          maxLength={MAX_MOMENT}
+          onChange={setFrom}
+          placeholder="0:00"
+          value={from}
+        />
+        <TextField
+          label={t({
+            description: "The moment of a video where the part a lesson plays ends.",
+            message: "Ends at",
+          })}
+          maxLength={MAX_MOMENT}
+          onChange={setTo}
+          placeholder={t({
+            description: "In the field for where a video stops: all the way to its end.",
+            message: "The end",
+          })}
+          value={to}
+        />
+      </div>
+    </ScreenDrawer>
   );
 }
 
