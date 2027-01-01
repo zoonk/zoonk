@@ -1,4 +1,4 @@
-import { type FontFile, type LookFace } from "./look-contract";
+import { type FontFile, LAST_CODE_POINT, type LookFace } from "./look-contract";
 
 const RULE = "@font-face";
 /** A stranger's stylesheet can open thousands and close none. */
@@ -11,6 +11,7 @@ const HEX = 16;
 
 const REGULAR = 400;
 const BOLD = 700;
+const HEAVIEST = 1000;
 
 /** A lowercase a, which any typeface for the letters of this page has. */
 const LATIN = 97;
@@ -39,21 +40,18 @@ function readWeights(value: string | null): FontFile["weights"] {
     .replace("normal", String(REGULAR))
     .replace("bold", String(BOLD))
     .split(/\s+/u)
-    .map(Number)
-    .filter((weight) => weight > 0);
+    .map((weight) => Math.round(Number(weight)))
+    .filter((weight) => weight > 0 && weight <= HEAVIEST);
 
   return { from, to };
 }
 
 function readLetters(value: string | null): FontFile["letters"] {
-  const ranges = [...(value ?? "").matchAll(LETTERS)].map(({ groups }): [number, number] => {
+  const ranges = [...(value ?? "").matchAll(LETTERS)].flatMap(({ groups }): [number, number][] => {
     const first = groups?.from ?? "";
-    const last = groups?.to ?? first;
-
-    return [
-      Number.parseInt(first.replaceAll("?", "0"), HEX),
-      Number.parseInt(last.replaceAll("?", "f"), HEX),
-    ];
+    const from = Number.parseInt(first.replaceAll("?", "0"), HEX);
+    const to = Number.parseInt((groups?.to ?? first).replaceAll("?", "f"), HEX);
+    return from <= Math.min(to, LAST_CODE_POINT) ? [[from, Math.min(to, LAST_CODE_POINT)]] : [];
   });
 
   return ranges.length > 0 ? ranges : null;

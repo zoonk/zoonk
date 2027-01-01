@@ -30,6 +30,16 @@ describe(readFontFaces, () => {
     expect(serif).toMatchObject({ family: "Moss Serif", urls: ["https://cdn.example/moss.woff2"] });
   });
 
+  // One it couldn't keep would stop everything that reads the company's typefaces.
+  it("keeps only letters and weights a typeface can have", () => {
+    const [face] = readFontFaces(
+      "@font-face{font-family:Halden;font-weight:400.5 9999;src:url(/a.woff2);unicode-range:U+FFFFFFF,U+41-FFFFFFF}",
+      SITE,
+    );
+
+    expect(face).toMatchObject({ letters: [[65, 1_114_111]], weights: { from: 401, to: 401 } });
+  });
+
   it("isn't slowed down by a stylesheet that opens rules and closes none", () => {
     const started = performance.now();
 

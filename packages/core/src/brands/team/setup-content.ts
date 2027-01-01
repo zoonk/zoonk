@@ -14,31 +14,20 @@ import {
   getLibraryChapterCacheTag,
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
+import { fontFilesSchema } from "../look/look-contract";
 
 type Move = { from: string; to: string };
 
-/** Returns the cache tags of what it moved, to expire once the transaction is saved. */
-async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
+/**
+ * Moves courses of a page with the lessons made in them, or only the ones nobody published. Returns
+ * the cache tags of what it moved, to expire once the transaction is saved.
+ */
+async function moveCourses(
+  tx: TransactionClient,
+  { from, onlyUnpublished = false, to }: Move & { onlyUnpublished?: boolean },
+): Promise<string[]> {
   const data = { organizationId: to };
-
-  await tx
-    .update(tables.brandDocuments)
-    .set(data)
-    .where(matching.brandDocuments({ isMain: false, organizationId: from }));
-
-  // The team's own files move with their keys, in `moveTeamContent`.
-  await tx
-    .update(tables.sources)
-    .set(data)
-    .where(
-      matching.sources({
-        brandDocuments: { document: { organizationId: to, origin: "upload" } },
-        organizationId: from,
-        visibility: "public",
-      }),
-    );
-
-  await tx.update(tables.brandTopics).set(data).where(eq(tables.brandTopics.organizationId, from));
+  const isListed = onlyUnpublished ? sql`listed.position IS NULL` : sql`true`;
 
   const courses = (
     await tx.execute<{ id: string }>(sql`
@@ -47,23 +36,24 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
         SELECT 1 FROM courses other WHERE other.organization_id = ${to}::uuid AND other.slug = course.slug
       ) THEN course.slug || '-' || course.id ELSE course.slug END
     FROM academy_courses listed
-    WHERE listed.course_id = course.id AND course.organization_id = ${from}::uuid
+    WHERE listed.course_id = course.id AND course.organization_id = ${from}::uuid AND ${isListed}
     RETURNING course.id
   `)
   ).rows;
-
-  // What stays was grouped by the topics that left.
-  await tx
-    .update(tables.courses)
-    .set({ brandTopicId: null })
-    .where(matching.courses({ brandTopicId: { isNotNull: true }, organizationId: from }));
 
   // Whoever runs the page next would read, list and ask them.
   const ofCourse = {
     homeCourse: { academyCourse: true, organizationId: to },
   } satisfies Filter<"chapters">;
 
-  const lessonsOf = { homeChapter: ofCourse, organizationId: from } satisfies Filter<"lessons">;
+  const lessonsOf = {
+    // One that people find in another course of the page stays there.
+    NOT: {
+      chapters: { chapter: { courses: { course: { academyCourse: true, organizationId: from } } } },
+    },
+    homeChapter: ofCourse,
+    organizationId: from,
+  } satisfies Filter<"lessons">;
 
   await tx
     .update(tables.items)
@@ -87,6 +77,59 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
     ...chapters.map(({ id }) => getLibraryChapterCacheTag(id)),
     ...lessons.map(({ id }) => getLibraryLessonCacheTag(id)),
   ];
+}
+
+/** Typefaces nobody saw on the page. What it wears stays, as the lessons people find there do. */
+async function moveUnwornFonts(tx: TransactionClient, { from, to }: Move): Promise<void> {
+  await tx.execute(sql`
+    UPDATE brand_fonts font SET organization_id = ${to}::uuid
+    WHERE font.organization_id = ${from}::uuid AND NOT EXISTS (
+      SELECT 1 FROM brand_sites site
+      WHERE site.organization_id = ${from}::uuid
+        AND font.id::text IN (site.look -> 'text' ->> 'fontId', site.look -> 'title' ->> 'fontId')
+    )
+  `);
+}
+
+async function moveMaterial(tx: TransactionClient, move: Move): Promise<string[]> {
+  const { from, to } = move;
+  const data = { organizationId: to };
+
+  await tx
+    .update(tables.brandDocuments)
+    .set(data)
+    .where(matching.brandDocuments({ isMain: false, organizationId: from }));
+
+  // The team's own files move with their keys, in `moveTeamContent`.
+  await tx
+    .update(tables.sources)
+    .set(data)
+    .where(
+      matching.sources({
+        brandDocuments: { document: { organizationId: to, origin: "upload" } },
+        organizationId: from,
+        visibility: "public",
+      }),
+    );
+
+  await tx.update(tables.brandTopics).set(data).where(eq(tables.brandTopics.organizationId, from));
+
+  const tags = await moveCourses(tx, move);
+
+  // What stays was grouped by the topics that left.
+  await tx
+    .update(tables.courses)
+    .set({ brandTopicId: null })
+    .where(matching.courses({ brandTopicId: { isNotNull: true }, organizationId: from }));
+
+  await moveUnwornFonts(tx, move);
+  return tags;
+}
+
+/** What a live page's team never showed anyone leaves with it: courses it still made, and typefaces. */
+export async function putUnseenAway(tx: TransactionClient, move: Move): Promise<string[]> {
+  await moveUnwornFonts(tx, move);
+  return moveCourses(tx, { ...move, onlyUnpublished: true });
 }
 
 /**
@@ -132,7 +175,7 @@ export async function bringSetupBack(tx: TransactionClient, { from, to }: Move):
 }
 
 /**
- * Deletes for good what `putSetupAway` left in a hidden company, with the lessons its courses had by
+ * Deletes for good what `putSetupAway` or `putUnseenAway` left in a hidden company, with the lessons its courses had by
  * then and the text only those were written from. Returns the files to delete.
  */
 export async function deleteSetup(
@@ -165,5 +208,13 @@ export async function deleteSetup(
     .delete(tables.sources)
     .where(matching.sources({ id: { in: pages.map(({ id }) => id) }, lessons: false }));
 
-  return files.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat());
+  const fonts = await tx
+    .delete(tables.brandFonts)
+    .where(eq(tables.brandFonts.organizationId, organizationId))
+    .returning();
+
+  return [
+    ...files.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat()),
+    ...fonts.flatMap((font) => fontFilesSchema.parse(font.files).map(({ pathname }) => pathname)),
+  ];
 }

@@ -69,7 +69,7 @@ export const FONT_TYPES: Record<FontFormat, string> = {
   woff2: "font/woff2",
 };
 
-const LAST_CODE_POINT = 1_114_111;
+export const LAST_CODE_POINT = 1_114_111;
 const codePoint = z.int().min(0).max(LAST_CODE_POINT);
 
 /** One file of a typeface, as `brand_fonts.files` keeps it. */

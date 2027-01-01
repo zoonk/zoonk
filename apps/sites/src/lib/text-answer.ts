@@ -41,6 +41,8 @@ export async function answerText(
           ...keepAtEdge({ organizationId: site.organizationId, seconds: DAY_IN_SECONDS }),
           "Cache-Control": "public, max-age=0, must-revalidate",
           "Content-Type": `${MARKDOWN_TYPE}; charset=utf-8`,
+          // The same address answers a browser with the page.
+          Vary: "Accept",
         },
       });
 }

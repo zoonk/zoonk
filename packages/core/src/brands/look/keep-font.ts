@@ -125,7 +125,7 @@ export async function keepFont({
       tx
         .insert(tables.brandFonts)
         .values({
-          files: kept,
+          files: fontFilesSchema.parse(kept),
           metrics: regular.read.metrics,
           name: name.trim().slice(0, LONGEST_NAME),
           organizationId,

@@ -239,11 +239,16 @@ async function readIn(context: BrowserContext, site: string): Promise<WebsiteLoo
   // oxlint-disable-next-line zoonk/no-silent-catch -- A stylesheet still on its way is counted as lost.
   await page.waitForLoadState("load", { timeout: LOAD_MS }).catch(() => null);
 
-  const light = await readScreen(page, "light");
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A page can break what reads it, by what its own parts are called, and then it has no look to read.
+  const { data: look } = await safeAsync(async () => {
+    const light = await readScreen(page, "light");
 
-  return isRealPage(light, assets)
-    ? toLook({ assets, dark: await readScreen(page, "dark"), light })
-    : null;
+    return isRealPage(light, assets)
+      ? toLook({ assets, dark: await readScreen(page, "dark"), light })
+      : null;
+  });
+
+  return look;
 }
 
 /**
