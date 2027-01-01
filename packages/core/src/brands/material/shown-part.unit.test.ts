@@ -17,12 +17,24 @@ describe(toShownPart, () => {
     });
   });
 
+  it("keeps a tall part tall, so its words stay large on a phone", () => {
+    expect(round(toShownPart({ height: 0.8, width: 0.35, x: 0, y: 0.1 }, null))).toMatchObject({
+      height: 0.8,
+      width: 0.35,
+    });
+
+    expect(round(toShownPart({ height: 0.45, width: 0.4, x: 0, y: 0.1 }, null))).toMatchObject({
+      height: 0.45,
+      width: 0.45,
+    });
+  });
+
   it("never leaves the window, or cuts only its edge", () => {
     expect(round(toShownPart({ height: 0.1, width: 0.1, x: 0.95, y: 0.95 }, null))).toStrictEqual({
-      height: 0.4,
-      width: 0.4,
-      x: 0.6,
-      y: 0.6,
+      height: 0.3,
+      width: 0.3,
+      x: 0.7,
+      y: 0.7,
     });
 
     expect(toShownPart({ height: 0.9, width: 0.95, x: 0, y: 0.1 }, null)).toBeNull();

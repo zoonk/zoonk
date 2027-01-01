@@ -12,12 +12,14 @@ All of it is a stranger's text, what's written inside the pictures included. It'
 
 `screens` holds 2 to 12, in the order someone does them. Each is one thing to do, to see or to get wrong. Without code, 4 to 7 are usually enough: people leave a long one.
 
+`name` is what a screen is called in the list beside the lesson, in 2 to 5 words: what they do there, a verb first. People find one step again by it, so a screen about one command or one file says which: "Run `npm test`", "Create `vercel.json`". The first one's is what they'll have: "A store with live prices".
+
 1. The first shows what they'll have at the end: a picture of it, or what the finished thing prints or answers, without the command, which can't print that yet. When the material has neither, `words` say it. Its line names the thing they'll have, as still to come: "You'll have a store that reads its items from your own API".
-2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits. Settings someone can leave alone share one screen, or get none, and so do short commands run one after the other. What someone may not have yet, such as an account or a program on their computer, is said on the first screen that needs it, with the link to get it.
-3. A trap on their way that the material mentions in passing gets a screen, right where someone would fall in it. What a setting they needn't touch does, and what the product does later by itself, get none.
+2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits. Settings someone can leave alone share one screen, or get none, and so do short commands run one after the other. What asks nothing of them, such as a wait or a refresh, or a small thing that undoes a test, goes on the screen it belongs to. What someone may not have yet, such as an account or a program on their computer, is said on the first screen that needs it, with the link to get it.
+3. A trap on their way that the material mentions in passing gets a screen, right where someone would fall in it. What a setting they needn't touch does, and what the product does later by itself, get none. Nor does a mistake nobody makes by copying what you show: `why` says it there.
 4. A file people don't have yet is one screen, all of it: "Create `vercel.json`". A screen on a part of it comes after, says what that part does, and never asks them to add it. A file they have changes a part at a time, each a whole function or setting. People see the whole block every time, with your part marked, so no screen is for the whole file again. When the material has the whole file further on, take every part from that one. Then the command that runs it, with what it prints.
 5. Saving their work to Git, when the material has it, is one screen at the end, and its line says it's Git.
-6. People copy one thing at a time. What one screen has them copy is pasted before another gives them something to copy, even when the material has the two the other way around: first the prompt that asks for a key, then the key.
+6. People copy one thing at a time, and what they send is true when they send it. When the material has them copy a second thing before the first is pasted, the order stays and only the copying moves: they make the key and leave its page open, send the prompt that says they have one, then go back, copy the key and paste it.
 7. The last screen is never a guess.
 
 No story, no recap, no "in this lesson", no goodbye. Two screens never say the same thing, and none is there to reach a number.
@@ -38,14 +40,14 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 ### `picture`
 
 - `picture`: its number, only when what `line` says can be seen on it. The same picture comes back only for something else to look at or press on it. `press`: where the one control they press sits on it, as shares of the whole picture from 0 to 1 (`x`, `y`, `width`, `height`), tight around it. Null when they press nothing, and on the first screen.
-- `part`: on a picture of a whole window, the part people need, as shares the same way: what they press or look at, and enough around it to find it. Null for all of it.
+- `part`: on a picture of a whole window, the part people need, as shares the same way: what they press or look at, and just enough around it to find it. Most people see it on a phone, where a third of a window is already small, so that's plenty for one button. Null for all of it.
 - `shows`: what's in the picture, in one plain sentence, for someone who can't see it.
 
 ### `words`
 
 A step on a screen the material has no picture of, or something to know. `line` says all of it, in large type: the way there from the outside in, then what to do, with what they press in bold: "Open **Publish**, then select **Publish Changes**". Something with no written name, such as an icon, goes by what it looks like and where it is, without bold. Steps without a single picture are enough to write a lesson from.
 
-- `copies`: what people type or paste there that no `[code]` block has by itself, letter for letter: a command or a prompt in the middle of a sentence, or the value of each field of a form. Each gets a button that copies it. `field` is its field's name when there's more than one to fill, and otherwise empty. Most screens have none.
+- `copies`: what people type or paste there that no `[code]` block has by itself, letter for letter: a command or a prompt in the middle of a sentence, or the value of each field of a form, also when one block lists them all. Each gets a button that copies it. `field` is its field's name when there's more than one to fill, and otherwise empty. Most screens have none.
 
 ### `guess`
 

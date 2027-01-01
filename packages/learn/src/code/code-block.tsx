@@ -5,7 +5,7 @@ import { useExtracted } from "next-intl";
 import { CODE_TEXT, CodeListing } from "./code-listing";
 import { SnippetLine } from "./code-snippet";
 import { listCopiedParts } from "./copied-parts";
-import { CopyAllCode, CopyCode } from "./copy-code";
+import { CopyCode, CopyWholeCode } from "./copy-code";
 import { FoldedListing } from "./folded-listing";
 import { highlightCode } from "./highlight-code";
 import { ProgramOutput } from "./program-output";
@@ -94,12 +94,15 @@ function WordsBlock({
 function readProgram({ canCopy, code, language, marked, title }: CodeBlockProps) {
   const commands = readCommands({ code, language, title });
   const hasGap = !commands && GAP.test(code);
+  // Half a file would run as if it were all of it.
+  const isCopyable = canCopy === true && !hasGap;
 
   return {
     commands,
     copied: canCopy && !commands ? listCopiedParts({ code, language, marked: marked ?? [] }) : [],
-    // Half a file would run as if it were all of it.
-    isCopyable: canCopy === true && !hasGap,
+    // Marked lines raise the question of what the button takes.
+    isCopySaid: isCopyable && !commands && Boolean(marked?.length),
+    isCopyable,
     // A part of a file has other numbers there.
     isNumbered: !hasGap && !(title && STARTS_INSIDE.test(code)),
   };
@@ -134,7 +137,7 @@ function CodeHeader({
 function ProgramBlock(props: CodeBlockProps) {
   const { canCopy, code, language, marked, output = null, title } = props;
   const t = useExtracted();
-  const { commands, copied, isCopyable, isNumbered } = readProgram(props);
+  const { commands, copied, isCopyable, isCopySaid, isNumbered } = readProgram(props);
 
   const label = t({
     description:
@@ -142,8 +145,7 @@ function ProgramBlock(props: CodeBlockProps) {
     message: "Code",
   });
 
-  const copiesAll = isCopyable && copied.length > 0;
-  const hasHeader = Boolean(title) || copiesAll;
+  const hasHeader = Boolean(title) || isCopySaid;
 
   const listing = {
     code,
@@ -160,8 +162,8 @@ function ProgramBlock(props: CodeBlockProps) {
       data-slot="code-block"
     >
       {hasHeader && (
-        <CodeHeader className={cn(isCopyable && (copiesAll ? "pe-1" : "pe-11"))} title={title}>
-          {copiesAll && <CopyAllCode code={code} />}
+        <CodeHeader className={cn(isCopyable && (isCopySaid ? "pe-1" : "pe-11"))} title={title}>
+          {isCopySaid && <CopyWholeCode code={code} isFile={Boolean(title)} />}
         </CodeHeader>
       )}
       <div
@@ -178,7 +180,7 @@ function ProgramBlock(props: CodeBlockProps) {
         {!commands && canCopy && <FoldedListing {...listing} copied={copied} />}
         {!commands && !canCopy && <CodeListing {...listing} />}
       </div>
-      {isCopyable && !copiesAll && (
+      {isCopyable && !isCopySaid && (
         <CopyCode className="bg-muted absolute inset-e-1 top-1" code={code} />
       )}
     </div>

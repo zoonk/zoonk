@@ -51,14 +51,26 @@ export function CopyCode({
   );
 }
 
-/** Said in words on a file whose marked lines have a button too, so nobody guesses which copies what. */
-export function CopyAllCode({ className, code }: { className?: string; code: string }) {
+/** In words on a file with marked lines, so nobody guesses whether it copies those or all of it. */
+export function CopyWholeCode({ code, isFile }: { code: string; isFile: boolean }) {
   const t = useExtracted();
   const { copy, isCopied } = useCopy();
 
+  const copies = isFile
+    ? t({
+        description:
+          "The button over a file of program code, which copies all of it, its folded lines included.",
+        message: "Copy file",
+      })
+    : t({
+        description:
+          "The button over program code that is in no file. Some of its lines are marked, and it copies all of them.",
+        message: "Copy all",
+      });
+
   return (
     <Button
-      className={cn("text-muted-foreground font-sans", className)}
+      className="text-muted-foreground font-sans"
       data-slot="copy-all-code"
       onClick={() => void copy(code)}
       size="sm"
@@ -69,11 +81,7 @@ export function CopyAllCode({ className, code }: { className?: string; code: str
             description: "The button on a block of program code, right after it copied the code.",
             message: "Copied",
           })
-        : t({
-            description:
-              "The button over a whole file of program code. Some of its lines are marked, and have a button that copies only those.",
-            message: "Copy all",
-          })}
+        : copies}
     </Button>
   );
 }

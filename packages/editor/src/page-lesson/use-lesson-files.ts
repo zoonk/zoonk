@@ -60,8 +60,8 @@ function emptyPlace(draft: LessonDraft, place: string): LessonDraft {
     }
 
     if (screen.type === "words") {
-      const { id, link, text } = screen;
-      return { ...newPicture(), id, link, text };
+      const { id, link, name, text } = screen;
+      return { ...newPicture(), id, link, name, text };
     }
 
     return screen.type === "picture" ? { ...screen, frame: null, ring: null } : screen;

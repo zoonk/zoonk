@@ -1,7 +1,9 @@
 import { type PictureArea } from "../../library/steps/contract/product-screen-schemas";
 
 /** Less of a window than this is a button with nothing around to find it by. */
-const LEAST = 0.4;
+const LEAST = 0.3;
+/** One less tall than this for its width takes the window's own shape, so most pictures share one. */
+const TALL = 1.3;
 /** Around so much of it, a frame only cuts its edge. */
 const NEARLY_ALL = 0.9;
 
@@ -43,7 +45,8 @@ export function toShownPart(
     press && { size: press.height, start: press.y },
   );
 
-  const width = Math.max(LEAST, across.size);
+  const least = Math.max(LEAST, across.size);
+  const width = down.size < least * TALL ? Math.max(least, down.size) : least;
   const height = Math.max(width, down.size);
   const [x, y] = [toSide(across.middle, width), toSide(down.middle, height)];
 

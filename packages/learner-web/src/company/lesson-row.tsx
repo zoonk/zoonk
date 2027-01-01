@@ -207,9 +207,8 @@ export function CompanyCourseRow({ course, home }: { course: CompanyCourse; home
           <span className="text-muted-foreground text-base leading-6 text-pretty">{line}</span>
         )}
         <span className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-muted-foreground font-mono text-xs tabular-nums">
-            {[facts, need].filter(Boolean).join(" · ")}
-          </span>
+          {need && <span className="text-sm">{need}</span>}
+          <span className="text-muted-foreground font-mono text-xs tabular-nums">{facts}</span>
           {isStarted && next && <CourseMeter className="w-28" parts={parts} />}
           {!next && <FinishedMark className="flex items-center" />}
         </span>

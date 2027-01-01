@@ -19,7 +19,7 @@ curl -X POST http://localhost:3000/api/invoice \\
   -d '{ "job": 7 }'
 \`\`\`
 
-| It says | Do this |
+| You see | Do this |
 | --- | --- |
 | \`401\` | Log in again |`;
 

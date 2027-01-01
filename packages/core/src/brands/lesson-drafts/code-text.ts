@@ -7,18 +7,18 @@ import { type CodeBlock, type ScreenOf } from "./draft-contract";
 
 type CodeParts = Pick<ScreenOf<"code">, "blocks" | "fixes" | "text" | "why">;
 
-/** Over what a terminal says and what to do then. */
+/** Over what may come up instead and what to do then. */
 const FIX_WORDS: Record<SupportedLocale, readonly [string, string]> = {
-  de: ["Wenn da steht", "Mach das"],
-  en: ["It says", "Do this"],
-  es: ["Si dice", "Haz esto"],
-  fr: ["S’il y a", "Faites ceci"],
-  it: ["Se dice", "Fai così"],
-  ja: ["表示", "すること"],
+  de: ["Du siehst", "Mach das"],
+  en: ["You see", "Do this"],
+  es: ["Si ves", "Haz esto"],
+  fr: ["Si vous voyez", "Faites ceci"],
+  it: ["Se vedi", "Fai così"],
+  ja: ["こうなったら", "すること"],
   ko: ["이렇게 나오면", "이렇게 하세요"],
   pl: ["Gdy widzisz", "Zrób to"],
   pt: ["Se aparecer", "Faça isto"],
-  tr: ["Şunu derse", "Şunu yapın"],
+  tr: ["Şunu görürseniz", "Şunu yapın"],
 };
 
 const OUTPUT = "text";

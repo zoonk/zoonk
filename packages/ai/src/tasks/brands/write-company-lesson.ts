@@ -28,6 +28,7 @@ const codeSchema = z.object({
   fixes: z.array(z.object({ fix: z.string(), says: z.string() })),
   line: z.string(),
   link: linkSchema,
+  name: z.string(),
   shows: z.array(
     z.object({
       code: z.int(),
@@ -44,6 +45,7 @@ const codeSchema = z.object({
 const pictureSchema = z.object({
   line: z.string(),
   link: linkSchema,
+  name: z.string(),
   part: areaSchema.nullable(),
   picture: z.int(),
   press: areaSchema.nullable(),
@@ -55,6 +57,7 @@ const wordsSchema = z.object({
   copies: z.array(z.object({ field: z.string(), text: z.string() })),
   line: z.string(),
   link: linkSchema,
+  name: z.string(),
   type: z.literal("words"),
 });
 
@@ -115,6 +118,7 @@ function tidyScreen(screen: CompanyLessonScreen): CompanyLessonScreen {
         fixes: screen.fixes.map(({ fix, says }) => ({ fix: tidyLine(fix), says: tidyLine(says) })),
         line: tidyLine(screen.line),
         link: tidyLink(screen.link),
+        name: tidyHeading(screen.name),
         why: tidyLine(screen.why),
       };
     case "picture":
@@ -122,6 +126,7 @@ function tidyScreen(screen: CompanyLessonScreen): CompanyLessonScreen {
         ...screen,
         line: tidyLine(screen.line),
         link: tidyLink(screen.link),
+        name: tidyHeading(screen.name),
         part: tidyArea(screen.part),
         press: tidyPress(screen.press),
         shows: tidyHeading(screen.shows),
@@ -134,6 +139,7 @@ function tidyScreen(screen: CompanyLessonScreen): CompanyLessonScreen {
           .filter(({ text }) => text !== ""),
         line: tidyLine(screen.line),
         link: tidyLink(screen.link),
+        name: tidyHeading(screen.name),
       };
     case "guess":
       return {

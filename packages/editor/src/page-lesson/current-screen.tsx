@@ -45,6 +45,7 @@ export function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: 
                 screen.type === "picture" &&
                 pictures.at(screen.id, screen.pictureId).picture !== null
               }
+              language={draft.language}
               onAlt={(alt) =>
                 editScreen(screen.id, (now) => (now.type === "picture" ? { ...now, alt } : now))
               }
@@ -53,6 +54,11 @@ export function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: 
               // The last screen opens what the lesson leads to.
               onLink={"link" in screen && (isLater || link) ? () => setIsLinking(true) : undefined}
               onRemove={() => moves.remove(screen.id)}
+              onRename={(name) =>
+                editScreen(screen.id, (now) =>
+                  "question" in now ? now : { ...now, name: name.trim() || undefined },
+                )
+              }
               onReplace={(more) => files.take(more, { place: screen.id })}
               onVideo={() => setIsPickingVideo(true)}
               screen={screen}

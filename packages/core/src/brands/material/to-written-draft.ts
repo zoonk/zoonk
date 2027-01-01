@@ -13,6 +13,7 @@ import {
   MAX_GUESSES,
   type ScreenOf,
 } from "../lesson-drafts/draft-contract";
+import { PAGE_LESSON_LIMITS, countCharacters } from "../lessons/page-lesson-limits";
 import {
   type SaidIn,
   listBold,
@@ -56,6 +57,10 @@ function toLink(
     : null;
 }
 
+/** One too long for a list is left out, and the screen goes by its first words. */
+const toName = (name: string): { name?: string } =>
+  name && countCharacters(name) <= PAGE_LESSON_LIMITS.name ? { name } : {};
+
 /**
  * Bold is for the product's own names: what the material writes as code stays code, and words it
  * doesn't have stay as plain words.
@@ -75,6 +80,7 @@ function toCodeScreen(screen: Screen<"code">, known: Known, isFirst: boolean): D
   return blocks.length === 0
     ? null
     : {
+        ...toName(screen.name),
         blocks,
         fixes: screen.fixes
           .filter(({ fix, says }) => fix && says && isKnown(says) && isKnown(fix))
@@ -119,6 +125,7 @@ function toPictureScreen(screen: Screen<"picture">, known: Known, isFirst: boole
   const isWhole = isFirst && known.video !== null;
 
   return {
+    ...toName(screen.name),
     alt: pictureId ? screen.shows : "",
     frame: pictureId && !isWhole ? toShownPart(screen.part, ring) : null,
     id: crypto.randomUUID(),
@@ -147,6 +154,7 @@ function toCopied(copies: Screen<"words">["copies"], said: SaidIn): CodeBlock[] 
 
 function toWordsScreen(screen: Screen<"words">, known: Known, isFirst: boolean): DraftScreen {
   const shared = {
+    ...toName(screen.name),
     id: crypto.randomUUID(),
     link: toLink(screen.link, known),
     text: keepNames(screen.line, known.said),

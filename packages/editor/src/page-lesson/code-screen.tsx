@@ -31,8 +31,8 @@ function Fixes({
 
   const says = t({
     description:
-      "Over what a command line may show when something goes wrong. Beside it is what to do then.",
-    message: "It says",
+      "Over what people may see when a step goes wrong, such as an error. Beside it is what to do then.",
+    message: "You see",
   });
 
   const fix = t({

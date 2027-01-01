@@ -50,16 +50,18 @@ function showPart(code: string, lines: string, isPart = false): CompanyLessonScr
     fixes: [],
     line: "This sends it.",
     link: null,
+    name: "Send it",
     shows: [{ code: block?.number ?? 0, file: "", isPart, lines, marked: "" }],
     type: "code",
     why: "",
   };
 }
 
-const say = (url: string): CompanyLessonScreen => ({
+const say = (url: string, name = "Install it"): CompanyLessonScreen => ({
   copies: [],
   line: "Install the command line first.",
   link: { label: "Install it", url },
+  name,
   type: "words",
 });
 
@@ -77,6 +79,15 @@ describe("a lesson written from a company's pages", () => {
   it("says there's more of a file the page shows only some of", () => {
     expect(write(showPart(SEND, "4-5", true))).toMatchObject([
       { blocks: [{ code: `${GAP}\n${SEND}\n${GAP}`, marked: [{ from: 5, to: 6 }] }] },
+    ]);
+  });
+
+  it("calls each screen by a name that fits the list of steps, or by none", () => {
+    const long = "Install the command line on your computer first";
+
+    expect(write(showPart(SEND, "4-5"), say("", long))).toStrictEqual([
+      expect.objectContaining({ name: "Send it" }),
+      expect.not.objectContaining({ name: long }),
     ]);
   });
 

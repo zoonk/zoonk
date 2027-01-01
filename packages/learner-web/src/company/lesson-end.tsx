@@ -20,7 +20,6 @@ import { useExtracted } from "next-intl";
 import { Link } from "../i18n/navigation";
 import { CourseLessons } from "./course-lessons";
 import { getLessonHref } from "./lesson-href";
-import { CourseMeter } from "./lesson-row";
 import { type LessonVisit } from "./lesson-visit";
 import { useCourseProgress } from "./use-course-progress";
 
@@ -158,7 +157,6 @@ function CourseLessonEnd({
       }
       title={next ? null : course.title}
     >
-      <CourseMeter className="w-44" parts={progress.parts} />
       {next && (
         <div className="mt-2 w-full max-w-sm text-start" lang={course.language}>
           <CourseLessons

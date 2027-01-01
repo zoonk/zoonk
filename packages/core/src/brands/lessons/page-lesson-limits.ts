@@ -14,6 +14,7 @@ export const PAGE_LESSON_LIMITS = {
   minCases: 4,
   minGroups: 2,
   minScreens: 2,
+  name: 40,
   optionWords: 60,
   tableColumns: 4,
   tableRows: 12,

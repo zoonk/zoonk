@@ -93,7 +93,7 @@ describe(pageScreenProblems, () => {
       "a file, what may go wrong and why",
       {
         content: {
-          text: `Send it.\n\n${FILE}\n\n| It says | Do this |\n| - | - |\n| \`401\` | Log in |\n\nOnce is enough.`,
+          text: `Send it.\n\n${FILE}\n\n| You see | Do this |\n| - | - |\n| \`401\` | Log in |\n\nOnce is enough.`,
         },
       },
       "middle",
@@ -119,10 +119,10 @@ describe(pageScreenProblems, () => {
       "one line",
     ],
     [
-      "a title",
-      { content: { image, text, title: "Send it" } },
+      "a name too long for a list",
+      { content: { image, text, title: "a".repeat(41) } },
       "middle",
-      "content.title: leave it out",
+      "content.title: 40 characters at most",
     ],
     [
       "a long line",
