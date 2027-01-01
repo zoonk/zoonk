@@ -85,6 +85,51 @@ test("a principal opens a school no list has, brings its people, and takes them 
   await expect(page.getByRole("heading", { name: "Bring your students" })).toBeVisible();
 });
 
+test("the office answers what a list doesn't say, one page at a time, before it reads the list", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { email } = await signInNewPerson({ baseURL, context, name: "Rita Nunes" });
+
+  const schoolId = await makeSchool({
+    classes: [SIXTH_GRADE],
+    name: "Riverbend School",
+    staff: [{ email, name: ["Rita", "Nunes"], role: "office" }],
+  });
+
+  const list = [
+    "Student Name,Homeroom,DOB",
+    '"KHAN, Zoya",6A,4/9/2015',
+    '"KHAN, Zoya",6A,',
+    '"PARK, Leo",6B,31/31/2015',
+    "Sofia2007,6B,",
+  ];
+
+  await page.goto(`/setup/${schoolId}/people`);
+  await page.getByRole("button", { name: "Type or paste names" }).click();
+  await page.getByRole("textbox", { name: "Names, one on each line" }).fill(list.join("\n"));
+  await page.getByRole("button", { name: "Use these names" }).click();
+
+  const go = page.getByRole("button", { name: "Continue" });
+
+  await page.getByRole("textbox", { name: "What’s Sofia2007’s name?" }).fill("Sofia Reyes");
+  await go.click();
+
+  await expect(page.getByRole("heading", { name: /^When was .*Leo.* born\?$/u })).toBeVisible();
+
+  await page.getByLabel(/^When .*Leo.* was born$/u).fill("2015-03-31");
+  await go.click();
+
+  await expect(page.getByRole("heading", { name: "Are these the same person?" })).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "Yes" }).click();
+
+  await expect(page.getByRole("heading", { name: "Does this look right?" })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Leo, Sofia")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add everyone" })).toBeEnabled();
+});
+
 test("the office moves a child to another class, and takes it back", async ({
   baseURL,
   context,
