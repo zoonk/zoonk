@@ -1,3 +1,4 @@
+import { TeamBars } from "@/components/look/team-bars";
 import { PeopleSearch } from "@/components/people/people-search";
 import { getRequirementPath } from "@/lib/required-paths";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -8,7 +9,6 @@ import { normalizeString } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { type TrainingPerson, countTeams, getTeamOf, listPeople } from "./list-people";
 import { type Requirement } from "./part-words";
-import { TeamBars } from "./team-bars";
 import { TrainingFaces } from "./training-faces";
 
 /** Past this many a page has a bar for each team in place of faces. */
@@ -168,8 +168,10 @@ export function TrainingPeople({
     <OneTeam company={company} required={required} runs={runs} shown={{ ...shown, team }} />
   ) : (
     <TeamBars
-      pathOf={({ id }) => getPeoplePath({ company, team: id ?? NO_TEAM, trainingId })}
-      teams={countTeams(required)}
+      teams={countTeams(required).map((one) => ({
+        ...one,
+        open: { href: getPeoplePath({ company, team: one.id ?? NO_TEAM, trainingId }) },
+      }))}
     />
   );
 }
