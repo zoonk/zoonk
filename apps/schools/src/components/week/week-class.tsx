@@ -133,7 +133,12 @@ function CellBody({
       {isDone && (
         <DoneMark className="absolute inset-e-1 top-1 size-3 lg:inset-e-2 lg:top-2 lg:size-4" />
       )}
-      {crest && <SchoolCrest className="absolute inset-s-1 top-1 size-4" school={crest} />}
+      {crest && (
+        <SchoolCrest
+          className="absolute -inset-s-1 -top-1 size-4 lg:inset-s-1 lg:top-1"
+          school={crest}
+        />
+      )}
     </span>
   );
 }
