@@ -127,9 +127,11 @@ class StudentStore(
     }
 
     /** One press, with no reason asked. The page then says who knows. */
-    suspend fun askForPerson(): MutationResult<Unit> =
+    suspend fun askForPerson(helperId: String): MutationResult<Unit> =
         cache.mutate { session ->
-            api.ask(session) { asks.askForPerson(AskForPersonInput(session.person), UUID.randomUUID()) }
+            api.ask(
+                session,
+            ) { asks.askForPerson(AskForPersonInput(personId = session.person, helperId = helperId.id()), UUID.randomUUID()) }
             talk.invalidate()
         }
 

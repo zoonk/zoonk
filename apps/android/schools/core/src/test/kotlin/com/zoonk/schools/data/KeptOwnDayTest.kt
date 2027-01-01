@@ -28,7 +28,8 @@ private val DAY =
 
 private val TALK =
     ApiJson.decodeFromString<SeeTalkOutput>(
-        """{"asked":null,"helpers":[],"isAnybodyThere":true,"helper":{"initials":"RA","name":"Rita Alvarez","place":null,
+        """{"asked":{"coming":null,"comingId":null,"known":["Rita"],"knownIds":["r"]},
+            "helpers":[{"personId":"r","initials":"RA","name":"Rita Alvarez","place":null,"shortName":"Rita"}],"isAnybodyThere":true,"helper":{"initials":"RA","name":"Rita Alvarez","place":null,
             "shortName":"Rita"},"lines":[{"allDay":true,"name":"188","phone":"188"}]}""",
     )
 
@@ -82,7 +83,7 @@ class KeptOwnDayTest {
         app { sessions, today, talk, own ->
             assertEquals(DAY, today.student.state.value.value)
             // Nobody opened that page, and somebody with no signal still finds who to call.
-            assertEquals(TALK.copy(helper = null), talk.state.value.value)
+            assertEquals(TALK.copy(asked = null, helper = null, helpers = emptyList(), isAnybodyThere = false), talk.state.value.value)
 
             sessions.open(NewSession("ben", SessionKind.School))
             own.restore()
