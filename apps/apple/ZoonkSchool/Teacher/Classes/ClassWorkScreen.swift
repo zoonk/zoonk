@@ -5,6 +5,8 @@ import ZoonkSchoolsAPI
 struct ClassWorkPage: SchoolPage {
   let classID: String
   let className: String
+  /// The one the class's page was on, which giving something starts with.
+  var subjectID: String?
 
   var failureScreen: FailureScreen { .classes }
   var screen: some View { ClassWorkScreen(page: self) }
@@ -31,6 +33,11 @@ private struct ClassWorkScreen: View {
 
   let page: ClassWorkPage
 
+  init(page: ClassWorkPage) {
+    self.page = page
+    _picked = State(initialValue: page.subjectID)
+  }
+
   var body: some View {
     let read = dependencies.teacher.tests.work[page.classID]
 
@@ -47,7 +54,8 @@ private struct ClassWorkScreen: View {
 
   private func list(_ all: ClassWork) -> some View {
     let isLong = all.work.count > Self.many && all.subjects.count > 1
-    let current = isLong ? picked : nil
+    let subject = all.subjects.first { $0.id == picked }?.id
+    let current = isLong ? subject : nil
     let shown = all.work.filter { current == nil || $0.classSubjectId == current }
 
     return ZoonkList {
@@ -56,7 +64,7 @@ private struct ClassWorkScreen: View {
           if all.mayGive, !shown.isEmpty {
             WebPageButton(
               words: Text(GiveWork.words(all.hasLessons)),
-              page: giveAddress(current)
+              page: giveAddress(subject)
             )
             .buttonStyle(.mainAction)
             .besideTitle()
@@ -79,7 +87,7 @@ private struct ClassWorkScreen: View {
             ) {
               if all.mayGive {
                 WebPageButton(
-                  words: Text(GiveWork.words(all.hasLessons)), page: giveAddress(current)
+                  words: Text(GiveWork.words(all.hasLessons)), page: giveAddress(subject)
                 )
                 .buttonStyle(.mainAction)
               }

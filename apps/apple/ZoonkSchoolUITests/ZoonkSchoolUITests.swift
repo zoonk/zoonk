@@ -210,6 +210,38 @@ struct ZoonkSchoolUITests {
     #expect(!app.alerts.firstMatch.exists)
   }
 
+  /// Pressing the time that's already open took every tap back, and a child who was away was saved as
+  /// here.
+  @Test func pressingTheOpenTimeOfAttendanceKeepsWhoIsAway() throws {
+    var roll = try #require(
+      answers(of: "teacher").first { $0["operation"] as? String == "seeRoll" })
+    var body = try #require(roll["body"] as? [String: Any])
+    var data = try #require(body["data"] as? [String: Any])
+    let times = [1, 2].map {
+      [
+        "slot": $0, "classSubjectId": NSNull(), "isTaken": false, "starts": NSNull(),
+        "subjectName": NSNull(),
+      ] as [String: Any]
+    }
+    data["every"] = "session"
+    data["slot"] = times[0]
+    data["slots"] = times
+    body["data"] = data
+    roll["body"] = body
+
+    try start(as: "teacher", with: [roll])
+    defer { app.terminate() }
+    try press("Take attendance")
+    try press("Amara Osei")
+    let menu = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", ", change"))
+      .firstMatch
+    try #require(menu.waitForExistence(timeout: 10))
+    menu.tap()
+    try pick("Morning")
+    try press("Done")
+    #expect(app.buttons["25 of 26 here"].waitForExistence(timeout: 10))
+  }
+
   @Test func aNoteForTheNextClassOutlivesTheClassItWasWrittenIn() throws {
     // Five minutes before 6A ends, and then after it did.
     let taken = try #require(
