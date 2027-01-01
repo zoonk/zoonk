@@ -517,9 +517,9 @@ msgstr "Sorular"
 
 #. On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.
 #: src/components/prices.tsx
-msgctxt "qH8L9b"
-msgid "Each lesson AI writes for you"
-msgstr "Yapay zekânın senin için hazırladığı her ders"
+msgctxt "8_SZ2Q"
+msgid "Each lesson AI writes from your docs"
+msgstr "Yapay zekânın belgelerinden hazırladığı her ders"
 
 #. Under the price of each lesson AI writes. {price} is what one made from a video of the task costs instead, such as “About $0.20”. Nothing is made until somebody at the company presses.
 #: src/components/prices.tsx

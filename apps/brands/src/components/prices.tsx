@@ -22,7 +22,7 @@ function PriceCard() {
     name: t({
       description:
         "On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.",
-      message: "Each lesson AI writes for you",
+      message: "Each lesson AI writes from your docs",
     }),
     note: t({
       description:
