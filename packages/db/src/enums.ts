@@ -339,8 +339,6 @@ export const FollowUpKind = {
   writeBrandCourse: "writeBrandCourse",
   rewriteLessons: "rewriteLessons",
   readJobsPage: "readJobsPage",
-  /** Unused: a company's courses are never written on their own. */
-  writeAcademy: "writeAcademy",
   /** Any job of a company that trains its people, named in its input. */
   teams: "teams",
   removeFiles: "removeFiles",

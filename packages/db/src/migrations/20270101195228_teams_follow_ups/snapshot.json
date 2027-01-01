@@ -2,29 +2,44 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "a6150538-ec60-47f4-9974-a4ef87fd72bb",
+  "id": "8139305a-7ac7-4fd5-a986-66a03897b25f",
   "prevIds": [
-    "6fcdae53-1be1-4c11-a7ec-ac6b3a546c28",
-    "3e81616f-eb42-4cab-83a5-f3453634a35d",
+    "5f87b385-ae89-47e3-a216-0278bc6c813f",
     "5ae40757-22af-423f-b608-1a39ae6b9d0c",
     "d9b7426d-5488-4ae4-938c-d1330e334b55"
   ],
   "footprints": [
     {
       "statementType": "alter_enum",
-      "statementTarget": ["enum", "public", "FollowUpKind"],
-      "writes": ["s|enum|public.FollowUpKind"],
-      "reads": ["n|sch|public"]
+      "statementTarget": [
+        "enum",
+        "public",
+        "FollowUpKind"
+      ],
+      "writes": [
+        "s|enum|public.FollowUpKind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "teams_people", "drawn_face"],
+      "statementTarget": [
+        "column",
+        "public",
+        "teams_people",
+        "drawn_face"
+      ],
       "writes": [
         "s|col|public.teams_people.drawn_face",
         "n|col|public.teams_people.drawn_face",
         "e|col|public.teams_people.drawn_face"
       ],
-      "reads": ["n|tbl|public.teams_people", "n|sch|public"]
+      "reads": [
+        "n|tbl|public.teams_people",
+        "n|sch|public"
+      ]
     }
   ],
   "deltas": [
@@ -96,7 +111,6 @@
           "write_brand_course",
           "rewrite_lessons",
           "read_jobs_page",
-          "write_academy",
           "teams",
           "remove_files",
           "draft_company_lesson"
