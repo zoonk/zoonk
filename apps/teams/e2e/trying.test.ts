@@ -457,6 +457,23 @@ test("a subject nobody wrote is named first, and says what writing it costs", as
   await expect(page.getByRole("link", { name: "Excel for everyday work" })).toBeVisible();
   await expect(page.getByText("Draft", { exact: true })).toBeVisible();
   await expect(yours).toBeVisible();
+
+  await page.getByRole("link", { name: "Excel for everyday work" }).click();
+
+  await expect(page).toHaveURL(/\/courses\/[0-9a-f-]{36}$/u);
+
+  const draft = page.url();
+  await page.getByRole("button", { exact: true, name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Take it off the list" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Take it off the list" }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/c/${address}/courses$`, "u"));
+
+  // Off the list with nobody in it, its own address leads back to the courses.
+  await page.goto(draft);
+
+  await expect(page).toHaveURL(new RegExp(`/c/${address}/courses$`, "u"));
+  await expect(yours).toHaveCount(0);
 });
 
 test("somebody with their own words writes a course by hand, and gives it", async ({
