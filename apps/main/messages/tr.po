@@ -3635,7 +3635,7 @@ msgstr "Kod"
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.M2NNXJ"
 msgid "A folder of apps. <em>Or just one.</em>"
-msgstr "Bir uygulama klasörü. <em>Ya da tek uygulama.</em>"
+msgstr "Bir klasör dolusu uygulama. <em>Ya da tek uygulama.</em>"
 
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.ch_PNz"
@@ -3814,11 +3814,11 @@ msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "Bir ders dene"
 
-#. Over a drawing from a lesson that the visitor plays with: first they press and watch it move, then they move a part of it. <em> marks the part on its own line.
+#. Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.FfiUPx"
-msgid "See it move. <em>Then move it.</em>"
-msgstr "Hareketini izle. <em>Sonra sen oynat.</em>"
+msgctxt "marketing.xQU7gw"
+msgid "Don’t just watch. <em>Get hands-on.</em>"
+msgstr "Sadece izleme. <em>Kolları sıva.</em>"
 
 #. The home page, over a drawing from a lesson that the visitor can press and move. The lesson isn't named: it's right below.
 #: src/components/marketing/home-play.tsx

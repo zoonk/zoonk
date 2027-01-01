@@ -5071,7 +5071,6 @@ msgstr "戻す"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
-#: src/how-it-works/papers.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/setup-strip.tsx
@@ -5232,6 +5231,12 @@ msgctxt "YWKUvy"
 msgid "Ten words today, gone by Friday?"
 msgstr "今日覚えた10個の単語、金曜日には忘れていませんか？"
 
+#. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
+#: src/how-it-works/day-wall.tsx
+msgctxt "8evXnl"
+msgid "days in a row"
+msgstr "日連続"
+
 #. How long is left of a short wait, such as about 2 min.
 #: src/how-it-works/how-it-works.tsx
 #: src/wait/wait-strip.tsx
@@ -5253,66 +5258,6 @@ msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
 msgstr "{count, plural, other {+#}}"
 
-#. The heading of a drawn exam document: what candidates call the official document that announces an exam and says what's on it (in Brazil, the “edital”).
-#: src/how-it-works/papers.tsx
-msgctxt "-8fX-k"
-msgid "Official guide"
-msgstr "試験要項"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "hE2HeR"
-msgid "apple"
-msgstr "りんご"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "rV4Pw4"
-msgid "boy"
-msgstr "男の子"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "QkG5hq"
-msgid "cat"
-msgstr "猫"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "dYaio9"
-msgid "milk"
-msgstr "牛乳"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "FRdjUQ"
-msgid "bread"
-msgstr "パン"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "IirLVD"
-msgid "girl"
-msgstr "女の子"
-
-#. A clock late at night, when nobody is around to answer a question. Write the time the way your language does.
-#: src/how-it-works/papers.tsx
-msgctxt "O25APF"
-msgid "11:07 pm"
-msgstr "午後11時07分"
-
-#. On a drawing of a question somebody posted in a course's forum, hours ago, with no answer yet.
-#: src/how-it-works/papers.tsx
-msgctxt "eubTC5"
-msgid "Waiting for a reply…"
-msgstr "返信を待っています…"
-
-#. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
-#: src/how-it-works/papers.tsx
-msgctxt "8evXnl"
-msgid "days in a row"
-msgstr "日連続"
-
 #. On a drawing of a question that comes back: when it returns. No exact number of days.
 #: src/how-it-works/returns-picture.tsx
 msgctxt "NXRgfY"
@@ -5333,15 +5278,51 @@ msgstr "カフェで飲み物を注文する"
 
 #. A language course's chapter, named after what you do in it.
 #: src/how-it-works/situations-picture.tsx
-msgctxt "T7gn-8"
-msgid "Find a place in a building"
-msgstr "建物の中で場所を探す"
+msgctxt "q6movu"
+msgid "Ask for directions"
+msgstr "道をたずねる"
 
 #. A language course's chapter, named after what you do in it.
 #: src/how-it-works/situations-picture.tsx
 msgctxt "3WqvNT"
 msgid "Buy something in a shop"
 msgstr "お店で買い物をする"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "hE2HeR"
+msgid "apple"
+msgstr "りんご"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "rV4Pw4"
+msgid "boy"
+msgstr "男の子"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "QkG5hq"
+msgid "cat"
+msgstr "猫"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "dYaio9"
+msgid "milk"
+msgstr "牛乳"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "FRdjUQ"
+msgid "bread"
+msgstr "パン"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "IirLVD"
+msgid "girl"
+msgstr "女の子"
 
 #. The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time.
 #: src/how-it-works/words-picture.tsx

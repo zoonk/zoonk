@@ -1573,7 +1573,7 @@ msgstr "Zoonk: powiedz nam, jaki masz cel, a dostaniesz plan nauki"
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "marketing.OjBvxp"
 msgid "To pass an exam, speak a language, change jobs or learn something new."
-msgstr "Zdać egzamin, mówić w obcym języku, zmienić pracę albo nauczyć się czegoś nowego."
+msgstr "Żeby zdać egzamin, mówić w obcym języku, zmienić pracę albo nauczyć się czegoś nowego."
 
 #. The home page's headline: what a visitor brings, then what Zoonk does for them, in the same rhythm. <em> marks the part on its own line, which has to stay short. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
@@ -3635,7 +3635,7 @@ msgstr "Kod"
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.M2NNXJ"
 msgid "A folder of apps. <em>Or just one.</em>"
-msgstr "Folder aplikacji. <em>Albo tylko jedna.</em>"
+msgstr "Folder pełen aplikacji. <em>Albo tylko jedna.</em>"
 
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.ch_PNz"
@@ -3814,11 +3814,11 @@ msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "Wypróbuj lekcję"
 
-#. Over a drawing from a lesson that the visitor plays with: first they press and watch it move, then they move a part of it. <em> marks the part on its own line.
+#. Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.FfiUPx"
-msgid "See it move. <em>Then move it.</em>"
-msgstr "Zobacz, jak działa. <em>Potem porusz tym.</em>"
+msgctxt "marketing.xQU7gw"
+msgid "Don’t just watch. <em>Get hands-on.</em>"
+msgstr "Nie tylko patrz. <em>Zakasz rękawy.</em>"
 
 #. The home page, over a drawing from a lesson that the visitor can press and move. The lesson isn't named: it's right below.
 #: src/components/marketing/home-play.tsx
@@ -7048,13 +7048,13 @@ msgstr "Niektóre kursy zaczynają się od listy słówek."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.AP0ZKw"
 msgid "Here, it comes back."
-msgstr "Tutaj wraca."
+msgstr "Tutaj pytanie wraca."
 
 #. What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.9rM2k4"
 msgid "You miss one and move on."
-msgstr "Pomyłka i idziesz dalej."
+msgstr "Mylisz się i idziesz dalej."
 
 #. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/components/marketing/usual-words.tsx
@@ -7066,7 +7066,7 @@ msgstr "Za dużo tego do nauki."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.ZDldgy"
 msgid "Nothing piled up."
-msgstr "Nic się nie spiętrzyło."
+msgstr "Nic się nie nazbierało."
 
 #. A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.
 #: src/components/marketing/usual-words.tsx

@@ -5071,7 +5071,6 @@ msgstr "Adicionar de volta"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
-#: src/how-it-works/papers.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/setup-strip.tsx
@@ -5121,13 +5120,13 @@ msgstr "No vídeo, você assiste."
 #: src/how-it-works/beats.ts
 msgctxt "S1jsta"
 msgid "Sort it"
-msgstr "Ordenar"
+msgstr "Organizar"
 
 #. Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.
 #: src/how-it-works/beats.ts
 msgctxt "JHv15G"
 msgid "Start with what counts most."
-msgstr "Comece pelo que mais conta."
+msgstr "Comece pelo que mais cai."
 
 #. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/how-it-works/beats.ts
@@ -5139,7 +5138,7 @@ msgstr "Tem coisa demais para estudar."
 #: src/how-it-works/beats.ts
 msgctxt "zTcMOS"
 msgid "Come back"
-msgstr "Voltar"
+msgstr "Voltar a estudar"
 
 #. Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.
 #: src/how-it-works/beats.ts
@@ -5170,7 +5169,7 @@ msgstr "Aqui, ela volta."
 #: src/how-it-works/beats.ts
 msgctxt "9rM2k4"
 msgid "You miss one and move on."
-msgstr "Você erra uma e segue em frente."
+msgstr "Você erra uma questão e segue em frente."
 
 #. A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about.
 #: src/how-it-works/beats.ts
@@ -5206,7 +5205,7 @@ msgstr "Não conte os dias."
 #: src/how-it-works/beats.ts
 msgctxt "h2Cr90"
 msgid "Close them"
-msgstr "Fechar"
+msgstr "Fechar todas"
 
 #. Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.
 #: src/how-it-works/beats.ts
@@ -5230,7 +5229,13 @@ msgstr "Aqui, elas voltam."
 #: src/how-it-works/beats.ts
 msgctxt "YWKUvy"
 msgid "Ten words today, gone by Friday?"
-msgstr "Dez palavras hoje, esquecidas até sexta?"
+msgstr "Aprendeu dez palavras e já esqueceu?"
+
+#. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
+#: src/how-it-works/day-wall.tsx
+msgctxt "8evXnl"
+msgid "days in a row"
+msgstr "dias seguidos"
 
 #. How long is left of a short wait, such as about 2 min.
 #: src/how-it-works/how-it-works.tsx
@@ -5253,66 +5258,6 @@ msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
 msgstr "{count, plural, other {# a mais}}"
 
-#. The heading of a drawn exam document: what candidates call the official document that announces an exam and says what's on it (in Brazil, the “edital”).
-#: src/how-it-works/papers.tsx
-msgctxt "-8fX-k"
-msgid "Official guide"
-msgstr "Edital"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "hE2HeR"
-msgid "apple"
-msgstr "maçã"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "rV4Pw4"
-msgid "boy"
-msgstr "menino"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "QkG5hq"
-msgid "cat"
-msgstr "gato"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "dYaio9"
-msgid "milk"
-msgstr "leite"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "FRdjUQ"
-msgid "bread"
-msgstr "pão"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "IirLVD"
-msgid "girl"
-msgstr "menina"
-
-#. A clock late at night, when nobody is around to answer a question. Write the time the way your language does.
-#: src/how-it-works/papers.tsx
-msgctxt "O25APF"
-msgid "11:07 pm"
-msgstr "23:07"
-
-#. On a drawing of a question somebody posted in a course's forum, hours ago, with no answer yet.
-#: src/how-it-works/papers.tsx
-msgctxt "eubTC5"
-msgid "Waiting for a reply…"
-msgstr "Aguardando uma resposta…"
-
-#. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
-#: src/how-it-works/papers.tsx
-msgctxt "8evXnl"
-msgid "days in a row"
-msgstr "dias seguidos"
-
 #. On a drawing of a question that comes back: when it returns. No exact number of days.
 #: src/how-it-works/returns-picture.tsx
 msgctxt "NXRgfY"
@@ -5323,25 +5268,61 @@ msgstr "Alguns dias depois"
 #: src/how-it-works/situations-picture.tsx
 msgctxt "9lwrw8"
 msgid "Meet someone"
-msgstr "Conhecer alguém"
+msgstr "Se apresentar"
 
 #. A language course's chapter, named after what you do in it.
 #: src/how-it-works/situations-picture.tsx
 msgctxt "xTCjKp"
 msgid "Order a drink at a café"
-msgstr "Pedir uma bebida em um café"
+msgstr "Pedir uma bebida no café"
 
 #. A language course's chapter, named after what you do in it.
 #: src/how-it-works/situations-picture.tsx
-msgctxt "T7gn-8"
-msgid "Find a place in a building"
-msgstr "Encontrar um lugar em um prédio"
+msgctxt "q6movu"
+msgid "Ask for directions"
+msgstr "Perguntar o caminho"
 
 #. A language course's chapter, named after what you do in it.
 #: src/how-it-works/situations-picture.tsx
 msgctxt "3WqvNT"
 msgid "Buy something in a shop"
 msgstr "Comprar algo em uma loja"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "hE2HeR"
+msgid "apple"
+msgstr "maçã"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "rV4Pw4"
+msgid "boy"
+msgstr "menino"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "QkG5hq"
+msgid "cat"
+msgstr "gato"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "dYaio9"
+msgid "milk"
+msgstr "leite"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "FRdjUQ"
+msgid "bread"
+msgstr "pão"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "IirLVD"
+msgid "girl"
+msgstr "menina"
 
 #. The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time.
 #: src/how-it-works/words-picture.tsx

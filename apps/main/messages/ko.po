@@ -1573,7 +1573,7 @@ msgstr "Zoonk: 목표를 알려 주고 학습 계획 받기"
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "marketing.OjBvxp"
 msgid "To pass an exam, speak a language, change jobs or learn something new."
-msgstr "시험에 합격하고, 외국어를 말하고, 이직하거나 새로운 걸 배우는 일."
+msgstr "시험 합격부터 외국어, 이직, 새로운 배움까지."
 
 #. The home page's headline: what a visitor brings, then what Zoonk does for them, in the same rhythm. <em> marks the part on its own line, which has to stay short. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
@@ -3635,12 +3635,12 @@ msgstr "코드"
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.M2NNXJ"
 msgid "A folder of apps. <em>Or just one.</em>"
-msgstr "앱 폴더 하나. <em>아니면 앱 하나.</em>"
+msgstr "앱으로 가득한 폴더. <em>아니면 앱 하나.</em>"
 
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.ch_PNz"
 msgid "One subscription covers every goal you have: the exam, the language, the next job."
-msgstr "구독 하나로 시험, 언어, 다음 직장까지 모든 목표를 이룰 수 있어요."
+msgstr "구독 하나로 시험, 언어, 다음 직장까지 모든 목표를 공부할 수 있어요."
 
 #: src/components/marketing/cost-section.tsx
 #: src/components/marketing/marketing-questions.tsx
@@ -3814,11 +3814,11 @@ msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "레슨 체험하기"
 
-#. Over a drawing from a lesson that the visitor plays with: first they press and watch it move, then they move a part of it. <em> marks the part on its own line.
+#. Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.FfiUPx"
-msgid "See it move. <em>Then move it.</em>"
-msgstr "움직임을 보고 <em>직접 움직여 보세요.</em>"
+msgctxt "marketing.xQU7gw"
+msgid "Don’t just watch. <em>Get hands-on.</em>"
+msgstr "보고만 있지 말고 <em>직접 해 보세요.</em>"
 
 #. The home page, over a drawing from a lesson that the visitor can press and move. The lesson isn't named: it's right below.
 #: src/components/marketing/home-play.tsx

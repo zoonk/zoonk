@@ -5071,7 +5071,6 @@ msgstr "Przywróć"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
-#: src/how-it-works/papers.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/setup-strip.tsx
@@ -5145,7 +5144,7 @@ msgstr "Wróć"
 #: src/how-it-works/beats.ts
 msgctxt "ZDldgy"
 msgid "Nothing piled up."
-msgstr "Nic się nie spiętrzyło."
+msgstr "Nic się nie nazbierało."
 
 #. A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.
 #: src/how-it-works/beats.ts
@@ -5164,13 +5163,13 @@ msgstr "Po kilku dniach"
 #: src/how-it-works/beats.ts
 msgctxt "AP0ZKw"
 msgid "Here, it comes back."
-msgstr "Tutaj wraca."
+msgstr "Tutaj pytanie wraca."
 
 #. What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.
 #: src/how-it-works/beats.ts
 msgctxt "9rM2k4"
 msgid "You miss one and move on."
-msgstr "Pomyłka i idziesz dalej."
+msgstr "Mylisz się i idziesz dalej."
 
 #. A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about.
 #: src/how-it-works/beats.ts
@@ -5232,6 +5231,12 @@ msgctxt "YWKUvy"
 msgid "Ten words today, gone by Friday?"
 msgstr "Dziesięć słów dziś, a w piątek już ich nie ma?"
 
+#. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
+#: src/how-it-works/day-wall.tsx
+msgctxt "8evXnl"
+msgid "days in a row"
+msgstr "dni z rzędu"
+
 #. How long is left of a short wait, such as about 2 min.
 #: src/how-it-works/how-it-works.tsx
 #: src/wait/wait-strip.tsx
@@ -5253,66 +5258,6 @@ msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
 msgstr "{count, plural, other {# więcej}}"
 
-#. The heading of a drawn exam document: what candidates call the official document that announces an exam and says what's on it (in Brazil, the “edital”).
-#: src/how-it-works/papers.tsx
-msgctxt "-8fX-k"
-msgid "Official guide"
-msgstr "Informator"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "hE2HeR"
-msgid "apple"
-msgstr "jabłko"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "rV4Pw4"
-msgid "boy"
-msgstr "chłopiec"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "QkG5hq"
-msgid "cat"
-msgstr "kot"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "dYaio9"
-msgid "milk"
-msgstr "mleko"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "FRdjUQ"
-msgid "bread"
-msgstr "chleb"
-
-#. One of a language course's first words.
-#: src/how-it-works/papers.tsx
-msgctxt "IirLVD"
-msgid "girl"
-msgstr "dziewczynka"
-
-#. A clock late at night, when nobody is around to answer a question. Write the time the way your language does.
-#: src/how-it-works/papers.tsx
-msgctxt "O25APF"
-msgid "11:07 pm"
-msgstr "23:07"
-
-#. On a drawing of a question somebody posted in a course's forum, hours ago, with no answer yet.
-#: src/how-it-works/papers.tsx
-msgctxt "eubTC5"
-msgid "Waiting for a reply…"
-msgstr "Czekam na odpowiedź…"
-
-#. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
-#: src/how-it-works/papers.tsx
-msgctxt "8evXnl"
-msgid "days in a row"
-msgstr "dni z rzędu"
-
 #. On a drawing of a question that comes back: when it returns. No exact number of days.
 #: src/how-it-works/returns-picture.tsx
 msgctxt "NXRgfY"
@@ -5333,15 +5278,51 @@ msgstr "Zamów coś do picia w kawiarni"
 
 #. A language course's chapter, named after what you do in it.
 #: src/how-it-works/situations-picture.tsx
-msgctxt "T7gn-8"
-msgid "Find a place in a building"
-msgstr "Znajdź miejsce w budynku"
+msgctxt "q6movu"
+msgid "Ask for directions"
+msgstr "Zapytaj o drogę"
 
 #. A language course's chapter, named after what you do in it.
 #: src/how-it-works/situations-picture.tsx
 msgctxt "3WqvNT"
 msgid "Buy something in a shop"
 msgstr "Kup coś w sklepie"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "hE2HeR"
+msgid "apple"
+msgstr "jabłko"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "rV4Pw4"
+msgid "boy"
+msgstr "chłopiec"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "QkG5hq"
+msgid "cat"
+msgstr "kot"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "dYaio9"
+msgid "milk"
+msgstr "mleko"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "FRdjUQ"
+msgid "bread"
+msgstr "chleb"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "IirLVD"
+msgid "girl"
+msgstr "dziewczynka"
 
 #. The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time.
 #: src/how-it-works/words-picture.tsx

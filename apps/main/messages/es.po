@@ -1579,7 +1579,7 @@ msgstr "Para aprobar un examen, hablar un idioma, cambiar de empleo o aprender a
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "marketing.8pKosi"
 msgid "You set the goal. <em>We plan the lessons.</em>"
-msgstr "Tú eliges el objetivo. <em>Planeamos las lecciones.</em>"
+msgstr "Tú pones el objetivo. <em>Nosotros, las lecciones.</em>"
 
 #. The home page's last question, over the goal box. <em> marks the part on its own line. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
@@ -2863,25 +2863,25 @@ msgstr "A cargo de"
 #: src/components/catalog-site/exam-pay.ts
 msgctxt "marketing.N54mk6"
 msgid "Starting pay: {amount} an hour"
-msgstr "Pago inicial: {amount} por hora"
+msgstr "Sueldo inicial: {amount} por hora"
 
 #. Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.
 #: src/components/catalog-site/exam-pay.ts
 msgctxt "marketing.HpxuXQ"
 msgid "Starting pay: {amount} a month"
-msgstr "Pago inicial: {amount} al mes"
+msgstr "Sueldo inicial: {amount} al mes"
 
 #. Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.
 #: src/components/catalog-site/exam-pay.ts
 msgctxt "marketing.bp32pd"
 msgid "Starting pay: {amount} a week"
-msgstr "Pago inicial: {amount} por semana"
+msgstr "Sueldo inicial: {amount} por semana"
 
 #. Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.
 #: src/components/catalog-site/exam-pay.ts
 msgctxt "marketing.i7Xrvd"
 msgid "Starting pay: {amount} a year"
-msgstr "Pago inicial: {amount} al año"
+msgstr "Sueldo inicial: {amount} al año"
 
 #. [assessment-count] How many questions a part or subject has on the exam.
 #: src/components/catalog-site/exam-syllabus.tsx
@@ -3635,7 +3635,7 @@ msgstr "Código"
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.M2NNXJ"
 msgid "A folder of apps. <em>Or just one.</em>"
-msgstr "Una carpeta de apps. <em>O solo una.</em>"
+msgstr "Una carpeta llena de apps. <em>O solo una.</em>"
 
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.ch_PNz"
@@ -3814,11 +3814,11 @@ msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "Probar una lección"
 
-#. Over a drawing from a lesson that the visitor plays with: first they press and watch it move, then they move a part of it. <em> marks the part on its own line.
+#. Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.FfiUPx"
-msgid "See it move. <em>Then move it.</em>"
-msgstr "Míralo moverse. <em>Luego muévelo tú.</em>"
+msgctxt "marketing.xQU7gw"
+msgid "Don’t just watch. <em>Get hands-on.</em>"
+msgstr "No te quedes mirando. <em>Manos a la obra.</em>"
 
 #. The home page, over a drawing from a lesson that the visitor can press and move. The lesson isn't named: it's right below.
 #: src/components/marketing/home-play.tsx
@@ -3842,7 +3842,7 @@ msgstr "Un plan de estudio listo para empezar: sus tres primeras lecciones."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.JHv15G"
 msgid "Start with what counts most."
-msgstr "Empieza por lo que más cuenta."
+msgstr "Empieza por lo que más vale."
 
 #. A card on the home page: what a visitor wants, in their own words. “Start with what counts most.” answers it.
 #: src/components/marketing/home-problems.tsx
@@ -3866,7 +3866,7 @@ msgstr "Quiero hablar un idioma."
 #: src/components/marketing/home-problems.tsx
 msgctxt "marketing.fk4cxE"
 msgid "Learn what it asks for."
-msgstr "Aprende lo que pide."
+msgstr "Aprende lo que piden."
 
 #. A card on the home page: what a visitor wants, in their own words. “Learn what it asks for.” answers it.
 #: src/components/marketing/home-problems.tsx
@@ -3878,7 +3878,7 @@ msgstr "Quiero un empleo nuevo."
 #: src/components/marketing/home-problems.tsx
 msgctxt "marketing.28bduw"
 msgid "Start by doing."
-msgstr "Empieza a practicar."
+msgstr "Empieza haciendo."
 
 #. A card on the home page: what a visitor wants, in their own words. “Start by doing.” answers it.
 #: src/components/marketing/home-problems.tsx
@@ -6190,7 +6190,7 @@ msgstr "Lo que paga. <em>Lo que cuesta.</em>"
 #: src/components/marketing/pay-section.tsx
 msgctxt "marketing.6oX96l"
 msgid "Starting pay before taxes, from the official guide, beside a month of Zoonk."
-msgstr "Pago inicial antes de impuestos, según la convocatoria oficial, junto al costo mensual de Zoonk."
+msgstr "Sueldo inicial antes de impuestos, según la convocatoria oficial, junto a un mes de Zoonk."
 
 #: src/components/marketing/playables/playable-piano.tsx
 msgctxt "homePlay.msIqcc"
@@ -7012,13 +7012,13 @@ msgstr "Una pregunta explicada paso a paso en una lección breve."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.lpo_3p"
 msgid "Ask right there."
-msgstr "Pregunta ahí mismo."
+msgstr "Pregunta en el momento."
 
 #. A moment a visitor knows: a question they don't understand at night, with nobody to ask. “Ask right there.” answers it.
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.xA022T"
 msgid "Stuck late at night?"
-msgstr "¿Te atoras con una duda a altas horas?"
+msgstr "¿Una duda de madrugada?"
 
 #. Follows “Already know the basics?” and answers it: a short test finds what they know, and the plan leaves it out. “Them” is the basics.
 #: src/components/marketing/usual-words.tsx
@@ -7048,13 +7048,13 @@ msgstr "Algunos cursos empiezan con una lista de palabras."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.AP0ZKw"
 msgid "Here, it comes back."
-msgstr "Aquí, vuelve a aparecer."
+msgstr "Aquí, vuelve."
 
 #. What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.9rM2k4"
 msgid "You miss one and move on."
-msgstr "Respondes mal una y sigues."
+msgstr "Fallas una pregunta y sigues."
 
 #. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/components/marketing/usual-words.tsx
@@ -7114,7 +7114,7 @@ msgstr "Un curso te muestra la herramienta."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.032i_5"
 msgid "Here, you do."
-msgstr "Aquí, haces."
+msgstr "Aquí, lo haces tú."
 
 #. How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm.
 #: src/components/marketing/usual-words.tsx
@@ -7132,7 +7132,7 @@ msgstr "Aquí, vuelven."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.YWKUvy"
 msgid "Ten words today, gone by Friday?"
-msgstr "¿Diez palabras hoy, olvidadas para el viernes?"
+msgstr "¿Aprendiste diez palabras y ya las olvidaste?"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.cKqq4z"

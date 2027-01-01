@@ -1573,7 +1573,7 @@ msgstr "Zoonk: conte seu objetivo e receba seu plano de estudos"
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "marketing.OjBvxp"
 msgid "To pass an exam, speak a language, change jobs or learn something new."
-msgstr "Passar em uma prova, falar um idioma, mudar de emprego ou aprender algo novo."
+msgstr "Para passar em uma prova, falar um idioma, mudar de emprego ou aprender algo novo."
 
 #. The home page's headline: what a visitor brings, then what Zoonk does for them, in the same rhythm. <em> marks the part on its own line, which has to stay short. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
@@ -3578,7 +3578,7 @@ msgstr "Baixar no Google Play"
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.RJbZ3k"
 msgid "Planner"
-msgstr "Planejamento"
+msgstr "Planner"
 
 #. [noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.
 #: src/components/marketing/cost-section.tsx
@@ -3635,7 +3635,7 @@ msgstr "Código"
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.M2NNXJ"
 msgid "A folder of apps. <em>Or just one.</em>"
-msgstr "Uma pasta de apps. <em>Ou só um.</em>"
+msgstr "Uma pasta cheia de apps. <em>Ou só um.</em>"
 
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.ch_PNz"
@@ -3814,11 +3814,11 @@ msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "Experimentar uma aula"
 
-#. Over a drawing from a lesson that the visitor plays with: first they press and watch it move, then they move a part of it. <em> marks the part on its own line.
+#. Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.FfiUPx"
-msgid "See it move. <em>Then move it.</em>"
-msgstr "Veja se mexer. <em>Depois mexa você.</em>"
+msgctxt "marketing.xQU7gw"
+msgid "Don’t just watch. <em>Get hands-on.</em>"
+msgstr "Não fique só assistindo. <em>Coloque a mão na massa.</em>"
 
 #. The home page, over a drawing from a lesson that the visitor can press and move. The lesson isn't named: it's right below.
 #: src/components/marketing/home-play.tsx
@@ -3842,7 +3842,7 @@ msgstr "Um plano de estudos pronto para começar: as três primeiras aulas."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.JHv15G"
 msgid "Start with what counts most."
-msgstr "Comece pelo que mais conta."
+msgstr "Comece pelo que mais cai."
 
 #. A card on the home page: what a visitor wants, in their own words. “Start with what counts most.” answers it.
 #: src/components/marketing/home-problems.tsx
@@ -3866,7 +3866,7 @@ msgstr "Quero falar um idioma."
 #: src/components/marketing/home-problems.tsx
 msgctxt "marketing.fk4cxE"
 msgid "Learn what it asks for."
-msgstr "Aprenda o que a vaga exige."
+msgstr "Aprenda o que a vaga pede."
 
 #. A card on the home page: what a visitor wants, in their own words. “Learn what it asks for.” answers it.
 #: src/components/marketing/home-problems.tsx
@@ -4152,7 +4152,7 @@ msgstr "Prática de conversação"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.HRRpR1"
 msgid "Watch it move, then move it yourself"
-msgstr "Veja se mexer e depois mexa você"
+msgstr "Mexa e veja o que acontece"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.tfYhLX"
@@ -4540,7 +4540,7 @@ msgstr "Pratique conversação em voz alta antes da conversa de verdade | Zoonk"
 #: src/components/marketing/pages/exam-order-idea.tsx
 msgctxt "marketing.bsnpAI"
 msgid "We read your exam’s official documents and turn every subject into short lessons, with what counts most first."
-msgstr "A gente lê os documentos oficiais da sua prova e transforma cada matéria em aulas curtas, começando pelo que mais conta."
+msgstr "A gente lê os documentos oficiais da sua prova e transforma cada matéria em aulas curtas, começando pelo que mais cai."
 
 #. Over a lesson where the learner records a short speech and gets feedback on it. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-ideas.tsx
@@ -5464,12 +5464,12 @@ msgstr "É grátis?"
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.crB5Ny"
 msgid "No. A video course or a question bank can stay. Zoonk tells you what to do next, has you practice it and brings back what you got wrong."
-msgstr "Não. Seu curso em vídeo ou banco de questões pode continuar. O Zoonk mostra o próximo passo, faz você praticar e traz de volta o que você errou."
+msgstr "Não. Você pode continuar com seu curso em vídeo ou banco de questões. O Zoonk mostra o que estudar em seguida, faz você praticar e traz de volta o que você errou."
 
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.8HTpQh"
 msgid "Do I have to drop my course or app?"
-msgstr "Preciso abandonar meu curso ou app?"
+msgstr "Preciso largar meu curso ou app?"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.2OUEbB"
@@ -5699,7 +5699,7 @@ msgstr "Revisão mais cedo <em>quando você erra.</em>"
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.3_ZseZ"
 msgid "Get it right and it comes back later each time. Miss it and it comes back sooner."
-msgstr "Acerte e ela volta mais tarde a cada vez. Erre e ela volta mais cedo."
+msgstr "Acertou? A palavra demora mais para voltar. Errou? Volta antes."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.DtlVZ0"
@@ -6472,7 +6472,7 @@ msgstr "Conte pra gente o que você quer entender, e seu plano começa do zero."
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.TALkTI"
 msgid "Ask whatever <em>comes next.</em>"
-msgstr "Pergunte o que <em>vier depois.</em>"
+msgstr "Pergunte <em>o que quiser.</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.nCBRE9"
@@ -6684,7 +6684,7 @@ msgstr "Qual prova <em>vem a seguir?</em>"
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.bfEXz9"
 msgid "Tell Zoonk your exam. It puts everything on it into a study plan, what counts most first, brings your mistakes back and times practice exams like the real one. Start free."
-msgstr "Conte ao Zoonk qual prova você vai fazer. Ele coloca tudo o que cai nela em um plano de estudos, começando pelo que mais conta, retoma seus erros e marca o tempo dos simulados como na prova de verdade. Comece grátis."
+msgstr "Conte ao Zoonk qual prova você vai fazer. Ele coloca o conteúdo dela em um plano de estudos, começando pelo que mais cai, retoma seus erros e marca o tempo dos simulados como na prova real. Comece grátis."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WYD9os"
@@ -6864,7 +6864,7 @@ msgstr "Conte ao Zoonk por que você está aprendendo um idioma. Ele cria um pla
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.p7JaN5"
 msgid "Tell us why you’re learning. Lessons put you there: the taxi, the market, the landlord."
-msgstr "Conte por que você está aprendendo. As aulas levam você até lá: o táxi, o mercado, o proprietário do imóvel."
+msgstr "Conte por que você está aprendendo. As aulas te levam até lá: o táxi, o mercado, o dono do apartamento."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.2klRXT"
@@ -7012,7 +7012,7 @@ msgstr "Uma pergunta explicada passo a passo, em uma aula curta."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.lpo_3p"
 msgid "Ask right there."
-msgstr "Pergunte ali mesmo."
+msgstr "Pergunte na hora."
 
 #. A moment a visitor knows: a question they don't understand at night, with nobody to ask. “Ask right there.” answers it.
 #: src/components/marketing/usual-words.tsx
@@ -7054,7 +7054,7 @@ msgstr "Aqui, ela volta."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.9rM2k4"
 msgid "You miss one and move on."
-msgstr "Você erra uma e segue em frente."
+msgstr "Você erra uma questão e segue em frente."
 
 #. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/components/marketing/usual-words.tsx
@@ -7132,7 +7132,7 @@ msgstr "Aqui, elas voltam."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.YWKUvy"
 msgid "Ten words today, gone by Friday?"
-msgstr "Dez palavras hoje, esquecidas até sexta?"
+msgstr "Aprendeu dez palavras e já esqueceu?"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.cKqq4z"

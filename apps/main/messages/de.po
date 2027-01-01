@@ -3814,11 +3814,11 @@ msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "Lektion ausprobieren"
 
-#. Over a drawing from a lesson that the visitor plays with: first they press and watch it move, then they move a part of it. <em> marks the part on its own line.
+#. Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.FfiUPx"
-msgid "See it move. <em>Then move it.</em>"
-msgstr "Sieh zu, wie es sich bewegt. <em>Dann beweg es selbst.</em>"
+msgctxt "marketing.xQU7gw"
+msgid "Don’t just watch. <em>Get hands-on.</em>"
+msgstr "Nicht nur zuschauen. <em>Selbst anpacken.</em>"
 
 #. The home page, over a drawing from a lesson that the visitor can press and move. The lesson isn't named: it's right below.
 #: src/components/marketing/home-play.tsx
@@ -3866,7 +3866,7 @@ msgstr "Ich möchte eine Sprache sprechen."
 #: src/components/marketing/home-problems.tsx
 msgctxt "marketing.fk4cxE"
 msgid "Learn what it asks for."
-msgstr "Lerne, was dafür verlangt wird."
+msgstr "Lern, was dafür gefragt ist."
 
 #. A card on the home page: what a visitor wants, in their own words. “Learn what it asks for.” answers it.
 #: src/components/marketing/home-problems.tsx
@@ -7012,13 +7012,13 @@ msgstr "Eine Frage Schritt für Schritt erklärt, in einer kurzen Lektion."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.lpo_3p"
 msgid "Ask right there."
-msgstr "Frag direkt dort nach."
+msgstr "Frag gleich nach."
 
 #. A moment a visitor knows: a question they don't understand at night, with nobody to ask. “Ask right there.” answers it.
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.xA022T"
 msgid "Stuck late at night?"
-msgstr "Hängst du nachts fest?"
+msgstr "Nachts eine Frage?"
 
 #. Follows “Already know the basics?” and answers it: a short test finds what they know, and the plan leaves it out. “Them” is the basics.
 #: src/components/marketing/usual-words.tsx
@@ -7054,7 +7054,7 @@ msgstr "Hier kommt sie wieder."
 #: src/components/marketing/usual-words.tsx
 msgctxt "marketing.9rM2k4"
 msgid "You miss one and move on."
-msgstr "Du liegst bei einer Frage daneben und machst weiter."
+msgstr "Eine Frage falsch, und weiter geht’s."
 
 #. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/components/marketing/usual-words.tsx

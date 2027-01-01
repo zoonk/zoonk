@@ -12,6 +12,7 @@
 
 ## Glossary
 
+- “pay”, “starting pay” (what a job pays): “stipendio”, “stipendio iniziale”, not “retribuzione”
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “PM”
 - “goal” (the learner's goal): “obiettivo”
 - “cancel” a subscription: “disdire” (“Disdici l'abbonamento”), not “annullare”
