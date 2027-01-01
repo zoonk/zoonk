@@ -4102,6 +4102,7 @@ msgstr "リストから外しました"
 #: src/components/marks/use-paste-marks.ts
 #: src/components/messages/new-message.tsx
 #: src/components/notes/quick-note.tsx
+#: src/components/paths/path-list-row.tsx
 #: src/components/people/person-classes.tsx
 #: src/components/people/same-person.tsx
 #: src/components/plan/plan-screen.tsx
@@ -6082,6 +6083,7 @@ msgstr "停止"
 #. [play-sound] A button that plays a sound.
 #: src/components/family/read-aloud-button.tsx
 #: src/components/language/starting-question.tsx
+#: src/components/work/practice-questions.tsx
 msgctxt "zhvWvI"
 msgid "Listen"
 msgstr "聞く"
@@ -10449,11 +10451,11 @@ msgctxt "VlpaIc"
 msgid "Don’t give this one"
 msgstr "これは出さない"
 
-#. [button] Opens a learning path to change it. {goal} is the skill it's for.
-#: src/components/paths/paths-screen.tsx
-msgctxt "kBR_dP"
-msgid "Change {goal}"
-msgstr "「{goal}」を変更する"
+#. [button] Opens the learning path of some students to change it. {goal} is the skill it's for.
+#: src/components/paths/path-list-row.tsx
+msgctxt "e74LEA"
+msgid "Change {goal} for {names}"
+msgstr ""
 
 #: src/components/paths/paths-screen.tsx
 #: src/components/work/use-give-work.ts
@@ -10485,11 +10487,11 @@ msgctxt "1W74YH"
 msgid "{count, plural, one {Give it to # student} other {Give them to # students}}"
 msgstr "{count, plural, other {生徒#人に出す}}"
 
-#. [button] Gives the learning paths that have all of their activities, and leaves the others for later.
+#. [button] Gives some students of a class the learning paths that have all of their activities, and leaves the others for later.
 #: src/components/paths/paths-screen.tsx
-msgctxt "WXddVB"
-msgid "{count, plural, one {Give the one that’s ready} other {Give the # that are ready}}"
-msgstr "{count, plural, =1 {準備できたものを出す} other {準備できた#件を出す}}"
+msgctxt "Q153-e"
+msgid "{count, plural, one {Give what’s ready to # student} other {Give what’s ready to # students}}"
+msgstr ""
 
 #. Activities nobody wrote wait until the school picks a plan.
 #: src/components/paths/paths-screen.tsx
@@ -15821,6 +15823,7 @@ msgstr "問題を書く"
 
 #. [button] A teacher picks one of Zoonk's questions for a test.
 #: src/components/tests/draft-body.tsx
+#: src/components/tests/give-test.tsx
 msgctxt "uyC8ms"
 msgid "Find one of ours"
 msgstr "Zoonkの問題から選ぶ"
@@ -15900,18 +15903,6 @@ msgctxt "OJdR-L"
 msgid "Give to another class"
 msgstr "別のクラスに出す"
 
-#. Goes back to a test its teacher is still making.
-#: src/components/tests/give-test.tsx
-msgctxt "RTVXrA"
-msgid "Go on"
-msgstr "続ける"
-
-#. [whole-class] The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.
-#: src/components/tests/give-test.tsx
-msgctxt "5mPrO9"
-msgid "What {name} already knows"
-msgstr "{name}がもう知っていること"
-
 #. A new test whose questions its teacher writes.
 #: src/components/tests/give-test.tsx
 msgctxt "yIV3Ge"
@@ -15923,6 +15914,18 @@ msgstr "自分で作る問題"
 msgctxt "fvqtjF"
 msgid "Write them"
 msgstr "作る"
+
+#. Goes back to a test its teacher is still making.
+#: src/components/tests/give-test.tsx
+msgctxt "RTVXrA"
+msgid "Go on"
+msgstr "続ける"
+
+#. [whole-class] The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.
+#: src/components/tests/give-test.tsx
+msgctxt "5mPrO9"
+msgid "What {name} already knows"
+msgstr "{name}がもう知っていること"
 
 #. A new test on what a class was taught in the last weeks.
 #: src/components/tests/give-test.tsx

@@ -7,29 +7,27 @@ import { useSentKey } from "@/lib/use-sent-key";
 import { type PathRow, type PathsToGive } from "@zoonk/core/schools/paths/path-contract";
 import { toStopToGive } from "@zoonk/core/schools/paths/stop-to-give";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
-import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { EditPath } from "./edit-path";
 import { askForMissingAction, givePathsAction } from "./path-actions";
-import { dropPathDrafts, keepPathDraft, readPathDraft } from "./path-drafts";
-import { StopChain } from "./stop-chain";
-
-const FACE = 36;
-const MOST_FACES = 6;
+import { getStudentKey } from "./path-changes";
+import { PathListRow } from "./path-list-row";
+import { usePathChanges } from "./use-path-changes";
 
 const isReady = ({ stops }: PathRow) => stops.every(({ state }) => state === "ready");
 
 /** Nobody has two rows in one subject, so whoever is first in one names it. */
-const idOf = ({ classSubjectId, students }: PathRow) =>
-  `${classSubjectId}:${students[0]?.enrollmentId}`;
+const idOf = (row: PathRow) => getStudentKey(row, row.students[0] ?? { enrollmentId: "" });
+
+const countStudents = (rows: readonly PathRow[]) =>
+  new Set(rows.flatMap(({ students }) => students.map(({ enrollmentId }) => enrollmentId))).size;
 
 const idsOf = (ids: (string | null)[]) => [...new Set(ids.filter((id) => id !== null))];
 
@@ -67,45 +65,6 @@ function listMissing(rows: readonly PathRow[]) {
   };
 }
 
-/** Students who would do the same things, and what they'd do. A press opens it to change. */
-function PathRowButton({ onOpen, row }: { onOpen: () => void; row: PathRow }) {
-  const t = useExtracted();
-  const { goal, stops, students } = row;
-
-  return (
-    <li className="border-border/60 border-b last:border-b-0">
-      <div className="relative isolate flex flex-col gap-3.5 py-5">
-        <button
-          aria-label={t({
-            description:
-              "[button] Opens a learning path to change it. {goal} is the skill it's for.",
-            message: "Change {goal}",
-            values: { goal: goal.name },
-          })}
-          className="hover:bg-muted/50 active:bg-muted/70 focus-visible:ring-ring/50 absolute -inset-x-3 inset-y-1 -z-10 rounded-xl outline-none focus-visible:ring-[3px]"
-          onClick={onOpen}
-          type="button"
-        />
-        <div className="pointer-events-none flex items-center justify-between gap-3">
-          <FaceStack
-            most={MOST_FACES}
-            people={students.map(({ name, personId }) => ({ id: personId, name: name.full }))}
-            size={FACE}
-          />
-          <ChevronRightIcon
-            aria-hidden="true"
-            className="text-muted-foreground size-4 shrink-0 rtl:rotate-180"
-          />
-        </div>
-        <p className="pointer-events-none text-base font-medium wrap-anywhere">{goal.name}</p>
-        <div className="pointer-events-none">
-          <StopChain stops={stops} />
-        </div>
-      </div>
-    </li>
-  );
-}
-
 function useGivePaths({ back, classId }: { back: string; classId: string }) {
   const t = useExtracted();
   const router = useRouter();
@@ -134,8 +93,6 @@ function useGivePaths({ back, classId }: { back: string; classId: string }) {
 
     change(() => givePathsAction(keyOf(input), input), {
       onDone: ({ givenTo }) => {
-        dropPathDrafts();
-
         showSuccessToast(
           t({
             description: "Learning paths were just given to some students of a class.",
@@ -158,8 +115,8 @@ function useGivePaths({ back, classId }: { back: string; classId: string }) {
 function useMakeMissing() {
   const { change, pending } = useChange();
 
-  const make = (asks: ReturnType<typeof listMissing>["asks"]) =>
-    change(() => askForMissingAction({ asks }));
+  const make = (asks: ReturnType<typeof listMissing>["asks"], onDone: () => void) =>
+    change(() => askForMissingAction({ asks }), { onDone });
 
   return { make, pending };
 }
@@ -176,26 +133,22 @@ export function PathsScreen({
   paths: PathsToGive;
 }) {
   const t = useExtracted();
-  const [rows, setRows] = useState(() => readPathDraft(proposed) ?? [...proposed]);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const router = useRouter();
+  const { change, pick, readPickedAgain, rows } = usePathChanges({ asked, proposed });
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const { give, pending: isGiving } = useGivePaths({ back, classId: asked.classId });
   const { make, pending: isAsking } = useMakeMissing();
 
   const isMaking = rows.some(({ stops }) => stops.some(({ state }) => state === "making"));
-  useLookAgain(isMaking);
 
-  const save = (next: PathRow[]) => {
-    setRows(next);
-    keepPathDraft(proposed, next);
-  };
+  useLookAgain(isMaking, () => {
+    router.refresh();
+    void readPickedAgain();
+  });
 
-  const open = rows.find((row) => idOf(row) === openId);
-
-  const replace = (next: PathRow[]) => {
-    save(rows.flatMap((row) => (row === open ? next : [row])));
-    // Without its first student a row goes by the next one, and it's still the one that's open.
-    setOpenId(next[0] ? idOf(next[0]) : null);
-  };
+  const open = rows.find((row) =>
+    row.students.some((student) => getStudentKey(row, student) === openKey),
+  );
 
   if (rows.length === 0) {
     return (
@@ -212,12 +165,10 @@ export function PathsScreen({
     );
   }
 
-  const ready = rows.filter((row) => isReady(row));
-  const { asks, count } = needsPlan ? { asks: [], count: 0 } : listMissing(rows);
-
-  const students = new Set(
-    ready.flatMap((row) => row.students.map(({ enrollmentId }) => enrollmentId)),
-  ).size;
+  const going = rows.filter(({ isLeftOut }) => !isLeftOut);
+  const ready = going.filter((row) => isReady(row));
+  const { asks, count } = needsPlan ? { asks: [], count: 0 } : listMissing(going);
+  const students = countStudents(ready);
 
   const giveWords = t({
     description: "[button] Gives some students of a class their learning paths.",
@@ -225,24 +176,30 @@ export function PathsScreen({
     values: { count: students },
   });
 
-  // Beside what's still to be made, it says it's only for the ones that have everything.
+  // Beside what's still to be made, it says it's only what there is.
   const giveReadyWords = t({
     description:
-      "[button] Gives the learning paths that have all of their activities, and leaves the others for later.",
-    message: "{count, plural, one {Give the one that’s ready} other {Give the # that are ready}}",
-    values: { count: ready.length },
+      "[button] Gives some students of a class the learning paths that have all of their activities, and leaves the others for later.",
+    message:
+      "{count, plural, one {Give what’s ready to # student} other {Give what’s ready to # students}}",
+    values: { count: students },
   });
 
-  const giveReady = () => give(ready, { isAll: ready.length === rows.length });
+  const giveReady = () => give(ready, { isAll: ready.length === going.length });
 
   return (
     <>
       <ul className="flex flex-col">
         {rows.map((row) => (
-          <PathRowButton key={idOf(row)} onOpen={() => setOpenId(idOf(row))} row={row} />
+          <PathListRow
+            key={idOf(row)}
+            onOpen={() => setOpenKey(idOf(row))}
+            onPutBack={() => change({ change: { isLeftOut: false }, row })}
+            row={row}
+          />
         ))}
       </ul>
-      {(count > 0 || ready.length > 0 || needsPlan || isMaking) && (
+      {going.length > 0 && (count > 0 || ready.length > 0 || needsPlan || isMaking) && (
         <BottomBar
           note={
             (needsPlan &&
@@ -275,7 +232,12 @@ export function PathsScreen({
             }
           >
             {count > 0 && (
-              <Button busy={isAsking} onClick={() => make(asks)} size="xl" type="button">
+              <Button
+                busy={isAsking}
+                onClick={() => make(asks, () => void readPickedAgain())}
+                size="xl"
+                type="button"
+              >
                 {t({
                   description:
                     "[button] Has the lessons and questions some learning paths are missing written.",
@@ -292,11 +254,15 @@ export function PathsScreen({
           </BottomBarActions>
         </BottomBar>
       )}
-      {open && (
+      {open && !open.isLeftOut && (
         <EditPath
-          onClose={() => setOpenId(null)}
-          onDrop={() => save(rows.filter((row) => row !== open))}
-          onReplace={replace}
+          onChange={(next) => change({ change: next, row: open })}
+          onClose={() => setOpenKey(null)}
+          onPick={(skillId, found) => pick({ found, row: open, skillId })}
+          onSplit={(student) => {
+            change({ change: { isApart: true }, row: open, students: [student] });
+            setOpenKey(getStudentKey(open, student));
+          }}
           paths={asked}
           row={open}
         />

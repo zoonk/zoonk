@@ -67,13 +67,7 @@ async function Paths({ params, searchParams }: Props) {
         message: "Paths",
       })}
     >
-      <PathsScreen
-        asked={asked}
-        back={back.href}
-        // What's proposed changed, such as a lesson that's written now, so what they see does too.
-        key={JSON.stringify(paths.rows)}
-        paths={paths}
-      />
+      <PathsScreen asked={asked} back={back.href} key={JSON.stringify(asked)} paths={paths} />
     </PlaceChildPage>
   );
 }
