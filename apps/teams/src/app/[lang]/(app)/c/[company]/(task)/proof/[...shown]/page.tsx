@@ -9,7 +9,7 @@ import { getProofFilePath, getProofPath, readProofFile } from "@/lib/shown-proof
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
-type Props = PageProps<"/[lang]/c/[company]/proof/[[...shown]]">;
+type Props = PageProps<"/[lang]/c/[company]/proof/[...shown]">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
