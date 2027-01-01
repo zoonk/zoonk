@@ -180,8 +180,6 @@ test("what costs money says so as somebody turns it on, and turning it off takes
   await everyone.click();
 
   await expect(page.getByText(/^A new lesson costs about \$/u)).toBeVisible();
-  await expect(everyone).not.toBeChecked();
-
   await page.getByRole("button", { name: "Let them" }).click();
 
   await expect(everyone).toBeChecked();

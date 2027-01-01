@@ -35,16 +35,18 @@ export function AiCeiling({
           icon={GaugeIcon}
           name={t({
             description:
-              "Beside how much of our AI a company used, of what it may use before it pays its first bill. Pressing it writes to us.",
+              "Beside how much of our AI a company used, of what it may use before it pays its first bill.",
             message: "AI until your first bill is paid",
           })}
-          open={{ onClick }}
         >
           {t({
             description: "How much of an amount of money is used, such as “$12 of $20”.",
             message: "{used} of {ceiling}",
             values: { ceiling: money(ceilingCents), used: money(usedCents) },
           })}
+          <Button onClick={onClick} size="sm" variant="outline">
+            {label}
+          </Button>
         </ValueRow>
       </ListGroup>
     );

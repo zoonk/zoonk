@@ -8,6 +8,7 @@ import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { FACE_SHARE } from "./item-parts";
@@ -86,7 +87,8 @@ function RestPicture({
         </span>
       ) : (
         <LessonPicture
-          className="text-muted-foreground size-[68%]"
+          // A mark has a least size, so it takes the whole circle and sits in its middle.
+          className={cn("text-muted-foreground", picture ? "size-[68%]" : "size-full")}
           drawn={state === "waiting"}
           picture={picture}
           size={PICTURE_SIZE}
