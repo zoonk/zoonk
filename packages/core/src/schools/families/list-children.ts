@@ -15,7 +15,7 @@ import { listMeetings } from "../day/class-meets";
 import { getMainGrade } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { getFullName, getInitials } from "../day/shown-name";
-import { afterQuietHours } from "../messages/quiet-hours";
+import { isEvening } from "../messages/quiet-hours";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
@@ -84,7 +84,7 @@ function readToday(said: readonly Said[]) {
   return { at, state: last.meaning === "late" ? ("late" as const) : ("here" as const) };
 }
 
-/** Whether the last class of the day ended, or the school went quiet where nobody wrote the hours. */
+/** Whether the last class of the day ended, or evening came where nobody wrote the hours. */
 function isDayOver({
   calendar,
   meets,
@@ -108,7 +108,7 @@ function isDayOver({
 
   return last
     ? toInstant({ day: today, time: last, timeZone }) <= now
-    : afterQuietHours({ now, quiet: settings.quietHours, timeZone }) > now;
+    : isEvening({ now, quiet: settings.quietHours, timeZone });
 }
 
 /** Whether the day of a class began, by the first time it takes attendance. */

@@ -478,6 +478,27 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     await expect(see("olaf", copy?.id ?? "")).resolves.toMatchObject({ canWrite: false });
   });
 
+  it("takes no more words for a teacher who left, and never says they were sent", async () => {
+    await ask();
+    const [copy] = await listCopies(OLAF);
+    const deliveryId = copy?.id ?? "";
+
+    const write = () =>
+      as("olaf", () => changeSchool(writeInTalk, { deliveryId, words: "One more thing" }));
+
+    await expect(see("olaf", deliveryId)).resolves.toMatchObject({ canWrite: true });
+
+    await school.within((db) =>
+      db
+        .update(tables.schoolRoles)
+        .set({ endsAt: new Date() })
+        .where(eq(tables.schoolRoles.personId, school.personId(["Ida", "Vance"]))),
+    );
+
+    await expect(see("olaf", deliveryId)).resolves.toMatchObject({ canWrite: false });
+    await expect(write()).resolves.toStrictEqual({ reason: "nobodyToTell", status: "refused" });
+  });
+
   it("takes no more words from a family whose child left", async () => {
     await ask();
     const [copy] = await listCopies(OLAF);
