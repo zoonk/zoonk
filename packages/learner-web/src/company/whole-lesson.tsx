@@ -19,14 +19,14 @@ import { copyLessonMarkdown } from "./page-markdown";
 
 const toUrl = (href: string) => new URL(href, globalThis.location.href).href;
 
-/** As text, to keep beside an editor or to hand to an AI. */
+/** As text, to keep beside an editor or to hand to an AI, which people do at a computer. */
 function CopyLesson({ lesson }: { lesson: PlayableLibraryLesson }) {
   const t = useExtracted();
   const { copy, isCopied } = useCopy();
 
   return (
     <Button
-      className="text-muted-foreground -ms-2.5 self-start"
+      className="text-muted-foreground -ms-2.5 self-start not-pointer-fine:hidden"
       onClick={() => void copy(copyLessonMarkdown(lesson, toUrl))}
       size="sm"
       variant="ghost"
