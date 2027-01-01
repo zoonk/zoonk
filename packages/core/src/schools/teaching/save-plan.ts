@@ -128,6 +128,7 @@ export const savePlans = defineSchoolChange({
       itemIds: plans.map(({ itemId }) => itemId),
       subjectKey: subject.subjectKey,
     });
+
     const saved: { revision: number; sessionId: string }[] = [];
 
     // One transaction has one connection, and each time is held in the order it was sent.
