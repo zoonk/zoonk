@@ -54,44 +54,23 @@ export function useRemindersLesson(): CompanyLessonStory {
   };
 }
 
-/** From a help page without a picture, so each step is drawn from its names. */
+/** From a help page without a picture, so each step is said in words. */
 export function useDepositLesson(): CompanyLessonStory {
   const t = useExtracted("brandDemo");
-
-  const payments = t({
-    description: "A page of a made-up booking app's settings.",
-    message: "Payments",
-  });
-
-  const deposit = t({
-    description: "A setting of a made-up booking app: part of the price is paid while booking.",
-    message: "Take a deposit",
-  });
-
-  const place = { label: deposit, path: [t("Settings"), payments] };
 
   return {
     screens: [
       { kind: "words", text: t("What you’ll have: people who book and **show up**.") },
       {
-        kind: "place",
-        place: { ...place, kind: "turnOn" },
+        kind: "words",
         text: t({
           description:
-            "A step of a made-up booking app's lesson. The name in bold is the setting “Take a deposit”.",
-          message: "Turn on **Take a deposit**. People who pay a little show up.",
+            "A step of a made-up booking app's lesson. The names in bold are a page of its settings and the setting “Take a deposit”.",
+          message: "In **Payments**, turn on **Take a deposit**. People who pay a little show up.",
         }),
       },
-      {
-        kind: "place",
-        place: { kind: "choose", label: "20%", path: [...place.path, deposit] },
-        text: t("Start with **20%**. You can change it for one person."),
-      },
-      {
-        kind: "place",
-        place: { ...place, kind: "press" },
-        text: t("Send your link again. New bookings ask for it."),
-      },
+      { kind: "words", text: t("Start with **20%**. You can change it for one person.") },
+      { kind: "words", text: t("Send your link again. New bookings ask for it.") },
     ],
     title: t("Ask for a deposit"),
   };

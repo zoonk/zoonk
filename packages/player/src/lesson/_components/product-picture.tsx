@@ -16,9 +16,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../activities/_utils/use-reduced-motion";
 import { StepImageFallback } from "../../components/step-image";
-import { WHOLE_PICTURE, placePicture, placeRing } from "../_utils/picture-place";
+import { WHOLE_PICTURE, pickCorner, placePicture, placeRing } from "../_utils/picture-place";
 import { type PlayableStepImage } from "../lesson-player-types";
 import "./product-picture.css";
+import { WatchVideo } from "./watch-video";
 
 const PHONE_WIDTH = 100;
 const COLUMN_WIDTH = 560;
@@ -165,6 +166,7 @@ export function ProductPicture({
   priority = false,
   ring,
   ringName,
+  video,
 }: {
   frame?: PictureArea;
   image: PlayableStepImage;
@@ -173,6 +175,8 @@ export function ProductPicture({
   priority?: boolean;
   ring?: PictureArea;
   ringName: string | null;
+  /** What plays over it. `isWhole` is all of a video, and not one step's part of it. */
+  video?: { isWhole: boolean; title: string; url: string } | null;
 }) {
   const t = useExtracted();
   const shown = getShownSize({ frame, image });
@@ -218,6 +222,14 @@ export function ProductPicture({
           onClick={onPress}
           style={placeRing({ area: ring, frame })}
           type="button"
+        />
+      )}
+      {video && (
+        <WatchVideo
+          corner={pickCorner({ frame, ring })}
+          isLarge={video.isWhole}
+          title={video.title}
+          url={video.url}
         />
       )}
     </div>

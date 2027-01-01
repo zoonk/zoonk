@@ -249,8 +249,8 @@ describe("a lesson our AI drafts for a company", () => {
 
     const shown = {
       link: null,
+      part: null,
       picture: 1,
-      place: null,
       press,
       shows: "The menu",
       type: "picture" as const,

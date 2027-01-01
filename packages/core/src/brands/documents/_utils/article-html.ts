@@ -47,17 +47,22 @@ function dropAround({ elements, isBody }: { elements: readonly Element[]; isBody
   }
 }
 
-/** The page's own words, without the menus around them: its `<main>`, else its one article. */
-export function toArticleHtml(html: string): string {
-  const elements = listElements(parse(html));
+/** What the page is for, without the menus around it: its `<main>`, else its one article. */
+export function findContent(elements: readonly Element[]): Element | undefined {
   const articles = elements.filter((element) => element.tagName === "article");
 
-  const content =
+  return (
     elements.find(
       (element) => element.tagName === "main" || readAttribute(element, "role") === "main",
     ) ??
     (articles.length === 1 ? articles[0] : undefined) ??
-    elements.find((element) => element.tagName === "body");
+    elements.find((element) => element.tagName === "body")
+  );
+}
+
+/** The page's own words, without the menus around them. */
+export function toArticleHtml(html: string): string {
+  const content = findContent(listElements(parse(html)));
 
   if (!content) {
     return html;

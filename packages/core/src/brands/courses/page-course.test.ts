@@ -71,10 +71,10 @@ async function write(
       id: key(),
       link: null,
       pictureId,
-      place: null,
       ring: null,
       text: says,
       type: "picture" as const,
+      video: null,
     })),
   };
 

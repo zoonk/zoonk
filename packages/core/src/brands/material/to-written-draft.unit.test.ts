@@ -57,6 +57,7 @@ function showPart(code: string, lines: string, isPart = false): CompanyLessonScr
 }
 
 const say = (url: string): CompanyLessonScreen => ({
+  copies: [],
   line: "Install the command line first.",
   link: { label: "Install it", url },
   type: "words",

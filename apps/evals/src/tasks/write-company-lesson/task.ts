@@ -75,7 +75,6 @@ function listLines(screen: CompanyLessonScreen): string[] {
     case "code":
       return [screen.line, screen.why, ...screen.fixes.flatMap(({ fix, says }) => [says, fix])];
     case "picture":
-    case "place":
     case "words":
       return [screen.line];
     case "guess":
@@ -100,12 +99,12 @@ function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Ch
   });
 
   const empty = draft.screens.flatMap((screen) =>
-    screen.type === "picture" && !screen.pictureId && !screen.place ? [screen.text] : [],
+    screen.type === "picture" && !screen.pictureId ? [screen.text] : [],
   );
 
   const shown = {
     passed: empty.length === 0,
-    problem: `Draws a name the material never says: ${empty.join(" | ")}`,
+    problem: `Shows a picture there isn't: ${empty.join(" | ")}`,
   };
 
   try {

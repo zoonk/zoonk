@@ -19,7 +19,6 @@ import {
   ListTreeIcon,
   type LucideIcon,
   PlayIcon,
-  PointerIcon,
   SquareArrowOutUpRightIcon,
   SquareTerminalIcon,
   Table2Icon,
@@ -56,7 +55,7 @@ const BLOCK_ICONS: Record<CodeBlock["type"], LucideIcon> = {
 
 function lacksPicture(screen: DraftScreen): boolean {
   if (screen.type === "picture") {
-    return !screen.pictureId && !screen.place;
+    return !screen.pictureId;
   }
 
   return screen.type === "which" && screen.options.some(({ pictureId }) => !pictureId);
@@ -76,12 +75,10 @@ function TilePicture({ pictures, screen }: { pictures: LessonPictures; screen: D
   const { isSending, picture } = pictures.at(screen.id, screen.pictureId);
 
   if (!picture) {
-    const Empty = screen.place ? PointerIcon : ImagePlusIcon;
-
     return isSending ? (
       <Spinner aria-hidden="true" />
     ) : (
-      <Empty aria-hidden="true" className="text-muted-foreground size-5" />
+      <ImagePlusIcon aria-hidden="true" className="text-muted-foreground size-5" />
     );
   }
 

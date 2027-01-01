@@ -3,13 +3,7 @@ import { type StepContentByKind } from "../../library/steps/contract/step-contra
 import { toActionUrl } from "./action-address";
 import { readBarValue } from "./bar-value";
 import { toLine, writeCodeText } from "./code-text";
-import {
-  type DraftPlace,
-  type DraftScreen,
-  type LessonDraft,
-  type ScreenOf,
-} from "./draft-contract";
-import { readPlacePath } from "./place-path";
+import { type DraftScreen, type LessonDraft, type ScreenOf } from "./draft-contract";
 
 type Explanation = { content: StepContentByKind["explanation"]; kind: "explanation" };
 
@@ -38,17 +32,8 @@ function toAction({ label, url }: { label: string; url: string }): Action {
   return address ? { label: toLine(label), url: address } : undefined;
 }
 
-function toPlace({ kind, label, path, value }: DraftPlace) {
-  return {
-    kind,
-    label: toLine(label),
-    path: readPlacePath(path),
-    ...(value.trim() && { value: toLine(value) }),
-  };
-}
-
 function writePicture(
-  { alt, frame, link, pictureId, place, ring, text }: ScreenOf<"picture">,
+  { alt, frame, link, pictureId, ring, text, video }: ScreenOf<"picture">,
   last: Action,
 ): Explanation {
   const action = last ?? (link ? toAction(link) : undefined);
@@ -61,8 +46,8 @@ function writePicture(
         ...(frame && { frame }),
         // Under the button into the product, there's one thing to press.
         ...(ring && !last && { ring }),
+        ...(video && { video }),
       }),
-      ...(!pictureId && place && { place: toPlace(place) }),
       text: toLine(text),
     },
     kind: "explanation",

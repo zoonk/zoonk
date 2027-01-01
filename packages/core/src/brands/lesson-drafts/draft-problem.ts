@@ -19,7 +19,6 @@ export type DraftProblem = {
     | "tooLong"
     | "tooManyGuesses"
     | "tooManyScreens"
-    | "tooManyWords"
     | "twoButtons";
   field: string;
   /** Null for what the lesson itself lacks. */

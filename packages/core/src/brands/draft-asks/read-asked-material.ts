@@ -1,19 +1,18 @@
 import "server-only";
 import { db, foundRow } from "@zoonk/db";
-import { storeAttachment } from "../attachments/_utils/store-attachment";
 import { readDocumentPage } from "../documents/_utils/document-page";
 import { loadDocumentPages } from "../documents/load-document-pages";
 import { findEarlierFiles } from "../material/find-earlier-files";
 import { type MaterialBlock } from "../material/material-contract";
 import { takeParts } from "../material/page-parts";
 import { withoutPictures } from "../material/page-pictures";
+import { takeVideo, writeVideo } from "../material/page-video";
 import { readMaterial } from "../material/read-material";
 import { type LessonPlace } from "../material/to-written-draft";
 import { type Failure, fail, getAsk } from "./_utils/ask-place";
 import { pickCoursePages } from "./_utils/course-pages";
 import { type AskRow, findAsk } from "./_utils/draft-ask-row";
-import { openPagePictures } from "./_utils/open-page-pictures";
-import { MATERIAL_LIMITS } from "./contract";
+import { type LessonPage, type OpenedPages, openLessonPages } from "./_utils/open-lesson-pages";
 
 /** Twice the longest page of a course we measured, and what a lesson's price covers. */
 const MOST_CHARACTERS = 80_000;
@@ -22,20 +21,16 @@ const MOST_COURSE_PICTURES = 12;
 const MOST_BEFORE = 12;
 const MOST_ABOUT = 6000;
 
-type Page = { text: string; title: string; url: string | null };
-
-export type AskedMaterial = {
+export type AskedMaterial = OpenedPages & {
   /** Files as the lessons before leave them. */
   earlier: MaterialBlock[];
-  /** Its name in a course, and the names of those before it. */
-  lesson: { before: string[]; title: string } | null;
-  pages: Page[];
-  pictureIds: string[];
+  /** Its name in a course, the names of those before it, and what the course needs. */
+  lesson: { before: string[]; needs: string; title: string } | null;
   place: LessonPlace;
   status: "read";
 };
 
-async function readLinks(links: readonly string[]): Promise<Failure | { pages: Page[] }> {
+async function readLinks(links: readonly string[]): Promise<Failure | { pages: LessonPage[] }> {
   const reads = await Promise.all(
     links.map(async (url) => ({
       read: await readDocumentPage({ base: null, isMarkdownSite: true, url }),
@@ -54,47 +49,8 @@ async function readLinks(links: readonly string[]): Promise<Failure | { pages: P
     : { pages: reads.flatMap(({ read }) => (read.status === "read" ? read.page : [])) };
 }
 
-/** Pictures the person sent themselves, after the pages' own, where no page says what they show. */
-function withOwnPictures(
-  opened: { pages: Page[]; pictureIds: string[] },
-  own: readonly string[],
-): { pages: Page[]; pictureIds: string[] } {
-  if (own.length === 0) {
-    return opened;
-  }
-
-  const first = opened.pictureIds.length + 1;
-  const text = own.map((_id, index) => `[picture ${first + index}]`).join("\n");
-
-  return {
-    pages: [...opened.pages, { text, title: "Pictures from the team", url: null }],
-    pictureIds: [...opened.pictureIds, ...own],
-  };
-}
-
-const isTooLong = (pages: readonly Page[]) =>
+const isTooLong = (pages: readonly LessonPage[]) =>
   pages.reduce((sum, { text }) => sum + text.length, 0) > MOST_CHARACTERS;
-
-async function openPages({
-  actor,
-  own,
-  pages,
-}: {
-  actor: { organizationId: string; userId: string };
-  own: readonly string[];
-  pages: readonly Page[];
-}) {
-  const opened = await openPagePictures({
-    keep: async (picture) => {
-      const stored = await storeAttachment({ actor, picture });
-      return stored && "id" in stored ? stored.id : null;
-    },
-    most: MATERIAL_LIMITS.pictures - own.length,
-    pages,
-  });
-
-  return withOwnPictures(opened, own);
-}
 
 /** What one lesson is written from: the links, files and pictures someone put in the box. */
 export async function readAskedMaterial(askId: string): Promise<AskedMaterial | Failure> {
@@ -129,7 +85,12 @@ export async function readAskedMaterial(askId: string): Promise<AskedMaterial | 
   return {
     earlier: [],
     lesson: null,
-    ...(await openPages({ actor: { organizationId, userId }, own: input.pictureIds, pages })),
+    ...(await openLessonPages({
+      actor: { organizationId, userId },
+      language: input.language,
+      own: input.pictureIds,
+      pages,
+    })),
     place: input,
     status: "read",
   };
@@ -153,7 +114,7 @@ async function findCourseLessons(courseId: string) {
       columns: { language: true },
       where: { id: courseId },
       with: {
-        academyCourse: { columns: { productId: true } },
+        academyCourse: { columns: { needs: true, productId: true } },
         courseChapters: {
           columns: {},
           orderBy: { position: "asc" },
@@ -180,14 +141,20 @@ async function findCourseLessons(courseId: string) {
       chapter.lessons.map(({ lesson }) => ({
         id: lesson.id,
         pageIds: lesson.sources.map(({ source }) => source.id),
-        pages: lesson.sources.map(({ articles, source }) => ({
-          text: takeParts(source.extractedText ?? "", articles),
-          title: source.title,
-          url: source.url,
-        })),
+        pages: lesson.sources.map(({ articles, source }) => {
+          const { address, text } = takeVideo(source.extractedText ?? "");
+
+          return {
+            // A page that became two lessons has one video for both.
+            text: writeVideo(takeParts(text, articles), address),
+            title: source.title,
+            url: source.url,
+          };
+        }),
         title: lesson.title,
       })),
     ),
+    needs: course.academyCourse?.needs ?? "",
     productId: course.academyCourse?.productId ?? null,
   };
 }
@@ -215,7 +182,7 @@ async function findCourseOf({
 
 /**
  * Where a site introduces the course, for its first lesson: what people need before they start, such
- * as an account, is often said only there. The pictures there are of no step. None when that page is
+ * as an account, is often said only there. The pictures and the video there are of no step. None when that page is
  * a lesson itself.
  */
 async function readAbout({
@@ -227,7 +194,7 @@ async function readAbout({
   suggested: AskRow | null;
   /** The pages the course's lessons are from. */
   taughtIds: readonly string[];
-}): Promise<Page[]> {
+}): Promise<LessonPage[]> {
   if (suggested?.input.kind !== "course") {
     return [];
   }
@@ -239,7 +206,7 @@ async function readAbout({
   return index && !taughtIds.includes(index.id)
     ? [
         {
-          text: withoutPictures(index.text).slice(0, MOST_ABOUT),
+          text: withoutPictures(takeVideo(index.text).text).slice(0, MOST_ABOUT),
           title: index.title,
           url: index.url,
         },
@@ -258,7 +225,7 @@ export async function readLessonMaterial(askId: string): Promise<AskedMaterial |
     return fail("broke");
   }
 
-  const [{ language, lessons, productId }, suggested] = await Promise.all([
+  const [{ language, lessons, needs, productId }, suggested] = await Promise.all([
     findCourseLessons(courseId),
     // The course goes by the id of the ask that suggested it.
     findAsk({ id: courseId, organizationId }),
@@ -293,8 +260,9 @@ export async function readLessonMaterial(askId: string): Promise<AskedMaterial |
         })
       : [];
 
-  const opened = await openPages({
+  const opened = await openLessonPages({
     actor: { organizationId, userId },
+    language,
     own: own.map(({ id }) => id),
     pages: [...lesson.pages, ...about],
   });
@@ -303,7 +271,11 @@ export async function readLessonMaterial(askId: string): Promise<AskedMaterial |
 
   return {
     earlier: findEarlierFiles({ before: before.map(({ pages }) => readMaterial(pages)), material }),
-    lesson: { before: before.slice(-MOST_BEFORE).map(({ title }) => title), title: lesson.title },
+    lesson: {
+      before: before.slice(-MOST_BEFORE).map(({ title }) => title),
+      needs,
+      title: lesson.title,
+    },
     ...opened,
     place: { language, problemId: null, productId, title: lesson.title },
     status: "read",

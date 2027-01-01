@@ -5,30 +5,20 @@ import { type PictureArea } from "@zoonk/core/library/steps/contract/product-scr
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import {
-  CheckIcon,
-  CropIcon,
-  PointerIcon,
-  SquareDashedMousePointerIcon,
-  XIcon,
-} from "lucide-react";
+import { CheckIcon, CropIcon, SquareDashedMousePointerIcon, TypeIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { WHOLE, areaAround, isTooSmall, ringWithin, toFrame } from "./areas";
 import { PicturePlace } from "./pick-picture";
 import { PictureCanvas } from "./picture-canvas";
 import { PictureProblemNote } from "./picture-problem";
-import { PlaceField } from "./place-field";
-import { type Theirs } from "./their-words";
 import { type ClipCrop } from "./use-lesson-files";
 import { type LessonPictures } from "./use-pictures";
 import { type Tell } from "./use-problems";
 
 const MIDDLE_RING = { height: 0.08, width: 0.3 };
 
-type Change = Partial<Pick<ScreenOf<"picture">, "frame" | "place" | "ring">>;
-
-const NEW_PLACE = { kind: "press", label: "", path: "", value: "" } as const;
+type Change = Partial<Pick<ScreenOf<"picture">, "frame" | "ring">>;
 
 function Tools({
   framing,
@@ -122,22 +112,23 @@ export function PictureScreen({
   onChange,
   onCropClip,
   onFiles,
+  onWords,
   pictures,
   rings,
   screen,
   teaches,
   tell,
-  theirsAt,
 }: {
   onChange: (change: Change) => void;
   onCropClip: (crop: ClipCrop) => Promise<boolean>;
   onFiles: (files: File[]) => void;
+  /** Leaves the step to its words alone. */
+  onWords: () => void;
   pictures: LessonPictures;
   rings: boolean;
   screen: ScreenOf<"picture">;
   teaches: boolean;
   tell: Tell;
-  theirsAt: (field: string) => Theirs;
 }) {
   const t = useExtracted();
   const [framing, setFraming] = useState<PictureArea | null>(null);
@@ -152,28 +143,15 @@ export function PictureScreen({
             <Spinner aria-hidden="true" />
           </div>
         )}
-        {!isSending && screen.place && (
-          <PlaceField
-            onChange={(place) => onChange({ place })}
-            onFiles={onFiles}
-            place={screen.place}
-            tell={tell}
-            theirsAt={theirsAt}
-          />
-        )}
-        {!isSending && !screen.place && (
+        {!isSending && (
           <>
             <PicturePlace onFiles={onFiles} title={t("Add a photo, screenshot or clip")} />
-            <Button
-              className="self-center"
-              onClick={() => onChange({ place: NEW_PLACE })}
-              variant="ghost"
-            >
-              <PointerIcon aria-hidden="true" data-icon="inline-start" />
+            <Button className="self-center" onClick={onWords} variant="ghost">
+              <TypeIcon aria-hidden="true" data-icon="inline-start" />
               {t({
                 description:
-                  "Under the place for a screenshot in a lesson. Draws the button or the field people look for, from its name.",
-                message: "No picture? Draw it from its name",
+                  "Under the place for a screenshot in a lesson. Keeps the step with its words alone.",
+                message: "No picture? Say it in words",
               })}
             </Button>
           </>

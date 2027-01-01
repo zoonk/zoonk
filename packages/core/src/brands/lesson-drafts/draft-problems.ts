@@ -13,28 +13,12 @@ import {
   MAX_SOURCE,
   type ScreenOf,
 } from "./draft-contract";
-import { type DraftProblem, type Found, tooLongProblem, wordsProblem } from "./draft-problem";
-import { readPlacePath } from "./place-path";
+import { type DraftProblem, type Found, wordsProblem } from "./draft-problem";
 
 const MIN_GUESSES = 2;
 
 const pictureProblem = (field: string, pictureId: string | null): Found[] =>
   pictureId ? [] : [{ code: "pickPicture", field }];
-
-/** A screen shows a picture, or what someone looks for, drawn from its names. */
-function shownProblems({ pictureId, place }: ScreenOf<"picture">): Found[] {
-  if (pictureId || !place) {
-    return pictureProblem("picture", pictureId);
-  }
-
-  return [
-    ...wordsProblem("place.label", place.label, PAGE_LESSON_LIMITS.optionWords),
-    ...(readPlacePath(place.path).length > PAGE_LESSON_LIMITS.placePath
-      ? [{ code: "tooLong" as const, field: "place.path" }]
-      : tooLongProblem("place.path", place.path, PAGE_LESSON_LIMITS.line)),
-    ...tooLongProblem("place.value", place.value, PAGE_LESSON_LIMITS.line),
-  ];
-}
 
 const wayProblems = (
   field: string,
@@ -132,7 +116,7 @@ function screenProblems(screen: DraftScreen, language: string): Found[] {
   switch (screen.type) {
     case "picture":
       return [
-        ...shownProblems(screen),
+        ...pictureProblem("picture", screen.pictureId),
         ...wordsProblem("text", screen.text, PAGE_LESSON_LIMITS.line),
         ...linkProblems(screen.link),
       ];
@@ -223,9 +207,6 @@ function listProblems(screens: LessonScreens): Found[] {
       : []),
     ...(countGuesses(screens) > PAGE_LESSON_LIMITS.guesses
       ? [{ code: "tooManyGuesses" as const, field: "screens" }]
-      : []),
-    ...(screens.filter(({ type }) => type === "words").length > PAGE_LESSON_LIMITS.words
-      ? [{ code: "tooManyWords" as const, field: "screens" }]
       : []),
   ];
 }

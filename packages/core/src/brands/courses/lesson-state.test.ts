@@ -12,15 +12,17 @@ const picture = (pictureId: string | null): ScreenOf<"picture"> => ({
   id: crypto.randomUUID(),
   link: null,
   pictureId,
-  place: null,
   ring: null,
   text: "Press the **Wall switch**.",
   type: "picture",
+  video: null,
 });
 
-const drawn = (): ScreenOf<"picture"> => ({
-  ...picture(null),
-  place: { kind: "press", label: "Wall switch", path: "Hall", value: "" },
+const said = (): ScreenOf<"words"> => ({
+  id: crypto.randomUUID(),
+  link: null,
+  text: "In the **Hall**, press the **Wall switch**.",
+  type: "words",
 });
 
 async function waitingCourse() {
@@ -53,7 +55,7 @@ async function waitingCourse() {
       db.update(tables.lessons).set({ contentStatus: "pending" }).where(eq(tables.lessons.id, id)),
     ),
     db.insert(tables.brandLessonDrafts).values([
-      { draft: toDraft([drawn(), picture(crypto.randomUUID())]), lessonId: ready, organizationId },
+      { draft: toDraft([said(), picture(crypto.randomUUID())]), lessonId: ready, organizationId },
       {
         draft: toDraft([picture(crypto.randomUUID()), picture(null)]),
         lessonId: missing,

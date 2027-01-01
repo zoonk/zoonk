@@ -34,7 +34,7 @@ export type WrittenDraft = { draft: LessonDraft; leftOut: LessonNote[]; status: 
 export async function writeAskedLesson({
   askId,
   holdId,
-  material: { earlier, lesson, pages, pictureIds, place },
+  material: { earlier, lesson, pages, pictureIds, place, video },
 }: {
   askId: string;
   holdId: string | null;
@@ -45,7 +45,6 @@ export async function writeAskedLesson({
 
   const [{ company, product, website }, pictures] = await Promise.all([
     readNames({ organizationId, productId: place.productId }),
-    // As the lesson will show them, so a ring lands where the model saw it.
     openAttachments({ organizationId, pictureIds }),
   ]);
 
@@ -58,6 +57,7 @@ export async function writeAskedLesson({
       material,
       pictureIds,
       place,
+      video,
       website,
     });
 
@@ -70,6 +70,7 @@ export async function writeAskedLesson({
       assertUsable: (written) => void check(written),
       company,
       earlier: toEarlierText(earlier),
+      hasVideo: video !== null && Object.keys(video.moments).length > 0,
       language: place.language,
       lesson,
       material: formatMaterial(material),

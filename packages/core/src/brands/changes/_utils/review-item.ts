@@ -3,7 +3,6 @@ import {
   type Compare,
   type PictureArea,
   type ProductAction,
-  type ProductPlace,
 } from "../../../library/steps/contract/product-screen-schemas";
 import { type ChartVisual } from "../../../library/steps/contract/step-contract";
 import { type LessonCover } from "../../lessons/company-course";
@@ -62,11 +61,7 @@ export type ReviewPart = (typeof FIELD_PARTS)[number] | "drawing";
 
 export type ScreenPicture = ReviewPicture & { frame: PictureArea | null; ring: PictureArea | null };
 
-export type ScreenFigure = {
-  chart: ChartVisual | null;
-  compare: Compare | null;
-  place: ProductPlace | null;
-};
+export type ScreenFigure = { chart: ChartVisual | null; compare: Compare | null };
 
 /** `icon` is null for the lesson's own first picture. */
 type ReviewCover = { icon: string | null; name: string };

@@ -38,6 +38,16 @@ export type Material = {
   pages: { pieces: MaterialPiece[]; title: string; url: string | null }[];
 };
 
+/** A page's own video, whose moments are among the lesson's pictures. */
+export type MaterialVideo = {
+  /** The part each of those pictures stands for, by its attachment. */
+  moments: Readonly<Record<string, { end: number; start: number }>>;
+  /** What stands for all of it. */
+  posterId: string;
+  /** Its player, from the start. */
+  url: string;
+};
+
 /** Stands where lines of a file were left out. */
 export const GAP = "⋯";
 

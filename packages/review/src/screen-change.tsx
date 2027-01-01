@@ -4,7 +4,6 @@ import {
   type ScreenPicture,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
-import { ProductPlace } from "@zoonk/player/lesson/_components/product-place";
 import { WaysCompared } from "@zoonk/player/lesson/_components/ways-compared";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -200,7 +199,7 @@ function ScreenLines({
 type Figure = NonNullable<Screen["figure"]["after"]>;
 
 function FigureSide({
-  figure: { chart, compare, place },
+  figure: { chart, compare },
   isPage,
   note,
 }: {
@@ -214,7 +213,6 @@ function FigureSide({
       <div className="review-figure">
         {chart && <ScreenChart chart={chart} isPlain={isPage} />}
         {compare && <WaysCompared compare={compare} />}
-        {place && <ProductPlace place={place} />}
       </div>
     </div>
   );

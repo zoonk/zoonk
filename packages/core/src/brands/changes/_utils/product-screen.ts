@@ -6,7 +6,6 @@ import {
   compareSchema,
   pictureAreaSchema,
   productActionSchema,
-  productPlaceSchema,
 } from "../../../library/steps/contract/product-screen-schemas";
 import { type ReviewItem, type ScreenFigure, type ScreenPicture } from "./review-item";
 import { type ReviewNames, type ReviewPicture } from "./review-names";
@@ -16,9 +15,7 @@ type ProductScreen = Extract<ReviewItem, { kind: "screen" }>;
 const imageSchema = z.object({ alt: z.string(), prompt: z.string() });
 
 function readShown(content: unknown) {
-  const { action, compare, frame, image, place, ring, visual } = isJsonObject(content)
-    ? content
-    : {};
+  const { action, compare, frame, image, ring, visual } = isJsonObject(content) ? content : {};
 
   const drawn = lessonVisualSchema.safeParse(visual).data;
 
@@ -28,7 +25,6 @@ function readShown(content: unknown) {
     compare: compareSchema.safeParse(compare).data ?? null,
     frame: pictureAreaSchema.safeParse(frame).data,
     image: imageSchema.safeParse(image).data,
-    place: productPlaceSchema.safeParse(place).data ?? null,
     ring: pictureAreaSchema.safeParse(ring).data,
   };
 }
@@ -70,7 +66,6 @@ export function withoutShown(content: unknown, pictures: Pictures): unknown {
     frame: _frame,
     image,
     options,
-    place,
     ring: _ring,
     visual,
     ...words
@@ -85,13 +80,12 @@ export function withoutShown(content: unknown, pictures: Pictures): unknown {
         ? options.map((option: unknown) => withoutRealPicture(option, pictures))
         : options,
     }),
-    ...(place !== undefined && !shown.place && { place }),
     ...(visual !== undefined && !shown.chart && { visual }),
   };
 }
 
-function toFigure({ chart, compare, place }: ReturnType<typeof readShown>): ScreenFigure | null {
-  return chart || compare || place ? { chart, compare, place } : null;
+function toFigure({ chart, compare }: ReturnType<typeof readShown>): ScreenFigure | null {
+  return chart || compare ? { chart, compare } : null;
 }
 
 export function readProduct({

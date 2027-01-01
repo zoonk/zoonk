@@ -78,10 +78,10 @@ export function toDraft({
         id: crypto.randomUUID(),
         link: null,
         pictureId: screen.pictureId,
-        place: null,
         ring,
         text: screen.line,
         type: "picture",
+        video: null,
       };
     }),
     title: place.title.trim() || title,

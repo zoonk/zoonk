@@ -1,4 +1,5 @@
 import { toBoldParts } from "@zoonk/utils/bold-parts";
+import { FIELD_LANGUAGE } from "@zoonk/utils/code-fence";
 import { findCode } from "@zoonk/utils/inline-markup";
 import { type CodeBlock, type DraftScreen } from "../lesson-drafts/draft-contract";
 import { isRunOf, toCodeLines } from "./_utils/code-lines";
@@ -88,10 +89,18 @@ export const listBold = (text: string) =>
 const isFrom = (code: string, sources: readonly MaterialBlock[], kinds: readonly BlockKind[]) =>
   sources.some((source) => kinds.includes(source.kind) && isRunOf(code, source.code));
 
+/** A prompt, or what goes in a field: pages have them in the middle of a sentence too. */
+const isToPaste = ({ language }: { language: string }) =>
+  language === "" || language === FIELD_LANGUAGE;
+
 function isBlockFrom(
   block: CodeBlock,
   { blocks, said }: { blocks: MaterialBlock[]; said: SaidIn },
 ) {
+  if (block.type === "file" && isToPaste(block) && saysCode(said, block.code)) {
+    return block.name === "" || saysName(said, block.name);
+  }
+
   if (block.type === "file") {
     const isNamed = (source: MaterialBlock) => source.name === block.name || source.name === "";
     const ofFile = blocks.filter((source) => block.name === "" || isNamed(source));
@@ -168,10 +177,12 @@ export function findMadeUp({
             .filter((block) => !isBlockFrom(block, { blocks: material.blocks, said }))
             .map((block) => sayBlock(block))
         : []),
-      ...words.flatMap((text) => listCode(text)).filter((code) => !saysCode(said, code)),
       ...(hasPicture
         ? []
-        : words.flatMap((text) => listBold(text)).filter((name) => !saysName(said, name))),
+        : [
+            ...words.flatMap((text) => listCode(text)).filter((code) => !saysCode(said, code)),
+            ...words.flatMap((text) => listBold(text)).filter((name) => !saysName(said, name)),
+          ]),
     ];
 
     return invented.map((text) => ({ screenId: screen.id, text }));

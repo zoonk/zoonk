@@ -24,6 +24,7 @@ import {
   EarIcon,
   EllipsisIcon,
   LinkIcon,
+  PlayIcon,
   ReplaceIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -84,6 +85,7 @@ export function ScreenMenu({
   onLink,
   onRemove,
   onReplace,
+  onVideo,
   screen,
 }: {
   hasPicture: boolean;
@@ -94,6 +96,7 @@ export function ScreenMenu({
   onLink?: () => void;
   onRemove: () => void;
   onReplace: (files: File[]) => void;
+  onVideo: () => void;
   screen: DraftScreen;
 }) {
   const t = useExtracted();
@@ -121,6 +124,13 @@ export function ScreenMenu({
               <DropdownMenuItem aria-haspopup="dialog" onClick={() => setIsDescribing(true)}>
                 <EarIcon aria-hidden="true" />
                 {t("For people who can’t see it")}
+              </DropdownMenuItem>
+              <DropdownMenuItem aria-haspopup="dialog" onClick={onVideo}>
+                <PlayIcon aria-hidden="true" />
+                {t({
+                  description: "A video that plays over the picture of a lesson's screen.",
+                  message: "Video",
+                })}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>

@@ -141,9 +141,6 @@ export function useProblemWords() {
     tooManyScreens: t("Take some out: a lesson has {count} screens at most.", {
       count: String(MAX_COMPANY_SCREENS),
     }),
-    tooManyWords: t("Show something on one of these. At most {count} screens are words alone.", {
-      count: String(PAGE_LESSON_LIMITS.words),
-    }),
     twoButtons: t("The lesson’s own button is here already. Take this link out."),
   };
 

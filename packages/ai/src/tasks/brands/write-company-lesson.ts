@@ -4,7 +4,14 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { runObjectTask } from "../_utils/run-object-task";
-import { areaSchema, fillDraftPrompt, tidyHeading, tidyLine, tidyPress } from "./drafted-lesson";
+import {
+  areaSchema,
+  fillDraftPrompt,
+  tidyArea,
+  tidyHeading,
+  tidyLine,
+  tidyPress,
+} from "./drafted-lesson";
 import promptTemplate from "./write-company-lesson.prompt.md";
 
 /**
@@ -37,23 +44,19 @@ const codeSchema = z.object({
 const pictureSchema = z.object({
   line: z.string(),
   link: linkSchema,
+  part: areaSchema.nullable(),
   picture: z.int(),
   press: areaSchema.nullable(),
   shows: z.string(),
   type: z.literal("picture"),
 });
 
-const placeSchema = z.object({
-  kind: z.enum(["choose", "keys", "open", "press", "run", "turnOn", "type"]),
-  label: z.string(),
+const wordsSchema = z.object({
+  copies: z.array(z.object({ field: z.string(), text: z.string() })),
   line: z.string(),
   link: linkSchema,
-  path: z.array(z.string()),
-  type: z.literal("place"),
-  value: z.string(),
+  type: z.literal("words"),
 });
-
-const wordsSchema = z.object({ line: z.string(), link: linkSchema, type: z.literal("words") });
 
 const guessSchema = z.object({
   options: z.array(z.object({ isRight: z.boolean(), text: z.string() })),
@@ -68,7 +71,7 @@ const schema = z.object({
     z.object({ code: z.int(), why: z.enum(["aside", "optional", "otherWay", "versionControl"]) }),
   ),
   needs: z.string(),
-  screens: z.array(z.union([codeSchema, pictureSchema, placeSchema, wordsSchema, guessSchema])),
+  screens: z.array(z.union([codeSchema, pictureSchema, wordsSchema, guessSchema])),
   title: z.string(),
 });
 
@@ -81,9 +84,9 @@ export type WriteCompanyLessonParams = {
   /** Files as the lessons before leave them, their blocks numbered on from the material's. */
   earlier: string;
   language: string;
-  /** Its place in a course. Null for a lesson by itself. */
-  lesson: { before: readonly string[]; title: string } | null;
-  /** The pages' words, with `[picture 1]` and `[code 1]` where each sits. */
+  /** Its place in a course, and what people have or know before it. Null for a lesson by itself. */
+  lesson: { before: readonly string[]; needs: string; title: string } | null;
+  /** The pages' words, with `[picture 1]` and `[code 1]` where each sits, and what's said in their video. */
   material: string;
   pictures: readonly { data: Uint8Array; mediaType: string }[];
   product: string;
@@ -94,6 +97,8 @@ export type WriteCompanyLessonParams = {
   model?: string;
   reasoning?: Reasoning;
   useFallback?: boolean;
+  /** The pages have a video, and some of `pictures` are moments of it. */
+  hasVideo?: boolean;
 };
 
 function tidyLink(link: z.infer<typeof linkSchema>) {
@@ -117,20 +122,19 @@ function tidyScreen(screen: CompanyLessonScreen): CompanyLessonScreen {
         ...screen,
         line: tidyLine(screen.line),
         link: tidyLink(screen.link),
+        part: tidyArea(screen.part),
         press: tidyPress(screen.press),
         shows: tidyHeading(screen.shows),
       };
-    case "place":
+    case "words":
       return {
         ...screen,
-        label: screen.label.trim(),
+        copies: screen.copies
+          .map(({ field, text }) => ({ field: tidyHeading(field), text: text.trim() }))
+          .filter(({ text }) => text !== ""),
         line: tidyLine(screen.line),
         link: tidyLink(screen.link),
-        path: screen.path.map((name) => name.trim()).filter(Boolean),
-        value: screen.value.trim(),
       };
-    case "words":
-      return { ...screen, line: tidyLine(screen.line), link: tidyLink(screen.link) };
     case "guess":
       return {
         ...screen,
@@ -156,6 +160,7 @@ export async function writeCompanyLesson({
   assertUsable,
   company,
   earlier,
+  hasVideo = false,
   language,
   lesson,
   material,
@@ -169,7 +174,12 @@ export async function writeCompanyLesson({
   const systemPrompt = fillDraftPrompt({
     language,
     template: promptTemplate,
-    variants: { earlier: earlier !== "", lesson: lesson !== null, task: task !== "" },
+    variants: {
+      earlier: earlier !== "",
+      lesson: lesson !== null,
+      task: task !== "",
+      video: hasVideo,
+    },
   });
 
   const userPrompt = formatUntrustedInput({
@@ -179,6 +189,7 @@ export async function writeCompanyLesson({
     ...(lesson && {
       BEFORE: lesson.before.join("\n") || "(It's the first one.)",
       LESSON: lesson.title,
+      ...(lesson.needs && { NEEDS: lesson.needs }),
     }),
     MATERIAL: material,
     ...(earlier && { EARLIER: earlier }),

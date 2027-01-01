@@ -15,13 +15,11 @@ export const PAGE_LESSON_LIMITS = {
   minGroups: 2,
   minScreens: 2,
   optionWords: 60,
-  placePath: 4,
   tableColumns: 4,
   tableRows: 12,
   title: 70,
   whichPictures: 2,
   why: 160,
-  words: 3,
 } as const;
 
 export const countCharacters = (text: string) => withoutBold(text).trim().length;

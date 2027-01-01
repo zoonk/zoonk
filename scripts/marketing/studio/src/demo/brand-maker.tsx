@@ -49,10 +49,10 @@ function toDraftScreen(screen: LessonScreen, index: number): DraftScreen {
     id: toId("screen", index),
     link: null,
     pictureId: toId("picture", index),
-    place: null,
     ring: screen.ring ?? null,
     text: screen.text,
     type: "picture",
+    video: null,
   };
 }
 

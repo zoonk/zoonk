@@ -3,6 +3,8 @@ import {
   type CompanyLessonScreen,
 } from "@zoonk/ai/tasks/brands/write-company-lesson";
 import { withoutBold } from "@zoonk/utils/bold-parts";
+import { FIELD_LANGUAGE } from "@zoonk/utils/code-fence";
+import { readVideoAddress, toPlayerAddress } from "@zoonk/utils/video-address";
 import { toActionUrl, toShownAddress } from "../lesson-drafts/action-address";
 import {
   type CodeBlock,
@@ -11,7 +13,6 @@ import {
   MAX_GUESSES,
   type ScreenOf,
 } from "../lesson-drafts/draft-contract";
-import { writePlacePath } from "../lesson-drafts/place-path";
 import {
   type SaidIn,
   listBold,
@@ -21,8 +22,10 @@ import {
   saysName,
   toSaid,
 } from "./check-made-up";
-import { type Material, type MaterialBlock } from "./material-contract";
+import { type Material, type MaterialBlock, type MaterialVideo } from "./material-contract";
+import { isTyped } from "./read-material";
 import { type KnownBlocks, showBlocks } from "./show-blocks";
+import { toShownPart } from "./shown-part";
 
 type Screen<Type extends CompanyLessonScreen["type"]> = Extract<
   CompanyLessonScreen,
@@ -33,6 +36,7 @@ type Known = KnownBlocks & {
   /** Where a screen can lead besides the addresses in the material. */
   hosts: ReadonlySet<string>;
   pictureIds: readonly string[];
+  video: MaterialVideo | null;
 };
 
 function toLink(
@@ -87,68 +91,84 @@ function toCodeScreen(screen: Screen<"code">, known: Known, isFirst: boolean): D
       };
 }
 
-function toPictureScreen(screen: Screen<"picture">, known: Known, isFirst: boolean): DraftScreen {
-  const pictureId = known.pictureIds[screen.picture - 1] ?? null;
+/** All of it on the first screen, and on another the part where someone does that step. */
+function toVideo(
+  video: MaterialVideo | null,
+  { isFirst, pictureId }: { isFirst: boolean; pictureId: string | null },
+): ScreenOf<"picture">["video"] {
+  const found = video && readVideoAddress(video.url);
+  const moment = video && pictureId ? video.moments[pictureId] : null;
 
-  return {
-    alt: pictureId ? screen.shows : "",
-    frame: null,
-    id: crypto.randomUUID(),
-    link: toLink(screen.link, known),
-    pictureId,
-    place: null,
-    ring: pictureId && !isFirst ? screen.press : null,
-    text: pictureId ? screen.line : keepNames(screen.line, known.said),
-    type: "picture",
-  };
-}
-
-/** Drawn from the material's own names: one it never says waits for a picture instead. */
-function toPlaceScreen(screen: Screen<"place">, { said, ...known }: Known): DraftScreen {
-  const { kind, label, line, path, value } = screen;
-  // An option goes by its own name, under its setting's.
-  const isOption = kind === "choose" && value !== "" && saysName(said, value);
-  const name = isOption ? value : label;
-  const places = isOption ? [...path, label] : path;
-
-  const shared = {
-    id: crypto.randomUUID(),
-    link: toLink(screen.link, { ...known, said }),
-    text: keepNames(line, said),
-  };
-
-  if (kind === "run" && saysCode(said, label)) {
-    const commands = label.replaceAll("`", "");
-    const block: CodeBlock = { commands, id: "0", output: "", type: "terminal" };
-    return { ...shared, blocks: [block], fixes: [], type: "code", why: "" };
+  if (!found || (!isFirst && !moment)) {
+    return null;
   }
 
   return {
-    ...shared,
-    alt: "",
-    frame: null,
-    pictureId: null,
-    place:
-      name && kind !== "run" && saysName(said, name)
-        ? {
-            kind,
-            label: name,
-            path: writePlacePath(places.filter((place) => saysName(said, place))),
-            value: kind === "type" && saysName(said, value) ? value : "",
-          }
-        : null,
-    ring: null,
-    type: "picture",
+    url: toPlayerAddress(
+      moment && !isFirst
+        ? { ...found, end: Math.ceil(moment.end), start: Math.floor(moment.start) }
+        : found,
+    ),
   };
 }
 
-function toWordsScreen(screen: Screen<"words">, known: Known): DraftScreen {
+function toPictureScreen(screen: Screen<"picture">, known: Known, isFirst: boolean): DraftScreen {
+  const pictureId = known.pictureIds[screen.picture - 1] ?? null;
+  const ring = pictureId && !isFirst ? screen.press : null;
+  // What stands for a whole video is all of a moment of it, with whoever talks.
+  const isWhole = isFirst && known.video !== null;
+
   return {
+    alt: pictureId ? screen.shows : "",
+    frame: pictureId && !isWhole ? toShownPart(screen.part, ring) : null,
+    id: crypto.randomUUID(),
+    link: toLink(screen.link, known),
+    pictureId,
+    ring,
+    text: pictureId ? screen.line : keepNames(screen.line, known.said),
+    type: "picture",
+    video: pictureId ? toVideo(known.video, { isFirst, pictureId }) : null,
+  };
+}
+
+/** What people copy that no block of the material has by itself, each in one of its own. */
+function toCopied(copies: Screen<"words">["copies"], said: SaidIn): CodeBlock[] {
+  return copies
+    .filter(({ text }) => saysCode(said, text))
+    .map(({ field, text }, index) => {
+      const id = String(index);
+      const name = copies.length > 1 && saysName(said, field) ? field : "";
+
+      return isTyped(text)
+        ? { commands: text, id, output: "", type: "terminal" }
+        : { code: text, id, language: name && FIELD_LANGUAGE, marked: [], name, type: "file" };
+    });
+}
+
+function toWordsScreen(screen: Screen<"words">, known: Known, isFirst: boolean): DraftScreen {
+  const shared = {
     id: crypto.randomUUID(),
     link: toLink(screen.link, known),
     text: keepNames(screen.line, known.said),
-    type: "words",
   };
+
+  if (isFirst && known.video) {
+    return {
+      ...shared,
+      alt: "",
+      frame: null,
+      pictureId: known.video.posterId,
+      ring: null,
+      type: "picture",
+      video: toVideo(known.video, { isFirst, pictureId: null }),
+    };
+  }
+
+  const blocks = toCopied(screen.copies, known.said);
+
+  return blocks.length > 0
+    ? { ...shared, blocks, fixes: [], type: "code", why: "" }
+    : { ...shared, type: "words" };
 }
 
 function toGuess(screen: Screen<"guess">): DraftScreen | null {
@@ -176,10 +196,8 @@ function toScreen(screen: CompanyLessonScreen, known: Known, index: number): Dra
       return toCodeScreen(screen, known, index === 0);
     case "picture":
       return toPictureScreen(screen, known, index === 0);
-    case "place":
-      return toPlaceScreen(screen, known);
     case "words":
-      return toWordsScreen(screen, known);
+      return toWordsScreen(screen, known, index === 0);
     case "guess":
       return toGuess(screen);
     default:
@@ -204,6 +222,7 @@ export function toWrittenDraft({
   material,
   pictureIds,
   place,
+  video = null,
   website,
 }: {
   earlier: readonly MaterialBlock[];
@@ -211,6 +230,7 @@ export function toWrittenDraft({
   material: Material;
   pictureIds: readonly string[];
   place: LessonPlace;
+  video?: MaterialVideo | null;
   website: string | null;
 }): LessonDraft {
   const all = [...material.blocks, ...earlier];
@@ -224,6 +244,7 @@ export function toWrittenDraft({
     ),
     pictureIds,
     said: toSaid({ ...material, blocks: all }),
+    video,
   };
 
   return {

@@ -27,9 +27,9 @@ const EXPLANATION_PARTS: ReadonlySet<string> = new Set([
   "compare",
   "frame",
   "image",
-  "place",
   "ring",
   "text",
+  "video",
   "visual",
 ] satisfies (keyof Explanation)[]);
 
@@ -61,17 +61,17 @@ function ringForms({
 }
 
 function visualForms(
-  { action, compare, image, place, text, visual }: Explanation,
+  { action, compare, image, text, visual }: Explanation,
   path: string,
 ): unknown[] {
   const isBars = visual?.kind === "chart" && visual.chart === "bar" && visual.series.length === 1;
 
-  const shown = [image, place, visual, compare, readCodeText(text)].filter(Boolean).length;
+  const shown = [image, visual, compare, readCodeText(text)].filter(Boolean).length;
 
   return [
     visual && !isBars && `${path}.visual: use a bar chart with one series.`,
     shown > 1 &&
-      `${path}: a picture, a place, code, bars and a comparison don't share a screen. Give each its own.`,
+      `${path}: a picture, code, bars and a comparison don't share a screen. Give each its own.`,
     action !== undefined &&
       Boolean(visual ?? compare) &&
       `${path}.action: a screen with bars or a comparison has no button.`,
@@ -233,7 +233,6 @@ const WORDS: Record<
   tooLong: tooLongWords,
   tooManyGuesses: `${String(guesses)} guesses at most, or one sort.`,
   tooManyScreens: `a lesson on your page has ${String(MAX_COMPANY_SCREENS)} at most. Keep one task, and put another in a lesson of its own.`,
-  tooManyWords: `${String(PAGE_LESSON_LIMITS.words)} screens of words at most. ${SHOW_IT}`,
   twoButtons: "a screen has one button.",
 };
 

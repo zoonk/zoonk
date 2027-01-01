@@ -15,10 +15,10 @@ function picture(id: string, change: Partial<Extract<DraftScreen, { type: "pictu
     id,
     link: null,
     pictureId: null,
-    place: null,
     ring: null,
     text: `Line ${id}`,
     type: "picture" as const,
+    video: null,
     ...change,
   };
 }

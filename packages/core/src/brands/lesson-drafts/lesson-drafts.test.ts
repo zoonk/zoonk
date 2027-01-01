@@ -28,10 +28,10 @@ function screen(text: string, id: string = crypto.randomUUID()) {
     id,
     link: null,
     pictureId: null,
-    place: null,
     ring: null,
     text,
     type: "picture" as const,
+    video: null,
   };
 }
 

@@ -73,6 +73,10 @@ const buttonAt = (y: number) => ({ height: 56 / 720, width: 342 / 390, x: 24 / 3
 
 const CODE_OUTPUT = "Sent inv_204 to ana@example.com";
 
+const CODE_KEY = `\`\`\`bash title=".env"
+MARLOWICK_KEY=sk_test_…
+\`\`\``;
+
 const CODE_FILE = `\`\`\`ts title="src/send.ts" {6-8}
 import { Marlowick } from "marlowick";
 
@@ -308,10 +312,9 @@ export const COMPANY_COURSES: PageCourse[] = [
             label: t("Open API keys", "Abrir as chaves"),
             url: "https://marlowick.example/keys",
           },
-          place: { kind: "type", label: "MARLOWICK_KEY", path: [".env"], value: "sk_test_…" },
           text: t(
-            "Copy a **test key** and put it in `.env`. It never bills anyone.",
-            "Copie uma **chave de teste** e coloque em `.env`. Ela nunca cobra ninguém.",
+            `Copy a **test key** and put it in \`.env\`. It never bills anyone.\n\n${CODE_KEY}`,
+            `Copie uma **chave de teste** e coloque em \`.env\`. Ela nunca cobra ninguém.\n\n${CODE_KEY}`,
           ),
         },
       },
@@ -366,18 +369,9 @@ export const COMPANY_COURSES: PageCourse[] = [
               },
               {
                 content: {
-                  place: {
-                    kind: "choose",
-                    label: t("14 days", "14 dias"),
-                    path: [
-                      t("Settings", "Ajustes"),
-                      t("Invoices", "Faturas"),
-                      t("Due after", "Vence em"),
-                    ],
-                  },
                   text: t(
-                    "Do it once in Settings, and every new invoice starts with **14 days**.",
-                    "Faça isso uma vez nos Ajustes, e toda fatura nova já começa com **14 dias**.",
+                    "In Settings, open **Invoices** and choose **14 days**. Every new invoice starts with it.",
+                    "Nos Ajustes, abra **Faturas** e escolha **14 dias**. Toda fatura nova já começa assim.",
                   ),
                 },
               },

@@ -6,6 +6,7 @@ import { ScreenEditor } from "./screen-editor";
 import { ScreenMenu } from "./screen-menu";
 import { type MakerState } from "./use-maker";
 import { useTell } from "./use-problems";
+import { VideoButton, VideoDrawer } from "./video-drawer";
 
 /** The screen someone is on, as people will see it, each part written in place. */
 export function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: () => void }) {
@@ -21,7 +22,9 @@ export function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: 
 
   const { draft, editScreen } = written;
   const [isLinking, setIsLinking] = useState(false);
+  const [isPickingVideo, setIsPickingVideo] = useState(false);
   const link = screen && "link" in screen ? screen.link : null;
+  const video = screen?.type === "picture" ? screen.video : null;
   const tell = useTell({ asked: isAsked, problems, screenId: screen?.id ?? null });
   const isLater = index < draft.screens.length - 1;
 
@@ -51,12 +54,25 @@ export function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: 
               onLink={"link" in screen && (isLater || link) ? () => setIsLinking(true) : undefined}
               onRemove={() => moves.remove(screen.id)}
               onReplace={(more) => files.take(more, { place: screen.id })}
+              onVideo={() => setIsPickingVideo(true)}
               screen={screen}
             />
           }
           written={written}
         />
+        {video && <VideoButton onOpen={() => setIsPickingVideo(true)} tell={tell} video={video} />}
         {link && <LinkButton link={link} onOpen={() => setIsLinking(true)} tell={tell} />}
+        {isPickingVideo && (
+          <VideoDrawer
+            onClose={() => setIsPickingVideo(false)}
+            onSave={(next) =>
+              editScreen(screen.id, (now) =>
+                now.type === "picture" ? { ...now, video: next } : now,
+              )
+            }
+            video={video}
+          />
+        )}
         {isLinking && (
           <LinkDrawer
             link={link}

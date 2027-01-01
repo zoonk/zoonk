@@ -184,8 +184,7 @@ export function useLessonFiles({
               screen.id !== place ||
               screen.type !== "picture" ||
               screen.pictureId !== null ||
-              screen.text !== "" ||
-              screen.place !== null,
+              screen.text !== "",
           ),
         }));
 

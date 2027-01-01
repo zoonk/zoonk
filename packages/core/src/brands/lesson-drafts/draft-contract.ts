@@ -3,8 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_STEP_ID_LENGTH } from "../../library/steps/contract/content-schemas";
 import {
-  PLACE_KINDS,
   pictureAreaSchema,
+  productVideoSchema,
 } from "../../library/steps/contract/product-screen-schemas";
 import { MAX_COMPANY_SCREENS } from "../lessons/contract";
 import { coverChoiceSchema } from "../lessons/cover-icons";
@@ -41,28 +41,16 @@ const shownPicture = {
   pictureId: uuidSchema().nullable(),
 };
 
-/** What someone looks for in the product, which the screen draws from its names. */
-const placeSchema = z.strictObject({
-  kind: z.enum(PLACE_KINDS),
-  label: text,
-  /** Where it is, as someone types it: “Settings > Billing”. */
-  path: text,
-  /** What someone types there. */
-  value: text,
-});
-
-export type DraftPlace = z.infer<typeof placeSchema>;
-
 const pictureScreenSchema = z.strictObject({
   ...shownPicture,
   frame: pictureAreaSchema.nullable(),
   id: uuidSchema(),
   link: linkField,
-  /** Drawn while there's no picture. */
-  place: placeSchema.nullable().default(null),
   ring: pictureAreaSchema.nullable(),
   text,
   type: z.literal("picture"),
+  /** Plays over the picture, which is a moment of it. */
+  video: productVideoSchema.nullable().default(null),
 });
 
 const lineNumber = z.int().min(1).max(MOST_LINE);
@@ -156,7 +144,7 @@ const sortScreenSchema = z.strictObject({
   type: z.literal("sort"),
 });
 
-/** Something nobody has a picture of and nothing prints, which the line says by itself. */
+/** A step nobody has a picture of, or something to know, which the line says by itself. */
 const wordsScreenSchema = z.strictObject({
   id: uuidSchema(),
   link: linkField,

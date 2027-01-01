@@ -35,11 +35,11 @@
   }
 }
 
-/* Its line is beside it, as at a desk for a computer's screen (`WORDS_BESIDE`). */
+/* At a desk a company's line stands over it, and both fit over the bar (`PageExplanation`). */
 @media (width >= 64rem) and (pointer: fine) {
-  [data-beside] .product-picture {
-    --picture-room: 11rem;
-    --picture-max-h: calc(100dvh - var(--picture-room));
+  [data-page-screen] .product-picture {
+    --picture-room: 23.5rem;
+    --picture-max-h: max(14rem, 100dvh - var(--picture-room));
   }
 }
 

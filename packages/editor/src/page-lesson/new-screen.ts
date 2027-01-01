@@ -16,10 +16,10 @@ export function newPicture(pictureId: string | null = null): ScreenOf<"picture">
     id: newId(),
     link: null,
     pictureId,
-    place: null,
     ring: null,
     text: "",
     type: "picture",
+    video: null,
   };
 }
 
@@ -80,11 +80,8 @@ const newCode = (block: CodeBlock): ScreenOf<"code"> => ({
   why: "",
 });
 
-/**
- * A screen of code starts with a file, a terminal or a table, and can hold more of each. One of words
- * alone comes only from a draft: a person shows something.
- */
-export type AddedKind = Exclude<DraftScreen["type"], "picture" | "words"> | "table" | "terminal";
+/** A screen of code starts with a file, a terminal or a table, and can hold more of each. */
+export type AddedKind = Exclude<DraftScreen["type"], "picture"> | "table" | "terminal";
 
 export function newScreen(type: AddedKind): DraftScreen {
   const id = newId();
@@ -107,6 +104,8 @@ export function newScreen(type: AddedKind): DraftScreen {
       return { ...guess, options: [newGuess(true), newGuess(), newGuess()], type };
     case "which":
       return { ...guess, options: [newPictureGuess(true), newPictureGuess()], type };
+    case "words":
+      return { id, link: null, text: "", type };
     default:
       return type satisfies never;
   }
@@ -116,6 +115,7 @@ const GUESSES: ReadonlySet<string> = new Set(["try", "which"]);
 const ASKS: ReadonlySet<string> = new Set([...GUESSES, "sort"]);
 
 const ADDABLE: readonly AddedKind[] = [
+  "words",
   "code",
   "terminal",
   "table",

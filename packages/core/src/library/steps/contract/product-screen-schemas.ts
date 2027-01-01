@@ -1,3 +1,5 @@
+import { isLocalAddress } from "@zoonk/utils/local-address";
+import { readVideoAddress } from "@zoonk/utils/video-address";
 import { z } from "zod";
 import { labelSchema, optionTextSchema } from "./content-schemas";
 
@@ -27,7 +29,7 @@ export const pictureAreaSchema = z
 
 export type PictureArea = z.infer<typeof pictureAreaSchema>;
 
-const ACTION_PROTOCOL = /^(?:https|mailto|tel)$/u;
+const ACTION_PROTOCOL = /^(?:https?|mailto|tel)$/u;
 
 const MAX_ACTION_URL = 2000;
 
@@ -37,44 +39,41 @@ export const productActionSchema = z
     url: z
       .url({ protocol: ACTION_PROTOCOL })
       .max(MAX_ACTION_URL)
-      .meta({ description: "What it opens: an `https:`, `tel:` or `mailto:` address" }),
+      .refine((url) => !url.startsWith("http:") || isLocalAddress(url), {
+        error: "Only an address on the reader's own computer can be `http:`",
+      })
+      .meta({
+        description:
+          "What it opens: an `https:`, `tel:` or `mailto:` address, or what runs on the reader's own computer, such as `http://localhost:3000`",
+      }),
   })
   .strict()
   .meta({ description: "The way into the company's product, on a lesson's last screen" });
 
 export type ProductAction = z.infer<typeof productActionSchema>;
 
-export const PLACE_KINDS = ["choose", "keys", "open", "press", "turnOn", "type"] as const;
+const MAX_VIDEO_URL = 2000;
 
-const MAX_PATH = 4;
-
-export const productPlaceSchema = z
+export const productVideoSchema = z
   .object({
-    kind: z
-      .enum(PLACE_KINDS)
+    url: z
+      .url({ protocol: /^https$/u })
+      .max(MAX_VIDEO_URL)
+      .refine((url) => readVideoAddress(url) !== null, {
+        error: "Not a player we know: YouTube, Vimeo, Wistia, Loom or Mux",
+      })
       .meta({
         description:
-          "What someone does there: `choose` an option of a setting; press `keys`, such as `Ctrl+Enter`; `open` a page, a menu, a file or an address; `press` a button; `turnOn` a setting; `type` something in a field",
+          "The page of its player, on the host the company keeps it on. It opens at the moment this screen is about, and plays",
       }),
-    label: labelSchema.meta({ description: "Its own name, as the product writes it" }),
-    path: z
-      .array(labelSchema)
-      .max(MAX_PATH)
-      .meta({
-        description:
-          "Where it is, from the outside in: “Settings”, then “Billing”. An option ends with its setting's name",
-      }),
-    value: optionTextSchema
-      .optional()
-      .meta({ description: "What someone types in that field. Only for `type`" }),
   })
   .strict()
   .meta({
     description:
-      "What someone looks for on a screen of the product that nobody has a picture of, for the screen to draw from its names",
+      "A video of the company's own. On a lesson's first screen it's all of it, and on another one the part where someone does that step",
   });
 
-export type ProductPlace = z.infer<typeof productPlaceSchema>;
+export type ProductVideo = z.infer<typeof productVideoSchema>;
 
 const waySchema = z
   .object({

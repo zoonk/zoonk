@@ -12,10 +12,10 @@ function picture(text = "Press **Send**."): DraftScreen {
     id: id(),
     link: null,
     pictureId: id(),
-    place: null,
     ring: null,
     text,
     type: "picture",
+    video: null,
   };
 }
 
@@ -130,17 +130,18 @@ describe("what keeps a lesson from its page", () => {
     ).toStrictEqual(["blocks.file: tooLong", "fixes: tooLong"]);
   });
 
-  it("is a step with no picture that doesn't name what to look for, and never one that does", () => {
-    const place = { kind: "press", label: "Send", path: "Invoices > New", value: "" } as const;
-    const drawn = { ...picture(), pictureId: null, place } as ScreenOf<"picture">;
-    const lesson = (screen: DraftScreen) => ({ ...ready, screens: [screen, picture()] });
+  it("is a picture nobody has yet, which words can say instead", () => {
+    const empty = { ...picture(), pictureId: null } as ScreenOf<"picture">;
 
-    expect(codes(lesson(drawn))).toStrictEqual([]);
-    expect(codes(lesson({ ...drawn, place: null }))).toStrictEqual(["picture: pickPicture"]);
+    expect(codes({ ...ready, screens: [empty, picture()] })).toStrictEqual([
+      "picture: pickPicture",
+    ]);
 
-    expect(
-      codes(lesson({ ...drawn, place: { ...place, label: " ", path: "a > b > c > d > e" } })),
-    ).toStrictEqual(["place.label: fillIn", "place.path: tooLong"]);
+    expect(codes({ ...ready, screens: [words(), words(), words(), words()] })).toStrictEqual([]);
+
+    expect(codes({ ...ready, screens: [words(), { ...words(), text: " " }] })).toStrictEqual([
+      "text: fillIn",
+    ]);
   });
 
   it("is half a button, or two on the last screen", () => {
@@ -164,10 +165,10 @@ describe("what keeps a lesson from its page", () => {
       id: id(),
       link: null,
       pictureId: null,
-      place: null,
       ring: null,
       text: " ",
       type: "picture",
+      video: null,
     };
 
     expect(
@@ -217,18 +218,6 @@ describe("what keeps a lesson from its page", () => {
     ]);
 
     expect(codes({ ...ready, screens: [sort, picture()] })).toStrictEqual(["screen: openOnResult"]);
-  });
-
-  it("is a fourth screen of words alone, which may open and end a lesson", () => {
-    expect(codes({ ...ready, screens: [words(), picture(), words()] })).toStrictEqual([]);
-
-    expect(codes({ ...ready, screens: [words(), { ...words(), text: " " }] })).toStrictEqual([
-      "text: fillIn",
-    ]);
-
-    expect(
-      codes({ ...ready, screens: [words(), words(), words(), words(), picture()] }),
-    ).toStrictEqual(["screens: tooManyWords"]);
   });
 
   it("is a guess with no answer after it, or a third one", () => {

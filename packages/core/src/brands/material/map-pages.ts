@@ -3,6 +3,7 @@ import { listLeftOut } from "./check-missing";
 import { type SourcePage } from "./order-pages";
 import { type PagePart, splitAtHeadings } from "./page-parts";
 import { listPictures } from "./page-pictures";
+import { takeVideo } from "./page-video";
 import { readMaterial } from "./read-material";
 
 const MOST_OPENING = 280;
@@ -69,13 +70,15 @@ function toPartLine(page: number, part: PagePart, index: number): string {
 /** What a model sorts into lessons: each page by its number, never its whole text. */
 export function mapPages(pages: readonly Pick<SourcePage, "text" | "title">[]): string {
   return pages
-    .map(({ text, title }, index) =>
-      [
+    .map(({ text: written, title }, index) => {
+      const { text } = takeVideo(written);
+
+      return [
         `[page ${index + 1}] ${title}`,
         `  Holds: ${toHolds(text) || "words alone"}`,
         `  Starts: ${toOpening(text)}`,
         ...splitAtHeadings(text).map((part, at) => toPartLine(index + 1, part, at)),
-      ].join("\n"),
-    )
+      ].join("\n");
+    })
     .join("\n\n");
 }

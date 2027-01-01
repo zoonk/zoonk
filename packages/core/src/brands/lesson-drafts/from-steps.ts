@@ -6,7 +6,6 @@ import { toShownAddress } from "./action-address";
 import { writeBarValue } from "./bar-value";
 import { readCodeText } from "./code-text";
 import { type DraftScreen, type LessonDraft } from "./draft-contract";
-import { writePlacePath } from "./place-path";
 
 export type LiveStep = Pick<Step, "content" | "id" | "kind" | "mediaAssetId" | "originId"> & {
   optionPictures: readonly { mediaAssetId: string; optionId: string }[];
@@ -73,7 +72,7 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
     return null;
   }
 
-  const { action, compare, frame, image, place, ring, text, visual } = data;
+  const { action, compare, frame, image, ring, text, video, visual } = data;
   const link = action ? { label: action.label, url: toShownAddress(action.url) } : null;
 
   if (compare) {
@@ -110,20 +109,20 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
     return { ...code, id, link, type: "code" };
   }
 
-  if (!image && !place) {
+  if (!image) {
     return { id, link, text, type: "words" };
   }
 
   return {
-    alt: readAlt(image?.alt, text),
+    alt: readAlt(image.alt, text),
     frame: frame ?? null,
     id,
     link,
     pictureId: step.mediaAssetId,
-    place: place ? { ...place, path: writePlacePath(place.path), value: place.value ?? "" } : null,
     ring: ring ?? null,
     text,
     type: "picture",
+    video: video ?? null,
   };
 }
 

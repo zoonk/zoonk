@@ -4,6 +4,7 @@ import { readMarkdownTable } from "@zoonk/utils/markdown-table";
 import { findLanguage } from "../../library/activities/programs/program-languages";
 import { toCodeLines } from "./_utils/code-lines";
 import { isFenceEnd, readFenceStart } from "./_utils/fence-lines";
+import { unwrapProse } from "./_utils/unwrap-prose";
 import {
   type BlockKind,
   type Material,
@@ -93,7 +94,8 @@ type Before = { kind: BlockKind | null; words: string };
 const withoutComments = (code: string) =>
   toCodeLines(code).filter((line) => !line.trimStart().startsWith("#"));
 
-function isTyped(code: string): boolean {
+/** Whether it's what someone types in a terminal. */
+export function isTyped(code: string): boolean {
   const lines = withoutComments(code);
   return lines.length > 0 && lines.every((line) => TYPED.test(line));
 }
@@ -188,11 +190,12 @@ function toBlocks(
   const [first = ""] = code.split("\n");
   const commented = guess === "file" ? (COMMENTED_FILE.exec(first)?.groups?.file ?? "") : "";
   const name = titled || said || commented;
+  const kind = name ? "file" : guess;
 
   return splitSession({
-    code,
+    code: kind === "text" ? unwrapProse(code) : code,
     isOptional,
-    kind: name ? "file" : guess,
+    kind,
     language: toLanguage(language, name),
     marked,
     name,

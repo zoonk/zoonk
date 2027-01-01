@@ -21,7 +21,7 @@ import {
   compareSchema,
   pictureAreaSchema,
   productActionSchema,
-  productPlaceSchema,
+  productVideoSchema,
 } from "./product-screen-schemas";
 
 const MATH_TARGET = 300;
@@ -94,18 +94,18 @@ export const explanationContentSchema = z
       .optional()
       .meta({ description: "The part of its picture the screen shows. Left out, all of it" }),
     image: stepImageRequestSchema.optional(),
-    place: productPlaceSchema.optional(),
     ring: pictureAreaSchema
       .optional()
       .meta({ description: "What someone presses on the picture to go on" }),
     text: richTextSchema,
     tip: grammarTipSchema.optional(),
     title: promptSchema.optional(),
+    video: productVideoSchema.optional(),
     visual: visualSchema,
   })
   .strict()
-  .refine(({ frame, image, ring }) => image !== undefined || !(frame ?? ring), {
-    error: "Needs a picture to frame or ring a part of",
+  .refine(({ frame, image, ring, video }) => image !== undefined || !(frame ?? ring ?? video), {
+    error: "Needs a picture to frame, to ring a part of or to play from",
     path: ["image"],
   });
 

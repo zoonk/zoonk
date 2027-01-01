@@ -11,6 +11,8 @@ import {
 import { hashDocument, parseDocument } from "../../../library/sources/parse-document";
 import { PDF_CONTENT_TYPE } from "../../../library/sources/source-limits";
 import { decodeRouteParam } from "../../../navigation/decode-route-param";
+import { writeVideo } from "../../material/page-video";
+import { findPageVideo } from "./find-page-video";
 import { toPageMarkdown } from "./page-to-markdown";
 import { isLinkedPageOf, isPageOf, listNewAddresses } from "./site-addresses";
 
@@ -231,7 +233,13 @@ async function readHtml(document: FetchedDocument, isMarkdownSite: boolean): Pro
   const { heading, links, markdownUrl } = readPageTags({ html, url });
   const { listed, text } = await readWords({ html, isMarkdownSite, markdownUrl, url });
   const name = toTitle(heading.topHeading || heading.title) || nameFromUrl(url);
-  const page = toTextPage({ mimeType: HTML, name, text, url });
+
+  const page = toTextPage({
+    mimeType: HTML,
+    name,
+    text: writeVideo(text, findPageVideo({ html, text })),
+    url,
+  });
 
   return page
     ? {

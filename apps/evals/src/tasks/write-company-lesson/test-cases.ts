@@ -36,7 +36,11 @@ const TRAPS = [
   { name: "send doesn't throw", words: /throw|held|reason|erro/iu },
 ];
 
-const LESSON = { before: ["Draft an invoice"], title: "Send an invoice and see who owes you" };
+const LESSON = {
+  before: ["Draft an invoice"],
+  needs: "You need Node.js and a free account",
+  title: "Send an invoice and see who owes you",
+};
 
 export const TEST_CASES: TestCase<LessonExpected, LessonCaseInput>[] = [
   {
@@ -58,7 +62,11 @@ export const TEST_CASES: TestCase<LessonExpected, LessonCaseInput>[] = [
       ...MARLOWICK,
       before: [FIRST_TUTORIAL],
       language: "pt",
-      lesson: { before: ["Crie um rascunho"], title: "Envie uma fatura e veja quem deve" },
+      lesson: {
+        before: ["Crie um rascunho"],
+        needs: "Você precisa de Node.js e de uma conta grátis",
+        title: "Envie uma fatura e veja quem deve",
+      },
       page: TUTORIAL,
       task: "",
     },

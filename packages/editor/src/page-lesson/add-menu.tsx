@@ -19,6 +19,7 @@ import {
   PlusIcon,
   SquareTerminalIcon,
   Table2Icon,
+  TypeIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
@@ -89,6 +90,13 @@ export function AddMenu({
       name: t({
         description: "Adds a question whose answers are two pictures, one of them right.",
         message: "Which is right?",
+      }),
+    },
+    words: {
+      icon: TypeIcon,
+      name: t({
+        description: "Adds a screen to a lesson that says one step in words, with no picture.",
+        message: "Words",
       }),
     },
   };

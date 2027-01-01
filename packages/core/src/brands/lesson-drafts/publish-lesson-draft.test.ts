@@ -40,10 +40,10 @@ function toDraft(product: Pick<Product, "id">, pictureIds: readonly string[]): L
       id: crypto.randomUUID(),
       link: null,
       pictureId,
-      place: null,
       ring: index === 0 ? { height: 0.1, width: 0.1, x: 0.75, y: 0.5 } : null,
       text: `Press **Send**, ${String(index + 1)}.`,
       type: "picture",
+      video: null,
     })),
     title: "Send an invoice",
   };
@@ -69,6 +69,7 @@ function withEveryScreen(draft: LessonDraft, pictureIds: readonly string[]): Les
         frame: null,
         link: { label: "Open your keys", url: "example.com/keys" },
         ring: null,
+        video: { url: "https://www.youtube-nocookie.com/embed/ZAZWk07AHKc?autoplay=1&rel=0" },
       },
       {
         blocks: [
@@ -92,20 +93,15 @@ function withEveryScreen(draft: LessonDraft, pictureIds: readonly string[]): Les
         why: "The day it's due comes by itself.",
       },
       {
-        alt: "",
-        frame: null,
+        blocks: [
+          { code: "7", id: "0", language: "text", marked: [], name: "Remind after", type: "file" },
+        ],
+        fixes: [],
         id: crypto.randomUUID(),
-        link: null,
-        pictureId: null,
-        place: {
-          kind: "type",
-          label: "Remind them every",
-          path: "Settings > Invoices",
-          value: "7 days",
-        },
-        ring: null,
-        text: "Type **7 days**.",
-        type: "picture",
+        link: { label: "Open your app", url: "localhost:3000" },
+        text: "In **Settings**, say how many days to wait.",
+        type: "code",
+        why: "",
       },
       {
         cases: [wait, wait, call, call].map((groupId, index) => ({

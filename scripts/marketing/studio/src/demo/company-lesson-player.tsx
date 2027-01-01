@@ -32,10 +32,6 @@ function toContent(screen: LessonScreen, id: string): PlayableLibraryStep {
     });
   }
 
-  if (screen.kind === "place") {
-    return contentStep("explanation", { content: { place: screen.place, text: screen.text }, id });
-  }
-
   if (screen.kind === "words") {
     return contentStep("explanation", { content: { text: screen.text }, id });
   }

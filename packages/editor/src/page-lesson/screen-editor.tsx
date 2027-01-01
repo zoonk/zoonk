@@ -92,7 +92,6 @@ function PictureEditor({
   pictures,
   screen,
   tell,
-  theirsAt,
 }: {
   draft: LessonDraft;
   edit: Edit;
@@ -102,7 +101,6 @@ function PictureEditor({
   pictures: LessonPictures;
   screen: ScreenOf<"picture">;
   tell: Tell;
-  theirsAt: WrittenDraft["theirsAt"];
 }) {
   const { action, kind, language, screens } = draft;
   const place = findPlace(draft, screen.id);
@@ -122,13 +120,19 @@ function PictureEditor({
         onChange={change}
         onCropClip={onCropClip}
         onFiles={onFiles}
+        onWords={() =>
+          edit((now) =>
+            now.type === "picture"
+              ? { id: now.id, link: now.link, text: now.text, type: "words" }
+              : now,
+          )
+        }
         pictures={pictures}
         // Under the last picture there's a button to press, so nothing on it is ringed.
         screen={isUnderButton ? { ...screen, ring: null } : screen}
         rings={!isUnderButton}
         teaches={teaches}
         tell={tell}
-        theirsAt={(field) => theirsAt(screen.id, "place", field)}
       />
       <LineField
         {...line}
@@ -263,7 +267,6 @@ export function ScreenEditor({
           pictures={pictures}
           screen={screen}
           tell={tell}
-          theirsAt={theirsAt}
         />
       )}
       {screen.type === "code" && (
