@@ -75,12 +75,14 @@ struct LinkedMessageScreen: View {
         }
       }
       .loads(read)
-      .barName(
+      .navigationTitle(
         Text(
           "A message from your school", tableName: "Family",
           comment:
             "The title of the page a school's message opens. It says nothing of the child.")
       )
+      .toolbarTitleDisplayMode(.inline)
+      .toolbar(removing: read.value == nil ? .title : nil)
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) { Button(role: .close, action: close) }
       }
@@ -151,7 +153,7 @@ private struct OpenedMessage: View {
         BusyButton(isBusy: message.stopping.running != nil) {
           set(false)
         } label: {
-          Text("Undo", tableName: "Family")
+          Text("Undo", tableName: "Family").fixedSize()
         }
         .buttonStyle(.ghost)
       }

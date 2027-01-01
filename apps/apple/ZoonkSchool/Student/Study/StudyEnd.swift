@@ -37,7 +37,6 @@ struct StudyEnd<Title: PageTitleSource, Content: View, Foot: View>: View {
 /// A few things in the middle of the screen, which scroll when the words are large, and what stands
 /// over the buttons.
 struct MiddleColumn<Content: View, Foot: View>: View {
-  @State private var height: CGFloat = 0
   @ViewBuilder let content: Content
   @ViewBuilder let foot: Foot
 
@@ -47,21 +46,16 @@ struct MiddleColumn<Content: View, Foot: View>: View {
   }
 
   var body: some View {
-    ScrollView {
+    FillingScrollView(fillsHeight: true, centersContent: true) {
       VStack(spacing: 24) {
-        VStack(spacing: 24) { content }
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        Spacer(minLength: 0)
+        content
+        Spacer(minLength: 0)
         foot
       }
       .taskColumn()
-      .frame(minHeight: height)
     }
     .scrollBounceBehavior(.basedOnSize)
-    .onGeometryChange(for: CGFloat.self) {
-      $0.size.height - $0.safeAreaInsets.top - $0.safeAreaInsets.bottom
-    } action: {
-      height = $0
-    }
   }
 }
 

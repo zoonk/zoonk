@@ -76,6 +76,7 @@ private struct TalkView: View {
             About(
               talk: talk, school: sessions.current?.who.schools.first { $0.id == talk.schoolId })
           }
+          .listRowSeparator(.hidden)
 
           if let question {
             AskedInTalk(deliveryID: question.deliveryId, messages: dependencies.familyMessages)

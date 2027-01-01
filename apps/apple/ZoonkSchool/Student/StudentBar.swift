@@ -7,6 +7,7 @@ struct StudentBar: ToolbarContent {
 
   var body: some ToolbarContent {
     ToolbarItem(placement: .topBarLeading) { AccountMenu(person: person) }
+      .sharedBackgroundVisibility(.hidden)
     ToolbarItem(placement: .topBarTrailing) { RaisedHand() }
   }
 }

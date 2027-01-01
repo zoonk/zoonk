@@ -38,9 +38,11 @@ struct SubjectsScreen: View {
     let certificates = student.certificates.value?.certificates ?? []
 
     if mine.subjects.isEmpty, marks == nil, certificates.isEmpty {
-      Text("Nothing here yet", tableName: "Study")
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
+      CoverShelf {
+        SchoolCover(
+          .kind(.nothing), title: String(localized: "Nothing here yet", table: "Study"),
+          ground: .calm)
+      }
     } else {
       Doors {
         ForEach(mine.subjects, id: \.id) { subject in

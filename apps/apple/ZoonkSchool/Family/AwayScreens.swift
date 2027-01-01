@@ -26,6 +26,7 @@ private struct WhoIsAway: View {
             }
           }
         }
+        .followsBlock()
         .listRowSeparator(.hidden)
         .listBlock()
       }
@@ -90,6 +91,7 @@ private struct WhyAway: View {
             }
           }
         }
+        .followsBlock()
         .listRowSeparator(.hidden)
         .listBlock()
       }
@@ -157,6 +159,7 @@ private struct AwayDaysScreen: View {
             text: $words, title: Text("Say more", tableName: "Family"), limit: Self.mostWords)
         }
         .frame(maxWidth: 576, alignment: .leading)
+        .followsBlock()
         .listRowSeparator(.hidden)
         .listBlock()
       }

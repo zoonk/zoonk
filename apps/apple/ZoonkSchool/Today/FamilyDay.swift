@@ -26,6 +26,7 @@ struct FamilyDay: View {
           ChildHead(child: child, timeZone: zone(of: child))
           ChildDoors(child: child)
         }
+        .followsBlock()
         .listRowSeparator(.hidden)
         .listBlock()
       } else {
@@ -44,6 +45,7 @@ struct FamilyDay: View {
             .accessibilityElement(children: .combine)
           }
         }
+        .followsBlock()
         .listRowSeparator(.hidden)
         .listBlock()
       }

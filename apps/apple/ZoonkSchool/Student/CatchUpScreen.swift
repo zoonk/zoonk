@@ -47,10 +47,13 @@ private struct CatchUpScreen: View {
                 ItemDoor(item: $0, languages: day.languages, opener: opener)
               }
             }
+            .listRowSeparator(.hidden)
             .listBlock()
           }
           ForEach(missed.classes, id: \.sessionId) {
-            MissedClassBoard(missed: $0, languages: day.languages).listBlock()
+            MissedClassBoard(missed: $0, languages: day.languages)
+              .listRowSeparator(.hidden)
+              .listBlock()
           }
         } header: {
           SectionTitle(Text(verbatim: PlanDate.weekdayName(missed.day)))

@@ -137,7 +137,7 @@ private struct StudentDay: View {
       }
     } else if hasLessons {
       SchoolCover(
-        isTeen ? .kind(.goal) : .drawing { AnyView(ClassTeam(height: $0 * 0.55)) },
+        isTeen ? .kind(.goal) : .drawing { AnyView(TeamArt(side: $0)) },
         title: NothingLeft.words)
     } else if !hasCards {
       SchoolCover(
@@ -270,6 +270,15 @@ enum NothingLeft {
       localized: "All done", table: "Today",
       comment: "On a student's Today when nothing is left to do.")
   }
+}
+
+/// As wide as a phone's band lets them be, and as a card's picture.
+private struct TeamArt: View {
+  @Environment(\.isCoverCard) private var isCard
+
+  let side: CGFloat
+
+  var body: some View { ClassTeam(height: side * (isCard ? 0.4 : 0.8)) }
 }
 
 /// A whole class as its four characters, glad to be at the flag.

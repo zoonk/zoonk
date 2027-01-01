@@ -8,6 +8,8 @@ struct LanguageCover: View {
   @Environment(SchoolRouter.self) private var router
 
   let language: OwnLanguage
+  /// What its subject is called, where the page is about more than it.
+  var showsName = true
   /// The page's own, since a list makes its rows again as they're scrolled.
   let change: OneChange
 
@@ -40,7 +42,8 @@ struct LanguageCover: View {
           comment: "A language's first lesson is being written.")
 
     return SchoolCover(
-      .topic(seen.lesson?.picture, kind: .talk), title: title, line: language.name,
+      .topic(seen.lesson?.picture, kind: .talk), title: title,
+      line: showsName ? language.name : nil,
       ground: .language, failure: change.problem.map { _ in NotSavedLine.words }
     ) {
       if checks {
@@ -108,7 +111,7 @@ struct LanguageCover: View {
           comment: "[button] A short check of how much of a language a student knows already.")
       } else {
         Text(
-          "I know some \(language.name)", tableName: "Study",
+          "I know some \(Locale.appLanguage.languageName(seen.targetLanguage))", tableName: "Study",
           comment:
             "[button] A student says they know some of a language, and takes a short check. %@ is the language."
         )

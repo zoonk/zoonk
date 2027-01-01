@@ -60,6 +60,7 @@ private struct ChildScreen: View {
           .listRowSeparator(.hidden)
           .listBlock()
         ChildDoors(child: child)
+          .followsBlock()
           .listRowSeparator(.hidden)
           .listBlock()
       }

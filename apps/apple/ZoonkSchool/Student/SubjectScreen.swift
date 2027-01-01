@@ -35,7 +35,7 @@ private struct SubjectScreen: View {
             LanguageCover(
               language: OwnLanguage(
                 classSubjectID: page.classSubjectID, courseID: course, name: page.name),
-              change: languageChange)
+              showsName: false, change: languageChange)
           }
           .listBlock()
         }
