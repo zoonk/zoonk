@@ -181,7 +181,6 @@ export function LanguageDay() {
         tests: [],
         top: null,
       }}
-      goal={{ share: 0.6 }}
       language={
         <StudentLesson
           classSubjectId={toId(1)}

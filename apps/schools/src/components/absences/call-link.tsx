@@ -45,10 +45,12 @@ export function CallLink({
       size="lg"
     >
       {t({
-        description: "[phone-call] Calls one of the adults of a child nobody has heard from.",
+        description:
+          "[phone-call] Calls one of the adults of a child nobody has heard from. After the name, who they are to the child.",
         id: "callAdult",
-        message: "Call {name}",
-        values: { name: phone.name },
+        message:
+          "{relation, select, aunt {Call {name}, aunt} father {Call {name}, father} grandfather {Call {name}, grandfather} grandmother {Call {name}, grandmother} guardian {Call {name}, guardian} mother {Call {name}, mother} uncle {Call {name}, uncle} other {Call {name}, {relation}}}",
+        values: { name: phone.name, relation: phone.relation },
       })}
     </EnterLink>
   );

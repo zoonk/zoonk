@@ -21,42 +21,50 @@
             {
               "id": "01a2a9b7-4677-7670-806f-3abb1dacf4fd",
               "startsAt": "2026-12-29T01:00:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b31-9126-748e3ed30fb5",
               "startsAt": "2026-12-29T01:20:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b45-a680-7e304fef308a",
               "startsAt": "2026-12-29T01:30:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b56-966a-0974c79af82f",
               "startsAt": "2026-12-29T01:40:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b66-8d4f-38afbbac2e6b",
               "startsAt": "2026-12-29T01:50:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b75-8e3d-37f1607c1d2d",
               "startsAt": "2026-12-29T02:00:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b8c-87d5-4a687b2616eb",
               "startsAt": "2026-12-29T02:10:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b9c-995d-b60e15ecc239",
               "startsAt": "2026-12-29T02:20:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             }
           ]
         }
@@ -302,7 +310,9 @@
             "slotId": "01a2a9b7-5198-71b3-9ae3-2722d453db8b",
             "startsAt": "2026-12-29T01:00:00.000Z",
             "teacher": "Theo Park",
-            "timeZone": "America/Los_Angeles"
+            "timeZone": "America/Los_Angeles",
+            "place": "Room 4",
+            "how": "inPerson"
           },
           {
             "child": "Ava",
@@ -311,7 +321,9 @@
             "slotId": "01a2a9b7-4677-7b06-b566-a5e67755011f",
             "startsAt": "2026-12-29T01:10:00.000Z",
             "teacher": "Grace Lin",
-            "timeZone": "America/Los_Angeles"
+            "timeZone": "America/Los_Angeles",
+            "place": "Room 4",
+            "how": "inPerson"
           }
         ]
       }
@@ -480,47 +492,56 @@
             {
               "id": "01a2a9b7-5198-71b3-9ae3-2722d453db8b",
               "startsAt": "2026-12-29T01:00:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-5198-7424-9729-59541a4666c9",
               "startsAt": "2026-12-29T01:10:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-5198-7442-b684-2762181c8865",
               "startsAt": "2026-12-29T01:20:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-5198-7454-9d85-a08951ade712",
               "startsAt": "2026-12-29T01:30:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-5198-7465-a193-f93f8e6c8ba4",
               "startsAt": "2026-12-29T01:40:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-5198-7476-bf1e-489c5c3a86b6",
               "startsAt": "2026-12-29T01:50:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-5198-7485-b63d-2e3c5f4c147d",
               "startsAt": "2026-12-29T02:00:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-5198-7495-8850-212fd3a042c4",
               "startsAt": "2026-12-29T02:10:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-5198-74ac-b245-4d3d7105a192",
               "startsAt": "2026-12-29T02:20:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             }
           ]
         }
@@ -619,47 +640,56 @@
             {
               "id": "01a2a9b7-4677-7670-806f-3abb1dacf4fd",
               "startsAt": "2026-12-29T01:00:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b06-b566-a5e67755011f",
               "startsAt": "2026-12-29T01:10:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b31-9126-748e3ed30fb5",
               "startsAt": "2026-12-29T01:20:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b45-a680-7e304fef308a",
               "startsAt": "2026-12-29T01:30:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b56-966a-0974c79af82f",
               "startsAt": "2026-12-29T01:40:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b66-8d4f-38afbbac2e6b",
               "startsAt": "2026-12-29T01:50:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b75-8e3d-37f1607c1d2d",
               "startsAt": "2026-12-29T02:00:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b8c-87d5-4a687b2616eb",
               "startsAt": "2026-12-29T02:10:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b9c-995d-b60e15ecc239",
               "startsAt": "2026-12-29T02:20:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             }
           ]
         }
@@ -852,47 +882,56 @@
             {
               "id": "01a2a9b7-4677-7670-806f-3abb1dacf4fd",
               "startsAt": "2026-12-29T01:00:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b06-b566-a5e67755011f",
               "startsAt": "2026-12-29T01:10:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b31-9126-748e3ed30fb5",
               "startsAt": "2026-12-29T01:20:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b45-a680-7e304fef308a",
               "startsAt": "2026-12-29T01:30:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b56-966a-0974c79af82f",
               "startsAt": "2026-12-29T01:40:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b66-8d4f-38afbbac2e6b",
               "startsAt": "2026-12-29T01:50:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b75-8e3d-37f1607c1d2d",
               "startsAt": "2026-12-29T02:00:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b8c-87d5-4a687b2616eb",
               "startsAt": "2026-12-29T02:10:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             },
             {
               "id": "01a2a9b7-4677-7b9c-995d-b60e15ecc239",
               "startsAt": "2026-12-29T02:20:00.000Z",
-              "how": "inPerson"
+              "how": "inPerson",
+              "place": null
             }
           ]
         }

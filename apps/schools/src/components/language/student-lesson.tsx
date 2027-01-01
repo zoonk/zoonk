@@ -255,7 +255,14 @@ function PracticeRing({ minutes, target }: { minutes: number; target: number }) 
     minutes >= target ? (
       <CheckIcon aria-label={t("Done")} className="text-success size-6" />
     ) : (
-      <span>{t("{minutes} min", { minutes: String(minutes) })}</span>
+      <span>
+        {t({
+          description:
+            "Beside a ring: how many minutes a student practiced this week, of how many their teacher asked for.",
+          message: "{minutes} of {target} min",
+          values: { minutes: String(minutes), target: String(target) },
+        })}
+      </span>
     );
 
   return (

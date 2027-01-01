@@ -8,6 +8,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { getExtracted } from "next-intl/server";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
+import { NoAdult } from "./no-adult";
 
 /** The skill this student needs most that whoever is reading may give practice on. */
 async function findStuck({ personId, student }: { personId: string; student: SeenStudent }) {
@@ -63,17 +64,32 @@ export async function PersonCover({
     );
   }
 
+  if (student.hears?.length === 0 && !student.hasAdults) {
+    return (
+      <NoAdult
+        action={
+          areas.contacts === "change" && (
+            <EnterLink href={getPersonPartPath({ ask: "add", part: "family", personId })} size="lg">
+              {t("Add an adult")}
+            </EnterLink>
+          )
+        }
+      />
+    );
+  }
+
   if (student.hears?.length === 0) {
     return (
       <CoverShelf>
         <SchoolCover
           actions={
             areas.contacts === "change" && (
-              <EnterLink
-                href={getPersonPartPath({ ask: "add", part: "family", personId })}
-                size="lg"
-              >
-                {t("Add an adult")}
+              <EnterLink href={getPersonPartPath({ part: "family", personId })} size="lg">
+                {t({
+                  description:
+                    "[button] Opens a student's family, where the school says which adults get its messages.",
+                  message: "Choose who gets them",
+                })}
               </EnterLink>
             )
           }
@@ -81,8 +97,9 @@ export async function PersonCover({
           line={
             areas.contacts !== "change" &&
             t({
-              description: "To a teacher, when nobody in a student's family gets messages.",
-              message: "Ask the office to add an adult",
+              description:
+                "To a teacher, when a student's adults are on file and none of them gets messages.",
+              message: "Ask the office to choose who gets them",
             })
           }
           picture={getKindPicture("message")}

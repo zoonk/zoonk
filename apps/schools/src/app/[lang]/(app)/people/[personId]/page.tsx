@@ -1,3 +1,4 @@
+import { MissingCovers } from "@/components/absences/missing-covers";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ThingHead } from "@/components/look/thing-head";
 import { AdultDoors, AdultLine, Leaving, NotInYet } from "@/components/person/adult-page";
@@ -8,6 +9,7 @@ import { StudentMenu } from "@/components/person/person-menu";
 import { type StudentDoor, StudentDoors } from "@/components/person/student-doors";
 import { type ReadPerson, readPerson } from "@/lib/read-person";
 import { getClassPath, getStudentPath } from "@/lib/school-paths";
+import { getAbsences } from "@zoonk/core/schools/absences/get-absences";
 import { getStudentDays } from "@zoonk/core/schools/attendance/get-attendance";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
@@ -45,6 +47,23 @@ async function countDaysAway(personId: string): Promise<number> {
     : 0;
 }
 
+/** Why this student isn't at school, for whoever looks after the school's absences, while nobody knows. */
+async function findAway({ person, wide }: ReadPerson) {
+  const answer = wide.attendance ? await getAbsences({ schoolId: person.schoolId }) : null;
+
+  if (answer?.status !== "ready") {
+    return null;
+  }
+
+  const { absences, timeZone, today } = answer.data;
+
+  const absence = absences.find(
+    ({ day, personId, state }) => personId === person.id && (day === today || state === "alarm"),
+  );
+
+  return absence ? { absence, timeZone, today } : null;
+}
+
 async function Student({ read }: { read: ReadPerson }) {
   const { areas, person } = read;
   const { id: personId, schoolId, student } = person;
@@ -52,7 +71,8 @@ async function Student({ read }: { read: ReadPerson }) {
   const parts = listParts(read);
   const language = await getAppLocale();
 
-  const [inClass, daysAway, words] = await Promise.all([
+  const [away, inClass, daysAway, words] = await Promise.all([
+    findAway(read),
     schoolClass && areas.marks ? getClass({ classId: schoolClass.id }) : null,
     student.may.seeAttendance ? countDaysAway(personId) : 0,
     areas.marks ? getSchoolWords({ language, schoolId }) : null,
@@ -60,10 +80,20 @@ async function Student({ read }: { read: ReadPerson }) {
 
   return (
     <>
+      {away && (
+        <MissingCovers
+          absences={[away.absence]}
+          schoolId={schoolId}
+          timeZone={away.timeZone}
+          today={away.today}
+        />
+      )}
       <Alerts alerts={student.alerts} />
-      <Suspense fallback={<Skeleton className="h-44 rounded-xl" />}>
-        <PersonCover areas={areas} person={person} />
-      </Suspense>
+      {!away && (
+        <Suspense fallback={<Skeleton className="h-44 rounded-xl" />}>
+          <PersonCover areas={areas} person={person} />
+        </Suspense>
+      )}
       <StudentDoors
         classId={schoolClass?.id}
         className={schoolClass?.name}

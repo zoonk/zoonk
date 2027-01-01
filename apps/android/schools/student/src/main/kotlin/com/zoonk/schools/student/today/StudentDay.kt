@@ -43,7 +43,6 @@ import com.zoonk.schools.student.work.ItemRow
 import com.zoonk.schools.student.work.StartButton
 import com.zoonk.schools.student.work.rememberItemOpener
 import com.zoonk.schools.ui.AllDone
-import com.zoonk.schools.ui.ClassGoalLine
 import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DayRow
 import com.zoonk.schools.ui.DayRows
@@ -127,7 +126,6 @@ fun ColumnScope.StudentDay(
         ItemRow(it, opener, end)
     }
     DaySection(stringResource(R.string.school_today_next_lessons), others) { ItemRow(it, opener) }
-    day.goal?.let { ClassGoalLine(it.share.toFloat()) }
 }
 
 /** Their buddy stands on the first card's edge, in the title's own row, so it takes no room of its own; with nothing to do, it cheers. */
