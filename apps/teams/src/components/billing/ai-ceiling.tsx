@@ -44,7 +44,7 @@ export function AiCeiling({
             message: "{used} of {ceiling}",
             values: { ceiling: money(ceilingCents), used: money(usedCents) },
           })}
-          <Button onClick={onClick} size="sm" variant="outline">
+          <Button className="font-sans" onClick={onClick} size="sm" variant="outline">
             {label}
           </Button>
         </ValueRow>

@@ -1204,7 +1204,7 @@ msgctxt "Cz6q2W"
 msgid "A change"
 msgstr "変更"
 
-#. Beside how much of our AI a company used, of what it may use before it pays its first bill. Pressing it writes to us.
+#. Beside how much of our AI a company used, of what it may use before it pays its first bill.
 #: src/components/billing/ai-ceiling.tsx
 msgctxt "d5jNeC"
 msgid "AI until your first bill is paid"
@@ -1470,8 +1470,8 @@ msgstr ""
 
 #. Beside the last day of a company's plan.
 #: src/components/billing/plan-notice.tsx
-msgctxt "04xGLE"
-msgid "Ends"
+msgctxt "lx5guX"
+msgid "The plan ends"
 msgstr ""
 
 #. Said to somebody who isn't the company's owner and presses a switch that's off: turning it on costs money.
@@ -6053,6 +6053,11 @@ msgstr "{name}さんに伝える"
 msgctxt "RyGJGo"
 msgid "Somebody answered it already."
 msgstr "すでにほかの人が回答しています。"
+
+#: src/components/own-ai/connect-own-ai.tsx
+msgctxt "q5ea5K"
+msgid "We couldn’t copy the link."
+msgstr ""
 
 #. Said as somebody copies the address that connects an AI, such as ChatGPT, to their company: what to do with it there.
 #: src/components/own-ai/connect-own-ai.tsx
